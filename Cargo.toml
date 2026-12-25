@@ -1,0 +1,125 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+repository = "https://github.com/orewyn/fallow"
+publish = false
+
+# Every external dependency is stated here once; a crate takes it with
+# `workspace = true`. `cargo xtask check` enforces that.
+[workspace.dependencies]
+anyhow = "1.0.105"
+proc-macro2 = "1.0.107"
+serde_json = "1.0.157"
+syn = "2.0.119"
+toml = "1.2.3"
+# The plugin SDK. Cargo.lock pins the commit; `cargo update -p orewyn-sdk`
+# moves it. Install the `cargo orewyn` of the same commit.
+orewyn = { package = "orewyn-sdk", git = "https://github.com/orewyn/orewyn", default-features = false }
+
+# The lint set is part of the coding standards (docs/design/coding-standards.md,
+# ADR i0001). `cargo xtask check` denies every warning, and checks that every
+# crate inherits this table.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+ambiguous_negative_literals = "warn"
+explicit_outlives_requirements = "warn"
+meta_variable_misuse = "warn"
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unit_bindings = "warn"
+unused_lifetimes = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "warn"
+print_stderr = "warn"
+# Every lint exception states its reason.
+allow_attributes_without_reason = "deny"
+# Memory: no leaks, no hidden deep copies, no oversized values.
+clone_on_ref_ptr = "warn"
+large_include_file = "warn"
+large_stack_frames = "warn"
+mem_forget = "warn"
+rc_buffer = "warn"
+rc_mutex = "warn"
+redundant_clone = "warn"
+# Efficiency: no needless allocation or work.
+format_push_string = "warn"
+iter_on_empty_collections = "warn"
+iter_on_single_items = "warn"
+iter_with_drain = "warn"
+needless_collect = "warn"
+needless_type_cast = "warn"
+or_fun_call = "warn"
+read_zero_byte_vec = "warn"
+set_contains_or_insert = "warn"
+trivially_copy_pass_by_ref = "warn"
+unnecessary_struct_initialization = "warn"
+verbose_file_reads = "warn"
+# Simplicity: no branch, bound or binding that says the same twice.
+branches_sharing_code = "warn"
+equatable_if_let = "warn"
+single_option_map = "warn"
+trait_duplication_in_bounds = "warn"
+type_repetition_in_bounds = "warn"
+unused_peekable = "warn"
+# Correctness: no hidden panics, lost precision or stuck loops.
+float_cmp_const = "warn"
+get_unwrap = "warn"
+infinite_loop = "warn"
+lossy_float_literal = "warn"
+mixed_read_write_in_expression = "warn"
+panic_in_result_fn = "warn"
+unreachable = "warn"
+# Concurrency: locks are held briefly and atomics replace trivial mutexes.
+mutex_atomic = "warn"
+significant_drop_in_scrutinee = "warn"
+# Idiom.
+cfg_not_test = "warn"
+deref_by_slicing = "warn"
+empty_drop = "warn"
+empty_enum_variants_with_brackets = "warn"
+empty_structs_with_brackets = "warn"
+fn_to_numeric_cast_any = "warn"
+if_then_some_else_none = "warn"
+needless_raw_strings = "warn"
+pathbuf_init_then_push = "warn"
+pub_without_shorthand = "warn"
+redundant_type_annotations = "warn"
+rest_pat_in_fully_bound_structs = "warn"
+suspicious_xor_used_as_pow = "warn"
+try_err = "warn"
+unnecessary_self_imports = "warn"
+unneeded_field_pattern = "warn"
+unused_result_ok = "warn"
+
+# Line tables keep file and line in backtraces of the workspace crates;
+# dependencies carry no debug info, which keeps `target/` small.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+# A small component that stops at the first panic.
+opt-level = "s"
+panic = "abort"
+lto = true
+strip = true

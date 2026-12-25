@@ -1,0 +1,19 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+doc-valid-idents = ["UTF-8", "UTF-16", "JSON", "TOML", "GitHub", ".."]
+too-many-lines-threshold = 80
+disallowed-types = [
+    { path = "std::time::SystemTime", reason = "a plugin has no clock: use ctx.tick()" },
+    { path = "std::time::Instant", reason = "a plugin has no clock: use ctx.tick()" },
+    { path = "std::collections::HashMap", reason = "iteration order differs between runs. Use BTreeMap (docs/design/coding-standards.md)" },
+    { path = "std::collections::HashSet", reason = "iteration order differs between runs. Use BTreeSet (docs/design/coding-standards.md)" },
+]
+disallowed-methods = [
+    { path = "std::thread::spawn", reason = "a plugin cannot start threads" },
+    { path = "tokio::sync::mpsc::unbounded_channel", reason = "a queue without a bound lets a peer fill the memory; use a bounded channel (docs/design/security.md)", allow-invalid = true },
+    { path = "reqwest::Response::text", reason = "reads an answer of any size; read it in chunks up to a limit (docs/design/security.md)", allow-invalid = true },
+    { path = "reqwest::Response::json", reason = "reads an answer of any size; read it in chunks up to a limit (docs/design/security.md)", allow-invalid = true },
+    { path = "reqwest::Response::bytes", reason = "reads an answer of any size; read it in chunks up to a limit (docs/design/security.md)", allow-invalid = true },
+]

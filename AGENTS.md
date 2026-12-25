@@ -1,0 +1,80 @@
+# Agent instructions for fallow
+
+Vanilla features that a server runs without and a survival server wants.
+
+Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/boundary.md) and [the plugins and libraries](docs/design/plugins.md), whose [key rules](docs/design/plugins.md#keys) hold for every ID (`fallow:`, never `vanilla:`). Decisions: [docs/adr/](docs/adr/). Background: [docs/context/](docs/context/). Facts to look up: [docs/reference/](docs/reference/). This file is the single source of agent rules; other files link here.
+
+## Project map
+
+| Path | What it is |
+|---|---|
+| `crates/fallow` | Vanilla features that a server runs without and a survival server wants. |
+| `crates/fallow/orewyn.toml` | The plugin manifest: ID, permissions, events |
+| `xtask` | Developer tasks: `check`, `merge`, the git hooks |
+| `docs` | Design, decisions, context and reference |
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Set up hooks | Nothing to do: any `cargo xtask check` installs them (`cargo xtask install-hooks` by hand) |
+| Check what you changed | `cargo xtask check --changed`: lints, and only the tests of the files you changed; `--fast`, without tests, is run by the pre-commit hook |
+| All checks | `OREWYN_FULL_CHECK=1 cargo xtask check`, run on the latest main by one thread and by no other ([below](#merging-and-main)) |
+| Merge a pull request | `cargo xtask merge <number>` |
+| Build | `cargo build --workspace` |
+| Build the plugin | `cargo orewyn build` (the package is `target/orewyn/fallow.wasm`) |
+| Test the plugin | `cargo orewyn test` in the folder of the plugin you changed, which builds the package first |
+| Move the SDK to its latest commit | `cargo update -p orewyn-sdk`, then install `cargo orewyn` of that commit |
+| Lint | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
+| Licences, advisories (by hand) | `cargo deny check` |
+
+## Rules
+
+Most rules are enforced by `cargo xtask check` and the git hooks: formatting, clippy (`pedantic` and the lints of the [coding standards](docs/design/coding-standards.md), no unwrap/expect/panic, at most 80 lines and a complexity of 20 per function), no copied block of 12 lines, no `pub` item or dependency that nothing uses, the same lints in every crate, one version of each dependency, at most 250 lines per hand-written Rust file, conventional commit subjects, and a test in every `fix:` commit.
+
+- Principles and engineering rules: [docs/design/principles.md](docs/design/principles.md). Coding standards, with the check behind each rule: [docs/design/coding-standards.md](docs/design/coding-standards.md). Read both before you write code.
+- Security standards: [docs/design/security.md](docs/design/security.md).
+- Write reusable code: before new code, search for code that does the job and extend it. Prefer a deterministic guard rail (a type, a lint, a check, a test) to a rule in prose.
+- A flaky test is a bug: fix it. Never skip, ignore or weaken a test to make a check pass.
+- An `#[allow]` needs `reason = "..."`. A new lint goes into `[workspace.lints]` of the root `Cargo.toml` and into the coding standards in the same commit; a crate never states its own lint table.
+- A dependency is stated in `[workspace.dependencies]`; a crate takes it with `workspace = true`.
+- A new integration test is a module in `tests/it/` of its crate, never a file of its own at the top of `tests/`.
+- Keep files short: split modules early, nest them by topic, and share code through a module or crate instead of copying it.
+- A new crate needs a reason that a module cannot meet: another compile target, a proc-macro, a binary, or a user that must not link the rest.
+- Fix a bug only after a regression test that fails because of it.
+- Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. Nothing runs tests before a push or a merge: the thread that watches main runs them. Run only the tests of the files you changed (`cargo xtask check --changed`): never the full check, the workspace or a whole crate. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
+- Ask the owner before you change scope, acceptance criteria or the workspace layout.
+- Fail fast: if an approach does not work, stop, report the evidence and propose options.
+
+## Definition of done
+
+1. `cargo xtask check --changed --fast` passes, and the pull request is merged with `cargo xtask merge`.
+2. Behaviour changes have an integration test that asserts what a user observes.
+3. Docs (`README.md`, `docs/`) change in the same commit as the behaviour.
+4. Each decision has an ADR.
+
+## Merging and main
+
+One thread watches main; every other thread checks only what it changed.
+
+- The watching thread runs `OREWYN_FULL_CHECK=1 cargo xtask check` on the latest `origin/main`, and again when main has moved. It runs nothing older than the latest main.
+- When it fails: `cargo xtask main red "<what fails, at which commit>"`, then have another thread fix it. Merges are paused until `cargo xtask main green`, after a full check that passes.
+- The pull request that fixes main takes the label `fixes-main` (`gh api repos/{owner}/{repo}/issues/<number>/labels -f 'labels[]=fixes-main'`), so `cargo xtask merge` lets it through.
+- `cargo xtask main status` says whether merges are paused.
+
+## Template
+
+This repository was made from [orewyn/template](https://github.com/orewyn/template) with [copier](https://copier.readthedocs.io/). A change that every orewyn Rust repository should have goes into the template, then comes here with `copier update`.
+
+## Where documents go
+
+| Kind | Place |
+|---|---|
+| Design, one topic per file | `docs/design/` |
+| Decisions | `docs/adr/iNNNN-title.md` from [the template](docs/adr/.TEMPLATE.md), where NNNN is the number of the issue (`i0473-title.md`); a second ADR of the same issue is `iNNNN.2-title.md` |
+| Background: problem, domain, constraints, research | `docs/context/` |
+| Facts to look up: config, commands, formats, APIs; generated where possible | `docs/reference/` |
+| Human guides (build, run, configure) | `docs/guides/` |
+| How to report a flaw | `SECURITY.md` |
+| Issue templates, one for each kind of change | `.github/ISSUE_TEMPLATE/` ([how to open an issue](CONTRIBUTING.md#issues)) |
+| Crate purpose and API | `crates/<crate>/README.md` |
