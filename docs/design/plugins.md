@@ -1,0 +1,59 @@
+# The plugins and libraries
+
+An admin installs `fallow` for all of vanilla survival, or the parts that a world needs. A plugin author who wants one vanilla feature uses the library of its part. A part does one thing, so its name says what is in it.
+
+## Parts
+
+| Plugin | ID | Holds | Needs |
+|---|---|---|---|
+| `fallow` | all of the below | Every part in one package | |
+| `fallow-world-gen` | `fallow:world-gen`; the generators `fallow:overworld`, `fallow:nether`, `fallow:end` | Terrain, caves, biomes, ores, trees, structures | |
+| `fallow-mobs` | `fallow:mobs`, and `fallow:mobs/<name>` for each mob | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
+| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, leaf decay, bone meal | |
+| `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | |
+| `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
+| `fallow-sculk` | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
+| `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | |
+| `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, beacons, conduits | |
+| `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
+| `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
+| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
+| `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
+| `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
+| `fallow-portals` | `fallow:portals` | Lighting and building portals, finding the partner, end gateways, eyes of ender | |
+| `fallow-loot` | `fallow:loot` | The loot of structure chests | |
+| `fallow-fishing` | `fallow:fishing` | Bites and catches | |
+| `fallow-maps` | `fallow:maps` | Maps that draw the land, treasure and explorer maps | |
+| `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
+| `fallow-archaeology` | `fallow:archaeology` | Brushing suspicious sand and gravel | |
+| `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | |
+
+No part needs another today. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
+
+## Keys
+
+- Everything that a fallow plugin registers has the namespace `fallow`: plugin IDs, generators, commands, permissions, components, stored data, events, contracts, metrics and config tables. None is `vanilla:`.
+- A key that the game itself defines keeps `minecraft:`, because the client, saved worlds, data packs and commands know it by that name: blocks, items, entity types, biomes, dimensions, structures, loot tables, recipes, advancements, statistics, game rules. fallow provides what is behind such a key and does not rename it.
+- A command is `/give`, as players know it, and `/fallow:give` when another plugin has the short name.
+
+## Two crates for each part
+
+```
+crates/fallow-mobs     the library: the rules, on the SDK, with no plugin in it
+plugins/fallow-mobs    the plugin: a manifest and handlers that call the library
+plugins/fallow         one package with every plugin ID
+```
+
+- A library exports no plugin, so any plugin can link one, or several.
+- A library takes what differs as a parameter and names no plugin. The behaviours of mobs name no mob: "follow the player who holds food" is one function for a cow and for the pet of a minigame.
+- The plugin crate holds no rule. If a plugin author would have to copy something out of it, it belongs in the library.
+- `fallow` and a single part cannot be installed together: they have the same IDs, and the instance refuses the second.
+
+## How a part arrives
+
+1. orewyn has the capabilities that the part needs, in the public SDK.
+2. The code moves here from orewyn with its recorded vanilla cases.
+3. The part passes the cases that orewyn passed.
+4. orewyn drops its copy.
+
+Until step 4 a server runs one of the two, never both. The order is in the [milestones](https://github.com/orewyn/fallow/milestones). Growth goes first of the parts that change blocks, because it is small. World generation and mobs wait for [the runtime decision](https://github.com/orewyn/fallow/issues/3).
