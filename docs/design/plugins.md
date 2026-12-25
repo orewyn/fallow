@@ -34,7 +34,7 @@ No part needs another today. Where vanilla joins two of them, such as a hopper t
 
 - Everything that a fallow plugin registers has the namespace `fallow`: plugin IDs, generators, commands, permissions, components, stored data, events, contracts, metrics and config tables. None is `vanilla:`.
 - A key that the game itself defines keeps `minecraft:`, because the client, saved worlds, data packs and commands know it by that name: blocks, items, entity types, biomes, dimensions, structures, loot tables, recipes, advancements, statistics, game rules. fallow provides what is behind such a key and does not rename it.
-- A command is `/give`, as players know it, and `/fallow:give` when another plugin has the short name.
+- A player types a command by its vanilla name, `/give`. Its plugin ID is `fallow:commands/give`.
 
 ## Two crates for each part
 
