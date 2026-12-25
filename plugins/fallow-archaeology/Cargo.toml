@@ -1,0 +1,19 @@
+[package]
+name = "fallow-archaeology-plugin"
+description = "The plugin fallow:archaeology."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fallow-archaeology.workspace = true
+orewyn = { workspace = true, features = ["extension"] }
+
+[lints]
+workspace = true

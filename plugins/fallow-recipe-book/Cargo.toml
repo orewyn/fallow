@@ -1,0 +1,19 @@
+[package]
+name = "fallow-recipe-book-plugin"
+description = "The plugin fallow:recipe-book."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fallow-recipe-book.workspace = true
+orewyn = { workspace = true, features = ["extension"] }
+
+[lints]
+workspace = true

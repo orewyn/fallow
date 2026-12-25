@@ -1,0 +1,7 @@
+# The plugin of the part `fallow-mobs`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:mobs"
+version = "0.1.0"
+kind = "extension"

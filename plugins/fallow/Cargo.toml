@@ -1,0 +1,42 @@
+[package]
+name = "fallow"
+description = "Vanilla features that a server runs without and a survival server wants."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# A plugin is a WebAssembly component (cdylib); the rlib lets `cargo test` link it.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fallow-advancements.workspace = true
+fallow-archaeology.workspace = true
+fallow-commands.workspace = true
+fallow-copper.workspace = true
+fallow-crafting.workspace = true
+fallow-daylight.workspace = true
+fallow-fire.workspace = true
+fallow-fishing.workspace = true
+fallow-growth.workspace = true
+fallow-hunger.workspace = true
+fallow-loot.workspace = true
+fallow-maps.workspace = true
+fallow-mobs.workspace = true
+fallow-portals.workspace = true
+fallow-recipe-book.workspace = true
+fallow-redstone.workspace = true
+fallow-sculk.workspace = true
+fallow-statistics.workspace = true
+fallow-trials.workspace = true
+fallow-world-gen.workspace = true
+orewyn = { workspace = true, features = ["extension"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
+
+[lints]
+workspace = true

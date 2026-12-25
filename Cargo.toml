@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "xtask"]
+members = ["crates/*", "plugins/*", "examples/*", "xtask"]
 
 [workspace.package]
 version = "0.0.1"
@@ -14,6 +14,26 @@ publish = false
 # `workspace = true`. `cargo xtask check` enforces that.
 [workspace.dependencies]
 anyhow = "1.0.105"
+fallow-advancements = { path = "crates/fallow-advancements" }
+fallow-archaeology = { path = "crates/fallow-archaeology" }
+fallow-commands = { path = "crates/fallow-commands" }
+fallow-copper = { path = "crates/fallow-copper" }
+fallow-crafting = { path = "crates/fallow-crafting" }
+fallow-daylight = { path = "crates/fallow-daylight" }
+fallow-fire = { path = "crates/fallow-fire" }
+fallow-fishing = { path = "crates/fallow-fishing" }
+fallow-growth = { path = "crates/fallow-growth" }
+fallow-hunger = { path = "crates/fallow-hunger" }
+fallow-loot = { path = "crates/fallow-loot" }
+fallow-maps = { path = "crates/fallow-maps" }
+fallow-mobs = { path = "crates/fallow-mobs" }
+fallow-portals = { path = "crates/fallow-portals" }
+fallow-recipe-book = { path = "crates/fallow-recipe-book" }
+fallow-redstone = { path = "crates/fallow-redstone" }
+fallow-sculk = { path = "crates/fallow-sculk" }
+fallow-statistics = { path = "crates/fallow-statistics" }
+fallow-trials = { path = "crates/fallow-trials" }
+fallow-world-gen = { path = "crates/fallow-world-gen" }
 proc-macro2 = "1.0.107"
 serde_json = "1.0.157"
 syn = "2.0.119"

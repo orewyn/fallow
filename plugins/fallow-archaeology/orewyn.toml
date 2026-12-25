@@ -1,0 +1,7 @@
+# The plugin of the part `fallow-archaeology`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:archaeology"
+version = "0.1.0"
+kind = "extension"

@@ -1,0 +1,7 @@
+# The plugin of the part `fallow-fire`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:fire"
+version = "0.1.0"
+kind = "extension"

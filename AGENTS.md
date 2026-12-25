@@ -8,8 +8,10 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 
 | Path | What it is |
 |---|---|
-| `crates/fallow` | Vanilla features that a server runs without and a survival server wants. |
-| `crates/fallow/orewyn.toml` | The plugin manifest: ID, permissions, events |
+| `crates/fallow-<part>` | The library of each part of the [parts table](docs/design/plugins.md#parts); no plugin in it |
+| `plugins/fallow-<part>` | The plugin of the part (package `fallow-<part>-plugin`): `orewyn.toml` and `src/plugin.rs` |
+| `plugins/fallow` | The package of every plugin: a manifest with every table, the `plugin.rs` of every part, and its tests |
+| `examples` | Plugins of another author that link a library |
 | `xtask` | Developer tasks: `check`, `merge`, the git hooks |
 | `docs` | Design, decisions, context and reference |
 
@@ -22,7 +24,7 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | All checks | `OREWYN_FULL_CHECK=1 cargo xtask check`, run on the latest main by one thread and by no other ([below](#merging-and-main)) |
 | Merge a pull request | `cargo xtask merge <number>` |
 | Build | `cargo build --workspace` |
-| Build the plugin | `cargo orewyn build` (the package is `target/orewyn/fallow.wasm`) |
+| Build the plugins | `cargo orewyn build` (in the root: every package, in `target/orewyn/`; `fallow.wasm` holds every plugin) |
 | Test the plugin | `cargo orewyn test` in the folder of the plugin you changed, which builds the package first |
 | Move the SDK to its latest commit | `cargo update -p orewyn-sdk`, then install `cargo orewyn` of that commit |
 | Lint | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` |

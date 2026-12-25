@@ -1,0 +1,182 @@
+//! The layout of the parts (`docs/design/plugins.md`, ADR i0004): each part is
+//! a library in `crates/`, a plugin in `plugins/` and its tables in the package
+//! `fallow`, and needs only the parts that the parts table lists for it.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+
+use anyhow::{Context, Result};
+use toml::{Table, Value};
+
+use crate::workspace::Member;
+
+mod foreign;
+#[cfg(test)]
+mod tests;
+
+/// The package with every part.
+const ALL: &str = "plugins/fallow/";
+
+/// The parts that each part of the parts table needs, by the name of its
+/// library.
+type Needs = BTreeMap<String, BTreeSet<String>>;
+
+/// Reports what breaks the layout or depends on another product.
+pub(super) fn check(root: &Path, members: &[Member], problems: &mut Vec<String>) -> Result<()> {
+    let read =
+        |path: &str| fs::read_to_string(root.join(path)).with_context(|| format!("reading {path}"));
+    let needs = needs(&read("docs/design/plugins.md")?);
+    crates(&needs, members, problems);
+    dependencies(&needs, members, problems);
+    let mut manifests = BTreeMap::new();
+    for part in needs.keys() {
+        let path = format!("plugins/{part}/orewyn.toml");
+        if root.join(&path).exists() {
+            manifests.insert(path.clone(), read(&path)?);
+        }
+    }
+    let all = read(&format!("{ALL}orewyn.toml"))?;
+    union(&manifests, &all, problems)?;
+    included(&needs, &read(&format!("{ALL}src/lib.rs"))?, problems);
+    foreign::check(root, members, problems)
+}
+
+/// Reads the parts table: the first cell names the part, the last the parts it
+/// needs.
+fn needs(doc: &str) -> Needs {
+    doc.lines()
+        .filter_map(|line| {
+            let cells: Vec<&str> = line.trim().strip_prefix('|')?.split('|').collect();
+            let part = *named_parts(cells.first()?).first()?;
+            // The text after the last `|` is an empty cell.
+            let needed = cells.get(cells.len().checked_sub(2)?)?;
+            let needed = named_parts(needed).into_iter().map(str::to_owned);
+            Some((part.to_owned(), needed.collect()))
+        })
+        .collect()
+}
+
+/// The `fallow-<part>` names in a cell.
+fn named_parts(cell: &str) -> Vec<&str> {
+    cell.split(|c: char| !(c.is_ascii_lowercase() || c == '-'))
+        .filter(|word| word.starts_with("fallow-"))
+        .collect()
+}
+
+/// Every row has a library and a plugin, and every library has a row.
+fn crates(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
+    let dirs: BTreeSet<&str> = members.iter().map(|m| m.dir.as_str()).collect();
+    for part in needs.keys() {
+        for dir in [format!("crates/{part}/"), format!("plugins/{part}/")] {
+            if !dirs.contains(dir.as_str()) {
+                problems.push(format!("{part} is a part without its crate {dir}"));
+            }
+        }
+    }
+    for dir in dirs {
+        let Some(name) = dir.strip_prefix("crates/") else {
+            continue;
+        };
+        let name = name.trim_end_matches('/');
+        if name.starts_with("fallow-") && !needs.contains_key(name) {
+            problems.push(format!(
+                "{dir} has no row in the parts table of docs/design/plugins.md"
+            ));
+        }
+    }
+}
+
+/// No library depends on a plugin crate, and no part on a part that its row
+/// does not list.
+fn dependencies(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
+    let is_plugin = |name: &str| {
+        members
+            .iter()
+            .any(|m| m.name == name && m.dir.starts_with("plugins/"))
+    };
+    for member in members {
+        let library = member.dir.starts_with("crates/");
+        if library {
+            for dep in member.deps.iter().filter(|d| is_plugin(d)) {
+                problems.push(format!(
+                    "{}: a library must not depend on the plugin crate {dep}",
+                    member.name
+                ));
+            }
+        }
+        let part = member
+            .dir
+            .split('/')
+            .nth(1)
+            .filter(|p| needs.contains_key(*p));
+        let Some(part) = part else { continue };
+        let listed = &needs[part];
+        for dep in &member.deps {
+            if needs.contains_key(dep) && dep != part && !listed.contains(dep) {
+                problems.push(format!(
+                    "{}: {part} depends on {dep}, which its \"Needs\" in docs/design/plugins.md \
+                     does not list",
+                    member.name
+                ));
+            }
+        }
+    }
+}
+
+/// The package `fallow` has exactly the tables of the parts' packages.
+fn union(
+    manifests: &BTreeMap<String, String>,
+    all: &str,
+    problems: &mut Vec<String>,
+) -> Result<()> {
+    let mut left = tables(all).with_context(|| format!("parsing {ALL}orewyn.toml"))?;
+    for (path, text) in manifests {
+        for (id, table) in tables(text).with_context(|| format!("parsing {path}"))? {
+            match left.remove(&id) {
+                Some(other) if other == table => {}
+                Some(_) => problems.push(format!(
+                    "{ALL}orewyn.toml: the table of {id} differs from the one in {path}"
+                )),
+                None => problems.push(format!(
+                    "{ALL}orewyn.toml: add the table of {id} from {path}"
+                )),
+            }
+        }
+    }
+    for id in left.keys() {
+        problems.push(format!(
+            "{ALL}orewyn.toml: no part's plugin has the table of {id}"
+        ));
+    }
+    Ok(())
+}
+
+/// The `[[plugin]]` tables of a manifest, by ID.
+fn tables(text: &str) -> Result<BTreeMap<String, Value>> {
+    let manifest: Table = toml::from_str(text)?;
+    manifest
+        .get("plugin")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|table| {
+            let id = table.get("id").and_then(Value::as_str);
+            Ok((
+                id.context("a [[plugin]] table has no id")?.to_owned(),
+                table.clone(),
+            ))
+        })
+        .collect()
+}
+
+/// The package `fallow` compiles the `plugin.rs` of every part.
+fn included(needs: &Needs, lib: &str, problems: &mut Vec<String>) {
+    for part in needs.keys() {
+        if !lib.contains(&format!("\"../../{part}/src/plugin.rs\"")) {
+            problems.push(format!(
+                "{ALL}src/lib.rs does not include the plugin of {part}"
+            ));
+        }
+    }
+}

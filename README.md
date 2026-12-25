@@ -11,7 +11,7 @@ Vanilla features that a server runs without and a survival server wants.
 
 fallow is an [orewyn](https://github.com/orewyn/orewyn) plugin. What an instance needs in order to run stays in orewyn; what only a survival server wants belongs here, so that a minigame server can leave it out. [The boundary](docs/design/boundary.md) says what goes where, and [the plugins and libraries](docs/design/plugins.md) lists the parts.
 
-Status: no features yet. The plugin still holds the template's starter, which counts server list requests and shows the count in the MOTD.
+Status: no features yet. Each part has its library in `crates/` and its plugin in `plugins/`, both still empty, and `fallow` holds every plugin.
 
 ## Develop
 
@@ -25,9 +25,9 @@ Install the plugin tool, once:
 cargo install --git https://github.com/orewyn/orewyn orewyn --bin cargo-orewyn --no-default-features --features cargo-orewyn --locked
 ```
 
-The tests run a real instance, which needs Minecraft's data: the first `cargo xtask check --changed` extracts it into the SDK's checkout, which needs Java 25 or newer (`JAVA=<path>` picks it). `cargo orewyn test` on its own works after that.
+The tests run a real instance, which needs Minecraft's data: the first `cargo xtask check --changed` extracts it into the SDK's checkout, which needs Java 25 or newer (`JAVA=<path>` picks it). `cargo orewyn test` in the folder of a plugin works after that.
 
-`cargo orewyn build` writes the package to `target/orewyn/fallow.wasm`; copy it into the `plugins/` folder of an instance.
+`cargo orewyn build` writes the packages to `target/orewyn/`. Copy `fallow.wasm` into the `plugins/` folder of an instance for every part, or `fallow-<part>-plugin.wasm` for one part. An instance that has both does not start.
 
 ```sh
 cargo xtask check --changed
