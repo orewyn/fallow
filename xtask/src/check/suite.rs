@@ -64,6 +64,8 @@ pub(super) fn run(root: &Path, scope: &Selection) -> Result<()> {
         .collect();
     if !changed.is_empty() {
         vanilla_data(root)?;
+        // A test may load another package of the workspace beside its own.
+        cargo(root, "every plugin package", &["orewyn", "build"])?;
     }
     for plugin in changed {
         cargo(&root.join(&plugin.dir), "plugin tests", &["orewyn", "test"])?;
