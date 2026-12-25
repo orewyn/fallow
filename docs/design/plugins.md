@@ -58,4 +58,4 @@ The package `fallow` compiles the `plugin.rs` of each part, so no handler is wri
 3. The part passes the cases that orewyn passed.
 4. orewyn drops its copy.
 
-Until step 4 a server runs one of the two, never both. The order is in the [milestones](https://github.com/orewyn/fallow/milestones). Growth goes first of the parts that change blocks, because it is small. World generation waits for [the runtime decision](https://github.com/orewyn/fallow/issues/3); every other part is WebAssembly ([i0003](../adr/i0003-mobs-and-circuits-run-as-webassembly.md)).
+Until step 4 a server runs one of the two, never both. The order is in the [milestones](https://github.com/orewyn/fallow/milestones). Growth goes first of the parts that change blocks, because it is small. Every part is WebAssembly, and world generation moves before it is made faster ([i0003](../adr/i0003-every-part-runs-as-webassembly.md)).

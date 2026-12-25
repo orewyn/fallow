@@ -1,6 +1,6 @@
-# i0003. Every part but world generation runs as WebAssembly
+# i0003. Every part runs as WebAssembly
 
-Status: accepted. World generation is open in [issue 3](https://github.com/orewyn/fallow/issues/3), for the owner.
+Status: accepted
 
 ## Context
 
@@ -18,16 +18,16 @@ Terrain and features are medians of five runs on a noisy machine. The blocks of 
 
 ## Decision
 
-- Mobs, circuits and every other part but world generation are WebAssembly. By the goal figures, 1,000 mobs cost about 0.1 ms more in a tick, and paths and senses stay in the core.
-- World generation waits for the owner, because a port as it stands makes each chunk more than twice as slow.
+- Every part is WebAssembly, world generation too. By the goal figures, 1,000 mobs cost about 0.1 ms more in a tick, and paths and senses stay in the core.
+- World generation moves as it is. The owner decided that it need not be faster first, so for now a chunk takes 2.4 to 2.9 times as long as in orewyn. Making it faster is work of its own ([orewyn#1570](https://github.com/orewyn/orewyn/issues/1570), [orewyn#1571](https://github.com/orewyn/orewyn/issues/1571)) and blocks neither the move nor the removal from orewyn.
 - A part leaves orewyn only after its cost beside the native code is measured and written down.
 
 ## Alternatives
 
 - **Noise as a service of the host.** With the service a terrain chunk took 0.73 of the time, and with a vector kernel in the plugin 0.85. The gain is too small for a contract that only generators use.
-- **Native code for the parts that lose the most.** It is still open for world generation. For the others it is not worth what a plugin gives: any admin can add it, it reloads, and a crash stays inside it.
+- **Native code for the parts that lose the most.** It is not worth what a plugin gives: any admin can add it, it reloads, and a crash stays inside it.
 
 ## Consequences
 
-- Mobs ([#9](https://github.com/orewyn/fallow/issues/9)) and redstone ([#13](https://github.com/orewyn/fallow/issues/13)) no longer wait for issue 3. Terrain ([#6](https://github.com/orewyn/fallow/issues/6)) does.
+- Mobs ([#9](https://github.com/orewyn/fallow/issues/9)), redstone ([#13](https://github.com/orewyn/fallow/issues/13)) and terrain ([#6](https://github.com/orewyn/fallow/issues/6)) no longer wait for issue 3.
 - The mob figures are those of the ADR and were not measured again. The first port of a mob measures a herd of 1,000 zombies.
