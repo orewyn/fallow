@@ -2216,7 +2216,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "orewyn"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#8c4df77a64591194f2e8cbae0ad65d142e5bf8de"
+source = "git+https://github.com/orewyn/orewyn#1e3235fe06a44240e0657a1ab8e381107208e5bf"
 dependencies = [
  "aes",
  "anyhow",
@@ -2282,7 +2282,7 @@ dependencies = [
 [[package]]
 name = "orewyn-macros"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#8c4df77a64591194f2e8cbae0ad65d142e5bf8de"
+source = "git+https://github.com/orewyn/orewyn#1e3235fe06a44240e0657a1ab8e381107208e5bf"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2294,7 +2294,7 @@ dependencies = [
 [[package]]
 name = "orewyn-sdk"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#8c4df77a64591194f2e8cbae0ad65d142e5bf8de"
+source = "git+https://github.com/orewyn/orewyn#1e3235fe06a44240e0657a1ab8e381107208e5bf"
 dependencies = [
  "orewyn",
  "orewyn-macros",
@@ -2305,7 +2305,7 @@ dependencies = [
 [[package]]
 name = "orewyn-shared"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#8c4df77a64591194f2e8cbae0ad65d142e5bf8de"
+source = "git+https://github.com/orewyn/orewyn#1e3235fe06a44240e0657a1ab8e381107208e5bf"
 dependencies = [
  "dlmalloc",
  "libm",
