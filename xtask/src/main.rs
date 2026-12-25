@@ -1,0 +1,49 @@
+//! Developer tasks. Run with `cargo xtask <task>`.
+#![allow(clippy::print_stderr, reason = "a command line tool talks to its user")]
+
+mod check;
+mod commit_msg;
+mod hooks;
+mod merge;
+mod standards;
+mod workspace;
+
+use std::path::PathBuf;
+
+use anyhow::{Result, bail};
+
+const USAGE: &str = "usage: cargo xtask <task>
+
+tasks:
+  check [--changed] [--fast]
+                        --changed: lint what differs from origin/main and run only the tests of the
+                        changed files; --fast: no tests. Without --changed it is the full check, which
+                        needs OREWYN_FULL_CHECK=1 (the thread that watches main). Installs the git hooks
+  merge <number>        squash merge a pull request, unless main is failing
+  main <status | red <reason> | green>
+                        say whether main passes the full check; red pauses merges
+  commit-msg <file>     check a commit message (the commit-msg hook)
+  install-hooks         use the git hooks in .githooks/ (cargo xtask check does this too)";
+
+fn main() -> Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let (task, rest) = args
+        .split_first()
+        .map_or(("", &[][..]), |(t, r)| (t.as_str(), r));
+    match task {
+        "check" => check::run(rest),
+        "merge" => merge::run(rest),
+        "main" => merge::main_state(rest),
+        "commit-msg" => commit_msg::run(rest),
+        "install-hooks" => hooks::install(),
+        _ => bail!("unknown task {task:?}\n\n{USAGE}"),
+    }
+}
+
+/// The workspace root, one level above this crate's manifest.
+fn workspace_root() -> PathBuf {
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    manifest
+        .parent()
+        .map_or_else(|| manifest.clone(), PathBuf::from)
+}

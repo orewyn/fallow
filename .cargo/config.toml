@@ -1,0 +1,26 @@
+[alias]
+xtask = "run --quiet --package xtask --"
+
+# `cargo xtask check` parses every hand-written Rust file.
+[profile.dev.package.proc-macro2]
+opt-level = 3
+[profile.dev.package.syn]
+opt-level = 3
+
+# The plugin SDK is a git dependency of a private repository: fetch it with the
+# git command line, which has your credentials.
+[net]
+git-fetch-with-cli = true
+
+# The scenario tests compile the plugin inside the test. Unoptimised, that
+# compiler is many times slower.
+[profile.dev.package.cranelift-codegen]
+opt-level = 3
+[profile.dev.package.cranelift-frontend]
+opt-level = 3
+[profile.dev.package.regalloc2]
+opt-level = 3
+[profile.dev.package.wasmparser]
+opt-level = 3
+[profile.dev.package.orewyn]
+opt-level = 2

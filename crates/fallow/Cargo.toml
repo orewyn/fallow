@@ -1,0 +1,22 @@
+[package]
+name = "fallow"
+description = "Vanilla features that a server runs without and a survival server wants."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# A plugin is a WebAssembly component (cdylib); the rlib lets `cargo test` link it.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+orewyn = { workspace = true, features = ["extension"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
+
+[lints]
+workspace = true
