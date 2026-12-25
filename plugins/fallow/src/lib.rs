@@ -1,0 +1,70 @@
+//! The package `fallow`: every plugin of every part.
+//!
+//! Each module is the `plugin.rs` of a part's own package, so no code is
+//! written twice.
+#![no_std]
+#![forbid(unsafe_code)]
+
+#[path = "../../fallow-advancements/src/plugin.rs"]
+mod advancements;
+#[path = "../../fallow-archaeology/src/plugin.rs"]
+mod archaeology;
+#[path = "../../fallow-commands/src/plugin.rs"]
+mod commands;
+#[path = "../../fallow-copper/src/plugin.rs"]
+mod copper;
+#[path = "../../fallow-crafting/src/plugin.rs"]
+mod crafting;
+#[path = "../../fallow-daylight/src/plugin.rs"]
+mod daylight;
+#[path = "../../fallow-fire/src/plugin.rs"]
+mod fire;
+#[path = "../../fallow-fishing/src/plugin.rs"]
+mod fishing;
+#[path = "../../fallow-growth/src/plugin.rs"]
+mod growth;
+#[path = "../../fallow-hunger/src/plugin.rs"]
+mod hunger;
+#[path = "../../fallow-loot/src/plugin.rs"]
+mod loot;
+#[path = "../../fallow-maps/src/plugin.rs"]
+mod maps;
+#[path = "../../fallow-mobs/src/plugin.rs"]
+mod mobs;
+#[path = "../../fallow-portals/src/plugin.rs"]
+mod portals;
+#[path = "../../fallow-recipe-book/src/plugin.rs"]
+mod recipe_book;
+#[path = "../../fallow-redstone/src/plugin.rs"]
+mod redstone;
+#[path = "../../fallow-sculk/src/plugin.rs"]
+mod sculk;
+#[path = "../../fallow-statistics/src/plugin.rs"]
+mod statistics;
+#[path = "../../fallow-trials/src/plugin.rs"]
+mod trials;
+#[path = "../../fallow-world-gen/src/plugin.rs"]
+mod world_gen;
+
+orewyn::export!(
+    advancements::Advancements,
+    archaeology::Archaeology,
+    commands::Commands,
+    copper::Copper,
+    crafting::Crafting,
+    daylight::Daylight,
+    fire::Fire,
+    fishing::Fishing,
+    growth::Growth,
+    hunger::Hunger,
+    loot::Loot,
+    maps::Maps,
+    mobs::Mobs,
+    portals::Portals,
+    recipe_book::RecipeBook,
+    redstone::Redstone,
+    sculk::Sculk,
+    statistics::Statistics,
+    trials::Trials,
+    world_gen::WorldGen,
+);

@@ -38,11 +38,13 @@ No part needs another today. Where vanilla joins two of them, such as a hopper t
 
 ## Two crates for each part
 
-```
-crates/fallow-mobs     the library: the rules, on the SDK, with no plugin in it
-plugins/fallow-mobs    the plugin: a manifest and handlers that call the library
-plugins/fallow         one package with every plugin ID
-```
+| Folder | Package | Holds |
+|---|---|---|
+| `crates/fallow-mobs` | `fallow-mobs` | The library: the rules, on the SDK, with no plugin in it |
+| `plugins/fallow-mobs` | `fallow-mobs-plugin` | The plugin: a manifest and handlers that call the library |
+| `plugins/fallow` | `fallow` | One package with every plugin ID |
+
+The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR i0004](../adr/i0004-the-layout-of-the-parts.md)). [`examples/one-library`](../../examples/one-library) is a plugin that links one library without its plugin.
 
 - A library exports no plugin, so any plugin can link one, or several.
 - A library takes what differs as a parameter and names no plugin. The behaviours of mobs name no mob: "follow the player who holds food" is one function for a cow and for the pet of a minigame.

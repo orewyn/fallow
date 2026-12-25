@@ -1,0 +1,7 @@
+# The plugin of the part `fallow-world-gen`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:world-gen"
+version = "0.1.0"
+kind = "extension"

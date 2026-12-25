@@ -1,0 +1,19 @@
+[package]
+name = "fallow-loot-plugin"
+description = "The plugin fallow:loot."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fallow-loot.workspace = true
+orewyn = { workspace = true, features = ["extension"] }
+
+[lints]
+workspace = true

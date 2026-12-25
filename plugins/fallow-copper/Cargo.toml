@@ -1,0 +1,19 @@
+[package]
+name = "fallow-copper-plugin"
+description = "The plugin fallow:copper."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fallow-copper.workspace = true
+orewyn = { workspace = true, features = ["extension"] }
+
+[lints]
+workspace = true
