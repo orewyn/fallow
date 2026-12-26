@@ -974,6 +974,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-fishing"
+version = "0.0.1"
+dependencies = [
+ "fallow-fishing",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-one-library"
 version = "0.0.1"
 dependencies = [
@@ -1000,6 +1008,7 @@ dependencies = [
 name = "fallow-fishing"
 version = "0.0.1"
 dependencies = [
+ "libm",
  "orewyn-sdk",
 ]
 
@@ -2274,7 +2283,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "orewyn"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#c1de6a502beefec0bb4e08cca91f5307100e2be7"
+source = "git+https://github.com/orewyn/orewyn#e34810a84df277760c0e9158d79817bc04e78528"
 dependencies = [
  "aes",
  "anyhow",
@@ -2340,7 +2349,7 @@ dependencies = [
 [[package]]
 name = "orewyn-macros"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#c1de6a502beefec0bb4e08cca91f5307100e2be7"
+source = "git+https://github.com/orewyn/orewyn#e34810a84df277760c0e9158d79817bc04e78528"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2352,7 +2361,7 @@ dependencies = [
 [[package]]
 name = "orewyn-sdk"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#c1de6a502beefec0bb4e08cca91f5307100e2be7"
+source = "git+https://github.com/orewyn/orewyn#e34810a84df277760c0e9158d79817bc04e78528"
 dependencies = [
  "orewyn",
  "orewyn-macros",
@@ -2363,7 +2372,7 @@ dependencies = [
 [[package]]
 name = "orewyn-shared"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#c1de6a502beefec0bb4e08cca91f5307100e2be7"
+source = "git+https://github.com/orewyn/orewyn#e34810a84df277760c0e9158d79817bc04e78528"
 dependencies = [
  "dlmalloc",
  "libm",
