@@ -1,5 +1,6 @@
 //! The plugin `fallow:daylight`, which this package and `plugins/fallow` compile.
 
+use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -7,6 +8,7 @@ use orewyn::prelude::*;
 #[derive(Default)]
 pub(crate) struct Daylight {
     rules: fallow_daylight::Daylight,
+    sleep: fallow_daylight::Sleep,
 }
 
 #[orewyn::handlers(id = "fallow:daylight")]
@@ -27,12 +29,43 @@ impl Daylight {
         self.rules.remove(&event.world);
     }
 
+    #[orewyn::on_world("orewyn:world/player-entered")]
+    fn entered(&mut self, _ctx: &mut Ctx, event: &WorldEvent) {
+        self.sleep.entered(event.player, &event.world);
+    }
+
+    #[orewyn::on_world("orewyn:world/player-left")]
+    fn left(&mut self, _ctx: &mut Ctx, event: &WorldEvent) {
+        // A player that goes to another world of this instance stays.
+        if event.other_world.is_empty() {
+            self.sleep.left(event.player);
+        }
+    }
+
+    #[orewyn::use_block]
+    fn rest(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        player: PlayerHandle,
+        _face: u8,
+        item: &str,
+    ) -> bool {
+        // Only on request, as the day: else orewyn's beds answer the click.
+        ctx.setting_as("sleep") == Some(true) && self.sleep.use_block(ctx, level, at, player, item)
+    }
+
     #[orewyn::timer]
     fn day(&mut self, ctx: &mut Ctx, _name: &str) {
         // Only on request: orewyn's own day runs unless `vanilla:daylight` is off, and both
         // at once would run it twice.
         if ctx.setting_as("run") == Some(true) {
             self.rules.tick(ctx);
+        }
+        // After the day, so that the morning of a skipped night holds.
+        if ctx.setting_as("sleep") == Some(true) {
+            self.sleep.tick(ctx);
         }
     }
 }

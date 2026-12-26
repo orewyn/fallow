@@ -26,6 +26,3 @@ Where fire can stay, soul fire, and lighting with flint and steel, fire charges,
 
 - Fire raises no block events, so no plugin can cancel it.
 - TNT that burns is not primed.
-- Every world burns as on normal difficulty.
-- The blocks that burn for ever are those of the overworld, also in the End.
-- Data packs that add biomes shift the climate and humidity that are read.
