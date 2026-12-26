@@ -1,5 +1,5 @@
 //! The order in which a served world decorates its chunks
-//! ([ADR 0370](https://github.com/orewyn/orewyn/blob/main/docs/adr/0370-served-chunks-are-decorated-once-in-a-colour-order.md)).
+//! (ADR-0018).
 //!
 //! Chunks have 9 colours, by `x mod 3` and `z mod 3`, and every chunk of one colour is decorated
 //! before any of the next. Two chunks of one colour are 3 apart, so their 3 by 3 chunks never

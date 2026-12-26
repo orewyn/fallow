@@ -1,4 +1,4 @@
-# i0052. Packages are built for speed
+# ADR-0013. Packages are built for speed
 
 Status: accepted
 

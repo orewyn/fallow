@@ -1,16 +1,16 @@
-# i0003. Every part runs as WebAssembly
+# ADR-0004. Every part runs as WebAssembly
 
 Status: accepted
 
 ## Context
 
-[i0002.2](i0002.2-fallow-uses-webassembly-and-the-public-sdk.md) makes fallow WebAssembly until somebody has measured what that costs. The measure is the native code that orewyn runs today, on the same machine.
+[ADR-0003](ADR-0003-fallow-uses-webassembly-and-the-public-sdk.md) makes fallow WebAssembly until somebody has measured what that costs. The measure is the native code that orewyn runs today, on the same machine.
 
 | Work | Native | WebAssembly | Times |
 |---|---|---|---|
-| Goals of one mob for a tick ([orewyn ADR i0205](https://github.com/orewyn/orewyn/blob/main/docs/adr/i0205-goals-and-brains-run-in-the-mob-s-own-code.md)) | 39 ns | 136 ns | 3.5 |
-| Brain of one mob for a tick (same ADR) | 119 ns | 348 ns | 2.9 |
-| 100 repeater clocks for a tick ([orewyn ADR i1532](https://github.com/orewyn/orewyn/blob/main/docs/adr/i1532-plugins-give-blocks-their-behaviour.md)) | 4.3 ms | 8.6 ms | 2.0 |
+| Goals of one mob for a tick | 39 ns | 136 ns | 3.5 |
+| Brain of one mob for a tick | 119 ns | 348 ns | 2.9 |
+| 100 repeater clocks for a tick | 4.3 ms | 8.6 ms | 2.0 |
 | Terrain of one chunk | 8.4 ms | 24.1 ms | 2.9 |
 | `features_cost`, one worker, for each chunk | 49.5 ms | 120 ms | 2.4 |
 
@@ -30,4 +30,4 @@ Terrain and features are medians of five runs on a noisy machine. The blocks of 
 ## Consequences
 
 - Mobs ([#9](https://github.com/orewyn/fallow/issues/9)), redstone ([#13](https://github.com/orewyn/fallow/issues/13)) and terrain ([#6](https://github.com/orewyn/fallow/issues/6)) no longer wait for issue 3.
-- The mob figures are those of the ADR and were not measured again. The first mob of a plugin measures a herd of 1,000 zombies.
+- The mob figures are orewyn's and were not measured again. The first mob of a plugin measures a herd of 1,000 zombies.
