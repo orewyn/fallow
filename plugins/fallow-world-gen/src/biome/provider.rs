@@ -89,27 +89,23 @@ impl MultiNoise {
 }
 
 impl MultiNoise {
-    /// The nearest leaf of each point of `volume` and its distance, in index order.
-    fn nearest_leaves(
-        &self,
-        volume: &Volume,
-        target: impl Fn(usize) -> TargetPoint,
-    ) -> Vec<(usize, i64)> {
+    /// The nearest leaf of each target and its distance, where each run of `height` targets
+    /// is a column.
+    fn nearest_leaves(&self, targets: &[TargetPoint], height: usize) -> Vec<(usize, i64)> {
         let (mut last, mut column) = (SearchMemory::default(), ColumnMemory::default());
-        let mut found = Vec::with_capacity(volume.size());
+        let mut found = Vec::with_capacity(targets.len());
         // The index runs along Y first, so a column is a run of `size_y` points.
-        for start in (0..volume.size()).step_by(volume.size_y.max(1)) {
-            let rows = start..start + volume.size_y;
-            let first = target(start).array();
+        for rows in targets.chunks(height.max(1)) {
+            let first = rows[0].array();
             // Only the depth may differ, or the column has no shared answer.
-            let flat = rows.clone().all(|i| {
-                let mut other = target(i).array();
+            let flat = rows.iter().all(|t| {
+                let mut other = t.array();
                 other[4] = first[4];
                 other == first
             });
-            let depths = rows.clone().map(|i| target(i).values[4]);
+            let depths = rows.iter().map(|t| t.values[4]);
             if !(flat && self.source.column(first, depths, &mut column, &mut found)) {
-                found.extend(rows.map(|i| self.source.nearest(target(i), &mut last)));
+                found.extend(rows.iter().map(|&t| self.source.nearest(t, &mut last)));
             }
         }
         found
@@ -128,13 +124,15 @@ impl BiomeProvider for MultiNoise {
     fn biome_remembering(&self, qx: i32, qy: i32, qz: i32, memory: &mut SearchMemory) -> Arc<str> {
         let (x, y, z) = (qx << 2, qy << 2, qz << 2);
         let target = TargetPoint::from_floats(Sampler::sample_values(&self.climate, x, y, z));
-        Arc::from(self.source.find(target, memory))
+        Arc::clone(self.source.find_shared(target, memory))
     }
 
     fn grid(&self, volume: &Volume) -> Vec<Arc<str>> {
         let values = Sampler::sample_volumes(&self.climate, volume);
-        let target = |i| TargetPoint::from_floats([0, 1, 2, 3, 4, 5].map(|k| values[k][i]));
-        let found = self.nearest_leaves(volume, target);
+        let targets: Vec<TargetPoint> = (0..volume.size())
+            .map(|i| TargetPoint::from_floats([0, 1, 2, 3, 4, 5].map(|k| values[k][i])))
+            .collect();
+        let found = self.nearest_leaves(&targets, volume.size_y);
         // Vanilla asks for the biomes of a chunk a chunk section at a time, then along X, Y
         // and Z, and the answer before decides an exact tie.
         let mut out = vec![None; volume.size()];
@@ -144,7 +142,7 @@ impl BiomeProvider for MultiNoise {
                 for y in section..volume.size_y.min(section + SECTION) {
                     for z in 0..volume.size_z {
                         let i = volume.index(x, y, z);
-                        let leaf = self.source.prefer(last, found[i], target(i));
+                        let leaf = self.source.prefer(last, found[i], targets[i]);
                         last = Some(leaf);
                         out[i] = Some(Arc::clone(self.source.biome_of(leaf)));
                     }
