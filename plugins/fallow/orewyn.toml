@@ -501,6 +501,9 @@ request = [
     "host:worlds/read",
 ]
 
+[plugin.blocks]
+"minecraft:brewing_stand" = ["brew"]
+
 [[plugin]]
 id = "fallow:advancements"
 version = "0.1.0"

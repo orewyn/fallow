@@ -22,6 +22,7 @@ fallow-daylight = { path = "plugins/fallow-daylight", features = ["library"] }
 fallow-fire = { path = "plugins/fallow-fire", features = ["library"] }
 fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
 fallow-growth = { path = "plugins/fallow-growth", features = ["library"] }
+fallow-crafting = { path = "plugins/fallow-crafting", features = ["library"] }
 fallow-hunger = { path = "plugins/fallow-hunger", features = ["library"] }
 fallow-loot = { path = "plugins/fallow-loot", features = ["library"] }
 fallow-portals = { path = "plugins/fallow-portals", features = ["library"] }
