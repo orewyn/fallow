@@ -35,6 +35,25 @@ fn blocks_are_set_and_filled_with_vanillas_words() {
 }
 
 #[test]
+fn the_default_game_mode_is_set_with_vanillas_words() {
+    Scenario::new()
+        .plugin_under_test()
+        .player("alice")
+        .operator("alice", 4)
+        .at(
+            10,
+            "alice",
+            Action::Command("defaultgamemode creative".into()),
+        )
+        .steps(20)
+        .assert(|view| {
+            let said = said(view, "alice");
+            let message = "The default game mode is now Creative Mode";
+            assert!(said.contains(message), "{said}");
+        });
+}
+
+#[test]
 fn players_are_teleported_with_vanillas_words() {
     let mut scenario = Scenario::new()
         .plugin_under_test()

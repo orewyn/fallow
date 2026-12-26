@@ -57,6 +57,16 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:commands/defaultgamemode"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:worlds/manage",
+]
+
+[[plugin]]
 id = "fallow:commands/gamemode"
 version = "0.1.0"
 

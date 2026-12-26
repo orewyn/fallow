@@ -1,7 +1,8 @@
 //! The commands that act on players: `/gamemode`, `/give`, `/clear` and `/effect`.
 
 use fallow_commands::{
-    NewEffect, clear_items, clear_said, give, give_effect, set_game_mode_of, take_effects,
+    NewEffect, clear_items, clear_said, give, give_effect, set_default_mode, set_game_mode_of,
+    take_effects,
 };
 use orewyn::prelude::*;
 
@@ -10,6 +11,28 @@ fn targets(cmd: &Command, named: Option<Vec<PlayerHandle>>) -> Result<Vec<Player
     match named {
         Some(players) => Ok(players),
         None => Ok(Vec::from([cmd.player()?])),
+    }
+}
+
+/// `/defaultgamemode`.
+#[orewyn::plugin(id = "fallow:commands/defaultgamemode")]
+pub(crate) struct DefaultGameModeCommand;
+
+#[orewyn::handlers(id = "fallow:commands/defaultgamemode")]
+impl DefaultGameModeCommand {
+    /// Sets the game mode of new players
+    #[orewyn::command(
+        "defaultgamemode <mode:survival|creative|adventure|spectator>",
+        level = 2
+    )]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn defaultgamemode(&mut self, ctx: &mut Ctx, cmd: &Command, mode: &str) -> Result<(), Error> {
+        let Some(mode) = GameMode::parse(mode) else {
+            return Ok(());
+        };
+        let said = set_default_mode(ctx, mode)?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 }
 
