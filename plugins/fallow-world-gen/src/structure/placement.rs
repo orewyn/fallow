@@ -7,10 +7,14 @@ use alloc::string::String;
 
 use serde_json::Value;
 
-use super::data::{Catalog, biome_set};
+use super::data::biome_set;
 use super::json::{full_id, int, path, text};
 use crate::data::DataError;
 use crate::random::{LegacyRandom, RandomSource};
+
+mod query;
+
+pub use query::PlacementQuery;
 
 /// How the frequency of a placement thins its chunks (`FrequencyReductionMethod`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -154,15 +158,20 @@ pub fn potential_chunk(
     let (gx, gz) = (x.div_euclid(spacing), z.div_euclid(spacing));
     let mut random = salted_random(seed, gx, gz, salt);
     let limit = spacing - separation;
-    let mut draw = || match spread {
+    let dx = cell_offset(&mut random, limit, spread);
+    let dz = cell_offset(&mut random, limit, spread);
+    (gx * spacing + dx, gz * spacing + dz)
+}
+
+/// One axis of the offset of a cell's chunk, in `0..limit`.
+fn cell_offset(random: &mut LegacyRandom, limit: i32, spread: Spread) -> i32 {
+    match spread {
         Spread::Linear => random.next_int_bounded(limit),
         Spread::Triangular => {
             let first = random.next_int_bounded(limit);
             i32::midpoint(first, random.next_int_bounded(limit))
         }
-    };
-    let (dx, dz) = (draw(), draw());
-    (gx * spacing + dx, gz * spacing + dz)
+    }
 }
 
 /// Whether the frequency reducer keeps chunk `(x, z)`.
@@ -183,49 +192,5 @@ fn frequent_enough(p: &Placement, seed: i64, (x, z): (i32, i32)) -> bool {
         Reducer::LegacyType3 => {
             large_feature_random(seed, x, z).next_double() < f64::from(p.frequency)
         }
-    }
-}
-
-/// Answers where sets may start, for one seed. `on_ring` says whether a chunk is a ring
-/// position of a ring set, by set index.
-pub struct PlacementQuery<'a> {
-    /// The data.
-    pub catalog: &'a Catalog,
-    /// The world seed.
-    pub seed: i64,
-    /// Whether a chunk is a ring position of a set.
-    pub on_ring: &'a dyn Fn(usize, (i32, i32)) -> bool,
-}
-
-impl PlacementQuery<'_> {
-    /// `StructurePlacement.isStructureChunk` of set `set`.
-    #[must_use]
-    pub fn is_structure_chunk(&self, set: usize, chunk: (i32, i32)) -> bool {
-        let Some(s) = self.catalog.sets.get(set) else {
-            return false;
-        };
-        let p = &s.placement;
-        let proposed = match &p.grid {
-            Grid::RandomSpread {
-                spacing,
-                separation,
-                spread,
-            } => {
-                potential_chunk(self.seed, p.salt, (*spacing, *separation, *spread), chunk) == chunk
-            }
-            Grid::Rings { .. } => (self.on_ring)(set, chunk),
-        };
-        proposed && frequent_enough(p, self.seed, chunk) && !self.excluded(p, chunk)
-    }
-
-    fn excluded(&self, p: &Placement, (x, z): (i32, i32)) -> bool {
-        let Some((other, range)) = &p.exclusion else {
-            return false;
-        };
-        let Some(other) = self.catalog.set(other) else {
-            return false;
-        };
-        (x - range..=x + range)
-            .any(|tx| (z - range..=z + range).any(|tz| self.is_structure_chunk(other, (tx, tz))))
     }
 }

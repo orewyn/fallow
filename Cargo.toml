@@ -13,8 +13,10 @@ publish = false
 # Every external dependency is stated here once; a crate takes it with
 # `workspace = true`. `cargo xtask check` enforces that.
 [workspace.dependencies]
+allocation-counter = "0.8.1"
 anyhow = "1.0.105"
 fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
+fallow-statistics = { path = "plugins/fallow-statistics", features = ["library"] }
 fallow-world-gen = { path = "plugins/fallow-world-gen", features = ["library"] }
 libm = "0.2.16"
 md-5 = { version = "0.11.0", default-features = false }
@@ -141,16 +143,12 @@ opt-level = 3
 opt-level = 3
 debug = false
 
+# The generator is measurably faster at 3 than at "s", for half a megabyte more. One level for
+# every package, so that no dependency of a hot path is left small; `cargo xtask check` holds it.
 [profile.release]
-# A small component that stops at the first panic.
-opt-level = "s"
+opt-level = 3
+# Stops at the first panic.
 panic = "abort"
 lto = true
+codegen-units = 1
 strip = true
-
-# The generator is measurably faster at 3 than at "s", for half a megabyte more.
-[profile.release.package.fallow-world-gen]
-opt-level = 3
-
-[profile.release.package.orewyn-shared]
-opt-level = 3

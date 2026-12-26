@@ -30,6 +30,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 No part needs another today. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
+[`fallow-statistics`](../../plugins/fallow-statistics) replaces orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; its README lists what the SDK does not let it count yet ([ADR i0025](../adr/i0025-statistics-count-from-events.md)).
+
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys

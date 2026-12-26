@@ -61,9 +61,7 @@ Most rules are enforced by `cargo xtask check` and the git hooks: formatting, cl
 One thread watches main; every other thread checks only what it changed.
 
 - The watching thread runs `OREWYN_FULL_CHECK=1 cargo xtask check` on the latest `origin/main`, and again when main has moved. It runs nothing older than the latest main.
-- When it fails: `cargo xtask main red "<what fails, at which commit>"`, then have another thread fix it. Merges are paused until `cargo xtask main green`, after a full check that passes.
-- The pull request that fixes main takes the label `fixes-main` (`gh api repos/{owner}/{repo}/issues/<number>/labels -f 'labels[]=fixes-main'`), so `cargo xtask merge` lets it through.
-- `cargo xtask main status` says whether merges are paused.
+- When it fails, the failure is fixed in a pull request of its own. Merges are not paused while main is broken.
 
 ## Template
 

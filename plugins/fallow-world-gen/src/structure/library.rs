@@ -1,15 +1,15 @@
 //! The pools and templates that assembly reads, of the data packs and of one data directory.
 
 use crate::fs::PathBuf;
-use crate::sync::RefCell;
+use crate::sync::{Mutex, RefCell};
 use alloc::borrow::ToOwned as _;
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
+use core::convert::Infallible;
 
 use orewyn::chunks::behaviour::DataPacks;
-use serde_json::Value;
 
 use super::data::read_json;
 use super::geom::{BBox, Direction, Pos, Rotation};
@@ -17,12 +17,24 @@ use super::pool::{Element, ElementKind, Pool, parse_pool};
 use super::template::{Jigsaw, Template};
 use crate::data::{DataError, packed, vanilla_name};
 use crate::random::{LegacyRandom, RandomSource};
+use crate::shared::Shared;
+
+/// What was read of the files of one data directory, never of a data pack.
+#[derive(Default)]
+struct Disk {
+    pools: Mutex<BTreeMap<String, Option<Arc<Pool>>>>,
+    templates: Mutex<BTreeMap<String, Arc<Template>>>,
+}
+
+/// Shared by the libraries of all workers, so that each file is read and parsed once.
+static DISK: Shared<PathBuf, Disk> = Shared::new();
 
 /// The pools and templates of one data directory, loaded on first use.
 pub struct Library {
     pub(super) root: PathBuf,
     /// The data packs that win over `root`.
     packs: Option<Arc<dyn DataPacks>>,
+    disk: Arc<Disk>,
     pools: RefCell<BTreeMap<String, Option<Arc<Pool>>>>,
     templates: RefCell<BTreeMap<String, Arc<Template>>>,
     max_sizes: RefCell<BTreeMap<String, i32>>,
@@ -33,8 +45,13 @@ impl Library {
     /// A library over `data/vanilla/<version>/data/minecraft`.
     #[must_use]
     pub fn new(root: PathBuf) -> Self {
+        let disk = match DISK.get(&root, || Ok::<_, Infallible>(Disk::default())) {
+            Ok(disk) => disk,
+            Err(never) => match never {},
+        };
         Self {
             root,
+            disk,
             packs: None,
             pools: RefCell::default(),
             templates: RefCell::default(),
@@ -50,18 +67,29 @@ impl Library {
         self
     }
 
-    fn pool_json(&self, id: &str) -> Result<Option<Value>, DataError> {
-        if let Some(found) = packed(self.packs.as_ref(), "worldgen/template_pool", id) {
-            return found.map(Some);
+    fn disk_pool(&self, id: &str) -> Result<Option<Arc<Pool>>, DataError> {
+        if let Some(p) = self.disk.pools.lock().get(id) {
+            return Ok(p.clone());
         }
         let file = vanilla_name(id).map(|name| {
             self.root
                 .join(format!("worldgen/template_pool/{name}.json"))
         });
-        match file {
-            Some(file) if file.exists() => read_json(&file).map(Some),
-            _ => Ok(None),
+        let pool = match file {
+            Some(file) if file.exists() => Some(Arc::new(parse_pool(&read_json(&file)?, id)?)),
+            _ => None,
+        };
+        let mut pools = self.disk.pools.lock();
+        Ok(pools.entry(id.to_owned()).or_insert(pool).clone())
+    }
+
+    fn disk_template(&self, id: &str) -> Result<Arc<Template>, DataError> {
+        if let Some(t) = self.disk.templates.lock().get(id) {
+            return Ok(Arc::clone(t));
         }
+        let t = Arc::new(Template::load(&self.root, id)?);
+        let mut templates = self.disk.templates.lock();
+        Ok(Arc::clone(templates.entry(id.to_owned()).or_insert(t)))
     }
 
     /// The pool `id`, or `None` when neither the data packs nor the data have one.
@@ -72,9 +100,9 @@ impl Library {
         if let Some(p) = self.pools.borrow().get(id) {
             return Ok(p.clone());
         }
-        let pool = match self.pool_json(id)? {
-            Some(json) => Some(Arc::new(parse_pool(&json, id)?)),
-            None => None,
+        let pool = match packed(self.packs.as_ref(), "worldgen/template_pool", id) {
+            Some(json) => Some(Arc::new(parse_pool(&json?, id)?)),
+            None => self.disk_pool(id)?,
         };
         self.pools.borrow_mut().insert(id.to_owned(), pool.clone());
         Ok(pool)
@@ -88,10 +116,10 @@ impl Library {
         if let Some(t) = self.templates.borrow().get(id) {
             return Ok(Arc::clone(t));
         }
-        let t = Arc::new(match packed(self.packs.as_ref(), "structure", id) {
-            Some(json) => Template::parse(&json?, id)?,
-            None => Template::load(&self.root, id)?,
-        });
+        let t = match packed(self.packs.as_ref(), "structure", id) {
+            Some(json) => Arc::new(Template::parse(&json?, id)?),
+            None => self.disk_template(id)?,
+        };
         self.templates
             .borrow_mut()
             .insert(id.to_owned(), Arc::clone(&t));
@@ -160,17 +188,20 @@ impl Library {
                 Some(first) => self.jigsaws(first, pos, rotation, random)?,
                 None => Vec::new(),
             },
-            ElementKind::Feature(_) => vec![Jigsaw {
-                pos,
-                front: Direction::Down,
-                top: Direction::South,
-                rollable: true,
-                name: None,
-                pool: "minecraft:empty".to_owned(),
-                target: "minecraft:empty".to_owned(),
-                placement_priority: 0,
-                selection_priority: 0,
-            }],
+            ElementKind::Feature(_) => {
+                let empty: Arc<str> = Arc::from("minecraft:empty");
+                vec![Jigsaw {
+                    pos,
+                    front: Direction::Down,
+                    top: Direction::South,
+                    rollable: true,
+                    name: None,
+                    pool: Arc::clone(&empty),
+                    target: empty,
+                    placement_priority: 0,
+                    selection_priority: 0,
+                }]
+            }
             ElementKind::Empty => Vec::new(),
         })
     }

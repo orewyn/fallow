@@ -7,13 +7,15 @@ use alloc::vec::Vec;
 use super::Ground;
 use super::Piece;
 use super::alias::Aliases;
+use super::blocks::{Blocks, Placed};
+use super::candidates::Attempt;
 use super::space::Free;
 use crate::data::DataError;
-use crate::random::{LegacyRandom, RandomSource};
+use crate::random::LegacyRandom;
 use crate::structure::geom::{BBox, Rotation, add, sub};
 use crate::structure::heights::Surface;
-use crate::structure::pool::{Element, ElementKind};
-use crate::structure::template::Jigsaw;
+use crate::structure::pool::Element;
+use crate::structure::template::Template;
 
 /// A piece waiting for its children.
 #[derive(Clone, Copy)]
@@ -30,15 +32,17 @@ pub(super) struct Assembly<'c> {
     pub(super) random: LegacyRandom,
     pub(super) max_depth: i32,
     pub(super) expansion_hack: bool,
+    /// The jigsaw of every feature element.
+    pub(super) feature: Arc<Template>,
     pub(super) free: Vec<Free>,
     pub(super) pieces: Vec<Piece>,
     pub(super) queue: BTreeMap<i32, VecDeque<State>>,
 }
 
 /// The jigsaw being connected, and what is computed once for it.
-pub(super) struct Source {
+pub(super) struct Source<'t> {
     pub(super) state: State,
-    pub(super) jigsaw: Jigsaw,
+    pub(super) jigsaw: Placed<'t>,
     /// The position the child's jigsaw must take.
     pub(super) target: [i32; 3],
     pub(super) local_y: i32,
@@ -61,16 +65,15 @@ impl Assembly<'_> {
             piece.bbox,
             piece.ground_level_delta,
         );
-        let jigsaws =
-            self.ground
-                .library()
-                .jigsaws(&element, position, rotation, &mut self.random)?;
+        let blocks = self.blocks(&element, rotation)?;
+        let jigsaws = blocks.shuffled(position, &mut self.random);
         let mut inside = None;
         for jigsaw in jigsaws {
             let target = add(jigsaw.pos, jigsaw.front.step());
-            let Some(candidates) = self.candidates(&jigsaw.pool, state.depth)? else {
+            let Some(pools) = self.pools(&jigsaw.data.pool)? else {
                 continue;
             };
+            let candidates = self.order(&pools, state.depth);
             let free = if bbox.contains(target) {
                 *inside.get_or_insert_with(|| {
                     self.free.push(Free::new(bbox, Vec::new()));
@@ -95,56 +98,12 @@ impl Assembly<'_> {
         Ok(())
     }
 
-    /// The elements to try for a jigsaw of pool `id`, in order; `None` skips the jigsaw.
-    fn candidates(&mut self, id: &str, depth: i32) -> Result<Option<Vec<Arc<Element>>>, DataError> {
-        let library = self.ground.library();
-        let id = self.aliases.lookup(id);
-        let empty = "minecraft:empty";
-        let Some(pool) = library.pool(id)? else {
-            return Ok(None);
-        };
-        if pool.elements.is_empty() && id != empty {
-            return Ok(None);
-        }
-        let Some(fallback) = library.pool(&pool.fallback)? else {
-            return Ok(None);
-        };
-        if fallback.elements.is_empty() && pool.fallback != empty {
-            return Ok(None);
-        }
-        let mut out = Vec::new();
-        if depth != self.max_depth {
-            out.clone_from(&pool.elements);
-            self.random.shuffle(&mut out);
-        }
-        let mut rest = fallback.elements.clone();
-        self.random.shuffle(&mut rest);
-        out.append(&mut rest);
-        Ok(Some(out))
-    }
-
-    fn try_candidates(
-        &mut self,
-        source: &mut Source,
-        candidates: &[Arc<Element>],
-    ) -> Result<(), DataError> {
-        for element in candidates {
-            if matches!(element.kind, ElementKind::Empty) {
-                break;
-            }
-            let mut rotations = Rotation::ALL;
-            self.random.shuffle(&mut rotations);
-            for rotation in rotations {
-                if self.try_rotation(source, element, rotation)? {
-                    return Ok(());
-                }
-            }
-        }
-        Ok(())
+    fn blocks(&self, element: &Element, rotation: Rotation) -> Result<Blocks, DataError> {
+        Blocks::of(self.ground.library(), &self.feature, element, rotation)
     }
 
     /// `expandTo`: the height the box must have for the children it could hold inside.
-    fn expansion(&self, jigsaws: &[Jigsaw], hack_box: &BBox) -> Result<i32, DataError> {
+    fn expansion(&self, jigsaws: &[Placed<'_>], hack_box: &BBox) -> Result<i32, DataError> {
         if !self.expansion_hack || hack_box.y_span() > 16 {
             return Ok(0);
         }
@@ -154,7 +113,7 @@ impl Assembly<'_> {
                 continue;
             }
             let library = self.ground.library();
-            let id = self.aliases.lookup(&j.pool);
+            let id = self.aliases.lookup(&j.data.pool);
             let Some(pool) = library.pool(id)? else {
                 continue;
             };
@@ -165,7 +124,7 @@ impl Assembly<'_> {
         Ok(most)
     }
 
-    pub(super) fn base_height(&self, source: &mut Source) -> i32 {
+    pub(super) fn base_height(&self, source: &mut Source<'_>) -> i32 {
         if let Some(h) = source.base_height {
             return h;
         }
@@ -177,25 +136,25 @@ impl Assembly<'_> {
 
     /// Places `element` turned by `rotation` on the source jigsaw, if a jigsaw of it connects
     /// and the box fits.
-    fn try_rotation(
+    pub(super) fn try_rotation(
         &mut self,
-        source: &mut Source,
+        source: &mut Source<'_>,
         element: &Arc<Element>,
         rotation: Rotation,
-    ) -> Result<bool, DataError> {
+    ) -> Result<Attempt, DataError> {
         let library = self.ground.library();
-        let jigsaws = library.jigsaws(element, [0; 3], rotation, &mut self.random)?;
+        let blocks = self.blocks(element, rotation)?;
+        let jigsaws = blocks.shuffled([0; 3], &mut self.random);
         let hack_box = library.bounding_box(element, [0; 3], rotation)?;
-        let expand_to = self.expansion(&jigsaws, &hack_box)?;
+        // Only a box that fits needs it: growing a box never makes it fit.
+        let mut expand_to = None;
         for jigsaw in &jigsaws {
             if !can_attach(&source.jigsaw, jigsaw) {
                 continue;
             }
             let raw_position = sub(source.target, jigsaw.pos);
-            let raw = self
-                .ground
-                .library()
-                .bounding_box(element, raw_position, rotation)?;
+            // A box moves with its position.
+            let raw = hack_box.moved(raw_position);
             let delta = source.local_y - jigsaw.pos[1] + source.jigsaw.front.step()[1];
             let both_rigid = source.rigid && element.rigid;
             let box_y = if both_rigid {
@@ -205,12 +164,19 @@ impl Assembly<'_> {
             };
             let offset = box_y - raw.min[1];
             let mut bbox = raw.moved([0, offset, 0]);
+            if !self.free.get(source.free).is_some_and(|f| f.fits(&bbox)) {
+                continue;
+            }
+            let expand_to = match expand_to {
+                Some(height) => height,
+                None => *expand_to.insert(self.expansion(&jigsaws, &hack_box)?),
+            };
             if expand_to > 0 {
                 let new_height = (expand_to + 1).max(bbox.max[1] - bbox.min[1]);
                 bbox.max[1] = bbox.max[1].max(bbox.min[1] + new_height);
-            }
-            if !self.free.get(source.free).is_some_and(|f| f.fits(&bbox)) {
-                continue;
+                if !self.free.get(source.free).is_some_and(|f| f.fits(&bbox)) {
+                    continue;
+                }
             }
             let piece = Piece {
                 element: Arc::clone(element),
@@ -224,16 +190,20 @@ impl Assembly<'_> {
                 },
                 junctions: Vec::new(),
             };
-            self.attach(source, jigsaw, piece, delta);
-            return Ok(true);
+            self.attach(source, jigsaw.pos, piece, delta);
+            return Ok(Attempt::Placed);
         }
-        Ok(false)
+        Ok(Attempt::Failed(blocks.count()))
     }
 }
 
 /// `JigsawBlock.canAttach`.
-fn can_attach(source: &Jigsaw, target: &Jigsaw) -> bool {
+fn can_attach(source: &Placed<'_>, target: &Placed<'_>) -> bool {
     source.front == target.front.opposite()
-        && (source.rollable || source.top == target.top)
-        && target.name.as_ref().is_none_or(|n| *n == source.target)
+        && (source.data.rollable || source.top == target.top)
+        && target
+            .data
+            .name
+            .as_ref()
+            .is_none_or(|n| *n == source.data.target)
 }

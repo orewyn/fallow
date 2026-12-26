@@ -4,7 +4,7 @@ use super::grid::{DOWN, Node};
 use crate::features::State;
 use crate::features::feature::Ctx;
 use crate::random::WorldgenRandom;
-use crate::structure::coded::{BoxSpec, Frame};
+use crate::structure::coded::Frame;
 use crate::structure::geom::Pos;
 use crate::structure::piece::Site;
 
@@ -66,6 +66,11 @@ impl<'a, 'c> Painter<'a, 'c> {
         }
     }
 
+    /// Turns to another piece of the same building; the states stay.
+    pub(super) fn reframe(&mut self, frame: &'a Frame) {
+        self.frame = frame;
+    }
+
     /// The decoration random source.
     pub(super) fn random(&mut self) -> &mut WorldgenRandom {
         self.ctx.random
@@ -73,16 +78,15 @@ impl<'a, 'c> Painter<'a, 'c> {
 
     /// `generateBox` with one block.
     pub(super) fn fill(&mut self, mat: Mat, from: Pos, to: Pos) {
-        let state = self.states[mat.0];
-        let spec = BoxSpec(from, to);
-        self.frame
-            .fill_box(self.ctx, self.site, spec, (state, state), false);
+        self.walk(from, to, |p, at| p.put(mat, at));
     }
 
-    /// `placeBlock`.
+    /// `placeBlock`. No block of a monument turns, is marked or is protected.
     pub(super) fn put(&mut self, mat: Mat, at: Pos) {
-        let state = self.states[mat.0];
-        self.frame.place(self.ctx, self.site, state, at);
+        let at @ [x, y, z] = self.frame.world(at);
+        if self.site.chunk_box.contains(at) {
+            self.ctx.region.set(x, y, z, self.states[mat.0]);
+        }
     }
 
     /// The boxes of a table, in order.
@@ -92,8 +96,33 @@ impl<'a, 'c> Painter<'a, 'c> {
         }
     }
 
-    /// Calls `each` for every position of a box, y outside, then x, then z.
-    fn walk(&mut self, [x0, y0, z0]: Pos, [x1, y1, z1]: Pos, mut each: impl FnMut(&mut Self, Pos)) {
+    /// The part of a local box that lies in the chunk; a low end above the high one if none.
+    fn clip(&self, mut from: Pos, mut to: Pos) -> (Pos, Pos) {
+        let chunk = self.site.chunk_box;
+        let origin = self.frame.world([0; 3]);
+        for (axis, (low, high)) in from.iter_mut().zip(&mut to).enumerate() {
+            let unit = core::array::from_fn(|i| i32::from(i == axis));
+            let ends = chunk.min.into_iter().zip(chunk.max);
+            for ((next, zero), (min, max)) in
+                self.frame.world(unit).into_iter().zip(origin).zip(ends)
+            {
+                // Each local axis runs along one world axis, forwards or backwards.
+                let step = next - zero;
+                if step != 0 {
+                    let a = min.saturating_sub(zero).saturating_mul(step);
+                    let b = max.saturating_sub(zero).saturating_mul(step);
+                    *low = (*low).max(a.min(b));
+                    *high = (*high).min(a.max(b));
+                }
+            }
+        }
+        (from, to)
+    }
+
+    /// Calls `each` for every position of a box in the chunk, y outside, then x, then z.
+    /// Nothing is read or written outside the chunk, so the rest of the box is skipped.
+    fn walk(&mut self, from: Pos, to: Pos, mut each: impl FnMut(&mut Self, Pos)) {
+        let ([x0, y0, z0], [x1, y1, z1]) = self.clip(from, to);
         for y in y0..=y1 {
             for x in x0..=x1 {
                 for z in z0..=z1 {
@@ -106,13 +135,13 @@ impl<'a, 'c> Painter<'a, 'c> {
     /// `generateWaterBox`: water below the sea level and air above, around ice and water.
     pub(super) fn water(&mut self, from: Pos, to: Pos) {
         self.walk(from, to, |p, at| {
-            let found = p.frame.get(p.ctx, p.site, at);
-            let registry = &p.ctx.region.shared.registry;
-            if found.is_some_and(|s| KEPT.contains(&registry.name(s))) {
+            let [x, y, z] = p.frame.world(at);
+            let found = p.ctx.region.get(x, y, z);
+            if KEPT.contains(&p.ctx.region.shared.registry.name(found)) {
                 return;
             }
-            let high = p.frame.world(at)[1] >= SEA_LEVEL;
-            p.put(if high { AIR } else { WATER }, at);
+            let mat = if y >= SEA_LEVEL { AIR } else { WATER };
+            p.ctx.region.set(x, y, z, p.states[mat.0]);
         });
     }
 

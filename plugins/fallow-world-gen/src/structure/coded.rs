@@ -55,7 +55,12 @@ pub struct Frame {
     pub depth: i32,
     /// The blocks that no writer of the piece replaces (`canBeReplaced`).
     protected: &'static [&'static str],
+    /// The last state turned: the state and orientation asked, then [`Frame::turned`]'s answer.
+    last_turned: Cell<Option<Turned>>,
 }
+
+/// A state and orientation, the turned state, and whether it is marked for post processing.
+type Turned = (State, Option<Direction>, State, bool);
 
 impl Frame {
     /// A frame of `bbox` facing `orientation`.
@@ -68,6 +73,7 @@ impl Frame {
             orientation,
             depth,
             protected: &[],
+            last_turned: Cell::new(None),
         }
     }
 
@@ -139,23 +145,36 @@ impl Frame {
         if !site.chunk_box.contains(at) {
             return;
         }
-        let old = ctx.region.get(at[0], at[1], at[2]);
-        if self
-            .protected
-            .contains(&ctx.region.shared.registry.name(old))
-        {
-            return;
+        if !self.protected.is_empty() {
+            let old = ctx.region.get(at[0], at[1], at[2]);
+            let name = ctx.region.shared.registry.name(old);
+            if self.protected.contains(&name) {
+                return;
+            }
         }
-        let (mirror, rotation) = self.turn();
-        let shared = &ctx.region.shared;
-        let state = shared
-            .registry
-            .rotate(shared.registry.mirror(state, mirror), rotation);
-        let marks = SHAPE_CHECK_BLOCKS.contains(&shared.registry.name(state));
+        let (state, marks) = self.turned(ctx, state);
         ctx.region.set(at[0], at[1], at[2], state);
         if marks {
             ctx.region.mark(at[0], at[1], at[2]);
         }
+    }
+
+    /// `state` mirrored and rotated with the piece, and whether it is a shape check block.
+    /// Boxes repeat one state, so the last answer is kept.
+    fn turned(&self, ctx: &Ctx<'_>, state: State) -> (State, bool) {
+        if let Some((from, facing, to, marks)) = self.last_turned.get()
+            && from == state
+            && facing == self.orientation
+        {
+            return (to, marks);
+        }
+        let (mirror, rotation) = self.turn();
+        let registry = &ctx.region.shared.registry;
+        let to = registry.rotate(registry.mirror(state, mirror), rotation);
+        let marks = SHAPE_CHECK_BLOCKS.contains(&registry.name(to));
+        self.last_turned
+            .set(Some((state, self.orientation, to, marks)));
+        (to, marks)
     }
 
     /// `getBlock`: the state there, or `None` (vanilla's air) outside the chunk box.
