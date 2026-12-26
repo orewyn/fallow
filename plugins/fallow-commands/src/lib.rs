@@ -19,7 +19,11 @@ extern crate self as fallow_commands;
 mod plugin;
 
 mod difficulty;
+mod gamerule;
+mod spawn;
 mod weather;
 
 pub use difficulty::{ask_difficulty, set_difficulty};
+pub use gamerule::{ask_game_rule, set_game_rule};
+pub use spawn::set_world_spawn;
 pub use weather::set_weather;
