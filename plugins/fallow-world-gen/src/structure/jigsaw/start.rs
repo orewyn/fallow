@@ -204,6 +204,7 @@ pub(super) fn grow(
         random,
         max_depth: bounds.depth,
         expansion_hack: bounds.expansion_hack,
+        feature: super::blocks::feature(),
         free: vec![Free::new(space, vec![piece.bbox])],
         pieces: vec![piece],
         queue: BTreeMap::new(),

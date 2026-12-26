@@ -3,7 +3,7 @@
 
 use crate::fs::Path;
 use crate::math::java;
-use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use serde_json::Value;
@@ -25,11 +25,11 @@ pub struct Jigsaw {
     /// Whether the joint may turn.
     pub rollable: bool,
     /// The name others target; `None` accepts any.
-    pub name: Option<String>,
+    pub name: Option<Arc<str>>,
     /// The pool it draws from.
-    pub pool: String,
+    pub pool: Arc<str>,
     /// The name it looks for.
-    pub target: String,
+    pub target: Arc<str>,
     /// The order in which its child is expanded.
     pub placement_priority: i32,
     /// The order in which it is tried.
@@ -60,7 +60,8 @@ fn jigsaw(pos: Pos, state: &Value, nbt: &Value) -> Option<Jigsaw> {
     let orientation = either(state, "Properties", "properties")["orientation"].as_str()?;
     let (front, top) = orientation.split_once('_')?;
     let (front, top) = (Direction::parse(front)?, Direction::parse(top)?);
-    let id = |key: &str| full_id(nbt[key]["string"].as_str().unwrap_or("empty"));
+    let id =
+        |key: &str| -> Arc<str> { full_id(nbt[key]["string"].as_str().unwrap_or("empty")).into() };
     Some(Jigsaw {
         pos,
         front,
