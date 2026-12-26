@@ -1,5 +1,7 @@
-# The checks of a pull request, and of main after each merge. Who can start a
-# run, and why the workflow is built as it is: docs/guides/github-actions.md.
+# The checks of a pull request, and of main after each merge. Two jobs answer
+# within minutes and decide whether a pull request can merge: Lint and Tests of
+# the change. The full suite follows them and only informs. Who can start a run,
+# and why the workflow is built as it is: docs/guides/github-actions.md.
 name: Check
 
 on:
@@ -22,10 +24,15 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: "0"
   # Without debug info the build fits the disk of a runner. A panic still names
   # its file and line.
   CARGO_PROFILE_DEV_DEBUG: "0"
+  # What the two fast jobs take from main's build, the incremental data included.
+  BUILT_PATHS: |
+    ~/.cargo/registry/cache
+    ~/.cargo/registry/index
+    ~/.cargo/git/db
+    target
 
 defaults:
   run:
@@ -85,17 +92,25 @@ jobs:
           actionlint
           zizmor --offline --persona pedantic .github
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2.9.3
+      - uses: actions/cache/restore@v6.1.0
+        id: built
         with:
-          shared-key: lint
-          cache-bin: "false"
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          key: lint-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-${{ github.sha }}
+          # Main starts afresh with new dependencies, so that old ones do not pile up.
+          restore-keys: |
+            lint-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-
+            ${{ github.event_name == 'pull_request' && 'lint-' || '' }}
+          path: ${{ env.BUILT_PATHS }}
+      - run: .github/scripts/keep-built.sh
       # Advisories are not checked here: a new one would fail a change that has
       # nothing to do with it. advisories.yml looks for them each day.
       - name: Dependencies
         run: cargo deny --locked check bans licenses sources
       - name: Format, lints and standards
-        run: cargo xtask check --fast
+        run: |
+          scope=()
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then scope=(--changed); fi
+          cargo xtask check "${scope[@]}" --fast
       - name: Title of the pull request
         if: github.event_name == 'pull_request'
         env:
@@ -106,13 +121,20 @@ jobs:
           printf '%s\n' "$TITLE" > "$RUNNER_TEMP/title"
           git reset --quiet --soft HEAD^1
           cargo xtask commit-msg "$RUNNER_TEMP/title"
+      - name: Keep the build for the pull requests
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6.1.0
+        with:
+          key: ${{ steps.built.outputs.cache-primary-key }}
+          path: ${{ env.BUILT_PATHS }}
 
   # The tests written in or beside the changed files, as `cargo xtask check
-  # --changed` picks them: the first answer on a change.
+  # --changed` picks them. On main it only builds, for the pull requests to start
+  # from.
   changed:
     name: Tests of the change
     needs: gate
-    if: github.event_name == 'pull_request' && needs.gate.outputs.tests == 'true'
+    if: needs.gate.outputs.tests == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -129,11 +151,16 @@ jobs:
           distribution: temurin
           java-version: "25"
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2.9.3
+      - uses: actions/cache/restore@v6.1.0
+        id: built
         with:
-          shared-key: tests
-          cache-bin: "false"
-          save-if: "false"
+          key: tests-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-${{ github.sha }}
+          # Main starts afresh with new dependencies, so that old ones do not pile up.
+          restore-keys: |
+            tests-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-
+            ${{ github.event_name == 'pull_request' && 'tests-' || '' }}
+          path: ${{ env.BUILT_PATHS }}
+      - run: .github/scripts/keep-built.sh
       - name: Find the commit of the SDK
         run: |
           commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
@@ -146,16 +173,38 @@ jobs:
           path: .cache/sdk
       - name: Vanilla data and the plugin tool
         run: .github/sdk.sh
-      - run: cargo xtask check --changed --tests
+      - if: github.event_name == 'pull_request'
+        run: cargo xtask check --changed --tests
+      - name: Build what the tests of a change need
+        if: github.event_name != 'pull_request'
+        env:
+          OREWYN_FULL_CHECK: "1"
+        run: |
+          cargo build --package xtask
+          # Every test program is handed to `true`, so this builds and runs none.
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=true target/debug/xtask check --tests
+      - name: Keep the build for the pull requests
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6.1.0
+        with:
+          key: ${{ steps.built.outputs.cache-primary-key }}
+          path: ${{ env.BUILT_PATHS }}
 
+  # Starts after the fast jobs, so that the full suite of one pull request does
+  # not take the runners from the fast jobs of another.
   test:
     name: Full suite (${{ matrix.shard }} of 2)
-    needs: gate
-    if: needs.gate.outputs.tests == 'true'
+    needs: [gate, lint, changed]
+    if: >-
+      !cancelled() && needs.gate.outputs.tests == 'true' &&
+      (github.event_name != 'pull_request' ||
+       needs.lint.result == 'success' && needs.changed.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: read
+    env:
+      CARGO_INCREMENTAL: "0"
     strategy:
       # Every shard reports, so one run shows all that is broken.
       fail-fast: false
@@ -196,12 +245,13 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: cargo xtask check --tests --shard "$SHARD/2"
 
-  # The one result that a ruleset requires. It runs even when the gate refused
-  # the run, because GitHub counts a skipped job as passed.
+  # The one result that a ruleset requires. It does not wait for the full suite.
+  # It runs even when the gate refused the run, because GitHub counts a skipped
+  # job as passed.
   result:
     name: Result
-    if: always() && !github.event.repository.private && github.event.action != 'closed'
-    needs: [gate, lint, changed, test]
+    if: ${{ !cancelled() && !github.event.repository.private && github.event.action != 'closed' }}
+    needs: [gate, lint, changed]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions: {}
@@ -211,12 +261,9 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
-          jq -e --arg event "$GITHUB_EVENT_NAME" '
+          jq -e '
             .gate.outputs.tests as $tests
             | with_entries(.value |= .result)
             | .gate == "success" and .lint == "success"
-              and (if $tests == "false" then true
-                   else .test == "success"
-                     and (.changed == "success" or $event != "pull_request")
-                   end)
+              and (.changed == "success" or $tests == "false")
           ' <<< "$NEEDS" || { echo "::error::A job failed, or the gate refused the run (docs/guides/github-actions.md)"; exit 1; }
