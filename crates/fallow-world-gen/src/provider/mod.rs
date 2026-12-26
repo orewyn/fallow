@@ -6,7 +6,6 @@
 //! With structures on, the terrain adapts around the starts that reach the chunk.
 
 use alloc::string::String;
-use alloc::vec::Vec;
 mod bare;
 mod convert;
 mod decorated;
