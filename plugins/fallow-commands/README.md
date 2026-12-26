@@ -16,6 +16,8 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
 | `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
 | `fallow:commands/effect` | `/effect give\|clear` |
+| `fallow:commands/fill` | `/fill <from> <to> <block> [mode\|replace [filter]]` |
+| `fallow:commands/setblock` | `/setblock <pos> <block> [mode]` |
 | `fallow:commands/gamemode` | `/gamemode <mode> [players]` |
 | `fallow:commands/give` | `/give <players> <item> [count]` |
 | `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
@@ -41,6 +43,8 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 ```
 
 ## Differences
+
+- `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
 
 - `/msg` reaches players of this instance only.
 

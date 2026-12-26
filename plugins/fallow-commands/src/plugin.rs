@@ -2,6 +2,8 @@
 //! command is a plugin of its own, so an admin turns one off by its ID.
 
 // Paths, as `plugins/fallow` includes this file by one too.
+#[path = "plugin/blocks.rs"]
+mod blocks;
 #[path = "plugin/messages.rs"]
 mod messages;
 #[path = "plugin/players.rs"]
@@ -159,6 +161,7 @@ fn floored(at: f64) -> i32 {
     }
 }
 
+pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{ClearCommand, EffectCommand, GameModeCommand, GiveCommand};
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
