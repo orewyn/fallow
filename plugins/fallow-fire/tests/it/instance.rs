@@ -3,6 +3,8 @@
 
 use orewyn::test::prelude::*;
 
+/// After the blocks are placed, and before the first tick of the fire.
+const PLACED: u64 = 5;
 const LAST: u64 = 600;
 const WOOL: [(i32, i32); 4] = [(1, 0), (3, 0), (2, -1), (2, 1)];
 
@@ -18,11 +20,17 @@ fn fire_burns_wool_away() {
     }
     scenario = scenario.console(2, "setblock 2 64 0 minecraft:fire");
     for (x, z) in WOOL {
-        scenario = scenario.observe_block(LAST, "alice", x, 64, z);
+        scenario = scenario
+            .observe_block(PLACED, "alice", x, 64, z)
+            .observe_block(LAST, "alice", x, 64, z);
     }
     scenario.steps(LAST + 2).assert(|view| {
         let seen = view.blocks("alice");
-        let burnt = seen.iter().any(|b| !b.contains("white_wool"));
+        // Wool that was never placed is air, which must not pass for burnt.
+        let wool = |b: &&str| b.contains("white_wool");
+        let placed = seen.iter().take(WOOL.len()).filter(|b| wool(b)).count();
+        assert_eq!(placed, WOOL.len(), "{seen:?}");
+        let burnt = !seen.iter().skip(WOOL.len()).all(wool);
         assert!(burnt, "{seen:?}");
     });
 }
