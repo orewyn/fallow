@@ -13,9 +13,9 @@ runs:
     # A pull request writes only to its own cache, which main never reads.
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: sdk-${{ steps.sdk.outputs.commit }}-${{ hashFiles('.github/scripts/sdk.sh') }}
+        key: sdk-${{ steps.sdk.outputs.commit }}-${{ hashFiles('.github/actions/sdk/sdk.sh') }}
         path: .cache/sdk
     - shell: bash
       env:
         SDK_COMMIT: ${{ steps.sdk.outputs.commit }}
-      run: .github/scripts/sdk.sh
+      run: "$GITHUB_ACTION_PATH/sdk.sh"

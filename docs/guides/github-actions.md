@@ -12,7 +12,7 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 | Full suite | Every test, in shards of whole plugins |
 | Result | Passes when every job that had to run passed |
 
-The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/scripts/sdk.sh) makes both once for each commit of the SDK, and the cache keeps them.
+The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/actions/sdk/sdk.sh) makes both once for each commit of the SDK, and the cache keeps them.
 
 A new push to a pull request ends its older run.
 
