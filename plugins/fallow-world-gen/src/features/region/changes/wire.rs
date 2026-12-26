@@ -1,8 +1,11 @@
 //! [`ChunkChanges`] as bytes.
 
+use alloc::vec::Vec;
+
 use super::ChunkChanges;
 use crate::features::region::StructureEntity;
-use crate::wire::{Reader, Writer};
+use crate::features::registry::State;
+use crate::wire::{Reader, Writer, place};
 
 fn write_entity(to: &mut Writer, entity: &StructureEntity) {
     match entity {
@@ -74,6 +77,20 @@ fn read_entity(from: &mut Reader<'_>) -> Option<StructureEntity> {
     })
 }
 
+fn read_states(from: &mut Reader<'_>) -> Option<Vec<(u32, State)>> {
+    let len = from.len()?;
+    let palette = from.palette()?;
+    let mut next = 0_u32;
+    (0..len)
+        .map(|_| {
+            let at = next.wrapping_add(from.var()?);
+            next = at.wrapping_add(1);
+            let state = *palette.get(usize::try_from(from.var()?).ok()?)?;
+            Some((at, state))
+        })
+        .collect()
+}
+
 impl ChunkChanges {
     pub(crate) fn write(&self, to: &mut Writer) {
         // Every field is named, so that a new one cannot be forgotten.
@@ -84,10 +101,16 @@ impl ChunkChanges {
             notes,
             entities,
         } = self;
-        to.list(states.iter(), |to, &(at, state)| {
-            to.u32(at);
-            to.u32(state);
-        });
+        // Most writes are next to the one before, of one of few states: a gap and a place
+        // in the palette take 2 bytes.
+        to.len(states.len());
+        let palette = to.palette(states.iter().map(|&(_, state)| state));
+        let mut next = 0;
+        for &(at, state) in states {
+            to.var(at.wrapping_sub(next));
+            to.var(place(&palette, state));
+            next = at.wrapping_add(1);
+        }
         to.list(post_process.iter(), |to, pos| to.pos(*pos));
         to.list(block_entities.iter(), |to, (pos, data)| {
             to.pos(*pos);
@@ -106,7 +129,7 @@ impl ChunkChanges {
 
     pub(crate) fn read(from: &mut Reader<'_>) -> Option<Self> {
         Some(Self {
-            states: from.list(|from| Some((from.u32()?, from.u32()?)))?,
+            states: read_states(from)?,
             post_process: from.list(Reader::pos)?,
             block_entities: from.list(|from| {
                 let pos = from.pos()?;

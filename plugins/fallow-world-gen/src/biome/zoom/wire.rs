@@ -16,10 +16,14 @@ impl ChunkBiomes {
         to.i64(self.zoom_seed);
         to.i32(self.min_y);
         to.i32(self.max_y);
-        to.list(self.noise.iter(), |to, biome| {
-            let at = names.iter().position(|name| name == biome);
-            to.len(at.unwrap_or_default());
-        });
+        let noise: Vec<u32> = (self.noise.iter())
+            .map(|biome| {
+                let at = names.iter().position(|name| name == biome);
+                u32::try_from(at.unwrap_or_default()).unwrap_or_default()
+            })
+            .collect();
+        to.len(noise.len());
+        to.runs(&noise);
     }
 
     /// Reads what [`Self::write`] wrote.
@@ -29,7 +33,16 @@ impl ChunkBiomes {
         let y_size = from.len()?;
         let zoom_seed = from.i64()?;
         let heights = (from.i32()?, from.i32()?);
-        let noise: Vec<Arc<str>> = from.list(|from| names.get(from.len()?).map(Arc::clone))?;
-        (noise.len() == 36 * y_size).then(|| Self::of(min_quart, y_size, noise, zoom_seed, heights))
+        let len = from.len()?;
+        // Checked before the room is made: no chunk is that tall.
+        if y_size > 4096 || len != 36 * y_size {
+            return None;
+        }
+        let mut noise = vec![0; len];
+        from.runs(&mut noise)?;
+        let noise = (noise.into_iter())
+            .map(|at| names.get(usize::try_from(at).ok()?).map(Arc::clone))
+            .collect::<Option<_>>()?;
+        Some(Self::of(min_quart, y_size, noise, zoom_seed, heights))
     }
 }

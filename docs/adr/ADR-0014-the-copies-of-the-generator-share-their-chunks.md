@@ -13,7 +13,7 @@ The host runs `generate` on one copy of `fallow:world-gen` for each generation t
 - A key is a hash of the dimension, preset, seed, `structures` setting and the world whose old chunks it blends with, then the kind and the position.
 - A copy claims a value before it makes it. It first makes what nobody else makes, and only then waits.
 - A copy with a cache keeps 128 undecorated chunks and 256 decorations of its own, an eighth of what it keeps without one.
-- Blocks of an undecorated chunk go as runs of one state. A biome table goes as its noise biomes, and its jitters are computed again.
+- Blocks of an undecorated chunk and the noise biomes of its biome table go as runs of one value, and the blocks that a decoration wrote as gaps between them. Numbers take as few bytes as they need, so that the cache holds the chunks that a wide `pregenerate` comes back to. The jitters of a biome table are computed again.
 
 ## Consequences
 
