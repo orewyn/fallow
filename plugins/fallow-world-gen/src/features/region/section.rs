@@ -1,7 +1,6 @@
 //! The packed form of one chunk section: most hold one state or few.
 
 use alloc::boxed::Box;
-use alloc::vec::Vec;
 
 use crate::features::registry::State;
 
