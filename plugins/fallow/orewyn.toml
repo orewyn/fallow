@@ -14,7 +14,10 @@ kind = "foundation"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -33,7 +36,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -49,7 +55,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -65,7 +74,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -81,7 +93,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -97,7 +112,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -113,7 +131,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -129,7 +150,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -145,7 +169,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -161,7 +188,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -233,7 +263,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -249,7 +282,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -265,7 +301,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -281,7 +320,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -297,13 +339,19 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
     "host:worlds/read",
 ]
+
+[plugin.events."orewyn:player/container-open"]
+react = true
 
 [[plugin]]
 id = "fallow:fishing"
@@ -313,7 +361,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -329,7 +380,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -345,7 +399,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -361,7 +418,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
@@ -377,7 +437,10 @@ kind = "extension"
 [plugin.permissions]
 request = [
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:progress/write",
     "host:registry/read",
