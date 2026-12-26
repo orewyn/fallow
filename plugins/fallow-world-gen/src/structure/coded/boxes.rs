@@ -11,7 +11,7 @@ pub struct BoxSpec(pub Pos, pub Pos);
 
 impl BoxSpec {
     /// The positions, y outside, then x, then z, as vanilla walks them.
-    fn positions(self) -> impl Iterator<Item = Pos> {
+    pub(super) fn positions(self) -> impl Iterator<Item = Pos> {
         let Self([x0, y0, z0], [x1, y1, z1]) = self;
         (y0..=y1).flat_map(move |y| (x0..=x1).flat_map(move |x| (z0..=z1).map(move |z| [x, y, z])))
     }
@@ -31,7 +31,7 @@ pub trait BlockSelector {
 impl Frame {
     /// The part of `spec` that [`Frame::world`] puts inside the chunk box. Only for writers
     /// that neither draw nor write for the positions outside.
-    fn clip(&self, site: &Site, BoxSpec(min, max): BoxSpec) -> BoxSpec {
+    pub(super) fn clip(&self, site: &Site, BoxSpec(min, max): BoxSpec) -> BoxSpec {
         let BBox {
             min: [x0, y0, z0],
             max: [x1, y1, z1],

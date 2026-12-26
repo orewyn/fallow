@@ -60,6 +60,8 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 - **review**: every collection that lives longer than one request has a stated bound. Every length from outside is checked against a limit before memory is reserved for it.
 - **review**: measure before optimising, and keep the measurement as a benchmark.
 
+- **lint**: entities go into a chunk's saved data in one write, never one `Chunk::add_entity` at a time.
+- **test**: a writer of structure blocks walks only the part of a box that is in the chunk, and what reaches a chunk is found once.
 - **test**: generation stays within its budget of allocations for each chunk, and a fix of a slowdown adds a check of the behaviour that caused it, by counting, never by timing.
 
 ## Concurrency and async
