@@ -1,0 +1,8 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-growth --accept-eula",
+"area": [[-2,-1,-2],[4,2,2]],
+"steps": [
+ {"outcomes":[[],[[0,0,0,"minecraft:air"]]]}
+]
+}

@@ -1,0 +1,12 @@
+{
+  "blocks": [
+    {"at": [0, -1, 0], "state": "minecraft:farmland[moisture=7]"},
+    {"at": [0, 0, 0], "state": "minecraft:wheat[age=6]"},
+    {"at": [4, -1, 0], "state": "minecraft:farmland[moisture=7]"},
+    {"at": [4, 0, 0], "state": "minecraft:wheat[age=7]"}
+  ],
+  "steps": [
+    {"do": "use", "item": "minecraft:bone_meal", "against": [0, 0, 0], "face": "up"},
+    {"do": "use", "item": "minecraft:bone_meal", "against": [4, 0, 0], "face": "up"}
+  ]
+}

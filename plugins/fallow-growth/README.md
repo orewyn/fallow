@@ -24,6 +24,10 @@ raise-limits = true
 - The ticks that a change next to a block schedules, and the breaking of blocks that lose their support.
 - Copper, which [`fallow-copper`](../fallow-copper) replaces.
 
+## Held to vanilla
+
+`tests/vanilla/` holds cases of bone meal, grass and leaf decay with [recordings of the vanilla server](../../docs/guides/recordings.md). The tests play them on an instance with the plugin.
+
 ## Differences
 
 - Growth raises no block events, so no plugin can cancel it.
