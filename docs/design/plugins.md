@@ -42,6 +42,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what orewyn still does.
 
+[`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key; orewyn keeps travel and the search for the partner portal.
+
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys

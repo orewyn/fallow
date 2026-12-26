@@ -5,3 +5,21 @@
 id = "fallow:portals"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:clients/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:worlds/read",
+]
+
+# Fire that lights a frame, a portal that stands only in a whole one, and the frames of an
+# end portal.
+[plugin.blocks]
+"minecraft:fire" = ["placing"]
+"minecraft:soul_fire" = ["placing"]
+"minecraft:nether_portal" = ["shape"]
+"minecraft:end_portal_frame" = ["use"]

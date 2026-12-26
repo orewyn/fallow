@@ -663,6 +663,14 @@ request = [
     "host:worlds/read",
 ]
 
+# Fire that lights a frame, a portal that stands only in a whole one, and the frames of an
+# end portal.
+[plugin.blocks]
+"minecraft:fire" = ["placing"]
+"minecraft:soul_fire" = ["placing"]
+"minecraft:nether_portal" = ["shape"]
+"minecraft:end_portal_frame" = ["use"]
+
 [[plugin]]
 id = "fallow:loot"
 version = "0.1.0"
