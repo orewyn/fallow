@@ -22,7 +22,7 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 | Speed and outcome | the tests in `plugins/fallow-world-gen/src/provider/tests/budget.rs` | Generated chunks keep their fingerprint; work grows linearly, nothing is made twice, and allocations stay within budgets that only go down |
 | Commit messages | the `commit-msg` hook | Conventional commits; a `fix:` changes a test |
 | Hooks | `.githooks/`, installed by any `cargo xtask check` | The fast checks of what changed before each commit, and no tests |
-| Test scope | `cargo xtask check`, `.claude/test-guard.sh` | Only the tests of the changed files, unless `OREWYN_FULL_CHECK` is set by the thread that watches main |
+| Test scope | `cargo xtask check`, `.claude/test-guard.sh` | A change runs only the tests it wrote; the full check runs only when `OREWYN_FULL_CHECK` is set by the thread that watches main |
 | Merges | `cargo xtask merge` | Squash merge, and none while the full check fails on main but for its fix |
 
 ## Lint exceptions
