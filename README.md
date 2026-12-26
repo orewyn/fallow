@@ -25,15 +25,15 @@ Install the plugin tool, once:
 cargo install --git https://github.com/orewyn/orewyn orewyn --bin cargo-orewyn --no-default-features --features cargo-orewyn --locked
 ```
 
-The tests run a real instance, which needs Minecraft's data: the first `cargo xtask check --changed` extracts it into the SDK's checkout, which needs Java 25 or newer (`JAVA=<path>` picks it). `cargo orewyn test` in the folder of a plugin works after that.
+The tests run a real instance, which needs Minecraft's data: the first test run of `cargo xtask check` (`--changed`, without `--fast`) extracts it into the SDK's checkout, which needs Java 25 or newer (`JAVA=<path>` picks it). `cargo orewyn test` in the folder of a plugin works after that.
 
 `cargo orewyn build --release` writes the packages to `target/orewyn/`. Without `--release` world generation is many times slower. Copy `fallow.wasm` into the `plugins/` folder of an instance for every part, or `fallow-<part>.wasm` for one part. An instance that has both does not start.
 
 ```sh
-cargo xtask check --changed
+cargo xtask check --changed --fast
 ```
 
-It runs every check and installs the git hooks. [The benchmarks guide](docs/guides/benchmarks.md) says how to measure world generation. [CONTRIBUTING.md](CONTRIBUTING.md) says how to make a change.
+It lints what you changed and installs the git hooks. Run only the tests you wrote; the main branch runs the rest. [The benchmarks guide](docs/guides/benchmarks.md) says how to measure world generation. [CONTRIBUTING.md](CONTRIBUTING.md) says how to make a change.
 
 ## Licence
 
