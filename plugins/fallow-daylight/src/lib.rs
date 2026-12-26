@@ -1,5 +1,5 @@
-//! The part `fallow-daylight`: the plugin `fallow:daylight`, the day that passes and the weather
-//! that changes by itself.
+//! The part `fallow-daylight`: the plugin `fallow:daylight`, the day that passes, the weather
+//! that changes by itself, beds, respawn anchors and the skipped night.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it and call
 //! [`Daylight::tick`] once a tick for the worlds that it names:
@@ -10,6 +10,9 @@
 //!     self.daylight.tick(ctx);
 //! }
 //! ```
+//!
+//! [`Sleep`] runs beds: call [`Sleep::use_block`] from a `use` claim of the beds and the anchor,
+//! [`Sleep::tick`] once a tick, and [`Sleep::entered`] and [`Sleep::left`] as players come and go.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -23,5 +26,7 @@ extern crate self as fallow_daylight;
 mod plugin;
 
 mod rules;
+mod sleep;
 
 pub use rules::Daylight;
+pub use sleep::Sleep;

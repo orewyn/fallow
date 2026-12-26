@@ -91,6 +91,14 @@ impl BlockView for View<'_, '_> {
     }
 }
 
+/// The climate of each biome by the host's IDs, which data packs that add biomes shift;
+/// empty where the host names none.
+pub fn climates(ctx: &mut Ctx) -> Vec<BiomeClimate> {
+    (0..)
+        .map_while(|id| ctx.biome_climate(BiomeId(id)).ok())
+        .collect()
+}
+
 /// Does what a rule answered. A plugin raises no block events, so what a rule offers as a
 /// change that can be cancelled is set at once.
 pub fn apply(ctx: &mut Ctx, level: &mut Level<'_>, reaction: Reaction) {
