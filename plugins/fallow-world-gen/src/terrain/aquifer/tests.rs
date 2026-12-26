@@ -42,6 +42,7 @@ fn aquifer_matches_vanilla() {
             random,
             &volume,
             Box::new(picker),
+            None,
         )));
         let mut got = String::new();
         for x in (0..16).step_by(3) {

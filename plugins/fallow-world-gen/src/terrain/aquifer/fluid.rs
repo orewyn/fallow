@@ -1,8 +1,8 @@
 //! The fluid of an aquifer centre, and the pressure between two of them.
 
-use super::FluidStatus;
 use super::maths::{clamped_map, floor, map};
 use super::noise_based::{NoiseBasedAquifer, similarity};
+use super::{FluidStatus, SurfaceLevels};
 use crate::math::Float as _;
 use crate::math::java;
 use crate::terrain::column::WAY_BELOW_MIN_Y;
@@ -38,10 +38,9 @@ impl NoiseBasedAquifer {
 
     pub(super) fn max_surface_level(
         &mut self,
-        min_x: i32,
-        min_z: i32,
-        max_x: i32,
-        max_z: i32,
+        [min_x, min_z]: [i32; 2],
+        [max_x, max_z]: [i32; 2],
+        kept: Option<&SurfaceLevels>,
     ) -> i32 {
         let (north_q, south_q) = (min_x >> 2, max_x >> 2);
         let (west_q, east_q) = (min_z >> 2, max_z >> 2);
@@ -55,7 +54,10 @@ impl NoiseBasedAquifer {
         );
         volume.step_x = 4;
         volume.step_z = 4;
-        let buffer = Bound::sample_volume(&self.c.surface_level, &volume);
+        let buffer = match kept {
+            Some(kept) => kept.sample(&self.c.surface_level, &volume),
+            None => Bound::sample_volume(&self.c.surface_level, &volume),
+        };
         let mut max_y = i32::MIN;
         for x in 0..volume.size_x {
             for z in 0..volume.size_z {

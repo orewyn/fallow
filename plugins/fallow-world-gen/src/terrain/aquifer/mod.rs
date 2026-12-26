@@ -8,10 +8,12 @@ mod maths;
 mod nearest;
 mod noise_based;
 mod pressure;
+mod surface_levels;
 #[cfg(test)]
 mod tests;
 
 pub use noise_based::{Config, NoiseBasedAquifer};
+pub use surface_levels::SurfaceLevels;
 
 use crate::terrain::{Block, Cell};
 

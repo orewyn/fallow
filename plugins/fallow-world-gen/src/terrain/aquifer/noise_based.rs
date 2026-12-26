@@ -6,7 +6,7 @@ use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
 use super::nearest::Candidates;
-use super::{FluidPicker, FluidStatus};
+use super::{FluidPicker, FluidStatus, SurfaceLevels};
 use crate::density::Sampler;
 use crate::random::{PositionalFactory, RandomSource, WorldFactory};
 use crate::terrain::{Block, Cell};
@@ -69,13 +69,15 @@ pub(super) fn similarity(d1: i32, d2: i32) -> f64 {
 
 impl NoiseBasedAquifer {
     /// `Aquifer.Config.create`. `random` is the factory for `minecraft:aquifer`; `volume`
-    /// is the chunk's volume.
+    /// is the chunk's volume. `kept` holds the surface levels that other chunks sampled with
+    /// the same `surface_level`.
     #[must_use]
     pub fn new(
         config: Config,
         random: WorldFactory,
         volume: &Volume,
         picker: Box<dyn FluidPicker>,
+        kept: Option<&SurfaceLevels>,
     ) -> Self {
         let min_x = volume.min_x;
         let max_x = volume.block_x(volume.size_x - 1);
@@ -107,10 +109,9 @@ impl NoiseBasedAquifer {
             surface_cache: BTreeMap::new(),
         };
         let max_surface = me.max_surface_level(
-            from_grid_x(min_grid[0], 0),
-            from_grid_x(min_grid[2], 0),
-            from_grid_x(max_grid_x, 9),
-            from_grid_x(max_grid_z, 9),
+            [from_grid_x(min_grid[0], 0), from_grid_x(min_grid[2], 0)],
+            [from_grid_x(max_grid_x, 9), from_grid_x(max_grid_z, 9)],
+            kept,
         );
         let adjusted = max_surface + 8;
         let skip_grid_y = grid_y(adjusted + 12) + 1;

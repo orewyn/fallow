@@ -61,6 +61,7 @@ fn filled_chunks_match_vanilla() {
             state.random_factory("minecraft:aquifer"),
             &volume,
             Box::new(picker),
+            None,
         )));
         let final_density =
             compile(&state, &settings["noise_router"]["final_density"]).expect("df");

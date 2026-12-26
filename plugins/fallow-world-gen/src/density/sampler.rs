@@ -6,7 +6,7 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use super::graph::Graph;
-use super::node::Id;
+use super::node::{Id, Node};
 use super::point::PointEval;
 use super::volume_eval::VolumeEval;
 use crate::volume::Volume;
@@ -23,6 +23,30 @@ impl Sampler {
     #[must_use]
     pub fn is_flat(&self) -> bool {
         self.graph.y_free(self.root)
+    }
+
+    /// Whether this function is an `upscale` of exactly `input`, which only functions of one
+    /// [`compile_all`] can show.
+    ///
+    /// [`compile_all`]: super::compile_all
+    #[must_use]
+    pub(crate) fn is_upscale_of(&self, input: &Self) -> bool {
+        Arc::ptr_eq(&self.graph, &input.graph)
+            && matches!(self.graph.node(self.root), Node::Upscale(u) if u.input == input.root)
+    }
+
+    /// For an `upscale`: its values over `volume`, interpolated as [`Self::sample_volume`]
+    /// does from the samples of its input that `input` gives. `None` for another function.
+    pub(crate) fn sample_upscale(
+        &self,
+        volume: &Volume,
+        input: &mut dyn FnMut(&Volume) -> Vec<f32>,
+    ) -> Option<Vec<f32>> {
+        let Node::Upscale(upscale) = self.graph.node(self.root) else {
+            return None;
+        };
+        let values = upscale.sample_volume(volume, &mut |cells| input(cells).into());
+        Some(values.to_vec())
     }
 
     /// The value at a block position (vanilla's `DensitySampler.sampleValue`).

@@ -5,11 +5,9 @@ use alloc::sync::Arc;
 
 use super::super::aquifer::{Aquifer, NoiseBasedAquifer, SeaFluidPicker};
 use super::super::material::SurfaceEnv;
-use super::super::surface::MaterialSystem;
 use super::TerrainGenerator;
 use crate::biome::ChunkBiomes;
 use crate::carver::{Carver, ChunkPos};
-use crate::data::DataError;
 use crate::volume::Volume;
 
 impl TerrainGenerator {
@@ -27,26 +25,23 @@ impl TerrainGenerator {
             self.state.random_factory("minecraft:aquifer"),
             volume,
             picker,
+            self.surface_levels.as_ref(),
         )))
     }
 
     /// The surface environment of one chunk: block biomes from the zoomed noise biomes.
-    pub(super) fn env(
-        &self,
-        cx: i32,
-        cz: i32,
-    ) -> Result<(Arc<SurfaceEnv>, Arc<ChunkBiomes>), DataError> {
+    pub(super) fn env(&self, cx: i32, cz: i32) -> (Arc<SurfaceEnv>, Arc<ChunkBiomes>) {
         let biomes = Arc::new(self.chunk_biomes(cx, cz));
         let lookup = Arc::clone(&biomes);
         let surface = self.chunk_surface_level.clone();
         let env = SurfaceEnv::new(
             Arc::clone(&self.state),
-            MaterialSystem::new(&self.state, self.settings.sea_level)?,
+            Arc::clone(&self.material_system),
             Box::new(move |x, y, z| lookup.biome(x, y, z)),
             Box::new(move |x, z| surface.sample_value(x, 0, z)),
         )
         .with_chunk_biomes(biomes.distinct());
-        Ok((Arc::new(env), biomes))
+        (Arc::new(env), biomes)
     }
 
     /// The carvers of the biome at a source chunk (its lowest corner, at Y 0).
