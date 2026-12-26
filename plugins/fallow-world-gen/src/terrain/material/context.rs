@@ -9,7 +9,10 @@ use super::env::SurfaceEnv;
 use crate::density::Sampled;
 use crate::volume::Volume;
 
+mod noise_value;
 mod surface;
+
+pub(super) use noise_value::NoiseValue;
 
 /// The state shared by the rules of one chunk.
 ///
@@ -31,6 +34,8 @@ pub struct MaterialContext {
     chunk: Option<Volume>,
     /// The noises that the rules of the chunk sampled while they compiled.
     pub(super) sampled: Sampled,
+    /// The noise values that conditions share, see [`Self::noise_value`].
+    noise_values: Vec<Arc<NoiseValue>>,
     surface_depth: i32,
     preliminary: Option<(Vec<f32>, Volume)>,
     secondary_cache: Cell<Option<(u64, f64)>>,
