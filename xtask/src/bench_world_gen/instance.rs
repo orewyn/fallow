@@ -112,11 +112,15 @@ pub(super) struct World<'a> {
     pub(super) generator: &'a str,
     pub(super) seed: u64,
     pub(super) size: u32,
+    pub(super) threads: u64,
 }
 
 fn config(data: &Path, world: &World) -> String {
     let World {
-        generator, seed, ..
+        generator,
+        seed,
+        threads,
+        ..
     } = *world;
     let limits = if generator == FALLOW {
         "[plugins.\"fallow:world-gen\"]\nraise-limits = true\n"
@@ -128,6 +132,9 @@ fn config(data: &Path, world: &World) -> String {
 bind = "127.0.0.1"
 port = 0
 online-mode = false
+
+[tick]
+generation-threads = {threads}
 
 [plugins]
 dir = "plugins"

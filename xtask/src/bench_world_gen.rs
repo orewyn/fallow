@@ -30,6 +30,8 @@ struct Options {
     seeds: u64,
     /// The side of the square of chunks of each world.
     size: u32,
+    /// `tick.generation-threads` of the instance; 0 is its default.
+    threads: u64,
 }
 
 impl Options {
@@ -39,6 +41,7 @@ impl Options {
             first_seed: 1,
             seeds: 50,
             size: 32,
+            threads: 0,
         };
         for pair in args.chunks(2) {
             let [flag, value] = pair else {
@@ -51,6 +54,7 @@ impl Options {
             };
             match flag.as_str() {
                 "--generator" => options.generator.clone_from(value),
+                "--generation-threads" => options.threads = number()?,
                 "--first-seed" => options.first_seed = number()?,
                 "--seeds" => options.seeds = number()?,
                 "--size" => options.size = u32::try_from(number()?)?,
@@ -82,11 +86,12 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     let folder = root.join("target/bench-world-gen");
     fs::create_dir_all(&folder)?;
     let results = folder.join(format!(
-        "{}-{}-{}x{}.jsonl",
+        "{}-{}-{}x{}-{}t.jsonl",
         commit(&sdk_checkout(&root)?)?,
         options.generator.replace([':', '/'], "-"),
         options.size,
-        options.size
+        options.size,
+        options.threads
     ));
     // A run that was stopped goes on: a seed in the file is not measured again.
     let mut samples = report::read(&results)?;
@@ -98,6 +103,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
             generator: &options.generator,
             seed,
             size: options.size,
+            threads: options.threads,
         };
         let sample = instance::measure(&built, &folder.join("run"), &world)
             .with_context(|| format!("seed {seed}, log in {}", folder.join("run").display()))?;

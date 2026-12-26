@@ -25,6 +25,7 @@ tasks:
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
   bench-world-gen [--generator ID] [--seeds N] [--first-seed N] [--size CHUNKS]
+                  [--generation-threads N]
                         pregenerate an overworld with fallow:world-gen, or the generator
                         given, for each seed in a release instance and report speed, CPU
                         time and memory
