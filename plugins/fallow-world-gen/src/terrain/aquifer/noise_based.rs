@@ -128,6 +128,10 @@ impl NoiseBasedAquifer {
         java::index((y * self.grid_size_z + z) * self.grid_size_x + x)
     }
 
+    pub(super) fn air_from_y(&self) -> i32 {
+        self.air_from_y
+    }
+
     pub(super) fn skip_sampling_above_y(&self) -> i32 {
         self.skip_sampling_above_y
     }
