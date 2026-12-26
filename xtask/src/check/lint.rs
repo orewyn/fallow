@@ -24,7 +24,7 @@ pub(super) fn run(root: &Path, selected: &[&Member]) -> Result<()> {
         let bindings = root.join("target/orewyn/bindings").join(&member.name);
         let env = [
             ("OREWYN_BINDINGS", bindings.display().to_string()),
-            ("OREWYN_BASE_WORLD", "world-plugin".to_owned()),
+            ("OREWYN_BASE_WORLD", base_world(root, member).to_owned()),
         ];
         clippy(root, &[member], &env)?;
     }
@@ -33,8 +33,21 @@ pub(super) fn run(root: &Path, selected: &[&Member]) -> Result<()> {
 
 /// Whether the manifest of the package provides a contract.
 fn provides(root: &Path, member: &Member) -> bool {
+    manifest_has(root, member, "[plugin.provides]")
+}
+
+/// The SDK world that `cargo orewyn build` picks for the package.
+fn base_world(root: &Path, member: &Member) -> &'static str {
+    if manifest_has(root, member, "[plugin.blocks]") {
+        "block-plugin"
+    } else {
+        "world-plugin"
+    }
+}
+
+fn manifest_has(root: &Path, member: &Member, table: &str) -> bool {
     fs::read_to_string(root.join(&member.dir).join("orewyn.toml"))
-        .is_ok_and(|manifest| manifest.contains("[plugin.provides]"))
+        .is_ok_and(|manifest| manifest.contains(table))
 }
 
 fn clippy(root: &Path, members: &[&Member], env: &[(&str, String)]) -> Result<()> {
