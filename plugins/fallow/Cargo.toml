@@ -13,6 +13,7 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+fallow-commands.workspace = true
 fallow-copper.workspace = true
 fallow-daylight.workspace = true
 fallow-fire.workspace = true

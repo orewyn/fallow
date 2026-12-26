@@ -11,7 +11,7 @@ Vanilla features that a server runs without and a survival server wants.
 
 fallow is an [orewyn](https://github.com/orewyn/orewyn) plugin. What an instance needs in order to run stays in orewyn; what only a survival server wants belongs here, so that a minigame server can leave it out. [The boundary](docs/design/boundary.md) says what goes where, and [the plugins and libraries](docs/design/plugins.md) lists the parts.
 
-Status: world generation works in game, with `generator = "fallow:world-gen"` ([how](docs/design/plugins.md#the-generator)). [Statistics](plugins/fallow-statistics) are counted in part. [Hunger](plugins/fallow-hunger) runs from its plugin. [Copper](plugins/fallow-copper) ages from its plugin. [Growth](plugins/fallow-growth) runs crops, trees, spreading, decay and most bone meal from its plugin. [Fire](plugins/fallow-fire) spreads and burns from its plugin. [Redstone](plugins/fallow-redstone) circuits run from its plugin. [Portals](plugins/fallow-portals) are lit and filled with eyes by their plugin; travel stays in orewyn. [Daylight](plugins/fallow-daylight) can run the day and the weather, without sleep so far. [Fishing](plugins/fallow-fishing) holds rules, but its plugin waits for the SDK. The other parts are still empty. Each part is one package in `plugins/`, and `fallow` holds every plugin.
+Status: world generation works in game, with `generator = "fallow:world-gen"` ([how](docs/design/plugins.md#the-generator)). [Statistics](plugins/fallow-statistics) are counted in part. [Hunger](plugins/fallow-hunger) runs from its plugin. [Copper](plugins/fallow-copper) ages from its plugin. [Growth](plugins/fallow-growth) runs crops, trees, spreading, decay and most bone meal from its plugin. [Fire](plugins/fallow-fire) spreads and burns from its plugin. [Redstone](plugins/fallow-redstone) circuits run from its plugin. [Portals](plugins/fallow-portals) are lit and filled with eyes by their plugin; travel stays in orewyn. [Daylight](plugins/fallow-daylight) can run the day and the weather, without sleep so far. [Commands](plugins/fallow-commands) has `/difficulty`, `/gamerule`, `/setworldspawn`, `/weather` and `/worldborder` so far. [Fishing](plugins/fallow-fishing) holds rules, but its plugin waits for the SDK. The other parts are still empty. Each part is one package in `plugins/`, and `fallow` holds every plugin.
 
 ## Develop
 
@@ -33,7 +33,7 @@ The tests run a real instance, which needs Minecraft's data: the first `cargo xt
 cargo xtask check --changed
 ```
 
-It runs every check and installs the git hooks. [CONTRIBUTING.md](CONTRIBUTING.md) says how to make a change.
+It runs every check and installs the git hooks. [The benchmarks guide](docs/guides/benchmarks.md) says how to measure world generation. [CONTRIBUTING.md](CONTRIBUTING.md) says how to make a change.
 
 ## Licence
 

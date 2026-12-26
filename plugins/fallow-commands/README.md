@@ -1,0 +1,33 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
+  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+</picture>
+
+# fallow-commands
+
+by orewyn
+
+The part `fallow-commands`: vanilla commands as plugins. Each command is a plugin of its own, `fallow:commands/<name>`, that takes the vanilla name, so a player types `/weather` as before and orewyn's own command answers again when the plugin is off. With the feature `library` it exports no plugin; other plugins call the same behaviour, as the crate docs show.
+
+## Commands
+
+| Plugin | Command |
+|---|---|
+| `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
+| `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
+| `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
+| `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
+| `fallow:commands/worldborder` | `/worldborder get\|add\|set\|center\|damage\|warning` |
+
+## Run the plugin
+
+Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or `fallow.wasm` for every part. Turn one command off with:
+
+```toml
+[plugins]
+"fallow:commands/weather" = false
+```
+
+## Differences
+
+- Other operators and the console are not told of a change ([orewyn#1748](https://github.com/orewyn/orewyn/issues/1748)).

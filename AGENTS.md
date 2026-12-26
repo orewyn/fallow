@@ -12,7 +12,7 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | `crates/<name>` | Code that two or more plugins share, and nothing else |
 | `plugins/fallow` | The package of every plugin: a manifest with every table, the `plugin.rs` of every part, and its tests |
 | `examples` | Plugins of another author that link the rules of a part |
-| `xtask` | Developer tasks: `check`, `merge`, the git hooks |
+| `xtask` | Developer tasks: `check`, `merge`, the git hooks, benchmarks |
 | `docs` | Design, decisions, context and reference |
 
 ## Commands
@@ -29,6 +29,7 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | Move the SDK to its latest commit | `cargo update -p orewyn-sdk`, then install `cargo orewyn` of that commit |
 | Lint | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
 | Licences, advisories (by hand) | `cargo deny check` |
+| Benchmark world generation (by hand) | `cargo xtask bench-world-gen` ([guide](docs/guides/benchmarks.md)) |
 
 ## Rules
 

@@ -102,7 +102,7 @@ fn packages<'a>(members: impl IntoIterator<Item = &'a Member>) -> Vec<&'a str> {
         .collect()
 }
 
-fn cargo(root: &Path, name: &str, args: &[&str]) -> Result<()> {
+pub(crate) fn cargo(root: &Path, name: &str, args: &[&str]) -> Result<()> {
     eprintln!("check: {name}");
     let status = Command::new(env!("CARGO"))
         .current_dir(root)

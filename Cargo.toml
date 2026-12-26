@@ -16,6 +16,7 @@ publish = false
 allocation-counter = "0.8.1"
 anyhow = "1.0.105"
 fallow-blocks = { path = "crates/fallow-blocks" }
+fallow-commands = { path = "plugins/fallow-commands", features = ["library"] }
 fallow-copper = { path = "plugins/fallow-copper", features = ["library"] }
 fallow-daylight = { path = "plugins/fallow-daylight", features = ["library"] }
 fallow-fire = { path = "plugins/fallow-fire", features = ["library"] }
