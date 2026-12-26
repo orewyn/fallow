@@ -19,6 +19,7 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 | Test layout | the same step | A crate's integration tests are one binary, `tests/it/`, and every file in it is compiled |
 | Speed of the build | the same step | The release profile has `opt-level = 3` for every package, and every README builds packages with `--release` |
 | ADR numbers | the same step, `cargo xtask merge` | A new ADR is named `iNNNN-title.md` after its issue, then `iNNNN.2-title.md`; older ones keep `NNNN-title.md`; no two share a number |
+| Speed and outcome | the tests in `plugins/fallow-world-gen/src/provider/tests/budget.rs` | Generated chunks keep their fingerprint; work grows linearly, nothing is made twice, and allocations stay within budgets that only go down |
 | Commit messages | the `commit-msg` hook | Conventional commits; a `fix:` changes a test |
 | Hooks | `.githooks/`, installed by any `cargo xtask check` | The fast checks of what changed before each commit, and no tests |
 | Test scope | `cargo xtask check`, `.claude/test-guard.sh` | Only the tests of the changed files, unless `OREWYN_FULL_CHECK` is set by the thread that watches main |
@@ -58,6 +59,8 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 - **lint**: no work or allocation for a value that may not be used, and no array, cast or copy of a struct made only to be taken apart again.
 - **review**: every collection that lives longer than one request has a stated bound. Every length from outside is checked against a limit before memory is reserved for it.
 - **review**: measure before optimising, and keep the measurement as a benchmark.
+
+- **test**: generation stays within its budget of allocations for each chunk, and a fix of a slowdown adds a check of the behaviour that caused it, by counting, never by timing.
 
 ## Concurrency and async
 
