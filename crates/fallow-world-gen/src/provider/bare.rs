@@ -3,7 +3,7 @@
 use alloc::string::String;
 use orewyn::chunks::Chunk;
 
-use super::{VanillaGenerator, convert};
+use super::{VanillaGenerator, convert, saved};
 
 impl VanillaGenerator {
     /// Fills `chunk` with the terrain, biomes and heightmaps of its position.
@@ -15,7 +15,7 @@ impl VanillaGenerator {
     ) -> Result<(), String> {
         let (cx, cz) = (chunk.pos.x, chunk.pos.z);
         let failed = |e| format!("{} chunk {cx} {cz}: {e}", self.stem.id);
-        let (buffer, biomes, saved) = self.with_local(seed, structures, |local| {
+        let (buffer, biomes, near) = self.with_local(seed, structures, |local| {
             let world = local.world.borrow();
             let around = self.shaping(local, world.terrain(), (cx, cz))?;
             world
@@ -23,13 +23,16 @@ impl VanillaGenerator {
                 .generate_bearded(cx, cz, around.beard.as_ref())
                 .map_err(failed)
                 .and_then(|(buffer, biomes)| {
-                    let saved = self.saved(local, world.terrain(), (cx, cz), None)?;
-                    Ok((buffer, biomes, saved))
+                    let near = self.saved(local, world.terrain(), (cx, cz), None)?;
+                    Ok((buffer, biomes, near))
                 })
         })??;
         convert::fill(chunk, &buffer, &biomes, &self.blocks, &self.biomes)?;
         chunk.prime_heightmaps(&self.blocks);
-        chunk.opaque = saved;
+        chunk.opaque.clear();
+        if let Some(near) = near {
+            saved::structures(chunk, &near)?;
+        }
         Ok(())
     }
 }

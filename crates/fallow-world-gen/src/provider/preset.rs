@@ -39,10 +39,6 @@ impl VanillaGenerator {
             Arc::clone(&self.blocks),
             self.biomes.clone(),
         );
-        made.encode = self.encode;
-        made.encode_entity = self.encode_entity;
-        made.read_entity = self.read_entity;
-        made.read_mob = self.read_mob;
         made.preset = preset;
         made
     }
