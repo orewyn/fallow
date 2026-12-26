@@ -1,10 +1,12 @@
 //! Developer tasks. Run with `cargo xtask <task>`.
 #![allow(clippy::print_stderr, reason = "a command line tool talks to its user")]
 
+mod bench_world_gen;
 mod check;
 mod commit_msg;
 mod hooks;
 mod merge;
+mod sdk;
 mod standards;
 mod workspace;
 
@@ -22,6 +24,12 @@ tasks:
   merge <number>        squash merge a pull request, unless main is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
+  bench-world-gen [--generator ID] [--seeds N] [--first-seed N] [--size CHUNKS]
+                  [--generation-threads N]
+                        pregenerate an overworld with fallow:world-gen, or the generator
+                        given, for each seed in a release instance and report speed, CPU
+                        time and memory
+                        (docs/guides/benchmarks.md)
   commit-msg <file>     check a commit message (the commit-msg hook)
   install-hooks         use the git hooks in .githooks/ (cargo xtask check does this too)";
 
@@ -33,6 +41,7 @@ fn main() -> Result<()> {
     match task {
         "check" => check::run(rest),
         "merge" => merge::run(rest),
+        "bench-world-gen" => bench_world_gen::run(rest),
         "main" => merge::main_state(rest),
         "commit-msg" => commit_msg::run(rest),
         "install-hooks" => hooks::install(),
