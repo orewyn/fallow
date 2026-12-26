@@ -1,4 +1,4 @@
-//! `LegacyFbmInitializer.createForLegacyNetherBiome`: the Nether's climate noises, which still
+//! The Nether's climate noises, which still
 //! take their octaves from one random stream, as versions before 1.18 did.
 
 use super::normal::INPUT_FACTOR;
@@ -12,7 +12,7 @@ use alloc::vec::Vec;
 const VALUES_PER_OCTAVE: usize = 262;
 
 impl NormalNoise {
-    /// `createForLegacyNetherBiome(random)`: `None` when an octave would be above octave 0,
+    /// `None` when an octave would be above octave 0,
     /// which vanilla refuses.
     #[must_use]
     pub fn create_for_legacy_nether_biome(&self, random: &mut LegacyRandom) -> Option<NoiseStack> {

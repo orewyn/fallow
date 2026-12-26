@@ -1,4 +1,4 @@
-//! What the food and drink of vanilla feeds, copied from orewyn's `kernel/combat/foods.rs`.
+//! What the food and drink of vanilla feeds.
 //! orewyn gives the effects itself.
 
 use crate::FoodData;

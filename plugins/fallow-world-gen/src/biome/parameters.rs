@@ -1,16 +1,16 @@
-//! `Climate.Parameter`, `ParameterPoint` and `TargetPoint`: climate values as integers
+//! Climate ranges, points and targets: climate values as integers
 //! of ten-thousandths.
 
 use crate::data::DataError;
 use crate::math::java;
 
-/// `Climate.quantizeCoord`: `(long) (coord * 10000.0F)`.
+/// `(long) (coord * 10000.0F)`.
 #[must_use]
 pub fn quantize(coord: f32) -> i64 {
     java::f2l(coord * 10000.0_f32)
 }
 
-/// `Climate.Parameter`: a closed interval of quantized values.
+/// A closed interval of quantized values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Parameter {
     /// The lower end.
@@ -39,7 +39,7 @@ impl Parameter {
     }
 }
 
-/// `Climate.ParameterPoint`: the six climate intervals and the offset, as the seven
+/// The six climate intervals and the offset, as the seven
 /// dimensions of the search tree.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ParameterPoint {
@@ -47,7 +47,7 @@ pub struct ParameterPoint {
     pub space: [Parameter; 7],
 }
 
-/// `Climate.TargetPoint`: the quantized climate at a position.
+/// The quantized climate at a position.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TargetPoint {
     /// Temperature, humidity, continentalness, erosion, depth, weirdness.
@@ -55,7 +55,7 @@ pub struct TargetPoint {
 }
 
 impl TargetPoint {
-    /// `Climate.target(...)`: quantizes the six sampled floats.
+    /// Quantizes the six sampled floats.
     #[must_use]
     pub fn from_floats(values: [f32; 6]) -> Self {
         Self {
@@ -63,7 +63,7 @@ impl TargetPoint {
         }
     }
 
-    /// `toParameterArray()`: the six values and a zero offset.
+    /// The six values and a zero offset.
     pub(super) fn array(self) -> [i64; 7] {
         let v = self.values;
         [v[0], v[1], v[2], v[3], v[4], v[5], 0]

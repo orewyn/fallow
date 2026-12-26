@@ -1,4 +1,4 @@
-//! `TheEndBiomeSource`: the End picks a biome from how far a position is from the middle and,
+//! The End picks a biome from how far a position is from the middle and,
 //! outside the middle, from the island density (the router's `erosion`).
 
 use alloc::borrow::ToOwned as _;
@@ -49,7 +49,7 @@ impl EndBiomeSource {
     /// The source of the router of a [`BiomeContext`].
     #[must_use]
     pub fn load(context: &BiomeContext<'_>) -> Self {
-        // `erosion`, the fourth climate function of `Climate.Sampler`.
+        // `erosion`, the fourth climate function of the climate.
         let [_, _, _, erosion, _, _] = &context.climate;
         Self::new(erosion.clone())
     }

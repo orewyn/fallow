@@ -1,4 +1,4 @@
-//! `XoroshiroRandomSource`: Xoroshiro128++ with vanilla's seed upgrade.
+//! Xoroshiro128++ with vanilla's seed upgrade.
 
 use crate::math::java;
 use md5::{Digest, Md5};
@@ -10,21 +10,21 @@ use super::{PositionalFactory, RandomSource};
 const GOLDEN_RATIO_64: i64 = -7_046_029_254_386_353_131;
 const SILVER_RATIO_64: i64 = 7_640_891_576_956_012_809;
 
-/// `RandomSupport.mixStafford13`.
+/// The Stafford 13 mix of a 64-bit seed.
 fn mix_stafford13(z: i64) -> i64 {
     let z = (z ^ (z.cast_unsigned() >> 30).cast_signed()).wrapping_mul(-4_658_895_280_553_007_687);
     let z = (z ^ (z.cast_unsigned() >> 27).cast_signed()).wrapping_mul(-7_723_592_293_110_705_685);
     z ^ (z.cast_unsigned() >> 31).cast_signed()
 }
 
-/// `RandomSupport.upgradeSeedTo128bit`: the two halves for a 64-bit seed.
+/// The two halves for a 64-bit seed.
 fn upgrade_seed(seed: i64) -> (i64, i64) {
     let l = seed ^ SILVER_RATIO_64;
     let m = l.wrapping_add(GOLDEN_RATIO_64);
     (mix_stafford13(l), mix_stafford13(m))
 }
 
-/// `RandomSupport.seedFromHashOf`: the MD5 of the name as two big-endian longs.
+/// The MD5 of the name as two big-endian longs.
 fn seed_with_hash_of(name: &str) -> (i64, i64) {
     let digest = Md5::digest(name.as_bytes());
     let half = |at: usize| {
@@ -35,7 +35,7 @@ fn seed_with_hash_of(name: &str) -> (i64, i64) {
     (half(0), half(8))
 }
 
-/// `XoroshiroRandomSource`.
+/// The Xoroshiro random source.
 #[derive(Clone, Debug)]
 pub struct XoroshiroRandom {
     lo: i64,
@@ -66,7 +66,7 @@ impl XoroshiroRandom {
         }
     }
 
-    /// `Xoroshiro128PlusPlus.nextLong()`.
+    /// The next 64 bits of Xoroshiro128++.
     fn step(&mut self) -> i64 {
         let (l, m) = (self.lo, self.hi);
         let n = l.wrapping_add(m).rotate_left(17).wrapping_add(l);
@@ -76,7 +76,7 @@ impl XoroshiroRandom {
         n
     }
 
-    /// `nextBits(bits)`.
+    /// The next `bits` bits.
     fn next_bits(&mut self, bits: u32) -> i64 {
         (self.step().cast_unsigned() >> (64 - bits)).cast_signed()
     }
@@ -154,7 +154,7 @@ impl RandomSource for XoroshiroRandom {
     }
 }
 
-/// `XoroshiroPositionalRandomFactory`.
+/// The positional factory of the Xoroshiro source.
 #[derive(Clone, Copy, Debug)]
 pub struct XoroshiroFactory {
     lo: i64,

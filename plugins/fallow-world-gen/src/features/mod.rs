@@ -1,4 +1,4 @@
-//! World features: the 26.4.1 feature pipeline (`applyBiomeDecoration`), placement modifiers, block
+//! World features: the feature pipeline of vanilla 26.4.1, placement modifiers, block
 //! predicates, state providers and the feature types the overworld uses.
 
 #![allow(

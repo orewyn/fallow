@@ -56,7 +56,7 @@ impl World<'_> {
         id.is_some_and(|id| self.data.humid.get(id) == Some(&true))
     }
 
-    /// Whether rain falls on a block: vanilla's `isRainingAt`.
+    /// Whether rain falls on a block, as vanilla does it.
     #[must_use]
     pub fn rains_at(&self, pos: Pos) -> bool {
         let [x, y, z] = pos;

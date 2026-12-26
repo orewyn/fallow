@@ -1,4 +1,4 @@
-//! `setupThirdFloor`: stairs in one room of the second floor, and corridors from it.
+//! Stairs in one room of the second floor, and corridors from it.
 
 use super::super::geom::Direction;
 use super::grid::{
@@ -14,7 +14,7 @@ impl Plan {
         self.third.fill((0, 0), (SIZE, SIZE), BLOCKED);
     }
 
-    /// `setupThirdFloor`: stairs in one room of the second floor, and corridors from it.
+    /// Stairs in one room of the second floor, and corridors from it.
     pub(super) fn third_floor(&mut self, random: &mut LegacyRandom) {
         let with_door: Vec<(i32, i32)> = (0..SIZE)
             .flat_map(|y| (0..SIZE).map(move |x| (x, y)))

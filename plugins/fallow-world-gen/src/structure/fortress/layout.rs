@@ -13,7 +13,7 @@ use super::weights::{BRIDGE, CASTLE, Weight};
 use super::{Kind, Piece};
 use crate::random::{LegacyRandom, RandomSource};
 
-/// `Direction.Plane.HORIZONTAL`.
+/// The four horizontal directions.
 const HORIZONTAL: [Direction; 4] = [
     Direction::North,
     Direction::East,
@@ -31,7 +31,7 @@ struct Builder {
 }
 
 impl Builder {
-    /// `createPiece`: the piece at `foot`, if it is high enough and meets no other.
+    /// The piece at `foot`, if it is high enough and meets no other.
     fn create(&mut self, kind: Kind, foot: &Foot, depth: i32) -> Option<Piece> {
         let (offset, size) = kind.shape();
         let bbox = orient_box(foot, offset, size);
@@ -56,7 +56,7 @@ impl Builder {
         Some(Piece { kind, frame })
     }
 
-    /// `generatePiece`: five draws by weight, then a broken end.
+    /// Five draws by weight, then a broken end.
     fn draw_piece(&mut self, castle: bool, foot: &Foot, depth: i32) -> Option<Piece> {
         let list = if castle { &self.castle } else { &self.bridge };
         let limited = list.iter().any(|w| w.max > 0 && w.placed < w.max);
@@ -110,7 +110,7 @@ impl Builder {
         None
     }
 
-    /// `generateAndAddPiece`.
+    /// Generates a piece and adds it.
     fn child(&mut self, parent: usize, side: Side, castle: bool) {
         let start = self.pieces[0].frame.bbox();
         let from = &self.pieces[parent].frame;
@@ -132,7 +132,7 @@ impl Builder {
         }
     }
 
-    /// `addChildren`.
+    /// Adds the children of a piece.
     fn grow(&mut self, at: usize) {
         use Side::{Forward, Left, Right};
         match self.pieces[at].kind {
@@ -177,7 +177,7 @@ impl Builder {
     }
 }
 
-/// `generatePieces`: the fortress of chunk `(cx, cz)`, moved between y 48 and 70.
+/// The fortress of chunk `(cx, cz)`, moved between y 48 and 70.
 pub(crate) fn layout(
     mut random: LegacyRandom,
     (cx, cz): (i32, i32),
@@ -216,7 +216,7 @@ pub(crate) fn layout(
         .collect()
 }
 
-/// `StructurePiecesBuilder.moveInsideHeights`.
+/// Moves the pieces to lie inside a range of heights.
 fn move_inside(builder: &mut Builder, lowest: i32, highest: i32) {
     let Some(all) = builder
         .pieces

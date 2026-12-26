@@ -67,7 +67,7 @@ fn fingerprint(stem: Stem, dimension: Dimension, chunks: &[(i64, i32, i32)]) -> 
 }
 
 /// The outcome of generation stays the same. A change of these values is a change of the
-/// world: only a fix towards vanilla, proven by the reference tests, may make one.
+/// world: only a fix towards vanilla may make one.
 #[test]
 fn generated_chunks_are_those_of_the_fingerprint() {
     let got = [

@@ -74,7 +74,7 @@ impl Blocks {
         self.jigsaws().len()
     }
 
-    /// `getShuffledJigsawBlocks` at `pos`: shuffled, then ordered by selection priority.
+    /// The jigsaw blocks of a piece at `pos`: shuffled, then ordered by selection priority.
     pub(super) fn shuffled(&self, pos: Pos, random: &mut LegacyRandom) -> Vec<Placed<'_>> {
         let turn = self.turn;
         let mut out: Vec<Placed<'_>> = self

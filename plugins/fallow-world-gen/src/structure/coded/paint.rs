@@ -1,4 +1,4 @@
-//! A coded piece being placed in one chunk, with blocks by name: what a `postProcess` of
+//! A coded piece being placed in one chunk, with blocks by name: what the placing of
 //! vanilla reads like.
 
 use orewyn::chunks::Compound;
@@ -38,13 +38,13 @@ impl Painter<'_, '_> {
         .unwrap_or_default()
     }
 
-    /// `placeBlock`.
+    /// Places one block.
     pub fn set(&mut self, at: Pos, block: &str) {
         let state = self.state(block);
         self.frame.place(self.ctx, self.site, state, at);
     }
 
-    /// `placeBlock` at each of `at`.
+    /// Places a block at each of `at`.
     pub fn sets(&mut self, block: &str, at: &[Pos]) {
         let state = self.state(block);
         for &at in at {
@@ -52,12 +52,12 @@ impl Painter<'_, '_> {
         }
     }
 
-    /// `generateBox` of one block.
+    /// A box of one block.
     pub fn fill(&mut self, from: Pos, to: Pos, block: &str) {
         self.hollow(from, to, block, block);
     }
 
-    /// `generateBox`: `edge` on the surface and `inside` within.
+    /// `edge` on the surface and `inside` within.
     pub fn hollow(&mut self, from: Pos, to: Pos, edge: &str, inside: &str) {
         let outer = self.state(edge);
         let inner = if edge == inside {
@@ -71,7 +71,7 @@ impl Painter<'_, '_> {
             .fill_box(self.ctx, self.site, spec, states, false);
     }
 
-    /// `generateBox` of one block that leaves air alone.
+    /// A box of one block that leaves air alone.
     pub fn refill(&mut self, from: Pos, to: Pos, block: &str) {
         let state = self.state(block);
         let spec = BoxSpec(from, to);
@@ -79,25 +79,25 @@ impl Painter<'_, '_> {
             .fill_box(self.ctx, self.site, spec, (state, state), true);
     }
 
-    /// `generateAirBox`.
+    /// Fills a box with air.
     pub fn air(&mut self, from: Pos, to: Pos) {
         self.frame.air_box(self.ctx, self.site, BoxSpec(from, to));
     }
 
-    /// `generateBox` with a selector.
+    /// A box with a selector.
     pub fn select(&mut self, from: Pos, to: Pos, selector: &mut dyn BlockSelector) {
         let spec = BoxSpec(from, to);
         self.frame
             .select_box(self.ctx, self.site, spec, selector, false);
     }
 
-    /// `fillColumnDown`.
+    /// Fills a column downwards.
     pub fn column(&mut self, at: Pos, block: &str) {
         let state = self.state(block);
         self.frame.fill_column_down(self.ctx, self.site, state, at);
     }
 
-    /// `createChest`: a chest that turns its back to the wall, with a loot table and a seed
+    /// A chest that turns its back to the wall, with a loot table and a seed
     /// drawn from the decoration random source. `false` outside the chunk or on a chest.
     pub fn chest(&mut self, at: Pos, table: &str) -> bool {
         let world = self.frame.world(at);
@@ -108,7 +108,7 @@ impl Painter<'_, '_> {
         true
     }
 
-    /// `createDispenser`.
+    /// Places a dispenser.
     pub fn dispenser(&mut self, at: Pos, facing: &str, table: &str) -> bool {
         let world = self.frame.world(at);
         if !self.site.chunk_box.contains(world) || self.is(world, "minecraft:dispenser") {

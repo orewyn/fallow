@@ -1,4 +1,4 @@
-//! What the coded pieces share: the base of `StructurePiece` with its local coordinates and
+//! What the coded pieces share: the base of a structure piece with its local coordinates and
 //! block writers.
 
 mod boxes;
@@ -51,9 +51,9 @@ pub struct Frame {
     height: Cell<Option<i32>>,
     /// The direction the piece faces; `None` takes local coordinates as world ones.
     pub orientation: Option<Direction>,
-    /// `genDepth`.
+    /// The generation depth of the piece.
     pub depth: i32,
-    /// The blocks that no writer of the piece replaces (`canBeReplaced`).
+    /// The blocks that no writer of the piece replaces.
     protected: &'static [&'static str],
     /// The last state turned: the state and orientation asked, then [`Frame::turned`]'s answer.
     last_turned: Cell<Option<Turned>>,
@@ -84,7 +84,7 @@ impl Frame {
         self
     }
 
-    /// `makeBoundingBox`: the box of `size` with its low corner at `corner`, its width and
+    /// The box of `size` with its low corner at `corner`, its width and
     /// depth swapped where the piece faces west or east.
     #[must_use]
     pub fn oriented_box(corner: Pos, facing: Direction, [width, height, depth]: Pos) -> BBox {
@@ -111,7 +111,7 @@ impl Frame {
         self.bbox.set(self.bbox.get().moved(by));
     }
 
-    /// The mirror and rotation that `setOrientation` gives the blocks of a piece.
+    /// The mirror and rotation that an orientation gives the blocks of a piece.
     #[must_use]
     pub fn turn(&self) -> (Mirror, Rotation) {
         match self.orientation {
@@ -122,7 +122,7 @@ impl Frame {
         }
     }
 
-    /// `getWorldPos`.
+    /// The position in the world of local coordinates.
     #[must_use]
     pub fn world(&self, [x, y, z]: Pos) -> Pos {
         let b = self.bbox.get();
@@ -139,7 +139,7 @@ impl Frame {
         }
     }
 
-    /// `placeBlock`.
+    /// Places one block of the piece.
     pub fn place(&self, ctx: &mut Ctx<'_>, site: &Site, state: State, local: Pos) {
         let at = self.world(local);
         if !site.chunk_box.contains(at) {
@@ -177,7 +177,7 @@ impl Frame {
         (to, marks)
     }
 
-    /// `getBlock`: the state there, or `None` (vanilla's air) outside the chunk box.
+    /// The state there, or `None` (vanilla's air) outside the chunk box.
     #[must_use]
     pub fn get(&self, ctx: &Ctx<'_>, site: &Site, local: Pos) -> Option<State> {
         let at = self.world(local);
@@ -186,7 +186,7 @@ impl Frame {
             .then(|| ctx.region.get(at[0], at[1], at[2]))
     }
 
-    /// Whether the block there is air, as `getBlock(..).isAir()` answers.
+    /// Whether the block there is air, as reading the piece's block answers.
     #[must_use]
     pub fn is_air(&self, ctx: &Ctx<'_>, site: &Site, local: Pos) -> bool {
         self.get(ctx, site, local)
@@ -200,7 +200,7 @@ impl Frame {
         CodedPiece {
             id,
             bounding_box: [x0, y0, z0, x1, y1, z1],
-            // `Direction.get2DDataValue`.
+            // The index of a horizontal direction.
             orientation: match self.orientation {
                 Some(Direction::South) => 0,
                 Some(Direction::West) => 1,

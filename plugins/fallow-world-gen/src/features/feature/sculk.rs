@@ -1,5 +1,5 @@
 //! `sculk_patch`: charges that wander from the origin, turning blocks into sculk and growing
-//! veins, sensors and shriekers (`SculkSpreader` in its world generation form).
+//! veins, sensors and shriekers (spreading in its world generation form).
 
 use alloc::vec::Vec;
 mod behaviour;

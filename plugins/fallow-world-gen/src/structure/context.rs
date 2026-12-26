@@ -20,11 +20,11 @@ use crate::terrain::TerrainGenerator;
 pub(crate) enum Detail {
     /// Whether it starts, and all its pieces.
     Pieces,
-    /// Whether it starts (`findValidGenerationPoint`): a jigsaw start has its first piece only.
+    /// Whether it starts: a jigsaw start has its first piece only.
     Point,
 }
 
-/// `Structure.GenerationContext`, for one structure.
+/// What generating one structure works with.
 pub(crate) struct Context<'a> {
     pub(crate) terrain: &'a TerrainGenerator,
     pub(crate) heights: &'a Heights,
@@ -50,7 +50,7 @@ impl Ground for Context<'_> {
 }
 
 impl Context<'_> {
-    /// The lowest and the highest block of the level (vanilla's `LevelHeightAccessor`).
+    /// The lowest and the highest block of the level.
     pub(crate) fn level(&self) -> (i32, i32) {
         let d = self.terrain.stem().dimension;
         (d.min_y, d.min_y + d.height - 1)
@@ -68,8 +68,8 @@ impl Context<'_> {
         (a.min_y, a.min_y + a.height)
     }
 
-    /// `HeightProvider.sample` for a constant or a `uniform` provider, with the anchors of
-    /// the generator (`WorldGenerationContext`).
+    /// A sample of a constant or a `uniform` provider, with the anchors of
+    /// the generator.
     pub(crate) fn sample_height(
         &self,
         v: &Value,
@@ -94,7 +94,7 @@ impl Context<'_> {
         }
     }
 
-    /// Whether the biome at block `pos` is one of the structure's (`isValidBiome`).
+    /// Whether the biome at block `pos` is one of the structure's.
     pub(crate) fn biome_allows(&self, pos: Pos) -> bool {
         let biome = self
             .terrain

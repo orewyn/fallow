@@ -1,4 +1,4 @@
-//! Where the stacks of a roll go, as vanilla's `LootTable.fill` puts them.
+//! Where the stacks of a roll go, as vanilla puts them.
 
 use alloc::vec::Vec;
 
@@ -24,14 +24,14 @@ fn index(random: &mut Random, bound: usize) -> usize {
     usize::try_from(random.below(bound as u64)).unwrap_or(0)
 }
 
-/// `Util.shuffle`.
+/// Shuffles the list in place.
 fn shuffle<T>(items: &mut [T], random: &mut Random) {
     for end in (2..=items.len()).rev() {
         items.swap(end - 1, index(random, end));
     }
 }
 
-/// `LootTable.shuffleAndSplitItems`.
+/// Splits stacks at random and shuffles them, to fill the free slots.
 fn split(stacks: Vec<LootStack>, slots: usize, random: &mut Random) -> Vec<LootStack> {
     let (mut large, mut done): (Vec<_>, Vec<_>) = stacks
         .into_iter()

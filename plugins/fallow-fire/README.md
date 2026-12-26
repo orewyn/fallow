@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-fire`: fire that ages, spreads and burns blocks away, and lava that sets things alight. The rules are orewyn's, ported from vanilla. With the feature `library` it exports no plugin, so any plugin can link `Fire`.
+The part `fallow-fire`: fire that ages, spreads and burns blocks away, and lava that sets things alight. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Fire`.
 
 ## Run the plugin
 

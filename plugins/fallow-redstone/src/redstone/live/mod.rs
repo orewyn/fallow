@@ -64,7 +64,7 @@ impl RedstoneLive {
         self
     }
 
-    /// The strongest signal that a neighbour gives `pos` (`getBestNeighborSignal`).
+    /// The strongest signal that a neighbour gives `pos`.
     pub fn best_neighbor_signal(&self, level: &mut dyn BlockLevel, pos: Pos) -> u8 {
         self.engine
             .best_neighbor_signal(&self.host(level), block_pos(pos), Wires::Signal)

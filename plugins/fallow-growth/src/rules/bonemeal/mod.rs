@@ -1,4 +1,4 @@
-//! Bone meal on a plant (`performBonemeal` of the 26.4.1 classes). A use that vanilla accepts
+//! Bone meal on a plant. A use that vanilla accepts
 //! costs the bone meal even when its roll fails.
 
 mod crops;

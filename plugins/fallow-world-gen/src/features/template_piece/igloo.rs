@@ -1,4 +1,4 @@
-//! `IglooPieces`: the dome, and in half of the igloos the ladder shaft and the laboratory
+//! The dome, and in half of the igloos the ladder shaft and the laboratory
 //! below it. The structure starts at Y 90 and each placement moves it onto the ground.
 
 use crate::math::java;

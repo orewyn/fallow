@@ -1,4 +1,4 @@
-//! The ring positions of the strongholds (`ChunkGeneratorStructureState`).
+//! The ring positions of the strongholds.
 //!
 //! A position is a seat on a ring, which the seed alone decides, moved to a preferred biome
 //! within 112 blocks. The move reads 57 by 57 biomes, so a position is moved when a caller
@@ -22,7 +22,7 @@ const SEARCH: i32 = 28;
 /// quarts down to 30 quarts up.
 pub(super) const NUDGE: i32 = (SEARCH * 4 + 8) >> 4;
 
-/// `findBiomeHorizontal`: a random one, by reservoir, of the quart positions at y 0 around
+/// A random one, by reservoir, of the quart positions at y 0 around
 /// `(x, z)` whose biome is preferred, as a block position.
 fn find_biome(
     terrain: &TerrainGenerator,
@@ -67,7 +67,7 @@ pub struct Rings {
 }
 
 impl Rings {
-    /// `generateRingPositions` up to the biome search: the seats of the `count` positions.
+    /// The ring positions up to the biome search: the seats of the `count` positions.
     #[must_use]
     pub fn new(
         seed: i64,
@@ -81,7 +81,7 @@ impl Rings {
         for i in 0..count {
             let dist = f64::from(4 * distance + distance * circle * 6)
                 + (random.next_double() - 0.5) * (f64::from(distance) * 2.5);
-            // `Math.round`: half up.
+            // Half up.
             let x = java::d2i((angle.cos() * dist + 0.5).floor());
             let z = java::d2i((angle.sin() * dist + 0.5).floor());
             seats.push(Seat {
@@ -168,7 +168,7 @@ impl Rings {
     }
 }
 
-/// `generateRingPositions`: the chunk of each of the `count` positions.
+/// The chunk of each of the `count` positions.
 #[must_use]
 pub fn ring_positions(
     terrain: &TerrainGenerator,

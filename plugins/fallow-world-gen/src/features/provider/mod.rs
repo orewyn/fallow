@@ -49,7 +49,7 @@ pub(super) fn type_of(v: &Value) -> &str {
     ty.strip_prefix("minecraft:").unwrap_or(ty)
 }
 
-/// A list of values with weights, drawn as `WeightedList.getRandomOrThrow` does.
+/// A list of values with weights, drawn as vanilla does.
 #[derive(Clone, Debug)]
 pub struct Weighted<T> {
     items: Vec<(T, i32)>,
@@ -65,7 +65,7 @@ impl<T> Weighted<T> {
         Self { items, total }
     }
 
-    /// `getRandomOrThrow(random)`; `None` for an empty list.
+    /// A random entry by weight; `None` for an empty list.
     pub fn pick<R: RandomSource>(&self, random: &mut R) -> Option<&T> {
         if self.total == 0 {
             return None;
@@ -87,12 +87,12 @@ impl<T> Weighted<T> {
     }
 }
 
-/// `Mth.randomBetweenInclusive`.
+/// A random integer from `min` to `max`, both included.
 pub fn random_between<R: RandomSource>(random: &mut R, min: i32, max: i32) -> i32 {
     random.next_int_bounded(max - min + 1) + min
 }
 
-/// `Mth.nextInt(random, min, max)`: `min` when the range is empty.
+/// `min` when the range is empty.
 pub fn next_int<R: RandomSource>(random: &mut R, min: i32, max: i32) -> i32 {
     if min >= max {
         min
@@ -101,7 +101,7 @@ pub fn next_int<R: RandomSource>(random: &mut R, min: i32, max: i32) -> i32 {
     }
 }
 
-/// `Util.shuffle`.
+/// Shuffles the list in place.
 pub fn shuffle<T, R: RandomSource>(list: &mut [T], random: &mut R) {
     for i in (2..=list.len()).rev() {
         let to = java::index(random.next_int_bounded(java::count(i)));

@@ -1,4 +1,4 @@
-//! `DensityVolume`: a box of sample points, and the index of each in a flat buffer.
+//! A box of sample points, and the index of each in a flat buffer.
 
 use crate::math::java;
 

@@ -1,4 +1,4 @@
-//! `random_neighbor_spread` (`RandomNeighborSpreadFeature`): glowstone and nether wart blobs that
+//! `random_neighbor_spread`: glowstone and nether wart blobs that
 //! grow where exactly one neighbour is already part of them.
 
 use serde_json::Value;

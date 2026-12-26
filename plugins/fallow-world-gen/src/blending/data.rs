@@ -1,4 +1,4 @@
-//! `BlendingData`: the surface heights, the densities and the biomes of an old chunk, in the
+//! The surface heights, the densities and the biomes of an old chunk, in the
 //! columns along the sides that face new chunks, one every 4 blocks.
 
 use crate::math::Float as _;
@@ -40,7 +40,7 @@ pub(super) fn cell(i: usize) -> (i32, i32) {
     (java::count(x), java::count(z))
 }
 
-/// `BlendingData` of one old chunk, computed for the sides that face new chunks.
+/// The blending data of one old chunk, computed for the sides that face new chunks.
 pub(super) struct BlendingData {
     pub(super) min_section: i32,
     pub(super) max_section: i32,

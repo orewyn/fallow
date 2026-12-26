@@ -116,7 +116,7 @@ impl Template {
         };
         let file = root.join(format!("structure/{name}.json"));
         // Vanilla's own pools name a few templates that the jar lacks; it places nothing
-        // for them (`getOrEmpty`).
+        // for them.
         if !file.exists() {
             return Ok(Self::default());
         }

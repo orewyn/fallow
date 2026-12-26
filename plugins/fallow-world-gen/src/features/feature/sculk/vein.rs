@@ -1,4 +1,4 @@
-//! The sculk vein: its two `MultifaceSpreader`s, `regrow` and `onDischarged`.
+//! The sculk vein: its two ways to spread, to regrow and to discharge.
 
 use super::Blocks;
 use crate::features::feature::Ctx;
@@ -8,12 +8,12 @@ use crate::features::region::Region;
 use crate::features::registry::{State, flag};
 use crate::features::survive::water_source;
 
-/// Where one spread step tries to put a face, in `SpreadType` order.
+/// Where one spread step tries to put a face, in order.
 #[derive(Clone, Copy)]
 pub(super) enum Spreader {
-    /// `veinSpreader`: the same position, the same plane, around the corner.
+    /// The same position, the same plane, around the corner.
     Vein,
-    /// `sameSpaceSpreader`: the same position only.
+    /// The same position only.
     SameSpace,
 }
 
@@ -31,12 +31,12 @@ impl Blocks {
         Self::is(region, state, self.sculk)
     }
 
-    /// Whether the block is a `SculkBehaviour` of its own.
+    /// Whether the block is of a sculk behaviour of its own.
     pub(super) fn is_behaviour(&self, region: &Region, state: State) -> bool {
         self.is_sculk(region, state) || self.is_vein(region, state)
     }
 
-    /// The vein spreader's `stateCanBeReplaced` and `isValidStateForPlacement`.
+    /// The vein spreader's rules for what it replaces and where it may be.
     fn can_spread_into(&self, region: &Region, source: [i32; 3], at: [i32; 3], face: Dir) -> bool {
         let [x, y, z] = face.from(at);
         let against = region.shared.registry.name(region.get(x, y, z));
@@ -70,7 +70,7 @@ impl Blocks {
             && region.can_attach(at, face)
     }
 
-    /// `spreadFromFaceTowardDirection`: whether a face was placed.
+    /// Whether a face was placed.
     fn spread_toward(
         &self,
         ctx: &mut Ctx,
@@ -108,7 +108,7 @@ impl Blocks {
         ctx.region.set(at[0], at[1], at[2], placed)
     }
 
-    /// `spreadAll`: from every face the block has, towards every direction; true if any face
+    /// From every face the block has, towards every direction; true if any face
     /// was placed.
     pub(super) fn spread_all(
         &self,
@@ -129,7 +129,7 @@ impl Blocks {
         spread
     }
 
-    /// `SculkVeinBlock.regrow`: a vein with the remembered faces that still hold.
+    /// A vein with the remembered faces that still hold.
     pub(super) fn regrow(
         &self,
         ctx: &mut Ctx,
@@ -156,7 +156,7 @@ impl Blocks {
         true
     }
 
-    /// `SculkVeinBlock.onDischarged`: drops the faces that now lie on sculk.
+    /// Drops the faces that now lie on sculk.
     pub(super) fn discharge_vein(&self, ctx: &mut Ctx, mut state: State, pos: [i32; 3]) {
         if !self.is_vein(ctx.region, state) {
             return;

@@ -1,4 +1,4 @@
-//! `GradientFunction`: a value that changes along one axis.
+//! A value that changes along one axis.
 
 use crate::math::java;
 use serde_json::Value;

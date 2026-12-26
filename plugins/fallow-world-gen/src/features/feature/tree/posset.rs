@@ -1,7 +1,7 @@
-//! A `HashSet<BlockPos>` that iterates in the order of Java's `HashSet` ([`java_set_order`]).
+//! A set of positions that iterates in the order of a Java hash set ([`java_set_order`]).
 //!
-//! The tree feature hands its sets to the decorators as lists sorted by Y, and `List.sort` is
-//! stable, so blocks of one Y keep the order in which the Java `HashSet` iterated them. The
+//! The tree feature hands its sets to the decorators as lists sorted by Y, and the sort is
+//! stable, so blocks of one Y keep the order in which a Java hash set iterates them. The
 //! decorators draw random numbers along that order.
 
 use alloc::collections::BTreeSet;
@@ -10,7 +10,7 @@ use alloc::vec::Vec;
 use crate::features::java_set::java_set_order;
 use crate::features::pos::Pos;
 
-/// Positions in insertion order, with the iteration order of a Java `HashSet`.
+/// Positions in insertion order, with the iteration order of a Java hash set.
 #[derive(Default)]
 pub struct PosSet {
     order: Vec<Pos>,
@@ -37,13 +37,13 @@ impl PosSet {
         self.order.is_empty()
     }
 
-    /// The positions in the order that iterating a Java `HashSet` gives.
+    /// The positions in the order that iterating a Java hash set gives.
     #[must_use]
     pub fn java_order(&self) -> Vec<Pos> {
         java_set_order(&self.order)
     }
 
-    /// Like `java_order`, then sorted by Y with a stable sort, as `TreeDecorator.Context` does.
+    /// Like `java_order`, then sorted by Y with a stable sort, as vanilla does.
     #[must_use]
     pub fn sorted_by_y(&self) -> Vec<Pos> {
         let mut v = self.java_order();
@@ -62,8 +62,8 @@ impl PosSet {
 mod tests {
     use super::PosSet;
 
-    /// Positions in insertion order, and the order that Java 25 iterates a `HashSet` of
-    /// `BlockPos`-hashed records holding them (recorded with a small Java program).
+    /// Positions in insertion order, and the order that Java 25 iterates a set of
+    /// positions (recorded from Java).
     const INSERTED: [[i32; 3]; 60] = [
         [-292, 64, 508],
         [-295, 64, 508],

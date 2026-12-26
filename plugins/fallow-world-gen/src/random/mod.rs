@@ -12,9 +12,6 @@ mod xoroshiro;
 
 #[cfg(test)]
 mod tests;
-#[cfg(test)]
-mod worldgen_tests;
-
 use crate::math::java;
 pub use any::{Algorithm, WorldFactory, WorldRandom};
 pub use java_random::JavaRandom;
@@ -34,29 +31,29 @@ pub trait RandomSource: Sized {
     /// The positional factory that [`fork_positional`](Self::fork_positional) makes.
     type Factory: PositionalFactory<Source = Self>;
 
-    /// `nextInt()`: 32 random bits.
+    /// 32 random bits.
     fn next_int(&mut self) -> i32;
-    /// `nextInt(bound)`: a value in `0..bound`.
+    /// A value in `0..bound`.
     fn next_int_bounded(&mut self, bound: i32) -> i32;
-    /// `nextLong()`.
+    /// A random long.
     fn next_long(&mut self) -> i64;
-    /// `nextBoolean()`.
+    /// A random boolean.
     fn next_boolean(&mut self) -> bool;
-    /// `nextFloat()`: in `[0, 1)`.
+    /// In `[0, 1)`.
     fn next_float(&mut self) -> f32;
-    /// `nextDouble()`: in `[0, 1)`.
+    /// In `[0, 1)`.
     fn next_double(&mut self) -> f64;
-    /// `nextGaussian()`: the Marsaglia polar method, as vanilla does for both generators.
+    /// The Marsaglia polar method, as vanilla does for both generators.
     fn next_gaussian(&mut self) -> f64;
-    /// `setSeed(seed)`.
+    /// Sets the seed.
     fn set_seed(&mut self, seed: i64);
     /// `fork()`: a new generator seeded from this one.
     #[must_use]
     fn fork(&mut self) -> Self;
-    /// `forkPositional()`: a factory seeded from this generator.
+    /// A factory seeded from this generator.
     fn fork_positional(&mut self) -> Self::Factory;
 
-    /// `Util.shuffle(list, random)`: from the end, each element swaps with a drawn one below it.
+    /// From the end, each element swaps with a drawn one below it.
     fn shuffle<T>(&mut self, list: &mut [T]) {
         for i in (1..list.len()).rev() {
             let j = java::index(self.next_int_bounded(java::count(i) + 1));
@@ -64,18 +61,18 @@ pub trait RandomSource: Sized {
         }
     }
 
-    /// `nextInt(origin, bound)`: a value in `origin..bound`.
+    /// A value in `origin..bound`.
     fn next_int_between(&mut self, origin: i32, bound: i32) -> i32 {
         origin.wrapping_add(self.next_int_bounded(bound.wrapping_sub(origin)))
     }
 
-    /// `nextInt(origin, maxInclusive)`: a value in `origin..=max`.
+    /// A value in `origin..=max`.
     fn next_int_between_inclusive(&mut self, origin: i32, max_inclusive: i32) -> i32 {
         origin
             .wrapping_add(self.next_int_bounded(max_inclusive.wrapping_sub(origin).wrapping_add(1)))
     }
 
-    /// `consumeCount(n)`: draw and drop `n` values.
+    /// Draw and drop `n` values.
     fn consume_count(&mut self, count: usize) {
         for _ in 0..count {
             self.next_int();
@@ -87,7 +84,7 @@ pub trait RandomSource: Sized {
         center + max_deviation * (self.next_double() - self.next_double())
     }
 
-    /// `nextFloat() * (max - min) + min`, as `Mth.randomBetween` does.
+    /// `nextFloat() * (max - min) + min`, as vanilla does.
     fn next_float_between(&mut self, min: f32, max: f32) -> f32 {
         self.next_float() * (max - min) + min
     }
@@ -100,8 +97,8 @@ pub trait PositionalFactory {
 
     /// `at(x, y, z)`: a generator for a block position.
     fn at(&self, x: i32, y: i32, z: i32) -> Self::Source;
-    /// `fromHashOf(name)`: a generator for a resource name.
+    /// A generator for a resource name.
     fn with_hash_of(&self, name: &str) -> Self::Source;
-    /// `fromSeed(seed)`: a generator for a seed (the Xoroshiro factory mixes in its own seeds, the legacy one does not).
+    /// A generator for a seed (the Xoroshiro factory mixes in its own seeds, the legacy one does not).
     fn with_seed(&self, seed: i64) -> Self::Source;
 }

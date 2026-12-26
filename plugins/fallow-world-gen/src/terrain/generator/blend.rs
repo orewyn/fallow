@@ -22,7 +22,7 @@ type Blenders = BTreeMap<(i32, i32), Option<Arc<Blender>>>;
 /// What a generator of a world with old chunks keeps.
 pub(crate) struct Blending {
     pub(crate) old: Arc<OldTerrain>,
-    /// `Blender.SHIFT_NOISE`: the offset noise, seeded with 42 in every world.
+    /// The offset noise, seeded with 42 in every world.
     shift: Arc<NoiseStack>,
     blenders: RefCell<Blenders>,
 }

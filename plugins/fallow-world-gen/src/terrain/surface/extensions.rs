@@ -1,4 +1,4 @@
-//! `SurfaceExtensions`: eroded badlands pillars and frozen ocean icebergs.
+//! Eroded badlands pillars and frozen ocean icebergs.
 
 use crate::math::Float as _;
 use crate::math::java;
@@ -19,7 +19,7 @@ pub trait BlockColumn {
     fn set_block(&mut self, y: i32, block: Block);
 }
 
-/// `SurfaceExtensions`.
+/// The surface extensions.
 pub struct SurfaceExtensions {
     sea_level: i32,
     noise_random: WorldFactory,
@@ -49,7 +49,7 @@ impl SurfaceExtensions {
         })
     }
 
-    /// `extendErodedBadlands`: raises pillars of solid blocks in an eroded badlands column.
+    /// Raises pillars of solid blocks in an eroded badlands column.
     pub fn extend_eroded_badlands(&self, column: &mut NoiseColumn, x: i32, z: i32) {
         let (fx, fz) = (f64::from(x), f64::from(z));
         let pillar_buffer = (f64::from(self.badlands_surface.get3(fx, 0.0, fz)) * 8.25)
@@ -85,7 +85,7 @@ impl SurfaceExtensions {
         }
     }
 
-    /// `extendFrozenOcean`: icebergs of packed ice and snow above and below the sea level.
+    /// Icebergs of packed ice and snow above and below the sea level.
     ///
     /// `melt_slightly` is `biome.shouldMeltFrozenOceanIcebergSlightly(seaLevel position)`.
     pub fn extend_frozen_ocean(
@@ -143,7 +143,7 @@ impl SurfaceExtensions {
     }
 }
 
-/// `NoiseColumn.getBlock`: air outside the column.
+/// Air outside the column.
 fn cell_at(column: &NoiseColumn, y: i32) -> Cell {
     let index = y - column.min_block_y;
     if index >= 0 && java::index(index) < column.cells.len() {

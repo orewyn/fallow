@@ -1,4 +1,4 @@
-//! `CaveWorldCarver`: caves, rooms and the Nether's caves.
+//! Caves, rooms and the Nether's caves.
 
 use crate::math::java;
 use core::f32::consts::{FRAC_PI_2, PI, TAU};

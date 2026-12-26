@@ -1,4 +1,4 @@
-//! `projected_random_patchy_square` (`ProjectedRandomPatchySquare`): a ragged square dropped
+//! `projected_random_patchy_square`: a ragged square dropped
 //! onto the ground, thinner towards its corners.
 
 use crate::math::java;

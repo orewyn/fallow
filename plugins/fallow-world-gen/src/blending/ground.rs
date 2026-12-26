@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 
 use crate::features::{Tags, flag, library_of};
 
-/// `BlendingData.SURFACE_BLOCKS`.
+/// The blocks that count as surface.
 const SURFACE: [&str; 11] = [
     "minecraft:podzol",
     "minecraft:gravel",
@@ -47,7 +47,7 @@ impl Ground {
         Ok(Self { ground, surface })
     }
 
-    /// `isGround`: solid, and no part of a tree or a huge mushroom.
+    /// Solid, and no part of a tree or a huge mushroom.
     pub(super) fn is_ground(&self, state: u32) -> bool {
         set(&self.ground, state)
     }

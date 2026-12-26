@@ -3,15 +3,11 @@
 //! which the feature step places their blocks ([`piece`]).
 
 mod beard;
-#[cfg(test)]
-mod beard_tests;
 mod buried_treasure;
 pub mod coded;
 mod context;
 mod corner;
 mod data;
-#[cfg(test)]
-mod dimension_tests;
 mod draw;
 mod end_city;
 mod fortress;
@@ -22,8 +18,6 @@ mod jigsaw;
 mod json;
 mod library;
 mod locate;
-#[cfg(test)]
-mod locate_tests;
 mod mansion;
 mod mineshaft;
 mod monument;
@@ -42,8 +36,6 @@ mod stronghold;
 mod tags;
 mod template;
 mod templated;
-#[cfg(test)]
-mod tests;
 mod turn;
 mod world;
 

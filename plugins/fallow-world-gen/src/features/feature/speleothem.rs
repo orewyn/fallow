@@ -36,7 +36,7 @@ impl Blocks {
         })
     }
 
-    /// `placeBaseBlockIfPossible`.
+    /// Places the base block if the position allows it.
     fn place_base(&self, ctx: &mut Ctx, [x, y, z]: [i32; 3]) -> bool {
         let old = ctx.region.get(x, y, z);
         let fits = self.replaceable.contains(&ctx.region.shared, old);
@@ -46,7 +46,7 @@ impl Blocks {
         fits
     }
 
-    /// `growSpeleothem`: `length` pointed blocks from `start` towards `tip`, when the block
+    /// `length` pointed blocks from `start` towards `tip`, when the block
     /// behind holds them.
     fn grow(&self, ctx: &mut Ctx, start: [i32; 3], tip: Dir, length: i32, how: Tip) {
         let [x, y, z] = tip.opposite().from(start);
@@ -87,7 +87,7 @@ struct Tip {
     attached: bool,
 }
 
-/// `isWaterAt`: the fluid is water.
+/// The fluid is water.
 fn water_at(region: &Region, [x, y, z]: [i32; 3]) -> bool {
     region.has(x, y, z, flag::FLUID) && !region.has(x, y, z, flag::LAVA)
 }

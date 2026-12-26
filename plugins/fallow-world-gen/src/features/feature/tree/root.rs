@@ -14,7 +14,7 @@ use crate::features::provider::{IntProvider, bad, type_of};
 use crate::features::state_provider::StateProvider;
 use crate::random::RandomSource;
 
-/// A `RootPlacer` (`mangrove_root_placer`).
+/// A root placer (`mangrove_root_placer`).
 pub struct Root {
     trunk_offset_y: IntProvider,
     roots: StateProvider,
@@ -61,7 +61,7 @@ impl Root {
         })
     }
 
-    /// `getTrunkOrigin(origin, random)`.
+    /// Where the trunk starts above the roots.
     pub fn trunk_origin(&self, p: &mut Placer, origin: Pos) -> Pos {
         above(origin, self.trunk_offset_y.sample(p.random))
     }
@@ -133,7 +133,7 @@ impl Root {
         true
     }
 
-    /// `placeRoots`.
+    /// Places the roots.
     pub fn place(&self, p: &mut Placer, origin: Pos, trunk_origin: Pos) -> bool {
         let mut roots = Vec::new();
         let mut column = origin;

@@ -1,4 +1,4 @@
-//! `findNearestMapStructure`: the lookup behind `/locate` and eyes of ender.
+//! The lookup behind `/locate` and eyes of ender.
 
 use super::placement::{Grid, potential_chunk};
 use super::rings::NUDGE;

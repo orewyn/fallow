@@ -6,11 +6,11 @@ use super::super::geom::{BBox, Direction};
 /// A side of a piece that another piece is joined to.
 #[derive(Clone, Copy)]
 pub(super) enum Side {
-    /// `generateChildForward(xOff, yOff)`.
+    /// The child piece straight ahead.
     Forward(i32, i32),
-    /// `generateChildLeft(yOff, zOff)`.
+    /// The child piece to the left.
     Left(i32, i32),
-    /// `generateChildRight(yOff, zOff)`.
+    /// The child piece to the right.
     Right(i32, i32),
 }
 
@@ -43,7 +43,7 @@ pub(super) fn foot(parent: BBox, facing: Direction, side: Side) -> Foot {
     Foot { at, facing }
 }
 
-/// `BoundingBox.orientBox`.
+/// The box of a piece turned to face a direction.
 pub(super) fn orient_box(foot: &Foot, [ox, oy, oz]: [i32; 3], [w, h, d]: [i32; 3]) -> BBox {
     let [x, y, z] = foot.at;
     let min = match foot.facing {

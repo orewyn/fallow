@@ -5,7 +5,7 @@ use crate::random::{RandomSource, WorldgenRandom};
 use crate::structure::coded::{BlockSelector, Brush};
 use crate::structure::geom::Pos;
 
-/// `SmallDoorType`.
+/// The kinds of small door.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Door {
     #[default]
@@ -16,7 +16,7 @@ pub(super) enum Door {
 }
 
 impl Door {
-    /// `randomSmallDoor`.
+    /// A random small door.
     pub(super) fn draw(random: &mut impl RandomSource) -> Self {
         match random.next_int_bounded(5) {
             2 => Self::Wood,
@@ -36,7 +36,7 @@ impl Door {
         }
     }
 
-    /// `generateSmallDoor` at the local position `foot`.
+    /// A small door at the local position `foot`.
     pub(super) fn place(self, brush: &mut Brush<'_, '_, '_>, [x, y, z]: Pos) {
         match self {
             Self::Opening => brush.hollow([x, y, z], [x + 2, y + 2, z]),
@@ -88,7 +88,7 @@ fn grates(brush: &mut Brush<'_, '_, '_>, [x, y, z]: Pos) {
     }
 }
 
-/// `SmoothStoneSelector`: cracked, mossy and infested bricks on the walls, air inside.
+/// Cracked, mossy and infested bricks on the walls, air inside.
 pub(super) struct SmoothStone {
     cracked: State,
     mossy: State,

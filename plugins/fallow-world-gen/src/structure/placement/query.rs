@@ -1,4 +1,4 @@
-//! `isStructureChunk`: whether a set may start in a chunk.
+//! Whether a set may start in a chunk.
 
 use super::{
     Grid, Placement, Spread, cell_offset, frequent_enough, potential_chunk, salted_random,
@@ -17,7 +17,7 @@ pub struct PlacementQuery<'a> {
 }
 
 impl PlacementQuery<'_> {
-    /// `StructurePlacement.isStructureChunk` of set `set`.
+    /// Whether the chunk is a structure chunk of set `set`.
     #[must_use]
     pub fn is_structure_chunk(&self, set: usize, chunk: (i32, i32)) -> bool {
         let Some(s) = self.catalog.sets.get(set) else {

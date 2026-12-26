@@ -16,7 +16,7 @@ mod query;
 
 pub use query::PlacementQuery;
 
-/// How the frequency of a placement thins its chunks (`FrequencyReductionMethod`).
+/// How the frequency of a placement thins its chunks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reducer {
     /// `default`.
@@ -63,7 +63,7 @@ pub enum Grid {
     },
 }
 
-/// One `StructurePlacement`.
+/// One structure placement.
 #[derive(Clone, Debug)]
 pub struct Placement {
     /// Where chunks are proposed.
@@ -127,7 +127,7 @@ impl Placement {
     }
 }
 
-/// `WorldgenRandom.setLargeFeatureSeed`.
+/// The seed of the random source for a large feature.
 #[must_use]
 pub fn large_feature_random(seed: i64, x: i32, z: i32) -> LegacyRandom {
     let mut random = LegacyRandom::new(seed);
@@ -136,7 +136,7 @@ pub fn large_feature_random(seed: i64, x: i32, z: i32) -> LegacyRandom {
     random
 }
 
-/// `WorldgenRandom.setLargeFeatureWithSalt`.
+/// The seed of the random source for a structure placement with a salt.
 fn salted_random(seed: i64, x: i32, z: i32, blend: i32) -> LegacyRandom {
     LegacyRandom::new(
         i64::from(x)
@@ -147,7 +147,7 @@ fn salted_random(seed: i64, x: i32, z: i32, blend: i32) -> LegacyRandom {
     )
 }
 
-/// `getPotentialStructureChunk`: the chunk that the cell of `(x, z)` proposes.
+/// The chunk that the cell of `(x, z)` proposes.
 #[must_use]
 pub fn potential_chunk(
     seed: i64,
@@ -180,7 +180,7 @@ fn frequent_enough(p: &Placement, seed: i64, (x, z): (i32, i32)) -> bool {
         return true;
     }
     match p.reducer {
-        // Vanilla passes the salt as the X of `setLargeFeatureWithSalt` here.
+        // Vanilla passes the salt as the X of the placement seed here.
         Reducer::Default => salted_random(seed, p.salt, x, z).next_float() < p.frequency,
         Reducer::LegacyType1 => {
             let mixed = (x >> 4) ^ ((z >> 4) << 4);

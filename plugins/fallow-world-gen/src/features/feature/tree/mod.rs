@@ -1,4 +1,4 @@
-//! The `tree` feature (`TreeFeature`): trunk, foliage, root placers and decorators.
+//! The `tree` feature: trunk, foliage, root placers and decorators.
 
 use alloc::borrow::ToOwned as _;
 use alloc::vec::Vec;
@@ -79,7 +79,7 @@ impl Tree {
         })
     }
 
-    /// `getMaxFreeTreeHeight`.
+    /// The highest the tree may grow here before something is in the way.
     fn max_free_height(&self, p: &Placer, max_height: i32, tree_pos: Pos) -> i32 {
         for y in 0..=max_height + 1 {
             let r = self.size.at_height(max_height, y);
@@ -97,7 +97,7 @@ impl Tree {
         max_height
     }
 
-    /// `doPlace`.
+    /// Grows the roots, the trunk and the foliage.
     fn do_place(&self, p: &mut Placer, origin: Pos) -> bool {
         let tree_height = self.trunk.tree_height(p.random);
         let foliage_height = self.foliage.height(p.random, tree_height);

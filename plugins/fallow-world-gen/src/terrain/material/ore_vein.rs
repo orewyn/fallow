@@ -9,7 +9,7 @@ use crate::terrain::Block;
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
-/// `OreVeinRule`.
+/// The ore vein rule.
 pub struct OreVeinRule {
     /// The ore block.
     pub ore_block: Block,

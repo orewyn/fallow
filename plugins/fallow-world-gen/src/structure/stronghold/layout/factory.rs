@@ -1,4 +1,4 @@
-//! `generatePieceFromSmallDoor`: the draw of a room and the box of each.
+//! The draw of a room and the box of each.
 
 use super::{Builder, Kind};
 use crate::random::RandomSource;
@@ -120,7 +120,7 @@ impl Builder {
         (kind, door)
     }
 
-    /// `FillerCorridor`: a stub up to the piece that is in the way.
+    /// A stub up to the piece that is in the way.
     fn filler(&self, foot: Pos, direction: Direction, depth: i32) -> Option<Piece> {
         let stub = |length| BBox::oriented(foot, [-1, -1, 0], [5, 5, length], direction);
         let full = stub(4);

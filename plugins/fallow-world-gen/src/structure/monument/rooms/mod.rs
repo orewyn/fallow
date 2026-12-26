@@ -1,4 +1,4 @@
-//! The `postProcess` of each room, as tables of boxes and the doors that the grid opens.
+//! The placing of each room, as tables of boxes and the doors that the grid opens.
 
 mod cell;
 mod double;

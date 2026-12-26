@@ -1,4 +1,4 @@
-//! `identifyRooms`: groups the room cells into rooms and picks their doors.
+//! Groups the room cells into rooms and picks their doors.
 
 use super::grid::{
     CORRIDOR, DOOR_FLAG, Grid, ORIGIN_FLAG, ROOM, ROOM_1X1, ROOM_1X2, ROOM_2X2, SIZE,

@@ -1,4 +1,4 @@
-//! `Mth.sin` and `Mth.cos`: a table of 65,536 floats, as vanilla uses them.
+//! A table of 65,536 floats, as vanilla uses them.
 
 use crate::math::java;
 use crate::sync::OnceLock;
@@ -25,7 +25,7 @@ fn table() -> &'static [f32] {
     })
 }
 
-/// `Mth.sin(i)`.
+/// The sine of the angle of table index `i`.
 #[must_use]
 pub fn sin(i: f64) -> f32 {
     let t = table();
@@ -36,7 +36,7 @@ pub fn sin(i: f64) -> f32 {
     }
 }
 
-/// `Mth.cos(i)`.
+/// The cosine of the angle of table index `i`.
 #[must_use]
 pub fn cos(i: f64) -> f32 {
     let t = table();

@@ -1,4 +1,4 @@
-//! `MineshaftStructure` and `MineshaftPieces`: the shafts grown from a room, moved below the
+//! The shafts grown from a room, moved below the
 //! sea (or, in the badlands, to the surface), and their blocks.
 
 use alloc::string::String;

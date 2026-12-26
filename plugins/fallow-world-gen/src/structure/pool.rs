@@ -30,7 +30,7 @@ pub enum ElementKind {
     Empty,
 }
 
-/// `StructurePoolElement`.
+/// An element of a structure pool.
 #[derive(Debug)]
 pub struct Element {
     /// What it places.
@@ -41,7 +41,7 @@ pub struct Element {
     pub source: Box<str>,
 }
 
-/// `StructureTemplatePool`: the elements, each repeated by its weight.
+/// The elements, each repeated by its weight.
 #[derive(Debug)]
 pub struct Pool {
     /// The elements in data order.

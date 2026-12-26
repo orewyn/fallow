@@ -1,4 +1,4 @@
-//! `Placer.tryPlacingChildren`: one child for each jigsaw of a piece.
+//! One child for each jigsaw of a piece.
 
 use alloc::collections::{BTreeMap, VecDeque};
 use alloc::sync::Arc;
@@ -102,7 +102,7 @@ impl Assembly<'_> {
         Blocks::of(self.ground.library(), &self.feature, element, rotation)
     }
 
-    /// `expandTo`: the height the box must have for the children it could hold inside.
+    /// The height the box must have for the children it could hold inside.
     fn expansion(&self, jigsaws: &[Placed<'_>], hack_box: &BBox) -> Result<i32, DataError> {
         if !self.expansion_hack || hack_box.y_span() > 16 {
             return Ok(0);
@@ -197,7 +197,7 @@ impl Assembly<'_> {
     }
 }
 
-/// `JigsawBlock.canAttach`.
+/// Whether two jigsaw blocks may connect.
 fn can_attach(source: &Placed<'_>, target: &Placed<'_>) -> bool {
     source.front == target.front.opposite()
         && (source.data.rollable || source.top == target.top)

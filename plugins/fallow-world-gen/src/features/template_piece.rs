@@ -1,4 +1,4 @@
-//! `TemplateStructurePiece`: a coded structure piece that is one structure template.
+//! A coded structure piece that is one structure template.
 
 use alloc::borrow::ToOwned as _;
 use alloc::string::String;
@@ -26,15 +26,15 @@ pub(crate) trait TemplateType: Send + Sync + fmt::Debug {
     /// The keys that the type saves besides the template and its position.
     fn save(&self, piece: &TemplatePiece, data: &mut Compound);
 
-    /// `handleDataMarker`, for a marker inside the chunk.
+    /// What a data marker inside the chunk places.
     fn marker(&self, ctx: &mut Ctx<'_>, site: &Site, piece: &TemplatePiece, name: &str, at: Pos);
 
-    /// `getRotationPivot`: the template position that the turn goes around.
+    /// The template position that the turn goes around.
     fn pivot(&self) -> Pos {
         [0; 3]
     }
 
-    /// `LiquidSettings`: whether blocks set into water stay waterlogged.
+    /// Whether blocks set into water stay waterlogged.
     fn waterlogging(&self) -> bool {
         true
     }
@@ -72,16 +72,16 @@ pub(crate) struct TemplatePiece {
     pub(crate) position: Pos,
     pub(crate) rotation: Rotation,
     pub(crate) mirror: Mirror,
-    /// The blocks of the template that are left out (`BlockIgnoreProcessor`).
+    /// The blocks of the template that are left out.
     pub(crate) ignore: &'static [&'static str],
-    /// `genDepth`.
+    /// The generation depth of the piece.
     pub(crate) depth: i32,
     /// The box, from the template's size.
     pub(crate) bbox: BBox,
     pub(crate) kind: alloc::sync::Arc<dyn TemplateType>,
 }
 
-/// `StructureTemplate.getBoundingBox` of a template of `size`.
+/// The bounding box of a template of `size`.
 #[allow(
     dead_code,
     reason = "end cities and mansions build their boxes with it"
@@ -163,7 +163,7 @@ impl StructurePiece for TemplatePiece {
         Some(SavedPiece::Coded(CodedPiece {
             id: self.kind.id(),
             bounding_box: [x0, y0, z0, x1, y1, z1],
-            // `TemplateStructurePiece` sets the orientation north.
+            // A template piece has the orientation north.
             orientation: 2,
             depth: self.depth,
             data,

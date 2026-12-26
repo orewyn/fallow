@@ -1,4 +1,4 @@
-//! Building the search tree as `Climate.RTree.build` does, without the nodes it drops.
+//! Building the search tree as vanilla does, without the nodes it drops.
 
 use crate::math::Float as _;
 use crate::math::java;

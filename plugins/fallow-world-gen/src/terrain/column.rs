@@ -1,4 +1,4 @@
-//! `NoiseColumn`: what the noise says about one column, from the bottom up.
+//! What the noise says about one column, from the bottom up.
 
 use super::Block;
 use crate::math::java;
@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 /// What the noise made of one block of a column.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Cell {
-    /// Solid: the material rules decide the block (vanilla's `SOLID`, `null`).
+    /// Solid: the material rules decide the block.
     Solid,
     /// A block that the aquifer chose: air or a fluid.
     Block(Block),
@@ -20,7 +20,7 @@ impl Cell {
         matches!(self, Self::Block(b) if b.is_air())
     }
 
-    /// Whether this is the plain air block, which is what vanilla's `== AIR` tests.
+    /// Whether this is the plain air block, not cave or void air.
     #[must_use]
     pub fn is_plain_air(&self) -> bool {
         matches!(self, Self::Block(b) if *b == Block::air())
@@ -44,7 +44,7 @@ pub struct NoiseColumn {
     pub surface_gradient_z: i32,
 }
 
-/// `DimensionType.WAY_BELOW_MIN_Y`: `MIN_Y << 4`, with `MIN_Y` of -2032.
+/// `MIN_Y << 4`, with `MIN_Y` of -2032.
 pub const WAY_BELOW_MIN_Y: i32 = -2032 << 4;
 
 impl NoiseColumn {
@@ -76,7 +76,7 @@ impl NoiseColumn {
         self.min_block_y + java::count(index_y)
     }
 
-    /// `getCeilingBelowIndex`: the index just above the nearest non-solid cell below `index_y`.
+    /// The index just above the nearest non-solid cell below `index_y`.
     #[must_use]
     pub fn ceiling_below_index(&self, index_y: usize) -> i32 {
         for probe in (0..index_y).rev() {

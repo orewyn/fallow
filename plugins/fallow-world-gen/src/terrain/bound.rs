@@ -1,4 +1,4 @@
-//! A density function with its caches bound to a chunk: vanilla's `DensitySampler.Bound`.
+//! A density function with its caches bound to a chunk, as vanilla does it.
 
 use crate::density::Sampler;
 use crate::volume::Volume;

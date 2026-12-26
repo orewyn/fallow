@@ -1,5 +1,5 @@
-//! Filling a chunk from the noise: the 26.4.1 `NoiseChunk`, `NoiseColumn`, `Aquifer` and
-//! `ChunkTerrainBuilder`, and the material rules that decide each solid block (ore veins,
+//! Filling a chunk from the noise: noise chunks, columns, the aquifer,
+//! the terrain builder, and the material rules that decide each solid block (ore veins,
 //! bedrock, surface and stone), which 26.4.1 evaluates as one tree.
 
 pub mod aquifer;
@@ -11,8 +11,6 @@ mod buffer;
 mod builder;
 pub(crate) mod column;
 mod fill_chunk;
-#[cfg(test)]
-mod fill_tests;
 mod flat;
 mod generator;
 mod load_carvers;

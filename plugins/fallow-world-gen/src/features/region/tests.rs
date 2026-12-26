@@ -37,7 +37,7 @@ fn air_region(shared: Arc<Shared>) -> Region {
     region
 }
 
-/// `ChunkStatus.TERRAIN` and later keep the final heightmaps, not the `_WG` ones.
+/// The terrain status and later ones keep the final heightmaps, not the `_WG` ones.
 #[test]
 fn a_write_moves_the_final_heightmaps_and_not_the_worldgen_ones() {
     let Some(shared) = shared() else { return };
@@ -66,7 +66,7 @@ fn lava_is_flagged_as_lava_and_water_is_not() {
     assert!(registry.has(flowing, flag::LAVA));
 }
 
-/// `updateFromNeighbourShapes` of the marked blocks: a plant without soil breaks, one on soil
+/// The shape update of the marked blocks: a plant without soil breaks, one on soil
 /// stays, and a block that was not marked is left alone.
 #[test]
 fn a_promoted_chunk_updates_only_its_marked_blocks() {

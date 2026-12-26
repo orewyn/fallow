@@ -1,4 +1,4 @@
-//! `CarverOutput` and `CarvingMask`.
+//! What carvers write: the carving mask.
 
 use crate::math::java;
 use alloc::vec::Vec;
@@ -19,7 +19,7 @@ pub trait CarverOutput {
     fn max_y(&self) -> i32;
 }
 
-/// `CarvingMask`: one bit for each block of a chunk column range.
+/// One bit for each block of a chunk column range.
 #[derive(Clone, Debug)]
 pub struct CarvingMask {
     min_y: i32,
@@ -51,7 +51,7 @@ impl CarvingMask {
         self.bits.iter().all(|w| *w == 0)
     }
 
-    /// `Column.isCarved(y)`: false outside the mask's Y range.
+    /// False outside the mask's Y range.
     #[must_use]
     pub fn is_carved(&self, x: i32, y: i32, z: i32) -> bool {
         if y < self.min_y || y > self.max_y {
@@ -69,7 +69,7 @@ impl CarvingMask {
         self.bits[words].iter().any(|w| *w != 0)
     }
 
-    /// Drops every block of the mask that `keep` refuses (`CarvingMask.applyFilter`).
+    /// Drops every block of the mask that `keep` refuses.
     pub fn retain(&mut self, keep: impl Fn(i32, i32, i32) -> bool) {
         for (x, z) in (0..16).flat_map(|x| (0..16).map(move |z| (x, z))) {
             for y in self.min_y..=self.max_y {

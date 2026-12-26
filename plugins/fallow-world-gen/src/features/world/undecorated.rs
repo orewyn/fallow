@@ -47,7 +47,7 @@ impl FeatureWorld {
             .unwrap_or(0);
         let (min_y, max_y) = (self.region.min_y(), self.region.max_y());
         let mut states = Vec::with_capacity(java::index(max_y - min_y + 1) * SECTION);
-        // A chunk section is indexed as `ChunkData` is: take it whole.
+        // A chunk section is indexed as the chunk is: take it whole.
         for y in (min_y..=max_y).step_by(16) {
             let index = usize::try_from((y - chunk.dimension.min_y) >> 4).ok();
             let end = states.len() + SECTION;

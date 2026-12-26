@@ -43,7 +43,7 @@ fn distance_to_chunk([x, y, z]: [f64; 3], (dx, dz): (i32, i32), data: &BlendingD
     (x * x + y * y + z * z).sqrt()
 }
 
-/// `Mth.length` of two ints, which takes them as floats.
+/// The length of two ints, taken as floats.
 pub(super) fn length2(x: i32, z: i32) -> f32 {
     let (x, z) = (java::i2f(x), java::i2f(z));
     java::d2f(f64::from(x * x + z * z).sqrt())

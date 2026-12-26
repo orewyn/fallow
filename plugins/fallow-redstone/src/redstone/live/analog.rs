@@ -1,4 +1,4 @@
-//! The comparator signals that a block state gives by itself (`getAnalogOutputSignal`).
+//! The comparator signals that a block state gives by itself.
 //! Containers answer through the level, which reads their contents.
 
 use orewyn::chunks::BlockRegistry;

@@ -1,4 +1,4 @@
-//! `BiomeSource`: where the noise biomes of a dimension come from. The overworld and the Nether
+//! Where the noise biomes of a dimension come from. The overworld and the Nether
 //! search a climate parameter list; another source implements [`BiomeProvider`] and is named in
 //! a [`Stem`](crate::stem::Stem).
 
@@ -18,7 +18,7 @@ use crate::volume::Volume;
 
 /// The noise biomes of one seed.
 pub trait BiomeProvider: Send + Sync {
-    /// `getNoiseBiome` at a quart position: the point path.
+    /// The biome at a quart position: the point path.
     fn biome(&self, qx: i32, qy: i32, qz: i32) -> Arc<str>;
 
     /// [`Self::biome`], keeping the search memory between calls as one vanilla thread does,
@@ -37,7 +37,7 @@ pub trait BiomeProvider: Send + Sync {
     /// the batch path, which vanilla rounds differently from the point path.
     fn grid(&self, volume: &Volume) -> Vec<Arc<str>>;
 
-    /// `possibleBiomes()`: every biome that the source can give, once, in vanilla's order.
+    /// Every biome that the source can give, once, in vanilla's order.
     fn possible(&self) -> &[String];
 }
 
@@ -45,7 +45,7 @@ pub trait BiomeProvider: Send + Sync {
 pub struct BiomeContext<'a> {
     /// The seed's noises.
     pub state: &'a RandomState,
-    /// The six climate functions of the noise router, in the order of `Climate.Sampler`,
+    /// The six climate functions of the noise router, in vanilla's order,
     /// compiled into one graph with the terrain functions.
     pub climate: [Sampler; 6],
     /// `data/vanilla/<version>`.
@@ -58,7 +58,7 @@ pub type BiomeSourceFactory = fn(&BiomeContext<'_>) -> Result<Box<dyn BiomeProvi
 /// Quarts of a chunk section along one axis.
 const SECTION: usize = 4;
 
-/// `MultiNoiseBiomeSource`: six climate functions and a parameter list.
+/// Six climate functions and a parameter list.
 pub struct MultiNoise {
     climate: [Sampler; 6],
     source: Arc<BiomeSource>,

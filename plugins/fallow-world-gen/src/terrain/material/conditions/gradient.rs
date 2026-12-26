@@ -51,7 +51,7 @@ impl ConditionEvaluator for Eval {
         if y >= self.false_at {
             return false;
         }
-        // `Mth.map(y, trueAt, falseAt, 1.0, 0.0)` is `lerp(inverseLerp(...), 1.0, 0.0)`.
+        // Mapping `y` from `trueAt..falseAt` to `1.0..0.0` is `lerp(inverseLerp(...), 1.0, 0.0)`.
         let alpha = (f64::from(y) - f64::from(self.true_at))
             / (f64::from(self.false_at) - f64::from(self.true_at));
         let probability = 1.0 + alpha * (0.0 - 1.0);

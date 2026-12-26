@@ -90,7 +90,7 @@ impl Builder<'_> {
         Ok(part)
     }
 
-    /// `recursiveChildren`: adds a section to `out` unless it runs into another one.
+    /// Adds a section to `out` unless it runs into another one.
     pub(super) fn section(
         &mut self,
         kind: Section,

@@ -9,7 +9,7 @@ by orewyn
 
 The part `fallow-world-gen`, with the plugin `fallow:world-gen`: Terrain, caves, biomes, ores, trees, structures.
 
-It holds the vanilla world generator, moved from orewyn. It is `no_std` on the orewyn SDK. A plugin of yours links the generator alone with the feature `library`, which leaves `fallow:world-gen` out.
+It holds the vanilla world generator. It is `no_std` on the orewyn SDK. A plugin of yours links the generator alone with the feature `library`, which leaves `fallow:world-gen` out.
 
 ## Run it
 

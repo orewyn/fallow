@@ -21,7 +21,7 @@ impl<T> Mutex<T> {
 
 pub(crate) type MutexGuard<'a, T> = spin::MutexGuard<'a, T>;
 
-/// `RefCell` that can be shared: many readers or one writer.
+/// A cell that can be shared: many readers or one writer.
 #[derive(Debug, Default)]
 pub(crate) struct RefCell<T>(RwLock<T>);
 

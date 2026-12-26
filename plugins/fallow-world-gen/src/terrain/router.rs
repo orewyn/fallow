@@ -8,7 +8,7 @@ use crate::state::RandomState;
 
 /// The compiled router functions.
 pub(super) struct Router {
-    /// The six climate functions, in the order of `Climate.Sampler`.
+    /// The six climate functions, in the order of the climate.
     pub(super) climate: [Sampler; 6],
     pub(super) final_density: Sampler,
     pub(super) chunk_surface_level: Sampler,

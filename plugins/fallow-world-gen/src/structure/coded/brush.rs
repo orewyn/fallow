@@ -23,12 +23,12 @@ impl Brush<'_, '_, '_> {
             .fold(start, |s, (key, value)| registry.with(s, key, value))
     }
 
-    /// `placeBlock`.
+    /// Places one block.
     pub fn set(&mut self, state: State, at: Pos) {
         self.frame.place(self.ctx, self.site, state, at);
     }
 
-    /// `generateBox` with one state for edge and inside.
+    /// A box with one state for edge and inside.
     pub fn fill(&mut self, state: State, min: Pos, max: Pos) {
         let spec = BoxSpec(min, max);
         self.frame

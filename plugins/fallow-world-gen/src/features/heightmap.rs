@@ -5,7 +5,7 @@ use super::tags::Tags;
 use crate::math::java;
 use alloc::vec::Vec;
 
-/// `Heightmap.Types`.
+/// The kinds of heightmap.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Heightmap {
     /// `WORLD_SURFACE_WG`.
@@ -49,7 +49,7 @@ impl Heightmap {
     }
 }
 
-/// The `isOpaque` predicate of each type, as a bit per type for every state.
+/// The test of what counts of each type, as a bit per type for every state.
 pub struct HeightPredicates {
     masks: Vec<u8>,
 }

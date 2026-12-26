@@ -1,4 +1,4 @@
-//! `BlockState.canSurvive`: the survival rules of plants and other blocks that features place.
+//! The survival rules of plants and other blocks that features place.
 //!
 //! The rules follow the Java class of each block (`block_classes.json`). A class without a rule
 //! survives anywhere, as vanilla's default does.
@@ -61,7 +61,7 @@ pub(super) fn water_source(region: &dyn Level, state: State) -> bool {
     reg.has(state, flag::FLUID) && !reg.has(state, flag::LAVA) && reg.has(state, flag::FLUID_SOURCE)
 }
 
-/// `mayPlaceOn(belowState, level, belowPos)` of the block's class.
+/// Whether the block may stand on the block below.
 fn may_place_on(region: &dyn Level, block: State, support: State, support_pos: [i32; 3]) -> bool {
     let reg = region.states();
     let tag = |t: &str| is_tag(region, t, support);
@@ -150,7 +150,7 @@ pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
     }
     if reg.is_class(state, "FireBlock") {
         // ponytail: vanilla also lets fire stand beside a flammable block, and no feature places
-        // fire there. Upgrade path: the burn odds of `FireBlock` in `BlockReport.java`.
+        // fire there. Upgrade path: the burn odds of fire in the data of `extract-data`.
         return sturdy(region, support, Dir::Up);
     }
     if reg.is_class(state, "SoulFireBlock") {
@@ -178,7 +178,7 @@ pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
     }
     if reg.is_class(state, "SeaPickleBlock") {
         // ponytail: a partial collision shape that reaches the top of its block counts only
-        // when its face is sturdy. Upgrade path: a top face flag in `BlockReport.java`.
+        // when its face is sturdy. Upgrade path: a top face flag in the data of `extract-data`.
         return sturdy(region, support, Dir::Up) || reg.has(support, flag::FULL_COLLISION);
     }
     if reg.is_class(state, "VegetationBlock") {
@@ -234,7 +234,7 @@ fn snow_layer(region: &dyn Level, state: State, support: State) -> bool {
     if is_tag(region, "support_override_snow_layer", support) {
         return true;
     }
-    // `Block.isFaceFull(collisionShape, UP)`: a full collision block is the shapes' closest match.
+    // A full collision block is the shapes' closest match.
     reg.has(support, flag::FULL_COLLISION)
         || (reg.block_index(support) == reg.block_index(state)
             && reg.get(support, "layers") == Some("8"))

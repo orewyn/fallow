@@ -1,4 +1,4 @@
-//! `tryGenerateStartInChunk`: which structure of a set starts in a chunk. The set draws
+//! Which structure of a set starts in a chunk. The set draws
 //! among its structures by weight until one can start.
 
 use alloc::collections::BTreeSet;
@@ -45,7 +45,7 @@ impl WorldStructures {
     }
 
     /// Whether the dimension can give a biome of some structure of set `set`
-    /// (`possibleStructureSets`). Vanilla tries no other set there, so a search must not
+    /// . Vanilla tries no other set there, so a search must not
     /// ask it for ring positions.
     pub(super) fn possible(&self, terrain: &TerrainGenerator, set: usize) -> bool {
         let biomes = terrain.possible_biomes();
@@ -128,18 +128,6 @@ impl WorldStructures {
             after_place: made.after_place,
             bounds: crate::sync::OnceLock::new(),
         }))
-    }
-
-    /// The generation point of `structure` in `chunk`, for a type whose pieces are not built.
-    #[cfg(test)]
-    pub(super) fn generation_point(
-        &self,
-        terrain: &TerrainGenerator,
-        structure: usize,
-        chunk: (i32, i32),
-    ) -> Result<Option<[i32; 3]>, DataError> {
-        let made = self.try_start(terrain, structure, chunk, Detail::Point)?;
-        Ok(made.and_then(|m| m.point))
     }
 
     /// The start of set `set` in `chunk`, with its pieces.

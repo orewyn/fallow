@@ -30,7 +30,7 @@ impl WorldGenerator for VanillaGenerator {
     }
 
     fn animals(&self, world: &WorldCtx) -> bool {
-        // `FlatLevelSource` places none, and the noise settings of the End disable it.
+        // A flat world places none, and the noise settings of the End disable it.
         !matches!(world.preset, Preset::Flat(_)) && self.stem.id != Stem::END.id
     }
 

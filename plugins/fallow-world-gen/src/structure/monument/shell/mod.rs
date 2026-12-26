@@ -1,4 +1,4 @@
-//! `MonumentBuilding.postProcess`: the water, the shell of the building and its pillars.
+//! The water, the shell of the building and its pillars.
 
 mod front;
 mod walls;

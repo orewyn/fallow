@@ -1,4 +1,4 @@
-//! `BlockState.rotate` and `BlockState.mirror`. Vanilla writes them block class by block
+//! Rotating and mirroring block states. Vanilla writes them block class by block
 //! class; the classes agree property by property, so they are written once here.
 
 use super::registry::{State, StateRegistry};
@@ -122,7 +122,7 @@ impl StateRegistry {
         out
     }
 
-    /// `StairBlock.mirror`: only stairs that face along the flipped axis change.
+    /// Only stairs that face along the flipped axis change.
     fn mirror_stairs(&self, state: State, mirror: Mirror, facing: &str, shape: &str) -> State {
         if !Direction::parse(facing).is_some_and(|d| mirror.flips(d)) {
             return state;
@@ -150,7 +150,7 @@ fn flipped(mirror: Mirror, value: &str) -> &str {
     Direction::parse(value).map_or(value, |d| mirror.turn(d).name())
 }
 
-/// `Mirror.mirror(rotation, 16)`.
+/// A rotation of 16 steps, mirrored.
 fn mirror_step(mirror: Mirror, step: i32) -> i32 {
     let centred = if step > 8 { step - 16 } else { step };
     match mirror {

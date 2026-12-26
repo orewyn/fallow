@@ -9,7 +9,7 @@ use crate::features::feature::Ctx;
 use crate::features::library::Library;
 use crate::features::provider::{FloatProvider, IntProvider, bad};
 
-/// `PlacementMode`: which surfaces a cluster grows from.
+/// Which surfaces a cluster grows from.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Mode {
     Both,

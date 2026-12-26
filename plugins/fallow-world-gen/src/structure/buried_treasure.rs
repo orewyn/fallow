@@ -1,4 +1,4 @@
-//! `BuriedTreasurePiece`: one chest, under the sand at the first rock below the ocean floor.
+//! One chest, under the sand at the first rock below the ocean floor.
 
 use alloc::sync::Arc;
 
@@ -21,7 +21,7 @@ const ROCKS: [&str; 5] = [
     "minecraft:diorite",
 ];
 
-/// `Direction.values()`, as steps.
+/// The six directions, as steps.
 const SIDES: [Pos; 6] = [
     [0, -1, 0],
     [0, 1, 0],

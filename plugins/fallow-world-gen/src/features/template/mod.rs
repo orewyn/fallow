@@ -1,4 +1,4 @@
-//! Structure templates (`StructureTemplate`), as features and structure pieces place them.
+//! Structure templates, as features and structure pieces place them.
 
 use alloc::vec::Vec;
 mod edges;
@@ -91,7 +91,7 @@ fn blocks(lib: &Library, json: &Value, palette: &Value) -> Result<Vec<Block>, Da
 
 impl Template {
     /// Reads the template `id`. A template that the jar lacks places nothing, as vanilla's
-    /// `getOrEmpty` does: its own pools name a few.
+    /// An unknown pool is empty: its own pools name a few.
     ///
     /// # Errors
     /// When the data is malformed.

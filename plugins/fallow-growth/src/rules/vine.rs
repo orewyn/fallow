@@ -1,4 +1,4 @@
-//! Vines spread sideways, up and down (`VineBlock.randomTick`).
+//! Vines spread sideways, up and down.
 
 use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::game_rules::SPREAD_VINES;

@@ -1,4 +1,4 @@
-//! `CanyonWorldCarver`: ravines.
+//! Ravines.
 
 use crate::math::java;
 use alloc::vec::Vec;

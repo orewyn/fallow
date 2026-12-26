@@ -1,4 +1,4 @@
-//! `RTree.search`: the nearest entry of a [`BiomeSource`] to a climate.
+//! The nearest entry of a [`BiomeSource`] to a climate.
 
 use alloc::sync::Arc;
 
@@ -14,7 +14,7 @@ use super::tree::{BiomeSource, Node};
 pub struct SearchMemory(Option<usize>);
 
 impl BiomeSource {
-    /// `findValue(target)`: the biome nearest to `target`. The leaf in `memory` wins an
+    /// The biome nearest to `target`. The leaf in `memory` wins an
     /// exact tie, as vanilla's last result does.
     pub fn find(&self, target: TargetPoint, memory: &mut SearchMemory) -> &str {
         self.find_shared(target, memory)

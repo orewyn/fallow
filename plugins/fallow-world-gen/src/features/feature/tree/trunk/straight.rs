@@ -22,7 +22,7 @@ pub(super) fn place(
     let se = w / 2;
     let corner_nw = off(origin, -nw, 0, -nw);
     let corner_se = off(origin, se, 0, se);
-    // BlockPos.betweenClosed iterates x fastest, then y, then z.
+    // The loop runs through x fastest, then y, then z.
     let cells = || {
         (corner_nw[2]..=corner_se[2])
             .flat_map(move |z| (corner_nw[0]..=corner_se[0]).map(move |x| [x, corner_nw[1], z]))

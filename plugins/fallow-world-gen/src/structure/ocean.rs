@@ -48,7 +48,7 @@ fn spot(
     Ok(TemplateSpot::new(name, size, position, rotation, pivot))
 }
 
-/// `ShipwreckStructure.generatePieces`.
+/// The pieces of a shipwreck.
 fn shipwreck(
     ctx: &Context<'_>,
     random: &mut LegacyRandom,
@@ -71,7 +71,7 @@ struct Ruins<'a, 'c> {
 }
 
 impl Ruins<'_, '_> {
-    /// `addPiece`: one warm ruin, or the three layers of a cold one.
+    /// One warm ruin, or the three layers of a cold one.
     fn add(
         &mut self,
         random: &mut LegacyRandom,
@@ -103,7 +103,7 @@ impl Ruins<'_, '_> {
         Ok(())
     }
 
-    /// `addClusterRuins`: a few small ruins around a large one.
+    /// A few small ruins around a large one.
     fn cluster(
         &mut self,
         random: &mut LegacyRandom,
@@ -133,7 +133,7 @@ impl Ruins<'_, '_> {
     }
 }
 
-/// `allPositions`: the eight places around the large ruin.
+/// The eight places around the large ruin.
 fn cluster_places(random: &mut LegacyRandom, [x, z]: [i32; 2]) -> Vec<Pos> {
     let spans: [[(i32, i32, i32); 2]; 8] = [
         [(-16, 1, 8), (16, 1, 7)],
@@ -154,7 +154,7 @@ fn cluster_places(random: &mut LegacyRandom, [x, z]: [i32; 2]) -> Vec<Pos> {
         .into()
 }
 
-/// `OceanRuinStructure.generatePieces`.
+/// The pieces of an ocean ruin.
 fn ocean_ruin(
     ctx: &Context<'_>,
     random: &mut LegacyRandom,
@@ -209,7 +209,6 @@ pub(super) fn start(
     };
     Ok(Some(Made {
         pieces,
-        point: None,
         after_place: None,
     }))
 }

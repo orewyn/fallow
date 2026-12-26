@@ -1,4 +1,4 @@
-//! `OceanRuinPiece`: a ruin that has lost some of its blocks, with suspicious sand or gravel.
+//! A ruin that has lost some of its blocks, with suspicious sand or gravel.
 
 use alloc::vec::Vec;
 use orewyn::chunks::structures::SavedPiece;
@@ -19,7 +19,7 @@ const IGNORED: [&str; 2] = ["minecraft:air", "minecraft:structure_block"];
 /// The sea level of the overworld, the only dimension with ocean ruins.
 const SEA_LEVEL: i32 = 63;
 
-/// `OceanRuinStructure.Type`.
+/// The kind of an ocean ruin.
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Warmth {
     Warm,
@@ -79,7 +79,7 @@ impl Ruin {
         }
     }
 
-    /// `getHeight`: the floor at the near corner, or the lowest ground under the footprint
+    /// The floor at the near corner, or the lowest ground under the footprint
     /// when much of it hangs over a drop.
     fn settle(&self, ctx: &mut Ctx<'_>) {
         let [x, _, z] = self.spot.position();

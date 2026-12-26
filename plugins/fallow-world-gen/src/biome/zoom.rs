@@ -1,6 +1,6 @@
-//! The biome of every block of a chunk: vanilla's `CachedChunkBiomeResolver`, which
+//! The biome of every block of a chunk: the chunk's biome resolver, which
 //! picks, for each block, the nearest of the eight surrounding noise biomes after jittering
-//! each by a hash of the world seed (`BiomeManager`'s fuzzy zoom).
+//! each by a hash of the world seed (a fuzzy zoom).
 
 use alloc::vec::Vec;
 mod fill;
@@ -13,7 +13,7 @@ use alloc::sync::Arc;
 
 use sha2::{Digest, Sha256};
 
-/// `LinearCongruentialGenerator.next`.
+/// The next state of the linear congruential generator.
 fn lcg(rval: i64, c: i64) -> i64 {
     rval.wrapping_mul(
         rval.wrapping_mul(6_364_136_223_846_793_005)
@@ -22,8 +22,8 @@ fn lcg(rval: i64, c: i64) -> i64 {
     .wrapping_add(c)
 }
 
-/// `BiomeManager.obfuscateSeed`: the first eight bytes, little endian, of the SHA-256 of
-/// the seed as a little endian long (Guava's `hashLong`).
+/// The first eight bytes, little endian, of the SHA-256 of
+/// the seed as a little endian long (the hash of a long).
 #[must_use]
 pub fn obfuscate_seed(seed: i64) -> i64 {
     let digest = Sha256::digest(seed.to_le_bytes());
@@ -32,13 +32,13 @@ pub fn obfuscate_seed(seed: i64) -> i64 {
     i64::from_le_bytes(first)
 }
 
-/// `BiomeManager.getFiddle`.
+/// The offset of a biome cell's corner, from the seed.
 fn fiddle(rval: i64) -> f64 {
     let uniform = f64::from(java::l2i((rval >> 24).rem_euclid(1024))) / 1024.0;
     (uniform - 0.5) * 0.9
 }
 
-/// The three jitters of a quart cell (`prepareFiddleSeed` and `nextFiddleSeed`).
+/// The three jitters of a quart cell.
 fn fiddles(seed: i64, qx: i32, qy: i32, qz: i32) -> [f64; 3] {
     let (x, y, z) = (i64::from(qx), i64::from(qy), i64::from(qz));
     let mut s = lcg(seed, x);
@@ -193,7 +193,7 @@ impl ChunkBiomes {
         java::index(qx * 6 + qz) * self.y_size + java::index(qy)
     }
 
-    /// `ChunkAccess.getBiome`: the biome of the block, with Y clamped to the chunk.
+    /// The biome of the block, with Y clamped to the chunk.
     #[must_use]
     pub fn biome(&self, x: i32, y: i32, z: i32) -> Arc<str> {
         let y = y.clamp(self.min_y, self.max_y);

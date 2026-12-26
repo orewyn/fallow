@@ -1,4 +1,4 @@
-//! `MossyCarpetBlock.placeAt`: a pale moss carpet that climbs the faces beside it, sometimes with
+//! A pale moss carpet that climbs the faces beside it, sometimes with
 //! a second layer above.
 
 use crate::features::predicate::Dir;
@@ -9,7 +9,7 @@ use alloc::borrow::ToOwned as _;
 
 const CARPET: &str = "minecraft:pale_moss_carpet";
 
-/// `Direction.Plane.HORIZONTAL` with the property of each.
+/// The horizontal directions, with the property of each.
 const SIDES: [(Dir, &str); 4] = [
     (Dir::North, "north"),
     (Dir::East, "east"),
@@ -33,7 +33,7 @@ fn side<'a>(region: &'a Region, state: State, property: &str) -> &'a str {
         .unwrap_or("none")
 }
 
-/// `getUpdatedState`: the sides of the carpet `state` at `pos`.
+/// The sides of the carpet `state` at `pos`.
 // complexity: 22, from before the limit (#1446)
 pub fn updated(region: &Region, mut state: State, pos: [i32; 3], create_sides: bool) -> State {
     let create_sides = create_sides || base(region, state);
@@ -68,12 +68,12 @@ pub fn updated(region: &Region, mut state: State, pos: [i32; 3], create_sides: b
     state
 }
 
-/// `hasFaces`.
+/// Whether the carpet has any face.
 pub fn has_faces(region: &Region, state: State) -> bool {
     base(region, state) || SIDES.iter().any(|(_, p)| side(region, state, p) != "none")
 }
 
-/// `createTopperWithSideChance`: the second layer above the carpet at `pos`, if one comes.
+/// The second layer above the carpet at `pos`, if one comes.
 fn topper(region: &mut Region, pos: [i32; 3]) -> Option<State> {
     let above = [pos[0], pos[1] + 1, pos[2]];
     let previous = region.get(above[0], above[1], above[2]);
@@ -98,7 +98,7 @@ fn topper(region: &mut Region, pos: [i32; 3]) -> Option<State> {
     (has_faces(region, state) && state != previous).then_some(state)
 }
 
-/// `placeAt`.
+/// Places the carpet.
 pub fn place_at(region: &mut Region, pos: [i32; 3]) {
     let Some(plain) = region.shared.registry.default_state(CARPET) else {
         return;

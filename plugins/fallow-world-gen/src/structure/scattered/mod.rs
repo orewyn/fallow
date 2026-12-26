@@ -1,4 +1,4 @@
-//! `ScatteredFeaturePiece`: the structures of one piece that code lays out on the ground, the
+//! The structures of one piece that code lays out on the ground, the
 //! desert pyramid, the jungle temple and the swamp hut.
 //!
 //! ponytail: the mobs that vanilla spawns with a piece (the witch and the cat) are dropped, as
@@ -59,7 +59,7 @@ pub(super) struct Scattered<L> {
 impl<L: Layout + Default> Scattered<L> {
     /// The piece that starts in chunk `(cx, cz)`, facing a direction drawn from `random`.
     fn new(random: &mut impl RandomSource, (cx, cz): (i32, i32)) -> Self {
-        // `Direction.Plane.HORIZONTAL.getRandomDirection`.
+        // A random horizontal direction.
         const HORIZONTAL: [Direction; 4] = [
             Direction::North,
             Direction::East,

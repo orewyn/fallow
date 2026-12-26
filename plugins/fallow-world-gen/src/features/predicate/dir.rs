@@ -3,7 +3,7 @@
 use crate::math::java;
 use crate::random::RandomSource;
 
-/// A direction, in the order of `Direction.values()`: down, up, north, south, west, east.
+/// A direction, in the order of vanilla: down, up, north, south, west, east.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dir {
     /// -Y.
@@ -21,7 +21,7 @@ pub enum Dir {
 }
 
 impl Dir {
-    /// All directions, in `Direction.values()` order.
+    /// All directions, in vanilla's order.
     pub const ALL: [Dir; 6] = [
         Dir::Down,
         Dir::Up,
@@ -30,7 +30,7 @@ impl Dir {
         Dir::West,
         Dir::East,
     ];
-    /// The horizontal directions in `Direction.Plane.HORIZONTAL` order: north, east, south, west.
+    /// The horizontal directions in vanilla's order: north, east, south, west.
     pub const HORIZONTAL: [Dir; 4] = [Dir::North, Dir::East, Dir::South, Dir::West];
 
     /// Reads a name such as `down`.
@@ -60,7 +60,7 @@ impl Dir {
         }
     }
 
-    /// `Plane.HORIZONTAL.getRandomDirection(random)`.
+    /// A random horizontal direction.
     pub fn random_horizontal<R: RandomSource>(random: &mut R) -> Self {
         Self::HORIZONTAL[java::index(random.next_int_bounded(4))]
     }
@@ -75,7 +75,7 @@ impl Dir {
         }
     }
 
-    /// `Direction.getClockWise()`; a vertical direction stays as it is.
+    /// The direction turned clockwise; a vertical direction stays as it is.
     #[must_use]
     pub fn clockwise(self) -> Self {
         match self {

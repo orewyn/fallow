@@ -1,4 +1,4 @@
-//! `WorldGenRegion`: the chunks that features read and write, with their heightmaps and biomes.
+//! The chunks that features read and write, with their heightmaps and biomes.
 
 use crate::math::java;
 use alloc::collections::{BTreeMap, BTreeSet};
@@ -92,7 +92,7 @@ pub struct Region {
     chunks: Chunks,
     /// The chunk being decorated: writes land in the 3 by 3 chunks around it.
     pub center: (i32, i32),
-    /// `isAir` of void air, the block outside the height.
+    /// Whether it is air: void air, the block outside the height.
     void_air: State,
     extent: Dimension,
     anchors: Anchors,
@@ -169,7 +169,7 @@ impl Region {
         self.extent.min_y + self.extent.height - 1
     }
 
-    /// `WorldGenerationContext`: what vertical anchors resolve against.
+    /// What vertical anchors resolve against.
     #[must_use]
     pub fn anchors(&self) -> Anchors {
         self.anchors
@@ -192,14 +192,14 @@ impl Region {
             .map_or(self.void_air, |c| c.states[index(self.min_y(), x, y, z)])
     }
 
-    /// `ensureCanWrite`: whether a position is in the 3 by 3 chunks around the centre.
+    /// Whether a position is in the 3 by 3 chunks around the centre.
     #[must_use]
     pub fn can_write(&self, x: i32, z: i32) -> bool {
         self.writes_anywhere
             || (x >> 4).abs_diff(self.center.0) <= 1 && (z >> 4).abs_diff(self.center.1) <= 1
     }
 
-    /// `setBlock(pos, state, flags)`: false when the position cannot be written.
+    /// False when the position cannot be written.
     pub fn set(&mut self, x: i32, y: i32, z: i32, state: State) -> bool {
         if !self.can_write(x, z) {
             return false;
@@ -223,7 +223,7 @@ impl Region {
         true
     }
 
-    /// `markPosForPostProcessing`.
+    /// Marks a position to update when the chunk becomes full.
     pub fn mark(&mut self, x: i32, y: i32, z: i32) {
         if let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) {
             chunk.post_process.push([x, y, z]);

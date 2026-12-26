@@ -1,8 +1,8 @@
-//! `Mth.getSeed`, Java's `String.hashCode` and the seed text rule.
+//! Block position seeds, Java's string hash and the seed text rule.
 
 use crate::math::java;
 
-/// `Mth.getSeed(x, y, z)`: the seed vanilla derives from a block position.
+/// The seed vanilla derives from a block position.
 #[must_use]
 pub fn get_seed(x: i32, y: i32, z: i32) -> i64 {
     let l = i64::from(x.wrapping_mul(3_129_871))
@@ -14,7 +14,7 @@ pub fn get_seed(x: i32, y: i32, z: i32) -> i64 {
         >> 16
 }
 
-/// Java's `String.hashCode()`: 31-based over UTF-16 code units.
+/// Java's string hash: 31-based over UTF-16 code units.
 #[must_use]
 pub fn java_string_hash(text: &str) -> i32 {
     text.encode_utf16().fold(0i32, |h, unit| {
@@ -37,7 +37,7 @@ pub fn seed_from_text(text: &str) -> Option<i64> {
     )
 }
 
-/// `Util.shuffle`: swaps from the last index down to the second.
+/// Swaps from the last index down to the second.
 pub fn shuffle<T, R: super::RandomSource>(list: &mut [T], random: &mut R) {
     for i in (2..=list.len()).rev() {
         let swap_to = java::index(random.next_int_bounded(java::count(i)));

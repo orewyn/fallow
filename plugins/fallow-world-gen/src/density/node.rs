@@ -52,9 +52,9 @@ pub(super) enum Binary {
     Mul,
     /// 0 when `left` is 0 on the point path.
     Div,
-    /// `Math.min`.
+    /// The minimum.
     Min,
-    /// `Math.max`.
+    /// The maximum.
     Max,
 }
 
@@ -108,7 +108,7 @@ pub(super) enum Node {
     IntervalSelect(IntervalSelect),
     /// `find_top_surface` (without its slice).
     FindTop(FindTop),
-    /// `SliceFunction.YSampler`: the input at a fixed Y.
+    /// The input at a fixed Y.
     SliceY(Id, i32),
     Upscale(Upscale),
     /// `lerp`: alpha, first, second.

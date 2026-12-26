@@ -1,4 +1,4 @@
-//! `JungleTemplePiece`.
+//! The jungle temple piece.
 
 mod shell;
 mod traps;
@@ -33,7 +33,7 @@ impl Layout for JungleTemple {
     }
 }
 
-/// `MossStoneSelector`: cobblestone, more often mossy.
+/// Cobblestone, more often mossy.
 struct Mossy {
     cobble: State,
     mossy: State,

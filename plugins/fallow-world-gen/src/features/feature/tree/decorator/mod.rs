@@ -19,7 +19,7 @@ use crate::features::provider::{bad, type_of};
 use crate::features::registry::{State, flag};
 use crate::features::state_provider::StateProvider;
 
-/// A `TreeDecorator`.
+/// A tree decorator.
 pub enum Decorator {
     TrunkVine,
     LeaveVine(f32),
@@ -39,7 +39,7 @@ pub enum Decorator {
     AttachedToLogs(attached::ToLogs),
 }
 
-/// `TreeDecorator.Context`.
+/// What a decorator works with.
 pub struct Context<'p, 'a> {
     /// The placement.
     pub p: &'p mut Placer<'a>,
@@ -86,7 +86,7 @@ impl Context<'_, '_> {
         s
     }
 
-    /// `TreeFeature.getLowestTrunkOrRootOfTree`.
+    /// The lowest logs, or the roots if they reach as low.
     pub(super) fn lowest_trunk_or_root(&self) -> Vec<Pos> {
         if self.roots.is_empty() {
             self.logs.clone()

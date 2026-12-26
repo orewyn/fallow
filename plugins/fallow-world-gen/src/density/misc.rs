@@ -5,7 +5,7 @@ use crate::math::floor;
 use crate::math::java;
 use alloc::vec::Vec;
 
-/// `IntervalSelectFunction`: picks one of several functions by which interval the input is in.
+/// Picks one of several functions by which interval the input is in.
 #[derive(Debug)]
 pub(super) struct IntervalSelect {
     pub(super) input: Id,
@@ -14,7 +14,7 @@ pub(super) struct IntervalSelect {
 }
 
 impl IntervalSelect {
-    /// `selectSamplerIndex`.
+    /// Which function the input selects.
     pub(super) fn select(&self, input: f32) -> usize {
         self.thresholds
             .iter()
@@ -23,7 +23,7 @@ impl IntervalSelect {
     }
 }
 
-/// `FindTopSurfaceFunction`: the highest probe Y (in steps of `cell_height`) where the
+/// The highest probe Y (in steps of `cell_height`) where the
 /// density is positive, starting under the upper bound.
 #[derive(Debug)]
 pub(super) struct FindTop {

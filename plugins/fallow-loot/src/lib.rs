@@ -1,5 +1,5 @@
 //! The part `fallow-loot`: the plugin `fallow:loot` and the loot of the chests of
-//! structures, as vanilla's `RandomizableContainer` fills it.
+//! structures, as vanilla fills it.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it. [`fill_chest`] fills a
 //! container that still has its loot table, such as a chest of a dungeon that

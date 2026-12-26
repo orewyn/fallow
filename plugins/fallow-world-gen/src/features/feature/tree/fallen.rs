@@ -1,4 +1,4 @@
-//! The `fallen_tree` feature (`FallenTreeFeature`): a stump and a log lying next to it.
+//! The `fallen_tree` feature: a stump and a log lying next to it.
 
 use crate::math::java;
 use alloc::vec::Vec;
@@ -34,7 +34,7 @@ fn decorators(lib: &Library, v: &Value, key: &str) -> Result<Vec<Decorator>, Dat
         .collect()
 }
 
-/// `isOverSolidGround`: the block below has a sturdy top face.
+/// The block below has a sturdy top face.
 fn over_solid_ground(p: &Placer, pos: Pos) -> bool {
     let up = java::count(Dir::ALL.iter().position(|d| *d == Dir::Up).unwrap_or(1)).cast_unsigned();
     p.region
@@ -47,7 +47,7 @@ fn may_place_on(p: &Placer, pos: Pos) -> bool {
     p.valid_tree_pos(pos) && over_solid_ground(p, pos)
 }
 
-/// `placeLogBlock`.
+/// Places one log of the fallen tree.
 fn place_log_block(p: &mut Placer, pos: Pos, axis: Option<&str>) {
     let providers = p.providers;
     let mut state = providers.trunk.get(p.region, p.random, pos);
@@ -58,7 +58,7 @@ fn place_log_block(p: &mut Placer, pos: Pos, axis: Option<&str>) {
     p.region.mark_above(pos);
 }
 
-/// `decorateLogs`.
+/// Decorates the logs.
 fn decorate(p: &mut Placer, logs: &PosSet, decorators: &[Decorator]) {
     if decorators.is_empty() {
         return;

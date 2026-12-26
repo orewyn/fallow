@@ -1,4 +1,4 @@
-//! `RuinedPortalPiece`: one template, weathered by processors, and then the netherrack, magma,
+//! One template, weathered by processors, and then the netherrack, magma,
 //! vines and leaves around it.
 
 use alloc::borrow::ToOwned as _;
@@ -16,7 +16,7 @@ use crate::features::feature::Ctx;
 use crate::structure::piece::{Site, StructurePiece};
 use crate::structure::{BBox, Mirror, Pos, Rotation};
 
-/// `RuinedPortalPiece.Properties`: what the setup and the place make of a portal.
+/// What the setup and the place make of a portal.
 #[derive(Clone, Copy, Debug)]
 #[allow(
     clippy::struct_excessive_bools,
@@ -43,7 +43,7 @@ pub(crate) struct Portal {
     pub(crate) mirror: Mirror,
     /// What the template turns about.
     pub(crate) pivot: Pos,
-    /// `RuinedPortalPiece.VerticalPlacement`, by its saved name.
+    /// Where a ruined portal sits vertically, by its saved name.
     pub(crate) placement: &'static str,
     pub(crate) properties: Properties,
 }
@@ -106,7 +106,7 @@ fn chance(block: &str, probability: f32, output: &str) -> Value {
 }
 
 impl RuinedPortal {
-    /// `makeSettings`'s rules: gold goes missing, lava hardens and netherrack smoulders.
+    /// The rules of a ruined portal: gold goes missing, lava hardens and netherrack smoulders.
     fn rules(&self) -> Vec<Value> {
         let lava = json!({"predicate_type": "minecraft:block_match", "block": "minecraft:lava"});
         let lava = if self.placement == "on_ocean_floor" {

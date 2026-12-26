@@ -1,4 +1,4 @@
-//! `NoiseChunk`: the density of a chunk's volume, through the aquifer, as columns.
+//! The density of a chunk's volume, through the aquifer, as columns.
 
 use super::aquifer::Aquifer;
 use super::column::{Cell, NoiseColumn};
@@ -8,7 +8,7 @@ use crate::structure::Beardifier;
 use crate::volume::Volume;
 use alloc::vec::Vec;
 
-/// The noise of one chunk (or one column, for `getBaseColumn`).
+/// The noise of one chunk (or one column, for a base column).
 pub struct NoiseChunk {
     volume: Volume,
     aquifer: Aquifer,
@@ -65,7 +65,7 @@ impl NoiseChunk {
         self.column_max_ys[x + z * self.volume.size_x]
     }
 
-    /// `prepareColumn`: the cells of column `(x, z)`, in volume indices, into `column`,
+    /// The cells of column `(x, z)`, in volume indices, into `column`,
     /// which has the height of the volume.
     pub fn prepare_column(&mut self, x: usize, z: usize, column: &mut NoiseColumn) {
         let v = self.volume;

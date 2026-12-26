@@ -1,4 +1,4 @@
-//! The box, column and dome writers of `StructurePiece`.
+//! The box, column and dome writers of a structure piece.
 
 use super::{BBox, Ctx, Direction, Frame, Pos, Site, State, flag};
 use crate::features::Heightmap;
@@ -22,7 +22,7 @@ impl BoxSpec {
     }
 }
 
-/// `StructurePiece.BlockSelector`: draws the block of each position of a box.
+/// Draws the block of each position of a box.
 pub trait BlockSelector {
     /// The block at the local position `at`, `edge` on the surface of the box.
     fn next(&mut self, random: &mut WorldgenRandom, at: Pos, edge: bool) -> State;
@@ -69,7 +69,7 @@ impl Frame {
         )
     }
 
-    /// `generateBox`: `edge` on the surface and `fill` inside; `skip_air` leaves air alone.
+    /// `edge` on the surface and `fill` inside; `skip_air` leaves air alone.
     pub fn fill_box(
         &self,
         ctx: &mut Ctx<'_>,
@@ -86,7 +86,7 @@ impl Frame {
         }
     }
 
-    /// `generateBox` with a selector. It draws for every position, also outside the chunk.
+    /// A box with a selector. It draws for every position, also outside the chunk.
     pub fn select_box(
         &self,
         ctx: &mut Ctx<'_>,
@@ -109,7 +109,7 @@ impl Frame {
         }
     }
 
-    /// `generateMaybeBox`: each position with a chance of `probability`; `inside` keeps only
+    /// Each position with a chance of `probability`; `inside` keeps only
     /// positions under the ocean floor.
     pub fn maybe_box(
         &self,
@@ -131,7 +131,7 @@ impl Frame {
         }
     }
 
-    /// `maybeGenerateBlock`.
+    /// Places a block at random.
     pub fn maybe_place(
         &self,
         ctx: &mut Ctx<'_>,
@@ -145,7 +145,7 @@ impl Frame {
         }
     }
 
-    /// `generateAirBox`.
+    /// Fills a box with air.
     pub fn air_box(&self, ctx: &mut Ctx<'_>, site: &Site, spec: BoxSpec) {
         let air = ctx
             .region
@@ -158,7 +158,7 @@ impl Frame {
         }
     }
 
-    /// `generateUpperHalfSphere`.
+    /// Fills the upper half of a sphere.
     pub fn dome(
         &self,
         ctx: &mut Ctx<'_>,
@@ -183,7 +183,7 @@ impl Frame {
         }
     }
 
-    /// `isInterior`: whether the block above is in the chunk and under the ocean floor.
+    /// Whether the block above is in the chunk and under the ocean floor.
     #[must_use]
     pub fn is_interior(&self, ctx: &mut Ctx<'_>, site: &Site, [x, y, z]: Pos) -> bool {
         let at = self.world([x, y + 1, z]);
@@ -191,7 +191,7 @@ impl Frame {
             && at[1] < ctx.region.height(Heightmap::OceanFloorWg, at[0], at[2])
     }
 
-    /// `fillColumnDown`: `state` downwards from `at` through air, liquids and water plants.
+    /// `state` downwards from `at` through air, liquids and water plants.
     pub fn fill_column_down(&self, ctx: &mut Ctx<'_>, site: &Site, state: State, at: Pos) {
         let [x, mut y, z] = self.world(at);
         if !site.chunk_box.contains([x, y, z]) {
@@ -204,7 +204,7 @@ impl Frame {
     }
 }
 
-/// `isReplaceableByStructures`.
+/// Whether a structure may replace the block.
 fn replaceable(ctx: &Ctx<'_>, [x, y, z]: Pos) -> bool {
     let registry = &ctx.region.shared.registry;
     let state = ctx.region.get(x, y, z);

@@ -1,4 +1,4 @@
-//! `ChunkTerrainBuilder.fillChunk`: every column of a chunk, with the surface extensions.
+//! Every column of a chunk, with the surface extensions.
 
 use super::buffer::ChunkBuffer;
 use super::builder::fill_column;

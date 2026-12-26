@@ -1,4 +1,4 @@
-//! Carvers: caves and canyons, as 26.4.1 runs them.
+//! Carvers: caves and canyons, as vanilla 26.4.1 runs them.
 //!
 //! A carver writes into a [`CarvingMask`] before the terrain is filled; the fill step
 //! reads the mask and lets the aquifer decide what a carved block becomes. The mask
@@ -26,7 +26,7 @@ use crate::data::{DataError, WorldgenData};
 use crate::random::{LegacyRandom, RandomSource};
 use crate::state::Anchors;
 
-/// A `WorldCarver`.
+/// A carver.
 #[derive(Clone, Debug)]
 pub enum Carver {
     /// `minecraft:cave`, also used for the Nether's caves.
@@ -57,7 +57,7 @@ impl Carver {
         }
     }
 
-    /// `isStartChunk(random)`.
+    /// Whether a carver starts in this chunk.
     pub fn is_start_chunk<R: RandomSource>(&self, random: &mut R) -> bool {
         let probability = match self {
             Self::Cave(c) => c.probability,
@@ -82,7 +82,7 @@ impl Carver {
     }
 }
 
-/// `WorldgenRandom.setLargeFeatureSeed`.
+/// The seed of the random source for a large feature.
 pub fn set_large_feature_seed(random: &mut LegacyRandom, seed: i64, chunk_x: i32, chunk_z: i32) {
     random.set_seed(seed);
     let x_scale = random.next_long();
@@ -92,7 +92,7 @@ pub fn set_large_feature_seed(random: &mut LegacyRandom, seed: i64, chunk_x: i32
     random.set_seed(result);
 }
 
-/// `generateCarvingMask`: the blocks that the carvers of the chunks within 8 chunks remove from `chunk`.
+/// The blocks that the carvers of the chunks within 8 chunks remove from `chunk`.
 ///
 /// `carvers_of` gives the carvers of the biome at a source chunk, in the order the biome
 /// lists them (vanilla looks the biome up at the quart position of the chunk's lowest

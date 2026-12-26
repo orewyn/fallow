@@ -74,7 +74,7 @@ impl Patch {
         !surface.is_empty()
     }
 
-    /// The ground positions, in the order Java's `HashSet` yields them.
+    /// The ground positions, in the order of a Java hash set.
     fn ground_patch(
         &self,
         ctx: &mut Ctx,
@@ -168,7 +168,7 @@ impl Patch {
     }
 }
 
-/// `WaterloggedVegetationPatchFeature`: the enclosed ground positions become water.
+/// The enclosed ground positions become water.
 fn flood(ctx: &mut Ctx, surface: &[[i32; 3]]) -> Vec<[i32; 3]> {
     let around = [Dir::North, Dir::East, Dir::South, Dir::West, Dir::Down];
     let enclosed: Vec<[i32; 3]> = surface

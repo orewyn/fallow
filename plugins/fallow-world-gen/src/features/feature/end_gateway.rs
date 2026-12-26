@@ -7,7 +7,7 @@ use serde_json::Value;
 use super::Ctx;
 use crate::data::DataError;
 
-/// `EndGatewayConfiguration`.
+/// The config of an end gateway.
 pub struct EndGateway {
     /// Where the gateway leads, when the config says so.
     exit: Option<Vec<i32>>,
@@ -30,7 +30,7 @@ impl EndGateway {
 }
 
 impl EndGateway {
-    /// `EndGatewayFeature.place`.
+    /// Places the feature.
     pub(super) fn place(&self, ctx: &mut Ctx, origin: [i32; 3]) -> bool {
         if !frame(ctx, origin) {
             return false;

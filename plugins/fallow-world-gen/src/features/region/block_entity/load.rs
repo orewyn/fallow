@@ -1,4 +1,4 @@
-//! What vanilla makes of a template's block entity NBT: `loadAdditional` reads the fields it
+//! What vanilla makes of a template's block entity NBT: loading reads the fields it
 //! knows and saving writes them in its own types.
 
 use alloc::borrow::ToOwned as _;
@@ -33,7 +33,7 @@ fn plain_text(tag: &mut Tag) {
     }
 }
 
-/// The fields of a vault's `config` that hold `VaultConfig.DEFAULT`.
+/// The fields of a vault's `config` that hold the default.
 fn drop_vault_defaults(config: &mut Compound) {
     let reward = "minecraft:chests/trial_chambers/reward";
     if matches!(config.get("loot_table"), Some(Tag::String(table)) if table == reward) {
@@ -59,14 +59,14 @@ pub(super) fn load(entity: &mut Compound, data: &Compound, skip: &[&str]) {
         };
         entity.insert(key.clone(), value);
     }
-    // `RandomizableContainer.trySaveLootTable`: the table replaces the items, and a seed
+    // The table replaces the items, and a seed
     // without a table is not saved.
     if entity.contains_key("LootTable") {
         entity.remove("Items");
     } else {
         entity.remove("LootTableSeed");
     }
-    // `BrewingStandBlockEntity.loadAdditional` reads other defaults than a new stand has.
+    // A brewing stand that loads reads other defaults than a new stand has.
     if matches!(entity.get("id"), Some(Tag::String(id)) if id == "minecraft:brewing_stand") {
         for (key, fallback) in [("total_brew_time", 400), ("total_fuel", 20)] {
             if !data.contains_key(key) {
@@ -74,11 +74,11 @@ pub(super) fn load(entity: &mut Compound, data: &Compound, skip: &[&str]) {
             }
         }
     }
-    // `BannerBlockEntity.saveAdditional` omits an empty list of patterns.
+    // A saved banner omits an empty list of patterns.
     if matches!(entity.get("patterns"), Some(Tag::List(l)) if l.is_empty()) {
         entity.remove("patterns");
     }
-    // `VaultConfig.CODEC` omits a field that equals the default.
+    // A saved vault config omits a field that equals the default.
     if let Some(Tag::Compound(config)) = entity.get_mut("config") {
         drop_vault_defaults(config);
     }
@@ -89,7 +89,7 @@ pub(super) fn load(entity: &mut Compound, data: &Compound, skip: &[&str]) {
     }
 }
 
-/// `SignText`: plain lines are strings, and filtered lines that say the same are not saved.
+/// Plain lines are strings, and filtered lines that say the same are not saved.
 fn sign_text(text: &mut Compound) {
     for key in ["messages", "filtered_messages"] {
         if let Some(Tag::List(lines)) = text.get_mut(key) {

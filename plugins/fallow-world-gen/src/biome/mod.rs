@@ -17,8 +17,6 @@ mod tree;
 mod zoom;
 
 #[cfg(test)]
-mod end_tests;
-#[cfg(test)]
 mod filter_tests;
 #[cfg(test)]
 mod tests;

@@ -1,6 +1,6 @@
 //! `upscale`: samples the input on a coarse grid and interpolates between the samples.
 //!
-//! Only the nearest neighbour and linear modes are ported; the overworld uses linear.
+//! Only the nearest neighbour and linear modes are supported; the overworld uses linear.
 
 use super::node::Id;
 use super::volume_eval::Values;
@@ -26,7 +26,7 @@ impl Axis {
         1 + usize::from(self.linear)
     }
 
-    /// `planUpsample`: how this axis samples for an output of the given range, or `None`.
+    /// How this axis samples for an output of the given range, or `None`.
     fn plan(self, out_min: i32, out_size: usize, mut out_step: i32) -> Option<Plan> {
         let size = java::count(out_size);
         if size == 1 {
@@ -78,7 +78,7 @@ impl Axis {
         })
     }
 
-    /// The interpolation weights for each position in a cell, as `Coefficients.computeTable`.
+    /// The interpolation weights for each position in a cell.
     pub(super) fn table(linear: bool, cell_size: i32) -> Vec<[f32; 2]> {
         (0..cell_size)
             .map(|i| {
@@ -93,7 +93,7 @@ impl Axis {
     }
 }
 
-/// `Upscaler.AxisPlan`.
+/// The plan of interpolation along one axis.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Plan {
     pub(super) linear: bool,
@@ -113,14 +113,14 @@ impl Plan {
     }
 }
 
-/// `UpscaleFunction`.
+/// The upscale function.
 #[derive(Debug)]
 pub(super) struct Upscale {
     pub(super) input: Id,
     pub(super) axes: [Axis; 3],
 }
 
-/// `Coefficients.multiply`: the weighted sum of one or two samples.
+/// The weighted sum of one or two samples.
 fn multiply(c: [f32; 2], linear: bool, samples: &[f32], start: usize, stride: usize) -> f32 {
     if linear {
         c[0] * samples[start] + c[1] * samples[start + stride]
@@ -131,7 +131,7 @@ fn multiply(c: [f32; 2], linear: bool, samples: &[f32], start: usize, stride: us
 
 impl Upscale {
     /// The samples around a block position, or `None` when it is on a sample point
-    /// (`UpscaleFunction.Sampler.sampleValue`).
+    /// (the point path).
     pub(super) fn cell_of(&self, x: i32, y: i32, z: i32) -> Option<Volume> {
         let [ax, ay, az] = self.axes;
         let (xi, yi, zi) = (
@@ -170,7 +170,7 @@ impl Upscale {
         multiply(wy, ay.linear, &along_z, 0, 1)
     }
 
-    /// The volume path (`UpscaleFunction.Sampler.sampleVolume`).
+    /// The volume path.
     pub(super) fn sample_volume(
         &self,
         volume: &Volume,

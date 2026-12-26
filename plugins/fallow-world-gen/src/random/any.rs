@@ -6,7 +6,7 @@ use super::{
     XoroshiroRandom,
 };
 
-/// `WorldgenRandom.Algorithm`.
+/// The kind of random source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Algorithm {
     /// `java.util.Random`'s generator.
@@ -16,7 +16,7 @@ pub enum Algorithm {
 }
 
 impl Algorithm {
-    /// `newInstance(seed)`.
+    /// A new source of this kind with the seed.
     #[must_use]
     pub fn new_random(self, seed: i64) -> WorldRandom {
         match self {

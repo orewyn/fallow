@@ -1,6 +1,6 @@
 //! Old chunks that their version left half made: they keep their terrain, get the features
 //! they never had, and the fluids and leaves where their terrain meets new terrain are ticked,
-//! as `Blender.generateBorderTicks` marks them.
+//! as blending marks them.
 
 use alloc::borrow::ToOwned as _;
 use alloc::vec::Vec;
