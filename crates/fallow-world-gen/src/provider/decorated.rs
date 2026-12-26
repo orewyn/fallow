@@ -11,7 +11,7 @@ use orewyn::chunks::Chunk;
 use super::convert::MAPS;
 use super::half_made::half_made;
 use super::memo::State;
-use super::{Local, VanillaGenerator, convert, entities, order};
+use super::{Local, VanillaGenerator, convert, order, saved};
 use crate::features::{ChunkChanges, ChunkData, Decoration, PackedChunk};
 
 /// Decorations by the chunk that each decorated.
@@ -200,11 +200,7 @@ impl VanillaGenerator {
             .chunk(pos)
             .ok_or_else(|| format!("{id}: chunk {cx} {cz} was not generated"))?;
         convert::biomes(chunk, data.biomes(), &self.biomes)?;
-        if let Some(encode) = self.encode_entity {
-            convert::block_entities(chunk, data, encode);
-            entities::write(chunk, data, encode, self.read_entity);
-            chunk.entities = self.read_mob.map(|read| entities::mobs(data, encode, read));
-        }
+        saved::block_entities(chunk, data);
         for (kind, map) in MAPS {
             let heights = world
                 .region()
@@ -217,7 +213,11 @@ impl VanillaGenerator {
             chunk.heightmaps.set_map(kind, out);
         }
         // The structure data of this chunk is saved with it, whether or not its terrain is kept.
-        chunk.opaque = self.saved(local, world.terrain(), pos, Some(data))?;
+        chunk.opaque.clear();
+        if let Some(near) = self.saved(local, world.terrain(), pos, Some(data))? {
+            saved::structures(chunk, &near)?;
+        }
+        saved::entities(chunk, data)?;
         if let Some(old) = self.old_chunk(pos).filter(|old| half_made(old)) {
             self.border_ticks(world.region(), &old, chunk);
         }

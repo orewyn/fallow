@@ -3,7 +3,8 @@
 
 use alloc::string::String;
 use alloc::sync::Arc;
-use alloc::vec::Vec;
+
+use orewyn::chunks::structures::ChunkStructures;
 
 use super::{Local, VanillaGenerator};
 use crate::features::{ChunkData, FeatureWorld};
@@ -68,9 +69,9 @@ impl VanillaGenerator {
         terrain: &TerrainGenerator,
         chunk: (i32, i32),
         data: Option<&ChunkData>,
-    ) -> Result<Vec<u8>, String> {
-        let (Some(structures), Some(encode)) = (&local.structures, self.encode) else {
-            return Ok(Vec::new());
+    ) -> Result<Option<ChunkStructures>, String> {
+        let Some(structures) = &local.structures else {
+            return Ok(None);
         };
         let id = self.stem.id;
         let failed = |e| format!("{id} chunk {} {}: {e}", chunk.0, chunk.1);
@@ -79,6 +80,6 @@ impl VanillaGenerator {
         for piece in own.iter().flat_map(|s| &s.pieces) {
             piece.restore(data);
         }
-        Ok(encode(&chunk_structures(structures.catalog(), &own, &near)))
+        Ok(Some(chunk_structures(structures.catalog(), &own, &near)))
     }
 }

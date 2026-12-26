@@ -6,11 +6,9 @@
 //! With structures on, the terrain adapts around the starts that reach the chunk.
 
 use alloc::string::String;
-use alloc::vec::Vec;
 mod bare;
 mod convert;
 mod decorated;
-mod entities;
 mod find;
 mod generate;
 mod half_made;
@@ -19,6 +17,7 @@ mod memo;
 mod order;
 mod place;
 mod preset;
+mod saved;
 mod spawn;
 mod structures;
 
@@ -28,8 +27,7 @@ use crate::sync::{Mutex, OnceLock};
 use alloc::collections::BTreeMap;
 use alloc::sync::Arc;
 
-use orewyn::chunks::structures::ChunkStructures;
-use orewyn::chunks::{BiomeRegistry, BlockRegistry, Compound, Preset, SavedEntity, SavedPlaced};
+use orewyn::chunks::{BiomeRegistry, BlockRegistry, Preset};
 
 use crate::blending::OldTerrain;
 use crate::features::{Decoration, FeatureWorld, PackedChunk};
@@ -72,13 +70,6 @@ pub struct VanillaGenerator {
     biomes: BiomeRegistry,
     /// The structure data, read once and shared by the workers.
     catalog: OnceLock<Result<Arc<Catalog>, String>>,
-    /// Turns a chunk's structure data into its opaque part.
-    encode: Option<EncodeStructures>,
-    /// Turns a generated block entity into NBT.
-    encode_entity: Option<EncodeBlockEntity>,
-    /// Turns the NBT of a template entity into the chunk model.
-    read_entity: Option<ReadPlacedEntity>,
-    read_mob: Option<ReadSavedMob>,
     /// Undecorated chunks, shared by the workers: each is read by the decoration of the 9
     /// chunks around it, and its terrain costs far more than keeping it.
     terrain: memo::Memo<Key3, PackedChunk>,
@@ -95,18 +86,6 @@ pub struct VanillaGenerator {
     /// The old chunks that this generator blends with.
     old: Option<Arc<OldTerrain>>,
 }
-
-/// Turns a chunk's structure data into the opaque part that storage writes back.
-pub type EncodeStructures = fn(&ChunkStructures) -> Vec<u8>;
-
-/// Turns the data of a block entity into the NBT of the chunk model.
-pub type EncodeBlockEntity = fn(&Compound) -> Vec<u8>;
-
-/// Reads the network NBT of a placed entity into the chunk model.
-pub type ReadPlacedEntity = fn(&[u8]) -> Option<SavedPlaced>;
-
-/// Reads the network NBT of a template mob into the chunk model.
-pub type ReadSavedMob = fn(&[u8]) -> Option<SavedEntity>;
 
 /// `vanilla:overworld`, the generator that [`VanillaGenerator::new`] makes.
 pub type VanillaOverworld = VanillaGenerator;
@@ -133,10 +112,6 @@ impl VanillaGenerator {
             blocks,
             biomes,
             catalog: OnceLock::new(),
-            encode: None,
-            encode_entity: None,
-            read_entity: None,
-            read_mob: None,
             terrain: memo::Memo::new(KEPT_TERRAIN),
             decorations: memo::Memo::new(KEPT_DECORATIONS),
             preset: Preset::Normal,
@@ -150,36 +125,6 @@ impl VanillaGenerator {
     #[must_use]
     pub fn decorations_made(&self) -> u64 {
         self.decorations.made()
-    }
-
-    /// Saves the structure starts and references of each chunk, as `encode` writes them.
-    #[must_use]
-    pub fn saving_structures(mut self, encode: EncodeStructures) -> Self {
-        self.encode = Some(encode);
-        self
-    }
-
-    /// Keeps the block entities that features fill, and the chest minecarts and item frames of
-    /// structures, as `encode` writes their data. A generator without it leaves them out.
-    #[must_use]
-    pub fn saving_block_entities(mut self, encode: EncodeBlockEntity) -> Self {
-        self.encode_entity = Some(encode);
-        self
-    }
-
-    /// Reads the mobs of structure templates with `read`, without which they are left out.
-    #[must_use]
-    pub fn placing_mobs(mut self, read: ReadSavedMob) -> Self {
-        self.read_mob = Some(read);
-        self
-    }
-
-    /// Keeps the armour stands of structure templates, as `read` reads their data. It needs
-    /// [`Self::saving_block_entities`] too.
-    #[must_use]
-    pub fn placing_entities(mut self, read: ReadPlacedEntity) -> Self {
-        self.read_entity = Some(read);
-        self
     }
 
     fn with_terrain<T>(
