@@ -13,9 +13,19 @@ publish.workspace = true
 public-api = true
 
 [dependencies]
-# The SDK does not compile without a world. This is the smallest, which the
-# larger world of a plugin replaces.
-orewyn = { workspace = true, features = ["extension"] }
+libm.workspace = true
+md-5.workspace = true
+# A generator reads the vanilla data, which needs a world-aware world, and the block report.
+orewyn = { workspace = true, features = ["world-plugin", "report"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+spin.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
 
 [lints]
 workspace = true

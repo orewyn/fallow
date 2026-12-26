@@ -7,7 +7,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | Plugin | ID | Holds | Needs |
 |---|---|---|---|
 | `fallow` | all of the below | Every part in one package | |
-| `fallow-world-gen` | `fallow:world-gen`; the generators `fallow:overworld`, `fallow:nether`, `fallow:end` | Terrain, caves, biomes, ores, trees, structures | |
+| `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, and `fallow:mobs/<name>` for each mob | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
 | `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, leaf decay, bone meal | |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | |
@@ -44,8 +44,21 @@ No part needs another today. Where vanilla joins two of them, such as a hopper t
 | `plugins/fallow-mobs` | `fallow-mobs-plugin` | The plugin: a manifest and handlers that call the library |
 | `plugins/fallow` | `fallow` | One package with every plugin ID |
 
+## The generator
+
+A world names the generator by the plugin ID:
+
+```toml
+[worlds."orewyn:world"]
+generator = "fallow:world-gen"
+spawn = [0.5, 80.0, 0.5]
+```
+
+One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The height and sky light of a chunk say which dimension it is of. The contract does not say yet whether a world has structures or which preset it has, and the spawn point is not asked ([orewyn#1529](https://github.com/orewyn/orewyn/issues/1529)): set `spawn`, and worlds have no structures. Block entities that features fill are left out. The plugin asks for 512 MiB, so set `raise-limits = true` for it.
+
 The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR i0004](../adr/i0004-the-layout-of-the-parts.md)). [`examples/one-library`](../../examples/one-library) is a plugin that links one library without its plugin.
 
+- The tables of the package `fallow` request the permissions of every part, because one component holds the imports of all of them.
 - A library exports no plugin, so any plugin can link one, or several.
 - A library takes what differs as a parameter and names no plugin. The behaviours of mobs name no mob: "follow the player who holds food" is one function for a cow and for the pet of a minigame.
 - The plugin crate holds no rule. If a plugin author would have to copy something out of it, it belongs in the library.

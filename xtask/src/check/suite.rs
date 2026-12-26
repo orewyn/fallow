@@ -87,14 +87,26 @@ fn vanilla_data(root: &Path) -> Result<()> {
     let sdk = sdk_checkout(root)?;
     let extracted = fs::read_dir(sdk.join("data/vanilla"))
         .is_ok_and(|entries| entries.flatten().any(|e| e.path().is_dir()));
-    if extracted {
+    if !extracted {
+        cargo(
+            &sdk,
+            "vanilla data of the SDK (once for each SDK commit)",
+            &["xtask", "extract-data"],
+        )?;
+    }
+    link_data(root, &sdk)
+}
+
+/// Gives the tests of a library, which read `data/` of this checkout, the data of the SDK.
+/// The link is made again, so that it follows the SDK.
+fn link_data(root: &Path, sdk: &Path) -> Result<()> {
+    let link = root.join("data");
+    if link.is_symlink() {
+        fs::remove_file(&link)?;
+    } else if link.exists() {
         return Ok(());
     }
-    cargo(
-        &sdk,
-        "vanilla data of the SDK (once for each SDK commit)",
-        &["xtask", "extract-data"],
-    )
+    std::os::unix::fs::symlink(sdk.join("data"), link).context("linking data/")
 }
 
 /// The root of the orewyn/orewyn checkout that `orewyn-sdk` comes from.

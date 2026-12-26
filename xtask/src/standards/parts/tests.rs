@@ -95,6 +95,25 @@ fn the_package_of_all_parts_has_their_tables_and_no_others() {
 }
 
 #[test]
+fn every_table_of_the_package_of_all_parts_requests_what_every_part_requests() {
+    let asks = "[plugin.permissions]\nrequest = [\"host:vanilla-data/read\"]\n";
+    let part = |id: &str| format!("[[plugin]]\nid = \"{id}\"\n");
+    let manifests = BTreeMap::from([
+        ("a".to_owned(), part("fallow:a") + asks),
+        ("b".to_owned(), part("fallow:b")),
+    ]);
+    let problems = |all: String| {
+        let mut problems = Vec::new();
+        union(&manifests, &all, &mut problems).unwrap();
+        problems
+    };
+    let both = part("fallow:a") + asks + &part("fallow:b") + asks;
+    assert!(problems(both).is_empty());
+    let one = part("fallow:a") + asks + &part("fallow:b");
+    assert!(problems(one)[0].contains("fallow:b must request"));
+}
+
+#[test]
 fn the_package_of_all_parts_includes_each_plugin() {
     let mut problems = Vec::new();
     let lib = "#[path = \"../../fallow-fire/src/plugin.rs\"]\nmod fire;";

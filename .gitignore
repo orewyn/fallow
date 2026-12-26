@@ -1,3 +1,5 @@
 /target
 /.cache
 **/*.rs.bk
+# Minecraft's data, never committed: a link that `cargo xtask check` makes.
+/data

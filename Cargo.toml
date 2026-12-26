@@ -34,10 +34,18 @@ fallow-sculk = { path = "crates/fallow-sculk" }
 fallow-statistics = { path = "crates/fallow-statistics" }
 fallow-trials = { path = "crates/fallow-trials" }
 fallow-world-gen = { path = "crates/fallow-world-gen" }
+libm = "0.2.16"
+md-5 = { version = "0.11.0", default-features = false }
 proc-macro2 = "1.0.107"
-serde_json = "1.0.157"
+proptest = "1.9.0"
+serde = { version = "1.0.230", default-features = false, features = ["alloc", "derive", "rc"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["alloc", "preserve_order"] }
+sha2 = { version = "0.11.3", default-features = false }
+spin = { version = "0.10.0", default-features = false, features = ["lazy", "mutex", "once", "rwlock", "spin_mutex"] }
 syn = "2.0.119"
+thiserror = { version = "2.0.21", default-features = false }
 toml = "1.2.3"
+tracing = { version = "0.1.45", default-features = false }
 # The plugin SDK. Cargo.lock pins the commit; `cargo update -p orewyn-sdk`
 # moves it. Install the `cargo orewyn` of the same commit.
 orewyn = { package = "orewyn-sdk", git = "https://github.com/orewyn/orewyn", default-features = false }
@@ -137,9 +145,30 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
+[profile.dev.package.libm]
+opt-level = 3
+[profile.dev.package.orewyn-shared]
+opt-level = 3
+[profile.dev.package.serde_core]
+opt-level = 3
+[profile.dev.package.serde_json]
+opt-level = 3
+
+# A generator that is not optimised misses the deadline of its calls, also in the tests.
+[profile.dev.package.fallow-world-gen]
+opt-level = 3
+debug = false
+
 [profile.release]
 # A small component that stops at the first panic.
 opt-level = "s"
 panic = "abort"
 lto = true
 strip = true
+
+# The generator is measurably faster at 3 than at "s", for half a megabyte more.
+[profile.release.package.fallow-world-gen]
+opt-level = 3
+
+[profile.release.package.orewyn-shared]
+opt-level = 3
