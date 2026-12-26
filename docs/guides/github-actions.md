@@ -1,20 +1,22 @@
 # GitHub Actions
 
-Pull requests and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md).
+Pull requests and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. [`codeql.yml`](../../.github/workflows/codeql.yml) looks each day for security flaws in the code of main. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md) and [ADR-0020](../adr/ADR-0020-only-the-tests-of-the-change-block-a-merge.md).
 
 ## The jobs
 
 | Job | What it does |
 |---|---|
 | Gate | Refuses a pull request from a fork, and decides whether the change needs tests: a change to documents that no test reads does not |
-| Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast`, and the title of the pull request, which becomes the commit |
-| Tests of the change | `cargo xtask check --changed --tests`, only for a pull request |
-| Full suite | Every test, in shards of whole plugins |
-| Result | Passes when every job that had to run passed |
+| Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
+| Tests of the change | `cargo xtask check --changed --tests`. On main it only builds, for pull requests to start from |
+| Result | Passes when Lint and Tests of the change passed. It is the only job that can block a merge |
+| Full suite | Every test, in shards of whole plugins. In a pull request it starts after the fast jobs passed, and it informs and blocks nothing |
 
 The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both once for each commit of the SDK, and the cache keeps them.
 
 A new push to a pull request ends its older run, and so does its merge.
+
+Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow when main has not finished a run with the same `Cargo.lock`, and after a change that everything depends on, such as a new commit of the SDK.
 
 ## Before the repository is public
 
@@ -26,7 +28,7 @@ These settings are what keeps others from starting a run. A pull request can cha
 2. **Settings, Actions, General, Actions permissions**: allow the actions of the owner and of GitHub, and `Swatinem/rust-cache@*`. Turn on *Require actions to be pinned to a full-length commit SHA*: the lockfile meets it.
 3. **Settings, Actions, General, Workflow permissions**: read only. Turn off *Allow GitHub Actions to create and approve pull requests*.
 4. **Settings, Actions, Policies**: add an active policy whose actors are the role Write and above and `dependabot[bot]`, and whose events are `pull_request`, `push`, `schedule` and `workflow_dispatch`.
-5. **Settings, Advanced Security**: turn on private vulnerability reporting ([SECURITY.md](../../SECURITY.md) sends people there), secret scanning with push protection, Dependabot alerts, and the default setup of CodeQL.
+5. **Settings, Advanced Security**: turn on private vulnerability reporting ([SECURITY.md](../../SECURITY.md) sends people there), secret scanning with push protection, and Dependabot alerts. Turn off the default setup of CodeQL: it scans every pull request, and GitHub refuses the findings of `codeql.yml` while it is on.
 
 GitHub offers some of these only once the repository is public. Set the rest first, and those straight after.
 
