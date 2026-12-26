@@ -2,7 +2,7 @@
 
 use super::aquifer::Aquifer;
 use super::column::{Cell, NoiseColumn};
-use crate::density::{Bounds, CellDensity, Density, Sampler};
+use crate::density::{Bounds, CellDensity, Density, Sampled, Sampler};
 use crate::math::java;
 use crate::structure::Beardifier;
 use crate::volume::Volume;
@@ -100,8 +100,13 @@ impl NoiseChunk {
 const LAYER: usize = 8;
 
 /// The number of blocks from the bottom of `volume` that need their density. Above them it
-/// is nowhere positive, and the aquifer only reads the sign.
-fn height_to_sample(volume: &Volume, final_density: &Sampler, sign_only_above_y: i32) -> usize {
+/// is nowhere positive, and the aquifer only reads the sign. With it what was sampled to
+/// find that out.
+fn height_to_sample(
+    volume: &Volume,
+    final_density: &Sampler,
+    sign_only_above_y: i32,
+) -> (usize, Sampled) {
     let mut bounds = Bounds::without_noise_samples(final_density.clone(), *volume);
     let mut height = volume.size_y;
     while height >= LAYER {
@@ -115,7 +120,7 @@ fn height_to_sample(volume: &Volume, final_density: &Sampler, sign_only_above_y:
         }
         height -= LAYER;
     }
-    height
+    (height, bounds.into_sampled())
 }
 
 /// `final_density` over `volume`, with what the structures around it add.
@@ -126,10 +131,10 @@ fn sample_density(
     beard: Option<&Beardifier>,
 ) -> CellDensity {
     // The interpolation and the bounds work on blocks.
-    let height = if volume.step_y == 1 {
+    let (height, sampled) = if volume.step_y == 1 {
         height_to_sample(volume, final_density, sign_only_above_y)
     } else {
-        volume.size_y
+        (volume.size_y, Sampled::default())
     };
     let lower = Volume {
         size_y: height,
@@ -140,7 +145,7 @@ fn sample_density(
         Some(add) => Some(add),
         None => None,
     };
-    CellDensity::sample(final_density, &lower, sign_only_above_y, add)
+    CellDensity::sample_from(final_density, &lower, sign_only_above_y, add, sampled)
 }
 
 fn find_column_max_y(
@@ -170,3 +175,6 @@ fn find_column_max_y(
     }
     -1
 }
+
+#[cfg(test)]
+mod tests;

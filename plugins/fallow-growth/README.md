@@ -15,7 +15,6 @@ The plugin claims hooks of the blocks, so orewyn's rules do not run for those. I
 
 ```toml
 [plugins."fallow:growth"]
-worlds = ["orewyn:*"]
 raise-limits = true
 ```
 
@@ -29,6 +28,6 @@ raise-limits = true
 
 - Growth raises no block events, so no plugin can cancel it.
 - Vines and crops see day and night without dusk and dawn.
-- Data packs that add biomes shift the climate that rain is read from.
+- Bone meal on grass places no flowers of the biome.
 - A grass block is covered by any full block but glass.
 - Bone meal is taken in creative too.

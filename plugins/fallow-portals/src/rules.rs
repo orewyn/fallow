@@ -33,9 +33,7 @@ impl Portals {
     /// Fills the empty obsidian frame around `at` with portal blocks. Returns whether there is
     /// one. Portals light in every world but the End.
     pub fn light(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
-        // ponytail: the End is known by its world's name. Upgrade path: the dimension of a world
-        // over the SDK.
-        if ctx.world("orewyn:world_the_end").ok() == Some(level.world()) {
+        if ctx.dimension(level.world()).as_deref() == Ok("minecraft:the_end") {
             return false;
         }
         let shape = self.shape(ctx, level, |cell| {

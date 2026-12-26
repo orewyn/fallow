@@ -4,7 +4,7 @@
 use fallow_hunger::Hunger;
 use orewyn::prelude::*;
 
-/// The plugin of the part. One copy looks after every world of its `worlds`.
+/// The plugin of the part. One copy looks after every world.
 #[orewyn::plugin(id = "fallow:hunger")]
 #[derive(Default)]
 pub(crate) struct HungerPlugin(Hunger);

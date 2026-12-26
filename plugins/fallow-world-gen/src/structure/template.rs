@@ -3,12 +3,13 @@
 
 use crate::fs::Path;
 use crate::math::java;
+use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
+use serde::Deserialize;
 use serde_json::Value;
 
-use super::data::read_json;
 use super::geom::{Direction, Pos};
 use super::json::full_id;
 use crate::data::{DataError, vanilla_name};
@@ -45,19 +46,45 @@ pub struct Template {
     pub jigsaws: Vec<Jigsaw>,
 }
 
-/// `key` of a palette entry, in either spelling that templates use.
-fn either<'a>(entry: &'a Value, old: &str, new: &str) -> &'a Value {
-    if entry[old].is_null() {
-        &entry[new]
-    } else {
-        &entry[old]
-    }
+/// What is read of a converted template. A struct and not a `Value` tree: a template has
+/// thousands of blocks, and only its jigsaws are kept.
+#[derive(Deserialize)]
+struct File {
+    size: [i32; 3],
+    palette: Option<Vec<Entry>>,
+    palettes: Option<Vec<Vec<Entry>>>,
+    blocks: Vec<Block>,
+}
+
+/// A palette entry, in either spelling that templates use.
+#[derive(Deserialize)]
+struct Entry {
+    #[serde(rename = "Name")]
+    old_name: Option<String>,
+    id: Option<String>,
+    #[serde(rename = "Properties")]
+    old_properties: Option<Properties>,
+    properties: Option<Properties>,
+}
+
+#[derive(Deserialize)]
+struct Properties {
+    orientation: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Block {
+    state: i32,
+    pos: Option<[i32; 3]>,
+    #[serde(default)]
+    nbt: Value,
 }
 
 /// `nbt` is the block's data as typed JSON.
-fn jigsaw(pos: Pos, state: &Value, nbt: &Value) -> Option<Jigsaw> {
+fn jigsaw(pos: Pos, state: &Entry, nbt: &Value) -> Option<Jigsaw> {
     let nbt = &nbt["compound"];
-    let orientation = either(state, "Properties", "properties")["orientation"].as_str()?;
+    let properties = state.old_properties.as_ref().or(state.properties.as_ref());
+    let orientation = properties?.orientation.as_deref()?;
     let (front, top) = orientation.split_once('_')?;
     let (front, top) = (Direction::parse(front)?, Direction::parse(top)?);
     let id =
@@ -93,7 +120,13 @@ impl Template {
         if !file.exists() {
             return Ok(Self::default());
         }
-        Self::parse(&read_json(&file)?, id)
+        let text = crate::fs::read_to_string(&file).map_err(|cause| DataError::Read {
+            path: file.clone(),
+            cause,
+        })?;
+        let template = serde_json::from_str(&text)
+            .map_err(|source| DataError::Parse { path: file, source })?;
+        Self::of(template, id)
     }
 
     /// Reads the size and jigsaws of the JSON of the template `id`.
@@ -101,29 +134,41 @@ impl Template {
     /// # Errors
     /// When it is malformed.
     pub fn parse(json: &Value, id: &str) -> Result<Self, DataError> {
-        let bad = || DataError::invalid(format!("template {id}: malformed"));
-        let number = |v: &Value| v.as_i64().and_then(|n| i32::try_from(n).ok());
-        let size = |i: usize| number(&json["size"][i]).ok_or_else(bad);
-        let size = [size(0)?, size(1)?, size(2)?];
-        let palette = if json["palette"].is_null() {
-            &json["palettes"][0]
-        } else {
-            &json["palette"]
-        };
-        let palette = palette.as_array().ok_or_else(bad)?;
+        Self::of(File::deserialize(json).map_err(|_| malformed(id))?, id)
+    }
+
+    fn of(file: File, id: &str) -> Result<Self, DataError> {
+        let bad = || malformed(id);
+        let palette = file
+            .palette
+            .or_else(|| file.palettes?.into_iter().next())
+            .ok_or_else(bad)?;
         let mut jigsaws = Vec::new();
-        for block in json["blocks"].as_array().ok_or_else(bad)? {
-            let state = number(&block["state"])
-                .and_then(|i| palette.get(java::index(i)))
+        for block in &file.blocks {
+            let state = usize::try_from(block.state)
+                .ok()
+                .and_then(|i| palette.get(i))
                 .ok_or_else(bad)?;
-            if either(state, "Name", "id") != "minecraft:jigsaw" {
+            if state
+                .old_name
+                .as_ref()
+                .or(state.id.as_ref())
+                .map(String::as_str)
+                != Some("minecraft:jigsaw")
+            {
                 continue;
             }
-            let at = |i: usize| number(&block["pos"][i]).ok_or_else(bad);
-            let pos = [at(0)?, at(1)?, at(2)?];
-            jigsaws.push(jigsaw(pos, state, &block["nbt"]).ok_or_else(bad)?);
+            let pos = block.pos.ok_or_else(bad)?;
+            jigsaws.push(jigsaw(pos, state, &block.nbt).ok_or_else(bad)?);
         }
         jigsaws.sort_by_key(|j| (j.pos[1], j.pos[0], j.pos[2]));
-        Ok(Self { size, jigsaws })
+        Ok(Self {
+            size: file.size,
+            jigsaws,
+        })
     }
+}
+
+fn malformed(id: &str) -> DataError {
+    DataError::invalid(format!("template {id}: malformed"))
 }

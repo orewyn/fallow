@@ -45,7 +45,7 @@ impl MaterialContext {
     /// The secondary surface noise of this column, computed once for each column.
     #[must_use]
     pub fn surface_secondary(&self) -> f64 {
-        let now = self.xz_counter.get();
+        let now = self.xz_counter;
         if let Some((at, value)) = self.secondary_cache.get()
             && at == now
         {
@@ -67,7 +67,7 @@ impl MaterialContext {
     /// The biome id at the context position, looked up once for each block.
     #[must_use]
     pub fn biome(&self) -> Arc<str> {
-        let now = self.y_counter.get();
+        let now = self.y_counter;
         if let Some((at, biome)) = &*self.biome_cache.borrow()
             && *at == now
         {
@@ -85,16 +85,14 @@ impl MaterialContext {
     /// less 8. Blocks at or above it are surface candidates.
     #[must_use]
     pub fn min_surface_level(&self) -> i32 {
-        let now = self.xz_counter.get();
-        if let Some((at, value)) = self.min_surface_cache.get()
-            && at == now
-        {
-            return value;
-        }
+        self.min_surface_level
+    }
+
+    /// The level of the column that the context is at, worked out when it gets there: the
+    /// rules ask for it at every solid block.
+    pub(super) fn column_min_surface_level(&self) -> i32 {
         let level = self.preliminary_level();
-        let value = floor(f64::from(level)) + self.surface_depth - BELOW_PRELIMINARY_SURFACE;
-        self.min_surface_cache.set(Some((now, value)));
-        value
+        floor(f64::from(level)) + self.surface_depth - BELOW_PRELIMINARY_SURFACE
     }
 
     fn preliminary_level(&self) -> f32 {

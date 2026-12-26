@@ -10,6 +10,8 @@ use orewyn::chunks::codec::{decode_chunk, decode_neighbours, decode_world, encod
 use orewyn::chunks::provider::{NeighbourRef, WorldCtx, WorldGenerator as _};
 use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Status, StatusPlan};
 
+use crate::cache::Cache;
+use crate::features::block_report;
 use crate::fs::{PathBuf, read_to_string};
 use crate::provider::VanillaGenerator;
 use crate::stem::Stem;
@@ -31,9 +33,20 @@ pub struct Generators {
     registries: Option<(Arc<BlockRegistry>, BiomeRegistry)>,
     /// The generator of each stem, by its ID.
     made: BTreeMap<&'static str, VanillaGenerator>,
+    /// The cache that the copies of the plugin share.
+    cache: Option<Arc<dyn Cache>>,
 }
 
 impl Generators {
+    /// Generators that share what they make with the other copies through `cache`.
+    #[must_use]
+    pub fn sharing(cache: Arc<dyn Cache>) -> Self {
+        Self {
+            cache: Some(cache),
+            ..Self::default()
+        }
+    }
+
     /// The plan of the steps, as `StatusPlan::encode` writes it. It is the one of every
     /// stem, and reads no data: the kernel asks for it under the deadline of a tick.
     #[must_use]
@@ -92,8 +105,14 @@ impl Generators {
             None => self.registries.insert(registries(&self.root)?),
         };
         let root = &self.root;
+        let cache = &self.cache;
         let made = self.made.entry(stem.id).or_insert_with(|| {
-            VanillaGenerator::for_stem(stem, root.clone(), Arc::clone(blocks), biomes.clone())
+            let made =
+                VanillaGenerator::for_stem(stem, root.clone(), Arc::clone(blocks), biomes.clone());
+            match cache {
+                Some(cache) => made.sharing(Arc::clone(cache)),
+                None => made,
+            }
         });
         Ok((world, made))
     }
@@ -101,8 +120,7 @@ impl Generators {
 
 /// The registries that the instance built from the same files, so the IDs are the same.
 fn registries(root: &PathBuf) -> Result<(Arc<BlockRegistry>, BiomeRegistry), String> {
-    let report = read_to_string(root.join("reports/blocks.json"))?;
-    let blocks = BlockRegistry::from_report(&report).map_err(|e| e.to_string())?;
+    let blocks = block_report(root).map_err(|e| e.to_string())?;
     let network = read_to_string(root.join("network.json"))?;
     let network: serde_json::Value = serde_json::from_str(&network).map_err(|e| e.to_string())?;
     let biomes = network["registries"]["minecraft:worldgen/biome"]
@@ -111,7 +129,7 @@ fn registries(root: &PathBuf) -> Result<(Arc<BlockRegistry>, BiomeRegistry), Str
         .iter()
         .filter_map(|name| name.as_str().map(String::from))
         .collect();
-    Ok((Arc::new(blocks), BiomeRegistry::new(biomes)))
+    Ok((blocks, BiomeRegistry::new(biomes)))
 }
 
 #[cfg(test)]

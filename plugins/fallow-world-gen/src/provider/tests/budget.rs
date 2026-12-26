@@ -131,8 +131,8 @@ const SEED: i64 = 7;
 /// area reaches it first, so one area alone measures mostly where its structures are.
 const AREAS: [i32; 4] = [100, 200, 300, 400];
 /// Allocations and bytes for each chunk of those areas, on average.
-const ALLOCATIONS: u64 = 27_700;
-const BYTES: u64 = 34_700_000;
+const ALLOCATIONS: u64 = 18_300;
+const BYTES: u64 = 18_800_000;
 /// Allocations for a chunk whose terrain and decorations are kept.
 const KEPT_ALLOCATIONS: u64 = 260;
 

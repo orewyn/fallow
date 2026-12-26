@@ -89,7 +89,7 @@ impl TemplateType for EndCity {
             ctx.region.add_entity(StructureEntity::ItemFrame {
                 block: at,
                 facing: piece.rotation.turn(Direction::South) as u8,
-                item: "minecraft:elytra",
+                item: "minecraft:elytra".into(),
             });
         }
         let [x, y, z] = [at[0], at[1] - 1, at[2]];

@@ -5,36 +5,89 @@
 
 # fallow
 
-by orewyn
+fallow adds vanilla survival features to [orewyn](https://github.com/orewyn/orewyn). It is a set of optional plugins.
 
-Vanilla features that a server runs without and a survival server wants.
+orewyn is modular and does not have many vanilla features by default. Install all of fallow for a survival world, or only the parts that you need.
 
-fallow is an [orewyn](https://github.com/orewyn/orewyn) plugin. What an instance needs in order to run stays in orewyn; what only a survival server wants belongs here, so that a minigame server can leave it out. [The boundary](docs/design/boundary.md) says what goes where, and [the plugins and libraries](docs/design/plugins.md) lists the parts.
+> [!NOTE]
+> fallow is an early preview. Many parts are not complete.
 
-Status: world generation works in game, with `generator = "fallow:world-gen"` ([how](docs/design/plugins.md#the-generator)). [Statistics](plugins/fallow-statistics) are counted in part. [Hunger](plugins/fallow-hunger) runs from its plugin. [Copper](plugins/fallow-copper) ages from its plugin. [Growth](plugins/fallow-growth) runs crops, trees, spreading, decay and most bone meal from its plugin. [Fire](plugins/fallow-fire) spreads and burns from its plugin. [Redstone](plugins/fallow-redstone) circuits run from its plugin. [Portals](plugins/fallow-portals) are lit and filled with eyes by their plugin; travel stays in orewyn. [Daylight](plugins/fallow-daylight) can run the day and the weather, without sleep so far. [Commands](plugins/fallow-commands) has `/difficulty`, `/gamerule`, `/setworldspawn`, `/weather` and `/worldborder` so far. [Fishing](plugins/fallow-fishing) holds rules, but its plugin waits for the SDK. The other parts are still empty. Each part is one package in `plugins/`, and `fallow` holds every plugin.
+## What works
 
-## Develop
+| Part | What you get |
+|---|---|
+| [World generation](docs/design/plugins.md#the-generator) | The vanilla overworld, Nether and End |
+| [Growth](plugins/fallow-growth), [fire](plugins/fallow-fire), [copper](plugins/fallow-copper) | Crops, trees, decay, spreading fire and copper ageing |
+| [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, and lighting portals |
+| [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
+| [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule` and `/weather` |
 
-Rust is pinned in `rust-toolchain.toml`. The tests need [cargo-nextest](https://nexte.st): `cargo install cargo-nextest --locked`.
+Each part has a README that lists what is missing. [Fishing](plugins/fallow-fishing) does not catch anything yet. See [all parts](docs/design/plugins.md).
 
-The plugin SDK comes from the private repository [orewyn/orewyn](https://github.com/orewyn/orewyn), so git needs access to it.
+## Build
 
-Install the plugin tool, once:
+You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer for tests, and an [orewyn instance](https://github.com/orewyn/orewyn#run-orewyn).
 
-```sh
-cargo install --git https://github.com/orewyn/orewyn orewyn --bin cargo-orewyn --no-default-features --features cargo-orewyn --locked
-```
+1. Install the plugin tool.
 
-The tests run a real instance, which needs Minecraft's data: the first `cargo xtask check --changed` extracts it into the SDK's checkout, which needs Java 25 or newer (`JAVA=<path>` picks it). `cargo orewyn test` in the folder of a plugin works after that.
+   ```sh
+   cargo install --git https://github.com/orewyn/orewyn orewyn --bin cargo-orewyn --no-default-features --features cargo-orewyn --locked
+   ```
 
-`cargo orewyn build --release` writes the packages to `target/orewyn/`. Without `--release` world generation is many times slower. Copy `fallow.wasm` into the `plugins/` folder of an instance for every part, or `fallow-<part>.wasm` for one part. An instance that has both does not start.
+2. Get fallow.
 
-```sh
-cargo xtask check --changed
-```
+   ```sh
+   git clone https://github.com/orewyn/fallow.git
+   cd fallow
+   ```
 
-It runs every check and installs the git hooks. [The benchmarks guide](docs/guides/benchmarks.md) says how to measure world generation. [CONTRIBUTING.md](CONTRIBUTING.md) says how to make a change.
+3. Build the package.
 
-## Licence
+   ```sh
+   cargo orewyn build --release
+   ```
 
-[MIT](LICENSE).
+`fallow.wasm` is now in `target/orewyn/`. It holds every part.
+
+## Install
+
+1. Copy `fallow.wasm` into the `plugins` folder of your instance.
+2. Add this to `orewyn.toml`. It selects vanilla terrain and gives four parts more memory and time:
+
+   ```toml
+   [worlds."orewyn:world"]
+   generator = "fallow:world-gen"
+   spawn = [0.5, 80.0, 0.5]
+
+   [plugins."fallow:world-gen"]
+   raise-limits = true
+
+   [plugins."fallow:growth"]
+   raise-limits = true
+
+   [plugins."fallow:fire"]
+   raise-limits = true
+
+   [plugins."fallow:redstone"]
+   raise-limits = true
+   ```
+
+3. Restart the instance. The log names each plugin that starts.
+
+Some parts replace rules that orewyn has. The README of each of these parts gives the setting that turns off the orewyn rule.
+
+For one part only, copy `fallow-<part>.wasm` from the same folder. Do not install `fallow.wasm` and a part together.
+
+## Contribute
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to make a change.
+- [What belongs in fallow](docs/design/boundary.md).
+- [SECURITY.md](SECURITY.md): how to report a security flaw.
+
+## Licence and contact
+
+The fallow code has the [MIT licence](LICENSE).
+
+The fallow contributors publish fallow. Write to [hello@orewyn.com](mailto:hello@orewyn.com).
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

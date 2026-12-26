@@ -16,6 +16,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -47,6 +48,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -75,6 +77,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -181,6 +184,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -219,6 +223,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -295,6 +300,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -323,6 +329,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -467,6 +474,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -495,6 +503,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -523,6 +532,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -607,6 +617,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -635,6 +646,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -673,6 +685,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -696,6 +709,31 @@ request = [
 
 [plugin.events."orewyn:world/unloaded"]
 
+[plugin.events."orewyn:world/player-entered"]
+
+[plugin.events."orewyn:world/player-left"]
+
+# The beds and the anchor that it answers when its config says so.
+[plugin.blocks]
+"minecraft:white_bed" = ["use"]
+"minecraft:orange_bed" = ["use"]
+"minecraft:magenta_bed" = ["use"]
+"minecraft:light_blue_bed" = ["use"]
+"minecraft:yellow_bed" = ["use"]
+"minecraft:lime_bed" = ["use"]
+"minecraft:pink_bed" = ["use"]
+"minecraft:gray_bed" = ["use"]
+"minecraft:light_gray_bed" = ["use"]
+"minecraft:cyan_bed" = ["use"]
+"minecraft:purple_bed" = ["use"]
+"minecraft:blue_bed" = ["use"]
+"minecraft:brown_bed" = ["use"]
+"minecraft:green_bed" = ["use"]
+"minecraft:red_bed" = ["use"]
+"minecraft:black_bed" = ["use"]
+"minecraft:straw_bed" = ["use"]
+"minecraft:respawn_anchor" = ["use"]
+
 [[plugin]]
 id = "fallow:portals"
 version = "0.1.0"
@@ -706,6 +744,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -742,6 +781,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -773,6 +813,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -801,6 +842,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -829,6 +871,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -857,6 +900,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -885,6 +929,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -913,6 +958,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -941,6 +987,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -969,6 +1016,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",
@@ -997,6 +1045,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
+    "host:cache/use",
     "host:clients/read",
     "host:display/write",
     "host:inventory/write",

@@ -62,6 +62,15 @@ impl Chunks {
         self.table[entry(pos)] = i;
     }
 
+    /// Takes every chunk out.
+    pub(super) fn drain(&mut self) -> impl Iterator<Item = ChunkData> + use<> {
+        self.places.clear();
+        self.table.fill(usize::MAX);
+        core::mem::take(&mut self.all)
+            .into_iter()
+            .map(|(_, chunk)| chunk)
+    }
+
     /// Keeps the chunks for which `keep` is true.
     pub(super) fn retain(&mut self, keep: impl Fn((i32, i32)) -> bool) {
         self.all.retain(|(pos, _)| keep(*pos));

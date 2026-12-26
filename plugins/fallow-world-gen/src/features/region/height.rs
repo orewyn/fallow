@@ -56,9 +56,21 @@ pub(super) fn prime<const N: usize>(
 /// The maps that are taken from the terrain and that no later write changes.
 pub(super) const WORLDGEN: [Heightmap; 2] = [Heightmap::WorldSurfaceWg, Heightmap::OceanFloorWg];
 
-/// Primes the two `_WG` maps of a chunk that does not have them yet.
-pub(super) fn prime_worldgen(shared: &Shared, chunk: &mut ChunkData, extent: Dimension) {
-    let maps = WORLDGEN;
+/// The maps that follow writes.
+pub(super) const FINAL: [Heightmap; 4] = [
+    Heightmap::WorldSurface,
+    Heightmap::OceanFloor,
+    Heightmap::MotionBlocking,
+    Heightmap::MotionBlockingNoLeaves,
+];
+
+/// Primes those of `maps` that the chunk does not have yet, all in one pass.
+pub(super) fn prime_missing<const N: usize>(
+    shared: &Shared,
+    chunk: &mut ChunkData,
+    extent: Dimension,
+    maps: [Heightmap; N],
+) {
     if maps
         .iter()
         .all(|map| chunk.heightmaps[map.index()].is_some())
@@ -67,7 +79,7 @@ pub(super) fn prime_worldgen(shared: &Shared, chunk: &mut ChunkData, extent: Dim
     }
     let primed = prime(shared, &chunk.states, extent, maps);
     for (map, heights) in maps.into_iter().zip(primed) {
-        chunk.heightmaps[map.index()] = Some(heights);
+        chunk.heightmaps[map.index()].get_or_insert(heights);
     }
 }
 
@@ -81,12 +93,7 @@ pub(super) fn update_final_heights(
     [x, y, z]: [i32; 3],
     state: State,
 ) {
-    for map in [
-        Heightmap::WorldSurface,
-        Heightmap::OceanFloor,
-        Heightmap::MotionBlocking,
-        Heightmap::MotionBlockingNoLeaves,
-    ] {
+    for map in FINAL {
         if let Some(h) = chunk.heightmaps[map.index()].as_mut() {
             update_height(h, shared, &chunk.states, extent, map, x, y, z, state);
         }
@@ -132,6 +139,19 @@ fn update_height(
 }
 
 impl Region {
+    /// The six maps of the chunk at `pos`, by [`Heightmap::index`], as a served chunk has
+    /// them: heights above the lowest block, `z * 16 + x`. The `_WG` maps of a served chunk
+    /// are those of its blocks after decoration, so they equal the final ones. The final maps
+    /// that the region holds are used, and the others are primed in one pass. Only for a chunk
+    /// that no [`Region::set_raw`] has written since a map of it was primed.
+    pub(crate) fn served_heights(&mut self, pos: (i32, i32)) -> Option<[&[i16]; 6]> {
+        let chunk = self.chunks.get_mut(pos)?;
+        prime_missing(&self.shared, chunk, self.extent, FINAL);
+        let [_, surface, _, floor, motion, no_leaves] =
+            chunk.heightmaps.each_ref().map(Option::as_deref);
+        Some([surface?, surface?, floor?, floor?, motion?, no_leaves?])
+    }
+
     /// `getHeight(type, x, z)`: the Y of the first block above the highest that counts, as
     /// `WorldGenRegion.getHeight` returns it (one more than the highest taken block).
     pub fn height(&mut self, map: Heightmap, x: i32, z: i32) -> i32 {
@@ -140,9 +160,14 @@ impl Region {
         let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) else {
             return extent.min_y;
         };
+        // Asked millions of times: look no further than the map when it is there.
         if chunk.heightmaps[map.index()].is_none() {
-            let [heights] = prime(shared, &chunk.states, extent, [map]);
-            chunk.heightmaps[map.index()] = Some(heights);
+            // The first question for a final map primes all four: the others follow soon.
+            if FINAL.contains(&map) {
+                prime_missing(shared, chunk, extent, FINAL);
+            } else {
+                prime_missing(shared, chunk, extent, WORLDGEN);
+            }
         }
         let h = chunk.heightmaps[map.index()]
             .as_ref()

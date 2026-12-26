@@ -28,8 +28,11 @@ mod interval;
 mod java_float;
 mod misc;
 mod node;
+#[cfg(test)]
+pub(crate) mod noise_log;
 mod ops;
 mod point;
+mod sampled;
 mod sampler;
 mod spline;
 mod upscale;
@@ -47,4 +50,5 @@ mod tests;
 pub use bounds::Bounds;
 pub use cells::{CellDensity, Density};
 pub use compile::{compile, compile_all};
+pub(crate) use sampled::Sampled;
 pub use sampler::{Sampler, Session};

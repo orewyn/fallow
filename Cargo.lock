@@ -62,6 +62,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed"
 
 [[package]]
+name = "arc-swap"
+version = "1.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "84a22b5d51209f6de83d37a0b33d320acb8da88823e42a94c075140708f032a5"
+dependencies = [
+ "rustversion",
+]
+
+[[package]]
 name = "archery"
 version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2175,10 +2184,11 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "orewyn"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#1cd2a1c2a44f060849e9f970eeff637f475ffd84"
+source = "git+https://github.com/orewyn/orewyn#c6d4b8a47a486169b942d8acfce7bab9f77729e8"
 dependencies = [
  "aes",
  "anyhow",
+ "arc-swap",
  "async-trait",
  "aws-lc-rs",
  "base64 0.22.1",
@@ -2241,7 +2251,7 @@ dependencies = [
 [[package]]
 name = "orewyn-macros"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#1cd2a1c2a44f060849e9f970eeff637f475ffd84"
+source = "git+https://github.com/orewyn/orewyn#c6d4b8a47a486169b942d8acfce7bab9f77729e8"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2253,7 +2263,7 @@ dependencies = [
 [[package]]
 name = "orewyn-sdk"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#1cd2a1c2a44f060849e9f970eeff637f475ffd84"
+source = "git+https://github.com/orewyn/orewyn#c6d4b8a47a486169b942d8acfce7bab9f77729e8"
 dependencies = [
  "orewyn",
  "orewyn-macros",
@@ -2264,7 +2274,7 @@ dependencies = [
 [[package]]
 name = "orewyn-shared"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#1cd2a1c2a44f060849e9f970eeff637f475ffd84"
+source = "git+https://github.com/orewyn/orewyn#c6d4b8a47a486169b942d8acfce7bab9f77729e8"
 dependencies = [
  "dlmalloc",
  "libm",

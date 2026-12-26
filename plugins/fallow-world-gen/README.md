@@ -11,6 +11,12 @@ The part `fallow-world-gen`, with the plugin `fallow:world-gen`: Terrain, caves,
 
 It holds the vanilla world generator, moved from orewyn. It is `no_std` on the orewyn SDK. A plugin of yours links the generator alone with the feature `library`, which leaves `fallow:world-gen` out.
 
+## Run it
+
+Until the copies of the generator share their work ([#103](https://github.com/orewyn/fallow/issues/103)), set `tick.generation-threads = 1` for a world of `fallow:world-gen`: four threads take four times the CPU and 2.7 times the memory of one, and are slower ([numbers](../../docs/design/plugins.md#the-generator)). The setting also limits the threads that light chunks.
+
 ## Use it from another plugin
 
 `contract::Generators` is the whole generator behind `orewyn:world-gen/api`; hand the four functions of the contract on to it, as [the plugin](src/plugin.rs) does. Its parts are public too: `terrain::TerrainGenerator`, `provider::VanillaGenerator` and `features::FeatureWorld`. The plugin needs the permission `host:vanilla-data/read`.
+
+The copies of the plugin, one for each generation thread, share what they compute. `Generators::sharing` takes a `cache::Cache` for that; [the plugin](src/plugin.rs) implements it with `orewyn::cache`, which needs `host:cache/use`. Without it each copy computes its own.

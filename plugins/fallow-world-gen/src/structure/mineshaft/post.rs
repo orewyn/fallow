@@ -187,7 +187,7 @@ fn chest_cart(brush: &mut Brush<'_, '_, '_>, at: [i32; 3]) {
     let seed = brush.ctx.random.next_long();
     brush.ctx.region.add_entity(StructureEntity::ChestCart {
         at: frame.world(at),
-        loot_table: LOOT,
+        loot_table: LOOT.into(),
         seed,
     });
 }
