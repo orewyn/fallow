@@ -61,6 +61,8 @@ struct Seat {
 /// The ring positions of one placement and one seed.
 pub struct Rings {
     seats: Vec<Seat>,
+    /// The seat chunk and index of every position, sorted: finds the seats near a chunk.
+    by_x: Vec<(i32, i32, usize)>,
     preferred: BTreeSet<String>,
 }
 
@@ -97,8 +99,15 @@ impl Rings {
                 angle += random.next_double() * core::f64::consts::PI * 2.0;
             }
         }
+        let mut by_x: Vec<_> = seats
+            .iter()
+            .enumerate()
+            .map(|(i, s)| (s.chunk.0, s.chunk.1, i))
+            .collect();
+        by_x.sort_unstable();
         Self {
             seats,
+            by_x,
             preferred: preferred.clone(),
         }
     }
@@ -140,11 +149,14 @@ impl Rings {
     /// Whether `chunk` is the chunk of a position. Only the seats within reach are moved.
     #[must_use]
     pub fn holds(&self, terrain: &TerrainGenerator, chunk: (i32, i32)) -> bool {
-        let near =
-            |s: &Seat| (s.chunk.0 - chunk.0).abs() <= NUDGE && (s.chunk.1 - chunk.1).abs() <= NUDGE;
-        (0..self.seats.len())
-            .filter(|i| near(&self.seats[*i]))
-            .any(|i| self.chunk(terrain, i) == Some(chunk))
+        let (x, z) = chunk;
+        let first = self.by_x.partition_point(|s| s.0 < x - NUDGE);
+        self.by_x
+            .iter()
+            .skip(first)
+            .take_while(|s| s.0 <= x + NUDGE)
+            .filter(|s| (s.1 - z).abs() <= NUDGE)
+            .any(|s| self.chunk(terrain, s.2) == Some(chunk))
     }
 
     /// The chunk of every position, in order.
