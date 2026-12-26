@@ -86,7 +86,8 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     let folder = root.join("target/bench-world-gen");
     fs::create_dir_all(&folder)?;
     let results = folder.join(format!(
-        "{}-{}-{}x{}-{}t.jsonl",
+        "{}-{}-{}-{}x{}-{}t.jsonl",
+        commit(&root)?,
         commit(&sdk_checkout(&root)?)?,
         options.generator.replace([':', '/'], "-"),
         options.size,

@@ -21,4 +21,4 @@ Options: `--seeds N`, `--first-seed N`, `--size CHUNKS` (the side of the square,
 
 The chunks around the square that decoration and light need are generated too, and count in the time but not in the chunks. Close other programs: the run does not detect a busy machine.
 
-Each seed is one line of `target/bench-world-gen/<SDK commit>-<generator>-<size>x<size>-<threads>t.jsonl`. A run that was stopped goes on where it was: a seed in the file is not measured again, so delete the file to measure afresh.
+Each seed is one line of `target/bench-world-gen/<fallow commit>-<SDK commit>-<generator>-<size>x<size>-<threads>t.jsonl`. A run that was stopped goes on where it was: a seed in the file is not measured again, so delete the file to measure afresh.
