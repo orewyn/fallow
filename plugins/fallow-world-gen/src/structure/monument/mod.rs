@@ -80,7 +80,8 @@ impl StructurePiece for Building {
         shell::place(&mut painter);
         for room in &self.rooms {
             if room.frame.bbox().intersects(&site.chunk_box) {
-                rooms::place(&mut Painter::new(&room.frame, ctx, site), &self.grid, room);
+                painter.reframe(&room.frame);
+                rooms::place(&mut painter, &self.grid, room);
             }
         }
         Ok(())
