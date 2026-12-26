@@ -1,6 +1,6 @@
 //! The box, column and dome writers of `StructurePiece`.
 
-use super::{Ctx, Frame, Pos, Site, State, flag};
+use super::{BBox, Ctx, Direction, Frame, Pos, Site, State, flag};
 use crate::features::Heightmap;
 use crate::math::java;
 use crate::random::{RandomSource, WorldgenRandom};
@@ -29,6 +29,46 @@ pub trait BlockSelector {
 }
 
 impl Frame {
+    /// The part of `spec` that [`Frame::world`] puts inside the chunk box. Only for writers
+    /// that neither draw nor write for the positions outside.
+    fn clip(&self, site: &Site, BoxSpec(min, max): BoxSpec) -> BoxSpec {
+        let BBox {
+            min: [x0, y0, z0],
+            max: [x1, y1, z1],
+        } = site.chunk_box;
+        let b = self.bbox();
+        let (low, high) = match self.orientation {
+            None => ([x0, y0, z0], [x1, y1, z1]),
+            Some(facing) => {
+                let (y0, y1) = (y0 - b.min[1], y1 - b.min[1]);
+                let (x, z) = match facing {
+                    Direction::North => (
+                        (x0 - b.min[0], x1 - b.min[0]),
+                        (b.max[2] - z1, b.max[2] - z0),
+                    ),
+                    Direction::South => (
+                        (x0 - b.min[0], x1 - b.min[0]),
+                        (z0 - b.min[2], z1 - b.min[2]),
+                    ),
+                    Direction::West => (
+                        (z0 - b.min[2], z1 - b.min[2]),
+                        (b.max[0] - x1, b.max[0] - x0),
+                    ),
+                    Direction::East => (
+                        (z0 - b.min[2], z1 - b.min[2]),
+                        (x0 - b.min[0], x1 - b.min[0]),
+                    ),
+                    Direction::Down | Direction::Up => ((x0, x1), (z0, z1)),
+                };
+                ([x.0, y0, z.0], [x.1, y1, z.1])
+            }
+        };
+        BoxSpec(
+            [0, 1, 2].map(|a| min[a].max(low[a])),
+            [0, 1, 2].map(|a| max[a].min(high[a])),
+        )
+    }
+
     /// `generateBox`: `edge` on the surface and `fill` inside; `skip_air` leaves air alone.
     pub fn fill_box(
         &self,
@@ -38,7 +78,7 @@ impl Frame {
         (edge, fill): (State, State),
         skip_air: bool,
     ) {
-        for at in spec.positions() {
+        for at in self.clip(site, spec).positions() {
             if !skip_air || !self.is_air(ctx, site, at) {
                 let state = if spec.on_edge(at) { edge } else { fill };
                 self.place(ctx, site, state, at);
@@ -55,7 +95,13 @@ impl Frame {
         selector: &mut dyn BlockSelector,
         skip_air: bool,
     ) {
-        for at in spec.positions() {
+        // Outside the chunk reads as air, so with `skip_air` nothing is drawn there.
+        let walked = if skip_air {
+            self.clip(site, spec)
+        } else {
+            spec
+        };
+        for at in walked.positions() {
             if !skip_air || !self.is_air(ctx, site, at) {
                 let state = selector.next(ctx.random, at, spec.on_edge(at));
                 self.place(ctx, site, state, at);
@@ -107,7 +153,7 @@ impl Frame {
             .registry
             .default_state("minecraft:air")
             .unwrap_or_default();
-        for at in spec.positions() {
+        for at in self.clip(site, spec).positions() {
             self.place(ctx, site, air, at);
         }
     }
@@ -124,7 +170,7 @@ impl Frame {
         let BoxSpec(min, max) = spec;
         let extent = [0, 1, 2].map(|a| java::i2f(max[a] - min[a] + 1));
         let centre = [0, 2].map(|a| java::i2f(min[a]) + extent[a] / 2.0);
-        for at in spec.positions() {
+        for at in self.clip(site, spec).positions() {
             if skip_air && self.is_air(ctx, site, at) {
                 continue;
             }

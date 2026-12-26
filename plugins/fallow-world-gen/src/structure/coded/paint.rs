@@ -20,9 +20,22 @@ impl Painter<'_, '_> {
     #[must_use]
     pub fn state(&self, block: &str) -> State {
         let registry = &self.ctx.region.shared.registry;
-        registry
-            .parse(&format!("minecraft:{block}"))
-            .unwrap_or_default()
+        // Built on the stack: this runs for every block that a piece sets.
+        let mut buffer = [0_u8; 128];
+        let prefix = b"minecraft:";
+        let text = buffer
+            .get_mut(..prefix.len() + block.len())
+            .and_then(|text| {
+                let (head, tail) = text.split_at_mut(prefix.len());
+                head.copy_from_slice(prefix);
+                tail.copy_from_slice(block.as_bytes());
+                core::str::from_utf8(text).ok()
+            });
+        match text {
+            Some(text) => registry.parse(text),
+            None => registry.parse(&format!("minecraft:{block}")),
+        }
+        .unwrap_or_default()
     }
 
     /// `placeBlock`.
@@ -46,7 +59,13 @@ impl Painter<'_, '_> {
 
     /// `generateBox`: `edge` on the surface and `inside` within.
     pub fn hollow(&mut self, from: Pos, to: Pos, edge: &str, inside: &str) {
-        let states = (self.state(edge), self.state(inside));
+        let outer = self.state(edge);
+        let inner = if edge == inside {
+            outer
+        } else {
+            self.state(inside)
+        };
+        let states = (outer, inner);
         let spec = BoxSpec(from, to);
         self.frame
             .fill_box(self.ctx, self.site, spec, states, false);
