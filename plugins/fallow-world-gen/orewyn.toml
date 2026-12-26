@@ -4,4 +4,13 @@
 [[plugin]]
 id = "fallow:world-gen"
 version = "0.1.0"
-kind = "extension"
+kind = "foundation"
+
+[plugin.provides]
+"orewyn:world-gen/api" = "0.1"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
+[plugin.limits]
+memory-mib = 512

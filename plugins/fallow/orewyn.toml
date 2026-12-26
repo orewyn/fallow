@@ -1,102 +1,169 @@
 # Every plugin of every part. Each table equals the one in the part's own
-# manifest, which `cargo xtask check` enforces.
+# manifest, but that it requests the permissions of every part, because the
+# component holds the imports of all of them. `cargo xtask check` enforces that.
 
 [[plugin]]
 id = "fallow:world-gen"
 version = "0.1.0"
-kind = "extension"
+kind = "foundation"
+
+[plugin.provides]
+"orewyn:world-gen/api" = "0.1"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
+[plugin.limits]
+memory-mib = 512
 
 [[plugin]]
 id = "fallow:mobs"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:growth"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
 
 [[plugin]]
 id = "fallow:fire"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:copper"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
 
 [[plugin]]
 id = "fallow:sculk"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:redstone"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
 
 [[plugin]]
 id = "fallow:crafting"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:advancements"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
 
 [[plugin]]
 id = "fallow:statistics"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:recipe-book"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
 
 [[plugin]]
 id = "fallow:hunger"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:daylight"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
 
 [[plugin]]
 id = "fallow:portals"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:loot"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
 
 [[plugin]]
 id = "fallow:fishing"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:maps"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
 
 [[plugin]]
 id = "fallow:trials"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:archaeology"
 version = "0.1.0"
 kind = "extension"
 
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
 [[plugin]]
 id = "fallow:commands"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = ["host:vanilla-data/read"]

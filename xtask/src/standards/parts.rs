@@ -124,24 +124,40 @@ fn dependencies(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
     }
 }
 
-/// The package `fallow` has exactly the tables of the parts' packages.
+/// The package `fallow` has exactly the tables of the parts' packages, but that each asks for
+/// the permissions of all of them: its component holds the imports of every part, and the
+/// instance refuses a plugin whose component imports what it did not ask for.
 fn union(
     manifests: &BTreeMap<String, String>,
     all: &str,
     problems: &mut Vec<String>,
 ) -> Result<()> {
     let mut left = tables(all).with_context(|| format!("parsing {ALL}orewyn.toml"))?;
+    let mut parts = BTreeMap::new();
     for (path, text) in manifests {
         for (id, table) in tables(text).with_context(|| format!("parsing {path}"))? {
-            match left.remove(&id) {
-                Some(other) if other == table => {}
-                Some(_) => problems.push(format!(
-                    "{ALL}orewyn.toml: the table of {id} differs from the one in {path}"
-                )),
-                None => problems.push(format!(
-                    "{ALL}orewyn.toml: add the table of {id} from {path}"
-                )),
-            }
+            parts.insert(id, (path, table));
+        }
+    }
+    let asked: BTreeSet<String> = parts.values().flat_map(|(_, t)| requested(t)).collect();
+    for (id, table) in &mut left {
+        if requested(table) != asked {
+            problems.push(format!(
+                "{ALL}orewyn.toml: {id} must request the permissions of every part: {asked:?}"
+            ));
+        }
+        forget_request(table);
+    }
+    for (id, (path, mut table)) in parts {
+        forget_request(&mut table);
+        match left.remove(&id) {
+            Some(other) if other == table => {}
+            Some(_) => problems.push(format!(
+                "{ALL}orewyn.toml: the table of {id} differs from the one in {path}"
+            )),
+            None => problems.push(format!(
+                "{ALL}orewyn.toml: add the table of {id} from {path}"
+            )),
         }
     }
     for id in left.keys() {
@@ -168,6 +184,31 @@ fn tables(text: &str) -> Result<BTreeMap<String, Value>> {
             ))
         })
         .collect()
+}
+
+/// The permissions that a `[[plugin]]` table requests.
+fn requested(table: &Value) -> BTreeSet<String> {
+    table
+        .get("permissions")
+        .and_then(|p| p.get("request"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v.as_str().map(str::to_owned))
+        .collect()
+}
+
+/// Takes the requested permissions out of a table, and `permissions` if nothing is left.
+fn forget_request(table: &mut Value) {
+    let Some(table) = table.as_table_mut() else {
+        return;
+    };
+    if let Some(permissions) = table.get_mut("permissions").and_then(Value::as_table_mut) {
+        permissions.remove("request");
+        if permissions.is_empty() {
+            table.remove("permissions");
+        }
+    }
 }
 
 /// The package `fallow` compiles the `plugin.rs` of every part.

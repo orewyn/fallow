@@ -14,6 +14,7 @@ use affected::Selection;
 use narrow::Tests;
 
 mod affected;
+mod lint;
 mod narrow;
 mod suite;
 
@@ -53,12 +54,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
 fn static_checks(root: &Path, members: &[Member], selected: &[&Member]) -> Result<()> {
     cargo(root, "format", &["fmt", "--all", "--check"])?;
     standards::check(root, members)?;
-    if !selected.is_empty() {
-        let mut args = vec!["clippy"];
-        args.extend(packages(selected.iter().copied()));
-        args.extend(["--all-targets", "--all-features", "--", "-D", "warnings"]);
-        cargo(root, "clippy", &args)?;
-    }
+    lint::run(root, selected)?;
     Ok(())
 }
 

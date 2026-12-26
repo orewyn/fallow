@@ -9,11 +9,14 @@ repository.workspace = true
 publish.workspace = true
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 fallow-world-gen.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
 
 [lints]
 workspace = true
