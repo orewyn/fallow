@@ -7,6 +7,7 @@ use crate::math::Float as _;
 use crate::math::java;
 use crate::noise::Noise;
 use crate::volume::Volume;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 pub(super) fn unary(op: Unary, v: f32) -> f32 {
@@ -105,10 +106,14 @@ pub(super) fn each_point(volume: &Volume, mut f: impl FnMut(i32, i32, i32) -> f3
 
 /// A one layer buffer repeated `size_y` times up each column.
 pub(super) fn repeat_layer(layer: &[f32], size_y: usize) -> Values {
-    layer
-        .iter()
-        .flat_map(|v| core::iter::repeat_n(*v, size_y))
-        .collect()
+    // Allocated as the shared buffer at once, so that nothing is copied into it.
+    let mut out: Values = core::iter::repeat_n(0.0, layer.len() * size_y).collect();
+    if let Some(columns) = Arc::get_mut(&mut out) {
+        for (column, v) in columns.chunks_exact_mut(size_y.max(1)).zip(layer) {
+            column.fill(*v);
+        }
+    }
+    out
 }
 
 /// `shift_b` over a volume: the batch noise on the transposed layer, as vanilla samples it.
