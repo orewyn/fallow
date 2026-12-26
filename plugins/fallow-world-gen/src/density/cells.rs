@@ -2,6 +2,7 @@
 //! only mixed cells are interpolated and no buffer of the whole volume exists.
 
 use super::cell_eval::CellEval;
+use super::sampled::Sampled;
 use super::sampler::Sampler;
 use crate::volume::Volume;
 use alloc::vec::Vec;
@@ -44,6 +45,18 @@ impl CellDensity {
         sign_only_above_y: i32,
         add: Option<&dyn Fn(i32, i32, i32) -> f32>,
     ) -> Self {
+        Self::sample_from(sampler, volume, sign_only_above_y, add, Sampled::default())
+    }
+
+    /// [`Self::sample`], starting from what was sampled of the same function over the same
+    /// chunk.
+    pub(crate) fn sample_from(
+        sampler: &Sampler,
+        volume: &Volume,
+        sign_only_above_y: i32,
+        add: Option<&dyn Fn(i32, i32, i32) -> f32>,
+        held: Sampled,
+    ) -> Self {
         let size = super::cell_volume::cell_size(&sampler.graph, sampler.root);
         let points = [volume.size_x, volume.size_y, volume.size_z];
         let count: [usize; 3] = core::array::from_fn(|a| points[a].div_ceil(size[a]));
@@ -56,7 +69,7 @@ impl CellDensity {
         if volume.size_y == 0 {
             return me;
         }
-        let mut eval = CellEval::new(&sampler.graph, *volume);
+        let mut eval = CellEval::new(&sampler.graph, *volume, held);
         for x in 0..count[0] {
             for z in 0..count[2] {
                 for y in 0..count[1] {

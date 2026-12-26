@@ -6,6 +6,7 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use super::env::SurfaceEnv;
+use crate::density::Sampled;
 use crate::volume::Volume;
 
 mod surface;
@@ -28,6 +29,8 @@ pub struct MaterialContext {
     water_height: i32,
     env: Option<Arc<SurfaceEnv>>,
     chunk: Option<Volume>,
+    /// The noises that the rules of the chunk sampled while they compiled.
+    pub(super) sampled: Sampled,
     surface_depth: i32,
     preliminary: Option<(Vec<f32>, Volume)>,
     secondary_cache: Cell<Option<(u64, f64)>>,

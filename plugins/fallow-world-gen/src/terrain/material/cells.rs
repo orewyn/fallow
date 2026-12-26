@@ -1,7 +1,7 @@
 //! A density function over a chunk, sampled one cell at a time and only where a block asks.
 //! The values are those of the volume path over the whole chunk.
 
-use crate::density::{Bounds, Sampler};
+use crate::density::{Bounds, Sampled, Sampler};
 use crate::math::java;
 use crate::volume::Volume;
 use alloc::vec::Vec;
@@ -68,7 +68,7 @@ impl Cells {
     /// that the volume holds nothing above zero, or `None` when no layer holds anything.
     /// An end that reaches the edge of the volume is open: the bounds say nothing past it.
     /// Without bounds or blocks, every Y.
-    pub(super) fn positive_band(&mut self) -> Option<(i32, i32)> {
+    fn positive_band(&mut self) -> Option<(i32, i32)> {
         let v = self.volume;
         let Some(bounds) = self.bounds.as_mut().filter(|_| v.size() > 0) else {
             return Some((i32::MIN, i32::MAX));
@@ -94,6 +94,19 @@ impl Cells {
             v.block_y(last + height - 1)
         };
         Some((lo, hi))
+    }
+
+    /// [`Self::positive_band`], sharing the noises that its bounds sample with the other
+    /// functions of the chunk.
+    pub(super) fn positive_band_with(&mut self, noises: &mut Sampled) -> Option<(i32, i32)> {
+        if let Some(bounds) = self.bounds.as_mut() {
+            bounds.take_noises(noises);
+        }
+        let band = self.positive_band();
+        if let Some(bounds) = self.bounds.as_mut() {
+            bounds.give_noises(noises);
+        }
+        band
     }
 
     #[inline]

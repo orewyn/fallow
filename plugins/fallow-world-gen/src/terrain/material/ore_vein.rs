@@ -49,7 +49,7 @@ impl MaterialRule for OreVeinRule {
         let mut density = Cells::new(self.density.clone(), chunk).skipping_non_positive();
         // The rules of a chunk are asked for its blocks only, so where its bounds rule out a
         // vein there is none to find.
-        let Some(band) = density.positive_band() else {
+        let Some(band) = density.positive_band_with(&mut ctx.sampled) else {
             return rules::nothing();
         };
         Box::new(Evaluator {
