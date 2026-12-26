@@ -26,6 +26,7 @@ fn world(seed: i64) -> WorldCtx {
         world: "minecraft:overworld".into(),
         seed,
         structures: true,
+        dimension: "minecraft:overworld".into(),
         preset: Preset::Normal,
     }
 }

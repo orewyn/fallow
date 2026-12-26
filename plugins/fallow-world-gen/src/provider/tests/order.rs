@@ -22,6 +22,7 @@ fn world() -> WorldCtx {
         world: "minecraft:overworld".into(),
         seed: SEED,
         structures: false,
+        dimension: "minecraft:overworld".into(),
         preset: orewyn::chunks::Preset::Normal,
     }
 }
