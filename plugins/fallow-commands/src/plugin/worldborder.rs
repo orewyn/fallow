@@ -26,9 +26,11 @@ impl WorldBorderCommand {
         cmd: &Command,
         distance: f64,
         time: Option<Duration>,
-    ) -> Result<Text, Error> {
+    ) -> Result<(), Error> {
         let change = BorderChange::Add(distance, time.unwrap_or_default());
-        change_world_border(ctx, cmd.world(), change)
+        let said = change_world_border(ctx, cmd.world(), change)?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 
     #[orewyn::command("worldborder set <distance:decimal> [time:duration]", level = 2)]
@@ -39,39 +41,51 @@ impl WorldBorderCommand {
         cmd: &Command,
         distance: f64,
         time: Option<Duration>,
-    ) -> Result<Text, Error> {
+    ) -> Result<(), Error> {
         let change = BorderChange::Set(distance, time.unwrap_or_default());
-        change_world_border(ctx, cmd.world(), change)
+        let said = change_world_border(ctx, cmd.world(), change)?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 
     #[orewyn::command("worldborder center <pos:vec2>", level = 2)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn center(&mut self, ctx: &mut Ctx, cmd: &Command, pos: [f64; 2]) -> Result<Text, Error> {
-        change_world_border(ctx, cmd.world(), BorderChange::Center(pos))
+    fn center(&mut self, ctx: &mut Ctx, cmd: &Command, pos: [f64; 2]) -> Result<(), Error> {
+        let said = change_world_border(ctx, cmd.world(), BorderChange::Center(pos))?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 
     #[orewyn::command("worldborder damage amount <damage:decimal>", level = 2)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn damage(&mut self, ctx: &mut Ctx, cmd: &Command, damage: f64) -> Result<Text, Error> {
-        change_world_border(ctx, cmd.world(), BorderChange::Damage(damage))
+    fn damage(&mut self, ctx: &mut Ctx, cmd: &Command, damage: f64) -> Result<(), Error> {
+        let said = change_world_border(ctx, cmd.world(), BorderChange::Damage(damage))?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 
     #[orewyn::command("worldborder damage buffer <distance:decimal>", level = 2)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn buffer(&mut self, ctx: &mut Ctx, cmd: &Command, distance: f64) -> Result<Text, Error> {
-        change_world_border(ctx, cmd.world(), BorderChange::Buffer(distance))
+    fn buffer(&mut self, ctx: &mut Ctx, cmd: &Command, distance: f64) -> Result<(), Error> {
+        let said = change_world_border(ctx, cmd.world(), BorderChange::Buffer(distance))?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 
     #[orewyn::command("worldborder warning distance <blocks:int(0..2147483647)>", level = 2)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn warn_distance(&mut self, ctx: &mut Ctx, cmd: &Command, blocks: i64) -> Result<Text, Error> {
+    fn warn_distance(&mut self, ctx: &mut Ctx, cmd: &Command, blocks: i64) -> Result<(), Error> {
         let blocks = u32::try_from(blocks).unwrap_or(0);
-        change_world_border(ctx, cmd.world(), BorderChange::WarningBlocks(blocks))
+        let said = change_world_border(ctx, cmd.world(), BorderChange::WarningBlocks(blocks))?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 
     #[orewyn::command("worldborder warning time <time:duration>", level = 2)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn warn_time(&mut self, ctx: &mut Ctx, cmd: &Command, time: Duration) -> Result<Text, Error> {
-        change_world_border(ctx, cmd.world(), BorderChange::WarningTime(time))
+    fn warn_time(&mut self, ctx: &mut Ctx, cmd: &Command, time: Duration) -> Result<(), Error> {
+        let said = change_world_border(ctx, cmd.world(), BorderChange::WarningTime(time))?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 }

@@ -14,6 +14,9 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | Plugin | Command |
 |---|---|
 | `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
+| `fallow:commands/effect` | `/effect give\|clear` |
+| `fallow:commands/gamemode` | `/gamemode <mode> [players]` |
+| `fallow:commands/give` | `/give <players> <item> [count]` |
 | `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
@@ -30,4 +33,5 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 
 ## Differences
 
-- Other operators and the console are not told of a change ([orewyn#1748](https://github.com/orewyn/orewyn/issues/1748)).
+- `/give` takes an item without components.
+- `/effect` and `/gamemode` act on players only, not on mobs ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).
