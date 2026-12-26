@@ -1,5 +1,5 @@
 [package]
-name = "fallow-loot-plugin"
+name = "fallow-loot"
 description = "The plugin fallow:loot."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-loot.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

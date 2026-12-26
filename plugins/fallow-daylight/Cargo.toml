@@ -1,5 +1,5 @@
 [package]
-name = "fallow-daylight-plugin"
+name = "fallow-daylight"
 description = "The plugin fallow:daylight."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-daylight.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

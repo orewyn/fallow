@@ -1,6 +1,6 @@
 # The plugins and libraries
 
-An admin installs `fallow` for all of vanilla survival, or the parts that a world needs. A plugin author who wants one vanilla feature uses the library of its part. A part does one thing, so its name says what is in it.
+An admin installs `fallow` for all of vanilla survival, or the parts that a world needs. A plugin author who wants one vanilla feature links the rules of its part. A part does one thing, so its name says what is in it.
 
 ## Parts
 
@@ -30,7 +30,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 No part needs another today. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
-The rules of [`fallow-fishing`](../../crates/fallow-fishing) are in its library; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
+[`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys
 
@@ -38,13 +38,13 @@ The rules of [`fallow-fishing`](../../crates/fallow-fishing) are in its library;
 - A key that the game itself defines keeps `minecraft:`, because the client, saved worlds, data packs and commands know it by that name: blocks, items, entity types, biomes, dimensions, structures, loot tables, recipes, advancements, statistics, game rules. fallow provides what is behind such a key and does not rename it.
 - A player types a command by its vanilla name, `/give`. Its plugin ID is `fallow:commands/give`.
 
-## Two crates for each part
+## One package for each part
 
 | Folder | Package | Holds |
 |---|---|---|
-| `crates/fallow-mobs` | `fallow-mobs` | The library: the rules, on the SDK, with no plugin in it |
-| `plugins/fallow-mobs` | `fallow-mobs-plugin` | The plugin: a manifest and handlers that call the library |
+| `plugins/fallow-mobs` | `fallow-mobs` | The part: a manifest, `src/plugin.rs` with the handlers, and the rules beside it |
 | `plugins/fallow` | `fallow` | One package with every plugin ID |
+| `crates/<name>` | | Code that two or more plugins share |
 
 ## The generator
 
@@ -58,12 +58,12 @@ spawn = [0.5, 80.0, 0.5]
 
 One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The height and sky light of a chunk say which dimension it is of. Worlds always have structures and the normal preset, because the contract passes neither setting. `/locate`, `/place structure` and the spawn search do not work yet: they run under the tick deadline, so set `spawn` in the config. The plugin asks for 512 MiB, so set `raise-limits = true` for it.
 
-The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR i0004](../adr/i0004-the-layout-of-the-parts.md)). [`examples/one-library`](../../examples/one-library) is a plugin that links one library without its plugin.
+The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR i0042](../adr/i0042-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 
 - The tables of the package `fallow` request the permissions of every part, because one component holds the imports of all of them.
-- A library exports no plugin, so any plugin can link one, or several.
-- A library takes what differs as a parameter and names no plugin. The behaviours of mobs name no mob: "follow the player who holds food" is one function for a cow and for the pet of a minigame.
-- The plugin crate holds no rule. If a plugin author would have to copy something out of it, it belongs in the library.
+- A part whose rules others link has the feature `library`, which leaves its plugin out. A package can export its plugin once, so a plugin that links the rules takes that feature.
+- The rules take what differs as a parameter and name no plugin. The behaviours of mobs name no mob: "follow the player who holds food" is one function for a cow and for the pet of a minigame.
+- `src/plugin.rs` holds no rule. If a plugin author would have to copy something out of it, it belongs in the rules.
 - `fallow` and a single part cannot be installed together: they have the same IDs, and the instance refuses the second.
 
 ## How a part arrives

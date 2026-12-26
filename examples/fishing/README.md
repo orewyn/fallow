@@ -1,6 +1,6 @@
 # Example: fishing from another plugin
 
-A plugin that links the library [`fallow-fishing`](../../crates/fallow-fishing) and not the plugin `fallow:fishing`. `/spot <x> <y> <z>` answers how a bobber in that block would do:
+A plugin that links the rules of [`fallow-fishing`](../../plugins/fallow-fishing) and not the plugin `fallow:fishing`. `/spot <x> <y> <z>` answers how a bobber in that block would do:
 
 ```text
 open water, a bite after 412 ticks

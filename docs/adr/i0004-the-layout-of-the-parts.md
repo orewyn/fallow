@@ -1,6 +1,6 @@
 # i0004. The layout of the parts
 
-Status: accepted
+Status: superseded by i0042
 
 ## Context
 

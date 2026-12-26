@@ -1,6 +1,6 @@
 # i0002. One plugin and one library for each part
 
-Status: accepted
+Status: superseded by i0042 (the two crates of each part)
 
 ## Context
 

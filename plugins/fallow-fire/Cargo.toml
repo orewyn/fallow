@@ -1,5 +1,5 @@
 [package]
-name = "fallow-fire-plugin"
+name = "fallow-fire"
 description = "The plugin fallow:fire."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-fire.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

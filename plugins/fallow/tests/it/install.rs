@@ -11,7 +11,7 @@ fn fallow_starts_with_every_part() {
 fn fallow_beside_one_part_stops_the_start_and_names_both() {
     let message = Scenario::new()
         .plugin_under_test()
-        .sibling("fallow-copper-plugin")
+        .sibling("fallow-copper")
         .steps(2)
         .execute()
         .err()
@@ -21,6 +21,6 @@ fn fallow_beside_one_part_stops_the_start_and_names_both() {
         message.contains("fallow:copper is supplied twice"),
         "{message}"
     );
-    assert!(message.contains("fallow-copper-plugin.wasm"), "{message}");
+    assert!(message.contains("fallow-copper.wasm"), "{message}");
     assert!(message.contains("-fallow.wasm"), "{message}");
 }

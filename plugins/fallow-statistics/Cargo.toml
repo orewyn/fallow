@@ -1,5 +1,5 @@
 [package]
-name = "fallow-statistics-plugin"
+name = "fallow-statistics"
 description = "The plugin fallow:statistics."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-statistics.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

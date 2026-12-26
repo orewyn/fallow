@@ -1,6 +1,7 @@
-//! The layout of the parts (`docs/design/plugins.md`, ADR i0004): each part is
-//! a library in `crates/`, a plugin in `plugins/` and its tables in the package
-//! `fallow`, and needs only the parts that the parts table lists for it.
+//! The layout of the parts (`docs/design/plugins.md`, ADR i0042): each part is
+//! one package in `plugins/` with its tables in the package `fallow`, and needs
+//! only the parts that the parts table lists for it. `crates/` holds only code
+//! that plugins share.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -19,7 +20,7 @@ mod tests;
 const ALL: &str = "plugins/fallow/";
 
 /// The parts that each part of the parts table needs, by the name of its
-/// library.
+/// package.
 type Needs = BTreeMap<String, BTreeSet<String>>;
 
 /// Reports what breaks the layout or depends on another product.
@@ -27,7 +28,7 @@ pub(super) fn check(root: &Path, members: &[Member], problems: &mut Vec<String>)
     let read =
         |path: &str| fs::read_to_string(root.join(path)).with_context(|| format!("reading {path}"));
     let needs = needs(&read("docs/design/plugins.md")?);
-    crates(&needs, members, problems);
+    layout(&needs, members, problems);
     dependencies(&needs, members, problems);
     let mut manifests = BTreeMap::new();
     for part in needs.keys() {
@@ -64,30 +65,46 @@ fn named_parts(cell: &str) -> Vec<&str> {
         .collect()
 }
 
-/// Every row has a library and a plugin, and every library has a row.
-fn crates(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
+/// Every row has a plugin and every part has a row. A crate in `crates/` is
+/// code that two or more plugins share; the code of one plugin stays in it.
+fn layout(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
     let dirs: BTreeSet<&str> = members.iter().map(|m| m.dir.as_str()).collect();
     for part in needs.keys() {
-        for dir in [format!("crates/{part}/"), format!("plugins/{part}/")] {
-            if !dirs.contains(dir.as_str()) {
-                problems.push(format!("{part} is a part without its crate {dir}"));
-            }
+        let dir = format!("plugins/{part}/");
+        if !dirs.contains(dir.as_str()) {
+            problems.push(format!("{part} is a part without its package {dir}"));
         }
     }
-    for dir in dirs {
-        let Some(name) = dir.strip_prefix("crates/") else {
-            continue;
-        };
-        let name = name.trim_end_matches('/');
-        if name.starts_with("fallow-") && !needs.contains_key(name) {
+    for member in members {
+        let dir = member.dir.trim_end_matches('/');
+        if let Some(name) = dir.strip_prefix("plugins/")
+            && name.starts_with("fallow-")
+            && !needs.contains_key(name)
+        {
             problems.push(format!(
                 "{dir} has no row in the parts table of docs/design/plugins.md"
+            ));
+        }
+        if dir.starts_with("crates/") && users(member, members) < 2 {
+            problems.push(format!(
+                "{dir}: crates/ holds only code that two or more plugins share; \
+                 move it into the plugin that uses it, under plugins/"
             ));
         }
     }
 }
 
-/// No library depends on a plugin crate, and no part on a part that its row
+/// The plugins that depend on `shared`. The package `fallow` is all of them
+/// again, so it does not count.
+fn users(shared: &Member, members: &[Member]) -> usize {
+    members
+        .iter()
+        .filter(|m| m.dir.starts_with("plugins/") && m.dir != ALL)
+        .filter(|m| m.deps.contains(&shared.name))
+        .count()
+}
+
+/// No shared crate depends on a plugin, and no part on a part that its row
 /// does not list.
 fn dependencies(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
     let is_plugin = |name: &str| {
@@ -96,11 +113,10 @@ fn dependencies(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
             .any(|m| m.name == name && m.dir.starts_with("plugins/"))
     };
     for member in members {
-        let library = member.dir.starts_with("crates/");
-        if library {
+        if member.dir.starts_with("crates/") {
             for dep in member.deps.iter().filter(|d| is_plugin(d)) {
                 problems.push(format!(
-                    "{}: a library must not depend on the plugin crate {dep}",
+                    "{}: a shared crate must not depend on the plugin {dep}",
                     member.name
                 ));
             }

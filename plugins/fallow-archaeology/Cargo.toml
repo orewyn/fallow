@@ -1,5 +1,5 @@
 [package]
-name = "fallow-archaeology-plugin"
+name = "fallow-archaeology"
 description = "The plugin fallow:archaeology."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-archaeology.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

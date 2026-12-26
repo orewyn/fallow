@@ -8,10 +8,10 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 
 | Path | What it is |
 |---|---|
-| `crates/fallow-<part>` | The library of each part of the [parts table](docs/design/plugins.md#parts); no plugin in it |
-| `plugins/fallow-<part>` | The plugin of the part (package `fallow-<part>-plugin`): `orewyn.toml` and `src/plugin.rs` |
+| `plugins/fallow-<part>` | One package for each part of the [parts table](docs/design/plugins.md#parts): `orewyn.toml`, `src/plugin.rs` and the rules of the part |
+| `crates/<name>` | Code that two or more plugins share, and nothing else (there is none yet: the first adds `crates/*` to the workspace members) |
 | `plugins/fallow` | The package of every plugin: a manifest with every table, the `plugin.rs` of every part, and its tests |
-| `examples` | Plugins of another author that link a library |
+| `examples` | Plugins of another author that link the rules of a part |
 | `xtask` | Developer tasks: `check`, `merge`, the git hooks |
 | `docs` | Design, decisions, context and reference |
 
@@ -42,6 +42,7 @@ Most rules are enforced by `cargo xtask check` and the git hooks: formatting, cl
 - A dependency is stated in `[workspace.dependencies]`; a crate takes it with `workspace = true`.
 - A new integration test is a module in `tests/it/` of its crate, never a file of its own at the top of `tests/`.
 - Keep files short: split modules early, nest them by topic, and share code through a module or crate instead of copying it.
+- The code of one plugin lives in `plugins/`. It moves to `crates/` when a second plugin needs it, not before ([ADR i0042](docs/adr/i0042-one-package-for-each-part.md)). `cargo xtask check` enforces it.
 - A new crate needs a reason that a module cannot meet: another compile target, a proc-macro, a binary, or a user that must not link the rest.
 - Fix a bug only after a regression test that fails because of it.
 - Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. Nothing runs tests before a push or a merge: the thread that watches main runs them. Run only the tests of the files you changed (`cargo xtask check --changed`): never the full check, the workspace or a whole crate. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
@@ -79,4 +80,4 @@ This repository was made from [orewyn/template](https://github.com/orewyn/templa
 | Human guides (build, run, configure) | `docs/guides/` |
 | How to report a flaw | `SECURITY.md` |
 | Issue templates, one for each kind of change | `.github/ISSUE_TEMPLATE/` ([how to open an issue](CONTRIBUTING.md#issues)) |
-| Crate purpose and API | `crates/<crate>/README.md` |
+| Purpose and API of a package with code of its own | `README.md` in its folder |
