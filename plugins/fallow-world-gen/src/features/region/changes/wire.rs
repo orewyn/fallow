@@ -74,47 +74,6 @@ fn read_entity(from: &mut Reader<'_>) -> Option<StructureEntity> {
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use alloc::vec::Vec;
-
-    use orewyn::chunks::{Compound, Tag};
-
-    use super::{StructureEntity, read_entity, write_entity};
-    use crate::wire::{Reader, Writer};
-
-    #[test]
-    fn every_entity_reads_back_and_cut_bytes_do_not() {
-        let nbt = Compound::from([("id".into(), Tag::String("minecraft:pig".into()))]);
-        let block = [-1, 64, 300];
-        let entities = [
-            StructureEntity::ChestCart {
-                at: block,
-                loot_table: "minecraft:chests/abandoned_mineshaft".into(),
-                seed: -7,
-            },
-            StructureEntity::ItemFrame {
-                block,
-                facing: 3,
-                item: "minecraft:elytra".into(),
-            },
-            StructureEntity::ArmorStand {
-                block,
-                nbt: nbt.clone(),
-            },
-            StructureEntity::EndCrystal { block, yaw: 12.5 },
-            StructureEntity::Mob { block, nbt },
-        ];
-        for entity in entities {
-            let mut to = Writer::default();
-            write_entity(&mut to, &entity);
-            let bytes: Vec<u8> = to.0;
-            assert_eq!(read_entity(&mut Reader(&bytes)), Some(entity));
-            assert_eq!(read_entity(&mut Reader(&bytes[..bytes.len() - 1])), None);
-        }
-    }
-}
-
 impl ChunkChanges {
     pub(crate) fn write(&self, to: &mut Writer) {
         // Every field is named, so that a new one cannot be forgotten.
@@ -161,5 +120,46 @@ impl ChunkChanges {
             notes: from.list(|from| Some((from.pos()?, [from.i32()?, from.i32()?])))?,
             entities: from.list(read_entity)?,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use alloc::vec::Vec;
+
+    use orewyn::chunks::{Compound, Tag};
+
+    use super::{StructureEntity, read_entity, write_entity};
+    use crate::wire::{Reader, Writer};
+
+    #[test]
+    fn every_entity_reads_back_and_cut_bytes_do_not() {
+        let nbt = Compound::from([("id".into(), Tag::String("minecraft:pig".into()))]);
+        let block = [-1, 64, 300];
+        let entities = [
+            StructureEntity::ChestCart {
+                at: block,
+                loot_table: "minecraft:chests/abandoned_mineshaft".into(),
+                seed: -7,
+            },
+            StructureEntity::ItemFrame {
+                block,
+                facing: 3,
+                item: "minecraft:elytra".into(),
+            },
+            StructureEntity::ArmorStand {
+                block,
+                nbt: nbt.clone(),
+            },
+            StructureEntity::EndCrystal { block, yaw: 12.5 },
+            StructureEntity::Mob { block, nbt },
+        ];
+        for entity in entities {
+            let mut to = Writer::default();
+            write_entity(&mut to, &entity);
+            let bytes: Vec<u8> = to.0;
+            assert_eq!(read_entity(&mut Reader(&bytes)), Some(entity));
+            assert_eq!(read_entity(&mut Reader(&bytes[..bytes.len() - 1])), None);
+        }
     }
 }
