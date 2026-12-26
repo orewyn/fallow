@@ -15,7 +15,6 @@ The plugin claims the scheduled tick of fire and the random tick of lava, so ore
 
 ```toml
 [plugins."fallow:fire"]
-worlds = ["orewyn:*"]
 raise-limits = true
 ```
 

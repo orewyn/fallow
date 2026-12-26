@@ -20,8 +20,8 @@ pub(crate) struct Engine {
 }
 
 /// What a block has no room for in its state.
-// ponytail: one memory for every world, and it is gone on a reload. Upgrade path: a map for
-// each world, and the block entities for the comparators.
+// ponytail: gone on a reload, and kept for a world that was unloaded. Upgrade path: the block
+// entities for the comparators, and `orewyn:world/unloaded`.
 #[derive(Default)]
 pub(crate) struct Memory {
     /// The positions with a scheduled tick.
@@ -39,7 +39,8 @@ pub(crate) struct Memory {
 #[derive(Default)]
 pub struct Rules {
     engine: Option<Engine>,
-    memory: Memory,
+    /// The plugin runs in every world, and a position says nothing of which.
+    memory: BTreeMap<WorldHandle, Memory>,
 }
 
 fn pos(at: BlockPos) -> Pos {
@@ -99,7 +100,8 @@ impl Rules {
         hook: impl FnOnce(&Engine, &mut Ground<'_, '_>) -> T,
     ) -> Option<T> {
         let engine = self.engine.as_ref()?;
-        let mut ground = Ground::new(ctx, level, engine, &mut self.memory);
+        let memory = self.memory.entry(level.world()).or_default();
+        let mut ground = Ground::new(ctx, level, engine, memory);
         let answer = hook(engine, &mut ground);
         ground.drain();
         Some(answer)
@@ -107,7 +109,9 @@ impl Rules {
 
     /// A scheduled tick.
     pub fn scheduled_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
-        self.memory.scheduled.remove(&pos(at));
+        if let Some(memory) = self.memory.get_mut(&level.world()) {
+            memory.scheduled.remove(&pos(at));
+        }
         self.run(ctx, level, |e, g| e.live.tick(g, pos(at)));
     }
 
@@ -132,9 +136,11 @@ impl Rules {
     /// The block of `old` is gone.
     pub fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
         let p = pos(at);
-        self.memory.comparators.remove(&p);
-        self.memory.touched.remove(&p);
-        self.memory.seen.remove(&p);
+        if let Some(memory) = self.memory.get_mut(&level.world()) {
+            memory.comparators.remove(&p);
+            memory.touched.remove(&p);
+            memory.seen.remove(&p);
+        }
         self.run(ctx, level, |e, g| e.live.removed(g, p, old.0, false));
     }
 

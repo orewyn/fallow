@@ -15,7 +15,6 @@ The plugin claims the hooks of these blocks, so orewyn's rules do not run for th
 
 ```toml
 [plugins."fallow:redstone"]
-worlds = ["orewyn:*"]
 raise-limits = true
 ```
 
@@ -38,5 +37,5 @@ Opening a door, trapdoor or gate by hand stays with orewyn too.
 - Comparators read no containers or item frames, and copper bulbs make no sound.
 - The SDK counts no entities: a plate or a wooden button stays pressed while something touches it, a weighted plate gives 1, and arrows count as any entity.
 - The height of every world is that of the overworld.
-- What the plugin remembers, such as the output of a comparator, is one for all worlds and is lost on a reload.
+- What the plugin remembers, such as the output of a comparator, is lost on a reload.
 - The recorded vanilla cases of orewyn do not run against the plugin: the test harness of the SDK cannot run them.

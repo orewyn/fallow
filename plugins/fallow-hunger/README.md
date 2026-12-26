@@ -11,14 +11,11 @@ The part `fallow-hunger`: what costs food, what food feeds, healing by food and 
 
 ## Run the plugin
 
-The plugin `fallow:hunger` replaces orewyn's own hunger. Turn that off, and name the worlds: an extension without a `worlds` list runs in the default world only.
+The plugin `fallow:hunger` replaces orewyn's own hunger. Turn that off.
 
 ```toml
 [plugins]
 "vanilla:hunger" = false
-
-[plugins."fallow:hunger"]
-worlds = ["orewyn:*"]
 ```
 
 Saved health, food and saturation are kept, because orewyn still saves them.
