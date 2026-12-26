@@ -19,13 +19,19 @@ extern crate self as fallow_commands;
 mod plugin;
 
 mod difficulty;
+mod effect;
+mod gamemode;
 mod gamerule;
+mod give;
 mod spawn;
 mod weather;
 mod worldborder;
 
 pub use difficulty::{ask_difficulty, set_difficulty};
+pub use effect::{NewEffect, give_effect, take_effects};
+pub use gamemode::set_game_mode_of;
 pub use gamerule::{ask_game_rule, set_game_rule};
+pub use give::give;
 pub use spawn::set_world_spawn;
 pub use weather::set_weather;
 pub use worldborder::{BorderChange, ask_world_border, change_world_border};

@@ -55,3 +55,37 @@ request = [
     "host:worlds/manage",
     "host:worlds/read",
 ]
+
+[[plugin]]
+id = "fallow:commands/gamemode"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:clients/manage",
+    "host:display/write",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/give"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:inventory/write",
+    "host:players/state",
+    "host:registry/read",
+]
+
+[[plugin]]
+id = "fallow:commands/effect"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:players/change",
+    "host:players/state",
+]
