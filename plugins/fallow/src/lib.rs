@@ -55,6 +55,7 @@ orewyn::export!(
     commands::GameRuleCommand,
     commands::SetWorldSpawnCommand,
     commands::WeatherCommand,
+    commands::WorldBorderCommand,
     copper::Copper,
     crafting::Crafting,
     daylight::Daylight,

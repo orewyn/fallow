@@ -17,6 +17,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
+| `fallow:commands/worldborder` | `/worldborder get\|add\|set\|center\|damage\|warning` |
 
 ## Run the plugin
 
