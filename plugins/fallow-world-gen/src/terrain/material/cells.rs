@@ -16,6 +16,12 @@ enum Cell {
     Values(Vec<f32>),
 }
 
+/// The offset of `at` from `min`, when it is one of `size` blocks from there.
+#[inline]
+fn inside(at: i32, min: i32, size: usize) -> Option<usize> {
+    usize::try_from(at - min).ok().filter(|i| *i < size)
+}
+
 /// The lazily filled cells of one function over one chunk.
 pub(super) struct Cells {
     sampler: Sampler,
@@ -24,6 +30,9 @@ pub(super) struct Cells {
     /// The cells along Y and along Z.
     rows_and_depth: [usize; 2],
     bounds: Option<Bounds>,
+    /// The last skipped cell that was asked for. Readers walk down columns, so the next
+    /// blocks are mostly in it, and are answered without working out their cell again.
+    zero: Volume,
 }
 
 impl Cells {
@@ -42,6 +51,7 @@ impl Cells {
                 volume.size_z.div_ceil(CELL[2]),
             ],
             bounds: None,
+            zero: Volume::new([0; 3], [0; 3]),
         }
     }
 
@@ -52,10 +62,20 @@ impl Cells {
         self
     }
 
+    #[inline]
     pub(super) fn get(&mut self, x: i32, y: i32, z: i32) -> f32 {
+        let zero = &self.zero;
+        if inside(y, zero.min_y, zero.size_y).is_some()
+            && inside(x, zero.min_x, zero.size_x).is_some()
+            && inside(z, zero.min_z, zero.size_z).is_some()
+        {
+            return 0.0;
+        }
+        self.look_up(x, y, z)
+    }
+
+    fn look_up(&mut self, x: i32, y: i32, z: i32) -> f32 {
         let v = self.volume;
-        let inside =
-            |at: i32, min: i32, size: usize| usize::try_from(at - min).ok().filter(|i| *i < size);
         let (Some(ix), Some(iy), Some(iz)) = (
             inside(x, v.min_x, v.size_x),
             inside(y, v.min_y, v.size_y),
@@ -79,7 +99,10 @@ impl Cells {
                 let height = cy.min(v.size_y - (iy - iy % cy));
                 values[iy % cy + (iz % cz + ix % cx * depth) * height]
             }
-            Cell::Unknown | Cell::Skipped => 0.0,
+            Cell::Unknown | Cell::Skipped => {
+                self.zero = self.cell_volume(ix - ix % cx, iy - iy % cy, iz - iz % cz);
+                0.0
+            }
         }
     }
 
