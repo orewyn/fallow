@@ -4,4 +4,3 @@
 [[plugin]]
 id = "fallow:archaeology"
 version = "0.1.0"
-kind = "extension"

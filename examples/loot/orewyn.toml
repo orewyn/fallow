@@ -3,7 +3,6 @@
 [[plugin]]
 id = "example:loot"
 version = "0.1.0"
-kind = "extension"
 
 # Fill the chest at a place with its loot, and say what a chest holds.
 [plugin.permissions]
