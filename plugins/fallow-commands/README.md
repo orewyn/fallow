@@ -19,6 +19,11 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/gamemode` | `/gamemode <mode> [players]` |
 | `fallow:commands/give` | `/give <players> <item> [count]` |
 | `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
+| `fallow:commands/me` | `/me <action>` |
+| `fallow:commands/msg` | `/msg`, `/tell`, `/w <players> <message>` |
+| `fallow:commands/say` | `/say <message>` |
+| `fallow:commands/seed` | `/seed` |
+| `fallow:commands/time` | `/time set\|add\|query` |
 | `fallow:commands/playsound` | `/playsound <sound> [source] [players] [position] [volume] [pitch]` |
 | `fallow:commands/stopsound` | `/stopsound <players> [source] [sound]` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
@@ -36,6 +41,8 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 ```
 
 ## Differences
+
+- `/msg` reaches players of this instance only.
 
 - `/playsound` has no `min-volume`, and does not say when a player is too far to hear.
 

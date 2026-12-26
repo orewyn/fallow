@@ -26,6 +26,8 @@ mod gamerule;
 mod give;
 mod sound;
 mod spawn;
+mod talk;
+mod time;
 mod weather;
 mod worldborder;
 
@@ -37,5 +39,7 @@ pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::set_world_spawn;
+pub use talk::{sender_name, tell_everyone, whisper};
+pub use time::{add_time, ask_seed, ask_time, set_time, time_of};
 pub use weather::set_weather;
 pub use worldborder::{BorderChange, ask_world_border, change_world_border};

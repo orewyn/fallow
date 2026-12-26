@@ -161,3 +161,43 @@ fn players_are_cleared_and_sent_messages_and_sounds() {
         }
     });
 }
+
+#[test]
+fn chat_the_seed_and_the_time_answer_with_vanillas_words() {
+    let mut scenario = Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .player("alice")
+        .operator("alice", 4)
+        .player("bob");
+    let lines = [
+        "say hi all",
+        "me waves",
+        "tell bob psst",
+        "seed",
+        "time set noon",
+        "time add 100",
+        "time query daytime",
+        "time query gametime",
+    ];
+    for (i, line) in (0..).zip(lines) {
+        scenario = scenario.at(10 + i * 5, "alice", Action::Command(line.into()));
+    }
+    scenario.steps(65).assert(|view| {
+        let alice = said(view, "alice");
+        let bob = said(view, "bob");
+        for message in [
+            "[alice] hi all",
+            "* alice waves",
+            "You whisper to bob: psst",
+            "Seed: [",
+            "Set the time to 6000",
+            "The time is ",
+        ] {
+            assert!(alice.contains(message), "{message}: {alice}");
+        }
+        for message in ["[alice] hi all", "alice whispers to you: psst"] {
+            assert!(bob.contains(message), "{message}: {bob}");
+        }
+    });
+}

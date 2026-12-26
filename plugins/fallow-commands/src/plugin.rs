@@ -6,6 +6,10 @@
 mod messages;
 #[path = "plugin/players.rs"]
 mod players;
+#[path = "plugin/talk.rs"]
+mod talk;
+#[path = "plugin/time.rs"]
+mod time;
 #[path = "plugin/worldborder.rs"]
 mod worldborder;
 
@@ -157,4 +161,6 @@ fn floored(at: f64) -> i32 {
 
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{ClearCommand, EffectCommand, GameModeCommand, GiveCommand};
+pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
+pub(crate) use time::{SeedCommand, TimeCommand};
 pub(crate) use worldborder::WorldBorderCommand;
