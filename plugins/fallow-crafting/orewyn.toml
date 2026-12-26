@@ -4,3 +4,13 @@
 [[plugin]]
 id = "fallow:crafting"
 version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:log/write",
+    "host:vanilla-data/read",
+]
+
+[plugin.blocks]
+"minecraft:brewing_stand" = ["brew"]

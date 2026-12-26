@@ -895,6 +895,7 @@ version = "0.0.1"
 dependencies = [
  "fallow-commands",
  "fallow-copper",
+ "fallow-crafting",
  "fallow-daylight",
  "fallow-fire",
  "fallow-fishing",
@@ -948,6 +949,8 @@ name = "fallow-crafting"
 version = "0.0.1"
 dependencies = [
  "orewyn-sdk",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
