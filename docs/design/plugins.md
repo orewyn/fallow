@@ -56,7 +56,7 @@ generator = "fallow:world-gen"
 spawn = [0.5, 80.0, 0.5]
 ```
 
-One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The height and sky light of a chunk say which dimension it is of. The contract does not say yet whether a world has structures or which preset it has, and the spawn point is not asked ([orewyn#1529](https://github.com/orewyn/orewyn/issues/1529)): set `spawn`, and worlds have no structures. Block entities that features fill are left out. The plugin asks for 512 MiB, so set `raise-limits = true` for it.
+One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The height and sky light of a chunk say which dimension it is of. Worlds always have structures and the normal preset, because the contract passes neither setting. `/locate`, `/place structure` and the spawn search do not work yet: they run under the tick deadline, so set `spawn` in the config. The plugin asks for 512 MiB, so set `raise-limits = true` for it.
 
 The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR i0004](../adr/i0004-the-layout-of-the-parts.md)). [`examples/one-library`](../../examples/one-library) is a plugin that links one library without its plugin.
 
