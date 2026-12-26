@@ -7,17 +7,19 @@
 
 by orewyn
 
-The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing. With the feature `library` it exports no plugin, so any plugin can link it.
+The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing and smelting. With the feature `library` it exports no plugin, so any plugin can link it.
 
 ## The plugin
 
-`fallow:crafting` claims the brewing stand and brews vanilla's recipes, which it reads from the extracted data at its start. orewyn keeps the screen, the slots, the fuel and the hoppers.
+`fallow:crafting` claims the brewing stand, the furnace, the blast furnace and the smoker, and runs vanilla's recipes, which it reads from the extracted data at its start. orewyn keeps the screen, the slots, the fuel and the hoppers.
 
-It does not run furnaces, campfires, enchanting tables, anvils, smithing tables, beacons or conduits yet: orewyn still does.
+A claimed furnace cooks only what the plugin knows, so recipes that other plugins add with `host:recipes` do not cook in one.
+
+It does not run campfires, enchanting tables, anvils, smithing tables, beacons or conduits yet: orewyn still does.
 
 ## Use the library
 
-`Brewing` holds recipes and makes no host call. Add each file of vanilla's `data/minecraft/recipe/brewing`, then ask it in your `#[orewyn::brew]` handler:
+`Brewing` and `Smelting` hold recipes and make no host call. Add each file of vanilla's `data/minecraft/recipe/brewing`, then ask it in your `#[orewyn::brew]` handler:
 
 ```rust
 let mut brewing = fallow_crafting::Brewing::default();

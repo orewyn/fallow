@@ -502,7 +502,10 @@ request = [
 ]
 
 [plugin.blocks]
+"minecraft:blast_furnace" = ["smelt"]
 "minecraft:brewing_stand" = ["brew"]
+"minecraft:furnace" = ["smelt"]
+"minecraft:smoker" = ["smelt"]
 
 [[plugin]]
 id = "fallow:advancements"

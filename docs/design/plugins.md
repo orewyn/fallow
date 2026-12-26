@@ -48,7 +48,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/clear`, `/defaultgamemode`, `/difficulty`, `/effect`, `/fill`, `/gamemode`, `/gamerule`, `/give`, `/me`, `/msg`, `/playsound`, `/say`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/stopsound`, `/teleport`, `/tellraw`, `/weather` and `/worldborder` so far.
 
-[`fallow-crafting`](../../plugins/fallow-crafting) brews so far; furnaces, enchanting, anvils, smithing, beacons and conduits are still orewyn's.
+[`fallow-crafting`](../../plugins/fallow-crafting) brews and smelts so far; campfires, enchanting, anvils, smithing, beacons and conduits are still orewyn's.
 
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin replaces orewyn's fish that bite, which `[plugins] "vanilla:fishing" = false` turns off, and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
 

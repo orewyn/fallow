@@ -1,7 +1,9 @@
-//! The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing.
+//! The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing and
+//! smelting.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it: [`Brewing`]
-//! holds recipes and says what a brewing stand makes of its bottles.
+//! holds recipes and says what a brewing stand makes of its bottles, and
+//! [`Smelting`] what a furnace cooks.
 //!
 //! ```
 //! use fallow_crafting::Brewing;
@@ -27,6 +29,8 @@ extern crate self as fallow_crafting;
 mod plugin;
 
 mod brewing;
+mod smelting;
 
 pub use brewing::Brewing;
 pub use serde_json::Error;
+pub use smelting::{Cooked, Furnace, Smelting};
