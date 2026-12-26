@@ -15,6 +15,7 @@ publish = false
 [workspace.dependencies]
 allocation-counter = "0.8.1"
 anyhow = "1.0.105"
+fallow-copper = { path = "plugins/fallow-copper", features = ["library"] }
 fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
 fallow-hunger = { path = "plugins/fallow-hunger", features = ["library"] }
 fallow-loot = { path = "plugins/fallow-loot", features = ["library"] }

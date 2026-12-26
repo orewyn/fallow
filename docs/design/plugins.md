@@ -34,6 +34,8 @@ No part needs another today. Where vanilla joins two of them, such as a hopper t
 
 [`fallow-hunger`](../../plugins/fallow-hunger) replaces orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; orewyn keeps the eating and the effects of food ([ADR i0021](../adr/i0021-hunger-keeps-what-orewyn-does-not.md)).
 
+[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces orewyn's rule for those blocks with no `[plugins]` key; orewyn keeps waxing, scraping and lightning until a plugin can claim the use of a block.
+
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys
