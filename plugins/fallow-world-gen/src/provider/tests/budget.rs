@@ -1,5 +1,4 @@
 //! Guards against slowdowns and changed output, by counting and hashing and never by timing.
-//! Unlike the other provider tests, these fail without `data/vanilla`: they never skip.
 //!
 //! A budget only goes down. When generation gets cheaper, set it a tenth above the new counts,
 //! which a failing assert prints.
@@ -16,10 +15,6 @@ use super::{empty_in, setup_stem};
 use crate::stem::Stem;
 
 type Setup = (VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry);
-
-fn required(stem: Stem) -> Setup {
-    setup_stem(stem).expect("no data/vanilla: run `cargo xtask check --changed`, which gets it")
-}
 
 fn world(seed: i64) -> WorldCtx {
     WorldCtx {
@@ -54,7 +49,7 @@ fn hash_into(hash: &mut Sha256, chunk: &Chunk) {
 }
 
 fn fingerprint(stem: Stem, dimension: Dimension, chunks: &[(i64, i32, i32)]) -> String {
-    let setup = required(stem);
+    let setup = setup_stem(stem);
     let mut hash = Sha256::new();
     for &(seed, x, z) in chunks {
         hash_into(&mut hash, &serve(&setup, dimension, seed, (x, z)));
@@ -137,7 +132,7 @@ const KEPT_ALLOCATIONS: u64 = 260;
 /// stays within its budget of allocations. The first chunk builds the worker's generator.
 #[test]
 fn the_work_of_a_chunk_stays_within_budget_and_grows_linearly() {
-    let setup = required(Stem::OVERWORLD);
+    let setup = setup_stem(Stem::OVERWORLD);
     serve(&setup, Dimension::OVERWORLD, SEED, (1000, 1000));
     let small = cost(&setup, 0, 3);
     let large = cost(&setup, 100, 6);

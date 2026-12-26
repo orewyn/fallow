@@ -64,13 +64,10 @@ fn serve(g: &VanillaGenerator, blocks: &BlockRegistry, biomes: &BiomeRegistry) -
 
 #[test]
 fn chunks_are_the_same_with_a_shared_cache_and_one_that_drops_all() {
-    let Some((alone, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (alone, blocks, biomes) = setup();
     let expected = serve(&alone, &blocks, &biomes);
     let sharing = |cache: &Arc<Kept>| {
-        let (g, ..) = setup().unwrap();
+        let (g, ..) = setup();
         let cache: Arc<dyn Cache> = Arc::<Kept>::clone(cache);
         g.sharing(cache)
     };

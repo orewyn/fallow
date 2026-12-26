@@ -40,46 +40,10 @@ pub(crate) struct MsgCommand;
 #[orewyn::handlers(id = "fallow:commands/msg")]
 impl MsgCommand {
     /// Sends a private message
-    #[orewyn::command("msg <target:players> <message:message>")]
+    #[orewyn::command("msg <target:players> <message:message>", alias = "tell", alias = "w")]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
     fn msg(
         &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        to: &[PlayerHandle],
-        message: &str,
-    ) -> Result<(), Error> {
-        self.send(ctx, cmd, to, message)
-    }
-
-    /// Sends a private message
-    #[orewyn::command("tell <target:players> <message:message>")]
-    fn tell(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        to: &[PlayerHandle],
-        message: &str,
-    ) -> Result<(), Error> {
-        self.send(ctx, cmd, to, message)
-    }
-
-    /// Sends a private message
-    #[orewyn::command("w <target:players> <message:message>")]
-    fn whisper(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        to: &[PlayerHandle],
-        message: &str,
-    ) -> Result<(), Error> {
-        self.send(ctx, cmd, to, message)
-    }
-}
-
-impl MsgCommand {
-    #[allow(clippy::unused_self, reason = "the three names share it")]
-    fn send(
-        &self,
         ctx: &mut Ctx,
         cmd: &Command,
         to: &[PlayerHandle],

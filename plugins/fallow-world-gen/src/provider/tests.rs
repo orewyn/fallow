@@ -20,27 +20,29 @@ mod order;
 mod packed;
 mod reference;
 mod shared;
+mod vanilla;
 
-fn setup() -> Option<(VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry)> {
+fn setup() -> (VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry) {
     setup_stem(Stem::OVERWORLD)
 }
 
-fn setup_stem(stem: Stem) -> Option<(VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry)> {
+fn setup_stem(stem: Stem) -> (VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry) {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    let report = crate::fs::read_to_string(dir.join("reports/blocks.json")).ok()?;
-    let blocks = Arc::new(BlockRegistry::from_report(&report).ok()?);
+    let report = crate::fs::read_to_string(dir.join("reports/blocks.json"))
+        .expect("no data/vanilla: run `cargo xtask extract-data`");
+    let blocks = Arc::new(BlockRegistry::from_report(&report).expect("block report"));
     let mut names: Vec<String> = crate::fs::read_dir(dir.join("data/minecraft/worldgen/biome"))
-        .ok()?
+        .expect("biomes")
         .iter()
         .filter_map(|file| Some(format!("minecraft:{}", file.name().strip_suffix(".json")?)))
         .collect();
     names.sort();
     let biomes = BiomeRegistry::new(names);
-    Some((
+    (
         VanillaGenerator::for_stem(stem, dir, Arc::clone(&blocks), biomes.clone()),
         blocks,
         biomes,
-    ))
+    )
 }
 
 fn empty(blocks: &BlockRegistry, biomes: &BiomeRegistry, x: i32, z: i32) -> Chunk {
@@ -67,10 +69,7 @@ fn empty_in(
 
 #[test]
 fn a_chunk_has_bedrock_stone_a_surface_and_heightmaps() {
-    let Some((g, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, biomes) = setup();
     let world = WorldCtx {
         world: "minecraft:overworld".into(),
         seed: 1,
@@ -120,10 +119,7 @@ fn name_at(c: &Chunk, blocks: &BlockRegistry, x: i32, y: i32, z: i32) -> String 
 
 #[test]
 fn the_spawn_stands_on_dry_ground() {
-    let Some((g, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, biomes) = setup();
     let world = WorldCtx {
         world: "minecraft:overworld".into(),
         seed: 1,
@@ -147,10 +143,7 @@ fn the_spawn_stands_on_dry_ground() {
 
 #[test]
 fn a_nether_chunk_has_bedrock_twice_a_lava_sea_and_a_spawn_under_the_roof() {
-    let Some((g, blocks, biomes)) = setup_stem(Stem::NETHER) else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, biomes) = setup_stem(Stem::NETHER);
     let world = WorldCtx {
         structures: true,
         dimension: "minecraft:overworld".into(),

@@ -18,8 +18,10 @@ permissions: {}
 
 concurrency:
   # A push to a pull request ends its older run, and so does its merge. On main
-  # the running one ends first, and of those that wait only the latest runs.
-  group: check-${{ github.event.pull_request.number || github.ref }}
+  # each job has a group of its own: the running one ends first, and of those
+  # that wait only the latest runs. So the full suite of one commit does not
+  # hold back the build that a later one keeps for the pull requests.
+  group: check-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -74,6 +76,7 @@ jobs:
   lint:
     name: Lint
     needs: gate
+    concurrency: lint-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -106,6 +109,18 @@ jobs:
       # nothing to do with it. advisories.yml looks for them each day.
       - name: Dependencies
         run: cargo deny --locked check bans licenses sources
+      - name: Find the commit of the SDK
+        run: |
+          commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "SDK_COMMIT=$commit" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
+          path: .cache/sdk
+      # Clippy needs the bindings that `cargo orewyn build` writes.
+      - name: The plugin tool
+        run: .github/sdk.sh tool
       - name: Format, lints and standards
         run: |
           scope=()
@@ -135,6 +150,7 @@ jobs:
     name: Tests of the change
     needs: gate
     if: needs.gate.outputs.tests == 'true'
+    concurrency: changed-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -181,6 +197,9 @@ jobs:
           OREWYN_FULL_CHECK: "1"
         run: |
           cargo build --package xtask
+          # Without cargo in front, rustup would build with its default toolchain.
+          RUSTUP_TOOLCHAIN=$(rustup show active-toolchain | cut -d ' ' -f 1)
+          export RUSTUP_TOOLCHAIN
           # Every test program is handed to `true`, so this builds and runs none.
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=true target/debug/xtask check --tests
       - name: Keep the build for the pull requests
@@ -199,6 +218,7 @@ jobs:
       !cancelled() && needs.gate.outputs.tests == 'true' &&
       (github.event_name != 'pull_request' ||
        needs.lint.result == 'success' && needs.changed.result == 'success')
+    concurrency: test-${{ matrix.shard }}-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -247,10 +267,10 @@ jobs:
 
   # The one result that a ruleset requires. It does not wait for the full suite.
   # It runs even when the gate refused the run, because GitHub counts a skipped
-  # job as passed.
+  # job as passed. Main has none: a later commit ends jobs of an earlier one that wait.
   result:
     name: Result
-    if: ${{ !cancelled() && !github.event.repository.private && github.event.action != 'closed' }}
+    if: ${{ !cancelled() && !github.event.repository.private && github.event_name != 'push' && github.event.action != 'closed' }}
     needs: [gate, lint, changed]
     runs-on: ubuntu-slim
     timeout-minutes: 5

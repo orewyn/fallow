@@ -65,6 +65,7 @@ orewyn::export!(
     commands::SetBlockCommand,
     commands::TimeCommand,
     commands::StopSoundCommand,
+    commands::TeleportCommand,
     commands::TellRawCommand,
     commands::GameRuleCommand,
     commands::SetWorldSpawnCommand,

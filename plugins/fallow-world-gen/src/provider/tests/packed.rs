@@ -21,10 +21,7 @@ fn kept_bytes(g: &VanillaGenerator, seed: i64, pos: (i32, i32)) -> i64 {
 
 #[test]
 fn a_packed_overworld_chunk_is_under_20_kib() {
-    let Some((g, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, biomes) = setup();
     for (seed, x, z) in [
         (1, 0, 0),
         (1, 3, -2),

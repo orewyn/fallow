@@ -21,7 +21,10 @@ pub(super) fn tools_installed() -> Result<()> {
          unpack https://get.nexte.st/latest/linux (or /mac) into ~/.cargo/bin"
     );
     // `cargo orewyn` alone prints its usage and fails, so look for it in the list.
-    let list = Command::new(env!("CARGO")).arg("--list").output()?;
+    // GitHub Actions sets `CARGO_TERM_COLOR=always`, which would colour the names.
+    let list = Command::new(env!("CARGO"))
+        .args(["--color", "never", "--list"])
+        .output()?;
     ensure!(
         String::from_utf8_lossy(&list.stdout)
             .lines()

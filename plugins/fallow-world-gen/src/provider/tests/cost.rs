@@ -10,9 +10,7 @@ use super::*;
 #[ignore = "a measurement, not a check"]
 fn chunk_cost() {
     use std::time::Instant;
-    let Some((g, blocks, biomes)) = setup() else {
-        return;
-    };
+    let (g, blocks, biomes) = setup();
     let g = Arc::new(g);
     let world = WorldCtx {
         world: "minecraft:overworld".into(),

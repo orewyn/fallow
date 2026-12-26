@@ -3,20 +3,20 @@ use crate::fs::Path;
 use crate::features::registry::StateRegistry;
 use crate::structure::{Mirror, Rotation};
 
-fn registry() -> Option<StateRegistry> {
+fn registry() -> StateRegistry {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    if !dir.exists() {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return None;
-    }
-    Some(StateRegistry::load(&dir).expect("registry"))
+    assert!(
+        dir.exists(),
+        "no data/vanilla: run `cargo xtask extract-data`"
+    );
+    StateRegistry::load(&dir).expect("registry")
 }
 
 /// Each case is a state, then what a quarter turn clockwise, a `left_right` flip and a
 /// `front_back` flip make of it.
 #[test]
 fn states_turn_and_flip_as_vanilla_does() {
-    let Some(registry) = registry() else { return };
+    let registry = registry();
     let state = |text: &str| registry.parse(&format!("minecraft:{text}")).expect("state");
     let cases = [
         [

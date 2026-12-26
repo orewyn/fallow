@@ -16,10 +16,7 @@ const LOW: (i32, i32) = (3, -5);
 #[test]
 // complexity: 24, from before the limit (#1446)
 fn no_leaf_of_a_served_area_has_lost_its_tree() {
-    let Some((g, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, biomes) = setup();
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
     let names = FeatureWorld::new(&dir, 12345).unwrap();
     let world = WorldCtx {
