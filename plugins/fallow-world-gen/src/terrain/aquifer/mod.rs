@@ -118,6 +118,14 @@ impl Aquifer {
         }
     }
 
+    /// From this Y up a gap is plain air, whatever its density.
+    pub(crate) fn air_from_y(&self) -> i32 {
+        match self {
+            Self::Disabled(picker) => picker.air_from_y(),
+            Self::Noise(a) => a.air_from_y(),
+        }
+    }
+
     /// Whether the last block needs a fluid update.
     #[must_use]
     pub fn should_schedule_fluid_update(&self) -> bool {

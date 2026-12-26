@@ -117,6 +117,18 @@ impl CellDensity {
         Cell::Values(start)
     }
 
+    /// The height from which up column `(x, z)` holds nothing but -1.
+    #[must_use]
+    pub fn filled_height(&self, x: usize, z: usize) -> usize {
+        let [_, height, depth] = self.points;
+        let [sx, sy, sz] = self.size;
+        let rows = height.div_ceil(sy);
+        let first = (x / sx * depth.div_ceil(sz) + z / sz) * rows;
+        let cells = &self.cells[first..first + rows];
+        let top = cells.iter().rposition(|c| !matches!(c, Cell::Gap));
+        top.map_or(0, |cy| ((cy + 1) * sy).min(height))
+    }
+
     /// The density of column `(x, z)` of the volume, from the bottom up: one item for each
     /// block of the volume's height `size_y`, with its index.
     #[must_use]
