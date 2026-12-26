@@ -23,7 +23,7 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | Lint what you changed | `cargo xtask check --changed --fast`: lints and static checks, no tests; the pre-commit hook runs it |
 | All checks | `OREWYN_FULL_CHECK=1 cargo xtask check`, run on the latest main by one thread and by no other ([below](#merging-and-main)) |
 | Merge a pull request | `cargo xtask merge <number>` |
-| Check the workflows | `actionlint` and `zizmor --persona pedantic .github` ([guide](docs/guides/github-actions.md#change-a-workflow)) |
+| Check the workflows | `gh actions-lock --verify`, `actionlint` and `zizmor --persona pedantic .github` ([guide](docs/guides/github-actions.md#change-a-workflow)) |
 | Build | `cargo build --workspace` |
 | Build the plugins | `cargo orewyn build` (in the root: every package, in `target/orewyn/`; `fallow.wasm` holds every plugin) |
 | Test a plugin you wrote tests for | `cargo orewyn test` in its folder, which builds the package first. It takes no name yet ([orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)). A test outside a plugin: `cargo nextest run -p <crate> --test it <new test>` (`--lib` for a unit test) |

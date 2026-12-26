@@ -11,7 +11,8 @@ runs:
         [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
         echo "commit=$commit" >> "$GITHUB_OUTPUT"
     # A pull request writes only to its own cache, which main never reads.
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    # zizmor reads actions.lock for workflows only; the lockfile holds this commit.
+    - uses: actions/cache@v6.1.0 # zizmor: ignore[unpinned-uses]
       with:
         key: sdk-${{ steps.sdk.outputs.commit }}-${{ hashFiles('.github/actions/sdk/sdk.sh') }}
         path: .cache/sdk
