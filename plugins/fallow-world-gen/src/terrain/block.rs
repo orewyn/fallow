@@ -11,7 +11,6 @@ use core::hash::{Hash, Hasher};
 struct State {
     text: &'static str,
     /// The text without its properties.
-    name: &'static str,
     air: bool,
     fluid: bool,
     liquid: Option<Liquid>,
@@ -29,7 +28,6 @@ impl State {
         let name = text.split_once('[').map_or(text, |(name, _)| name);
         Self {
             text,
-            name,
             air: matches!(
                 name,
                 "minecraft:air" | "minecraft:cave_air" | "minecraft:void_air"
@@ -49,28 +47,41 @@ impl State {
 /// it: a data set names a limited number of block states.
 static STATES: Mutex<BTreeMap<&'static str, &'static State>> = Mutex::new(BTreeMap::new());
 
-/// The two states that the fill asks for block by block, so that they take no lock.
+/// The states that the fill asks for block by block, so that they take no lock.
 static AIR: State = State {
     text: "minecraft:air",
-    name: "minecraft:air",
     air: true,
     fluid: false,
     liquid: None,
 };
 static LAVA: State = State {
     text: "minecraft:lava",
-    name: "minecraft:lava",
     air: false,
     fluid: true,
     liquid: Some(Liquid::Lava),
+};
+static BEDROCK: State = State {
+    text: "minecraft:bedrock",
+    air: false,
+    fluid: false,
+    liquid: None,
+};
+static DIRT: State = State {
+    text: "minecraft:dirt",
+    air: false,
+    fluid: false,
+    liquid: None,
 };
 
 fn intern(text: &str) -> &'static State {
     if text == AIR.text {
         return &AIR;
     }
-    if text == LAVA.text {
-        return &LAVA;
+    if let Some(state) = [&LAVA, &BEDROCK, &DIRT]
+        .into_iter()
+        .find(|s| text == s.text)
+    {
+        return state;
     }
     let mut states = STATES.lock();
     if let Some(known) = states.get(text) {
@@ -86,6 +97,9 @@ fn intern(text: &str) -> &'static State {
 /// `minecraft:deepslate[axis=y]`. Equal states compare equal, as vanilla's canonical
 /// `BlockState` objects do. It is one interned reference, so that copying it, comparing it
 /// and asking what it is cost nothing and allocate nothing.
+///
+/// No method takes a name to compare with: that compares text on every call, and the fill
+/// asks block by block. Make the block once and compare with `==`.
 // ponytail: an interned state, not the registry's block state ID. Upgrade path: hold the
 // ID once the provider maps states to registry IDs.
 #[derive(Clone, Copy, Debug)]
@@ -125,6 +139,18 @@ impl Block {
         Self(&LAVA)
     }
 
+    /// `minecraft:bedrock`.
+    #[must_use]
+    pub fn bedrock() -> Self {
+        Self(&BEDROCK)
+    }
+
+    /// `minecraft:dirt`.
+    #[must_use]
+    pub fn dirt() -> Self {
+        Self(&DIRT)
+    }
+
     /// The text form.
     #[must_use]
     pub fn as_str(&self) -> &'static str {
@@ -154,12 +180,6 @@ impl Block {
     pub fn is_lava(&self) -> bool {
         self.0.liquid == Some(Liquid::Lava)
     }
-
-    /// Whether the block, ignoring properties, is `name` (vanilla's `is(Block)`).
-    #[must_use]
-    pub fn is(&self, name: &str) -> bool {
-        self.0.name == name
-    }
 }
 
 #[cfg(test)]
@@ -172,6 +192,8 @@ mod tests {
         assert_eq!(Block::new(&built), Block::new("minecraft:stone"));
         assert_eq!(Block::new("minecraft:air"), Block::air());
         assert_eq!(Block::new("minecraft:lava"), Block::lava());
+        assert_eq!(Block::new("minecraft:bedrock"), Block::bedrock());
+        assert_eq!(Block::new("minecraft:dirt"), Block::dirt());
         assert_ne!(Block::air(), Block::lava());
         assert_eq!(Block::new(&built).as_str(), "minecraft:stone");
     }
@@ -182,7 +204,5 @@ mod tests {
         assert!(Block::new("minecraft:water[level=0]").has_fluid());
         assert!(Block::new("minecraft:oak_stairs[waterlogged=true]").has_fluid());
         assert!(!Block::new("minecraft:oak_stairs[waterlogged=false]").has_fluid());
-        assert!(Block::new("minecraft:deepslate[axis=y]").is("minecraft:deepslate"));
-        assert!(!Block::new("minecraft:deepslate[axis=y]").is("minecraft:deep"));
     }
 }

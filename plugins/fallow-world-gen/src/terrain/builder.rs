@@ -10,7 +10,7 @@ use crate::math::java;
 /// `block.is(BlockTags.UNCARVABLE)`.
 // ponytail: the tag is bedrock only in 26.4.1. Upgrade path: read `tags/block/uncarvable.json`.
 fn uncarvable(block: Block) -> bool {
-    block.is("minecraft:bedrock")
+    block == Block::bedrock()
 }
 
 /// Fills the column at `(block_x, block_z)` from `column`, as vanilla's `fillColumn` does.
@@ -90,7 +90,7 @@ pub fn fill_column(
                 }
             }
             if carved_top {
-                if block.as_ref().is_some_and(|b| b.is("minecraft:dirt")) {
+                if block.as_ref().is_some_and(|b| *b == Block::dirt()) {
                     ctx.update_y(1, below, fluid_height, block_y);
                     block = rules.try_apply(ctx, block_x, block_y, block_z);
                 }
