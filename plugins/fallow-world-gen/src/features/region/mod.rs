@@ -8,6 +8,7 @@ use orewyn::chunks::Compound;
 
 mod block_entity;
 mod changes;
+mod chunks;
 mod entities;
 mod height;
 mod notes;
@@ -17,6 +18,7 @@ mod random;
 mod shared;
 
 pub use changes::ChunkChanges;
+use chunks::Chunks;
 pub use entities::StructureEntity;
 pub use packed::PackedChunk;
 pub use random::LEVEL_RANDOM;
@@ -72,7 +74,7 @@ pub struct Region {
     pub shared: Arc<Shared>,
     /// The world seed.
     pub seed: i64,
-    chunks: BTreeMap<(i32, i32), ChunkData>,
+    chunks: Chunks,
     /// The chunk being decorated: writes land in the 3 by 3 chunks around it.
     pub center: (i32, i32),
     /// `isAir` of void air, the block outside the height.
@@ -91,8 +93,7 @@ fn index(min_y: i32, x: i32, y: i32, z: i32) -> usize {
 }
 
 impl Region {
-    /// An empty region of a dimension of `extent`, whose features resolve vertical anchors
-    /// against `anchors`.
+    /// An empty region of `extent`, whose features resolve vertical anchors against `anchors`.
     #[must_use]
     pub fn new(shared: Arc<Shared>, seed: i64, extent: Dimension, anchors: Anchors) -> Self {
         let void_air = shared
@@ -102,7 +103,7 @@ impl Region {
         Self {
             shared,
             seed,
-            chunks: BTreeMap::new(),
+            chunks: Chunks::new(),
             center: (0, 0),
             void_air,
             extent,
@@ -113,7 +114,7 @@ impl Region {
         }
     }
 
-    /// Lets writes reach every chunk of the region, for a placement that is not a decoration.
+    /// Lets writes reach every chunk, for a placement that is not a decoration.
     pub(crate) fn write_anywhere(&mut self) {
         self.writes_anywhere = true;
     }
@@ -131,12 +132,12 @@ impl Region {
     /// The chunk data at a position.
     #[must_use]
     pub fn chunk(&self, pos: (i32, i32)) -> Option<&ChunkData> {
-        self.chunks.get(&pos)
+        self.chunks.get(pos)
     }
 
     /// The chunk data at a position, to change.
     pub fn chunk_mut(&mut self, pos: (i32, i32)) -> Option<&mut ChunkData> {
-        self.chunks.get_mut(&pos)
+        self.chunks.get_mut(pos)
     }
 
     /// The lowest block Y of the dimension.
@@ -170,10 +171,8 @@ impl Region {
             return self.void_air;
         }
         self.chunks
-            .get(&(x >> 4, z >> 4))
-            .map_or(self.void_air, |c| {
-                c.states[index(self.extent.min_y, x, y, z)]
-            })
+            .get((x >> 4, z >> 4))
+            .map_or(self.void_air, |c| c.states[index(self.min_y(), x, y, z)])
     }
 
     /// `ensureCanWrite`: whether a position is in the 3 by 3 chunks around the centre.
@@ -191,14 +190,14 @@ impl Region {
         if !self.in_height(y) {
             return true;
         }
-        let shared = Arc::clone(&self.shared);
+        let shared = &*self.shared;
         let extent = self.extent;
-        let Some(chunk) = self.chunks.get_mut(&(x >> 4, z >> 4)) else {
+        let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) else {
             return false;
         };
         let at = index(extent.min_y, x, y, z);
         let old = core::mem::replace(&mut chunk.states[at], state);
-        let same_block = shared.registry.name(old) == shared.registry.name(state);
+        let same_block = shared.registry.block_index(old) == shared.registry.block_index(state);
         // A block keeps its entity (a chest its loot) when only its state changes.
         if !same_block {
             chunk.replace_block_entity([x, y, z], shared.registry.new_block_entity(state));
@@ -214,7 +213,7 @@ impl Region {
             if let Some(h) = chunk.heightmaps[map.index()].as_mut() {
                 update_height(
                     h,
-                    &shared,
+                    shared,
                     &chunk.states,
                     extent,
                     map,
@@ -230,7 +229,7 @@ impl Region {
 
     /// `markPosForPostProcessing`.
     pub fn mark(&mut self, x: i32, y: i32, z: i32) {
-        if let Some(chunk) = self.chunks.get_mut(&(x >> 4, z >> 4)) {
+        if let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) {
             chunk.post_process.push([x, y, z]);
         }
     }
@@ -239,7 +238,7 @@ impl Region {
     #[must_use]
     pub fn biome(&self, x: i32, y: i32, z: i32) -> Arc<str> {
         let y = y.clamp(self.min_y(), self.max_y());
-        self.chunks.get(&(x >> 4, z >> 4)).map_or_else(
+        self.chunks.get((x >> 4, z >> 4)).map_or_else(
             || Arc::from("minecraft:plains"),
             |c| c.biomes.biome(x, y, z),
         )

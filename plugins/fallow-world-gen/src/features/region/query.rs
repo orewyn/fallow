@@ -78,13 +78,13 @@ impl Region {
             return;
         }
         let min_y = self.min_y();
-        if let Some(chunk) = self.chunks.get_mut(&(x >> 4, z >> 4)) {
+        if let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) {
             chunk.states[index(min_y, x, y, z)] = state;
         }
     }
 
     /// Keeps the chunks for which `keep` is true.
     pub fn retain(&mut self, keep: impl Fn((i32, i32)) -> bool) {
-        self.chunks.retain(|p, _| keep(*p));
+        self.chunks.retain(keep);
     }
 }
