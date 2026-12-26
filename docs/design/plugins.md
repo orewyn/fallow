@@ -44,6 +44,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key; orewyn keeps travel and the search for the partner portal.
 
+[`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather when its config says so and `[plugins] "vanilla:daylight" = false` stops orewyn's, which also turns beds off; orewyn keeps sleeping.
+
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys

@@ -5,3 +5,17 @@
 id = "fallow:daylight"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = [
+    "host:log/write",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+# The worlds whose day and weather it runs.
+[plugin.events."orewyn:world/loaded"]
+
+[plugin.events."orewyn:world/unloaded"]
