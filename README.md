@@ -20,6 +20,7 @@ orewyn is modular and does not have many vanilla features by default. Install al
 | [Growth](plugins/fallow-growth), [fire](plugins/fallow-fire), [copper](plugins/fallow-copper) | Crops, trees, decay, spreading fire and copper ageing |
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, and lighting portals |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
+| [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces and enchanting tables |
 | [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule` and `/weather` |
 
 Each part has a README that lists what is missing. See [all parts](docs/design/plugins.md).

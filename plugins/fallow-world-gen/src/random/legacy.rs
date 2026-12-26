@@ -5,14 +5,12 @@ use super::gaussian::next_gaussian;
 use super::support::{get_seed, java_string_hash};
 use super::{PositionalFactory, RandomSource};
 use crate::math::java;
-
-const MULTIPLIER: i64 = 0x5_DEEC_E66D;
-const MASK: i64 = (1 << 48) - 1;
+use fallow_random::Lcg48;
 
 /// The legacy random source.
 #[derive(Clone, Debug)]
 pub struct LegacyRandom {
-    seed: i64,
+    bits: Lcg48,
     gaussian: Option<f64>,
 }
 
@@ -21,15 +19,14 @@ impl LegacyRandom {
     #[must_use]
     pub fn new(seed: i64) -> Self {
         Self {
-            seed: (seed ^ MULTIPLIER) & MASK,
+            bits: Lcg48::new(seed),
             gaussian: None,
         }
     }
 
     /// `next(bits)`: the top `bits` of the next 48-bit state.
     fn next(&mut self, bits: u32) -> i32 {
-        self.seed = self.seed.wrapping_mul(MULTIPLIER).wrapping_add(0xB) & MASK;
-        java::l2i(self.seed >> (48 - bits))
+        self.bits.next(bits)
     }
 }
 
@@ -39,7 +36,7 @@ impl RandomSource for LegacyRandom {
     legacy_draws!();
 
     fn set_seed(&mut self, seed: i64) {
-        self.seed = (seed ^ MULTIPLIER) & MASK;
+        self.bits = Lcg48::new(seed);
         self.gaussian = None;
     }
 

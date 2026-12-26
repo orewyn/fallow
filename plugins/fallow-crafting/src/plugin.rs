@@ -1,9 +1,9 @@
 //! The plugin `fallow:crafting`, which this package and `plugins/fallow` compile.
-//! It holds no rule: those are in the library. So far it runs brewing stands and
-//! furnaces.
+//! It holds no rule: those are in the library. So far it runs brewing stands, furnaces
+//! and enchanting tables.
 
-use fallow_crafting::{Brewing, Furnace, Smelting};
-use orewyn::blocks::{Brewed, Level, Smelted};
+use fallow_crafting::{Brewing, Enchanting, Furnace, Registry, Smelting};
+use orewyn::blocks::{Brewed, EnchantOffer, Level, Smelted};
 use orewyn::prelude::*;
 use orewyn::vanilla_data;
 
@@ -13,6 +13,12 @@ const RECIPES: &str = "data/minecraft/recipe/brewing";
 const ALL_RECIPES: &str = "data/minecraft/recipe";
 /// Where the item tags are.
 const ITEM_TAGS: &str = "data/minecraft/tags/item";
+/// Where the enchantments are.
+const ENCHANTMENTS: &str = "data/minecraft/enchantment";
+/// Where every tag is, by registry.
+const TAGS: &str = "data/minecraft/tags";
+/// Where the default components of every item are.
+const ITEM_REPORTS: &str = "reports/items";
 /// The ticks of a brew.
 const BREW_TICKS: u16 = 400;
 
@@ -22,6 +28,7 @@ const BREW_TICKS: u16 = 400;
 pub(crate) struct Crafting {
     brewing: Brewing,
     smelting: Smelting,
+    enchanting: Enchanting,
 }
 
 /// Reads every brewing recipe of the data.
@@ -55,12 +62,63 @@ fn cooking() -> Result<Smelting, Error> {
     Ok(smelting)
 }
 
+/// Reads every enchantment of the data, and the tags that they and the table name.
+fn enchantments() -> Result<Enchanting, Error> {
+    let mut table = Enchanting::default();
+    let bad = |name: &str, e| Error::from(alloc::format!("{name}: {e}"));
+    for name in vanilla_data::list(ENCHANTMENTS)? {
+        if let Some(short) = name.strip_suffix(".json") {
+            let file = vanilla_data::read(&alloc::format!("{ENCHANTMENTS}/{name}"))?;
+            let id = alloc::format!("minecraft:{short}");
+            table
+                .add_enchantment(&id, &file)
+                .map_err(|e| bad(&name, e))?;
+        }
+    }
+    while let Some((registry, tag)) = table.missing_tag() {
+        let tag = String::from(tag);
+        let folder = match registry {
+            Registry::Block => "block",
+            Registry::Enchantment => "enchantment",
+            Registry::Item => "item",
+        };
+        let name = tag.trim_start_matches("#minecraft:");
+        let file = vanilla_data::read(&alloc::format!("{TAGS}/{folder}/{name}.json"))?;
+        table
+            .add_tag(registry, &tag, &file)
+            .map_err(|e| bad(&tag, e))?;
+    }
+    Ok(table)
+}
+
+impl Crafting {
+    /// Reads the report of `item` the first time it is on a table. An item that vanilla
+    /// does not have has no report and gets no offers.
+    fn learn(&mut self, ctx: &mut Ctx, item: &str) {
+        if self.enchanting.has_item(item) {
+            return;
+        }
+        let Some(name) = item.strip_prefix("minecraft:") else {
+            return;
+        };
+        let path = alloc::format!("{ITEM_REPORTS}/{name}.json");
+        let added = vanilla_data::read(&path).and_then(|file| {
+            let added = self.enchanting.add_item(item, &file);
+            added.map_err(|e| Error::from(alloc::format!("{path}: {e}")))
+        });
+        if let Err(why) = added {
+            ctx.warn(why.message());
+        }
+    }
+}
+
 #[orewyn::handlers(id = "fallow:crafting")]
 impl Crafting {
     #[orewyn::start]
     fn start(&mut self, _: &mut Ctx) -> Result<(), Error> {
         self.brewing = recipes()?;
         self.smelting = cooking()?;
+        self.enchanting = enchantments()?;
         Ok(())
     }
 
@@ -95,5 +153,23 @@ impl Crafting {
             time: cooked.time,
             experience: cooked.experience,
         })
+    }
+
+    #[orewyn::enchant_offers]
+    fn enchant_offers(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _: PlayerHandle,
+        item: &Item,
+        seed: u32,
+    ) -> [Option<EnchantOffer>; 3] {
+        self.learn(ctx, item.id());
+        let shelves = self.enchanting.bookshelves(|[x, y, z]| {
+            let state = level.get(BlockPos::new(at.x + x, at.y + y, at.z + z))?;
+            ctx.block_state_name(state).ok()
+        });
+        self.enchanting.offers(item, seed.cast_signed(), shelves)
     }
 }

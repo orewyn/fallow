@@ -10,19 +10,7 @@ macro_rules! legacy_draws {
         }
 
         fn next_int_bounded(&mut self, bound: i32) -> i32 {
-            if bound <= 0 {
-                return 0;
-            }
-            if bound & (bound - 1) == 0 {
-                return java::l2i((i64::from(bound) * i64::from(self.next(31))) >> 31);
-            }
-            loop {
-                let bits = self.next(31);
-                let value = bits % bound;
-                if bits.wrapping_sub(value).wrapping_add(bound - 1) >= 0 {
-                    return value;
-                }
-            }
+            fallow_random::int_below(|bits| self.next(bits), bound)
         }
 
         fn next_long(&mut self) -> i64 {
@@ -35,7 +23,7 @@ macro_rules! legacy_draws {
         }
 
         fn next_float(&mut self) -> f32 {
-            java::i2f(self.next(24)) * 5.960_464_5e-8
+            fallow_random::float(|bits| self.next(bits))
         }
 
         fn next_double(&mut self) -> f64 {
