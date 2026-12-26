@@ -24,11 +24,11 @@ With it, turn off orewyn's own day, else both run:
 "vanilla:daylight" = false
 ```
 
-**This also turns off beds and sleeping**, which orewyn keeps under the same key and the plugin cannot do yet. A server that needs sleep leaves orewyn's day on and does not set `run`.
+Beds and sleeping stay on: orewyn keeps them under `vanilla:sleep`.
 
 ## What orewyn still does
 
-Beds, sleeping, the share of sleepers, skipping the night, respawn anchors, exploding beds, the phantom timer, lightning, snow and ice, saving the time and weather, and showing them to players. The SDK cannot put a player to sleep or set a respawn point.
+Beds, sleeping, the share of sleepers, skipping the night, respawn anchors, exploding beds, the phantom timer, lightning, snow and ice, saving the time and weather, and showing them to players. The plugin does not do any of these yet.
 
 ## Differences
 

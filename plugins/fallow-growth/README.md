@@ -15,7 +15,6 @@ The plugin claims hooks of the blocks, so orewyn's rules do not run for those. I
 
 ```toml
 [plugins."fallow:growth"]
-worlds = ["orewyn:*"]
 raise-limits = true
 ```
 

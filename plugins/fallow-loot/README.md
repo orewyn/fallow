@@ -30,10 +30,6 @@ orewyn fills these chests itself until its part is off:
 ```toml
 [plugins]
 "vanilla:loot" = false
-
-# An extension runs in the default world only unless its worlds are listed.
-[plugins."fallow:loot"]
-worlds = ["orewyn:*"]
 ```
 
 With `vanilla:loot` still on, orewyn fills the chest and the plugin writes its own spread of the same items over it.
