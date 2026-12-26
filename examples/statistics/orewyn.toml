@@ -1,0 +1,20 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:parkour"
+version = "0.1.0"
+kind = "extension"
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:display/write",
+    "host:players/message",
+    "host:progress/read",
+    "host:progress/write",
+    "host:worlds/read",
+]
+
+[plugin.events."orewyn:player/move"]
+react = true

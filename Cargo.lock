@@ -860,6 +860,7 @@ dependencies = [
 name = "fallow"
 version = "0.0.1"
 dependencies = [
+ "fallow-statistics",
  "fallow-world-gen",
  "orewyn-sdk",
 ]
@@ -911,6 +912,14 @@ name = "fallow-example-fishing"
 version = "0.0.1"
 dependencies = [
  "fallow-fishing",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-statistics"
+version = "0.0.1"
+dependencies = [
+ "fallow-statistics",
  "orewyn-sdk",
 ]
 
@@ -996,6 +1005,7 @@ dependencies = [
 name = "fallow-statistics"
 version = "0.0.1"
 dependencies = [
+ "libm",
  "orewyn-sdk",
 ]
 
