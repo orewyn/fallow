@@ -4,7 +4,6 @@
 [[plugin]]
 id = "fallow:loot"
 version = "0.1.0"
-kind = "extension"
 
 # Read the block and its entity, roll the table, write the items, and say why not.
 [plugin.permissions]

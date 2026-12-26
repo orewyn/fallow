@@ -4,7 +4,6 @@
 [[plugin]]
 id = "fallow:commands/difficulty"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -16,7 +15,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/weather"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -28,7 +26,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/gamerule"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -40,7 +37,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/setworldspawn"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -52,7 +48,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/worldborder"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [

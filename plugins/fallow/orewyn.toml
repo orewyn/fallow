@@ -5,7 +5,6 @@
 [[plugin]]
 id = "fallow:world-gen"
 version = "0.1.0"
-kind = "foundation"
 
 [plugin.provides]
 "orewyn:world-gen/api" = "0.2"
@@ -41,7 +40,6 @@ memory-mib = 512
 [[plugin]]
 id = "fallow:mobs"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -70,7 +68,6 @@ request = [
 [[plugin]]
 id = "fallow:growth"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -177,7 +174,6 @@ hard-deadline-ms = 1000
 [[plugin]]
 id = "fallow:fire"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -216,7 +212,6 @@ hard-deadline-ms = 1000
 [[plugin]]
 id = "fallow:copper"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -293,7 +288,6 @@ request = [
 [[plugin]]
 id = "fallow:sculk"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -322,7 +316,6 @@ request = [
 [[plugin]]
 id = "fallow:redstone"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -467,7 +460,6 @@ hard-deadline-ms = 1000
 [[plugin]]
 id = "fallow:crafting"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -496,7 +488,6 @@ request = [
 [[plugin]]
 id = "fallow:advancements"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -525,7 +516,6 @@ request = [
 [[plugin]]
 id = "fallow:statistics"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -610,7 +600,6 @@ react = true
 [[plugin]]
 id = "fallow:recipe-book"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -639,7 +628,6 @@ request = [
 [[plugin]]
 id = "fallow:hunger"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -678,7 +666,6 @@ react = true
 [[plugin]]
 id = "fallow:daylight"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -737,7 +724,6 @@ request = [
 [[plugin]]
 id = "fallow:portals"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -774,7 +760,6 @@ request = [
 [[plugin]]
 id = "fallow:loot"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -806,7 +791,6 @@ react = true
 [[plugin]]
 id = "fallow:fishing"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -835,7 +819,6 @@ request = [
 [[plugin]]
 id = "fallow:maps"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -864,7 +847,6 @@ request = [
 [[plugin]]
 id = "fallow:trials"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -893,7 +875,6 @@ request = [
 [[plugin]]
 id = "fallow:archaeology"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -922,7 +903,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/difficulty"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -951,7 +931,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/weather"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -980,7 +959,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/worldborder"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -1009,7 +987,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/gamerule"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -1038,7 +1015,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/setworldspawn"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [

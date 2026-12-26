@@ -3,7 +3,6 @@
 [[plugin]]
 id = "example:fishing"
 version = "0.1.0"
-kind = "extension"
 
 # Read the blocks, the light and the weather at the spot, and answer.
 [plugin.permissions]
