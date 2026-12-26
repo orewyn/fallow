@@ -19,10 +19,6 @@ mod tests;
 /// The package with every part.
 const ALL: &str = "plugins/fallow/";
 
-/// Parts that still have their library in `crates/`, until the work on it that
-/// is open now is merged (<https://github.com/orewyn/fallow/issues/42>).
-const NOT_MOVED: [&str; 1] = ["crates/fallow-world-gen"];
-
 /// The parts that each part of the parts table needs, by the name of its
 /// package.
 type Needs = BTreeMap<String, BTreeSet<String>>;
@@ -89,7 +85,7 @@ fn layout(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
                 "{dir} has no row in the parts table of docs/design/plugins.md"
             ));
         }
-        if dir.starts_with("crates/") && !NOT_MOVED.contains(&dir) && users(member, members) < 2 {
+        if dir.starts_with("crates/") && users(member, members) < 2 {
             problems.push(format!(
                 "{dir}: crates/ holds only code that two or more plugins share; \
                  move it into the plugin that uses it, under plugins/"

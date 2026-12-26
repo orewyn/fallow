@@ -46,8 +46,6 @@ No part needs another today. Where vanilla joins two of them, such as a hopper t
 | `plugins/fallow` | `fallow` | One package with every plugin ID |
 | `crates/<name>` | | Code that two or more plugins share |
 
-`fallow-world-gen` still has its rules in `crates/fallow-world-gen` and its plugin, `fallow-world-gen-plugin`, in `plugins/`. It moves last ([#42](https://github.com/orewyn/fallow/issues/42)).
-
 ## The generator
 
 A world names the generator by the plugin ID:

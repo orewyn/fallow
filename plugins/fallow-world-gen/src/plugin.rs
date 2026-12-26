@@ -1,5 +1,5 @@
 //! The plugin `fallow:world-gen`, which this package and `plugins/fallow` compile.
-//! It holds no rule: those belong in the library.
+//! It holds no rule: those are in the modules beside it.
 #![allow(
     clippy::used_underscore_binding,
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"

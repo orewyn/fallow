@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "plugins/*", "examples/*", "xtask"]
+members = ["plugins/*", "examples/*", "xtask"]
 
 [workspace.package]
 version = "0.0.1"
@@ -15,7 +15,7 @@ publish = false
 [workspace.dependencies]
 anyhow = "1.0.105"
 fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
-fallow-world-gen = { path = "crates/fallow-world-gen" }
+fallow-world-gen = { path = "plugins/fallow-world-gen", features = ["library"] }
 libm = "0.2.16"
 md-5 = { version = "0.11.0", default-features = false }
 proc-macro2 = "1.0.107"
