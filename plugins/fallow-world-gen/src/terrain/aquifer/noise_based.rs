@@ -161,6 +161,13 @@ impl NoiseBasedAquifer {
             self.schedule = false;
             return Cell::Block(Block::lava());
         }
+        self.among_centres(bx, by, bz, density)
+    }
+
+    /// The part of `computeSubstance` that asks the centres. Out of line, so that the
+    /// blocks answered above do not pay for its stack frame.
+    #[inline(never)]
+    fn among_centres(&mut self, bx: i32, by: i32, bz: i32, density: f64) -> Cell {
         let (d, idx) = self.nearest(bx, by, bz);
         self.decide(bx, by, bz, density, &d, &idx)
     }
@@ -178,10 +185,16 @@ impl NoiseBasedAquifer {
         l
     }
 
+    #[inline]
     pub(super) fn status(&mut self, index: usize) -> FluidStatus {
-        if let Some(s) = &self.cache[index] {
-            return s.clone();
+        match &self.cache[index] {
+            Some(s) => s.clone(),
+            None => self.first_status(index),
         }
+    }
+
+    #[cold]
+    fn first_status(&mut self, index: usize) -> FluidStatus {
         let l = self.locations[index].unwrap_or([0; 3]);
         let s = self.compute_fluid(l[0], l[1], l[2]);
         self.cache[index] = Some(s.clone());
