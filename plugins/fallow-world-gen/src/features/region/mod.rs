@@ -16,6 +16,7 @@ mod notes;
 mod packed;
 mod query;
 mod random;
+mod section;
 mod shared;
 
 pub use changes::ChunkChanges;

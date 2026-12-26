@@ -29,8 +29,23 @@ impl Journal {
     }
 
     /// Each written index once, in the order of the indexes, with the state it held.
-    pub(super) fn into_sorted(mut self) -> Vec<(u32, State)> {
-        self.first.sort_unstable_by_key(|(at, _)| *at);
-        self.first
+    /// The bits say where each goes, so nothing is compared.
+    pub(super) fn into_sorted(self) -> Vec<(u32, State)> {
+        // The written indexes below each word of bits.
+        let mut below = 0;
+        let ranks: Vec<u32> = (self.seen.iter())
+            .map(|word| {
+                let rank = below;
+                below += word.count_ones();
+                rank
+            })
+            .collect();
+        let mut sorted = vec![(0, 0); self.first.len()];
+        for (at, old) in self.first {
+            let (word, bit) = ((at / 64) as usize, at % 64);
+            let among = (self.seen[word] & ((1 << bit) - 1)).count_ones();
+            sorted[(ranks[word] + among) as usize] = (at, old);
+        }
+        sorted
     }
 }

@@ -2,10 +2,8 @@
 
 use crate::math::java;
 use alloc::collections::BTreeSet;
-use alloc::vec::Vec;
 
 use super::{ChunkData, Region, index};
-use crate::features::heightmap::Heightmap;
 use crate::features::predicate::Dir;
 use crate::features::registry::{State, flag};
 

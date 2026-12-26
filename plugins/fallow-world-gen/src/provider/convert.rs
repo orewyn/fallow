@@ -1,12 +1,13 @@
 //! From the generator's blocks and biome names to the chunk model's IDs, a whole chunk
 //! section at a time.
 
-use crate::math::java;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, HeightmapKind, PaletteKind};
+use orewyn::chunks::{
+    BiomeRegistry, BlockRegistry, Chunk, HeightmapKind, PaletteKind, PalettedContainer,
+};
 
 use crate::biome::ChunkBiomes;
 use crate::features::Heightmap;
@@ -158,33 +159,58 @@ pub(super) fn sections_into(
 }
 
 /// Writes the block biomes of a generated chunk into `chunk`. They cover the whole dimension,
-/// which can be higher than the noise (the Nether).
+/// which can be higher than the noise (the Nether). A chunk of one biome allocates nothing.
 pub(super) fn biomes(
+    chunk: &mut Chunk,
+    biomes: &ChunkBiomes,
+    registry: &BiomeRegistry,
+) -> Result<(), String> {
+    // Most chunks lie inside one biome: then no block needs the search for its nearest.
+    let noise = biomes.noise_biomes();
+    let uniform = noise.first().filter(|first| {
+        noise
+            .iter()
+            .all(|name| Arc::ptr_eq(name, first) || **name == ***first)
+    });
+    if let Some(name) = uniform {
+        let id = registry
+            .id(name)
+            .ok_or_else(|| unknown_biome(biomes, registry))?;
+        for section in &mut chunk.sections {
+            section.biomes = PalettedContainer::filled(section.biomes.strategy(), id);
+        }
+        return Ok(());
+    }
+    mixed_biomes(chunk, biomes, registry)
+}
+
+/// [`biomes`] for a chunk near more than one biome, of which a section can still have one.
+fn mixed_biomes(
     chunk: &mut Chunk,
     biomes: &ChunkBiomes,
     registry: &BiomeRegistry,
 ) -> Result<(), String> {
     let (x0, z0) = (chunk.pos.x * 16, chunk.pos.z * 16);
     let noise_ids = biome_ids(biomes, registry);
-    // Most chunks lie inside one biome: then no block needs the search for its nearest.
-    let uniform = noise_ids
-        .first()
-        .copied()
-        .filter(|first| noise_ids.iter().all(|id| id == first));
     let mut ids = vec![0_u32; 4096];
     let mut section_y = chunk.dimension.min_y;
     for section in &mut chunk.sections {
         let y0 = section_y;
         section_y += 16;
-        match uniform {
-            Some(biome) => ids.fill(biome),
-            None if biomes.covers(y0) => biomes.fill_section(y0, &noise_ids, &mut ids),
-            None => each_biome(biomes, registry, (x0, y0, z0), &mut ids),
+        if biomes.covers(y0) {
+            biomes.fill_section(y0, &noise_ids, &mut ids);
+        } else {
+            each_biome(biomes, registry, (x0, y0, z0), &mut ids);
         }
         if ids.contains(&UNKNOWN) {
             return Err(unknown_biome(biomes, registry));
         }
-        section.biomes.set_all(&ids);
+        match ids.first() {
+            Some(&first) if ids.iter().all(|id| *id == first) => {
+                section.biomes = PalettedContainer::filled(section.biomes.strategy(), first);
+            }
+            _ => section.biomes.set_all(&ids),
+        }
     }
     Ok(())
 }

@@ -160,11 +160,14 @@ impl Region {
         let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) else {
             return extent.min_y;
         };
-        // The first question for a final map primes all four: the others follow soon.
-        if FINAL.contains(&map) {
-            prime_missing(shared, chunk, extent, FINAL);
-        } else {
-            prime_missing(shared, chunk, extent, WORLDGEN);
+        // Asked millions of times: look no further than the map when it is there.
+        if chunk.heightmaps[map.index()].is_none() {
+            // The first question for a final map primes all four: the others follow soon.
+            if FINAL.contains(&map) {
+                prime_missing(shared, chunk, extent, FINAL);
+            } else {
+                prime_missing(shared, chunk, extent, WORLDGEN);
+            }
         }
         let h = chunk.heightmaps[map.index()]
             .as_ref()
