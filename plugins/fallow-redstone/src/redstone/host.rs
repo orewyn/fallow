@@ -100,7 +100,7 @@ pub trait Host {
     fn has_scheduled_tick(&self, pos: BlockPos, block: BlockId) -> bool;
     /// The game time in ticks.
     fn game_time(&self) -> u64;
-    /// The redstone torch history of this world or region; see [`TorchToggles`].
+    /// The redstone torch history; see [`TorchToggles`].
     fn torch_toggles(&mut self) -> &mut TorchToggles;
     /// Whether the block carries power through itself (`isRedstoneConductor`). `state` is the
     /// state at `pos`, so that the host does not read it again.

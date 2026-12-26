@@ -34,7 +34,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-hunger`](../../plugins/fallow-hunger) replaces orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; orewyn keeps the eating and the effects of food ([ADR i0021](../adr/i0021-hunger-keeps-what-orewyn-does-not.md)).
 
-[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces orewyn's rule for those blocks with no `[plugins]` key; orewyn keeps waxing, scraping and lightning until a plugin can claim the use of a block.
+[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces orewyn's rule for those blocks with no `[plugins]` key; orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
 
 [`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces orewyn's rules for those hooks with no `[plugins]` key; its README lists what orewyn still does.
 
@@ -44,11 +44,11 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key; orewyn keeps travel and the search for the partner portal.
 
-[`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather when its config says so and `[plugins] "vanilla:daylight" = false` stops orewyn's, which also turns beds off; orewyn keeps sleeping.
+[`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather when its config says so and `[plugins] "vanilla:daylight" = false` stops orewyn's; orewyn keeps sleeping under `vanilla:sleep`.
 
 [`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/difficulty`, `/gamerule`, `/setworldspawn`, `/weather` and `/worldborder` so far.
 
-[`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
+[`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until it uses the SDK's calls for the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys
 

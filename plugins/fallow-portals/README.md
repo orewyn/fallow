@@ -13,11 +13,6 @@ The part `fallow-portals`: fire that lights an obsidian frame, Nether portals th
 
 The plugin claims the placing of fire, the shape of Nether portals and the use of end portal frames, so orewyn's rules do not run for them.
 
-```toml
-[plugins."fallow:portals"]
-worlds = ["orewyn:*"]
-```
-
 ## What orewyn still does
 
 Everything about travel: the links between worlds, the delay, the search for the partner portal and building one, the End's platform, `orewyn:player/portal`, and placing a frame with its facing. So leave `vanilla:portals` on. The SDK has no search for points of interest and no dimension of a world.
