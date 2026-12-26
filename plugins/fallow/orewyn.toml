@@ -677,6 +677,10 @@ request = [
     "host:worlds/read",
 ]
 
+# A tick system runs only for a plugin with a query.
+[plugin.queries.players]
+read = ["host:player/position"]
+
 [plugin.events."orewyn:world/player-entered"]
 
 [plugin.events."orewyn:world/player-left"]
