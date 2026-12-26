@@ -931,6 +931,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-fishing"
+version = "0.0.1"
+dependencies = [
+ "fallow-fishing",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-one-library"
 version = "0.0.1"
 dependencies = [
@@ -957,6 +965,7 @@ dependencies = [
 name = "fallow-fishing"
 version = "0.0.1"
 dependencies = [
+ "libm",
  "orewyn-sdk",
 ]
 

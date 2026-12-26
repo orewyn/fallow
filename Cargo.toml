@@ -34,6 +34,7 @@ fallow-sculk = { path = "crates/fallow-sculk" }
 fallow-statistics = { path = "crates/fallow-statistics" }
 fallow-trials = { path = "crates/fallow-trials" }
 fallow-world-gen = { path = "crates/fallow-world-gen" }
+libm = "0.2.16"
 proc-macro2 = "1.0.107"
 serde_json = "1.0.157"
 syn = "2.0.119"

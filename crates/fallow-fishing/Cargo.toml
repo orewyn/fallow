@@ -13,6 +13,8 @@ publish.workspace = true
 public-api = true
 
 [dependencies]
+# The square root that `no_std` does not have.
+libm.workspace = true
 # The SDK does not compile without a world. This is the smallest, which the
 # larger world of a plugin replaces.
 orewyn = { workspace = true, features = ["extension"] }

@@ -11,7 +11,7 @@ Vanilla features that a server runs without and a survival server wants.
 
 fallow is an [orewyn](https://github.com/orewyn/orewyn) plugin. What an instance needs in order to run stays in orewyn; what only a survival server wants belongs here, so that a minigame server can leave it out. [The boundary](docs/design/boundary.md) says what goes where, and [the plugins and libraries](docs/design/plugins.md) lists the parts.
 
-Status: no features yet. Each part has its library in `crates/` and its plugin in `plugins/`, both still empty, and `fallow` holds every plugin.
+Status: no features in game yet. Each part has its library in `crates/` and its plugin in `plugins/`, and `fallow` holds every plugin. Only the library of [fishing](crates/fallow-fishing) holds rules so far; its plugin waits for the SDK.
 
 ## Develop
 
