@@ -159,8 +159,8 @@ impl AfterPlace for Foundation {
         site: &Site,
         pieces: &[Arc<dyn StructurePiece>],
     ) -> Result<(), DataError> {
-        let boxes: Vec<BBox> = pieces.iter().map(|p| p.bounding_box()).collect();
-        let Some(all) = boxes.iter().copied().reduce(BBox::union) else {
+        let boxes = pieces.iter().map(|p| p.bounding_box());
+        let Some(all) = boxes.clone().reduce(BBox::union) else {
             return Ok(());
         };
         let shared = Arc::clone(&ctx.region.shared);
@@ -171,11 +171,14 @@ impl AfterPlace for Foundation {
         let bottom = ctx.region.min_y();
         let start = all.min[1];
         let BBox { min, max } = site.chunk_box;
-        for x in min[0]..=max[0] {
-            for z in min[2]..=max[2] {
+        // Only these can hold a position of this chunk.
+        let near: Vec<BBox> = boxes.filter(|b| b.intersects(&site.chunk_box)).collect();
+        for x in min[0].max(all.min[0])..=max[0].min(all.max[0]) {
+            for z in min[2].max(all.min[2])..=max[2].min(all.max[2]) {
                 let at = [x, start, z];
-                let empty = registry.has(ctx.region.get(x, start, z), flag::AIR);
-                if empty || !all.contains(at) || !boxes.iter().any(|b| b.contains(at)) {
+                if !near.iter().any(|b| b.contains(at))
+                    || registry.has(ctx.region.get(x, start, z), flag::AIR)
+                {
                     continue;
                 }
                 for y in (bottom + 1..start).rev() {
