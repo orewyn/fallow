@@ -17,6 +17,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -43,6 +44,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -66,6 +68,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -78,6 +81,84 @@ request = [
     "host:worlds/read",
 ]
 
+[plugin.limits]
+memory-mib = 512
+# The first call reads the vanilla data.
+hard-deadline-ms = 1000
+
+# The blocks that grow, spread and decay.
+[plugin.blocks]
+"minecraft:acacia_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:acacia_sapling" = ["random-tick", "use"]
+"minecraft:azalea" = ["use"]
+"minecraft:azalea_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:bamboo" = ["random-tick", "scheduled-tick", "use"]
+"minecraft:bamboo_sapling" = ["random-tick", "use"]
+"minecraft:beetroots" = ["random-tick", "use"]
+"minecraft:birch_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:birch_sapling" = ["random-tick", "use"]
+"minecraft:brittle_ice" = ["random-tick"]
+"minecraft:brown_mushroom" = ["random-tick", "use"]
+"minecraft:budding_amethyst" = ["random-tick"]
+"minecraft:cactus" = ["random-tick", "scheduled-tick"]
+"minecraft:carrots" = ["random-tick", "use"]
+"minecraft:cave_vines" = ["random-tick", "scheduled-tick"]
+"minecraft:cave_vines_plant" = ["scheduled-tick"]
+"minecraft:cherry_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:cherry_sapling" = ["random-tick", "use"]
+"minecraft:cocoa" = ["random-tick", "use"]
+"minecraft:crimson_nylium" = ["random-tick", "use"]
+"minecraft:dark_oak_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:dark_oak_sapling" = ["random-tick", "use"]
+"minecraft:dirt_path" = ["random-tick", "scheduled-tick"]
+"minecraft:farmland" = ["random-tick", "scheduled-tick"]
+"minecraft:fern" = ["use"]
+"minecraft:flowering_azalea" = ["use"]
+"minecraft:flowering_azalea_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:frosted_ice" = ["random-tick", "scheduled-tick"]
+"minecraft:grass_block" = ["random-tick", "use"]
+"minecraft:ice" = ["random-tick"]
+"minecraft:jungle_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:jungle_sapling" = ["random-tick", "use"]
+"minecraft:kelp" = ["random-tick", "scheduled-tick"]
+"minecraft:kelp_plant" = ["scheduled-tick"]
+"minecraft:mangrove_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:mangrove_propagule" = ["random-tick", "use"]
+"minecraft:melon_stem" = ["random-tick", "use"]
+"minecraft:moss_block" = ["use"]
+"minecraft:mycelium" = ["random-tick"]
+"minecraft:nether_wart" = ["random-tick"]
+"minecraft:netherrack" = ["use"]
+"minecraft:oak_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:oak_sapling" = ["random-tick", "use"]
+"minecraft:orange_poplar_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:pale_moss_block" = ["use"]
+"minecraft:pale_oak_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:pale_oak_sapling" = ["random-tick", "use"]
+"minecraft:pitcher_crop" = ["random-tick", "use"]
+"minecraft:poplar_sapling" = ["random-tick", "use"]
+"minecraft:potatoes" = ["random-tick", "use"]
+"minecraft:pumpkin_stem" = ["random-tick", "use"]
+"minecraft:red_mushroom" = ["random-tick", "use"]
+"minecraft:red_poplar_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:short_grass" = ["use"]
+"minecraft:sniffer_egg" = ["random-tick", "scheduled-tick"]
+"minecraft:snow" = ["random-tick"]
+"minecraft:spruce_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:spruce_sapling" = ["random-tick", "use"]
+"minecraft:sugar_cane" = ["random-tick", "scheduled-tick"]
+"minecraft:sweet_berry_bush" = ["random-tick"]
+"minecraft:torchflower_crop" = ["random-tick", "use"]
+"minecraft:turtle_egg" = ["random-tick"]
+"minecraft:twisting_vines" = ["random-tick", "scheduled-tick"]
+"minecraft:twisting_vines_plant" = ["scheduled-tick"]
+"minecraft:vine" = ["random-tick"]
+"minecraft:warped_nylium" = ["random-tick", "use"]
+"minecraft:weeping_vines" = ["random-tick", "scheduled-tick"]
+"minecraft:weeping_vines_plant" = ["scheduled-tick"]
+"minecraft:wheat" = ["random-tick", "use"]
+"minecraft:yellow_poplar_leaves" = ["random-tick", "scheduled-tick"]
+
 [[plugin]]
 id = "fallow:fire"
 version = "0.1.0"
@@ -89,6 +170,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -112,6 +194,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -183,6 +266,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -206,6 +290,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -229,6 +314,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -252,6 +338,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -275,6 +362,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -354,6 +442,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -377,6 +466,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -410,6 +500,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -433,6 +524,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -456,6 +548,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -482,6 +575,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -505,6 +599,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -528,6 +623,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -551,6 +647,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
@@ -574,6 +671,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:inventory/write",
     "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",

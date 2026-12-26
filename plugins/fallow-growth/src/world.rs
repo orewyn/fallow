@@ -1,0 +1,106 @@
+//! The running world as the rules read it, over the public SDK, and what they answer.
+
+use alloc::format;
+use core::cell::RefCell;
+
+use orewyn::blocks::Level;
+use orewyn::chunks::behaviour::{BlockView, Effect, Pos};
+use orewyn::chunks::game_rules::{GameRules, RuleValue, SPREAD_VINES};
+use orewyn::chunks::ticks::Reaction;
+use orewyn::prelude::*;
+
+/// The block that ticks and the blocks around it.
+pub(crate) struct View<'a, 'l> {
+    world: WorldHandle,
+    io: RefCell<(&'a mut Ctx, &'a mut Level<'l>)>,
+}
+
+const fn place([x, y, z]: Pos) -> BlockPos {
+    BlockPos::new(x, y, z)
+}
+
+impl<'a, 'l> View<'a, 'l> {
+    pub fn new(ctx: &'a mut Ctx, level: &'a mut Level<'l>) -> Self {
+        Self {
+            world: level.world(),
+            io: RefCell::new((ctx, level)),
+        }
+    }
+
+    fn ctx<T>(&self, ask: impl FnOnce(&mut Ctx) -> T) -> T {
+        ask(self.io.borrow_mut().0)
+    }
+}
+
+impl BlockView for View<'_, '_> {
+    fn state(&self, pos: Pos) -> Option<u32> {
+        self.io.borrow_mut().1.get(place(pos)).map(|s| s.0)
+    }
+
+    fn light(&self, pos: Pos) -> Option<(u8, u8)> {
+        let found = self.ctx(|ctx| ctx.light(self.world, &[pos])).ok()?;
+        found.first().copied().flatten().map(|l| (l.sky, l.block))
+    }
+
+    fn sky_darken(&self) -> u8 {
+        let time = self.ctx(|ctx| ctx.world_time(self.world)).unwrap_or(0);
+        // ponytail: day or night only, without dusk, dawn and weather. Upgrade path: copy
+        // orewyn's `darkening`.
+        if (12_769..23_216).contains(&(time % 24_000)) {
+            11
+        } else {
+            0
+        }
+    }
+
+    fn motion_surface(&self, x: i32, z: i32) -> Option<i32> {
+        self.ctx(|ctx| ctx.height(self.world, HeightKind::MotionBlocking, [x, z]))
+            .ok()?
+    }
+
+    fn biome(&self, pos: Pos) -> Option<u32> {
+        let found = self.ctx(|ctx| ctx.biomes(self.world, &[pos])).ok()?;
+        found.first().copied().flatten().map(|b| b.0)
+    }
+
+    fn raining(&self) -> bool {
+        let weather = self.ctx(|ctx| ctx.weather(self.world));
+        weather.is_ok_and(|w| w.name() != "clear")
+    }
+
+    fn game_rules(&self) -> GameRules {
+        let mut rules = GameRules::default();
+        let name = SPREAD_VINES.rule().id();
+        let value = self.ctx(|ctx| ctx.game_rule(self.world, name));
+        if let Ok(value) = value.map(|v| v == "true") {
+            let _ = rules.set(SPREAD_VINES.rule(), RuleValue::Bool(value));
+        }
+        rules
+    }
+}
+
+/// Does what a rule answered. A plugin raises no block events, so what a rule offers as a
+/// change that can be cancelled is set at once.
+pub(crate) fn apply(ctx: &mut Ctx, level: &mut Level<'_>, reaction: Reaction) {
+    let changes = reaction.changes.into_iter().flat_map(|c| c.blocks);
+    for (pos, state) in reaction.blocks.into_iter().chain(changes) {
+        report(ctx, level.set(place(pos), BlockState(state)));
+    }
+    for pos in reaction.breaks.into_iter().chain(reaction.decays) {
+        report(ctx, level.destroy(place(pos)));
+    }
+    for (pos, delay, priority) in reaction.ticks {
+        report(ctx, level.schedule(place(pos), delay, priority as i32 - 3));
+    }
+    for (pos, effect) in reaction.effects {
+        if let Effect::Level { event, data } = effect {
+            report(ctx, level.effect(place(pos), event, data));
+        }
+    }
+}
+
+fn report(ctx: &mut Ctx, done: Result<(), Error>) {
+    if let Err(e) = done {
+        ctx.warn(format!("a rule could not change the world: {e}"));
+    }
+}

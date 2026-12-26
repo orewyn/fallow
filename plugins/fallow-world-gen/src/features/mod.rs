@@ -19,7 +19,7 @@ pub mod library;
 mod modifier;
 pub(crate) mod ocean;
 mod placed;
-pub(crate) mod plot;
+pub mod plot;
 pub mod pos;
 mod positions;
 mod predicate;
@@ -38,8 +38,7 @@ mod world;
 pub use decorate::Decorator;
 pub use heightmap::Heightmap;
 pub use library::Library;
-#[cfg(test)]
-pub(crate) use placed::place_placed;
+pub use placed::place_placed;
 pub use predicate::{Dir, fluid_name};
 pub use region::{ChunkChanges, ChunkData, PackedChunk, Region, Shared, StructureEntity};
 pub use registry::{State, StateRegistry, flag};

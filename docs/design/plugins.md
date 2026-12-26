@@ -9,7 +9,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow` | all of the below | Every part in one package | |
 | `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, and `fallow:mobs/<name>` for each mob | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
-| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, leaf decay, bone meal | |
+| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
 | `fallow-sculk` | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
@@ -28,13 +28,15 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-archaeology` | `fallow:archaeology` | Brushing suspicious sand and gravel | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | |
 
-No part needs another today. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
+`fallow-growth` links the block states and the tree features of `fallow-world-gen`, not its plugin, so each still runs alone. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
 [`fallow-statistics`](../../plugins/fallow-statistics) replaces orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; its README lists what the SDK does not let it count yet ([ADR i0025](../adr/i0025-statistics-count-from-events.md)).
 
 [`fallow-hunger`](../../plugins/fallow-hunger) replaces orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; orewyn keeps the eating and the effects of food ([ADR i0021](../adr/i0021-hunger-keeps-what-orewyn-does-not.md)).
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces orewyn's rule for those blocks with no `[plugins]` key; orewyn keeps waxing, scraping and lightning until a plugin can claim the use of a block.
+
+[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces orewyn's rules for those hooks with no `[plugins]` key; its README lists what orewyn still does.
 
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
