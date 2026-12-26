@@ -19,8 +19,12 @@ use crate::terrain::TerrainGenerator;
 /// How far, in chunks, a start can reach (`createReferences`).
 const REACH: i32 = 8;
 
-/// Chunks whose starts are kept before the cache is dropped.
+/// Chunks whose starts are kept before the far ones are dropped.
 const CACHED_CHUNKS: usize = 8192;
+
+/// How far, in chunks, the kept starts are from the newest one after a drop. The square
+/// holds fewer than [`CACHED_CHUNKS`] chunks, so a drop always makes room.
+const KEPT: u32 = 32;
 
 /// One structure start.
 #[derive(Debug)]
@@ -67,6 +71,12 @@ pub struct WorldStructures {
     pub(super) filters: RefCell<BTreeMap<usize, Arc<BiomeFilter>>>,
     rings: RefCell<BTreeMap<usize, Option<Arc<Rings>>>>,
     starts: RefCell<BTreeMap<(i32, i32), ChunkStarts>>,
+    /// What [`Self::references_shared`] found, for chunks whose starts are all kept.
+    references: RefCell<BTreeMap<(i32, i32), ChunkStarts>>,
+    /// The sets that the dimension can have, found once.
+    possible_sets: OnceLock<Vec<usize>>,
+    /// Shared by every chunk without starts or references.
+    none: ChunkStarts,
 }
 
 impl WorldStructures {
@@ -80,6 +90,9 @@ impl WorldStructures {
             filters: RefCell::default(),
             rings: RefCell::default(),
             starts: RefCell::default(),
+            references: RefCell::default(),
+            possible_sets: OnceLock::new(),
+            none: Arc::from(Vec::new()),
         }
     }
 
@@ -141,19 +154,46 @@ impl WorldStructures {
         if let Some(found) = self.starts.borrow().get(&chunk) {
             return Ok(Arc::clone(found));
         }
+        // Most sets of the catalog belong to other dimensions: ask that once, not per chunk.
+        let sets = self.possible_sets.get_or_init(|| {
+            (0..self.catalog.sets.len())
+                .filter(|&set| self.possible(terrain, set))
+                .collect()
+        });
         let mut out = Vec::new();
-        for set in 0..self.catalog.sets.len() {
+        for &set in sets {
             if let Some(start) = self.start(terrain, set, chunk)? {
                 out.push(Arc::new(start));
             }
         }
-        let out: Arc<[Arc<Start>]> = out.into();
+        let out = self.shared(out);
+        self.keep(chunk, &out);
+        Ok(out)
+    }
+
+    fn shared(&self, starts: Vec<Arc<Start>>) -> ChunkStarts {
+        if starts.is_empty() {
+            Arc::clone(&self.none)
+        } else {
+            starts.into()
+        }
+    }
+
+    /// Caches the starts of `chunk`. A full cache drops the chunks far from it, and the
+    /// references that could name a dropped start.
+    fn keep(&self, chunk: (i32, i32), starts: &ChunkStarts) {
         let mut cache = self.starts.borrow_mut();
         if cache.len() >= CACHED_CHUNKS {
-            cache.clear();
+            let within = |&(x, z): &(i32, i32), far: u32| {
+                x.abs_diff(chunk.0) <= far && z.abs_diff(chunk.1) <= far
+            };
+            cache.retain(|at, _| within(at, KEPT));
+            let reach = REACH.unsigned_abs();
+            self.references
+                .borrow_mut()
+                .retain(|at, _| within(at, KEPT - reach));
         }
-        cache.insert(chunk, Arc::clone(&out));
-        Ok(out)
+        cache.insert(chunk, Arc::clone(starts));
     }
 
     /// The starts whose box reaches `chunk` (`createReferences`). Starts without pieces are
@@ -164,8 +204,23 @@ impl WorldStructures {
     pub fn references(
         &self,
         terrain: &TerrainGenerator,
-        (cx, cz): (i32, i32),
+        chunk: (i32, i32),
     ) -> Result<Vec<Arc<Start>>, DataError> {
+        Ok(self.references_shared(terrain, chunk)?.to_vec())
+    }
+
+    /// [`Self::references`] without a copy of the list; the scan is made once per chunk.
+    ///
+    /// # Errors
+    /// When the data is malformed.
+    pub fn references_shared(
+        &self,
+        terrain: &TerrainGenerator,
+        (cx, cz): (i32, i32),
+    ) -> Result<Arc<[Arc<Start>]>, DataError> {
+        if let Some(found) = self.references.borrow().get(&(cx, cz)) {
+            return Ok(Arc::clone(found));
+        }
         let mut out = Vec::new();
         for x in cx - REACH..=cx + REACH {
             for z in cz - REACH..=cz + REACH {
@@ -179,6 +234,10 @@ impl WorldStructures {
                 }
             }
         }
+        let out = self.shared(out);
+        self.references
+            .borrow_mut()
+            .insert((cx, cz), Arc::clone(&out));
         Ok(out)
     }
 }

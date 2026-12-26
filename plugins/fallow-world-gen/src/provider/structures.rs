@@ -55,7 +55,9 @@ impl VanillaGenerator {
         };
         let id = self.stem.id;
         let failed = |e| format!("{id} chunk {} {}: {e}", chunk.0, chunk.1);
-        let near = structures.references(terrain, chunk).map_err(failed)?;
+        let near = structures
+            .references_shared(terrain, chunk)
+            .map_err(failed)?;
         let catalog = structures.catalog();
         Ok(Around {
             beard: Beardifier::for_chunk(catalog, &near, chunk),
@@ -75,7 +77,9 @@ impl VanillaGenerator {
         };
         let id = self.stem.id;
         let failed = |e| format!("{id} chunk {} {}: {e}", chunk.0, chunk.1);
-        let near = structures.references(terrain, chunk).map_err(failed)?;
+        let near = structures
+            .references_shared(terrain, chunk)
+            .map_err(failed)?;
         let own = structures.starts(terrain, chunk).map_err(failed)?;
         for piece in own.iter().flat_map(|s| &s.pieces) {
             piece.restore(data);
