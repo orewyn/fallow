@@ -1,0 +1,186 @@
+# The checks of a pull request, and of main after each merge. Who can start a
+# run, and why the workflow is built as it is: docs/guides/github-actions.md.
+name: Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Each job asks for what it needs, which is never more than reading the code.
+permissions: {}
+
+concurrency:
+  # A push to a pull request ends its older run. On main the running one ends
+  # first, and of those that wait only the latest runs.
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Without debug info the build fits the disk of a runner. A panic still names
+  # its file and line.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Every other job needs this one, so what it refuses never runs. A pull
+  # request from a fork is refused: only someone who can push to this repository
+  # opens one from a branch of it. While the repository is private nothing runs,
+  # because its minutes are paid.
+  gate:
+    name: Gate
+    if: >-
+      !github.event.repository.private &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tests: ${{ steps.paths.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          persist-credentials: false
+      - name: Decide whether the change needs the tests
+        id: paths
+        run: |
+          tests=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # The checked out commit is the pull request merged into main.
+            tests=$(git diff --name-only --no-renames HEAD^1 HEAD | .github/scripts/needs-tests.sh)
+          fi
+          echo "tests=$tests" | tee -a "$GITHUB_OUTPUT"
+
+  lint:
+    name: Lint
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - run: .github/scripts/install-tool.sh actionlint zizmor deny
+      - name: Workflows
+        run: |
+          # actionlint 1.7.12 does not know $/, the repository's own actions.
+          actionlint -ignore 'specifying action "\$/'
+          zizmor --offline --persona pedantic .github
+      - uses: $/.github/actions/rust
+        with:
+          cache: lint
+          save: true
+      # Advisories are not checked here: a new one would fail a change that has
+      # nothing to do with it. advisories.yml looks for them each day.
+      - name: Dependencies
+        run: cargo deny --locked check bans licenses sources
+      - name: Format, lints and standards
+        run: cargo xtask check --fast
+      - name: Title of the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # The title becomes the commit on main. The check reads the staged
+          # diff, so the whole change is staged on main.
+          printf '%s\n' "$TITLE" > "$RUNNER_TEMP/title"
+          git reset --quiet --soft HEAD^1
+          cargo xtask commit-msg "$RUNNER_TEMP/title"
+
+  # The tests written in or beside the changed files, as `cargo xtask check
+  # --changed` picks them: the first answer on a change.
+  changed:
+    name: Tests of the change
+    needs: gate
+    if: github.event_name == 'pull_request' && needs.gate.outputs.tests == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - run: .github/scripts/install-tool.sh nextest
+      - uses: $/.github/actions/java
+      - uses: $/.github/actions/rust
+        with:
+          cache: tests
+      - name: Vanilla data and the plugin tool
+        uses: $/.github/actions/sdk
+      - run: cargo xtask check --changed --tests
+
+  test:
+    name: Full suite (${{ matrix.shard }} of 2)
+    needs: gate
+    if: needs.gate.outputs.tests == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      # Every shard reports, so one run shows all that is broken.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - run: .github/scripts/install-tool.sh nextest
+      - uses: $/.github/actions/java
+      - uses: $/.github/actions/rust
+        with:
+          cache: tests
+          save: ${{ matrix.shard == 1 }}
+      - name: Vanilla data and the plugin tool
+        uses: $/.github/actions/sdk
+      - name: Run the shard
+        env:
+          OREWYN_FULL_CHECK: "1"
+          SHARD: ${{ matrix.shard }}
+        run: cargo xtask check --tests --shard "$SHARD/2"
+
+  # The one result that a ruleset requires. It runs even when the gate refused
+  # the run, because GitHub counts a skipped job as passed.
+  result:
+    name: Result
+    if: always() && !github.event.repository.private
+    needs: [gate, lint, changed, test]
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job that had to run passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e --arg event "$GITHUB_EVENT_NAME" '
+            .gate.outputs.tests as $tests
+            | with_entries(.value |= .result)
+            | .gate == "success" and .lint == "success"
+              and (if $tests == "false" then true
+                   else .test == "success"
+                     and (.changed == "success" or $event != "pull_request")
+                   end)
+          ' <<< "$NEEDS" || { echo "::error::A job failed, or the gate refused the run (docs/guides/github-actions.md)"; exit 1; }

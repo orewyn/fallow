@@ -10,7 +10,7 @@
 1. Run `cargo xtask check --changed` once. It installs the git hooks, which run the fast checks of what you changed before each commit.
 2. Make the change.
 3. Update the docs in the same commit when behaviour changes. Record decisions as ADRs in `docs/adr/`.
-4. No hook and no merge runs tests: they run on main after the merge. To run the tests of what you changed first, run `cargo xtask check --changed`. Tests need [cargo-nextest](https://nexte.st) (`cargo install cargo-nextest --locked`).
+4. No hook and no merge runs tests: they run on main after the merge. To run the tests of what you changed first, run `cargo xtask check --changed`. GitHub Actions also checks a pull request from a branch of this repository; one from a fork is checked after a maintainer has read it ([guide](docs/guides/github-actions.md)). Tests need [cargo-nextest](https://nexte.st) (`cargo install cargo-nextest --locked`).
 5. Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(api): add paging`. A `fix:` commit must include a regression test that fails without the fix.
 6. Open a pull request and squash merge it with `cargo xtask merge <number>`, which waits while the full check fails on main.
 

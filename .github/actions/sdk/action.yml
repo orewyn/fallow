@@ -1,0 +1,21 @@
+name: SDK
+description: Installs the cargo orewyn of the SDK commit in Cargo.lock and gives the SDK's checkout Minecraft's data. Needs Java and Rust.
+runs:
+  using: composite
+  steps:
+    - name: Find the commit of the SDK
+      id: sdk
+      shell: bash
+      run: |
+        commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
+        [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+        echo "commit=$commit" >> "$GITHUB_OUTPUT"
+    # A pull request writes only to its own cache, which main never reads.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: sdk-${{ steps.sdk.outputs.commit }}-${{ hashFiles('.github/scripts/sdk.sh') }}
+        path: .cache/sdk
+    - shell: bash
+      env:
+        SDK_COMMIT: ${{ steps.sdk.outputs.commit }}
+      run: .github/scripts/sdk.sh
