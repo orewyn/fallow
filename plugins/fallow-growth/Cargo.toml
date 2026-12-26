@@ -9,10 +9,23 @@ repository.workspace = true
 publish.workspace = true
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
+
+# Plugins of other authors link the rules, with the feature `library`.
+[package.metadata.standards]
+public-api = true
+
+[features]
+# No plugin: for a package that links the rules into its own.
+library = []
 
 [dependencies]
-orewyn = { workspace = true, features = ["extension"] }
+fallow-world-gen.workspace = true
+orewyn = { workspace = true, features = ["block-plugin"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
 
 [lints]
 workspace = true

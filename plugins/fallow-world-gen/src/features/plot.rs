@@ -11,8 +11,10 @@ use super::{ChunkData, Library, Region, State, StateRegistry, StructureEntity, f
 use crate::biome::ChunkBiomes;
 use crate::state::Anchors;
 
-pub(crate) struct Plot {
-    pub(crate) region: Region,
+/// A copy of some chunks of the running world.
+pub struct Plot {
+    /// The blocks of the copy.
+    pub region: Region,
     bottom: i32,
     chunks: Vec<(ChunkPos, Vec<State>)>,
 }
@@ -30,7 +32,7 @@ fn position(chunk: ChunkPos, bottom: i32, at: usize) -> Pos {
 impl Plot {
     /// Copies `height` blocks from `bottom` of the chunks. `seen` changes what the copy
     /// holds at a position.
-    pub(crate) fn copy(
+    pub fn copy(
         world: &dyn BlockView,
         library: &Library,
         (bottom, height): (i32, i32),
@@ -78,7 +80,7 @@ impl Plot {
     }
 
     /// The block entities that the writes into the copy made or filled, which starts with none.
-    pub(crate) fn block_entities(&self) -> impl Iterator<Item = (Pos, &Compound)> {
+    pub fn block_entities(&self) -> impl Iterator<Item = (Pos, &Compound)> {
         self.chunks().flat_map(ChunkData::block_entities)
     }
 
@@ -104,7 +106,7 @@ impl Plot {
 
     /// The blocks that differ from the running world, and whether one of the changes fell
     /// outside it.
-    pub(crate) fn changes(&self, world: &dyn BlockView) -> (Vec<(Pos, State)>, bool) {
+    pub fn changes(&self, world: &dyn BlockView) -> (Vec<(Pos, State)>, bool) {
         let mut out = Vec::new();
         let mut lost = false;
         for (chunk, states) in &self.chunks {
@@ -126,7 +128,7 @@ impl Plot {
 impl Plot {
     /// What placing into the copy made: the changed blocks, full ones first, and the block
     /// entities and entities of loaded positions.
-    pub(crate) fn built(&self, world: &dyn BlockView) -> Built {
+    pub fn built(&self, world: &dyn BlockView) -> Built {
         let (mut blocks, _) = self.changes(world);
         let unloaded = self.wrote_unloaded(world);
         full_first(&self.region.shared.registry, &mut blocks);
@@ -151,7 +153,7 @@ impl Plot {
 }
 
 /// The full blocks first, so that what hangs on them stays.
-pub(crate) fn full_first(states: &StateRegistry, blocks: &mut [(Pos, State)]) {
+pub fn full_first(states: &StateRegistry, blocks: &mut [(Pos, State)]) {
     blocks.sort_by_key(|(pos, state)| {
         let full = states.has(*state, flag::FULL_COLLISION);
         (!full, pos[1])

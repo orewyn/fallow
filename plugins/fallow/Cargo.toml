@@ -14,6 +14,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 fallow-copper.workspace = true
+fallow-growth.workspace = true
 fallow-hunger.workspace = true
 fallow-loot.workspace = true
 fallow-statistics.workspace = true

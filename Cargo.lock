@@ -867,6 +867,7 @@ name = "fallow"
 version = "0.0.1"
 dependencies = [
  "fallow-copper",
+ "fallow-growth",
  "fallow-hunger",
  "fallow-loot",
  "fallow-statistics",
@@ -959,7 +960,9 @@ dependencies = [
 name = "fallow-growth"
 version = "0.0.1"
 dependencies = [
+ "fallow-world-gen",
  "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]
@@ -2127,7 +2130,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "orewyn"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#d8616cf503d42a3b417bd8b731915e7dd7c4ee45"
+source = "git+https://github.com/orewyn/orewyn#20368024cb1660bc661fded190b8a82b4ac3af87"
 dependencies = [
  "aes",
  "anyhow",
@@ -2193,7 +2196,7 @@ dependencies = [
 [[package]]
 name = "orewyn-macros"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#d8616cf503d42a3b417bd8b731915e7dd7c4ee45"
+source = "git+https://github.com/orewyn/orewyn#20368024cb1660bc661fded190b8a82b4ac3af87"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2205,7 +2208,7 @@ dependencies = [
 [[package]]
 name = "orewyn-sdk"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#d8616cf503d42a3b417bd8b731915e7dd7c4ee45"
+source = "git+https://github.com/orewyn/orewyn#20368024cb1660bc661fded190b8a82b4ac3af87"
 dependencies = [
  "orewyn",
  "orewyn-macros",
@@ -2216,7 +2219,7 @@ dependencies = [
 [[package]]
 name = "orewyn-shared"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#d8616cf503d42a3b417bd8b731915e7dd7c4ee45"
+source = "git+https://github.com/orewyn/orewyn#20368024cb1660bc661fded190b8a82b4ac3af87"
 dependencies = [
  "dlmalloc",
  "libm",
