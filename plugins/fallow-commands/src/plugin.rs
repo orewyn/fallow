@@ -1,6 +1,10 @@
 //! The plugins `fallow:commands/<name>`, which this package and `plugins/fallow` compile. Each
 //! command is a plugin of its own, so an admin turns one off by its ID.
 
+// A path, as `plugins/fallow` includes this file by one too.
+#[path = "plugin/worldborder.rs"]
+mod worldborder;
+
 use core::time::Duration;
 
 use fallow_commands::{
@@ -131,3 +135,5 @@ fn floored(at: f64) -> i32 {
         block
     }
 }
+
+pub(crate) use worldborder::WorldBorderCommand;
