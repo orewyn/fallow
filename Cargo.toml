@@ -16,6 +16,7 @@ publish = false
 allocation-counter = "0.8.1"
 anyhow = "1.0.105"
 fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
+fallow-hunger = { path = "plugins/fallow-hunger", features = ["library"] }
 fallow-loot = { path = "plugins/fallow-loot", features = ["library"] }
 fallow-statistics = { path = "plugins/fallow-statistics", features = ["library"] }
 fallow-world-gen = { path = "plugins/fallow-world-gen", features = ["library"] }

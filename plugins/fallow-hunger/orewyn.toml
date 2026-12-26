@@ -5,3 +5,21 @@
 id = "fallow:hunger"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = [
+    "host:clients/read",
+    "host:players/change",
+    "host:players/state",
+    "host:worlds/read",
+]
+
+[plugin.events."orewyn:world/player-entered"]
+
+[plugin.events."orewyn:world/player-left"]
+
+[plugin.events."orewyn:player/exertion"]
+react = true
+
+[plugin.events."orewyn:player/consume-item"]
+react = true

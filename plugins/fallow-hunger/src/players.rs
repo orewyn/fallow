@@ -1,0 +1,114 @@
+//! The hunger of the players that one plugin looks after.
+
+use alloc::collections::BTreeMap;
+
+use orewyn::prelude::*;
+
+use crate::{Food, FoodData, Living, food, peaceful_regeneration};
+
+/// What orewyn does not keep for a plugin.
+#[derive(Debug, Default)]
+struct Player {
+    world: String,
+    exhaustion: f32,
+    timer: u32,
+    age: u64,
+    meals: Vec<&'static Food>,
+}
+
+/// The hunger of every player of one plugin. orewyn keeps health, food and saturation;
+/// this keeps the rest, in memory.
+#[derive(Debug, Default)]
+pub struct Hunger(BTreeMap<PlayerHandle, Player>);
+
+impl Hunger {
+    /// The player is in `world`. Call it when a player enters a world, and from the other
+    /// events of a player, so that one is known after a reload.
+    pub fn entered(&mut self, player: PlayerHandle, world: &str) {
+        let known = self.0.entry(player).or_default();
+        if known.world != world {
+            known.world = String::from(world);
+        }
+    }
+
+    /// The player left the instance.
+    pub fn left(&mut self, player: PlayerHandle) {
+        self.0.remove(&player);
+    }
+
+    /// What `orewyn:player/exertion` says the player spent.
+    pub fn exertion(&mut self, world: &str, event: &PlayerExertion) {
+        self.entered(event.player, world);
+        if let Some(player) = self.0.get_mut(&event.player) {
+            player.exhaustion = (player.exhaustion + event.total()).min(40.0);
+        }
+    }
+
+    /// What `orewyn:player/consume-item` says the player finished. It feeds in the next
+    /// [`Hunger::tick`].
+    pub fn consumed(&mut self, world: &str, event: &PlayerConsumeItem) {
+        self.entered(event.player, world);
+        if let (Some(player), Some(meal)) = (self.0.get_mut(&event.player), food(&event.item)) {
+            player.meals.push(meal);
+        }
+    }
+
+    /// One tick: every player eats, spends, heals and starves.
+    ///
+    /// # Errors
+    ///
+    /// A permission is missing: `host:players/state`, `host:players/change`,
+    /// `host:worlds/read` or `host:clients/read`.
+    pub fn tick(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
+        for (&handle, player) in &mut self.0 {
+            // A stale handle: the player leaves in this tick.
+            let Ok(vitals) = ctx.vitals(handle) else {
+                continue;
+            };
+            if vitals.health <= 0.0 {
+                // One who is dead comes back fed.
+                (player.exhaustion, player.timer) = (0.0, 0);
+                player.meals.clear();
+                continue;
+            }
+            let world = ctx.world(&player.world)?;
+            let difficulty = ctx.difficulty(world)?;
+            let regenerates = ctx.game_rule(world, "natural_health_regeneration")? == "true";
+            let mut data = FoodData {
+                food: vitals.food,
+                saturation: vitals.saturation,
+                exhaustion: player.exhaustion,
+                timer: player.timer,
+            };
+            for meal in player.meals.drain(..) {
+                data.eat(meal.nutrition, meal.saturation_modifier);
+            }
+            let mut living = Living {
+                health: vitals.health,
+                max_health: vitals.max_health,
+            };
+            player.age += 1;
+            if difficulty == Difficulty::Peaceful {
+                peaceful_regeneration(&mut data, &mut living, player.age, regenerates);
+            }
+            let starve = data.tick(&mut living, difficulty, regenerates);
+            (player.exhaustion, player.timer) = (data.exhaustion, data.timer);
+            if data.food != vitals.food {
+                ctx.set_food(handle, data.food)?;
+            }
+            if data.saturation.to_bits() != vitals.saturation.to_bits() {
+                ctx.set_saturation(handle, data.saturation)?;
+            }
+            if living.health.to_bits() != vitals.health.to_bits() {
+                ctx.set_health(handle, living.health)?;
+            }
+            if let Some(starve) = starve {
+                let mode = ctx.game_mode(handle)?;
+                if !matches!(mode, GameMode::Creative | GameMode::Spectator) {
+                    ctx.damage_player(handle, "starve", starve.0)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}

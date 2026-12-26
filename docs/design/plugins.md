@@ -32,6 +32,8 @@ No part needs another today. Where vanilla joins two of them, such as a hopper t
 
 [`fallow-statistics`](../../plugins/fallow-statistics) replaces orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; its README lists what the SDK does not let it count yet ([ADR i0025](../adr/i0025-statistics-count-from-events.md)).
 
+[`fallow-hunger`](../../plugins/fallow-hunger) replaces orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; orewyn keeps the eating and the effects of food ([ADR i0021](../adr/i0021-hunger-keeps-what-orewyn-does-not.md)).
+
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys
