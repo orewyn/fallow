@@ -80,7 +80,7 @@ impl Region {
         }
         let min_y = self.min_y();
         if let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) {
-            chunk.states[index(min_y, x, y, z)] = state;
+            chunk.write(index(min_y, x, y, z), state);
         }
     }
 

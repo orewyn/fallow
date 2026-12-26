@@ -237,11 +237,12 @@ mod tests {
     fn a_mark_at_a_border_names_the_chunk_beside_it() {
         let biomes = ChunkBiomes::new((1, 1), (0, 16), 0, |_, _, _| "minecraft:plains".into());
         let before = ChunkData::new(vec![0; 4096], biomes.into());
-        let mut after = before.clone();
+        let mut after = before;
+        let mark = after.begin();
         after
             .post_process
             .extend([[16, 3, 20], [20, 3, 31], [24, 3, 24]]);
-        let changes = after.changes_since(&before);
+        let changes = after.finish(mark);
         let found = beside(core::iter::once(&changes), (1, 1));
         assert_eq!(found, BTreeSet::from([(0, 1), (1, 2)]));
     }

@@ -55,8 +55,8 @@ impl FeatureWorld {
         }
     }
 
-    fn loaded(&self, pos: (i32, i32)) -> Result<&ChunkData, DataError> {
-        let chunk = self.region.chunk(pos);
+    fn loaded(&mut self, pos: (i32, i32)) -> Result<&mut ChunkData, DataError> {
+        let chunk = self.region.chunk_mut(pos);
         chunk.ok_or_else(|| DataError::invalid("decoration of a chunk that is not loaded"))
     }
 
@@ -74,13 +74,13 @@ impl FeatureWorld {
         let around: Vec<(i32, i32)> = offsets().map(|(dx, dz)| (cx + dx, cz + dz)).collect();
         let before = around
             .iter()
-            .map(|pos| self.loaded(*pos).cloned())
-            .collect::<Result<Vec<_>, _>>()?;
+            .map(|pos| Ok(self.loaded(*pos)?.begin()))
+            .collect::<Result<Vec<_>, DataError>>()?;
         self.decorate_chunk(cx, cz)?;
         let chunks = around
             .iter()
-            .zip(&before)
-            .map(|(pos, then)| Ok(self.loaded(*pos)?.changes_since(then)))
+            .zip(before)
+            .map(|(pos, then)| Ok(self.loaded(*pos)?.finish(then)))
             .collect::<Result<_, DataError>>()?;
         Ok(Decoration { chunks })
     }

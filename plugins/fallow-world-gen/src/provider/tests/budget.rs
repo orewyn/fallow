@@ -128,8 +128,8 @@ fn cost(setup: &Setup, at: i32, side: i32) -> Cost {
 
 const SEED: i64 = 7;
 /// Allocations and bytes for each chunk of a fresh area of 6 by 6 chunks.
-const ALLOCATIONS: u64 = 40_600;
-const BYTES: u64 = 69_200_000;
+const ALLOCATIONS: u64 = 35_200;
+const BYTES: u64 = 45_600_000;
 /// Allocations for a chunk whose terrain and decorations are kept.
 const KEPT_ALLOCATIONS: u64 = 260;
 
