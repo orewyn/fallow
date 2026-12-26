@@ -68,14 +68,17 @@ impl ChunkData {
     /// was written, however large the chunk is.
     fn written(&mut self) -> Vec<(u32, State)> {
         let journal = self.journal.take().unwrap_or_default();
-        journal
+        let mut written: Vec<_> = journal
             .into_sorted()
             .into_iter()
             .filter_map(|(at, old)| {
                 let new = *self.states.get(usize::try_from(at).ok()?)?;
                 (new != old).then_some((at, new))
             })
-            .collect()
+            .collect();
+        // The list is collected in the room of the journal, which holds every write.
+        written.shrink_to_fit();
+        written
     }
 
     /// What turns this chunk as it was at [`Self::begin`] into what it is now.
@@ -188,6 +191,10 @@ mod tests {
             .map(|(at, (new, _))| (at, *new))
             .collect();
         assert!(!compared.is_empty());
-        assert_eq!(after.written(), compared);
+        let written = after.written();
+        assert_eq!(written, compared);
+        // A served world keeps thousands of these: the room of the record of every write
+        // is not kept with them.
+        assert_eq!(written.capacity(), written.len());
     }
 }
