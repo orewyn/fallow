@@ -1,7 +1,6 @@
 //! `Heightmap.primeHeightmaps` and `Heightmap.update`.
 
 use crate::math::java;
-use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use orewyn::chunks::Dimension;
@@ -105,13 +104,13 @@ impl Region {
     /// `getHeight(type, x, z)`: the Y of the first block above the highest that counts, as
     /// `WorldGenRegion.getHeight` returns it (one more than the highest taken block).
     pub fn height(&mut self, map: Heightmap, x: i32, z: i32) -> i32 {
-        let shared = Arc::clone(&self.shared);
+        let shared = &*self.shared;
         let extent = self.extent;
-        let Some(chunk) = self.chunks.get_mut(&(x >> 4, z >> 4)) else {
+        let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) else {
             return extent.min_y;
         };
         if chunk.heightmaps[map.index()].is_none() {
-            let [heights] = prime(&shared, &chunk.states, extent, [map]);
+            let [heights] = prime(shared, &chunk.states, extent, [map]);
             chunk.heightmaps[map.index()] = Some(heights);
         }
         let h = chunk.heightmaps[map.index()]
