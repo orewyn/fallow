@@ -11,7 +11,7 @@ kind = "foundation"
 "orewyn:world-gen/structures" = "0.2"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read", "host:old-chunks/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read", "host:cache/use"]
 
 [plugin.limits]
 memory-mib = 512

@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 mod fill;
 #[cfg(test)]
 mod fill_tests;
+mod wire;
 
 use crate::math::java;
 use alloc::sync::Arc;
@@ -111,6 +112,7 @@ pub struct ChunkBiomes {
     fiddle: Vec<[f64; 3]>,
     /// For each parent quart, whether the eight around a block there have one biome.
     uniform: Vec<bool>,
+    zoom_seed: i64,
     min_y: i32,
     max_y: i32,
 }
@@ -148,6 +150,23 @@ impl ChunkBiomes {
                 }
             }
         }
+        Self::of(
+            min_quart,
+            y_size,
+            noise,
+            zoom_seed,
+            (min_y, min_y + height - 1),
+        )
+    }
+
+    /// The table of these noise biomes; the rest follows from them.
+    fn of(
+        min_quart: [i32; 3],
+        y_size: usize,
+        noise: Vec<Arc<str>>,
+        zoom_seed: i64,
+        (min_y, max_y): (i32, i32),
+    ) -> Self {
         let uniform = uniform_cells(&noise, y_size);
         Self {
             min_quart,
@@ -155,8 +174,9 @@ impl ChunkBiomes {
             fiddle: corner_fiddles(zoom_seed, min_quart, y_size, &uniform),
             uniform,
             noise,
+            zoom_seed,
             min_y,
-            max_y: min_y + height - 1,
+            max_y,
         }
     }
 

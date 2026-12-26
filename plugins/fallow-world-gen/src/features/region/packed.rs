@@ -12,6 +12,8 @@ use super::height::WORLDGEN;
 use crate::biome::ChunkBiomes;
 use crate::features::registry::State;
 
+mod wire;
+
 const SECTION: usize = 4096;
 
 enum Section {

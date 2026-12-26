@@ -2,9 +2,11 @@
 //! keeps what each decoration changed and chooses what every chunk holds before the next one.
 
 use super::FeatureWorld;
+use crate::cache::Shareable;
 use crate::data::DataError;
 use crate::features::promote::promote;
 use crate::features::region::{ChunkChanges, ChunkData};
+use crate::wire::{Reader, Writer};
 use alloc::vec::Vec;
 
 /// The 3 by 3 chunks around a chunk, as offsets from it.
@@ -30,6 +32,19 @@ impl Decoration {
     pub fn of(&self, offset: (i32, i32)) -> Option<&ChunkChanges> {
         let at = offsets().position(|o| o == offset)?;
         self.chunks.get(at)
+    }
+}
+
+impl Shareable for Decoration {
+    fn to_bytes(&self) -> Vec<u8> {
+        let mut to = Writer::default();
+        to.list(self.chunks.iter(), |to, chunk| chunk.write(to));
+        to.0
+    }
+
+    fn from_bytes(bytes: &[u8]) -> Option<Self> {
+        let chunks = Reader(bytes).list(ChunkChanges::read)?;
+        Some(Self { chunks })
     }
 }
 
