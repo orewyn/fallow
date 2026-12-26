@@ -8,11 +8,11 @@ version = "0.1.0"
 kind = "foundation"
 
 [plugin.provides]
-"orewyn:world-gen/api" = "0.1"
-"orewyn:world-gen/structures" = "0.1"
+"orewyn:world-gen/api" = "0.2"
+"orewyn:world-gen/structures" = "0.2"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [plugin.limits]
 memory-mib = 512
@@ -23,7 +23,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:growth"
@@ -31,7 +31,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:fire"
@@ -39,7 +39,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:copper"
@@ -47,7 +47,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:sculk"
@@ -55,7 +55,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:redstone"
@@ -63,7 +63,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:crafting"
@@ -71,7 +71,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:advancements"
@@ -79,7 +79,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:statistics"
@@ -87,7 +87,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:recipe-book"
@@ -95,7 +95,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:hunger"
@@ -103,7 +103,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:daylight"
@@ -111,7 +111,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:portals"
@@ -119,7 +119,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:loot"
@@ -127,7 +127,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:fishing"
@@ -135,7 +135,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:maps"
@@ -143,7 +143,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:trials"
@@ -151,7 +151,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:archaeology"
@@ -159,7 +159,7 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
 
 [[plugin]]
 id = "fallow:commands"
@@ -167,4 +167,4 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:vanilla-data/read", "host:old-chunks/read"]
