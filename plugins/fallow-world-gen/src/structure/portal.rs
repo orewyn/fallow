@@ -5,6 +5,7 @@ use crate::math::java;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
+use core::cell::OnceCell;
 
 use serde_json::Value;
 
@@ -138,8 +139,7 @@ pub(super) fn start(
         (bbox.min[0], bbox.max[2]),
         (bbox.max[0], bbox.max[2]),
     ];
-    let columns = corners.map(|(x, z)| ctx.heights.column(ctx.terrain, x, z));
-    y = settle(&columns, placement == "on_ocean_floor", y, lowest);
+    y = settle(ctx, corners, placement == "on_ocean_floor", y, lowest);
     let origin = [cx * 16, y, cz * 16];
     let flag = |key: &str| setup[key].as_bool().unwrap_or(false);
     let properties = Properties {
@@ -175,16 +175,25 @@ fn is_cold(ctx: &Context<'_>, at @ [x, y, z]: Pos) -> Result<bool, DataError> {
 }
 
 /// `findSuitableY`: down from `y` to where three of the four corners stand on something.
-fn settle(columns: &[Arc<NoiseColumn>; 4], floor: bool, mut y: i32, lowest: i32) -> i32 {
+/// A column is made when first counted, so the fourth only where the first three differ.
+fn settle(
+    ctx: &Context<'_>,
+    corners: [(i32, i32); 4],
+    floor: bool,
+    mut y: i32,
+    lowest: i32,
+) -> i32 {
+    let columns: [OnceCell<Arc<NoiseColumn>>; 4] = Default::default();
     while y > lowest {
-        let standing = columns.iter().filter(|c| {
+        let standing = columns.iter().zip(corners).filter(|&(column, (x, z))| {
+            let c = column.get_or_init(|| ctx.heights.column(ctx.terrain, x, z));
             let cell = usize::try_from(y - c.min_block_y)
                 .ok()
                 .and_then(|i| c.cells.get(i));
             let (solid, filled) = solid_and_filled(cell);
             if floor { solid } else { filled }
         });
-        if standing.count() >= 3 {
+        if standing.take(3).count() == 3 {
             break;
         }
         y -= 1;
