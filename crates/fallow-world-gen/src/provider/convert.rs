@@ -6,12 +6,9 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use orewyn::chunks::{
-    BiomeRegistry, BlockEntity, BlockPos, BlockRegistry, Chunk, HeightmapKind, PaletteKind,
-};
+use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, HeightmapKind, PaletteKind};
 
 use crate::biome::ChunkBiomes;
-use crate::features::ChunkData;
 use crate::features::Heightmap;
 use crate::terrain::{Block, ChunkBuffer};
 

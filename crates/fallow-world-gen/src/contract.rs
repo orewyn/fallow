@@ -23,6 +23,8 @@ pub const DIMENSION_TYPES: &str = "minecraft:overworld\nminecraft:the_nether\nmi
 /// extent of a chunk says which one it is of.
 #[derive(Default)]
 pub struct Generators {
+    /// The data folder: empty in a plugin, where paths are relative to it.
+    root: PathBuf,
     /// The block states and biomes, by the IDs of the instance.
     registries: Option<(Arc<BlockRegistry>, BiomeRegistry)>,
     /// The generator of each stem, by its ID.
@@ -85,10 +87,11 @@ impl Generators {
     fn of(&mut self, stem: Stem) -> Result<&VanillaGenerator, String> {
         let (blocks, biomes) = match &self.registries {
             Some(known) => known,
-            None => self.registries.insert(registries()?),
+            None => self.registries.insert(registries(&self.root)?),
         };
+        let root = &self.root;
         Ok(self.made.entry(stem.id).or_insert_with(|| {
-            VanillaGenerator::for_stem(stem, PathBuf::default(), Arc::clone(blocks), biomes.clone())
+            VanillaGenerator::for_stem(stem, root.clone(), Arc::clone(blocks), biomes.clone())
         }))
     }
 }
@@ -105,8 +108,7 @@ fn world(seed: i64) -> WorldCtx {
 }
 
 /// The registries that the instance built from the same files, so the IDs are the same.
-fn registries() -> Result<(Arc<BlockRegistry>, BiomeRegistry), String> {
-    let root = PathBuf::default();
+fn registries(root: &PathBuf) -> Result<(Arc<BlockRegistry>, BiomeRegistry), String> {
     let report = read_to_string(root.join("reports/blocks.json"))?;
     let blocks = BlockRegistry::from_report(&report).map_err(|e| e.to_string())?;
     let network = read_to_string(root.join("network.json"))?;
@@ -118,4 +120,51 @@ fn registries() -> Result<(Arc<BlockRegistry>, BiomeRegistry), String> {
         .filter_map(|name| name.as_str().map(String::from))
         .collect();
     Ok((Arc::new(blocks), BiomeRegistry::new(biomes)))
+}
+
+#[cfg(test)]
+mod tests {
+    use orewyn::chunks::{ChunkPos, Dimension, Formats, Strategy};
+
+    use super::*;
+
+    /// The Nether and the End through the bytes of the contract: the height of the chunk
+    /// picks the generator.
+    #[test]
+    fn a_chunk_of_the_nether_and_of_the_end_has_its_rock() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
+        if read_to_string(root.join("network.json")).is_err() {
+            eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
+            return;
+        }
+        let mut generators = Generators {
+            root,
+            ..Generators::default()
+        };
+        let (blocks, biomes) = registries(&generators.root).unwrap();
+        let formats = Formats {
+            blocks: Strategy::Blocks {
+                global_bits: blocks.global_bits(),
+            },
+            biomes: Strategy::Biomes {
+                global_bits: biomes.global_bits(),
+            },
+        };
+        for (dimension, rock) in [
+            (Dimension::NETHER, "minecraft:netherrack"),
+            (Dimension::END, "minecraft:end_stone"),
+        ] {
+            let empty = Chunk::empty(ChunkPos { x: 0, z: 0 }, dimension, formats, 0, 0);
+            let bytes = generators
+                .generate(1, &encode_chunk(&empty), Status::Features as u8, &[0; 4])
+                .unwrap();
+            let chunk = decode_chunk(&bytes).unwrap();
+            let rock = blocks.state_id(rock, &[]).unwrap();
+            let heights = dimension.min_y..dimension.min_y + dimension.height;
+            let found = heights
+                .into_iter()
+                .any(|y| (0..16).any(|x| chunk.block(x, y, 0) == Some(rock)));
+            assert!(found, "no {rock} in {dimension:?}");
+        }
+    }
 }
