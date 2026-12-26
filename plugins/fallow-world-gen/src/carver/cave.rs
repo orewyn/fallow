@@ -5,7 +5,7 @@ use core::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use serde_json::Value;
 
-use super::ellipsoid::{ChunkPos, SkipChecker, can_reach, carve_ellipsoid};
+use super::ellipsoid::{ChunkPos, Skip, can_reach, carve_ellipsoid};
 use super::mask::CarverOutput;
 use super::providers::{FloatProvider, HeightProvider, IntProvider};
 use crate::data::DataError;
@@ -29,12 +29,12 @@ pub struct CaveCarver {
 }
 
 /// What stays the same along one tunnel and its branches.
-struct Tunnel<'a> {
+struct Tunnel {
     chunk: ChunkPos,
     horizontal_radius_multiplier: f64,
     vertical_radius_multiplier: f64,
     total: i32,
-    skip: SkipChecker<'a>,
+    skip: Skip<'static>,
 }
 
 /// Where a tunnel is and where it points.
@@ -103,8 +103,7 @@ impl CaveCarver {
             let vertical = f64::from(self.vertical_radius_multiplier.sample(random));
             let start_vertical = f64::from(self.start_vertical_radius_multiplier.sample(random));
             let floor_level = f64::from(self.floor_level.sample(random));
-            let skip =
-                move |xd: f64, yd: f64, zd: f64, _y: i32| should_skip(xd, yd, zd, floor_level);
+            let skip = Skip::Floor(floor_level);
             let mut tunnels = 1;
             if random.next_int_bounded(4) == 0 {
                 let y_scale = f64::from(self.room_vertical_radius_multiplier.sample(random));
@@ -119,7 +118,7 @@ impl CaveCarver {
                     horizontal_radius,
                     vertical_radius,
                     output,
-                    &skip,
+                    skip,
                 );
                 tunnels += random.next_int_bounded(4);
             }
@@ -134,7 +133,7 @@ impl CaveCarver {
                     horizontal_radius_multiplier: horizontal,
                     vertical_radius_multiplier: vertical,
                     total: distance,
-                    skip: &skip,
+                    skip,
                 };
                 let head = Head {
                     x,
@@ -160,7 +159,7 @@ impl CaveCarver {
     }
 }
 
-fn create_tunnel(t: &Tunnel<'_>, seed: i64, head: Head, output: &mut dyn CarverOutput) {
+fn create_tunnel(t: &Tunnel, seed: i64, head: Head, output: &mut dyn CarverOutput) {
     let Head {
         mut x,
         mut y,
@@ -226,8 +225,4 @@ fn create_tunnel(t: &Tunnel<'_>, seed: i64, head: Head, output: &mut dyn CarverO
             );
         }
     }
-}
-
-fn should_skip(xd: f64, yd: f64, zd: f64, floor_level: f64) -> bool {
-    yd <= floor_level || xd * xd + yd * yd + zd * zd >= 1.0
 }

@@ -17,6 +17,11 @@ impl BiomeSource {
     /// `findValue(target)`: the biome nearest to `target`. The leaf in `memory` wins an
     /// exact tie, as vanilla's last result does.
     pub fn find(&self, target: TargetPoint, memory: &mut SearchMemory) -> &str {
+        self.find_shared(target, memory)
+    }
+
+    /// [`Self::find`], as the source's own name, so that keeping it does not allocate.
+    pub(super) fn find_shared(&self, target: TargetPoint, memory: &mut SearchMemory) -> &Arc<str> {
         let target = target.array();
         let bound = self.bound_of(memory, &target);
         self.search(&target, bound, memory)

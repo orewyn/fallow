@@ -82,18 +82,6 @@ struct Best {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ColumnMemory([Option<usize>; GROUPS]);
 
-/// The squared distance to `target` without the depth, or `None` if it is not below `bound`.
-fn flat_distance(space: &[Parameter; 7], target: &[i64; 7], bound: i64) -> Option<i64> {
-    let mut total = 0;
-    for (d, (p, t)) in space.iter().zip(target).enumerate() {
-        if d != DEPTH {
-            let d = p.distance(*t);
-            total += d * d;
-        }
-    }
-    (total < bound).then_some(total)
-}
-
 impl BiomeSource {
     /// The nearest leaf and its distance for each of `depths` (quantized) in the column whose
     /// other climate values are those of `target`, added to `out`. Returns `false`, having added nothing, when the
@@ -116,7 +104,7 @@ impl BiomeSource {
         for (slot, leaf) in best.iter_mut().zip(memory.0) {
             if let Some(leaf) = leaf {
                 // One above, so that the search still finds the first leaf this near.
-                let at = flat_distance(self.nodes[leaf].space(), &target, i64::MAX);
+                let at = self.nodes[leaf].flat_distance_below(&target, i64::MAX);
                 slot.distance = at.unwrap_or(i64::MAX).saturating_add(1);
             }
         }
@@ -138,7 +126,7 @@ impl BiomeSource {
     fn visit_column(&self, node: usize, target: &[i64; 7], best: &mut [Best; GROUPS]) {
         let Node::Sub { children, .. } = &self.nodes[node] else {
             // The root of a source with one entry.
-            let at = flat_distance(self.nodes[node].space(), target, i64::MAX);
+            let at = self.nodes[node].flat_distance_below(target, i64::MAX);
             best[0] = Best {
                 distance: at.unwrap_or(i64::MAX),
                 leaf: Some(node),
@@ -149,12 +137,12 @@ impl BiomeSource {
             // The worst answer so far among the ranges that the child holds.
             let mask = self.depths.masks[child];
             let mut bound = i64::MIN;
-            for (group, found) in best.iter().enumerate() {
-                if mask & (1 << group) != 0 {
-                    bound = bound.max(found.distance);
-                }
+            let mut left = mask;
+            while left != 0 {
+                bound = bound.max(best[left.trailing_zeros() as usize].distance);
+                left &= left - 1;
             }
-            let Some(distance) = flat_distance(self.nodes[child].space(), target, bound) else {
+            let Some(distance) = self.nodes[child].flat_distance_below(target, bound) else {
                 continue;
             };
             if matches!(self.nodes[child], Node::Leaf { .. }) {

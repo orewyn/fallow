@@ -110,12 +110,12 @@ impl TerrainGenerator {
     #[must_use]
     pub fn chunk_biomes(&self, cx: i32, cz: i32) -> ChunkBiomes {
         let extent = self.stem.dimension;
-        let mut grids = BTreeMap::new();
-        for x in cx - 1..=cx + 1 {
-            for z in cz - 1..=cz + 1 {
-                grids.insert((x, z), self.cached_grid((x, z)));
-            }
-        }
+        // The chunk and its neighbours, by X and then Z: the order that the cache fills in.
+        let grids: [[Arc<Grid>; 3]; 3] = core::array::from_fn(|x| {
+            core::array::from_fn(|z| {
+                self.cached_grid((cx + java::count(x) - 1, cz + java::count(z) - 1))
+            })
+        });
         let rows = java::index(extent.height / 4);
         let min_quart_y = extent.min_y >> 2;
         ChunkBiomes::new(
@@ -125,7 +125,8 @@ impl TerrainGenerator {
             |qx, qy, qz| {
                 let row = java::index((qy - min_quart_y).max(0)).min(rows - 1);
                 let (x, z) = (java::index(qx & 3), java::index(qz & 3));
-                grids[&(qx >> 2, qz >> 2)].get(row + (x * 4 + z) * rows)
+                let grid = &grids[java::index((qx >> 2) - cx + 1)][java::index((qz >> 2) - cz + 1)];
+                grid.get(row + (x * 4 + z) * rows)
             },
         )
     }
