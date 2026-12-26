@@ -106,6 +106,18 @@ jobs:
       # nothing to do with it. advisories.yml looks for them each day.
       - name: Dependencies
         run: cargo deny --locked check bans licenses sources
+      - name: Find the commit of the SDK
+        run: |
+          commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "SDK_COMMIT=$commit" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
+          path: .cache/sdk
+      # Clippy needs the bindings that `cargo orewyn build` writes.
+      - name: The plugin tool
+        run: .github/sdk.sh tool
       - name: Format, lints and standards
         run: |
           scope=()
@@ -181,6 +193,9 @@ jobs:
           OREWYN_FULL_CHECK: "1"
         run: |
           cargo build --package xtask
+          # Without cargo in front, rustup would build with its default toolchain.
+          RUSTUP_TOOLCHAIN=$(rustup show active-toolchain | cut -d ' ' -f 1)
+          export RUSTUP_TOOLCHAIN
           # Every test program is handed to `true`, so this builds and runs none.
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=true target/debug/xtask check --tests
       - name: Keep the build for the pull requests
