@@ -105,7 +105,7 @@ fn overworld_material_rules_match_the_server() {
         let surface = compile(&state, &settings["noise_router"]["chunk_surface_level"]).unwrap();
         let env = Arc::new(SurfaceEnv::new(
             Arc::clone(&state),
-            MaterialSystem::new(&state, 63).unwrap(),
+            Arc::new(MaterialSystem::new(&state, 63).unwrap()),
             Box::new(|x, y, z| {
                 let i = ((x >> 3) * 7 + (z >> 3) * 13 + (y >> 5) * 3).rem_euclid(40);
                 Arc::from(format!("minecraft:{}", BIOMES[java::index(i)]))

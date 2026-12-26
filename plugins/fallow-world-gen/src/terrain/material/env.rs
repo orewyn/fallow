@@ -25,7 +25,7 @@ pub struct SurfaceEnv {
     /// The seed's noises and random factories.
     pub state: Arc<RandomState>,
     /// The surface depth noise and the clay bands.
-    pub system: MaterialSystem,
+    pub system: Arc<MaterialSystem>,
     biome_at: BiomeLookup,
     preliminary_surface_at: SurfaceLookup,
     chunk_biomes: Option<Vec<Arc<str>>>,
@@ -43,7 +43,7 @@ impl SurfaceEnv {
     #[must_use]
     pub fn new(
         state: Arc<RandomState>,
-        system: MaterialSystem,
+        system: Arc<MaterialSystem>,
         biome_at: BiomeLookup,
         preliminary_surface_at: SurfaceLookup,
     ) -> Self {

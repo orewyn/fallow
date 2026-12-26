@@ -3,7 +3,7 @@
 use alloc::sync::Arc;
 
 use super::super::material::MaterialContext;
-use super::super::{Bound, ChunkBuffer, NoiseChunk, fill_chunk};
+use super::super::{ChunkBuffer, NoiseChunk, fill_chunk};
 use super::TerrainGenerator;
 use crate::biome::ChunkBiomes;
 use crate::blending;
@@ -65,10 +65,10 @@ impl TerrainGenerator {
             }
             mask
         });
-        let (env, biomes) = self.env(cx, cz)?;
+        let (env, biomes) = self.env(cx, cz);
         let mut ctx = MaterialContext::with_env(Arc::clone(&env));
         let surface = Volume::new([16, 1, 16], [cx * 16, 0, cz * 16]);
-        let levels = Bound::sample_volume(&self.chunk_surface_level, &surface);
+        let levels = self.chunk_surface_levels(&surface);
         ctx.set_preliminary_surface(levels, surface);
         ctx.set_chunk(volume);
         let mut evaluator = self.rule.compile(&mut ctx);
