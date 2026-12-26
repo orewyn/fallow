@@ -131,3 +131,54 @@ version = "0.1.0"
 request = [
     "host:display/write",
 ]
+
+[[plugin]]
+id = "fallow:commands/say"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/me"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/msg"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/seed"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/time"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
