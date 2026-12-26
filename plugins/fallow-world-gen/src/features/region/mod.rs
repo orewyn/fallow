@@ -22,7 +22,7 @@ pub use packed::PackedChunk;
 pub use random::LEVEL_RANDOM;
 pub use shared::Shared;
 
-use self::height::{prime, update_height};
+use self::height::{prime_worldgen, update_height};
 use super::heightmap::Heightmap;
 use super::registry::State;
 use crate::biome::ChunkBiomes;
@@ -121,10 +121,7 @@ impl Region {
     /// Adds a chunk as the terrain step leaves it. The `_WG` heightmaps are taken now, because
     /// no later write changes them.
     pub fn insert(&mut self, pos: (i32, i32), mut chunk: ChunkData) {
-        for map in [Heightmap::WorldSurfaceWg, Heightmap::OceanFloorWg] {
-            chunk.heightmaps[map.index()] =
-                Some(prime(&self.shared, &chunk.states, self.extent, map));
-        }
+        prime_worldgen(&self.shared, &mut chunk, self.extent);
         self.chunks.insert(pos, chunk);
     }
 
@@ -198,7 +195,7 @@ impl Region {
         };
         let at = index(extent.min_y, x, y, z);
         let old = core::mem::replace(&mut chunk.states[at], state);
-        let same_block = shared.registry.name(old) == shared.registry.name(state);
+        let same_block = shared.registry.block_index(old) == shared.registry.block_index(state);
         // A block keeps its entity (a chest its loot) when only its state changes.
         if !same_block {
             chunk.replace_block_entity([x, y, z], shared.registry.new_block_entity(state));
