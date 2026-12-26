@@ -1,0 +1,9 @@
+{
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:oak_leaves[distance=7,persistent=false]"},
+    {"at": [2, 0, 0], "state": "minecraft:oak_leaves[distance=7,persistent=true]"}
+  ],
+  "steps": [
+    {"do": "random", "at": [0, 0, 0], "times": 10}
+  ]
+}

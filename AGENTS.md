@@ -30,6 +30,7 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | Move the SDK to its latest commit | `cargo update -p orewyn-sdk`, then install `cargo orewyn` of that commit |
 | Lint | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
 | Licences, advisories (by hand) | `cargo deny check` |
+| Record vanilla for the cases of a part (by hand, accepts the EULA) | `cargo xtask record fallow-<part> --accept-eula` ([guide](docs/guides/recordings.md)) |
 | Benchmark world generation (by hand) | `cargo xtask bench-world-gen` ([guide](docs/guides/benchmarks.md)) |
 
 ## Rules

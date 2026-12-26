@@ -1,0 +1,9 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-growth --accept-eula",
+"area": [[-2,-1,-2],[6,2,2]],
+"steps": [
+ [[0,0,0,"minecraft:wheat[age=7]"]],
+ []
+]
+}

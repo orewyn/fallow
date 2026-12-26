@@ -103,7 +103,7 @@ The package `fallow` compiles the `plugin.rs` of each part, so no handler is wri
 ## How a part arrives
 
 1. orewyn has the capabilities that the part needs, in the public SDK.
-2. The code moves here from orewyn with its recorded vanilla cases.
+2. The code moves here from orewyn with its recorded vanilla cases, in the part's `tests/vanilla/` ([recordings](../guides/recordings.md)).
 3. The part passes the cases that orewyn passed.
 4. orewyn drops its copy.
 

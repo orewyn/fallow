@@ -6,6 +6,7 @@ mod check;
 mod commit_msg;
 mod hooks;
 mod merge;
+mod record;
 mod sdk;
 mod standards;
 mod workspace;
@@ -31,6 +32,9 @@ tasks:
                         given, for each seed in a release instance and report speed, CPU
                         time and memory
                         (docs/guides/benchmarks.md)
+  record <part> --accept-eula
+                        play the cases in plugins/<part>/tests/vanilla/cases in the vanilla
+                        server and write its recordings (Java 25 or newer; $JAVA picks it)
   commit-msg <file>     check a commit message (the commit-msg hook)
   install-hooks         use the git hooks in .githooks/ (cargo xtask check does this too)";
 
@@ -44,6 +48,7 @@ fn main() -> Result<()> {
         "merge" => merge::run(rest),
         "bench-world-gen" => bench_world_gen::run(rest),
         "main" => merge::main_state(rest),
+        "record" => record::run(rest),
         "commit-msg" => commit_msg::run(rest),
         "install-hooks" => hooks::install(),
         _ => bail!("unknown task {task:?}\n\n{USAGE}"),

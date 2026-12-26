@@ -12,6 +12,8 @@ proc-macro2 = "its span-locations give syn the lines"
 
 [dependencies]
 anyhow.workspace = true
+fastnbt.workspace = true
+flate2.workspace = true
 proc-macro2 = { workspace = true, features = ["span-locations"] }
 serde_json.workspace = true
 syn = { workspace = true, features = ["full", "visit"] }
