@@ -23,7 +23,7 @@ impl Cell {
     /// Whether this is the plain air block, which is what vanilla's `== AIR` tests.
     #[must_use]
     pub fn is_plain_air(&self) -> bool {
-        matches!(self, Self::Block(b) if b.as_str() == "minecraft:air")
+        matches!(self, Self::Block(b) if *b == Block::air())
     }
 }
 

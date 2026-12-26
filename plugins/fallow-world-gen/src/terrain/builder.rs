@@ -37,29 +37,33 @@ pub fn fill_column(
     let mut next_ceiling = i32::MAX;
     let mut carved_top = false;
     let (lx, lz) = (block_x & 15, block_z & 15);
-    for y in (0..=column.top_index_y).rev() {
-        let block_y = column.block_y(java::index(y));
-        let in_range = block_y >= chunk.min_y() && block_y <= chunk.max_y();
-        let carved = carving.is_some_and(|m| m.is_carved(lx, block_y, lz));
-        let cell = &column.cells[java::index(y)];
+    // Most columns are carved nowhere, so no block of theirs needs to ask.
+    let carving = carving.filter(|m| m.may_carve_column(lx, lz));
+    let is_carved = |y| carving.is_some_and(|m| m.is_carved(lx, y, lz));
+    let (min_y, max_y) = (chunk.min_y(), chunk.max_y());
+    let cells = &column.cells[..java::index(column.top_index_y + 1)];
+    for (index, cell) in cells.iter().enumerate().rev() {
+        let y = java::count(index);
+        let block_y = column.block_y(index);
+        let in_range = block_y >= min_y && block_y <= max_y;
         if cell.is_plain_air() {
             solid_above = 0;
             fluid_height = i32::MIN;
-            carved_top &= carved;
+            carved_top &= is_carved(block_y);
         } else if let Cell::Block(fluid) = cell {
             if fluid_height == i32::MIN {
                 fluid_height = block_y + 1;
             }
             if in_range {
                 chunk.set(block_x, block_y, block_z, *fluid);
-                if column.fluid_updates[java::index(y)] {
+                if column.fluid_updates[index] {
                     chunk.mark(block_x, block_y, block_z);
                 }
             }
-            carved_top &= carved;
+            carved_top &= is_carved(block_y);
         } else {
             if y <= next_ceiling {
-                next_ceiling = column.ceiling_below_index(java::index(y));
+                next_ceiling = column.ceiling_below_index(index);
             }
             solid_above += 1;
             if !in_range {
@@ -68,7 +72,7 @@ pub fn fill_column(
             let below = y - next_ceiling + 1;
             ctx.update_y(solid_above, below, fluid_height, block_y);
             let mut block = rules.try_apply(ctx, block_x, block_y, block_z);
-            if carved && !block.as_ref().is_some_and(|b| uncarvable(*b)) {
+            if is_carved(block_y) && !block.as_ref().is_some_and(|b| uncarvable(*b)) {
                 match aquifer.compute_substance(block_x, block_y, block_z, 0.0) {
                     c if c.is_plain_air() => {
                         carved_top |= solid_above == 1;

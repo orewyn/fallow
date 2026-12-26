@@ -55,6 +55,14 @@ impl CarvingMask {
         self.bits[i / 64] >> (i % 64) & 1 == 1
     }
 
+    /// `false` if no block of column `(x, z)` is carved; `true` says only that one may be.
+    #[must_use]
+    pub(crate) fn may_carve_column(&self, x: i32, z: i32) -> bool {
+        let start = self.index(x, self.min_y, z);
+        let words = start / 64..(start + self.height).div_ceil(64);
+        self.bits[words].iter().any(|w| *w != 0)
+    }
+
     /// Drops every block of the mask that `keep` refuses (`CarvingMask.applyFilter`).
     pub fn retain(&mut self, keep: impl Fn(i32, i32, i32) -> bool) {
         for (x, z) in (0..16).flat_map(|x| (0..16).map(move |z| (x, z))) {
