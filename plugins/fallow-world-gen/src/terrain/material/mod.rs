@@ -6,6 +6,7 @@
 //! `bandlands`, and `Loader` reads rules and conditions from the JSON of the vanilla data.
 
 use alloc::boxed::Box;
+use alloc::vec::Vec;
 mod bandlands;
 mod cells;
 pub mod conditions;
@@ -37,9 +38,10 @@ pub trait RuleEvaluator {
     /// The block for the solid cell at `(x, y, z)`, or `None` to leave it to the next rule.
     fn try_apply(&mut self, ctx: &MaterialContext, x: i32, y: i32, z: i32) -> Option<Block>;
 
-    /// Whether the rule gives no block anywhere in the chunk, so that it can be left out.
-    fn never(&self) -> bool {
-        false
+    /// The steps of a rule that is a program of them, taken out so that the rule around it
+    /// can join them to its own.
+    fn take_ops(&mut self) -> Option<Vec<rules::Op>> {
+        None
     }
 }
 

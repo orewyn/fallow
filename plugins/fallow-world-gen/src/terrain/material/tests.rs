@@ -98,14 +98,13 @@ fn a_condition_that_is_constant_in_the_chunk_is_compiled_away() {
         })
     };
     let mut ctx = MaterialContext::new();
-    let nothing = SequenceRule(vec![when(false, "minecraft:dirt")]).compile(&mut ctx);
-    assert!(nothing.never());
+    let mut nothing = SequenceRule(vec![when(false, "minecraft:dirt")]).compile(&mut ctx);
+    assert!(nothing.take_ops().is_some_and(|ops| ops.is_empty()));
     let rule = SequenceRule(vec![
         when(false, "minecraft:dirt"),
         when(true, "minecraft:stone"),
     ]);
     let mut eval = rule.compile(&mut ctx);
-    assert!(!eval.never());
     assert_eq!(
         eval.try_apply(&ctx, 0, 0, 0),
         Some(Block::new("minecraft:stone"))
