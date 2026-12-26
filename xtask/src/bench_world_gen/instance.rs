@@ -13,8 +13,8 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail, ensure};
 
-use super::Built;
 use super::report::Sample;
+use super::{Built, FALLOW};
 
 /// The clock ticks of `/proc/<pid>/stat` in a second, fixed by the Linux ABI.
 const TICKS_PER_SECOND: f64 = 100.0;
@@ -107,7 +107,22 @@ impl Instance {
     }
 }
 
-fn config(data: &Path, seed: u64) -> String {
+/// The world to generate: `size` by `size` chunks.
+pub(super) struct World<'a> {
+    pub(super) generator: &'a str,
+    pub(super) seed: u64,
+    pub(super) size: u32,
+}
+
+fn config(data: &Path, world: &World) -> String {
+    let World {
+        generator, seed, ..
+    } = *world;
+    let limits = if generator == FALLOW {
+        "[plugins.\"fallow:world-gen\"]\nraise-limits = true\n"
+    } else {
+        ""
+    };
     format!(
         r#"data-dir = "{}"
 bind = "127.0.0.1"
@@ -117,11 +132,9 @@ online-mode = false
 [plugins]
 dir = "plugins"
 
-[plugins."fallow:world-gen"]
-raise-limits = true
-
+{limits}
 [worlds."orewyn:world"]
-generator = "fallow:world-gen"
+generator = "{generator}"
 lighting = "vanilla:lighting"
 storage = "vanilla:anvil"
 path = "world"
@@ -132,15 +145,17 @@ spawn = [0.5, 80.0, 0.5]
     )
 }
 
-/// Generates a square of `size` by `size` chunks of the world of `seed` in a
-/// new instance in `folder`, which is emptied first.
-pub(super) fn measure(built: &Built, folder: &Path, seed: u64, size: u32) -> Result<Sample> {
+/// Generates `world` in a new instance in `folder`, which is emptied first.
+pub(super) fn measure(built: &Built, folder: &Path, world: &World) -> Result<Sample> {
+    let World { seed, size, .. } = *world;
     if folder.exists() {
         fs::remove_dir_all(folder)?;
     }
     fs::create_dir_all(folder.join("plugins"))?;
-    fs::copy(&built.package, folder.join("plugins/fallow-world-gen.wasm"))?;
-    fs::write(folder.join("orewyn.toml"), config(&built.data, seed))?;
+    if world.generator == FALLOW {
+        fs::copy(&built.package, folder.join("plugins/fallow-world-gen.wasm"))?;
+    }
+    fs::write(folder.join("orewyn.toml"), config(&built.data, world))?;
     let mut instance = Instance::start(built, folder)?;
     instance.wait_for("listening")?;
     // Around the block where four chunks meet, the square that ends one block

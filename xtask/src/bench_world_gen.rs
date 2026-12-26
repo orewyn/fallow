@@ -17,8 +17,13 @@ use report::Sample;
 mod instance;
 mod report;
 
+/// The generator of fallow. Any other ID names one that the instance holds itself.
+const FALLOW: &str = "fallow:world-gen";
+
 /// What to measure.
 struct Options {
+    /// The generator of the world.
+    generator: String,
     /// The first seed; the others follow it.
     first_seed: u64,
     /// How many seeds, one world each.
@@ -30,19 +35,25 @@ struct Options {
 impl Options {
     fn parse(args: &[String]) -> Result<Self> {
         let mut options = Self {
+            generator: FALLOW.to_owned(),
             first_seed: 1,
             seeds: 50,
-            size: 128,
+            size: 32,
         };
         for pair in args.chunks(2) {
             let [flag, value] = pair else {
                 bail!("{pair:?} needs a value");
             };
-            let number: u64 = value.parse().with_context(|| format!("{flag} {value}"))?;
+            let number = || {
+                value
+                    .parse::<u64>()
+                    .with_context(|| format!("{flag} {value}"))
+            };
             match flag.as_str() {
-                "--first-seed" => options.first_seed = number,
-                "--seeds" => options.seeds = number,
-                "--size" => options.size = u32::try_from(number)?,
+                "--generator" => options.generator.clone_from(value),
+                "--first-seed" => options.first_seed = number()?,
+                "--seeds" => options.seeds = number()?,
+                "--size" => options.size = u32::try_from(number()?)?,
                 _ => bail!("unknown option {flag}"),
             }
         }
@@ -71,8 +82,9 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     let folder = root.join("target/bench-world-gen");
     fs::create_dir_all(&folder)?;
     let results = folder.join(format!(
-        "{}-{}x{}.jsonl",
+        "{}-{}-{}x{}.jsonl",
         commit(&sdk_checkout(&root)?)?,
+        options.generator.replace([':', '/'], "-"),
         options.size,
         options.size
     ));
@@ -82,7 +94,12 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
         if samples.iter().any(|s| s.seed == seed) {
             continue;
         }
-        let sample = instance::measure(&built, &folder.join("run"), seed, options.size)
+        let world = instance::World {
+            generator: &options.generator,
+            seed,
+            size: options.size,
+        };
+        let sample = instance::measure(&built, &folder.join("run"), &world)
             .with_context(|| format!("seed {seed}, log in {}", folder.join("run").display()))?;
         eprintln!("{sample}");
         append(&results, &sample)?;

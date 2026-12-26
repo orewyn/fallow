@@ -24,9 +24,10 @@ tasks:
   merge <number>        squash merge a pull request, unless main is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
-  bench-world-gen [--seeds N] [--first-seed N] [--size CHUNKS]
-                        pregenerate an overworld with fallow:world-gen for each seed in a
-                        release instance and report speed, CPU time and memory
+  bench-world-gen [--generator ID] [--seeds N] [--first-seed N] [--size CHUNKS]
+                        pregenerate an overworld with fallow:world-gen, or the generator
+                        given, for each seed in a release instance and report speed, CPU
+                        time and memory
                         (docs/guides/benchmarks.md)
   commit-msg <file>     check a commit message (the commit-msg hook)
   install-hooks         use the git hooks in .githooks/ (cargo xtask check does this too)";
