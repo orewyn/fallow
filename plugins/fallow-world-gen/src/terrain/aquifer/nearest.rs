@@ -1,7 +1,8 @@
 //! The four aquifer centres nearest to a block.
 //!
 //! All blocks of a box of 16 by 12 by 16 have the same twelve candidates, and the fill walks
-//! such a box block after block, so the candidates are kept for the next block.
+//! such a box block after block, so the candidates are kept for the next block. A column is
+//! walked from block to block too, so the horizontal part of each distance is kept with them.
 
 use super::noise_based::{NoiseBasedAquifer, grid_x, grid_y};
 use crate::math::java;
@@ -10,6 +11,10 @@ use crate::math::java;
 #[derive(Default)]
 pub(super) struct Candidates {
     anchor: Option<[i32; 3]>,
+    /// The `[x, z]` that `flat` is for.
+    column: Option<[i32; 2]>,
+    /// For each centre, the key of `nearest` without the vertical part of the distance.
+    flat: [u32; 12],
     x: [i32; 12],
     y: [i32; 12],
     z: [i32; 12],
@@ -24,22 +29,21 @@ impl NoiseBasedAquifer {
         if self.candidates.anchor != Some(anchor) {
             self.gather(anchor);
         }
-        let c = &self.candidates;
-        // A distance and, below it, the order in which vanilla's loop saw the centre,
-        // reversed: of equal distances the later one is nearer. The distances of
-        // neighbouring cells are far below the 28 bits that are left.
-        let mut keys = [0_u32; 12];
-        for (i, key) in keys.iter_mut().enumerate() {
-            let (dx, dy, dz) = (c.x[i] - bx, c.y[i] - by, c.z[i] - bz);
-            let distance = dx * dx + dy * dy + dz * dz;
-            *key = (distance.cast_unsigned() << 4) | (15 - java::count(i).cast_unsigned());
+        if self.candidates.column != Some([bx, bz]) {
+            self.candidates.flatten(bx, bz);
         }
+        let c = &self.candidates;
         let mut best = [u32::MAX; 4];
-        for mut key in keys {
-            for slot in &mut best {
-                let nearer = key.min(*slot);
-                key = key.max(*slot);
-                *slot = nearer;
+        for (&flat, &y) in c.flat.iter().zip(&c.y) {
+            let dy = y - by;
+            let mut key = flat + ((dy * dy).cast_unsigned() << 4);
+            // Keys are all different, so one past the fourth changes nothing.
+            if key < best[3] {
+                for slot in &mut best {
+                    let nearer = key.min(*slot);
+                    key = key.max(*slot);
+                    *slot = nearer;
+                }
             }
         }
         (
@@ -63,5 +67,20 @@ impl NoiseBasedAquifer {
             }
         }
         self.candidates.anchor = Some(anchor);
+        self.candidates.column = None;
+    }
+}
+
+impl Candidates {
+    /// A distance and, below it, the order in which vanilla's loop saw the centre,
+    /// reversed: of equal distances the later one is nearer. The distances of neighbouring
+    /// cells are far below the 28 bits that are left.
+    fn flatten(&mut self, bx: i32, bz: i32) {
+        for (i, flat) in self.flat.iter_mut().enumerate() {
+            let (dx, dz) = (self.x[i] - bx, self.z[i] - bz);
+            let distance = dx * dx + dz * dz;
+            *flat = (distance.cast_unsigned() << 4) | (15 - java::count(i).cast_unsigned());
+        }
+        self.column = Some([bx, bz]);
     }
 }
