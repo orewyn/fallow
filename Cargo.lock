@@ -1023,14 +1023,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-world-gen-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-world-gen",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
