@@ -9,12 +9,9 @@ use orewyn::chunks::behaviour::{BlockView, Pos, Side};
 use orewyn::chunks::game_rules::FIRE_SPREAD_RADIUS_AROUND_PLAYER;
 use orewyn::chunks::ticks::{Cause, Change, Reaction, TickPriority, TickRandom};
 
+use crate::fire::Burning;
 use crate::flame::{SIDES, age, aged, beside_fuel, delay, odds};
 use fallow_world_gen::running::World;
-
-// ponytail: every world burns as on normal difficulty. Upgrade path: read the world's
-// difficulty through `BlockView` with issue 221.
-const DIFFICULTY: u32 = 2;
 
 /// The world as it will be once the changes of this tick are applied.
 struct Pending<'a> {
@@ -45,7 +42,13 @@ fn near_rain(w: &World<'_>, pos: Pos) -> bool {
 }
 
 /// One tick of a flame.
-pub(crate) fn tick(w: &World<'_>, pos: Pos, state: State, random: &mut TickRandom) -> Reaction {
+pub(crate) fn tick(
+    w: &World<'_>,
+    pos: Pos,
+    state: State,
+    random: &mut TickRandom,
+    burning: Burning,
+) -> Reaction {
     let mut reaction = Reaction {
         ticks: vec![(pos, delay(random.next_below(10)), TickPriority::Normal)],
         ..Reaction::default()
@@ -54,10 +57,7 @@ pub(crate) fn tick(w: &World<'_>, pos: Pos, state: State, random: &mut TickRando
         return reaction;
     }
     let below = w.get(Side::Down.from(pos));
-    // ponytail: the tag of the overworld, also in the Nether and the End, where only bedrock
-    // of the End differs. Upgrade path: the dimension type over the SDK.
-    let forever = "infiniburn_overworld";
-    let forever = w.tagged(below, forever);
+    let forever = w.tagged(below, burning.forever);
     let held = w.sturdy(below, Side::Up);
     let age = age(w, state);
     let fuelled = beside_fuel(w, pos);
@@ -92,7 +92,13 @@ pub(crate) fn tick(w: &World<'_>, pos: Pos, state: State, random: &mut TickRando
     };
     let humid = w.humid(pos);
     burn_neighbours(w, &mut pending, pos, age, humid, random);
-    catch(w, &mut pending, pos, age, humid, random);
+    catch(
+        w,
+        &mut pending,
+        pos,
+        (age, humid, burning.difficulty),
+        random,
+    );
     reaction.changes = pending
         .changes
         .into_iter()
@@ -150,8 +156,7 @@ fn catch(
     w: &World<'_>,
     pending: &mut Pending<'_>,
     [x, y, z]: Pos,
-    age: u32,
-    humid: bool,
+    (age, humid, difficulty): (u32, bool, u32),
     random: &mut TickRandom,
 ) {
     for dx in -1..=1 {
@@ -169,7 +174,7 @@ fn catch(
                 if lure == 0 {
                     continue;
                 }
-                let mut chance = (lure + 40 + DIFFICULTY * 7) / (age + 30);
+                let mut chance = (lure + 40 + difficulty * 7) / (age + 30);
                 if humid {
                     chance /= 2;
                 }
