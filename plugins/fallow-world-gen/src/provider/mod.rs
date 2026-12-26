@@ -18,6 +18,7 @@ mod order;
 mod place;
 mod preset;
 mod saved;
+mod served;
 mod spawn;
 mod structures;
 
@@ -38,7 +39,7 @@ use crate::terrain::TerrainGenerator;
 /// Seed, whether structures shape the terrain, and chunk position.
 type Key3 = (i64, bool, (i32, i32));
 
-/// The most undecorated chunks kept, about 60 MB for the overworld.
+/// The most undecorated chunks kept, about 10 MB for the overworld.
 const KEPT_TERRAIN: usize = 1024;
 /// The most decorations kept, about 130 MB: those of an area of about 45 by 45 chunks. One
 /// that was dropped is made again, the same, when it is needed.
