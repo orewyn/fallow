@@ -867,6 +867,7 @@ name = "fallow"
 version = "0.0.1"
 dependencies = [
  "fallow-copper",
+ "fallow-daylight",
  "fallow-fire",
  "fallow-growth",
  "fallow-hunger",

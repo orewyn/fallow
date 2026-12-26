@@ -27,6 +27,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -54,6 +57,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -78,6 +84,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -180,6 +189,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -214,6 +226,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -286,6 +301,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -310,6 +328,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -450,6 +471,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -474,6 +498,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -498,6 +525,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -578,6 +608,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -602,6 +635,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -636,8 +672,16 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
+
+# The worlds whose day and weather it runs.
+[plugin.events."orewyn:world/loaded"]
+
+[plugin.events."orewyn:world/unloaded"]
 
 [[plugin]]
 id = "fallow:portals"
@@ -660,6 +704,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -692,6 +739,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -719,6 +769,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -743,6 +796,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -767,6 +823,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -791,6 +850,9 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -815,5 +877,8 @@ request = [
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
