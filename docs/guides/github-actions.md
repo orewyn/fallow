@@ -14,7 +14,7 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 
 The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both once for each commit of the SDK, and the cache keeps them.
 
-A new push to a pull request ends its older run, and so does its merge.
+A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs, so the build for the pull requests stays fresh while a full suite runs. `Result` runs in pull requests only.
 
 Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow when main has not finished a run with the same `Cargo.lock`, and after a change that everything depends on, such as a new commit of the SDK.
 
