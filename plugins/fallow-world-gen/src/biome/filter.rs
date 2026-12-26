@@ -136,7 +136,7 @@ impl Node {
     }
 
     /// [`Self::distance_below`] without the depth.
-    fn flat_distance_below(&self, target: &[i64; 7], bound: i64) -> Option<i64> {
+    pub(super) fn flat_distance_below(&self, target: &[i64; 7], bound: i64) -> Option<i64> {
         let mut total = 0;
         for (i, (p, t)) in self.space().iter().zip(target).enumerate() {
             if i != DEPTH {
