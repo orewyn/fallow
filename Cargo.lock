@@ -866,6 +866,7 @@ dependencies = [
 name = "fallow"
 version = "0.0.1"
 dependencies = [
+ "fallow-hunger",
  "fallow-loot",
  "fallow-statistics",
  "fallow-world-gen",
@@ -964,7 +965,9 @@ dependencies = [
 name = "fallow-hunger"
 version = "0.0.1"
 dependencies = [
+ "libm",
  "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]
