@@ -1,4 +1,5 @@
-//! A [`PackedChunk`] as bytes. Blocks go as runs of one state.
+//! A [`PackedChunk`] as bytes. Blocks go as runs of one state, in a few bytes each: the
+//! smaller a chunk is, the more of them the shared cache holds.
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;
@@ -7,31 +8,18 @@ use super::PackedChunk;
 use crate::biome::ChunkBiomes;
 use crate::cache::Shareable;
 use crate::features::region::section::{SECTION, Section};
-use crate::features::registry::State;
 use crate::wire::{Reader, Writer};
 
 fn write_section(to: &mut Writer, section: &Section) {
     let mut states = [0; SECTION];
     section.unpack_into(&mut states);
-    let runs: Vec<(usize, State)> = states
-        .chunk_by(|a, b| a == b)
-        .map(|run| (run.len(), run[0]))
-        .collect();
-    to.list(runs.iter(), |to, &(len, state)| {
-        to.len(len);
-        to.u32(state);
-    });
+    to.runs(&states);
 }
 
 fn read_section(from: &mut Reader<'_>) -> Option<Section> {
     let mut states = [0; SECTION];
-    let mut filled = 0_usize;
-    for _ in 0..from.len()? {
-        let end = filled.checked_add(from.len()?)?;
-        states.get_mut(filled..end)?.fill(from.u32()?);
-        filled = end;
-    }
-    (filled == SECTION).then(|| Section::pack(&states))
+    from.runs(&mut states)?;
+    Some(Section::pack(&states))
 }
 
 impl Shareable for PackedChunk {

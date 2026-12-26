@@ -123,7 +123,11 @@ fn config(data: &Path, world: &World) -> String {
         ..
     } = *world;
     let limits = if generator == FALLOW {
-        "[plugins.\"fallow:world-gen\"]\nraise-limits = true\n"
+        concat!(
+            "[plugins.\"fallow:world-gen\"]\nraise-limits = true\n",
+            "permissions.approved = [\"host:cache/use\", \"host:old-chunks/read\", ",
+            "\"host:vanilla-data/read\"]\n",
+        )
     } else {
         ""
     };
@@ -198,4 +202,32 @@ pub(super) fn measure(built: &Built, folder: &Path, world: &World) -> Result<Sam
         peak_mib,
         stop_seconds: stopping.elapsed().as_secs_f64(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::{FALLOW, World, config};
+
+    /// The instance did not start: a plugin stays off until the config approves what it asks for.
+    #[test]
+    fn the_config_approves_every_permission_of_the_plugin() {
+        let manifest = include_str!("../../../plugins/fallow-world-gen/orewyn.toml");
+        let request = manifest.lines().find(|line| line.starts_with("request = "));
+        let asked = request.unwrap_or_default().split('"').skip(1).step_by(2);
+        let written = config(
+            Path::new("data"),
+            &World {
+                generator: FALLOW,
+                seed: 1,
+                size: 2,
+                threads: 0,
+            },
+        );
+        assert!(asked.clone().count() > 0);
+        for permission in asked {
+            assert!(written.contains(permission), "{permission}");
+        }
+    }
 }
