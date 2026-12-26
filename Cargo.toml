@@ -13,6 +13,7 @@ publish = false
 # Every external dependency is stated here once; a crate takes it with
 # `workspace = true`. `cargo xtask check` enforces that.
 [workspace.dependencies]
+allocation-counter = "0.8.1"
 anyhow = "1.0.105"
 fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
 fallow-statistics = { path = "plugins/fallow-statistics", features = ["library"] }
