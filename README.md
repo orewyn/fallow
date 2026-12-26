@@ -27,7 +27,7 @@ cargo install --git https://github.com/orewyn/orewyn orewyn --bin cargo-orewyn -
 
 The tests run a real instance, which needs Minecraft's data: the first `cargo xtask check --changed` extracts it into the SDK's checkout, which needs Java 25 or newer (`JAVA=<path>` picks it). `cargo orewyn test` in the folder of a plugin works after that.
 
-`cargo orewyn build` writes the packages to `target/orewyn/`. Copy `fallow.wasm` into the `plugins/` folder of an instance for every part, or `fallow-<part>.wasm` for one part. An instance that has both does not start.
+`cargo orewyn build --release` writes the packages to `target/orewyn/`. Without `--release` world generation is many times slower. Copy `fallow.wasm` into the `plugins/` folder of an instance for every part, or `fallow-<part>.wasm` for one part. An instance that has both does not start.
 
 ```sh
 cargo xtask check --changed
