@@ -3,26 +3,20 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use super::{PackedChunk, SECTION, Section, pack};
+use super::PackedChunk;
 use crate::biome::ChunkBiomes;
 use crate::cache::Shareable;
+use crate::features::region::section::{SECTION, Section};
 use crate::features::registry::State;
 use crate::wire::{Reader, Writer};
 
 fn write_section(to: &mut Writer, section: &Section) {
-    let states: Vec<State> = match section {
-        Section::Uniform(state) => return write_runs(to, &[(SECTION, *state)]),
-        Section::Narrow(s) => s.iter().map(|s| State::from(*s)).collect(),
-        Section::Wide(s) => s.to_vec(),
-    };
+    let mut states = [0; SECTION];
+    section.unpack_into(&mut states);
     let runs: Vec<(usize, State)> = states
         .chunk_by(|a, b| a == b)
         .map(|run| (run.len(), run[0]))
         .collect();
-    write_runs(to, &runs);
-}
-
-fn write_runs(to: &mut Writer, runs: &[(usize, State)]) {
     to.list(runs.iter(), |to, &(len, state)| {
         to.len(len);
         to.u32(state);
@@ -30,15 +24,14 @@ fn write_runs(to: &mut Writer, runs: &[(usize, State)]) {
 }
 
 fn read_section(from: &mut Reader<'_>) -> Option<Section> {
-    let mut states = Vec::with_capacity(SECTION);
+    let mut states = [0; SECTION];
+    let mut filled = 0_usize;
     for _ in 0..from.len()? {
-        let end = states.len().checked_add(from.len()?)?;
-        if end > SECTION {
-            return None;
-        }
-        states.resize(end, from.u32()?);
+        let end = filled.checked_add(from.len()?)?;
+        states.get_mut(filled..end)?.fill(from.u32()?);
+        filled = end;
     }
-    (states.len() == SECTION).then(|| pack(&states))
+    (filled == SECTION).then(|| Section::pack(&states))
 }
 
 impl Shareable for PackedChunk {

@@ -11,6 +11,7 @@ use orewyn::chunks::provider::{NeighbourRef, WorldCtx, WorldGenerator as _};
 use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Status, StatusPlan};
 
 use crate::cache::Cache;
+use crate::features::block_report;
 use crate::fs::{PathBuf, read_to_string};
 use crate::provider::VanillaGenerator;
 use crate::stem::Stem;
@@ -119,8 +120,7 @@ impl Generators {
 
 /// The registries that the instance built from the same files, so the IDs are the same.
 fn registries(root: &PathBuf) -> Result<(Arc<BlockRegistry>, BiomeRegistry), String> {
-    let report = read_to_string(root.join("reports/blocks.json"))?;
-    let blocks = BlockRegistry::from_report(&report).map_err(|e| e.to_string())?;
+    let blocks = block_report(root).map_err(|e| e.to_string())?;
     let network = read_to_string(root.join("network.json"))?;
     let network: serde_json::Value = serde_json::from_str(&network).map_err(|e| e.to_string())?;
     let biomes = network["registries"]["minecraft:worldgen/biome"]
@@ -129,7 +129,7 @@ fn registries(root: &PathBuf) -> Result<(Arc<BlockRegistry>, BiomeRegistry), Str
         .iter()
         .filter_map(|name| name.as_str().map(String::from))
         .collect();
-    Ok((Arc::new(blocks), BiomeRegistry::new(biomes)))
+    Ok((blocks, BiomeRegistry::new(biomes)))
 }
 
 #[cfg(test)]

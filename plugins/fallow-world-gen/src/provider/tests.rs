@@ -12,10 +12,12 @@ use orewyn::chunks::{
 use super::VanillaGenerator;
 use crate::{math::java, stem::Stem};
 
+mod biomes;
 mod budget;
 mod cost;
 mod features;
 mod order;
+mod packed;
 mod reference;
 mod shared;
 

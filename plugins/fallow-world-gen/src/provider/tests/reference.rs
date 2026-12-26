@@ -86,6 +86,13 @@ fn compare(stem: Stem, dimension: Dimension, chunks: &[(i32, i32, u32)]) {
         }
         fill_each(&mut want, &buffer, &biomes, &blocks, &registry);
         convert::fill(&mut got, &buffer, &biomes, &blocks, &registry).unwrap();
+        // The stored form: a section of one biome is filled as one value at once, where
+        // writing block by block gets there when the chunk is packed.
+        for chunk in [&mut want, &mut got] {
+            for section in &mut chunk.sections {
+                section.biomes.pack();
+            }
+        }
         assert_eq!(got.sections, want.sections, "chunk {cx} {cz}");
     }
 }

@@ -77,7 +77,7 @@ impl VanillaGenerator {
                     && self.terrain.state(&local.share, key) == State::Missing
                     && self.terrain.claim(&local.share, key)
                 {
-                    self.undecorated(local, structures, pos)?;
+                    self.packed(local, structures, pos)?;
                 }
             }
         }

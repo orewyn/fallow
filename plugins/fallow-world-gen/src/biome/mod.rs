@@ -34,4 +34,5 @@ pub use provider::{BiomeContext, BiomeProvider, BiomeSourceFactory, MultiNoise};
 pub use search::SearchMemory;
 pub use temperature::BiomeTemperature;
 pub use tree::BiomeSource;
+pub(crate) use zoom::add_distinct;
 pub use zoom::{ChunkBiomes, obfuscate_seed};

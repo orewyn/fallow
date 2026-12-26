@@ -18,6 +18,7 @@ mod order;
 mod place;
 mod preset;
 mod saved;
+mod served;
 mod spawn;
 mod store;
 mod structures;
@@ -42,12 +43,12 @@ use crate::terrain::TerrainGenerator;
 /// Seed, whether structures shape the terrain, and chunk position.
 type Key3 = (i64, bool, (i32, i32));
 
-/// The most undecorated chunks and decorations that a generator keeps: about 60 MB and 130 MB
+/// The most undecorated chunks and decorations that a generator keeps: about 10 MB and 130 MB
 /// for the overworld, the decorations of an area of about 45 by 45 chunks. One that was dropped
 /// is made again, the same, when it is needed.
 const KEPT: (usize, usize) = (1024, 2048);
 /// The same with a shared cache, which holds what one call does not need.
-const KEPT_WITH_CACHE: (usize, usize) = (128, 256);
+const KEPT_WITH_CACHE: (usize, usize) = (256, 256);
 
 /// Data directory, stem ID, preset, seed, whether structures shape the terrain, and the
 /// old chunks that it blends with and the cache that it shares, by their addresses: two worlds
