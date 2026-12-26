@@ -11,7 +11,7 @@ use crate::features::PackedChunk;
 fn kept_bytes(g: &VanillaGenerator, seed: i64, pos: (i32, i32)) -> i64 {
     let terrain = g
         .terrain
-        .get_or_make((seed, true, pos), || Err("not made".into()))
+        .get_or_make(&None, (seed, true, pos), || Err("not made".into()))
         .unwrap();
     let chunk = terrain.unpack(Vec::new());
     let mut packed = None;

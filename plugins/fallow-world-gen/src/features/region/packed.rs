@@ -12,6 +12,8 @@ use super::section::{SECTION, Section};
 use crate::biome::ChunkBiomes;
 use crate::features::registry::State;
 
+mod wire;
+
 /// A chunk as the terrain step leaves it, with its `_WG` heightmaps and no other.
 pub struct PackedChunk {
     sections: Vec<Section>,

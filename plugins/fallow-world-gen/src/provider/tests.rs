@@ -19,6 +19,7 @@ mod features;
 mod order;
 mod packed;
 mod reference;
+mod shared;
 
 fn setup() -> Option<(VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry)> {
     setup_stem(Stem::OVERWORLD)

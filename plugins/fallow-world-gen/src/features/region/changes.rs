@@ -8,6 +8,8 @@ use orewyn::chunks::Compound;
 use super::{ChunkData, Journal, StructureEntity};
 use crate::features::registry::State;
 
+mod wire;
+
 /// The blocks, block entities and notes that differ, and the post processing marks and
 /// entities that were added.
 ///
@@ -162,7 +164,7 @@ mod tests {
         after.entities.push(StructureEntity::ItemFrame {
             block: [1, 2, 3],
             facing: 3,
-            item: "minecraft:elytra",
+            item: "minecraft:elytra".into(),
         });
         let changes = after.finish(mark);
         before.apply(&changes);

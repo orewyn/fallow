@@ -40,6 +40,9 @@ impl VanillaGenerator {
             self.biomes.clone(),
         );
         made.preset = preset;
+        if let Some(cache) = &self.cache {
+            made = made.sharing(Arc::clone(cache));
+        }
         made
     }
 

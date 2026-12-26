@@ -20,7 +20,9 @@ mod preset;
 mod saved;
 mod served;
 mod spawn;
+mod store;
 mod structures;
+mod work;
 
 use crate::fs::PathBuf;
 use crate::sync::RefCell;
@@ -29,8 +31,10 @@ use alloc::collections::BTreeMap;
 use alloc::sync::Arc;
 
 use orewyn::chunks::{BiomeRegistry, BlockRegistry, Preset};
+use sha2::{Digest as _, Sha256};
 
 use crate::blending::OldTerrain;
+use crate::cache::Cache;
 use crate::features::{Decoration, FeatureWorld, PackedChunk};
 use crate::stem::Stem;
 use crate::structure::{Catalog, WorldStructures};
@@ -39,16 +43,17 @@ use crate::terrain::TerrainGenerator;
 /// Seed, whether structures shape the terrain, and chunk position.
 type Key3 = (i64, bool, (i32, i32));
 
-/// The most undecorated chunks kept, about 10 MB for the overworld.
-const KEPT_TERRAIN: usize = 1024;
-/// The most decorations kept, about 130 MB: those of an area of about 45 by 45 chunks. One
-/// that was dropped is made again, the same, when it is needed.
-const KEPT_DECORATIONS: usize = 2048;
+/// The most undecorated chunks and decorations that a generator keeps: about 10 MB and 130 MB
+/// for the overworld, the decorations of an area of about 45 by 45 chunks. One that was dropped
+/// is made again, the same, when it is needed.
+const KEPT: (usize, usize) = (1024, 2048);
+/// The same with a shared cache, which holds what one call does not need.
+const KEPT_WITH_CACHE: (usize, usize) = (256, 256);
 
 /// Data directory, stem ID, preset, seed, whether structures shape the terrain, and the
-/// old chunks that it blends with, by their address: two worlds of one ID are two sets of
-/// chunks. What is kept holds its chunks, so the address is not given out again.
-type Key = (PathBuf, &'static str, Preset, i64, bool, Option<usize>);
+/// old chunks that it blends with and the cache that it shares, by their addresses: two worlds
+/// of one ID are two sets of chunks. What is kept holds both, so no address is given out again.
+type Key = (PathBuf, &'static str, Preset, i64, bool, [Option<usize>; 2]);
 
 /// The generators made so far, by [`Key`]. A plugin instance has one thread, so these are the
 /// generators of one worker ([ADR 0125](https://github.com/orewyn/orewyn/blob/main/docs/adr/0125-the-vanilla-overworld-provider.md)).
@@ -61,6 +66,8 @@ struct Local {
     world: RefCell<FeatureWorld>,
     /// The structures, in a world that has them; `world` places their pieces.
     structures: Option<Arc<WorldStructures>>,
+    /// The cache of the copies, and the keys of this world in it.
+    share: store::Share,
 }
 
 /// The generator of one stem, such as `vanilla:overworld`.
@@ -71,12 +78,13 @@ pub struct VanillaGenerator {
     biomes: BiomeRegistry,
     /// The structure data, read once and shared by the workers.
     catalog: OnceLock<Result<Arc<Catalog>, String>>,
-    /// Undecorated chunks, shared by the workers: each is read by the decoration of the 9
-    /// chunks around it, and its terrain costs far more than keeping it.
-    terrain: memo::Memo<Key3, PackedChunk>,
-    /// What decorating each chunk changed, shared by the workers, so that a chunk is decorated
-    /// once.
-    decorations: memo::Memo<Key3, Decoration>,
+    /// Undecorated chunks: each is read by the decoration of the 9 chunks around it, and its
+    /// terrain costs far more than keeping it.
+    terrain: store::Store<PackedChunk>,
+    /// What decorating each chunk changed, so that a chunk is decorated once.
+    decorations: store::Store<Decoration>,
+    /// The cache that the copies of the plugin share, if it was given one.
+    cache: Option<Arc<dyn Cache>>,
     /// The preset of the worlds that this generator serves; [`Self::of`] picks it.
     preset: Preset,
     /// The generators of the other presets, made on first use.
@@ -113,13 +121,32 @@ impl VanillaGenerator {
             blocks,
             biomes,
             catalog: OnceLock::new(),
-            terrain: memo::Memo::new(KEPT_TERRAIN),
-            decorations: memo::Memo::new(KEPT_DECORATIONS),
+            terrain: store::Store::new(0, KEPT.0),
+            decorations: store::Store::new(1, KEPT.1),
+            cache: None,
             preset: Preset::Normal,
             presets: Mutex::default(),
             blended: Mutex::default(),
             old: None,
         }
+    }
+
+    /// Shares what this generator makes with the other copies through `cache`.
+    #[must_use]
+    pub fn sharing(mut self, cache: Arc<dyn Cache>) -> Self {
+        self.terrain = store::Store::new(0, KEPT_WITH_CACHE.0);
+        self.decorations = store::Store::new(1, KEPT_WITH_CACHE.1);
+        self.cache = Some(cache);
+        self
+    }
+
+    /// The cache and the keys of the world of `seed`: a hash of everything but the position
+    /// that a chunk depends on. Two worlds that blend with old chunks have two sets of keys.
+    fn share(&self, seed: i64, structures: bool) -> store::Share {
+        let cache = Arc::clone(self.cache.as_ref()?);
+        let world = self.old.as_ref().map(|old| old.world());
+        let of = (self.stem.id, &self.preset, seed, structures, world);
+        Some((cache, Sha256::digest(format!("{of:?}")).into()))
     }
 
     /// How many chunk decorations this generator has run.
@@ -136,6 +163,16 @@ impl VanillaGenerator {
         self.with_local(seed, false, |local| Ok(f(local.world.borrow().terrain())))?
     }
 
+    /// What [`Key`] tells the old chunks and the cache of this generator by.
+    fn addresses(&self) -> [Option<usize>; 2] {
+        let old = self.old.as_ref().map(|old| Arc::as_ptr(old).addr());
+        let cache = self.cache.as_ref();
+        [
+            old,
+            cache.map(|cache| Arc::as_ptr(cache).cast::<()>().addr()),
+        ]
+    }
+
     /// Runs `f` with this worker's state for `seed`, making it on first use.
     fn with_local<T>(
         &self,
@@ -150,7 +187,7 @@ impl VanillaGenerator {
             self.preset.clone(),
             seed,
             structures,
-            self.old.as_ref().map(|old| Arc::as_ptr(old).addr()),
+            self.addresses(),
         );
         let known = LOCAL.lock().get(&key).map(Arc::clone);
         let found = if let Some(found) = known {
@@ -159,11 +196,13 @@ impl VanillaGenerator {
             let old = self.old.clone();
             let mut world = FeatureWorld::for_world(&self.dir, self.stem, seed, &self.preset, old)
                 .map_err(|e| format!("{id}: {e}"))?;
+            let share = self.share(seed, structures);
             let structures = self.structures_of(&mut world, structures)?;
             let made = Arc::new(Local {
                 seed,
                 world: RefCell::new(world),
                 structures,
+                share,
             });
             LOCAL.lock().insert(key, Arc::clone(&made));
             made
