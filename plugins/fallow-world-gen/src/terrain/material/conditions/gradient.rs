@@ -3,6 +3,7 @@
 use crate::random::{PositionalFactory, RandomSource, WorldFactory};
 use crate::terrain::material::{ConditionEvaluator, MaterialCondition, MaterialContext};
 use alloc::boxed::Box;
+use alloc::vec::Vec;
 
 /// `vertical_gradient`.
 pub struct VerticalGradient {
@@ -31,6 +32,15 @@ struct Eval {
 }
 
 impl ConditionEvaluator for Eval {
+    fn deep(&self, (lo, hi): (i32, i32)) -> Option<bool> {
+        let (all, none) = (hi <= self.true_at, lo > self.true_at && lo >= self.false_at);
+        (all || none).then_some(all)
+    }
+
+    fn deep_edges(&self, edges: &mut Vec<i32>) {
+        edges.extend([self.true_at.saturating_add(1), self.false_at]);
+    }
+
     fn test(&mut self, ctx: &MaterialContext) -> bool {
         // Most blocks are outside the gradient and need two comparisons only, so the answer
         // is not cached: no evaluator is shared between rules.
