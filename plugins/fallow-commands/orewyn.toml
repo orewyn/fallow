@@ -206,3 +206,16 @@ request = [
     "host:display/write",
     "host:worlds/read",
 ]
+
+[[plugin]]
+id = "fallow:commands/teleport"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:clients/manage",
+    "host:display/write",
+    "host:players/state",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
