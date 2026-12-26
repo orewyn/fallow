@@ -12,9 +12,9 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 | Full suite | Every test, in shards of whole plugins |
 | Result | Passes when every job that had to run passed |
 
-The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/actions/sdk/sdk.sh) makes both once for each commit of the SDK, and the cache keeps them.
+The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both once for each commit of the SDK, and the cache keeps them.
 
-A new push to a pull request ends its older run.
+A new push to a pull request ends its older run, and so does its merge.
 
 ## Before the repository is public
 
@@ -48,7 +48,8 @@ git push origin FETCH_HEAD:refs/heads/fork-<number>
 - Read the diff of `actions.lock` as you read code: a changed `commit` is what runs next, and a changed `owner_id` or `repo_id` means that another repository answers to the name.
 - Dependabot opens a pull request with new versions and their lock entries once a week, a week after their release.
 - A tool is a line in [`install-tool.sh`](../../.github/scripts/install-tool.sh) with its address and checksum.
+- Call the standard actions directly: this repository has no actions of its own.
 - Give a job `permissions` of its own, and check out with `persist-credentials: false`.
 - Pass a title, a branch name or any other text of a pull request through `env`, never inside `run`.
 - Put no Mojang data and no secret in an artifact or a log: both are public.
-- Run `actionlint -ignore 'specifying action "\$/'` and `zizmor --persona pedantic .github` before you push.
+- Run `actionlint` and `zizmor --persona pedantic .github` before you push.

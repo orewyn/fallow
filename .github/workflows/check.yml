@@ -5,6 +5,8 @@ name: Check
 on:
   pull_request:
     branches: [main]
+    # `closed` runs no job, but it ends the run that goes on: see concurrency.
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
   workflow_dispatch:
@@ -13,8 +15,8 @@ on:
 permissions: {}
 
 concurrency:
-  # A push to a pull request ends its older run. On main the running one ends
-  # first, and of those that wait only the latest runs.
+  # A push to a pull request ends its older run, and so does its merge. On main
+  # the running one ends first, and of those that wait only the latest runs.
   group: check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -37,7 +39,7 @@ jobs:
   gate:
     name: Gate
     if: >-
-      !github.event.repository.private &&
+      !github.event.repository.private && github.event.action != 'closed' &&
       (github.event_name != 'pull_request' ||
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
@@ -80,13 +82,14 @@ jobs:
       - run: .github/scripts/install-tool.sh actionlint zizmor deny
       - name: Workflows
         run: |
-          # actionlint 1.7.12 does not know $/, the repository's own actions.
-          actionlint -ignore 'specifying action "\$/'
+          actionlint
           zizmor --offline --persona pedantic .github
-      - uses: $/.github/actions/rust
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
-          cache: lint
-          save: true
+          shared-key: lint
+          cache-bin: "false"
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # Advisories are not checked here: a new one would fail a change that has
       # nothing to do with it. advisories.yml looks for them each day.
       - name: Dependencies
@@ -121,12 +124,28 @@ jobs:
           filter: blob:none
           persist-credentials: false
       - run: .github/scripts/install-tool.sh nextest
-      - uses: $/.github/actions/java
-      - uses: $/.github/actions/rust
+      - uses: actions/setup-java@v6.3.0
         with:
-          cache: tests
+          distribution: temurin
+          java-version: "25"
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          shared-key: tests
+          cache-bin: "false"
+          save-if: "false"
+      - name: Find the commit of the SDK
+        run: |
+          commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "SDK_COMMIT=$commit" >> "$GITHUB_ENV"
+      # A pull request writes only to its own cache, which main never reads.
+      - uses: actions/cache@v6.1.0
+        with:
+          key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
+          path: .cache/sdk
       - name: Vanilla data and the plugin tool
-        uses: $/.github/actions/sdk
+        run: .github/sdk.sh
       - run: cargo xtask check --changed --tests
 
   test:
@@ -149,13 +168,28 @@ jobs:
           filter: blob:none
           persist-credentials: false
       - run: .github/scripts/install-tool.sh nextest
-      - uses: $/.github/actions/java
-      - uses: $/.github/actions/rust
+      - uses: actions/setup-java@v6.3.0
         with:
-          cache: tests
-          save: ${{ matrix.shard == 1 }}
+          distribution: temurin
+          java-version: "25"
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          shared-key: tests
+          cache-bin: "false"
+          save-if: ${{ matrix.shard == 1 && github.ref == 'refs/heads/main' }}
+      - name: Find the commit of the SDK
+        run: |
+          commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "SDK_COMMIT=$commit" >> "$GITHUB_ENV"
+      # A pull request writes only to its own cache, which main never reads.
+      - uses: actions/cache@v6.1.0
+        with:
+          key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
+          path: .cache/sdk
       - name: Vanilla data and the plugin tool
-        uses: $/.github/actions/sdk
+        run: .github/sdk.sh
       - name: Run the shard
         env:
           OREWYN_FULL_CHECK: "1"
@@ -166,7 +200,7 @@ jobs:
   # the run, because GitHub counts a skipped job as passed.
   result:
     name: Result
-    if: always() && !github.event.repository.private
+    if: always() && !github.event.repository.private && github.event.action != 'closed'
     needs: [gate, lint, changed, test]
     runs-on: ubuntu-slim
     timeout-minutes: 5
