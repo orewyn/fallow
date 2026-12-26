@@ -161,12 +161,20 @@ pub(super) fn on_top(ctx: &Context<'_>, (cx, cz): (i32, i32), surface: Surface) 
     Some([x, y, z])
 }
 
-/// `getLowestY`: the lowest surface under the four corners of a box.
-pub(super) fn lowest_y(ctx: &Context<'_>, x: i32, z: i32, (sx, sz): (i32, i32)) -> i32 {
+/// `getLowestY`, the lowest surface under the four corners of a box, if it is at least
+/// `floor`. The first corner below `floor` settles it, and no further column is made.
+pub(super) fn lowest_y_from(
+    ctx: &Context<'_>,
+    (x, z): (i32, i32),
+    (sx, sz): (i32, i32),
+    floor: i32,
+) -> Option<i32> {
     [(x, z), (x, z + sz), (x + sx, z), (x + sx, z + sz)]
-        .map(|(px, pz)| ctx.heights.first_free(ctx.terrain, px, pz, Surface::World) - 1)
         .into_iter()
-        .fold(i32::MAX, i32::min)
+        .try_fold(i32::MAX, |low, (px, pz)| {
+            let y = ctx.heights.first_free(ctx.terrain, px, pz, Surface::World) - 1;
+            (y >= floor).then_some(low.min(y))
+        })
 }
 
 /// `SinglePieceStructure`: the temples need all corners at sea level or above.
@@ -177,7 +185,8 @@ pub(super) fn single_piece(
 ) -> Option<Pos> {
     // The biome first: it is cheaper than the corners, and the answer is the same.
     let top = on_top(ctx, (cx, cz), Surface::World)?;
-    (lowest_y(ctx, cx * 16, cz * 16, size) >= SEA_LEVEL).then_some(top)
+    lowest_y_from(ctx, (cx * 16, cz * 16), size, SEA_LEVEL)?;
+    Some(top)
 }
 
 fn monument(ctx: &Context<'_>, (cx, cz): (i32, i32)) -> Result<Option<Pos>, DataError> {

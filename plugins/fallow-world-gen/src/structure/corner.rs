@@ -7,7 +7,7 @@ use alloc::sync::Arc;
 use super::context::{Context, Detail};
 use super::data::StructureDef;
 use super::end_city;
-use super::generate::{Made, lowest_y};
+use super::generate::{Made, lowest_y_from};
 use super::geom::{Pos, Rotation};
 use super::mansion;
 use crate::data::DataError;
@@ -58,6 +58,6 @@ fn on_lowest_corner(
     if !ctx.may_allow_over_surface(x, z, -1) {
         return None;
     }
-    let y = lowest_y(ctx, x, z, size);
-    (y >= 60).then_some(([x, y, z], rotation))
+    let y = lowest_y_from(ctx, (x, z), size, 60)?;
+    Some(([x, y, z], rotation))
 }
