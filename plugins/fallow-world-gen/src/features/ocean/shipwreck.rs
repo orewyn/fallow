@@ -1,4 +1,4 @@
-//! `ShipwreckPiece`.
+//! The shipwreck piece.
 
 use crate::sync::Cell;
 

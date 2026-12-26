@@ -34,7 +34,7 @@ impl Redstone {
         }
     }
 
-    /// The state that a player places for `state` (`getStateForPlacement`): dust takes its
+    /// The state that a player places for `state`: dust takes its
     /// connections and a repeater its lock. Facing is the caller's work.
     #[must_use]
     pub fn placement_state<H: Host>(&self, h: &H, pos: BlockPos, state: u32) -> u32 {
@@ -58,7 +58,7 @@ impl Redstone {
         }
     }
 
-    /// `setPlacedBy`: runs once, after a player or a plugin placed the block.
+    /// Runs once, after a player or a plugin placed the block.
     pub fn placed_by<H: Host>(&self, h: &mut H, pos: BlockPos) {
         let state = h.state(pos);
         let i = self.table.info(state);
@@ -74,7 +74,7 @@ impl Redstone {
         }
     }
 
-    /// `onPlace`: the state at `pos` changed from `old`.
+    /// The state at `pos` changed from `old`.
     pub fn placed<H: Host>(&self, h: &mut H, pos: BlockPos, old: u32) {
         let state = h.state(pos);
         let i = self.table.info(state);
@@ -102,7 +102,7 @@ impl Redstone {
         }
     }
 
-    /// `affectNeighborsAfterRemoval`: the block of `old` is gone from `pos`. The host calls it
+    /// The block of `old` is gone from `pos`. The host calls it
     /// only when the block changed. `moved` is true for a piston.
     pub fn removed<H: Host>(&self, h: &mut H, pos: BlockPos, old: u32, moved: bool) {
         let i = self.table.info(old);
@@ -137,7 +137,7 @@ impl Redstone {
         }
     }
 
-    /// `neighborChanged`: a neighbour of `pos` changed; `source` is the block that changed.
+    /// A neighbour of `pos` changed; `source` is the block that changed.
     pub fn neighbor_changed<H: Host>(&self, h: &mut H, pos: BlockPos, source: BlockId) {
         let state = h.state(pos);
         let i = self.table.info(state);
@@ -198,7 +198,7 @@ impl Redstone {
         }
     }
 
-    /// `updateShape`: the new state of `state` at `pos`, whose neighbour in `dir` changed. Air
+    /// The new state of `state` at `pos`, whose neighbour in `dir` changed. Air
     /// means that the block lost its support: the host destroys it.
     #[must_use]
     pub fn update_shape<H: Host>(
@@ -227,7 +227,7 @@ impl Redstone {
         }
     }
 
-    /// `updateIndirectNeighbourShapes`: the diagonal shape updates of dust, which the host asks
+    /// The diagonal shape updates of dust, which the host asks
     /// for before and after the shape updates of a change.
     pub fn indirect_shape_updates<H: Host>(&self, h: &mut H, pos: BlockPos, state: u32) {
         if self.table.info(state).kind == Kind::Wire {

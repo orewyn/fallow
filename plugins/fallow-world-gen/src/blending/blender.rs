@@ -98,7 +98,7 @@ impl Blender {
         }))
     }
 
-    /// `getBlendingDataValue`: what an old chunk holds at exactly this cell, also from the
+    /// What an old chunk holds at exactly this cell, also from the
     /// far side of the chunk before.
     fn fixed(
         &self,
@@ -213,7 +213,7 @@ impl Blender {
     }
 }
 
-/// `heightToOffset`: the terrain offset that puts the surface at `height`.
+/// The terrain offset that puts the surface at `height`.
 fn offset_of(height: f64) -> f32 {
     let target = height + 0.5;
     let in_cell = target.rem_euclid(8.0);

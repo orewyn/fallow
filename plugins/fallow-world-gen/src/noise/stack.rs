@@ -1,4 +1,4 @@
-//! `NoiseStack`: layers of noise, each with a frequency and an amplitude.
+//! Layers of noise, each with a frequency and an amplitude.
 
 use super::Noise;
 use crate::volume::Volume;
@@ -12,13 +12,13 @@ struct Layer {
     amplitude: f32,
 }
 
-/// `NoiseStack`: the sum of its layers.
+/// A stack: the sum of its layers.
 pub struct NoiseStack {
     layers: Vec<Layer>,
 }
 
 impl NoiseStack {
-    /// `NoiseStack.builder()`.
+    /// A builder of a stack.
     #[must_use]
     pub fn builder() -> NoiseStackBuilder {
         NoiseStackBuilder { layers: Vec::new() }
@@ -85,7 +85,7 @@ impl Noise for NoiseStack {
     }
 }
 
-/// `NoiseStack.Builder`.
+/// Builds a stack layer by layer.
 pub struct NoiseStackBuilder {
     layers: Vec<Layer>,
 }
@@ -102,7 +102,7 @@ impl NoiseStackBuilder {
         self
     }
 
-    /// `addStack(stack, frequency, amplitude)`: the layers of `stack`, rescaled.
+    /// The layers of `stack`, rescaled.
     #[must_use]
     pub fn add_stack(mut self, stack: NoiseStack, frequency: f64, amplitude: f32) -> Self {
         for layer in stack.layers {

@@ -1,4 +1,4 @@
-//! `StructurePlaceSettings`.
+//! The settings of placing a template.
 
 use super::processor::Processor;
 use crate::structure::{Mirror, Pos, Rotation};
@@ -22,12 +22,12 @@ pub(in crate::features) struct Placement<'a> {
     /// The inclusive corners outside which nothing is placed.
     pub(in crate::features) bounds: Option<(Pos, Pos)>,
     pub(in crate::features) processors: &'a [Processor],
-    /// `LiquidSettings.APPLY_WATERLOGGING`: blocks set into water stay waterlogged.
+    /// Blocks set into water stay waterlogged.
     pub(in crate::features) waterlogging: bool,
     /// The position that processors compare against.
     pub(in crate::features) reference: Pos,
     pub(in crate::features) random: PlaceRandom,
-    /// `knownShape`: the placed blocks keep their states. Coded template pieces leave it off,
+    /// The placed blocks keep their states. Coded template pieces leave it off,
     /// and each block then takes the shape its neighbours give it.
     pub(in crate::features) known_shape: bool,
     /// Jigsaws stay as they are, as a jigsaw block's Generate may ask.
@@ -57,7 +57,7 @@ impl<'a> Placement<'a> {
             .is_none_or(|(min, max)| (0..3).all(|i| (min[i]..=max[i]).contains(&pos[i])))
     }
 
-    /// `StructureTemplate.calculateRelativePosition`: the template position mirrored, then
+    /// The template position mirrored, then
     /// turned about the pivot.
     pub(in crate::features) fn transform(&self, pos: Pos) -> Pos {
         let [x, y, z] = self.mirror.apply(pos);

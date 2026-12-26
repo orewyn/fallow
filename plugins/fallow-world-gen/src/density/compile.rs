@@ -1,4 +1,4 @@
-//! `compileSampler`: turns a density function JSON into a [`Sampler`].
+//! Turns a density function JSON into a [`Sampler`].
 
 use crate::math::java;
 use alloc::collections::BTreeMap;
@@ -18,7 +18,7 @@ use super::spline::Spline;
 use crate::data::DataError;
 use crate::state::RandomState;
 
-/// A compiled function, and its value if it is a literal `ConstantFunction`.
+/// A compiled function, and its value if it is a literal constant.
 ///
 /// Vanilla picks the constant variants of an operator only when a child is a literal
 /// constant, not when it is a reference to a function that happens to be constant.
@@ -39,7 +39,7 @@ pub(super) struct Builder<'s> {
 ///
 /// # Errors
 /// When the JSON is malformed, names a missing file, or uses a function type that is not
-/// ported yet.
+/// supported yet.
 pub fn compile(state: &RandomState, value: &Value) -> Result<Sampler, DataError> {
     let [sampler] = compile_all(state, [value])?;
     Ok(sampler)
@@ -99,7 +99,7 @@ impl Builder<'_> {
     pub(super) fn node(&mut self, value: &Value) -> Result<Compiled, DataError> {
         match value {
             Value::Number(n) => Ok(self.constant(n.as_f64().map_or(0.0, java::d2f))),
-            // A reference is a HolderHolder, not a ConstantFunction: no literal.
+            // A reference is no literal, even when what it names is a constant.
             Value::String(name) => {
                 if let Some(&id) = self.named.get(name) {
                     return Ok(Compiled { id, literal: None });
@@ -187,7 +187,7 @@ fn typed(b: &mut Builder, v: &Value) -> Result<Compiled, DataError> {
         "old_blended_noise" => more::old_blended_noise(b, v)?,
         other => {
             return Err(DataError::invalid(format!(
-                "density function type `{other}` is not ported yet"
+                "density function type `{other}` is not supported yet"
             )));
         }
     };

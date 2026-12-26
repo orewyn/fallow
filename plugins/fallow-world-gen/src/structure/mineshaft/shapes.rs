@@ -61,7 +61,7 @@ impl Builder {
         Some((kind, b))
     }
 
-    /// `createRandomShaftPiece`.
+    /// Creates a random shaft piece.
     pub(super) fn shaft(&mut self, foot: Pos, direction: Direction) -> Option<(Kind, BBox)> {
         let choice = self.random.next_int_bounded(100);
         if choice >= 80 {

@@ -1,4 +1,4 @@
-//! `single_block_pillar` (`SingleBlockPillarFeature`): basalt pillars, with a cap feature at
+//! `single_block_pillar`: basalt pillars, with a cap feature at
 //! their end.
 
 use crate::math::java;

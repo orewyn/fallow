@@ -1,11 +1,11 @@
-//! The octave stacks of `BlendedNoise`, the terrain's base noise.
+//! The octave stacks of blended noise, the terrain's base noise.
 
 use super::{NoiseStack, SmearedPerlinNoise};
 use crate::math::java;
 use crate::math::pow2;
 use crate::random::RandomSource;
 
-/// `BlendedNoise.createFbm`: smeared Perlin octaves from `first_octave` up to octave 0.
+/// Smeared Perlin octaves from `first_octave` up to octave 0.
 ///
 /// Returns `None` for a positive first octave, which vanilla refuses.
 pub fn create_fbm<R: RandomSource>(
@@ -33,7 +33,7 @@ pub fn create_fbm<R: RandomSource>(
     Some(stack.build())
 }
 
-/// `BlendedNoise.FbmSet`: the three stacks, in the order that they take random numbers.
+/// The three stacks, in the order that they take random numbers.
 pub struct FbmSet {
     /// The lower limit noise.
     pub min_limit: NoiseStack,
@@ -43,7 +43,7 @@ pub struct FbmSet {
     pub main: NoiseStack,
 }
 
-/// `BlendedNoise.createFbmSet`, with the constants of the terrain noise.
+/// An fBm set, with the constants of the terrain noise.
 ///
 /// `y_multiplier` is `684.412 * y_scale`, and `smear_scale_multiplier` and `y_factor`
 /// come from the noise settings.

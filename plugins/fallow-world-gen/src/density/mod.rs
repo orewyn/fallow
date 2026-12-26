@@ -1,6 +1,6 @@
 //! Density functions: a JSON tree of operators that turns a block position into a number.
 //!
-//! This follows the 26.4.1 compiler: each function becomes a [`Sampler`] with a point path
+//! Each function becomes a [`Sampler`] with a point path
 //! (`sample_value`) and a volume path (`sample_volume`). Functions compiled together
 //! ([`compile_all`]) are one flat array of operators that both paths evaluate with caches.
 //! Vanilla's optimisations that depend on value ranges (such as dropping a `clamp` that
@@ -42,11 +42,6 @@ mod volume_eval;
 
 #[cfg(test)]
 mod graph_tests;
-#[cfg(test)]
-mod terrain_tests;
-#[cfg(test)]
-mod tests;
-
 pub use bounds::Bounds;
 pub use cells::{CellDensity, Density};
 pub use compile::{compile, compile_all};

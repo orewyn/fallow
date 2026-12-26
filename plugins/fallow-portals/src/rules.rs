@@ -1,5 +1,4 @@
-//! The hooks of fire and of Nether portals, copied from orewyn's `kernel/portals/light.rs` and
-//! `vanilla/blocks/families/portal.rs`.
+//! The hooks of fire and of Nether portals.
 
 use alloc::collections::BTreeMap;
 use core::cell::RefCell;

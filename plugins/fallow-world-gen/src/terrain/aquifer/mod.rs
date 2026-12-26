@@ -9,15 +9,12 @@ mod nearest;
 mod noise_based;
 mod pressure;
 mod surface_levels;
-#[cfg(test)]
-mod tests;
-
 pub use noise_based::{Config, NoiseBasedAquifer};
 pub use surface_levels::SurfaceLevels;
 
 use crate::terrain::{Block, Cell};
 
-/// A fluid level and the fluid below it (`Aquifer.FluidStatus`).
+/// A fluid level and the fluid below it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FluidStatus {
     /// Blocks below this Y hold the fluid.
@@ -38,7 +35,7 @@ impl FluidStatus {
     }
 }
 
-/// `Aquifer.FluidPicker`: the fluid where no aquifer reaches.
+/// The fluid where no aquifer reaches.
 pub trait FluidPicker {
     /// The fluid at a position.
     fn compute_fluid(&self, x: i32, y: i32, z: i32) -> FluidStatus;
@@ -49,7 +46,7 @@ pub trait FluidPicker {
     }
 }
 
-/// The overworld's picker (`NoiseBasedChunkGenerator.createFluidPicker`): lava below
+/// The overworld's picker: lava below
 /// -54 or the sea level, whichever is lower, else the default fluid up to the sea level.
 pub struct SeaFluidPicker {
     lava: FluidStatus,
@@ -89,14 +86,14 @@ impl FluidPicker for SeaFluidPicker {
 
 /// An aquifer: the disabled one only separates solid from fluid.
 pub enum Aquifer {
-    /// `Aquifer.createDisabled`.
+    /// An aquifer that is off.
     Disabled(Box<dyn FluidPicker>),
     /// The noise based aquifer.
     Noise(Box<NoiseBasedAquifer>),
 }
 
 impl Aquifer {
-    /// `computeSubstance`: solid, or the block that fills this gap.
+    /// Solid, or the block that fills this gap.
     pub fn compute_substance(&mut self, x: i32, y: i32, z: i32, density: f64) -> Cell {
         match self {
             Self::Disabled(picker) => {

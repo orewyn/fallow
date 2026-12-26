@@ -1,4 +1,4 @@
-//! Lava sets fire to what lies near it: vanilla's `LavaFluid.randomTick`.
+//! Lava sets fire to what lies near it, as vanilla does it.
 
 use fallow_world_gen::features::flag;
 use orewyn::chunks::behaviour::{Pos, Side};

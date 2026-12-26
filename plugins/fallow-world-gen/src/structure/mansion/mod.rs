@@ -1,4 +1,4 @@
-//! `WoodlandMansionPieces`: the floor plan ([`grid`]) and the templates that fill it.
+//! The floor plan ([`grid`]) and the templates that fill it.
 
 use alloc::borrow::ToOwned as _;
 use alloc::vec::Vec;
@@ -67,7 +67,7 @@ fn go(pos: Pos, rotation: Rotation, direction: Direction, by: i32) -> Pos {
     add(pos, step.map(|v| v * by))
 }
 
-/// `generateMansion`: the pieces of the mansion whose entrance is at `origin`.
+/// The pieces of the mansion whose entrance is at `origin`.
 pub(super) fn layout(
     library: &Library,
     origin: Pos,
@@ -148,7 +148,7 @@ impl TemplateType for Mansion {
     }
 }
 
-/// `WoodlandMansionStructure.afterPlace`: cobblestone under the mansion down to the ground.
+/// Cobblestone under the mansion down to the ground.
 #[derive(Debug)]
 pub(super) struct Foundation;
 

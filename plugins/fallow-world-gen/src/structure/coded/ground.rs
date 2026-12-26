@@ -1,4 +1,4 @@
-//! `ScatteredFeaturePiece`: moving a piece to the ground before it is placed.
+//! Moving a piece to the ground before it is placed.
 //!
 //! Vanilla keeps the height on the piece, as the first chunk that asks finds it. orewyn keeps it in
 //! the chunks that the piece meets ([`crate::features::Region::note`]), so that it
@@ -14,7 +14,7 @@ impl Frame {
         [b.min[0], self.floor, b.min[2]]
     }
 
-    /// `heightPosition`: the ground height that the piece settled on, if it has.
+    /// The ground height that the piece settled on, if it has.
     #[must_use]
     pub fn height(&self) -> Option<i32> {
         self.height.get()
@@ -56,7 +56,7 @@ impl Frame {
         kept.is_some()
     }
 
-    /// `updateAverageGroundHeight`: moves the box so that its floor is `offset` above the
+    /// Moves the box so that its floor is `offset` above the
     /// average ground of the columns inside the chunk; `false` when it has none there.
     pub fn settle_on_average(&self, ctx: &mut Ctx<'_>, site: &Site, offset: i32) -> bool {
         let b = self.bbox();
@@ -74,7 +74,7 @@ impl Frame {
         })
     }
 
-    /// `updateHeightPositionToLowestGroundHeight`: moves the box so that its floor is
+    /// Moves the box so that its floor is
     /// `offset` above the lowest ground under it.
     pub fn settle_on_lowest(&self, ctx: &mut Ctx<'_>, offset: i32) {
         let b = self.bbox();

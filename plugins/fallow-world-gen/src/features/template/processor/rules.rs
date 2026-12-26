@@ -1,4 +1,4 @@
-//! `RuleProcessor` and its rules.
+//! The rule processor and its rules.
 
 use crate::math::java;
 use alloc::borrow::ToOwned as _;
@@ -13,7 +13,7 @@ use crate::features::predicate::RuleTest;
 use crate::features::registry::State;
 use crate::random::{LegacyRandom, RandomSource};
 
-/// `PosRuleTest`.
+/// A test of the position.
 pub(in crate::features) enum PosTest {
     Always,
     /// `linear_pos` and `axis_aligned_linear_pos`: a chance that changes with the distance
@@ -25,7 +25,7 @@ pub(in crate::features) enum PosTest {
     },
 }
 
-/// `RuleBlockEntityModifier`.
+/// What a rule does to the block entity.
 pub(in crate::features) enum Modifier {
     Passthrough,
     Clear,

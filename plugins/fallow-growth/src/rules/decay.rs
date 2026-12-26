@@ -16,7 +16,7 @@ fn distance_of(w: &World<'_>, state: State) -> u32 {
     }
 }
 
-/// `updateDistance`.
+/// The distance of a leaf to the nearest log, from its neighbours.
 pub(crate) fn leaf_distance(w: &World<'_>, pos: Pos) -> u32 {
     Side::NEIGHBOUR_ORDER
         .iter()

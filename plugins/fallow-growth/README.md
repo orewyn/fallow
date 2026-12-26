@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst, turtle and sniffer eggs, and bone meal. The rules are orewyn's, ported from vanilla. With the feature `library` it exports no plugin, so any plugin can link `Growth`.
+The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst, turtle and sniffer eggs, and bone meal. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Growth`.
 
 ## Run the plugin
 

@@ -3,7 +3,7 @@
 use super::draw::Draw;
 use crate::random::{LegacyRandom, RandomSource};
 
-/// `BridgeCrossing.postProcess`.
+/// Places the bridge crossing.
 pub(super) fn crossing(d: &mut Draw<'_, '_>) {
     d.bricks(&[[7, 3, 0, 11, 4, 18], [0, 3, 7, 18, 4, 11]]);
     d.air(&[[8, 5, 0, 10, 7, 18], [0, 5, 8, 18, 7, 10]]);
@@ -33,7 +33,7 @@ pub(super) fn crossing(d: &mut Draw<'_, '_>) {
     d.pillars([16, 7, 18, 11]);
 }
 
-/// `BridgeStraight.postProcess`.
+/// Places the straight bridge.
 pub(super) fn straight(d: &mut Draw<'_, '_>) {
     d.bricks(&[[0, 3, 0, 4, 4, 18]]);
     d.air(&[[1, 5, 0, 3, 7, 18]]);
@@ -55,7 +55,7 @@ pub(super) fn straight(d: &mut Draw<'_, '_>) {
     }
 }
 
-/// `BridgeEndFiller.postProcess`, which draws from the piece's own seed.
+/// Places the bridge end, which draws from the piece's own seed.
 pub(super) fn end_filler(d: &mut Draw<'_, '_>, seed: i32) {
     let mut random = LegacyRandom::new(i64::from(seed));
     let mut beam = |d: &mut Draw<'_, '_>, [x, y]: [i32; 2], bound: i32| {

@@ -22,7 +22,7 @@ impl Marker {
         }
     }
 
-    /// Draws what `finalizeSpawn` of the marker's mobs draws, in vanilla's order.
+    /// Draws what the spawn of the marker's mobs draws, in vanilla's order.
     pub(super) fn draw(self, random: &mut impl RandomSource) {
         match self {
             Self::Evoker => spawn(random),
@@ -40,7 +40,7 @@ impl Marker {
     }
 }
 
-/// `Mob.finalizeSpawn`: the follow range bonus, a triangle distribution of two doubles, and
+/// The follow range bonus, a triangle distribution of two doubles, and
 /// whether the mob is left-handed.
 fn spawn(random: &mut impl RandomSource) {
     random.next_double();

@@ -68,7 +68,7 @@ fn foundation(d: &mut Draw<'_, '_>) {
     d.pillars([10, 4, 12, 8]);
 }
 
-/// `CastleEntrance.postProcess`.
+/// Places the castle entrance.
 pub(super) fn entrance(d: &mut Draw<'_, '_>) {
     shell(d, true);
     foundation(d);
@@ -78,7 +78,7 @@ pub(super) fn entrance(d: &mut Draw<'_, '_>) {
     d.set([6, 5, 6], d.p.lava);
 }
 
-/// `CastleStalkRoom.postProcess`.
+/// Places the nether wart room.
 pub(super) fn stalk_room(d: &mut Draw<'_, '_>) {
     shell(d, false);
     staircase(d);

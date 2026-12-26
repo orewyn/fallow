@@ -1,4 +1,4 @@
-//! The start of a ruined portal (`RuinedPortalStructure`), which draws its template before its
+//! The start of a ruined portal, which draws its template before its
 //! height.
 
 use crate::math::java;
@@ -38,7 +38,7 @@ fn choose<'a>(setups: &'a [Value], random: &mut LegacyRandom) -> Option<&'a Valu
     None
 }
 
-/// `RuinedPortalPiece.VerticalPlacement`, by its saved name.
+/// Where a ruined portal sits vertically, by its saved name.
 const PLACEMENTS: [&str; 6] = [
     "on_land_surface",
     "partly_buried",
@@ -83,7 +83,7 @@ fn draw_height(
     }
 }
 
-/// `findGenerationPoint` of a ruined portal.
+/// Where a ruined portal is generated.
 pub(super) fn start(
     ctx: &Context<'_>,
     def: &StructureDef,
@@ -161,7 +161,7 @@ pub(super) fn start(
     }))
 }
 
-/// `Biome.coldEnoughToSnow` of the biome at `at`.
+/// Whether the biome at `at` is cold enough to snow.
 fn is_cold(ctx: &Context<'_>, at @ [x, y, z]: Pos) -> Result<bool, DataError> {
     let biome = ctx.terrain.biome_at_quart(x >> 2, y >> 2, z >> 2);
     let file = ctx
@@ -174,7 +174,7 @@ fn is_cold(ctx: &Context<'_>, at @ [x, y, z]: Pos) -> Result<bool, DataError> {
     Ok(temperature.cold_enough_to_snow(x, y, z, sea))
 }
 
-/// `findSuitableY`: down from `y` to where three of the four corners stand on something.
+/// Down from `y` to where three of the four corners stand on something.
 /// A column is made when first counted, so the fourth only where the first three differ.
 fn settle(
     ctx: &Context<'_>,

@@ -1,4 +1,4 @@
-//! `NetherFossilPieces`: a nether fossil, one bone template with sometimes a dried ghast.
+//! A nether fossil, one bone template with sometimes a dried ghast.
 
 use crate::math::java;
 use alloc::string::String;
@@ -17,7 +17,7 @@ use crate::structure::{BBox, Pos, Rotation};
 /// How many templates there are, `nether_fossils/fossil_1` onwards.
 const FOSSILS: i32 = 14;
 
-/// `BlockIgnoreProcessor.STRUCTURE_AND_AIR`.
+/// The processor that skips structure blocks and air.
 const PROCESSORS: [Processor; 1] = [Processor::Ignore(&[
     "minecraft:air",
     "minecraft:structure_block",
@@ -31,7 +31,7 @@ struct NetherFossil {
     bbox: BBox,
 }
 
-/// `NetherFossilPieces.addPieces`: draws the rotation and the template of the fossil at
+/// Draws the rotation and the template of the fossil at
 /// `position`. `size` answers the size of a template.
 ///
 /// # Errors
@@ -100,7 +100,7 @@ impl StructurePiece for NetherFossil {
     }
 }
 
-/// `placeDriedGhast`: every other fossil has one on its floor, decided by its position.
+/// Every other fossil has one on its floor, decided by its position.
 fn dried_ghast(ctx: &mut Ctx<'_>, bbox: BBox) {
     let span = [0, 1, 2].map(|a| bbox.max[a] - bbox.min[a] + 1);
     let [cx, cy, cz] = [0, 1, 2].map(|a| bbox.min[a] + span[a] / 2);

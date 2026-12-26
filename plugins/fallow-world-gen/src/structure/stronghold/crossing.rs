@@ -1,4 +1,4 @@
-//! `postProcess` of the room crossing and the five way crossing.
+//! Placing the room crossing and the five way crossing.
 
 use super::piece::Piece;
 use crate::structure::coded::Brush;

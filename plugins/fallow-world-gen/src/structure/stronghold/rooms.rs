@@ -1,4 +1,4 @@
-//! `postProcess` of the stairs, corridors, turns and the prison.
+//! Placing the stairs, corridors, turns and the prison.
 
 use super::door::Door;
 use super::piece::Piece;

@@ -38,7 +38,7 @@ fn one(
         Some(Door::Side(Direction::South)) => turn = Rotation::Clockwise90,
         _ => name = names.one_secret(),
     }
-    // `getZeroPositionWithTransform` of (1, 0, 0) in a 7 by 7 template.
+    // The transformed zero position of (1, 0, 0) in a 7 by 7 template.
     let zero: Pos = match turn {
         Rotation::None => [1, 0, 0],
         Rotation::Clockwise90 => [7, 0, 0],

@@ -14,7 +14,7 @@ fn small(d: &mut Draw<'_, '_>, walls: impl FnOnce(&mut Draw<'_, '_>)) {
     d.pillars([0, 0, 4, 4]);
 }
 
-/// `CastleSmallCorridorPiece.postProcess`.
+/// Places the small corridor.
 pub(super) fn corridor(d: &mut Draw<'_, '_>) {
     small(d, |d| {
         d.bricks(&[[0, 2, 0, 0, 5, 4], [4, 2, 0, 4, 5, 4]]);
@@ -25,7 +25,7 @@ pub(super) fn corridor(d: &mut Draw<'_, '_>) {
     });
 }
 
-/// `CastleSmallCorridorCrossingPiece.postProcess`.
+/// Places the crossing of small corridors.
 pub(super) fn crossing(d: &mut Draw<'_, '_>) {
     small(d, |d| {
         d.bricks(&[
@@ -50,7 +50,7 @@ fn chest(d: &mut Draw<'_, '_>, chest: bool, x: i32) {
     }
 }
 
-/// `CastleSmallCorridorLeftTurnPiece.postProcess`.
+/// Places the small corridor that turns left.
 pub(super) fn left_turn(d: &mut Draw<'_, '_>, with_chest: bool) {
     small(d, |d| {
         d.bricks(&[[4, 2, 0, 4, 5, 4]]);
@@ -63,7 +63,7 @@ pub(super) fn left_turn(d: &mut Draw<'_, '_>, with_chest: bool) {
     });
 }
 
-/// `CastleSmallCorridorRightTurnPiece.postProcess`.
+/// Places the small corridor that turns right.
 pub(super) fn right_turn(d: &mut Draw<'_, '_>, with_chest: bool) {
     small(d, |d| {
         d.bricks(&[[0, 2, 0, 0, 5, 4]]);
@@ -76,7 +76,7 @@ pub(super) fn right_turn(d: &mut Draw<'_, '_>, with_chest: bool) {
     });
 }
 
-/// `CastleCorridorStairsPiece.postProcess`.
+/// Places the corridor stairs.
 pub(super) fn stairs(d: &mut Draw<'_, '_>) {
     let steps = d
         .ctx
@@ -108,7 +108,7 @@ pub(super) fn stairs(d: &mut Draw<'_, '_>) {
     }
 }
 
-/// `CastleCorridorTBalconyPiece.postProcess`.
+/// Places the corridor with a T balcony.
 pub(super) fn balcony(d: &mut Draw<'_, '_>) {
     let (we, ns) = (d.p.we, d.p.ns);
     d.bricks(&[[0, 0, 0, 8, 1, 8]]);

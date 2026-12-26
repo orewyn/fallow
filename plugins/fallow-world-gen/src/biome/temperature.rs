@@ -1,4 +1,4 @@
-//! `Biome.getTemperature` and the snow and ice questions built on it.
+//! The temperature of a biome and the snow and ice questions built on it.
 
 use crate::math::java;
 use crate::sync::OnceLock;
@@ -9,13 +9,13 @@ use crate::data::{DataError, WorldgenData};
 use crate::noise::{Noise, NoiseStack, SimplexNoise};
 use crate::random::LegacyRandom;
 
-/// `Biome.TEMPERATURE_NOISE`.
+/// The noise that varies the temperature with height.
 fn temperature_noise() -> &'static SimplexNoise {
     static NOISE: OnceLock<SimplexNoise> = OnceLock::new();
     NOISE.get_or_init(|| SimplexNoise::new(&mut LegacyRandom::new(1234), true))
 }
 
-/// `Biome.FROZEN_TEMPERATURE_NOISE`.
+/// The noise of the warm patches in frozen oceans.
 fn frozen_temperature_noise() -> &'static NoiseStack {
     static NOISE: OnceLock<NoiseStack> = OnceLock::new();
     NOISE.get_or_init(|| {
@@ -31,7 +31,7 @@ fn frozen_temperature_noise() -> &'static NoiseStack {
     })
 }
 
-/// `Biome.BIOME_INFO_NOISE`.
+/// The noise that picks between biome colours and features.
 fn biome_info_noise() -> &'static SimplexNoise {
     static NOISE: OnceLock<SimplexNoise> = OnceLock::new();
     NOISE.get_or_init(|| SimplexNoise::new(&mut LegacyRandom::new(2345), true))
@@ -90,7 +90,7 @@ impl BiomeTemperature {
         self.base
     }
 
-    /// `getHeightAdjustedTemperature`: the temperature at a block, cooler above the snow line.
+    /// The temperature at a block, cooler above the snow line.
     #[must_use]
     pub fn at(self, x: i32, y: i32, z: i32, sea_level: i32) -> f32 {
         let adjusted = self.modified(x, z);
@@ -106,7 +106,7 @@ impl BiomeTemperature {
         }
     }
 
-    /// `coldEnoughToSnow`.
+    /// Whether it is cold enough to snow.
     #[must_use]
     #[allow(
         clippy::neg_cmp_op_on_partial_ord,
@@ -116,7 +116,7 @@ impl BiomeTemperature {
         !(self.at(x, y, z, sea_level) >= 0.15_f32)
     }
 
-    /// `shouldMeltFrozenOceanIcebergSlightly`, at the sea level.
+    /// Whether the ice of a frozen ocean iceberg melts a little, at the sea level.
     #[must_use]
     pub fn melts_iceberg_slightly(self, x: i32, z: i32, sea_level: i32) -> bool {
         self.at(x, sea_level, z, sea_level) > 0.1_f32

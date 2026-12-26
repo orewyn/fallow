@@ -27,7 +27,7 @@ static KERNEL: LazyLock<Vec<f32>> = LazyLock::new(|| {
     (0..SIDE * SIDE * SIDE).map(entry).collect()
 });
 
-/// `getBeardContribution` with the Y offset as height above ground, indexed as [`KERNEL`].
+/// The terrain adaptation with the Y offset as height above ground, indexed as [`KERNEL`].
 static THIN: LazyLock<Vec<f32>> = LazyLock::new(|| {
     let at = |i: usize| java::count(i % SIDE) - REACH;
     let entry = |(i, w): (usize, &f32)| slope(at(i / SIDE), at(i / (SIDE * SIDE)), at(i)) * *w;
@@ -116,7 +116,7 @@ pub struct Beardifier {
     thin: &'static [f32],
 }
 
-/// `Mth.fastInvSqrt`.
+/// A fast approximation of the inverse square root.
 fn fast_inverse_sqrt(x: f64) -> f64 {
     let half = 0.5 * x;
     let bits = 6_910_469_410_427_058_090_i64 - (x.to_bits().cast_signed() >> 1);
@@ -133,7 +133,7 @@ fn bury(dx: f32, dy: f32, dz: f32) -> f32 {
     }
 }
 
-/// The factor `getBeardContribution` puts on the kernel.
+/// The factor put on the kernel.
 fn slope(dx: i32, dz: i32, to_ground: i32) -> f32 {
     let up = java::i2f(to_ground) + 0.5;
     let (fx, fz) = (java::i2f(dx), java::i2f(dz));
@@ -184,7 +184,7 @@ impl Beardifier {
         })
     }
 
-    /// `forStructuresInChunk`: the beard of the starts that reach chunk `(cx, cz)`.
+    /// The beard of the starts that reach chunk `(cx, cz)`.
     #[must_use]
     pub fn for_chunk(
         catalog: &Catalog,

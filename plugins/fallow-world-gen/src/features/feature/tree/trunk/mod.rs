@@ -35,7 +35,7 @@ enum Shape {
     Poplar(IntProvider, IntProvider),
 }
 
-/// A `TrunkPlacer`.
+/// A trunk placer.
 pub struct Trunk {
     base: i32,
     rand_a: i32,
@@ -77,14 +77,14 @@ impl Trunk {
         })
     }
 
-    /// `getTreeHeight(random)`.
+    /// A random height of the tree.
     pub fn tree_height<R: RandomSource>(&self, random: &mut R) -> i32 {
         self.base
             + random.next_int_bounded(self.rand_a + 1)
             + random.next_int_bounded(self.rand_b + 1)
     }
 
-    /// `validTreePos`.
+    /// Whether the trunk may replace the block here.
     pub(super) fn valid_tree_pos(&self, p: &Placer, pos: Pos) -> bool {
         p.valid_tree_pos(pos)
             || match &self.shape {
@@ -93,12 +93,12 @@ impl Trunk {
             }
     }
 
-    /// `isFree`.
+    /// Whether the place is free for a log.
     pub(super) fn is_free(&self, p: &Placer, pos: Pos) -> bool {
         self.valid_tree_pos(p, pos) || p.in_tag(pos, "logs")
     }
 
-    /// `placeLog(..., stateModifier)`: the log, with the axis changed when `axis` is given.
+    /// The log, with the axis changed when `axis` is given.
     pub(super) fn place_log(&self, p: &mut Placer, pos: Pos, axis: Option<&str>) -> bool {
         if !self.valid_tree_pos(p, pos) {
             return false;
@@ -112,14 +112,14 @@ impl Trunk {
         true
     }
 
-    /// `placeLogIfFree`.
+    /// Places a log if the place is free.
     pub(super) fn place_log_if_free(&self, p: &mut Placer, pos: Pos) {
         if self.is_free(p, pos) {
             self.place_log(p, pos, None);
         }
     }
 
-    /// `placeBelowTrunkBlock(pos)` where `pos` is the block below the trunk.
+    /// Places the block below the trunk, where `pos` is that place.
     pub(super) fn place_below(p: &mut Placer, pos: Pos) {
         let providers = p.providers;
         if let Some(below) = &providers.below_trunk
@@ -129,7 +129,7 @@ impl Trunk {
         }
     }
 
-    /// `placeTrunk`.
+    /// Places the trunk.
     pub fn place(&self, p: &mut Placer, tree_height: i32, origin: Pos) -> Vec<Attachment> {
         match &self.shape {
             Shape::Straight(width) => straight::place(self, p, width, tree_height, origin),
@@ -148,7 +148,7 @@ impl Trunk {
     }
 }
 
-/// The set of blocks of a `HolderSet<Block>` field.
+/// The set of blocks of a field that names blocks.
 pub(super) fn block_set(v: &Value, key: &str) -> Result<BlockSet, DataError> {
     BlockSet::parse(v.get(key).ok_or_else(|| bad(key))?)
 }

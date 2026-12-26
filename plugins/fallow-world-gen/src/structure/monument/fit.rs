@@ -1,4 +1,4 @@
-//! Which kind of room each cell of the grid becomes (the `MonumentRoomFitter`s).
+//! Which kind of room each cell of the grid becomes .
 
 use super::grid::{CELLS, EAST, Grid, NORTH, Node, SOURCE, SOUTH, UP, WEST};
 use crate::math::java;

@@ -1,6 +1,6 @@
-//! `Math.min`, `Math.max` and `Math.signum` on floats, with Java's treatment of NaN and -0.0.
+//! Minimum, maximum and sign of floats, with Java's treatment of NaN and -0.0.
 
-/// `Math.min(a, b)`.
+/// The minimum of `a` and `b`.
 pub(super) fn min(a: f32, b: f32) -> f32 {
     if a.is_nan() || b.is_nan() {
         return f32::NAN;
@@ -11,7 +11,7 @@ pub(super) fn min(a: f32, b: f32) -> f32 {
     if a <= b { a } else { b }
 }
 
-/// `Math.max(a, b)`.
+/// The maximum of `a` and `b`.
 pub(super) fn max(a: f32, b: f32) -> f32 {
     if a.is_nan() || b.is_nan() {
         return f32::NAN;
@@ -22,7 +22,7 @@ pub(super) fn max(a: f32, b: f32) -> f32 {
     if a >= b { a } else { b }
 }
 
-/// `Math.signum(x)`.
+/// The sign of `x`.
 pub(super) fn signum(x: f32) -> f32 {
     if x == 0.0 || x.is_nan() {
         x
@@ -31,12 +31,12 @@ pub(super) fn signum(x: f32) -> f32 {
     }
 }
 
-/// `Math.clamp(value, min, max)`.
+/// `value` clamped to `min` and `max`.
 pub(super) fn clamp(value: f32, lo: f32, hi: f32) -> f32 {
     min(hi, max(value, lo))
 }
 
-/// `Mth.lerp(alpha, p0, p1)`.
+/// Linear interpolation from `p0` to `p1` by `alpha`.
 pub(super) fn lerp(alpha: f32, p0: f32, p1: f32) -> f32 {
     p0 + alpha * (p1 - p0)
 }

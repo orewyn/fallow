@@ -1,10 +1,10 @@
-//! `GradientNoise`: the permutation table, the offsets and the gradient vectors.
+//! Gradient noise: the permutation table, the offsets and the gradient vectors.
 
 use crate::math::Float as _;
 use crate::math::java;
 use crate::random::RandomSource;
 
-/// `GradientNoise.GRADIENT`: the 16 gradient vectors.
+/// The 16 gradient vectors.
 const GRADIENT: [[f32; 3]; 16] = [
     [1.0, 1.0, 0.0],
     [-1.0, 1.0, 0.0],
@@ -66,12 +66,12 @@ impl GradientNoise {
         GRADIENT[java::index(index)]
     }
 
-    /// `permuteToGrad(x)`: the gradient vector for `x`.
+    /// The gradient vector for `x`.
     pub(super) fn permute_to_grad(&self, x: i32) -> [f32; 3] {
         GRADIENT[java::index(self.permute(x) & 15)]
     }
 
-    /// `gradDot(hash, x, y, z)` on floats.
+    /// The dot product of the gradient of `hash` with the offset, on floats.
     pub(super) fn grad_dot(hash: i32, x: f32, y: f32, z: f32) -> f32 {
         let g = GRADIENT[java::index(hash & 15)];
         g[0] * x + g[1] * y + g[2] * z

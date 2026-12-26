@@ -1,10 +1,10 @@
-//! `FeaturePlacer`: runs a placed feature's modifiers and then the feature.
+//! Runs a placed feature's modifiers and then the feature.
 
 use super::feature::Ctx;
 use super::library::PlacedFeature;
 use alloc::vec::Vec;
 
-/// `FeaturePlacer.place(placedFeature, random, origin, biomeCheck)`: `top` is the name of the
+/// `top` is the name of the
 /// feature that the `biome` modifier checks (only for the features of a biome's list).
 pub fn place_placed(
     ctx: &mut Ctx,

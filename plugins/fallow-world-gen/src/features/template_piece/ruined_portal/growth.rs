@@ -1,4 +1,4 @@
-//! What `RuinedPortalPiece.postProcess` grows around the placed template.
+//! What a ruined portal grows around the placed template.
 
 use crate::math::java;
 use serde_json::json;
@@ -16,7 +16,7 @@ const SPREAD: [f32; 14] = [
     1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.9, 0.8, 0.7, 0.6, 0.4, 0.2,
 ];
 
-/// `Direction.Plane.HORIZONTAL`: the step, the face of a block on that side and the face of
+/// The horizontal directions: the step, the face of a block on that side and the face of
 /// a vine that hangs from it.
 const SIDES: [([i32; 2], usize, &str); 4] = [
     ([0, -1], 2, "south"),
@@ -50,7 +50,7 @@ impl<'a, 'c> Growth<'a, 'c> {
         }
     }
 
-    /// `spreadNetherrack`, the drip columns under the portal, then vines and leaves.
+    /// The spread of netherrack, the drip columns under the portal, then vines and leaves.
     pub(super) fn run(mut self) {
         self.spread();
         self.drip_below();
@@ -86,7 +86,7 @@ impl<'a, 'c> Growth<'a, 'c> {
         self.ctx.region.set(x, y, z, state.unwrap_or_default());
     }
 
-    /// `maybeAddVines`.
+    /// Adds vines, at random.
     fn vine(&mut self, at: Pos) {
         if self.is_air(at) || self.name_at(at) == "minecraft:vine" {
             return;
@@ -100,7 +100,7 @@ impl<'a, 'c> Growth<'a, 'c> {
         }
     }
 
-    /// `maybeAddLeavesAbove`.
+    /// Adds leaves above, at random.
     fn leaves(&mut self, at: Pos) {
         let above = [at[0], at[1] + 1, at[2]];
         if self.ctx.random.next_float() < 0.5
@@ -124,7 +124,7 @@ impl<'a, 'c> Growth<'a, 'c> {
             && (self.placement == "in_nether" || name != "minecraft:lava")
     }
 
-    /// `placeNetherrackOrMagma`.
+    /// Places netherrack or magma.
     fn netherrack(&mut self, at: Pos) {
         if !self.replaceable(at) {
             return;
@@ -138,7 +138,7 @@ impl<'a, 'c> Growth<'a, 'c> {
         self.set(at, block);
     }
 
-    /// `addNetherrackDripColumn`.
+    /// Adds a column of netherrack that drips down.
     fn drip(&mut self, mut at: Pos) {
         self.netherrack(at);
         let mut left = 8;
@@ -160,7 +160,7 @@ impl<'a, 'c> Growth<'a, 'c> {
         }
     }
 
-    /// `spreadNetherrack`.
+    /// Spreads netherrack around the portal.
     fn spread(&mut self) {
         let BBox { min, max } = self.bbox;
         let follow = matches!(self.placement, "on_land_surface" | "on_ocean_floor");

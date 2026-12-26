@@ -21,7 +21,7 @@ use crate::math::{floor, smoothstep};
 use crate::volume::Volume;
 use rows::Rows;
 
-/// `computeFudgeY`: the Y offset that smearing subtracts.
+/// The Y offset that smearing subtracts.
 pub(super) fn compute_fudge_y(original_y: f64, relative_y: f64, fudge_y_scale: f64) -> f64 {
     let limit = if original_y >= 0.0 && original_y < relative_y {
         original_y
@@ -115,7 +115,7 @@ impl Face {
     }
 }
 
-/// `PerlinNoise.addToVolume` and, with `fudge_y_scale`, `SmearedPerlinNoise.addToVolume`.
+/// Adds Perlin noise to a volume and, with `fudge_y_scale`, smeared noise.
 pub(super) fn sample_volume(
     noise: &GradientNoise,
     fudge_y_scale: Option<f64>,

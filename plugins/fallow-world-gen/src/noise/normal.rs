@@ -1,4 +1,4 @@
-//! `NormalNoise`: the noise that biomes and terrain parameters sample.
+//! The noise that biomes and terrain parameters sample.
 
 use super::{NoiseStack, PerlinNoise};
 use crate::math::Float as _;
@@ -12,7 +12,7 @@ pub(super) const INPUT_FACTOR: f64 = 1.018_126_888_217_522_7;
 const TARGET_DEVIATION: f64 = 0.333_333_333_333_333_3;
 const PERLIN_STANDARD_DEVIATION: f64 = 0.270_224_783_124_521_1;
 
-/// `NormalNoise.Normalization`.
+/// How the noise is normalised.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Normalization {
     /// No normalisation.
@@ -38,7 +38,7 @@ impl Octave {
     }
 }
 
-/// `NormalNoise`: parameters and the factors computed from them.
+/// Parameters and the factors computed from them.
 #[derive(Clone, Debug)]
 pub struct NormalNoise {
     octaves: Vec<Octave>,
@@ -118,7 +118,7 @@ fn parity_normalization_factor(base_amplitude: f64, count: usize, modifiers: &[f
 }
 
 impl NormalNoise {
-    /// The `NormalNoise` for the given parameters (`base_amplitude`, `base_octave`,
+    /// The noise for the given parameters (`base_amplitude`, `base_octave`,
     /// `octave_count`, `normalize` and `amplitude_modifiers` of a noise JSON file).
     #[must_use]
     pub fn new(
@@ -153,7 +153,7 @@ impl NormalNoise {
         }
     }
 
-    /// `NormalNoise.createParity(firstOctave, amplitudes)`: the old `firstOctave` and
+    /// The old `first_octave` and
     /// `amplitudes` form of a noise definition.
     #[must_use]
     pub fn create_parity(first_octave: i32, amplitudes: &[f64]) -> Option<Self> {

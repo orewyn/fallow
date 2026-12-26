@@ -1,4 +1,4 @@
-//! `PieceWeight`: how often each room is drawn and how many of it a stronghold may have.
+//! How often each room is drawn and how many of it a stronghold may have.
 
 use alloc::vec::Vec;
 /// The rooms that are drawn by weight.
@@ -27,12 +27,12 @@ pub(super) struct Weight {
 }
 
 impl Weight {
-    /// `isValid`: another one may still be placed.
+    /// Another one may still be placed.
     pub(super) fn open(&self) -> bool {
         self.max == 0 || self.placed < self.max
     }
 
-    /// `doPlace`.
+    /// Makes the piece of the chosen kind.
     pub(super) fn allows(&self, depth: i32) -> bool {
         let deep_enough = match self.shape {
             Shape::Library => depth > 4,

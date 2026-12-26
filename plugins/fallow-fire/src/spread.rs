@@ -1,4 +1,4 @@
-//! The scheduled tick of fire: vanilla's `FireBlock.tick`. It ages, burns out, burns its
+//! The scheduled tick of fire, as vanilla does it. It ages, burns out, burns its
 //! neighbours and catches in the air around them.
 
 use alloc::collections::BTreeMap;

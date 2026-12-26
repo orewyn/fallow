@@ -1,4 +1,4 @@
-//! `NoiseSpawnFinder` and `SpawnTargetPoint`.
+//! Finding the spawn point by climate.
 
 use crate::math::java;
 use alloc::vec::Vec;
@@ -10,14 +10,14 @@ use crate::density::{Sampler, compile};
 use crate::math::{strict_cos, strict_sin};
 use crate::state::RandomState;
 
-/// `SpawnTargetPoint`: the climate that a spawn should have, as a density function and an
+/// The climate that a spawn should have, as a density function and an
 /// interval for each of the five climate values.
 pub struct SpawnTargetPoint {
     parameters: Vec<(Sampler, Parameter)>,
 }
 
 impl SpawnTargetPoint {
-    /// `sampleFitness`: the sum of the squared distances of the climate values to their intervals.
+    /// The sum of the squared distances of the climate values to their intervals.
     fn fitness(&self, x: i32, y: i32, z: i32) -> i64 {
         self.parameters
             .iter()
@@ -115,7 +115,7 @@ fn radial_search(points: &[SpawnTargetPoint], best: &mut Best, max_radius: f32, 
     }
 }
 
-/// `NoiseSpawnFinder.findSpawnPosition`: the block X and Z whose climate is closest to the
+/// The block X and Z whose climate is closest to the
 /// targets, searched in rings around the origin and then around the best so far.
 // ponytail: the search origin of the second and third pass is the best so far, as in
 // vanilla, so the passes cannot run in parallel. They cost about a thousand samples.

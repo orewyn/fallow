@@ -14,23 +14,23 @@ impl Region {
         self.shared.registry.has(self.get(x, y, z), flag)
     }
 
-    /// `isAir` at a position.
+    /// Whether the block at a position is air.
     #[must_use]
     pub fn is_air(&self, x: i32, y: i32, z: i32) -> bool {
         self.has(x, y, z, flag::AIR)
     }
 
-    /// `isFaceSturdy(level, pos, face)`.
+    /// Whether the face of the block is sturdy.
     #[must_use]
     pub fn is_sturdy(&self, pos: [i32; 3], face: Dir) -> bool {
         let at = java::count(Dir::ALL.iter().position(|d| *d == face).unwrap_or(0)).cast_unsigned();
         self.has(pos[0], pos[1], pos[2], 1 << (flag::STURDY_SHIFT + at))
     }
 
-    /// `MultifaceBlock.canAttachTo`: the block at `pos + towards` covers the face it shows us.
+    /// The block at `pos + towards` covers the face it shows us.
     // ponytail: the collision shape's face counts only for full blocks, so a block with one full
     // collision face and no sturdy one is refused. Upgrade path: a flag per face in
-    // `BlockReport.java`.
+    // the data of `extract-data`.
     #[must_use]
     pub fn can_attach(&self, pos: [i32; 3], towards: Dir) -> bool {
         let n = towards.from(pos);
@@ -49,7 +49,7 @@ impl Region {
         self.placed_once.as_mut()
     }
 
-    /// `Feature.markAboveForPostProcessing`: up to two blocks above, until air.
+    /// Up to two blocks above, until air.
     pub fn mark_above(&mut self, pos: [i32; 3]) {
         for dy in 1..=2 {
             if self.is_air(pos[0], pos[1] + dy, pos[2]) {

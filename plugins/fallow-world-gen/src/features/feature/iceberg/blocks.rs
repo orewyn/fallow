@@ -96,7 +96,7 @@ impl Iceberg {
         }
     }
 
-    /// `generateIcebergBlock`: `shape` is the height, radius and half axis at this level.
+    /// `shape` is the height, radius and half axis at this level.
     fn block(&self, ctx: &mut Ctx, berg: &Berg, at: [i32; 3], shape: (i32, i32, i32)) {
         let [dx, dy, dz] = at;
         let (height, radius, a) = shape;

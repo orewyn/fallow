@@ -1,8 +1,8 @@
-//! The part of `MinecraftServer.setInitialSpawn` and `PlayerSpawnFinder` that reads generated
+//! The part of the initial spawn search that reads generated
 //! chunks: the spiral of chunks around the origin and the first standable column.
 
 use alloc::vec::Vec;
-/// `Heightmap.Types` that the spawn search reads.
+/// The heightmaps that the spawn search reads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HeightmapKind {
     /// `WORLD_SURFACE`.
@@ -21,11 +21,11 @@ pub trait SpawnColumns {
     fn height(&self, kind: HeightmapKind, x: i32, z: i32) -> i32;
     /// Whether the block has a fluid state.
     fn has_fluid(&self, x: i32, y: i32, z: i32) -> bool;
-    /// `Block.isFaceFull(collisionShape, UP)`: whether the top face of the block is full.
+    /// Whether the top face of the block is full.
     fn top_face_full(&self, x: i32, y: i32, z: i32) -> bool;
 }
 
-/// `PlayerSpawnFinder.getLevelRespawnPos` for a level with no ceiling: the position above
+/// The spawn position in a level with no ceiling: the position above
 /// the first block below the column's top that has a full top face, if the column is not
 /// under water.
 #[must_use]
@@ -49,7 +49,7 @@ pub fn level_respawn_pos(columns: &impl SpawnColumns, x: i32, z: i32) -> Option<
     None
 }
 
-/// `PlayerSpawnFinder.getSpawnPosInChunk`: the first column of the chunk, by X and then Z, with a respawn position.
+/// The first column of the chunk, by X and then Z, with a respawn position.
 #[must_use]
 pub fn spawn_pos_in_chunk(
     columns: &impl SpawnColumns,
@@ -61,7 +61,7 @@ pub fn spawn_pos_in_chunk(
     })
 }
 
-/// The chunk offsets that `setInitialSpawn` tries around the origin chunk, in order: a square
+/// The chunk offsets that the spawn search tries around the origin chunk, in order: a square
 /// spiral of 121 steps, of which the 11 by 11 offsets from -5 to 5 count.
 #[must_use]
 pub fn spiral_chunk_offsets() -> Vec<(i32, i32)> {

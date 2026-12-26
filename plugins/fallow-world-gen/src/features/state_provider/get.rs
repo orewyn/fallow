@@ -10,7 +10,7 @@ use alloc::string::ToString as _;
 use alloc::vec::Vec;
 
 impl StateProvider {
-    /// `getOptionalState(level, random, pos)`.
+    /// The state for a position, or none.
     pub fn get_optional(
         &self,
         region: &mut Region,
@@ -35,7 +35,7 @@ impl StateProvider {
         }
     }
 
-    /// `getState(level, random, pos)`.
+    /// The state for a position.
     pub fn get(&self, region: &mut Region, random: &mut WorldgenRandom, pos: [i32; 3]) -> State {
         match self {
             Self::Simple(s) => *s,
@@ -107,7 +107,7 @@ impl StateProvider {
         }
     }
 
-    /// `DualNoiseProvider.getState`.
+    /// The state of the dual noise provider.
     fn dual_noise(&self, pos: [i32; 3]) -> State {
         let Self::DualNoise {
             noise,
@@ -146,7 +146,7 @@ impl StateProvider {
     }
 }
 
-/// `getRandomState(states, noiseValue)`.
+/// The state that the noise value picks.
 fn random_state(states: &[State], noise: f32) -> State {
     let placement = ((1.0 + noise) / 2.0).clamp(0.0, 0.9999);
     states[java::index(java::f2i(placement * java::i2f(java::count(states.len()))))]

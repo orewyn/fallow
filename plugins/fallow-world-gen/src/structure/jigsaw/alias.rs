@@ -1,4 +1,4 @@
-//! `PoolAliasLookup`: the pools a jigsaw structure swaps for others, drawn once per start.
+//! The pools a jigsaw structure swaps for others, drawn once per start.
 
 use crate::math::java;
 use alloc::collections::BTreeMap;
@@ -61,7 +61,7 @@ impl Aliases {
     }
 }
 
-/// `WeightedList.getRandomOrThrow` over `[{data, weight}]`.
+/// A weighted random pick over `[{data, weight}]`.
 fn pick<'a>(entries: &'a Value, random: &mut LegacyRandom) -> Option<&'a Value> {
     let entries = entries.as_array()?;
     let weight = |e: &Value| java::l2i(e["weight"].as_i64().unwrap_or(0));

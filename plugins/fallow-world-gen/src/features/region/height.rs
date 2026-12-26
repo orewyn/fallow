@@ -1,4 +1,4 @@
-//! `Heightmap.primeHeightmaps` and `Heightmap.update`.
+//! Priming and updating of heightmaps.
 
 use crate::math::java;
 use alloc::vec::Vec;
@@ -9,7 +9,7 @@ use super::{ChunkData, Region, Shared, index};
 use crate::features::heightmap::Heightmap;
 use crate::features::registry::State;
 
-/// `Heightmap.primeHeightmaps`: for each of `maps`, the first Y above the top counting block.
+/// For each of `maps`, the first Y above the top counting block.
 pub(super) fn prime<const N: usize>(
     shared: &Shared,
     states: &[State],
@@ -85,7 +85,7 @@ pub(super) fn prime_missing<const N: usize>(
 
 /// Updates the maps that follow writes, after `state` was written at `at`, in the chunk.
 /// Every status from `terrain` on keeps the final heightmaps and not the `_WG` ones
-/// (`ChunkStatus.heightmapsAfter`). A map that is not primed yet needs no update.
+/// (those that the status keeps). A map that is not primed yet needs no update.
 pub(super) fn update_final_heights(
     chunk: &mut ChunkData,
     shared: &Shared,
@@ -100,7 +100,7 @@ pub(super) fn update_final_heights(
     }
 }
 
-/// `Heightmap.update`.
+/// Updates the map for a changed block.
 #[allow(clippy::too_many_arguments, reason = "mirrors Heightmap.update")]
 fn update_height(
     heights: &mut [i16],
@@ -152,8 +152,8 @@ impl Region {
         Some([surface?, surface?, floor?, floor?, motion?, no_leaves?])
     }
 
-    /// `getHeight(type, x, z)`: the Y of the first block above the highest that counts, as
-    /// `WorldGenRegion.getHeight` returns it (one more than the highest taken block).
+    /// The Y of the first block above the highest that counts, as
+    /// generation reads it (one more than the highest taken block).
     pub fn height(&mut self, map: Heightmap, x: i32, z: i32) -> i32 {
         let shared = &*self.shared;
         let extent = self.extent;

@@ -1,5 +1,5 @@
 //! The plugin's overworld is block for block the one of orewyn's native generator, recorded in
-//! `overworld.txt` from orewyn c89a42d, the last commit that had it.
+//! `overworld.txt`.
 
 use orewyn::test::prelude::*;
 

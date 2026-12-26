@@ -22,7 +22,7 @@ pub(crate) struct Cx<'a> {
 pub(crate) struct Dice<'a>(pub &'a mut TickRandom);
 
 impl Dice<'_> {
-    /// `nextInt(bound)`.
+    /// A random integer from 0 up to `bound`.
     pub fn below(&mut self, bound: u32) -> u32 {
         self.0.next_below(bound)
     }
@@ -32,7 +32,7 @@ impl Dice<'_> {
         self.below(bound) == 0
     }
 
-    /// Whether `nextFloat()` is below `chance`.
+    /// Whether a random float is below `chance`.
     pub fn chance(&mut self, chance: f32) -> bool {
         const STEPS: u16 = 10_000;
         let at = u16::try_from(self.below(u32::from(STEPS))).unwrap_or(0);
@@ -53,13 +53,13 @@ impl Dice<'_> {
 }
 
 impl Cx<'_> {
-    /// The raw brightness with no darkening: `getRawBrightness(pos, 0)`.
+    /// The raw brightness with no darkening.
     pub fn brightness(&self, pos: Pos) -> u8 {
         let (sky, block) = self.w.view.light(pos).unwrap_or((0, 0));
         sky.max(block)
     }
 
-    /// `getMaxLocalRawBrightness`: sky light dimmed by the time of day.
+    /// Sky light dimmed by the time of day.
     pub fn daylight(&self, pos: Pos) -> u8 {
         let (sky, block) = self.w.view.light(pos).unwrap_or((0, 0));
         sky.saturating_sub(self.w.view.sky_darken()).max(block)

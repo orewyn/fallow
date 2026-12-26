@@ -1,4 +1,4 @@
-//! `MarsagliaPolarGaussian`: both generators draw normal values this way.
+//! Both generators draw normal values this way.
 
 use crate::math::Float as _;
 /// Draws a normal value, keeping the second value of each pair in `cache`.

@@ -100,7 +100,7 @@ impl SpawnColumns for Columns<'_> {
 
     fn top_face_full(&self, x: i32, y: i32, z: i32) -> bool {
         // ponytail: a full cube, so that grass, flowers and soul sand do not count. A top
-        // slab has a full top face too. Upgrade path: a top face flag in `BlockReport.java`.
+        // slab has a full top face too. Upgrade path: a top face flag in the data of `extract-data`.
         self.with(x, z, |c| c.block(x, y, z))
             .flatten()
             .is_some_and(|state| {
@@ -115,7 +115,7 @@ impl SpawnColumns for Columns<'_> {
     }
 }
 
-/// `PlayerSpawnFinder` needs an open sky, so under a ceiling orewyn takes the highest floor below the
+/// Vanilla's spawn search needs an open sky, so under a ceiling orewyn takes the highest floor below the
 /// bedrock that has two blocks of air above it.
 // ponytail: vanilla never makes a world spawn in a ceiling dimension, so there is nothing to
 // match. Upgrade path: the portal position, when portals exist.

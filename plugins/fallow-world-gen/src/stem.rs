@@ -1,4 +1,4 @@
-//! `LevelStem`: what tells one dimension's generation from another. Everything else is read from
+//! What tells one dimension's generation from another. Everything else is read from
 //! the noise settings and the biomes that the stem names.
 
 use alloc::boxed::Box;

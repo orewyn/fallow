@@ -1,4 +1,4 @@
-//! Blending new terrain with the chunks of an older version, as vanilla's `Blender` does: the
+//! Blending new terrain with the chunks of an older version, as vanilla does: the
 //! old surface heights pull the terrain's offset, old solid and air pull the final density,
 //! old biomes reach a little into new chunks, and carvers keep away from old blocks
 //! ([ADR i0422](https://github.com/orewyn/orewyn/blob/main/docs/adr/i0422-blending-with-old-chunks.md)).

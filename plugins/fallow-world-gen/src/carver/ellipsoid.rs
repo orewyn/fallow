@@ -1,4 +1,4 @@
-//! `WorldCarver.carveEllipsoid` and `canReach`.
+//! Carving an ellipsoid, and whether a carver can reach a chunk.
 
 use core::ops::RangeInclusive;
 
@@ -15,32 +15,32 @@ pub struct ChunkPos {
 }
 
 impl ChunkPos {
-    /// `getMinBlockX`.
+    /// The lowest block X of the chunk.
     #[must_use]
     pub fn min_block_x(self) -> i32 {
         self.x << 4
     }
 
-    /// `getMinBlockZ`.
+    /// The lowest block Z of the chunk.
     #[must_use]
     pub fn min_block_z(self) -> i32 {
         self.z << 4
     }
 
-    /// `getBlockX(offset)`.
+    /// The block X at `offset` in the chunk.
     #[must_use]
     pub fn block_x(self, offset: i32) -> i32 {
         (self.x << 4) + offset
     }
 
-    /// `getBlockZ(offset)`.
+    /// The block Z at `offset` in the chunk.
     #[must_use]
     pub fn block_z(self, offset: i32) -> i32 {
         (self.z << 4) + offset
     }
 }
 
-/// `CarveSkipChecker`: which points of the ellipsoid stay solid. `xd`, `yd` and `zd` are a
+/// Which points of the ellipsoid stay solid. `xd`, `yd` and `zd` are a
 /// block's distances from the centre, in radii.
 #[derive(Clone, Copy, Debug)]
 pub enum Skip<'a> {
@@ -92,7 +92,7 @@ impl Skip<'_> {
     }
 }
 
-/// `carveEllipsoid`: carves every block inside the ellipsoid that the checker keeps.
+/// Carves every block inside the ellipsoid that the checker keeps.
 #[allow(clippy::too_many_arguments, reason = "vanilla's signature")]
 pub fn carve_ellipsoid(
     chunk: ChunkPos,
@@ -131,7 +131,7 @@ pub fn carve_ellipsoid(
     }
 }
 
-/// `canReach`: whether a tunnel at this step can still touch the chunk.
+/// Whether a tunnel at this step can still touch the chunk.
 #[must_use]
 pub fn can_reach(chunk: ChunkPos, x: f64, z: f64, step: i32, total: i32, thickness: f32) -> bool {
     let xd = x - f64::from(chunk.block_x(8));

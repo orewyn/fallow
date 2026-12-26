@@ -1,5 +1,5 @@
 //! The order in which vanilla walks its map of old chunks, a fastutil
-//! `Long2ObjectOpenHashMap`. Ties between equally near old biomes go to the first one, so
+//! an open-addressing hash map. Ties between equally near old biomes go to the first one, so
 //! new terrain matches only with the same order.
 
 use crate::math::java;
@@ -30,12 +30,12 @@ pub(super) fn iteration_order(keys: &[(i32, i32)]) -> Vec<usize> {
     zero.into_iter().chain(slots).collect()
 }
 
-/// `ChunkPos.pack`.
+/// A chunk position packed into one integer.
 fn pack(x: i32, z: i32) -> u64 {
     u64::from(x.cast_unsigned()) | (u64::from(z.cast_unsigned()) << 32)
 }
 
-/// Linear probing from `HashCommon.mix(key)`.
+/// Linear probing from a mix of the key.
 fn insert(table: &mut [Option<(u64, usize)>], key: u64, index: usize) {
     let mut mixed = key.wrapping_mul(0x9E37_79B9_7F4A_7C15);
     mixed ^= mixed >> 32;

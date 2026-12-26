@@ -1,4 +1,4 @@
-//! `FeatureWorld`: terrain chunks and their decoration, for the parity check and for callers
+//! Terrain chunks and their decoration, for the parity check and for callers
 //! that generate whole areas.
 
 use crate::fs::{Path, PathBuf};

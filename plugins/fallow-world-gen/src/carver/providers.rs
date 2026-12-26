@@ -18,12 +18,12 @@ fn float_field(v: &Value, key: &str) -> Result<f32, DataError> {
         .ok_or_else(|| bad(key))
 }
 
-/// `FloatProvider`: constant, uniform or trapezoid.
+/// A float that is constant, uniform or trapezoid.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum FloatProvider {
     /// A fixed value.
     Constant(f32),
-    /// `Mth.randomBetween(min, max_exclusive)`.
+    /// A random float from `min` up to `max_exclusive`.
     Uniform {
         /// The lowest value.
         min: f32,
@@ -81,7 +81,7 @@ impl FloatProvider {
     }
 }
 
-/// `IntProvider`: constant or very biased to the bottom (all that carvers use).
+/// An integer that is constant or very biased to the bottom (all that carvers use).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IntProvider {
     /// A fixed value.
@@ -134,7 +134,7 @@ impl IntProvider {
     }
 }
 
-/// `VerticalAnchor`.
+/// A height relative to the world.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VerticalAnchor {
     /// A Y.
@@ -171,7 +171,7 @@ impl VerticalAnchor {
         }
     }
 
-    /// `resolveY(context)`.
+    /// The Y of the anchor in this world.
     #[must_use]
     pub fn resolve(self, context: Anchors) -> i32 {
         match self {
@@ -183,7 +183,7 @@ impl VerticalAnchor {
     }
 }
 
-/// `HeightProvider`: uniform between two anchors (all that carvers use).
+/// A height that is uniform between two anchors (all that carvers use).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HeightProvider {
     min: VerticalAnchor,
@@ -207,7 +207,7 @@ impl HeightProvider {
         })
     }
 
-    /// `sample(random, context)`: `Mth.randomBetweenInclusive`, or the minimum for an empty range.
+    /// A random value of the provider, or the minimum for an empty range.
     pub fn sample<R: RandomSource>(&self, random: &mut R, context: Anchors) -> i32 {
         let min = self.min.resolve(context);
         let max = self.max.resolve(context);

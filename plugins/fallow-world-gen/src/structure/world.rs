@@ -16,7 +16,7 @@ use crate::biome::BiomeFilter;
 use crate::data::DataError;
 use crate::terrain::TerrainGenerator;
 
-/// How far, in chunks, a start can reach (`createReferences`).
+/// How far, in chunks, a start can reach.
 const REACH: i32 = 8;
 
 /// Chunks whose starts are kept before the far ones are dropped.
@@ -35,7 +35,7 @@ pub struct Start {
     pub structure: usize,
     /// The chunk it starts in.
     pub chunk: (i32, i32),
-    /// The pieces, in vanilla's order; the types not ported yet have none.
+    /// The pieces, in vanilla's order; the types not supported yet have none.
     pub pieces: Vec<Arc<dyn StructurePiece>>,
     /// What the structure does once its pieces are placed in a chunk.
     pub after_place: Option<Arc<dyn AfterPlace>>,
@@ -49,7 +49,7 @@ impl Start {
         self.pieces.iter().map(|p| p.bounding_box())
     }
 
-    /// `getBoundingBox`: around all pieces, grown by 12 where the terrain adapts; `None`
+    /// Around all pieces, grown by 12 where the terrain adapts; `None`
     /// without pieces.
     #[must_use]
     pub fn bounding_box(&self, catalog: &Catalog) -> Option<BBox> {
@@ -196,7 +196,7 @@ impl WorldStructures {
         cache.insert(chunk, Arc::clone(starts));
     }
 
-    /// The starts whose box reaches `chunk` (`createReferences`). Starts without pieces are
+    /// The starts whose box reaches `chunk`. Starts without pieces are
     /// not among them.
     ///
     /// # Errors

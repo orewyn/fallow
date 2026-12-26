@@ -1,6 +1,6 @@
-//! `BlockState.updateShape` for the blocks that generation reaches, and
-//! `LevelChunk.postProcessGeneration`: when a chunk becomes full, each block that generation
-//! marked takes the shape its neighbours give it (`Block.updateFromNeighbourShapes`). Fluid
+//! Shape updates for the blocks that generation reaches, and
+//! the pass after generation: when a chunk becomes full, each block that generation
+//! marked takes the shape its neighbours give it. Fluid
 //! ticks at the marked positions belong to the running world, not to generation.
 
 mod connect;
@@ -11,7 +11,7 @@ use super::region::Region;
 use super::registry::{State, flag};
 use super::survive::can_survive;
 
-/// `BlockBehaviour.UPDATE_SHAPE_ORDER`.
+/// The order in which neighbours update a shape.
 const ORDER: [Dir; 6] = [
     Dir::West,
     Dir::East,
@@ -103,7 +103,7 @@ fn removed(region: &Region, state: State) -> State {
     reg.default_state(block).unwrap_or(state)
 }
 
-/// `DoublePlantBlock.updateShape`: a half without its other half breaks.
+/// A half without its other half breaks.
 fn double_plant(region: &Region, state: State, [x, y, z]: [i32; 3]) -> State {
     let reg = &region.shared.registry;
     let lower = reg.get(state, "half") == Some("lower");
@@ -118,7 +118,7 @@ fn double_plant(region: &Region, state: State, [x, y, z]: [i32; 3]) -> State {
     }
 }
 
-/// `MultifaceBlock.updateShape`: the face towards a support that is gone drops, and the block
+/// The face towards a support that is gone drops, and the block
 /// with the last face.
 fn multiface(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
     let reg = &region.shared.registry;
@@ -136,7 +136,7 @@ fn multiface(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Stat
     }
 }
 
-/// `VineBlock.getUpdatedState`: each face stays while its support, or the vine above with the
+/// Each face stays while its support, or the vine above with the
 /// same face, does.
 fn vine(region: &Region, mut state: State, [x, y, z]: [i32; 3]) -> State {
     let reg = &region.shared.registry;

@@ -1,4 +1,4 @@
-//! `createRoof`: the roof over a floor, and the low walls where the floor above steps back.
+//! The roof over a floor, and the low walls where the floor above steps back.
 
 use super::super::geom::{Direction, Pos, Rotation, add};
 use super::grid::{self, Grid};

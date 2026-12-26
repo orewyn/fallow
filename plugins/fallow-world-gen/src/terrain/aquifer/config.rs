@@ -1,4 +1,4 @@
-//! `Aquifer.Config` read from the `aquifers` object of the noise settings.
+//! The aquifer config, read from the `aquifers` object of the noise settings.
 
 use super::noise_based::Config;
 use crate::data::DataError;

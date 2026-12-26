@@ -1,5 +1,5 @@
 //! The rules of the distance counters and of the counters of opened blocks, as
-//! vanilla's `ServerPlayer` has them. They make no host call.
+//! vanilla has them. They make no host call.
 
 use orewyn::prelude::Stance;
 

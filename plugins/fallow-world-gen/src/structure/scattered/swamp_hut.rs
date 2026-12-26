@@ -1,4 +1,4 @@
-//! `SwampHutPiece`.
+//! The swamp hut piece.
 
 use super::super::coded::Painter;
 use super::super::geom::Pos;

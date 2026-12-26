@@ -1,4 +1,4 @@
-//! `RandomState`: the seed, and the noises made from it.
+//! The seed, and the noises made from it.
 
 use crate::sync::Mutex;
 use alloc::borrow::ToOwned as _;
@@ -13,7 +13,7 @@ use crate::random::{
     Algorithm, LegacyRandom, PositionalFactory, RandomSource, WorldFactory, WorldRandom,
 };
 
-/// `VerticalAnchor.Context`: the height range that vertical anchors resolve against.
+/// The height range that vertical anchors resolve against.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Anchors {
     /// The lowest block Y.
@@ -85,7 +85,7 @@ impl RandomState {
         }
     }
 
-    /// `createRandom(name)`: the source of a density function. The legacy algorithm seeds the
+    /// The source of a density function. The legacy algorithm seeds the
     /// blended terrain noise with the world seed alone.
     #[must_use]
     pub fn named_random(&self, name: &str) -> WorldRandom {
@@ -140,13 +140,13 @@ impl RandomState {
         &self.random
     }
 
-    /// `getOrCreateRandomFactory`: the positional factory for `name` (such as `minecraft:aquifer`).
+    /// The positional factory for `name` (such as `minecraft:aquifer`).
     #[must_use]
     pub fn random_factory(&self, name: &str) -> WorldFactory {
         self.random.with_hash_of(name).fork_positional()
     }
 
-    /// `getOrCreateNoise`: the noise `name` (such as `minecraft:temperature`), made once.
+    /// The noise `name` (such as `minecraft:temperature`), made once.
     ///
     /// # Errors
     /// When the noise file is missing or malformed.
@@ -171,7 +171,7 @@ fn qualified(name: &str) -> String {
     }
 }
 
-/// Reads `NormalNoise.Parameters` from a noise JSON file.
+/// Reads noise parameters from a noise JSON file.
 pub(crate) fn noise_parameters(
     json: &serde_json::Value,
     id: &str,

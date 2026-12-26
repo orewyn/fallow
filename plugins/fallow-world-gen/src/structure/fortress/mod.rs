@@ -1,4 +1,4 @@
-//! Nether fortresses (`NetherFortressPieces`): the layout in [`layout`], the blocks of the
+//! Nether fortresses: the layout in [`layout`], the blocks of the
 //! bridges in [`bridge`], of the castle in [`castle`] and of its two large halls in
 //! [`halls`].
 
@@ -62,11 +62,11 @@ impl Kind {
         }
     }
 
-    /// The `StructurePieceType` ID.
+    /// The ID of the piece type.
     const fn id(self) -> &'static str {
         match self {
             Self::BridgeStraight => "minecraft:nebs",
-            // `StartPiece` is saved with the type of the crossing it extends.
+            // The start piece is saved with the type of the crossing it extends.
             Self::Start | Self::BridgeCrossing => "minecraft:nebcr",
             Self::RoomCrossing => "minecraft:nerc",
             Self::StairsRoom => "minecraft:nesr",

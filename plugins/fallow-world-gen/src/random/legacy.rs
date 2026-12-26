@@ -1,4 +1,4 @@
-//! `LegacyRandomSource`: the 48-bit linear congruential generator.
+//! The 48-bit linear congruential generator.
 
 use super::draws::legacy_draws;
 use super::gaussian::next_gaussian;
@@ -9,7 +9,7 @@ use crate::math::java;
 const MULTIPLIER: i64 = 0x5_DEEC_E66D;
 const MASK: i64 = (1 << 48) - 1;
 
-/// `LegacyRandomSource`.
+/// The legacy random source.
 #[derive(Clone, Debug)]
 pub struct LegacyRandom {
     seed: i64,
@@ -54,7 +54,7 @@ impl RandomSource for LegacyRandom {
     }
 }
 
-/// `LegacyPositionalRandomFactory`.
+/// The positional factory of the legacy source.
 #[derive(Clone, Copy, Debug)]
 pub struct LegacyPositionalFactory {
     seed: i64,

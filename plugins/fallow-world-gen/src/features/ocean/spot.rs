@@ -1,4 +1,4 @@
-//! `TemplateStructurePiece`: a template at a position that moves to its height.
+//! A template at a position that moves to its height.
 
 use crate::sync::Cell;
 use alloc::string::String;
@@ -41,7 +41,7 @@ impl TemplateSpot {
         }
     }
 
-    /// `templatePosition`.
+    /// Where the template goes.
     pub(super) fn position(&self) -> Pos {
         self.position.get()
     }
@@ -52,7 +52,7 @@ impl TemplateSpot {
         self.position.set([x, y, z]);
     }
 
-    /// `StructureTemplate.getBoundingBox`.
+    /// The bounding box of a placed template.
     pub(super) fn bbox(&self) -> BBox {
         let [x, y, z] = self.position.get();
         let turn = |p: Pos| {
@@ -64,7 +64,7 @@ impl TemplateSpot {
         BBox::around(turn([0; 3]), turn([w - 1, h - 1, d - 1]))
     }
 
-    /// `TemplateStructurePiece.postProcess`: places the template's blocks of the chunk and
+    /// Places the template's blocks of the chunk and
     /// returns its data markers there.
     pub(super) fn place(
         &self,

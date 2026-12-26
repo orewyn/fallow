@@ -12,7 +12,7 @@ use super::json::{full_id, int, list, path, text};
 use super::placement::Placement;
 use crate::data::DataError;
 
-/// `TerrainAdjustment`: how a structure shapes the terrain around it.
+/// How a structure shapes the terrain around it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Adaptation {
     /// Not at all.
@@ -38,7 +38,7 @@ pub struct StructureDef {
     pub biomes: BTreeSet<String>,
     /// Its terrain adaptation.
     pub adaptation: Adaptation,
-    /// The generation step that places it, as `GenerationStep.Decoration` numbers them.
+    /// The generation step that places it, as the decoration steps are numbered.
     pub step: usize,
     /// Its place among the structures of its step, in the order of their IDs.
     pub step_index: usize,
@@ -110,7 +110,7 @@ pub(crate) fn registry_tag(
     Ok(out)
 }
 
-/// A `HolderSet<Biome>`: a tag, one biome or a list.
+/// A set of biomes: a tag, one biome or a list.
 pub(super) fn biome_set(root: &Path, v: &Value) -> Result<BTreeSet<String>, DataError> {
     match v {
         Value::String(tag) if tag.starts_with('#') => biome_tag(root, tag),
@@ -145,7 +145,7 @@ fn structure(root: &Path, id: &str) -> Result<StructureDef, DataError> {
     })
 }
 
-/// The names of `GenerationStep.Decoration`, in order.
+/// The names of the decoration steps, in order.
 const STEPS: [&str; 11] = [
     "raw_generation",
     "lakes",

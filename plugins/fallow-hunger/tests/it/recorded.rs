@@ -63,7 +63,7 @@ impl Player {
         }
     }
 
-    /// What the packets of a tick do, as `FoodOracle.act`.
+    /// What the packets of a tick do.
     fn act(&mut self, action: &Value, tick: u64) {
         let at = number(&action["at"]);
         let until = action.get("until").map_or(at, number);

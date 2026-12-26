@@ -1,4 +1,4 @@
-//! `moveBlocks`: the blocks turn into moving blocks, and the neighbours learn of it.
+//! The blocks turn into moving blocks, and the neighbours learn of it.
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
@@ -77,7 +77,7 @@ impl Redstone {
 
     /// Sets the places that blocks left to air, then updates the shapes around them.
     fn clear_left<H: Host>(&self, h: &mut H, pushed: &[BlockPos], left: &BTreeMap<BlockPos, u32>) {
-        // Vanilla walks a `HashMap` of them.
+        // The order is that of a Java hash map of them.
         let mut order = pushed.to_vec();
         sort_like_java(&mut order);
         order.retain(|p| left.contains_key(p));

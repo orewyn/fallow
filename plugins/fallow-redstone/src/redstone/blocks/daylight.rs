@@ -1,4 +1,4 @@
-//! Daylight detectors, as vanilla's `DaylightDetectorBlock`.
+//! Daylight detectors, as vanilla does.
 
 use orewyn::chunks::BlockPos;
 
@@ -6,7 +6,7 @@ use crate::redstone::state::Prop;
 use crate::redstone::{Flags, Host, Redstone};
 
 impl Redstone {
-    /// Gives the signal of the sky light and the sun (`updateSignalStrength`).
+    /// Gives the signal of the sky light and the sun.
     pub(crate) fn read_daylight<H: Host>(&self, h: &mut H, pos: BlockPos, state: u32) {
         let i = self.table.info(state);
         let (sky, angle) = h.daylight(pos);

@@ -1,4 +1,4 @@
-//! `EndCityPieces`: the towers, bridges and ship of an end city.
+//! The towers, bridges and ship of an end city.
 
 use alloc::borrow::ToOwned as _;
 use alloc::vec::Vec;
@@ -21,7 +21,7 @@ use crate::random::{LegacyRandom, RandomSource};
 
 const LOOT: &str = "minecraft:chests/end_city_treasure";
 
-/// `startHouseTower`: the pieces of the city whose first floor starts at `origin`.
+/// The pieces of the city whose first floor starts at `origin`.
 pub(super) fn layout(
     library: &Library,
     origin: Pos,

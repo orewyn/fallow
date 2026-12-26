@@ -37,7 +37,7 @@ pub fn parse_state(registry: &StateRegistry, v: &Value) -> Result<State, DataErr
     Ok(state)
 }
 
-/// A `HolderSet<Block>`: names and tags.
+/// A set of blocks: names and tags.
 #[derive(Clone, Debug, Default)]
 pub struct BlockSet {
     names: Vec<String>,

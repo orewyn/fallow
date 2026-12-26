@@ -1,4 +1,4 @@
-//! `FeatureSize`: how wide a tree needs free space at each height.
+//! How wide a tree needs free space at each height.
 
 use crate::features::provider::int_or;
 use crate::math::java;
@@ -7,7 +7,7 @@ use serde_json::Value;
 use crate::data::DataError;
 use crate::features::provider::{bad, type_of};
 
-/// `TwoLayersFeatureSize` or `ThreeLayersFeatureSize`.
+/// The size of a tree, in two or three layers.
 pub struct Size {
     kind: Kind,
     /// `min_clipped_height`.
@@ -55,7 +55,7 @@ impl Size {
         })
     }
 
-    /// `getSizeAtHeight(treeHeight, yo)`.
+    /// The radius of the tree at a height.
     #[must_use]
     pub fn at_height(&self, tree_height: i32, yo: i32) -> i32 {
         match self.kind {

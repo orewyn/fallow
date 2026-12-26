@@ -1,4 +1,4 @@
-//! `compileSampler` for the composite function types: `interval_select`, `find_top_surface`,
+//! Compiling the composite function types: `interval_select`, `find_top_surface`,
 //! `upscale` and `old_blended_noise`.
 
 use crate::math::java;
@@ -86,7 +86,7 @@ pub(super) fn upscale(b: &mut Builder, v: &Value) -> Result<Node, DataError> {
             "nearest_neighbor" => false,
             other => {
                 return Err(DataError::invalid(format!(
-                    "upscale: mode `{other}` is not ported yet"
+                    "upscale: mode `{other}` is not supported yet"
                 )));
             }
         };
@@ -100,15 +100,15 @@ pub(super) fn upscale(b: &mut Builder, v: &Value) -> Result<Node, DataError> {
     };
     let axes = [read_axis("x")?, read_axis("y")?, read_axis("z")?];
     if axes.iter().all(|a| !a.linear) {
-        // ponytail: vanilla has a NearestNeighborSampler for this; no shipped function uses it.
+        // ponytail: vanilla samples this as nearest neighbour; no shipped function uses it.
         return Err(DataError::invalid(
-            "upscale: all-nearest-neighbour is not ported yet",
+            "upscale: all-nearest-neighbour is not supported yet",
         ));
     }
     Ok(Node::Upscale(Upscale { input, axes }))
 }
 
-/// `BlendedNoise.compileSampler`: two limit noises blended by a third.
+/// Two limit noises blended by a third.
 pub(super) fn old_blended_noise(b: &mut Builder, v: &Value) -> Result<Node, DataError> {
     let ty = "old_blended_noise";
     let xz_scale = float(v, "xz_scale", ty)?;

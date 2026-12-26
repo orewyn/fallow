@@ -1,4 +1,4 @@
-//! The red-black tree of a treeified bucket (`HashMap.TreeNode`), as far as it decides the
+//! The red-black tree of a treeified bucket, as far as it decides the
 //! chain order.
 
 use alloc::vec::Vec;
@@ -60,7 +60,7 @@ impl Nodes {
         }
     }
 
-    /// `putTreeVal`: the new entry follows its parent in the chain.
+    /// The new entry follows its parent in the chain.
     pub(super) fn put(&mut self, chain: &mut Vec<usize>, node: usize) {
         let Some(&first) = chain.first() else {
             chain.push(node);
@@ -92,7 +92,7 @@ impl Nodes {
         }
     }
 
-    /// `balanceInsertion`.
+    /// Rebalances the tree after an insertion.
     fn balance(&mut self, mut x: usize) {
         self.links[x].red = true;
         loop {
@@ -149,7 +149,7 @@ impl Nodes {
     }
 }
 
-/// `moveRootToFront`.
+/// Makes the root of the tree the first node of its bucket.
 fn front(chain: &mut Vec<usize>, root: usize) {
     if let Some(at) = chain.iter().position(|&n| n == root) {
         let node = chain.remove(at);

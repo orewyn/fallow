@@ -1,4 +1,4 @@
-//! The start piece (`addPieces`), and the loop that grows the structure around it.
+//! The start piece, and the loop that grows the structure around it.
 
 use crate::math::java;
 use alloc::collections::BTreeMap;
@@ -220,7 +220,7 @@ impl Assembly<'_> {
             free: 0,
             depth: 0,
         })?;
-        // `SequencedPriorityIterator`: highest priority first, first in first out within it.
+        // Highest priority first, first in first out within it.
         while let Some(state) = self.queue.last_entry().and_then(|mut e| {
             let next = e.get_mut().pop_front();
             if e.get().is_empty() {

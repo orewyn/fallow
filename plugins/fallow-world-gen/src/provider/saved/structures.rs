@@ -41,7 +41,7 @@ pub(in crate::provider) fn structures(
         .map_err(|e| e.to_string())
 }
 
-/// `ChunkPos.pack`.
+/// A chunk position packed into one integer.
 fn packed(x: i32, z: i32) -> i64 {
     i64::from(x.cast_unsigned()) | (i64::from(z) << 32)
 }

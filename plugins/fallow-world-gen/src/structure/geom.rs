@@ -1,4 +1,4 @@
-//! Block boxes and directions, as `BoundingBox` and `Direction` compute them.
+//! Block boxes and directions, as vanilla computes them.
 
 /// A block position.
 pub type Pos = [i32; 3];
@@ -24,7 +24,7 @@ impl BBox {
         }
     }
 
-    /// `BoundingBox.orientBox`: a box of `size` seen from `foot` facing `facing`, shifted by
+    /// A box of `size` seen from `foot` facing `facing`, shifted by
     /// `offset` in the piece's local axes.
     #[must_use]
     pub fn oriented(foot: Pos, [ox, oy, oz]: Pos, [w, h, d]: Pos, facing: Direction) -> Self {
@@ -50,7 +50,7 @@ impl BBox {
         }
     }
 
-    /// The box with the two corners, in any order (`fromCorners`).
+    /// The box with the two corners, in any order.
     #[must_use]
     pub fn around(a: Pos, b: Pos) -> Self {
         Self {

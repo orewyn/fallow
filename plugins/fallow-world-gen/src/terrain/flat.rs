@@ -1,4 +1,4 @@
-//! `FlatLevelSource`: the terrain of a flat world, the same layers in every column.
+//! The terrain of a flat world, the same layers in every column.
 
 use alloc::vec::Vec;
 use orewyn::chunks::Dimension;
@@ -8,9 +8,9 @@ use super::{Block, Cell, ChunkBuffer, NoiseColumn};
 use crate::math::java;
 use crate::state::Anchors;
 
-/// The sea level of a flat world (`FlatLevelSource.getSeaLevel`).
+/// The sea level of a flat world.
 const SEA_LEVEL: i32 = -63;
-/// Its `getGenDepth`, from `getMinY`, which is 0 although the layers start at the bottom of
+/// Its depth of generation, from its lowest Y, which is 0 although the layers start at the bottom of
 /// the level.
 const GEN_DEPTH: i32 = 384;
 

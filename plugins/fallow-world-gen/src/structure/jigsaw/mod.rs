@@ -1,4 +1,4 @@
-//! `JigsawPlacement`: a start piece from the start pool, then children joined jigsaw to
+//! A start piece from the start pool, then children joined jigsaw to
 //! jigsaw, highest placement priority first, until the depth or the space runs out.
 
 use alloc::vec::Vec;
@@ -31,7 +31,7 @@ pub(crate) trait Ground {
     fn level(&self) -> (i32, i32);
 }
 
-/// `JigsawJunction`: where two pieces meet, which the beardifier smooths.
+/// Where two pieces meet, which the beardifier smooths.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Junction {
     /// X of the connected jigsaw.
@@ -46,7 +46,7 @@ pub struct Junction {
     pub other_rigid: bool,
 }
 
-/// `PoolElementStructurePiece`.
+/// A piece made of a pool element.
 #[derive(Clone, Debug)]
 pub struct Piece {
     /// The element it places.

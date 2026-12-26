@@ -1,4 +1,4 @@
-//! `OreVeinRule` read from a `material_rule` JSON file.
+//! The ore vein rule, read from a `material_rule` JSON file.
 
 use crate::math::java;
 use alloc::string::String;

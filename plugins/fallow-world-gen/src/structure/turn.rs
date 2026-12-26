@@ -16,7 +16,7 @@ pub enum Rotation {
 }
 
 impl Rotation {
-    /// Every rotation, in `Rotation.values()` order.
+    /// Every rotation, in vanilla's order.
     pub const ALL: [Self; 4] = [
         Self::None,
         Self::Clockwise90,
@@ -24,13 +24,13 @@ impl Rotation {
         Self::Counterclockwise90,
     ];
 
-    /// `getRotated`: this turn followed by `next`.
+    /// This turn followed by `next`.
     #[must_use]
     pub fn then(self, next: Self) -> Self {
         Self::ALL[(self as usize + next as usize) % 4]
     }
 
-    /// The name that pieces save (`Rotation.LEGACY_CODEC`).
+    /// The name that pieces save.
     #[must_use]
     pub fn saved_name(self) -> &'static str {
         match self {
@@ -41,7 +41,7 @@ impl Rotation {
         }
     }
 
-    /// The position turned about the origin (`StructureTemplate.transform`, no mirror).
+    /// The position turned about the origin (no mirror).
     #[must_use]
     pub fn apply(self, [x, y, z]: Pos) -> Pos {
         match self {
@@ -72,7 +72,7 @@ impl Rotation {
         }
     }
 
-    /// The box of a template of `size` placed at `pos` (`StructureTemplate.getBoundingBox`).
+    /// The box of a template of `size` placed at `pos`.
     #[must_use]
     pub fn template_box(self, pos: Pos, size: Pos) -> BBox {
         let far = self.apply([size[0] - 1, size[1] - 1, size[2] - 1]);
@@ -93,7 +93,7 @@ pub enum Mirror {
 }
 
 impl Mirror {
-    /// The name that pieces save (`Mirror.LEGACY_CODEC`).
+    /// The name that pieces save.
     #[must_use]
     pub fn saved_name(self) -> &'static str {
         match self {

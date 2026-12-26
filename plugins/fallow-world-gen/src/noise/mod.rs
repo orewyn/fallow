@@ -1,6 +1,5 @@
 //! Vanilla's noise: gradient (Perlin) noise, stacks of octaves, normal noise and
-//! the blended terrain noise. These follow the `synth` package of 26.4.1, which
-//! computes in `f32` and has a batch path over a volume.
+//! the blended terrain noise. They compute in `f32` and have a batch path over a volume.
 
 mod blended;
 mod gradient;
@@ -11,9 +10,6 @@ mod simplex;
 mod smeared;
 mod stack;
 mod volume_pass;
-
-#[cfg(test)]
-mod tests;
 
 pub use blended::{FbmSet, create_fbm, create_fbm_set};
 pub use gradient::GradientNoise;

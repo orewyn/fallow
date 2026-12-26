@@ -10,10 +10,10 @@ use crate::structure::coded::{BoxSpec, Brush, Frame};
 use crate::structure::geom::{BBox, Pos};
 use crate::structure::piece::{Site, StructurePiece};
 
-/// Which `StrongholdPiece` it is, with what it drew when it was made.
+/// Which stronghold piece it is, with what it drew when it was made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Kind {
-    /// `StartPiece`, a `StairsDown` that imposes the five crossing.
+    /// The start piece, a `StairsDown` that imposes the five crossing.
     Start,
     Stairs,
     Straight {
@@ -43,7 +43,7 @@ pub(super) enum Kind {
     },
 }
 
-/// `StrongholdPiece`.
+/// A stronghold piece.
 #[derive(Debug)]
 pub(super) struct Piece {
     pub(super) frame: Frame,
@@ -113,12 +113,12 @@ impl Piece {
         (id, data)
     }
 
-    /// `generateBox` of the whole room with stone bricks of the selector.
+    /// A box of the whole room with stone bricks of the selector.
     pub(super) fn shell(&self, brush: &mut Brush<'_, '_, '_>, size: Pos, skip_air: bool) {
         self.stone(brush, [0, 0, 0], size, skip_air);
     }
 
-    /// `generateBox` with [`SmoothStone`].
+    /// A box with [`SmoothStone`].
     pub(super) fn stone(&self, brush: &mut Brush<'_, '_, '_>, min: Pos, max: Pos, skip_air: bool) {
         let mut selector = SmoothStone::new(brush);
         let spec = BoxSpec(min, max);

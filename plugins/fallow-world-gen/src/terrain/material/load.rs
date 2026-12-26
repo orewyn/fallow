@@ -19,7 +19,7 @@ use crate::random::{PositionalFactory, RandomSource};
 use crate::state::RandomState;
 use crate::terrain::Block;
 
-/// Reads a rule type that this module does not know (vanilla's `ore_vein`): `Ok(None)` for
+/// Reads a rule type that this module does not know (such as `ore_vein`): `Ok(None)` for
 /// a type the hook does not know either.
 pub type RuleHook<'a> =
     &'a dyn Fn(&str, &Value) -> Result<Option<Box<dyn MaterialRule>>, DataError>;
@@ -155,7 +155,7 @@ impl<'a> Loader<'a> {
                 } else {
                     format!("minecraft:{name}")
                 };
-                // `getOrCreateRandomFactory(name)`: `random.fromHashOf(name).forkPositional()`.
+                // `random.fromHashOf(name).forkPositional()`.
                 let factory = self.state.random().with_hash_of(&name).fork_positional();
                 Box::new(VerticalGradient {
                     true_at_and_below: anchor("true_at_and_below")?,

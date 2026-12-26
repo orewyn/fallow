@@ -1,10 +1,10 @@
-//! `calculatePressure`: how hard the wall between two aquifers pushes back.
+//! How hard the wall between two aquifers pushes back.
 
 use super::FluidStatus;
 use super::noise_based::NoiseBasedAquifer;
 
 impl NoiseBasedAquifer {
-    /// `calculatePressure`; `barrier` caches the barrier noise for this position.
+    /// The pressure between two fluid centres; `barrier` caches the barrier noise for this position.
     pub(super) fn pressure(
         &self,
         pos: [i32; 3],

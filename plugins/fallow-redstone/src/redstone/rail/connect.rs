@@ -1,5 +1,5 @@
 //! How a rail takes its shape from the rails around it and turns them towards itself, as
-//! vanilla's `RailState` does.
+//! vanilla does.
 
 use alloc::vec::Vec;
 use orewyn::chunks::BlockPos;
@@ -106,7 +106,7 @@ impl Redstone {
         .map(|p| self.rail(h, p))
     }
 
-    /// How many sides have a rail (`countPotentialConnections`).
+    /// How many sides have a rail.
     pub(crate) fn potential_connections<H: Host>(&self, h: &H, pos: BlockPos) -> usize {
         Direction::HORIZONTAL
             .iter()
@@ -157,7 +157,7 @@ impl Redstone {
     }
 
     /// Takes the shape that the rails around give, sets it and turns those rails towards this
-    /// one (`RailState.place`). Returns the state at the end.
+    /// one. Returns the state at the end.
     pub(crate) fn place_rail<H: Host>(
         &self,
         h: &mut H,
@@ -213,7 +213,7 @@ impl Redstone {
         }
     }
 
-    /// Gives `rail` the shape that joins what it leads to and `to` (`RailState.connectTo`).
+    /// Gives `rail` the shape that joins what it leads to and `to`.
     fn connect<H: Host>(&self, h: &mut H, mut rail: Rail, to: BlockPos) {
         rail.connections.push(to);
         let has = |d| {

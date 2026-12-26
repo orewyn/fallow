@@ -1,7 +1,7 @@
 //! Blocks that grow, spread, age and decay by themselves
 //! ([ADR 0530](../../../../../../docs/adr/0530-growth-and-decay.md)).
 //!
-//! Each rule is the port of a `randomTick` (and the `tick` that goes with it) of the 26.4.1 class
+//! Each rule does what a random tick (and the scheduled tick that goes with it) does to the blocks
 //! that the table names. The chances are vanilla's; the random numbers are not (ADR 0281).
 
 use alloc::vec::Vec;
@@ -32,12 +32,12 @@ pub(crate) use tree::Trees;
 
 /// The rules of one kind of growing block.
 pub(crate) trait Growth: Sync {
-    /// `isRandomlyTicking`.
+    /// Whether the block takes random ticks.
     fn ticks(&self, _w: &World<'_>, _state: State) -> bool {
         true
     }
 
-    /// `randomTick`.
+    /// What a random tick does.
     fn random(&self, _cx: Cx<'_>, _dice: &mut Dice<'_>) -> Reaction {
         Reaction::default()
     }
@@ -94,7 +94,7 @@ pub(crate) fn rules(w: &World<'_>, state: State) -> Option<&'static dyn Growth> 
         .map(|(_, rules)| *rules)
 }
 
-/// The block at hand breaks by its tick: vanilla's `destroyBlock`, which players see and hear
+/// The block at hand breaks by its tick, which players see and hear
 /// and which leaves the fluid of the block.
 pub(crate) fn destroyed(cx: Cx<'_>) -> Reaction {
     let left = cx.w.left(cx.state);
@@ -121,7 +121,7 @@ pub(crate) const fn off([x, y, z]: Pos, dx: i32, dy: i32, dz: i32) -> Pos {
     ]
 }
 
-/// Vanilla's `Direction.Plane.HORIZONTAL`.
+/// The four horizontal directions, in vanilla's order.
 pub(crate) const HORIZONTAL: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
 
 /// The name of a horizontal or vertical side, as block properties use it.

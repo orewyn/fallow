@@ -1,4 +1,4 @@
-//! `MaterialRuleContext`: the position that rules evaluate, and counters that tell lazy
+//! The position that rules evaluate, and counters that tell lazy
 //! conditions when to recompute.
 
 use crate::sync::{Cell, RefCell};
@@ -57,7 +57,7 @@ impl MaterialContext {
         self.chunk.unwrap_or_else(|| Volume::new([0; 3], [0; 3]))
     }
 
-    /// `updateXZ`: a new column.
+    /// A new column.
     pub fn update_xz(&mut self, x: i32, z: i32, gradient_x: i32, gradient_z: i32) {
         self.xz_counter += 1;
         self.y_counter += 1;
@@ -72,7 +72,7 @@ impl MaterialContext {
         self.min_surface_level = self.column_min_surface_level();
     }
 
-    /// `updateY`: a new block in the column.
+    /// A new block in the column.
     pub fn update_y(&mut self, above: i32, below: i32, water_height: i32, y: i32) {
         self.y_counter += 1;
         self.stone_depth_above = above;
@@ -130,7 +130,7 @@ impl MaterialContext {
     }
 }
 
-/// A value cached per column, as vanilla's `LazyXZCondition` does.
+/// A value cached per column, as vanilla does.
 #[derive(Debug, Default)]
 pub struct LazyXz<T: Copy> {
     last: Option<(u64, T)>,
@@ -157,7 +157,7 @@ impl<T: Copy> LazyXz<T> {
     }
 }
 
-/// A value cached per block, as vanilla's `LazyYCondition` does.
+/// A value cached per block, as vanilla does.
 #[derive(Debug, Default)]
 pub struct LazyY<T: Copy> {
     last: Option<(u64, T)>,

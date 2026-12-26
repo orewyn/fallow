@@ -50,7 +50,7 @@ impl ConditionEvaluator for Eval {
         let secondary = if self.range == 0 {
             0
         } else {
-            // `Mth.map(secondary, -1, 1, 0, range)`, truncated.
+            // `secondary` mapped from -1..1 to 0..`range`, truncated.
             let alpha = (ctx.surface_secondary() - -1.0) / (1.0 - -1.0);
             java::d2i(0.0 + alpha * (f64::from(self.range) - 0.0))
         };

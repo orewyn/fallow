@@ -37,7 +37,7 @@ impl Tags {
         self.sets.iter().map(|(name, set)| (name.as_str(), set))
     }
 
-    /// The members in the order the game's `HolderSet` holds them: the file's order, a
+    /// The members in the order the game holds them: the file's order, a
     /// nested tag in place, each block once.
     #[must_use]
     pub fn ordered(&self, tag: &str) -> Vec<&str> {

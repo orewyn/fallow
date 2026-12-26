@@ -1,4 +1,4 @@
-//! `NoiseGeneratorSettings`: everything of `worldgen/noise_settings` that the fill step needs,
+//! Everything of `worldgen/noise_settings` that the fill step needs,
 //! so that no value of one dimension is written into the code.
 
 use orewyn::chunks::Dimension;
@@ -69,7 +69,7 @@ impl NoiseSettings {
         })
     }
 
-    /// `VerticalAnchor.Context.from`: the heights that both the noise and the dimension allow.
+    /// The heights that both the noise and the dimension allow.
     #[must_use]
     pub fn anchors(&self, dimension: Dimension) -> Anchors {
         Anchors {

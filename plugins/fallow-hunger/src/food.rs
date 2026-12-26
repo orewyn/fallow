@@ -1,5 +1,4 @@
-//! Hunger, saturation, exhaustion, natural healing and starvation, copied from orewyn's
-//! `kernel/combat/food.rs`.
+//! Hunger, saturation, exhaustion, natural healing and starvation.
 
 use crate::Difficulty;
 

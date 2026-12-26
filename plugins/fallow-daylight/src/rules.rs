@@ -1,5 +1,4 @@
-//! The day and the weather of worlds, as orewyn's `kernel/clock.rs` and `kernel/weather.rs` run
-//! them. The timers of the weather are orewyn's own.
+//! The day and the weather of worlds, as orewyn runs them, with its timers of the weather.
 
 use alloc::collections::BTreeMap;
 

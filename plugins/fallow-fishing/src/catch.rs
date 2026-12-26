@@ -1,4 +1,4 @@
-//! What reeling in a bite brings: `FishingHook.retrieve`.
+//! What reeling in a bite brings.
 
 use orewyn::random::Random;
 

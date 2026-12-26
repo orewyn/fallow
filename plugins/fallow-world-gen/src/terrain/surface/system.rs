@@ -1,4 +1,4 @@
-//! `MaterialSystem`: the noises and tables that the surface conditions read.
+//! The noises and tables that the surface conditions read.
 
 use crate::math::Float as _;
 use crate::math::java;
@@ -13,7 +13,7 @@ use crate::terrain::Block;
 
 const BAND_COUNT: usize = 192;
 
-/// `MaterialSystem`.
+/// The material system.
 pub struct MaterialSystem {
     sea_level: i32,
     clay_bands: Vec<Block>,
@@ -47,7 +47,7 @@ impl MaterialSystem {
         self.sea_level
     }
 
-    /// `getSurfaceDepth`: how deep the surface layers go at a column.
+    /// How deep the surface layers go at a column.
     #[must_use]
     pub fn surface_depth(&self, x: i32, z: i32) -> i32 {
         let noise = self.surface_noise.get3(f64::from(x), 0.0, f64::from(z));
@@ -55,7 +55,7 @@ impl MaterialSystem {
         java::d2i(f64::from(noise) * 2.75 + 3.0 + jitter * 0.25)
     }
 
-    /// `getSurfaceSecondary`.
+    /// The secondary surface noise.
     #[must_use]
     pub fn surface_secondary(&self, x: i32, z: i32) -> f64 {
         f64::from(
@@ -64,13 +64,13 @@ impl MaterialSystem {
         )
     }
 
-    /// `getBand`: the terracotta of the badlands at a position.
+    /// The terracotta of the badlands at a position.
     #[must_use]
     pub fn band(&self, x: i32, y: i32, z: i32) -> Block {
         let noise = self
             .clay_bands_offset_noise
             .get3(f64::from(x), 0.0, f64::from(z));
-        // `Math.round(float)`: floor(x + 0.5), exact in double.
+        // Floor(x + 0.5), exact in double.
         let offset = java::d2i((f64::from(noise * 4.0_f32) + 0.5).floor());
         let len = java::count(BAND_COUNT);
         // Java's `%` keeps the sign of the dividend; the sum below is never negative for

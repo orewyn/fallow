@@ -1,4 +1,4 @@
-//! `FixedBiomeSource`: one biome everywhere.
+//! One biome everywhere.
 
 use alloc::borrow::ToOwned as _;
 use alloc::string::String;

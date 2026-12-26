@@ -1,4 +1,4 @@
-//! `postProcess` of the library, one or two floors of shelves.
+//! Placing the library, one or two floors of shelves.
 
 use super::piece::Piece;
 use crate::structure::coded::{BoxSpec, Brush};

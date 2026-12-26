@@ -52,8 +52,8 @@ impl BlockView for View<'_, '_> {
 
     fn sky_darken(&self) -> u8 {
         let time = self.ctx(|ctx| ctx.world_time(self.world)).unwrap_or(0);
-        // ponytail: day or night only, without dusk, dawn and weather. Upgrade path: copy
-        // orewyn's `darkening`.
+        // ponytail: day or night only, without dusk, dawn and weather. Upgrade path: the
+        // darkening that orewyn applies.
         if (12_769..23_216).contains(&(time % 24_000)) {
             11
         } else {

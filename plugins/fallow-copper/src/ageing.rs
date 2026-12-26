@@ -1,5 +1,5 @@
-//! Copper ages (`ChangeOverTimeBlock`): faster among older copper, not at all next to younger.
-//! The rules are orewyn's port of vanilla 26.4.1.
+//! Copper ages: faster among older copper, not at all next to younger.
+//! The rules are those of vanilla 26.4.1.
 
 use alloc::format;
 
@@ -8,7 +8,7 @@ use orewyn::prelude::*;
 
 use crate::world::{Cx, Names};
 
-/// The copper blocks that vanilla's `WeatheringCopper` lists, without their age.
+/// The copper blocks that age, without their age.
 const FAMILIES: &[&str] = &[
     "copper_block",
     "cut_copper",
@@ -89,7 +89,7 @@ fn around(cx: &mut Cx<'_, '_>, age: u8) -> Option<(u16, u16)> {
     Some((same, older))
 }
 
-/// Whether `nextFloat()` is below `chance`.
+/// Whether a random float is below `chance`.
 fn chance(random: &mut Random, chance: f32) -> bool {
     const STEPS: u16 = 10_000;
     let at = u16::try_from(random.below(u64::from(STEPS))).unwrap_or(0);

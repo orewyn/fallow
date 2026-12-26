@@ -1,4 +1,4 @@
-//! Bone meal on glow lichen: it spreads one face to a neighbour (`MultifaceSpreader`).
+//! Bone meal on glow lichen: it spreads one face to a neighbour.
 
 use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{Pos, Side};

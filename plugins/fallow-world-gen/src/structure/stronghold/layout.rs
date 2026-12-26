@@ -1,4 +1,4 @@
-//! `addChildren` of each piece, in vanilla's order of random draws.
+//! The children of each piece, in vanilla's order of random draws.
 
 use alloc::vec::Vec;
 mod children;
@@ -43,7 +43,7 @@ fn attempt(random: LegacyRandom, (cx, cz): (i32, i32)) -> Builder {
         previous: None,
         random,
     };
-    // `Direction.Plane.HORIZONTAL.getRandomDirection`.
+    // A random horizontal direction.
     let facing = [
         Direction::North,
         Direction::East,

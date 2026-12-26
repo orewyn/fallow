@@ -39,7 +39,7 @@ fn corner(v: &Value, key: &str) -> Result<[i32; 3], DataError> {
     Ok([at(0)?, at(1)?, at(2)?])
 }
 
-/// A `BlockPredicate`.
+/// A block predicate.
 #[derive(Clone, Debug)]
 pub enum BlockPredicate {
     /// Always true.
