@@ -51,7 +51,8 @@ mod world_gen;
 orewyn::export!(
     advancements::Advancements,
     archaeology::Archaeology,
-    commands::Commands,
+    commands::DifficultyCommand,
+    commands::WeatherCommand,
     copper::Copper,
     crafting::Crafting,
     daylight::Daylight,

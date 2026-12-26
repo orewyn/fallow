@@ -46,6 +46,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather when its config says so and `[plugins] "vanilla:daylight" = false` stops orewyn's, which also turns beds off; orewyn keeps sleeping.
 
+[`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/difficulty` and `/weather` so far.
+
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys

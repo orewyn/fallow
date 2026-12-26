@@ -1,6 +1,6 @@
 [package]
 name = "fallow-commands"
-description = "The plugin fallow:commands."
+description = "The plugins fallow:commands/<name>, one for each vanilla command."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,10 +9,21 @@ repository.workspace = true
 publish.workspace = true
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
+
+# Plugins of other authors link the commands' behaviour, with the feature `library`.
+[package.metadata.standards]
+public-api = true
+
+[features]
+# No plugin: for a package that links the behaviour into its own.
+library = []
 
 [dependencies]
-orewyn = { workspace = true, features = ["extension"] }
+orewyn = { workspace = true, features = ["world-plugin"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
 
 [lints]
 workspace = true
