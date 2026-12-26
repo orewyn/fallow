@@ -26,12 +26,6 @@ impl Piece {
         }
     }
 
-    /// [`Self::floor_plank_at`] with this piece's planks.
-    pub(super) fn floor_plank(&self, brush: &mut Brush<'_, '_, '_>, at: Pos) {
-        let planks = brush.state(self.planks(), &[]);
-        Self::floor_plank_at(brush, planks, at);
-    }
-
     /// `placeSupport`: a frame of fences and planks where there is a roof to hold.
     pub(super) fn support(&self, brush: &mut Brush<'_, '_, '_>, z: i32) {
         let (frame, site) = (brush.frame, brush.site);

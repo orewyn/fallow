@@ -132,7 +132,7 @@ pub(super) fn layout(
     } else {
         drop_below_sea(&mut builder.random, all, (SEA_LEVEL, MIN_Y))
     };
-    let blocking = Arc::new(ctx.library.biome_tag("minecraft:mineshaft_blocking")?);
+    let blocking = ctx.library.biome_tag("minecraft:mineshaft_blocking")?;
     let pieces = build(&builder, dy, mesa, &blocking);
     Ok(Some(([cx * 16 + 8, 50 + dy, cz * 16], pieces)))
 }

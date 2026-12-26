@@ -98,9 +98,15 @@ impl Piece {
         {
             return true;
         }
+        // Compared by block, not by name, for every state on the faces.
+        let registry = &ctx.region.shared.registry;
+        let liquids = ["minecraft:water", "minecraft:lava"].map(|name| {
+            let state = registry.default_state(name);
+            state.map(|s| registry.block_index(s))
+        });
         let liquid = |x: i32, y: i32, z: i32| {
-            let name = ctx.region.shared.registry.name(ctx.region.get(x, y, z));
-            matches!(name, "minecraft:water" | "minecraft:lava")
+            let block = registry.block_index(ctx.region.get(x, y, z));
+            liquids.contains(&Some(block))
         };
         let (xs, ys, zs) = (lo[0]..=hi[0], lo[1]..=hi[1], lo[2]..=hi[2]);
         xs.clone().any(|x| {

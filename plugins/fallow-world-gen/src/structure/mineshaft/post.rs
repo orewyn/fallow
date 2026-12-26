@@ -68,7 +68,7 @@ impl Piece {
         }
         for x in x0..=x1 {
             for z in z0..=z1 {
-                self.floor_plank(brush, [x, y0 - 1, z]);
+                Self::floor_plank_at(brush, planks, [x, y0 - 1, z]);
             }
         }
     }
