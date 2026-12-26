@@ -94,15 +94,14 @@ jobs:
         run: |
           actionlint
           zizmor --offline --persona pedantic .github
-      - run: rustup toolchain install
+      - run: .github/scripts/toolchain.sh
       - uses: actions/cache/restore@v6.1.0
         id: built
         with:
           key: lint-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-${{ github.sha }}
-          # Main starts afresh with new dependencies, so that old ones do not pile up.
           restore-keys: |
             lint-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-
-            ${{ github.event_name == 'pull_request' && 'lint-' || '' }}
+            lint-
           path: ${{ env.BUILT_PATHS }}
       - run: .github/scripts/keep-built.sh
       # Advisories are not checked here: a new one would fail a change that has
@@ -117,6 +116,7 @@ jobs:
       - uses: actions/cache/restore@v6.1.0
         with:
           key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
+          restore-keys: sdk-
           path: .cache/sdk
       # Clippy needs the bindings that `cargo orewyn build` writes.
       - name: The plugin tool
@@ -166,15 +166,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-      - run: rustup toolchain install
+      - run: .github/scripts/toolchain.sh
       - uses: actions/cache/restore@v6.1.0
         id: built
         with:
           key: tests-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-${{ github.sha }}
-          # Main starts afresh with new dependencies, so that old ones do not pile up.
           restore-keys: |
             tests-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-
-            ${{ github.event_name == 'pull_request' && 'tests-' || '' }}
+            tests-
           path: ${{ env.BUILT_PATHS }}
       - run: .github/scripts/keep-built.sh
       - name: Find the commit of the SDK
@@ -186,6 +185,7 @@ jobs:
       - uses: actions/cache@v6.1.0
         with:
           key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
+          restore-keys: sdk-
           path: .cache/sdk
       - name: Vanilla data and the plugin tool
         run: .github/sdk.sh
@@ -197,9 +197,6 @@ jobs:
           OREWYN_FULL_CHECK: "1"
         run: |
           cargo build --package xtask
-          # Without cargo in front, rustup would build with its default toolchain.
-          RUSTUP_TOOLCHAIN=$(rustup show active-toolchain | cut -d ' ' -f 1)
-          export RUSTUP_TOOLCHAIN
           # Every test program is handed to `true`, so this builds and runs none.
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=true target/debug/xtask check --tests
       - name: Keep the build for the pull requests
@@ -241,7 +238,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-      - run: rustup toolchain install
+      - run: .github/scripts/toolchain.sh
       - uses: Swatinem/rust-cache@v2.9.3
         with:
           shared-key: tests
@@ -256,6 +253,7 @@ jobs:
       - uses: actions/cache@v6.1.0
         with:
           key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
+          restore-keys: sdk-
           path: .cache/sdk
       - name: Vanilla data and the plugin tool
         run: .github/sdk.sh
