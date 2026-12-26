@@ -4,6 +4,7 @@
 #![allow(clippy::unwrap_used, clippy::panic, reason = "tests fail loudly")]
 
 mod recorded;
+mod starving;
 
 use orewyn::test::Scenario;
 
