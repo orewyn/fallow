@@ -8,9 +8,13 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:blocks/behaviour",
+    "host:blocks/read",
     "host:log/write",
     "host:vanilla-data/read",
 ]
 
 [plugin.blocks]
+"minecraft:blast_furnace" = ["smelt"]
 "minecraft:brewing_stand" = ["brew"]
+"minecraft:furnace" = ["smelt"]
+"minecraft:smoker" = ["smelt"]

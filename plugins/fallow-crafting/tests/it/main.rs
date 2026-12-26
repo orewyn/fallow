@@ -23,3 +23,24 @@ fn a_stand_brews_water_and_wart_into_an_awkward_potion() {
             assert!(!seen.contains("(3, Stack"), "{seen}");
         });
 }
+
+#[test]
+fn a_furnace_smelts_from_a_tag_and_takes_the_input() {
+    // A log is named by the tag `#minecraft:logs_that_burn`.
+    let log = r#"{Slot:0b,id:"minecraft:oak_log",count:1}"#;
+    let coal = r#"{Slot:1b,id:"minecraft:coal",count:1}"#;
+    let furnace = format!("setblock 2 64 2 minecraft:furnace{{Items:[{log},{coal}]}}");
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .player("Ann")
+        .console(1, &furnace)
+        // 200 ticks of cooking, three ticks a step.
+        .at(90, "Ann", Action::Use(2, 64, 2, Face::Up))
+        .steps(100)
+        .assert(|view| {
+            let seen = format!("{:?}", view.log().of_kind("inventory"));
+            // The furnace's menu: only the output of slot 2 is left, the coal being burnt.
+            assert!(seen.contains("[(2, Stack"), "{seen}");
+        });
+}
