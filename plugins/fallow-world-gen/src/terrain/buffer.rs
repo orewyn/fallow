@@ -57,6 +57,28 @@ impl ChunkBuffer {
         self.palette[usize::from(self.blocks[self.index(x, y, z)])]
     }
 
+    /// `map` of each block from `min_y` to `max_y`, indexed as this buffer is, air outside
+    /// its heights. `map` is asked once for each palette entry, not for each block.
+    pub(crate) fn mapped<T: Copy>(
+        &self,
+        min_y: i32,
+        max_y: i32,
+        map: impl FnMut(Block) -> T,
+    ) -> Vec<T> {
+        // Air is the first palette entry.
+        let table: Vec<T> = self.palette.iter().copied().map(map).collect();
+        let length = java::index(max_y - min_y + 1) * 256;
+        let below = (java::index((self.min_y - min_y).max(0)) * 256).min(length);
+        let skip = java::index((min_y - self.min_y).max(0)) * 256;
+        let inside = self.blocks.get(skip..).unwrap_or_default();
+        let mut out = Vec::with_capacity(length);
+        out.resize(below, table[0]);
+        let inside = inside.iter().take(length - below);
+        out.extend(inside.map(|at| table[usize::from(*at)]));
+        out.resize(length, table[0]);
+        out
+    }
+
     /// Sets a block; ignored outside the heights.
     #[inline]
     pub fn set(&mut self, x: i32, y: i32, z: i32, block: Block) {
@@ -101,5 +123,20 @@ mod tests {
         assert_eq!(chunk.get(1, 0, 2), stone);
         assert_eq!(chunk.get(1, 1, 2), dirt);
         assert_eq!(chunk.get(0, 0, 0), Block::air());
+    }
+
+    #[test]
+    fn a_mapped_copy_reads_as_the_buffer_does() {
+        let stone = Block::new("minecraft:stone");
+        let mut chunk = ChunkBuffer::new(0, 32);
+        chunk.set(3, 0, 5, stone);
+        chunk.set(15, 31, 15, stone);
+        for (min_y, max_y) in [(-16, 47), (0, 31), (16, 23), (-32, -17), (48, 63)] {
+            let copy = chunk.mapped(min_y, max_y, |block| block);
+            let read = (min_y..=max_y)
+                .flat_map(|y| (0..256).map(move |i| (i % 16, y, i / 16)))
+                .map(|(x, y, z)| chunk.get(x, y, z));
+            assert!(copy.into_iter().eq(read), "{min_y}..={max_y}");
+        }
     }
 }

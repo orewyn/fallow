@@ -32,11 +32,14 @@ pub struct PackedChunk {
 fn pack(states: &[State]) -> Section {
     match states.first() {
         Some(first) if states.iter().all(|s| s == first) => Section::Uniform(*first),
-        _ => states
-            .iter()
-            .map(|s| u16::try_from(*s))
-            .collect::<Result<Box<[u16]>, _>>()
-            .map_or_else(|_| Section::Wide(states.into()), Section::Narrow),
+        // Checked first, so that the copy is allocated once, at its size.
+        _ if states.iter().all(|s| u16::try_from(*s).is_ok()) => Section::Narrow(
+            states
+                .iter()
+                .map(|s| u16::try_from(*s).unwrap_or_default())
+                .collect(),
+        ),
+        _ => Section::Wide(states.into()),
     }
 }
 
