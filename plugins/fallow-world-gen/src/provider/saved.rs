@@ -7,6 +7,7 @@ use alloc::string::String;
 use alloc::string::ToString as _;
 use alloc::vec::Vec;
 
+use orewyn::chunks::provider::ENTITIES_KEY;
 use orewyn::chunks::tag::binary;
 use orewyn::chunks::{
     BlockEntity, BlockPos, Chunk, Compound, Tag, hanging_middle, hanging_rotation,
@@ -32,26 +33,44 @@ pub(super) fn block_entities(chunk: &mut Chunk, data: &ChunkData) {
 /// Adds the entities that structures placed to `chunk`: chest minecarts, item frames, armour
 /// stands, end crystals and the mobs of templates, which are persistent as in vanilla.
 pub(super) fn entities(chunk: &mut Chunk, data: &ChunkData) -> Result<(), String> {
-    for entity in data.entities() {
-        let nbt = match *entity {
-            StructureEntity::ChestCart {
-                at,
-                loot_table,
-                seed,
-            } => chest_cart(at, loot_table, seed),
-            StructureEntity::ItemFrame {
-                block,
-                facing,
-                item,
-            } => item_frame(block, facing, item),
-            // No hung entity has the face 6, so a stand in the block of a frame differs from it.
-            StructureEntity::ArmorStand { block, ref nbt } => with_uuid(nbt, hung_uuid(block, 6)),
-            StructureEntity::EndCrystal { block, yaw } => end_crystal(block, yaw),
-            StructureEntity::Mob { ref nbt, .. } => mob(nbt),
-        };
-        chunk.add_entity(nbt).map_err(|e| e.to_string())?;
+    if data.entities().is_empty() {
+        return Ok(());
     }
+    // `Chunk::add_entity` reads and writes all saved data each time, so add them all at once.
+    let mut saved = if chunk.opaque.is_empty() {
+        Compound::new()
+    } else {
+        binary::read(&chunk.opaque).map_err(|e| e.to_string())?
+    };
+    let mut list = match saved.remove(ENTITIES_KEY) {
+        Some(Tag::List(list)) => list,
+        _ => Vec::new(),
+    };
+    list.extend(data.entities().iter().map(|e| Tag::Compound(entity_nbt(e))));
+    saved.insert(ENTITIES_KEY.into(), Tag::List(list));
+    chunk.opaque = binary::write(&saved);
     Ok(())
+}
+
+fn entity_nbt(placed: &StructureEntity) -> Compound {
+    match *placed {
+        StructureEntity::ChestCart {
+            at,
+            loot_table,
+            seed,
+        } => chest_cart(at, loot_table, seed),
+        StructureEntity::ItemFrame {
+            block,
+            facing,
+            item,
+        } => item_frame(block, facing, item),
+        // No hung entity has the face 6, so a stand in the block of a frame differs from it.
+        StructureEntity::ArmorStand { block, ref nbt } => {
+            with_uuid(nbt.clone(), hung_uuid(block, 6))
+        }
+        StructureEntity::EndCrystal { block, yaw } => end_crystal(block, yaw),
+        StructureEntity::Mob { ref nbt, .. } => mob(nbt),
+    }
 }
 
 fn compound<const N: usize>(entries: [(&str, Tag); N]) -> Compound {
@@ -70,10 +89,9 @@ fn rotation([yaw, pitch]: [f32; 2]) -> Tag {
     Tag::List(Vec::from([Tag::Float(yaw), Tag::Float(pitch)]))
 }
 
-fn with_uuid(nbt: &Compound, uuid: [u8; 16]) -> Compound {
+fn with_uuid(mut nbt: Compound, uuid: [u8; 16]) -> Compound {
     let parts = uuid.as_chunks::<4>().0.iter();
     let ints = parts.map(|part| i32::from_be_bytes(*part)).collect();
-    let mut nbt = nbt.clone();
     nbt.insert("UUID".into(), Tag::IntArray(ints));
     nbt
 }
@@ -88,7 +106,7 @@ fn mob(nbt: &Compound) -> Compound {
         },
         _ => 0,
     };
-    let mut nbt = with_uuid(nbt, hung_uuid([at(0), at(1), at(2)], 7));
+    let mut nbt = with_uuid(nbt.clone(), hung_uuid([at(0), at(1), at(2)], 7));
     nbt.insert("PersistenceRequired".into(), Tag::Byte(1));
     nbt
 }
@@ -111,7 +129,7 @@ fn item_frame(block: [i32; 3], facing: u8, item: &str) -> Compound {
     nbt.insert("block_pos".into(), Tag::IntArray(block.to_vec()));
     nbt.insert("Facing".into(), Tag::Byte(facing.cast_signed()));
     nbt.insert("Item".into(), Tag::Compound(stack));
-    with_uuid(&nbt, hung_uuid(block, facing))
+    with_uuid(nbt, hung_uuid(block, facing))
 }
 
 fn end_crystal(block: [i32; 3], yaw: f32) -> Compound {
@@ -120,7 +138,7 @@ fn end_crystal(block: [i32; 3], yaw: f32) -> Compound {
     nbt.insert("Rotation".into(), rotation([yaw, 0.0]));
     nbt.insert("ShowBottom".into(), Tag::Byte(1));
     // No hung entity, stand or mob has the face 8.
-    with_uuid(&nbt, hung_uuid(block, 8))
+    with_uuid(nbt, hung_uuid(block, 8))
 }
 
 /// A UUID of version 4 form that the place of a hung entity fixes, so that a chunk that is

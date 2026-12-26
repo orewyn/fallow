@@ -79,7 +79,7 @@ fn jigsaw_nbt(piece: &JigsawPiece) -> Compound {
         ("PosZ", Tag::Int(z)),
         ("rotation", Tag::String(piece.rotation.into())),
         ("ground_level_delta", Tag::Int(piece.ground_level_delta)),
-        ("pool_element", json_nbt(&element)),
+        ("pool_element", json_nbt(element)),
         ("junctions", Tag::List(junctions)),
     ])
 }
@@ -112,14 +112,14 @@ fn junction_nbt(junction: &PieceJunction) -> Tag {
 }
 
 /// A pool element's JSON as NBT: it holds objects, lists, strings and whole numbers.
-fn json_nbt(value: &Value) -> Tag {
+fn json_nbt(value: Value) -> Tag {
     match value {
         Value::Object(map) => {
-            Tag::Compound(map.iter().map(|(k, v)| (k.clone(), json_nbt(v))).collect())
+            Tag::Compound(map.into_iter().map(|(k, v)| (k, json_nbt(v))).collect())
         }
-        Value::Array(items) => Tag::List(items.iter().map(json_nbt).collect()),
-        Value::String(s) => Tag::String(s.clone()),
-        Value::Bool(b) => Tag::Byte(i8::from(*b)),
+        Value::Array(items) => Tag::List(items.into_iter().map(json_nbt).collect()),
+        Value::String(s) => Tag::String(s),
+        Value::Bool(b) => Tag::Byte(i8::from(b)),
         Value::Number(n) => n
             .as_i64()
             .and_then(|v| i32::try_from(v).ok())

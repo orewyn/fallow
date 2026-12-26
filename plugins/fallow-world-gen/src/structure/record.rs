@@ -1,7 +1,6 @@
 //! The structure data of one chunk in storage's neutral form.
 
 use alloc::collections::BTreeMap;
-use alloc::string::String;
 use alloc::string::ToString as _;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
@@ -24,28 +23,33 @@ pub fn chunk_structures(
     own: &[Arc<Start>],
     near: &[Arc<Start>],
 ) -> ChunkStructures {
-    let id = |s: &Start| catalog.structures[s.structure].id.clone();
-    let saved = |s: &Start| -> Option<Vec<SavedPiece>> {
-        let pieces: Option<Vec<_>> = s.pieces.iter().map(|p| p.save()).collect();
-        pieces.filter(|p| !p.is_empty())
-    };
+    let id = |s: &Start| &catalog.structures[s.structure].id;
     let starts = own
         .iter()
+        .filter(|s| !s.pieces.is_empty())
         .filter_map(|s| {
+            let pieces: Option<Vec<SavedPiece>> = s.pieces.iter().map(|p| p.save()).collect();
             Some(StructureStart {
-                id: id(s),
+                id: id(s).clone(),
                 chunk: s.chunk,
-                pieces: saved(s)?,
+                pieces: pieces?,
             })
         })
         .collect();
-    let mut references: BTreeMap<String, Vec<(i32, i32)>> = BTreeMap::new();
-    for start in near.iter().filter(|s| saved(s).is_some()) {
+    let mut references: BTreeMap<&str, Vec<(i32, i32)>> = BTreeMap::new();
+    // Each saved piece is dropped at once: only whether all of them save matters here.
+    for start in near
+        .iter()
+        .filter(|s| !s.pieces.is_empty() && s.pieces.iter().all(|p| p.save().is_some()))
+    {
         references.entry(id(start)).or_default().push(start.chunk);
     }
     ChunkStructures {
         starts,
-        references: references.into_iter().collect(),
+        references: references
+            .into_iter()
+            .map(|(id, chunks)| (id.to_string(), chunks))
+            .collect(),
     }
 }
 
