@@ -57,9 +57,13 @@ const BIOMES: [&str; 40] = [
     "mushroom_fields",
 ];
 
-fn data() -> Option<WorldgenData> {
+fn data() -> WorldgenData {
     let dir = crate::fs::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    dir.exists().then(|| WorldgenData::new(&dir))
+    assert!(
+        dir.exists(),
+        "no data/vanilla: run `cargo xtask extract-data`"
+    );
+    WorldgenData::new(&dir)
 }
 
 fn rule_json() -> serde_json::Value {
@@ -94,10 +98,7 @@ fn column(x: i32, z: i32) -> (i32, NoiseColumn) {
 
 #[test]
 fn overworld_material_rules_match_the_server() {
-    let Some(data) = data() else {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return;
-    };
+    let data = data();
     let settings = data.read("noise_settings", "overworld").unwrap();
     let mut rows = REFERENCE.lines().peekable();
     for seed in [42_i64, -7] {

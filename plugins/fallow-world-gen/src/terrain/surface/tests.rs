@@ -8,10 +8,13 @@ use crate::terrain::{Block, Cell, NoiseColumn};
 
 const REFERENCE: &str = include_str!("../../../reference/vanilla/surface.txt");
 
-fn state(seed: i64) -> Option<RandomState> {
+fn state(seed: i64) -> RandomState {
     let dir = crate::fs::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    dir.exists()
-        .then(|| RandomState::new(WorldgenData::new(&dir), seed, Anchors::OVERWORLD))
+    assert!(
+        dir.exists(),
+        "no data/vanilla: run `cargo xtask extract-data`"
+    );
+    RandomState::new(WorldgenData::new(&dir), seed, Anchors::OVERWORLD)
 }
 
 fn code(block: Block) -> i64 {
@@ -50,10 +53,7 @@ impl BlockColumn for Blocks {
 #[allow(clippy::too_many_lines, reason = "one pass over the reference file")]
 // complexity: 31, from before the limit (#1446)
 fn surface_system_and_extensions_match_the_server() {
-    let (Some(s42), Some(s7)) = (state(42), state(-7)) else {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return;
-    };
+    let (s42, s7) = (state(42), state(-7));
     let mut counts = [0; 3];
     for line in REFERENCE.lines() {
         let f: Vec<&str> = line.split(' ').collect();

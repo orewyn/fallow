@@ -3,7 +3,7 @@
 
 use alloc::sync::Arc;
 
-use super::tests::{REFERENCE, number, thorough, worlds};
+use super::tests::{REFERENCE, number, worlds};
 
 /// `starts_with` says yes for the structure that vanilla started in a chunk, and no for the
 /// others of its set. Most tries end in the wrong biome, so this is also the check that a
@@ -11,10 +11,9 @@ use super::tests::{REFERENCE, number, thorough, worlds};
 #[test]
 fn the_cheap_check_matches_vanilla() {
     let worlds = worlds();
-    let step = if thorough() { 1 } else { 3 };
     let (mut checked, mut started, mut wrong) = (0, 0, Vec::new());
     let tries = REFERENCE.lines().filter(|l| l.starts_with("try "));
-    for line in tries.step_by(step) {
+    for line in tries {
         let f: Vec<&str> = line.split(' ').collect();
         let Some(world) = worlds.get(&f[1].parse::<i64>().expect("seed")) else {
             continue;

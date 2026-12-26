@@ -71,10 +71,7 @@ fn in_order(mut chunks: BTreeSet<(i32, i32)>) -> Vec<(i32, i32)> {
 /// sides of every chunk border agree.
 #[test]
 fn a_served_chunk_is_that_of_one_world_decorated_in_order() {
-    let Some((g, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, biomes) = setup();
     let dir = crate::fs::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
     let mut whole = FeatureWorld::new(&dir, SEED).unwrap();
     for (x, z) in in_order(needed()) {
@@ -92,11 +89,8 @@ fn a_served_chunk_is_that_of_one_world_decorated_in_order() {
 
 #[test]
 fn workers_get_the_same_chunks_and_decorate_each_once() {
-    let Some((g, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
-    let (alone, ..) = setup().unwrap();
+    let (g, blocks, biomes) = setup();
+    let (alone, ..) = setup();
     let serial: Vec<Chunk> = SERVED
         .iter()
         .map(|pos| serve(&alone, &blocks, &biomes, *pos))
@@ -129,9 +123,7 @@ fn features_cost() {
     const SIDE: i32 = 16;
     let cores = std::thread::available_parallelism().map_or(1, usize::from);
     for workers in [1, cores] {
-        let Some((g, blocks, biomes)) = setup() else {
-            return;
-        };
+        let (g, blocks, biomes) = setup();
         // The first chunk builds the worker's generator, and needs the most decorations.
         let started = std::time::Instant::now();
         serve(&g, &blocks, &biomes, (0, 0));

@@ -14,11 +14,11 @@ fn vanilla_dir() -> crate::fs::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1")
 }
 
-fn source() -> Option<BiomeSource> {
+fn source() -> BiomeSource {
     let path = vanilla_dir().join("reports/biome_parameters/overworld.json");
-    let text = crate::fs::read_to_string(path).ok()?;
-    let json: serde_json::Value = serde_json::from_str(&text).ok()?;
-    BiomeSource::from_report(&json).ok()
+    let text = crate::fs::read_to_string(path).expect("run `cargo xtask extract-data`");
+    let json: serde_json::Value = serde_json::from_str(&text).expect("json");
+    BiomeSource::from_report(&json).expect("source")
 }
 
 fn numbers(fields: &[&str]) -> Vec<i64> {
@@ -28,11 +28,6 @@ fn numbers(fields: &[&str]) -> Vec<i64> {
 #[test]
 fn nearest_biome_matches_vanilla() {
     let source = source();
-    assert!(
-        source.is_some(),
-        "no biome parameters: run `cargo xtask extract-data`"
-    );
-    let Some(source) = source else { return };
     let mut memory = SearchMemory::default();
     let mut checked = 0;
     for line in REFERENCE.lines() {
@@ -113,10 +108,10 @@ fn climate_at_quart_positions_matches_vanilla() {
 fn biome_temperature_matches_vanilla() {
     use super::BiomeTemperature;
     let dir = vanilla_dir();
-    if !dir.exists() {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return;
-    }
+    assert!(
+        dir.exists(),
+        "data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`"
+    );
     let data = WorldgenData::new(&dir);
     let mut rows = 0;
     for line in include_str!("../../reference/vanilla/surface.txt")
@@ -148,7 +143,7 @@ fn biome_temperature_matches_vanilla() {
 
 #[test]
 fn a_hint_never_changes_the_biome() {
-    let Some(source) = source() else { return };
+    let source = source();
     // The previous answer as the hint, over climates that are unrelated to each other.
     let mut hint = SearchMemory::default();
     for line in REFERENCE.lines() {

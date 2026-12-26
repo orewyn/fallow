@@ -13,10 +13,10 @@ const REFERENCE: &str = include_str!("../../reference/vanilla/spawn.txt");
 #[test]
 fn spawn_search_matches_the_server() {
     let dir = crate::fs::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    if !dir.exists() {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return;
-    }
+    assert!(
+        dir.exists(),
+        "data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`"
+    );
     let data = WorldgenData::new(&dir);
     let settings = data.read("noise_settings", "overworld").unwrap();
     let mut rows = 0;

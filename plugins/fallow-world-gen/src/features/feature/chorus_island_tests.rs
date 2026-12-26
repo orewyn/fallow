@@ -108,10 +108,10 @@ fn cases() -> Vec<(Vec<&'static str>, Blocks)> {
 #[test]
 fn match_vanilla_block_for_block() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    if !dir.join("reports/blocks.json").exists() {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    }
+    assert!(
+        dir.join("reports/blocks.json").exists(),
+        "no data/vanilla (run `cargo xtask extract-data`)"
+    );
     let shared = Arc::new(Shared::load(&dir).unwrap());
     let lib = Library::new(Arc::clone(&shared), WorldgenData::new(&dir));
     let base = synthetic(&shared);

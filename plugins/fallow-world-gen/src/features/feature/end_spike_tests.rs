@@ -51,14 +51,14 @@ fn spikes_match_the_server() {
     }
 }
 
-fn library() -> Option<Library> {
+fn library() -> Library {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    if !dir.exists() {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return None;
-    }
+    assert!(
+        dir.exists(),
+        "no data/vanilla: run `cargo xtask extract-data`"
+    );
     let shared = Arc::new(Shared::load(&dir).unwrap());
-    Some(Library::new(shared, WorldgenData::new(&dir)))
+    Library::new(shared, WorldgenData::new(&dir))
 }
 
 /// The 3 by 3 chunks around `center`, filled with stone.
@@ -105,7 +105,7 @@ fn hash(region: &Region, x: [i32; 2], y: [i32; 2], z: [i32; 2]) -> i64 {
 
 #[test]
 fn spike_blocks_match_the_server() {
-    let Some(lib) = library() else { return };
+    let lib = library();
     let config = json!({"type": "minecraft:end_spike", "spikes": []});
     let feature = Feature::parse(&lib, &config).unwrap();
     for words in lines("spike") {
@@ -140,7 +140,7 @@ fn spike_blocks_match_the_server() {
 
 #[test]
 fn platform_blocks_match_the_server() {
-    let Some(lib) = library() else { return };
+    let lib = library();
     let feature = Feature::parse(&lib, &json!({"type": "minecraft:end_platform"})).unwrap();
     let mut region = stone_region(&lib, 0, (6, 0));
     let mut random = WorldgenRandom::new(0);

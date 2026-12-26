@@ -11,10 +11,7 @@ mod trees;
 
 #[test]
 fn a_chunk_has_ores_and_is_the_same_whatever_was_generated_before() {
-    let Some((g, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, biomes) = setup();
     let world = WorldCtx {
         world: "minecraft:overworld".into(),
         seed: 1,
@@ -50,10 +47,7 @@ fn a_chunk_has_ores_and_is_the_same_whatever_was_generated_before() {
 
 #[test]
 fn a_forest_chunk_has_trees_and_grass() {
-    let Some((g, blocks, biomes)) = setup() else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, biomes) = setup();
     let world = WorldCtx {
         world: "minecraft:overworld".into(),
         seed: 12345,

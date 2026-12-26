@@ -10,7 +10,7 @@ use crate::biome::ChunkBiomes;
 use crate::stem::Stem;
 use crate::terrain::ChunkBuffer;
 
-fn state_id(blocks: &BlockRegistry, text: &str) -> u32 {
+pub(super) fn state_id(blocks: &BlockRegistry, text: &str) -> u32 {
     let (name, props) = text
         .split_once('[')
         .map_or((text, ""), |(n, p)| (n, p.trim_end_matches(']')));
@@ -65,10 +65,7 @@ fn fill_each(
 /// Compares the two conversions of some chunks of `stem`; `base` is the state that the
 /// corners of every chunk section hold before, so that a chunk is not always empty.
 fn compare(stem: Stem, dimension: Dimension, chunks: &[(i32, i32, u32)]) {
-    let Some((g, blocks, registry)) = setup_stem(stem) else {
-        eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-        return;
-    };
+    let (g, blocks, registry) = setup_stem(stem);
     for &(cx, cz, base) in chunks {
         let (buffer, biomes) = g
             .with_terrain(1, |t| t.generate_with_biomes(cx, cz))

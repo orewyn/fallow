@@ -34,17 +34,18 @@ impl CarverOutput for Recorder {
     }
 }
 
-fn data() -> Option<WorldgenData> {
+fn data() -> WorldgenData {
     let dir = crate::fs::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    dir.exists().then(|| WorldgenData::new(&dir))
+    assert!(
+        dir.exists(),
+        "no data/vanilla: run `cargo xtask extract-data`"
+    );
+    WorldgenData::new(&dir)
 }
 
 #[test]
 fn carvers_match_the_server() {
-    let Some(data) = data() else {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return;
-    };
+    let data = data();
     let names = ["cave", "cave_extra_underground", "canyon", "nether_cave"];
     let carvers: Vec<Carver> = names
         .iter()

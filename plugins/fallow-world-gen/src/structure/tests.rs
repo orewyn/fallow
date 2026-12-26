@@ -9,18 +9,8 @@ use crate::terrain::TerrainGenerator;
 
 pub(super) const REFERENCE: &str = include_str!("../../reference/vanilla/structure.txt");
 
-/// A debug build, many times slower, checks a sample; `OREWYN_STRUCTURES_ALL=1` checks every line.
-pub(super) fn thorough() -> bool {
-    std::env::var_os("OREWYN_STRUCTURES_ALL").is_some()
-}
-
-fn seeds() -> &'static [i64] {
-    if cfg!(debug_assertions) && !thorough() {
-        &[42]
-    } else {
-        &[42, -7, 123_456_789_012]
-    }
-}
+/// The seeds of the reference.
+const SEEDS: [i64; 3] = [42, -7, 123_456_789_012];
 
 pub(super) fn data_dir() -> PathBuf {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
@@ -39,7 +29,7 @@ pub(super) struct World {
 pub(super) fn worlds() -> BTreeMap<i64, World> {
     let dir = data_dir();
     let catalog = Arc::new(Catalog::load(&dir).expect("catalog"));
-    seeds()
+    SEEDS
         .iter()
         .map(|&seed| {
             let world = World {
@@ -171,16 +161,12 @@ fn starts_match_vanilla() {
     let worlds = worlds();
     let (mut total, mut wrong) = (0, Vec::new());
     let lines: Vec<&str> = REFERENCE.lines().collect();
-    let (all, step) = (thorough(), if cfg!(debug_assertions) { 41 } else { 7 });
-    let mut listed_sets = BTreeSet::new();
-    let (mut tried, mut pieces_checked) = (0, 0);
+    let mut pieces_checked = 0;
     for (at, line) in lines
         .iter()
         .enumerate()
         .filter(|(_, l)| l.starts_with("try "))
     {
-        tried += 1;
-        // A sample by default: every seventh, and every start that printed its pieces.
         let listed: Vec<&str> = lines[at + 1..]
             .iter()
             .take_while(|l| l.starts_with("piece "))
@@ -190,13 +176,6 @@ fn starts_match_vanilla() {
         let Some(world) = worlds.get(&f[1].parse::<i64>().expect("seed")) else {
             continue;
         };
-        // A debug build takes the pieces of one seed only, the villages and the city.
-        let pieces_wanted = !listed.is_empty()
-            && (!cfg!(debug_assertions)
-                || matches!(f[2], "villages" | "ancient_cities") && listed_sets.insert(f[2]));
-        if !all && tried % step != 0 && !pieces_wanted {
-            continue;
-        }
         let set = world
             .structures
             .catalog()

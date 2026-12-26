@@ -156,10 +156,10 @@ fn case(name: &str) -> (Scene, [i32; 3], Value) {
 
 fn check(prefix: &str) {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    if !dir.exists() {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return;
-    }
+    assert!(
+        dir.exists(),
+        "data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`"
+    );
     let shared = Arc::new(Shared::load(&dir).unwrap());
     let lib = Library::new(shared, WorldgenData::new(&dir));
     let mut failed = Vec::new();
