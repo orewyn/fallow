@@ -171,7 +171,6 @@ impl MaterialCondition for YAbove {
             anchor_y: self.anchor_y,
             multiplier: self.surface_depth_multiplier,
             add_stone_depth: self.add_stone_depth,
-            cache: LazyY::new(),
         })
     }
 }
@@ -180,16 +179,17 @@ struct YEval {
     anchor_y: i32,
     multiplier: i32,
     add_stone_depth: bool,
-    cache: LazyY<bool>,
 }
 
+// Cheap and deterministic, and no evaluator is shared between rules: nothing is cached.
 impl ConditionEvaluator for YEval {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
-        let (anchor_y, multiplier, add) = (self.anchor_y, self.multiplier, self.add_stone_depth);
-        self.cache.get(ctx, || {
-            let stone = if add { ctx.stone_depth_above() } else { 0 };
-            ctx.block_y() + stone >= anchor_y + ctx.surface_depth() * multiplier
-        })
+        let stone = if self.add_stone_depth {
+            ctx.stone_depth_above()
+        } else {
+            0
+        };
+        ctx.block_y() + stone >= self.anchor_y + ctx.surface_depth() * self.multiplier
     }
 }
 
@@ -209,7 +209,6 @@ impl MaterialCondition for Water {
             offset: self.offset,
             multiplier: self.surface_depth_multiplier,
             add_stone_depth: self.add_stone_depth,
-            cache: LazyY::new(),
         })
     }
 }
@@ -218,17 +217,17 @@ struct WaterEval {
     offset: i32,
     multiplier: i32,
     add_stone_depth: bool,
-    cache: LazyY<bool>,
 }
 
 impl ConditionEvaluator for WaterEval {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
-        let (offset, multiplier, add) = (self.offset, self.multiplier, self.add_stone_depth);
-        self.cache.get(ctx, || {
-            let stone = if add { ctx.stone_depth_above() } else { 0 };
-            ctx.water_height() == i32::MIN
-                || ctx.block_y() + stone
-                    >= ctx.water_height() + offset + ctx.surface_depth() * multiplier
-        })
+        let stone = if self.add_stone_depth {
+            ctx.stone_depth_above()
+        } else {
+            0
+        };
+        ctx.water_height() == i32::MIN
+            || ctx.block_y() + stone
+                >= ctx.water_height() + self.offset + ctx.surface_depth() * self.multiplier
     }
 }
