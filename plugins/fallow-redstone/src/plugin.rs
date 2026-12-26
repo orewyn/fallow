@@ -1,9 +1,62 @@
 //! The plugin `fallow:redstone`, which this package and `plugins/fallow` compile.
-//! It holds no rules yet.
+
+use orewyn::blocks::Level;
+use orewyn::prelude::*;
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:redstone")]
-pub(crate) struct Redstone;
+#[derive(Default)]
+pub(crate) struct Redstone {
+    rules: fallow_redstone::Rules,
+}
 
 #[orewyn::handlers(id = "fallow:redstone")]
-impl Redstone {}
+impl Redstone {
+    #[orewyn::start]
+    fn start(&mut self, _ctx: &mut Ctx) -> Result<(), Error> {
+        self.rules.start()
+    }
+
+    #[orewyn::scheduled_tick]
+    fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.scheduled_tick(ctx, level, at);
+    }
+
+    #[orewyn::neighbour_changed]
+    fn neighbour(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.neighbour_changed(ctx, level, at);
+    }
+
+    #[orewyn::shape_changed]
+    fn shape(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.shape_changed(ctx, level, at);
+    }
+
+    #[orewyn::placed]
+    fn placed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
+        self.rules.placed(ctx, level, at, old);
+    }
+
+    #[orewyn::removed]
+    fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
+        self.rules.removed(ctx, level, at, old);
+    }
+
+    #[orewyn::use_block]
+    fn used(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _player: PlayerHandle,
+        _face: u8,
+        _item: &str,
+    ) -> bool {
+        self.rules.use_block(ctx, level, at)
+    }
+
+    #[orewyn::entity_inside]
+    fn touched(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.entity_inside(ctx, level, at);
+    }
+}

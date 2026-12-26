@@ -18,6 +18,7 @@ fallow-fire.workspace = true
 fallow-growth.workspace = true
 fallow-hunger.workspace = true
 fallow-loot.workspace = true
+fallow-redstone.workspace = true
 fallow-statistics.workspace = true
 fallow-world-gen.workspace = true
 orewyn = { workspace = true, features = ["block-plugin"] }

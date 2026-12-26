@@ -871,6 +871,7 @@ dependencies = [
  "fallow-growth",
  "fallow-hunger",
  "fallow-loot",
+ "fallow-redstone",
  "fallow-statistics",
  "fallow-world-gen",
  "orewyn-sdk",
@@ -1025,7 +1026,10 @@ dependencies = [
 name = "fallow-redstone"
 version = "0.0.1"
 dependencies = [
+ "fallow-world-gen",
+ "libm",
  "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]
