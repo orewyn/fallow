@@ -31,10 +31,17 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
          that fixes main takes the label {FIX:?}",
         broken.trim()
     );
-    adr::free_numbers(number)?;
+    let added = adr::added(number)?;
+    adr::free_numbers(&added, "main")?;
     let path = format!("repos/{{owner}}/{{repo}}/pulls/{number}/merge");
-    gh(&["-X", "PUT", &path, "-f", "merge_method=squash"])?;
+    let squash = "merge_method=squash";
+    let merged = gh(&["-X", "PUT", &path, "-f", squash, "--jq", ".sha"])?;
     eprintln!("merged pull request {number}");
+    // Two merges at once both pass the first check. The later commit holds both records.
+    adr::free_numbers(&added, merged.trim()).context(
+        "the pull request is merged, but another merge took its ADR number at the same time: \
+         rename its record to a free number in a new pull request",
+    )?;
     Ok(())
 }
 

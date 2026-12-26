@@ -1,25 +1,30 @@
 //! Two pull requests can each take the same free ADR number and pass alone,
-//! so the merge compares the added ADRs with main as it is now.
+//! so the merge compares the added ADRs with main as it is now, and then with
+//! the commit that it made. The record of the later merge is renumbered.
 
 use anyhow::{Result, ensure};
 
 use super::gh;
 
-/// Fails when pull request `number` adds an ADR whose number main has taken.
-pub(super) fn free_numbers(number: u64) -> Result<()> {
+/// The files that pull request `number` adds or renames, one for each line:
+/// the path, a tab, and the path it had before the rename.
+pub(super) fn added(number: u64) -> Result<String> {
     let files = format!("repos/{{owner}}/{{repo}}/pulls/{number}/files?per_page=100");
-    let added = gh(&[
+    gh(&[
         &files,
         "--paginate",
         "--jq",
-        r#".[] | select(.status == "added") | .filename"#,
-    ])?;
-    let main = or_no_files(gh(&[
-        "repos/{owner}/{repo}/contents/docs/adr?ref=main",
-        "--jq",
-        ".[].path",
-    ]))?;
-    let taken = clashes(&added, &main);
+        r#".[] | select(.status == "added" or .status == "renamed")
+            | [.filename, .previous_filename // ""] | @tsv"#,
+    ])
+}
+
+/// Fails when a file in `added` is an ADR whose number another file has at
+/// the commit or branch `at`.
+pub(super) fn free_numbers(added: &str, at: &str) -> Result<()> {
+    let folder = format!("repos/{{owner}}/{{repo}}/contents/docs/adr?ref={at}");
+    let listing = or_no_files(gh(&[&folder, "--jq", ".[].path"]))?;
+    let taken = clashes(added, &listing);
     ensure!(
         taken.is_empty(),
         "main already has an ADR with the number of {}: take the next free one",
@@ -37,14 +42,22 @@ fn or_no_files(listing: Result<String>) -> Result<String> {
     }
 }
 
-/// The paths in `added` that share an ADR number with another file of `main`.
-fn clashes<'a>(added: &'a str, main: &str) -> Vec<&'a str> {
-    added
+/// The paths in `added` that share an ADR number with another file of
+/// `listing`. A file that the pull request renames away does not count.
+fn clashes<'a>(added: &'a str, listing: &str) -> Vec<&'a str> {
+    let files: Vec<(&str, &str)> = added
         .lines()
+        .map(|line| line.split_once('\t').unwrap_or((line, "")))
+        .collect();
+    let stays = |other: &str| files.iter().all(|(_, old)| *old != other);
+    files
+        .iter()
+        .map(|(path, _)| *path)
         .filter(|path| {
             number(path).is_some_and(|n| {
-                main.lines()
-                    .any(|other| other != *path && number(other) == Some(n))
+                listing
+                    .lines()
+                    .any(|other| other != *path && stays(other) && number(other) == Some(n))
             })
         })
         .collect()
@@ -79,5 +92,20 @@ mod tests {
             ["docs/adr/ADR-0284-c.md"]
         );
         assert!(clashes("docs/adr/ADR-0286-c.md", main).is_empty());
+    }
+
+    #[test]
+    fn the_later_of_two_merges_sees_both_records() {
+        let merged = "docs/adr/ADR-0286-a.md\ndocs/adr/ADR-0286-b.md";
+        let own = "docs/adr/ADR-0286-b.md";
+        assert_eq!(clashes(own, merged), [own]);
+        assert!(clashes(own, own).is_empty());
+    }
+
+    #[test]
+    fn a_renamed_record_does_not_clash_with_its_old_name() {
+        let main = "docs/adr/ADR-0286-old.md";
+        let renamed = "docs/adr/ADR-0286-new.md\tdocs/adr/ADR-0286-old.md";
+        assert!(clashes(renamed, main).is_empty());
     }
 }
