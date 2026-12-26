@@ -1,4 +1,4 @@
-//! `ChunkTerrainBuilder.fillColumn`: turns a noise column into blocks.
+//! Turns a noise column into blocks.
 
 use super::aquifer::Aquifer;
 use super::buffer::ChunkBuffer;
@@ -13,7 +13,7 @@ fn uncarvable(block: Block) -> bool {
     block == Block::bedrock()
 }
 
-/// Fills the column at `(block_x, block_z)` from `column`, as vanilla's `fillColumn` does.
+/// Fills the column at `(block_x, block_z)` from `column`, as vanilla does.
 #[allow(clippy::too_many_arguments, reason = "vanilla's own signature")]
 // complexity: 49, from before the limit (#1446)
 pub fn fill_column(

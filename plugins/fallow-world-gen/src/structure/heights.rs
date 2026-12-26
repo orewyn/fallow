@@ -1,4 +1,4 @@
-//! Terrain heights before any chunk exists (`getFirstFreeHeight` and `getBaseColumn`),
+//! Terrain heights before any chunk exists,
 //! with the columns asked for last kept.
 
 use super::geom::BBox;
@@ -50,7 +50,7 @@ impl Heights {
         column
     }
 
-    /// `getFirstFreeHeight`: the Y above the highest block that `surface` counts, which is
+    /// The Y above the highest block that `surface` counts, which is
     /// within [`FIRST_FREE`].
     pub fn first_free(&self, terrain: &TerrainGenerator, x: i32, z: i32, surface: Surface) -> i32 {
         let column = self.column(terrain, x, z);
@@ -65,7 +65,7 @@ impl Heights {
     }
 }
 
-/// `StructurePiecesBuilder.moveBelowSeaLevel`: how far to move pieces whose union is `all` so
+/// How far to move pieces whose union is `all` so
 /// that their top lies 10 blocks under the sea, or lower by a draw.
 pub(super) fn drop_below_sea(
     random: &mut impl RandomSource,

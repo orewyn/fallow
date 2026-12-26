@@ -89,7 +89,7 @@ impl<'a, 'c> Draw<'a, 'c> {
         })
     }
 
-    /// `generateBox` with one state for the edge and the inside, from `min` to `max`.
+    /// A box with one state for the edge and the inside, from `min` to `max`.
     pub(super) fn boxed(&mut self, [x0, y0, z0, x1, y1, z1]: [i32; 6], state: State) {
         let spec = BoxSpec([x0, y0, z0], [x1, y1, z1]);
         self.frame
@@ -110,12 +110,12 @@ impl<'a, 'c> Draw<'a, 'c> {
         }
     }
 
-    /// `placeBlock`.
+    /// Places one block.
     pub(super) fn set(&mut self, at: Pos, state: State) {
         self.frame.place(self.ctx, self.site, state, at);
     }
 
-    /// `fillColumnDown` with nether bricks under every column of the rectangle
+    /// Fills with nether bricks downwards under every column of the rectangle
     /// `[x0, z0, x1, z1]`, from local y -1.
     pub(super) fn pillars(&mut self, [x0, z0, x1, z1]: [i32; 4]) {
         for x in x0..=x1 {

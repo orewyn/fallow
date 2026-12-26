@@ -1,4 +1,4 @@
-//! The wait for a fish and its bite: `FishingHook.catchingFish`.
+//! The wait for a fish and its bite.
 
 use orewyn::random::Random;
 

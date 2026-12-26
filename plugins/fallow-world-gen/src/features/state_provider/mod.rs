@@ -18,7 +18,7 @@ use super::predicate::{BlockPredicate, Dir};
 use super::provider::{IntProvider, Weighted, bad, float, type_of};
 use super::registry::State;
 
-/// A `BlockStateProvider`.
+/// A block state provider.
 pub enum StateProvider {
     /// One state.
     Simple(State),
@@ -86,7 +86,7 @@ fn states(lib: &Library, v: &Value) -> Result<Vec<State>, DataError> {
         .collect()
 }
 
-/// The default states of a `HolderSet<Block>`: a tag, one name or a list of names.
+/// The default states of a set of blocks: a tag, one name or a list of names.
 fn block_states(lib: &Library, v: &Value) -> Result<Vec<State>, DataError> {
     let names: Vec<&str> = match v {
         Value::String(s) => match s.strip_prefix('#') {

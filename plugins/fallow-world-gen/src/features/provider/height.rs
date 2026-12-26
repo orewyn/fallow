@@ -1,4 +1,4 @@
-//! `HeightProvider`.
+//! Height providers.
 
 use crate::math::java;
 use alloc::vec::Vec;
@@ -11,7 +11,7 @@ use crate::data::DataError;
 use crate::random::RandomSource;
 use crate::state::Anchors;
 
-/// `HeightProvider`.
+/// A height provider.
 #[derive(Clone, Debug)]
 pub enum HeightProvider {
     /// One anchor.

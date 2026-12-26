@@ -1,4 +1,4 @@
-//! The block writers of `OceanMonumentPiece`, in the local coordinates of one piece.
+//! The block writers of an ocean monument, in the local coordinates of one piece.
 
 use super::grid::{DOWN, Node};
 use crate::features::State;
@@ -76,12 +76,12 @@ impl<'a, 'c> Painter<'a, 'c> {
         self.ctx.random
     }
 
-    /// `generateBox` with one block.
+    /// A box with one block.
     pub(super) fn fill(&mut self, mat: Mat, from: Pos, to: Pos) {
         self.walk(from, to, |p, at| p.put(mat, at));
     }
 
-    /// `placeBlock`. No block of a monument turns, is marked or is protected.
+    /// Places one block. No block of a monument turns, is marked or is protected.
     pub(super) fn put(&mut self, mat: Mat, at: Pos) {
         let at @ [x, y, z] = self.frame.world(at);
         if self.site.chunk_box.contains(at) {
@@ -132,7 +132,7 @@ impl<'a, 'c> Painter<'a, 'c> {
         }
     }
 
-    /// `generateWaterBox`: water below the sea level and air above, around ice and water.
+    /// Water below the sea level and air above, around ice and water.
     pub(super) fn water(&mut self, from: Pos, to: Pos) {
         self.walk(from, to, |p, at| {
             let [x, y, z] = p.frame.world(at);
@@ -145,7 +145,7 @@ impl<'a, 'c> Painter<'a, 'c> {
         });
     }
 
-    /// `generateBoxOnFillOnly`: `mat` where there is still water.
+    /// `mat` where there is still water.
     pub(super) fn on_water(&mut self, mat: Mat, from: Pos, to: Pos) {
         self.walk(from, to, |p, at| {
             if p.frame.get(p.ctx, p.site, at) == Some(p.states[WATER.0]) {
@@ -154,7 +154,7 @@ impl<'a, 'c> Painter<'a, 'c> {
         });
     }
 
-    /// `generateDefaultFloor`: the floor of one cell, with a hole where it opens downwards.
+    /// The floor of one cell, with a hole where it opens downwards.
     pub(super) fn floor(&mut self, (x, z): (i32, i32), cell: Node<'_>) {
         let slab = |mat, [x0, z0]: [i32; 2], [x1, z1]: [i32; 2]| {
             (mat, [x + x0, 0, z + z0, x + x1, 0, z + z1])
@@ -183,7 +183,7 @@ impl<'a, 'c> Painter<'a, 'c> {
         }
     }
 
-    /// `chunkIntersects`: whether the columns of a local rectangle meet the chunk.
+    /// Whether the columns of a local rectangle meet the chunk.
     pub(super) fn meets(&self, (x0, z0): (i32, i32), (x1, z1): (i32, i32)) -> bool {
         let (a, b) = (self.frame.world([x0, 0, z0]), self.frame.world([x1, 0, z1]));
         let chunk = &self.site.chunk_box;
@@ -193,7 +193,7 @@ impl<'a, 'c> Painter<'a, 'c> {
             && chunk.min[2] <= a[2].max(b[2])
     }
 
-    /// The four pillars' blocks under the floor (`fillColumnDown`).
+    /// The four pillars' blocks under the floor.
     pub(super) fn column_down(&mut self, mat: Mat, at: Pos) {
         let state = self.states[mat.0];
         self.frame.fill_column_down(self.ctx, self.site, state, at);

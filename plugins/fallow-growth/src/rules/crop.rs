@@ -7,7 +7,7 @@ use super::{Cx, Dice, Growth, off};
 use fallow_world_gen::features::State;
 use fallow_world_gen::running::World;
 
-/// `CropBlock.getGrowthSpeed`: more for farmland around, wet farmland most, halved when the same
+/// More for farmland around, wet farmland most, halved when the same
 /// crop is planted in a block and not in rows.
 // complexity: 21, from before the limit (#1446)
 pub(super) fn growth_speed(cx: Cx<'_>) -> f32 {

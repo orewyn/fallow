@@ -1,4 +1,4 @@
-//! The searches of `/locate`: vanilla's `findNearestMapStructure` and `findClosestBiome3d`.
+//! The searches of `/locate`: for the nearest structure and the closest biome.
 
 use alloc::borrow::ToOwned as _;
 use alloc::collections::BTreeSet;
@@ -104,7 +104,7 @@ fn closest(
     None
 }
 
-/// `Mth.outFromOrigin`: `origin`, then one step above, one below, two above and so on, inside
+/// `origin`, then one step above, one below, two above and so on, inside
 /// `low..=high`.
 fn out_from(origin: i32, low: i32, high: i32, step: i32) -> Vec<i32> {
     let origin = origin.clamp(low, high);
@@ -119,7 +119,7 @@ fn out_from(origin: i32, low: i32, high: i32, step: i32) -> Vec<i32> {
     out
 }
 
-/// `BlockPos.spiralAround(ZERO, radius, EAST, SOUTH)`: the columns of a square, from the
+/// The columns of a square, from the
 /// middle outwards.
 fn spiral(radius: i32) -> impl Iterator<Item = (i32, i32)> {
     // East, south, west, north; a leg grows by one after every second turn.

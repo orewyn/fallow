@@ -10,7 +10,7 @@ use crate::math::java;
 use crate::random::{RandomSource, shuffle};
 use alloc::vec::Vec;
 
-/// `Direction.allShuffled(random)` without the vertical directions.
+/// All horizontal directions, shuffled.
 fn shuffled_horizontal<R: RandomSource>(random: &mut R) -> Vec<Dir> {
     let mut all = Dir::ALL.to_vec();
     shuffle(&mut all, random);

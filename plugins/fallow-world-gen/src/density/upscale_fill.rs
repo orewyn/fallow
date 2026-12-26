@@ -1,4 +1,4 @@
-//! `PolymorphicUpscaler.doUpscale`: interpolates a grid of cell samples into the output volume.
+//! Interpolates a grid of cell samples into the output volume.
 
 use super::upscale::Axis;
 use crate::math::java;
@@ -12,7 +12,7 @@ struct Tables {
     z: Vec<[f32; 2]>,
 }
 
-/// `Coefficients.multiply`.
+/// Multiplies the coefficients into the cell.
 fn mul(c: [f32; 2], linear: bool, s: &[f32], start: usize, stride: usize) -> f32 {
     if linear {
         c[0] * s[start] + c[1] * s[start + stride]
@@ -121,7 +121,7 @@ struct Fill<'a> {
 }
 
 impl Fill<'_> {
-    /// `fillCell`.
+    /// Fills one cell.
     fn cell(&mut self, ox: i32, oy: i32, oz: i32, samples: &[f32], sx: &mut [f32], sz: &mut [f32]) {
         let [px, py, pz] = self.plans;
         let v = self.volume;
@@ -156,7 +156,7 @@ impl Fill<'_> {
         }
     }
 
-    /// `fillCellZy`.
+    /// Fills a cell along z and y.
     fn zy(
         &mut self,
         samples: &[f32],
@@ -187,7 +187,7 @@ impl Fill<'_> {
         }
     }
 
-    /// `fillCellY`.
+    /// Fills a cell along y.
     fn y(&mut self, samples: &[f32], range: (i32, i32), mut index: usize) {
         let py = self.plans[1];
         let (y0, y1) = range;

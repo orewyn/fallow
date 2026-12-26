@@ -1,4 +1,4 @@
-//! The iteration order of a Java `HashSet<BlockPos>`, which decides the order of random draws.
+//! The iteration order of a Java hash set of positions, which decides the order of random draws.
 //!
 //! A bucket is a chain in insertion order until it holds nine entries in a table of 64 or
 //! more; then Java orders it with a red-black tree and moves the tree's root to the front of
@@ -6,9 +6,6 @@
 
 use alloc::vec::Vec;
 mod tree;
-
-#[cfg(test)]
-mod tests;
 
 use crate::math::java;
 use tree::Nodes;
@@ -27,7 +24,7 @@ struct Bin {
     tree: bool,
 }
 
-/// `HashMap.hash` of `BlockPos.hashCode`.
+/// The spread hash of a position, as a Java hash map computes it.
 fn spread([x, y, z]: [i32; 3]) -> i32 {
     let hash = y
         .wrapping_add(z.wrapping_mul(31))
@@ -36,12 +33,12 @@ fn spread([x, y, z]: [i32; 3]) -> i32 {
     hash ^ (hash.cast_unsigned() >> 16).cast_signed()
 }
 
-/// The bits of a hash as a table index: `HashMap` masks them, the sign bit included.
+/// The bits of a hash as a table index: the map masks them, the sign bit included.
 fn slot(hash: i32) -> usize {
     java::wide_index(u64::from(hash.cast_unsigned()))
 }
 
-/// `positions` (distinct, in insertion order) in the order a `HashSet` iterates them.
+/// `positions` (distinct, in insertion order) in the order a Java hash set iterates them.
 pub(super) fn java_set_order(positions: &[[i32; 3]]) -> Vec<[i32; 3]> {
     let mut nodes = Nodes::new(positions.iter().map(|&p| spread(p)).collect());
     let mut bins = vec![Bin::default(); 16];

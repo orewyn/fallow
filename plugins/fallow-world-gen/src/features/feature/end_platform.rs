@@ -26,7 +26,7 @@ impl EndPlatform {
         })
     }
 
-    /// `createEndPlatform(level, origin, false)`: writes only where the block differs.
+    /// Writes only where the block differs.
     pub(super) fn place(&self, ctx: &mut Ctx, origin: [i32; 3]) -> bool {
         let [ox, oy, oz] = origin;
         for dz in -2..=2 {

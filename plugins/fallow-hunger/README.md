@@ -47,4 +47,4 @@ orewyn keeps the eating itself, the effects of food and drink, and what each act
 - No call for exhaustion: the plugin keeps it and the heal timer in memory, so a rejoin or a reload starts them at zero. After a reload a player is known again from its next event.
 - No call that heals by an amount: the plugin sets health, which overwrites damage of the same tick.
 - Exertion arrives in the tick after the act, so food falls one tick later than in vanilla.
-- `eating.json` of orewyn's recorded cases is not run here: it records effects, which orewyn gives. `healing.json` and `movement.json` pass on every difficulty.
+- `eating.json` of the recorded cases is not run here: it records effects, which orewyn gives. `healing.json` and `movement.json` pass on every difficulty.

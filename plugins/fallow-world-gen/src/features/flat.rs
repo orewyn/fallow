@@ -1,11 +1,11 @@
-//! `FlatLevelGeneratorSettings.adjustGenerationSettings`: what a flat world decorates with.
+//! What a flat world decorates with.
 
 use alloc::borrow::ToOwned as _;
 use alloc::string::String;
 use alloc::vec::Vec;
 use orewyn::chunks::preset::Flat;
 
-/// The indices of `GenerationStep.Decoration` that the adjustment names.
+/// The indices of the decoration steps that the adjustment names.
 const LAKES: usize = 1;
 const UNDERGROUND_STRUCTURES: usize = 3;
 const SURFACE_STRUCTURES: usize = 4;

@@ -1,4 +1,4 @@
-//! `SculkSpreader.ChargeCursor`.
+//! A cursor that carries a charge of sculk.
 
 use super::Blocks;
 use super::vein::Spreader;
@@ -9,7 +9,7 @@ use crate::features::provider::shuffle;
 use crate::features::registry::{State, flag};
 use alloc::vec::Vec;
 
-/// Which `SculkBehaviour` a block has.
+/// Which sculk behaviour a block has.
 #[derive(Clone, Copy, PartialEq)]
 enum Behaviour {
     Sculk,
@@ -126,7 +126,7 @@ impl Cursor {
         self.update_delay = 1;
     }
 
-    /// `attemptSpreadVein`: whether a vein was placed.
+    /// Whether a vein was placed.
     fn spread_vein(
         &self,
         ctx: &mut Ctx,
@@ -149,7 +149,7 @@ impl Cursor {
         }
     }
 
-    /// `getValidMovementPos`: a neighbouring sculk block or vein, preferring one that can
+    /// A neighbouring sculk block or vein, preferring one that can
     /// still spread.
     fn movement(&self, ctx: &mut Ctx, blocks: &Blocks, origin: [i32; 3]) -> Option<[i32; 3]> {
         let mut offsets = neighbour_offsets();
@@ -174,7 +174,7 @@ impl Cursor {
     }
 }
 
-/// `isMovementUnobstructed`: a diagonal step needs one of its two straight paths open.
+/// A diagonal step needs one of its two straight paths open.
 fn unobstructed(ctx: &Ctx, from: [i32; 3], offset: [i32; 3]) -> bool {
     if offset.iter().map(|o| o.abs()).sum::<i32>() == 1 {
         return true;
@@ -194,7 +194,7 @@ fn unobstructed(ctx: &Ctx, from: [i32; 3], offset: [i32; 3]) -> bool {
         })
 }
 
-/// `hasSubstrateAccess`: a vein with a face on a block sculk can still replace.
+/// A vein with a face on a block sculk can still replace.
 fn has_substrate(ctx: &Ctx, blocks: &Blocks, state: State, pos: [i32; 3]) -> bool {
     blocks.is_vein(ctx.region, state)
         && Dir::ALL.into_iter().any(|dir| {

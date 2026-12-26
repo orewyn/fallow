@@ -1,4 +1,4 @@
-//! `SimplexNoise`: simplex noise on doubles, used by the biome temperature and the End.
+//! Simplex noise on doubles, used by the biome temperature and the End.
 
 use super::Noise;
 use super::gradient::GradientNoise;
@@ -10,7 +10,7 @@ const SQRT_3: f64 = 1.732_050_807_568_877_2;
 const F2: f64 = 0.5 * (SQRT_3 - 1.0);
 const G2: f64 = (3.0 - SQRT_3) / 6.0;
 
-/// `SimplexNoise`.
+/// Simplex noise.
 #[derive(Clone, Debug)]
 pub struct SimplexNoise {
     base: GradientNoise,

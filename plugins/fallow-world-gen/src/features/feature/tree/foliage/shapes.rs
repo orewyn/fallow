@@ -6,7 +6,7 @@ use crate::features::pos::{Pos, above, off};
 use crate::math::java;
 use crate::random::{RandomSource, WorldgenRandom};
 
-/// The arguments of `createFoliage`.
+/// The arguments that create foliage.
 pub(super) struct Args {
     pub att: Attachment,
     pub foliage_height: i32,
@@ -14,7 +14,7 @@ pub(super) struct Args {
     pub offset: i32,
 }
 
-/// `shouldSkipLocation(random, dx, y, dz, currentRadius, doubleTrunk)` with absolute offsets.
+/// Whether a place is left out, with absolute offsets.
 fn skip(
     shape: &Shape,
     r: &mut WorldgenRandom,
@@ -51,7 +51,7 @@ fn skip(
     }
 }
 
-/// `shouldSkipLocationSigned`.
+/// Whether a place is left out, with signed offsets.
 fn skip_signed(
     shape: &Shape,
     r: &mut WorldgenRandom,
@@ -77,7 +77,7 @@ fn skip_signed(
     skip(shape, r, mx, y, mz, cr, dt)
 }
 
-/// `placeLeavesRow` of a placer.
+/// A row of leaves of a placer.
 pub(super) fn row(f: &Foliage, p: &mut Placer, origin: Pos, cr: i32, y: i32, dt: bool) {
     leaves_row(p, origin, cr, y, dt, |r, dx, y, dz| {
         skip_signed(&f.shape, r, dx, y, dz, cr, dt)

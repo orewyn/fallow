@@ -5,7 +5,7 @@ use crate::data::DataError;
 use crate::spawn::{find_spawn_position, parse_spawn_targets};
 
 impl TerrainGenerator {
-    /// `NoiseSpawnFinder.findSpawnPosition`: the block X and Z whose climate is closest to the
+    /// The block X and Z whose climate is closest to the
     /// `spawn_target` of the noise settings.
     ///
     /// # Errors

@@ -14,7 +14,7 @@ pub struct ChunkBuffer {
     palette: Vec<Block>,
     /// The state set last and its place, since the fill sets long runs of one state.
     last: (Block, u16),
-    /// Block positions marked for post processing (`markPosForPostProcessing`).
+    /// Block positions marked for post processing.
     pub post_process: Vec<[i32; 3]>,
 }
 
@@ -101,7 +101,7 @@ impl ChunkBuffer {
         u16::try_from(at).unwrap_or_default()
     }
 
-    /// `markPosForPostProcessing`.
+    /// Marks a position to update when the chunk becomes full.
     pub fn mark(&mut self, x: i32, y: i32, z: i32) {
         self.post_process.push([x, y, z]);
     }

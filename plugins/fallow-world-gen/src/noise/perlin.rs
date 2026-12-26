@@ -1,4 +1,4 @@
-//! `PerlinNoise`: improved Perlin noise on floats.
+//! Improved Perlin noise on floats.
 
 use super::Noise;
 use super::gradient::GradientNoise;
@@ -8,7 +8,7 @@ use crate::math::{floor, lerp3, smoothstep};
 use crate::random::RandomSource;
 use crate::volume::Volume;
 
-/// `PerlinNoise`.
+/// Improved Perlin noise.
 #[derive(Clone, Debug)]
 pub struct PerlinNoise {
     base: GradientNoise,
@@ -27,7 +27,7 @@ impl PerlinNoise {
         &self.base
     }
 
-    /// `sampleAndLerp`: the eight corner gradients of a lattice cell, blended.
+    /// The eight corner gradients of a lattice cell, blended.
     #[allow(clippy::too_many_arguments, reason = "vanilla's signature")]
     pub(super) fn sample_and_lerp(
         &self,

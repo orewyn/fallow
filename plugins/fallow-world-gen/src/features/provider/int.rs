@@ -1,4 +1,4 @@
-//! `IntProvider`.
+//! Integer providers.
 
 use crate::math::java;
 use alloc::boxed::Box;
@@ -10,12 +10,12 @@ use super::{Weighted, bad, random_between, type_of};
 use crate::data::DataError;
 use crate::random::RandomSource;
 
-/// `IntProvider`.
+/// An integer provider.
 #[derive(Clone, Debug)]
 pub enum IntProvider {
     /// A fixed value.
     Constant(i32),
-    /// `Mth.randomBetweenInclusive`.
+    /// A random integer from `min` to `max`, both included.
     Uniform(i32, i32),
     /// `min + nextInt(nextInt(max - min + 1) + 1)`.
     BiasedToBottom(i32, i32),
@@ -34,7 +34,7 @@ pub enum IntProvider {
     },
     /// A weighted list of providers.
     WeightedList(Weighted<IntProvider>),
-    /// `TrapezoidInt`.
+    /// A trapezoid distribution of integers.
     Trapezoid {
         /// The lowest value.
         min: i32,

@@ -1,4 +1,4 @@
-//! `delta_feature` (`DeltaFeature`): flat lava pools with a magma rim in the basalt deltas.
+//! `delta_feature`: flat lava pools with a magma rim in the basalt deltas.
 
 use serde_json::Value;
 
@@ -11,7 +11,7 @@ use crate::features::provider::IntProvider;
 use crate::features::registry::{State, flag};
 use crate::random::RandomSource;
 
-/// `DeltaFeature.CANNOT_REPLACE`.
+/// The blocks that a delta does not replace.
 const CANNOT_REPLACE: [&str; 7] = [
     "minecraft:bedrock",
     "minecraft:nether_bricks",

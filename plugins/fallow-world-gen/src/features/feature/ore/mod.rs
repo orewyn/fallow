@@ -45,7 +45,7 @@ impl Ore {
         })
     }
 
-    /// `checkAirExposure`.
+    /// Whether the ore may stay, given how much air it touches.
     fn check_air_exposure(
         &self,
         region: &Region,
@@ -68,7 +68,7 @@ impl Ore {
         })
     }
 
-    /// `ScatteredOreFeature.place`.
+    /// Places a scattered ore.
     pub(super) fn place_scattered(&self, ctx: &mut Ctx, origin: [i32; 3]) -> bool {
         let tries = ctx.random.next_int_bounded(self.size + 1);
         for i in 0..tries {
@@ -92,7 +92,7 @@ impl Ore {
         true
     }
 
-    /// `OreFeature.place`.
+    /// Places an ore vein.
     pub(super) fn place(&self, ctx: &mut Ctx, origin: [i32; 3]) -> bool {
         let random = &mut *ctx.random;
         let dir = random.next_float() * core::f32::consts::PI;
@@ -135,7 +135,7 @@ impl Ore {
     }
 }
 
-/// `anyHeightMatches(OCEAN_FLOOR_WG, ..., requiredMinY, MAX)`.
+/// Whether any height of the box reaches the required lowest Y.
 fn any_height_matches(
     region: &mut Region,
     min_x: i32,

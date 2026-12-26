@@ -8,7 +8,7 @@ const CUT: &str = "cut_sandstone";
 const CHISELED: &str = "chiseled_sandstone";
 const ORANGE: &str = "orange_terracotta";
 
-/// Where `postProcess` notes a block that may turn suspicious (`placeSand`).
+/// Where placing notes a block that may turn suspicious.
 pub(super) fn sand() -> impl Iterator<Item = Pos> {
     let room =
         (-3..=-1).flat_map(|y| (14..=18).flat_map(move |x| (11..=15).map(move |z| [x, y, z])));
@@ -64,7 +64,7 @@ pub(super) fn room(p: &mut Painter<'_, '_>) {
     pattern(p);
 }
 
-/// `placeCollapsedRoof`: mostly sand, drawn from the level's random source.
+/// Mostly sand, drawn from the level's random source.
 fn roof(p: &mut Painter<'_, '_>) {
     let ([x0, y, z0], [x1, _, z1]) = ROOF;
     for x in x0..=x1 {

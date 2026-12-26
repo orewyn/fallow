@@ -1,4 +1,4 @@
-//! `StructureTemplate.placeInWorld` during generation.
+//! Placing a structure template during generation.
 
 use crate::math::java;
 use alloc::sync::Arc;
@@ -63,7 +63,7 @@ pub(in crate::features) fn place(
     true
 }
 
-/// `Mth.getSeed(x, y, z)`.
+/// The seed of a block position.
 pub(super) fn position_seed([x, y, z]: [i32; 3]) -> i64 {
     let seed = i64::from(x.wrapping_mul(3_129_871))
         ^ i64::from(z).wrapping_mul(116_129_781)
@@ -75,7 +75,7 @@ pub(super) fn position_seed([x, y, z]: [i32; 3]) -> i64 {
     seed >> 16
 }
 
-/// `processBlockInfos`: every processor over every block before the first one is set, then
+/// Every processor over every block before the first one is set, then
 /// what each does with the whole list.
 fn process(ctx: &mut Ctx, blocks: &[Block], at: [i32; 3], placement: &Placement) -> Vec<Info> {
     let whole = placement
@@ -202,10 +202,10 @@ fn waterlog(ctx: &mut Ctx, [x, y, z]: [i32; 3]) {
 /// The neighbour-shape updates that change a block of the feature templates: potent sulfur
 /// takes its state from the blocks above and below it, and a spike its thickness.
 ///
-/// Jigsaw pieces place with `knownShape`, so vanilla updates none of their blocks.
+/// Jigsaw pieces place with a known shape, so vanilla updates none of their blocks.
 ///
-/// ponytail: a template placed without `knownShape` (the coded template pieces) needs the
-/// `updateShape` of its other blocks added to `shapes`.
+/// ponytail: a template placed without a known shape (the coded template pieces) needs the
+/// shape update of its other blocks added to `shapes`.
 fn update_shapes(ctx: &mut Ctx, placed: &[[i32; 3]]) {
     for &pos in placed {
         let [x, y, z] = pos;
@@ -228,7 +228,7 @@ mod tests {
 
     #[test]
     fn position_seeds_follow_javas_int_and_long_arithmetic() {
-        // Values printed by `Mth.getSeed` under Java 25.
+        // Values printed under Java 25.
         assert_eq!(position_seed([0, 0, 0]), 0);
         assert_eq!(position_seed([1, 2, 3]), -33_674_130_277_896);
         assert_eq!(position_seed([-5199, 40, -797]), -130_231_110_148_419);

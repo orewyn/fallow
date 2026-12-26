@@ -105,7 +105,7 @@ impl TerrainGenerator {
         grid
     }
 
-    /// The block biomes of one chunk (vanilla's `CachedChunkBiomeResolver`): the zoomed noise
+    /// The block biomes of one chunk: the zoomed noise
     /// biomes, one for each block position.
     #[must_use]
     pub fn chunk_biomes(&self, cx: i32, cz: i32) -> ChunkBiomes {
@@ -131,7 +131,7 @@ impl TerrainGenerator {
         )
     }
 
-    /// `createResolverForChunk`: the noise biomes of a chunk, 4 by 4 quarts for each quart of the
+    /// The noise biomes of a chunk, 4 by 4 quarts for each quart of the
     /// dimension's height, sampled over a volume as vanilla does, ordered by X, then Z, then Y.
     pub(super) fn climate_biomes(&self, cx: i32, cz: i32) -> Vec<Arc<str>> {
         let extent = self.stem.dimension;

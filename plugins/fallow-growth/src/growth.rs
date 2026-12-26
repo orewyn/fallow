@@ -1,4 +1,4 @@
-//! The hooks of the blocks that grow, each on what orewyn's own rules did.
+//! The hooks of the blocks that grow, which replace orewyn's own rules.
 
 use alloc::sync::Arc;
 

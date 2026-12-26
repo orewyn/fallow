@@ -19,7 +19,7 @@ fn floor(v: f64) -> i32 {
     math::floor(v)
 }
 
-/// `treeShape`.
+/// The height of the crown's shape at a level.
 fn tree_shape(height: i32, y: i32) -> f32 {
     if java::i2f(y) < java::i2f(height) * 0.3_f32 {
         return -1.0;
@@ -50,7 +50,7 @@ fn log_axis(start: Pos, pos: Pos) -> &'static str {
     }
 }
 
-/// `makeLimb`.
+/// Makes one limb.
 fn make_limb(t: &Trunk, p: &mut Placer, start: Pos, end: Pos, do_place: bool) -> bool {
     if !do_place && start == end {
         return true;

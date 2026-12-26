@@ -14,7 +14,7 @@ const PILLAR: i32 = 20;
 const CHAIN: i32 = 50;
 
 impl Piece {
-    /// `setPlanksBlock`: planks under the ocean floor where nothing sturdy is.
+    /// Planks under the ocean floor where nothing sturdy is.
     pub(super) fn floor_plank_at(brush: &mut Brush<'_, '_, '_>, planks: State, at: Pos) {
         let (frame, site) = (brush.frame, brush.site);
         if !frame.is_interior(brush.ctx, site, at) {
@@ -26,7 +26,7 @@ impl Piece {
         }
     }
 
-    /// `placeSupport`: a frame of fences and planks where there is a roof to hold.
+    /// A frame of fences and planks where there is a roof to hold.
     pub(super) fn support(&self, brush: &mut Brush<'_, '_, '_>, z: i32) {
         let (frame, site) = (brush.frame, brush.site);
         if (0..=2).any(|x| frame.is_air(brush.ctx, site, [x, 3, z])) {
@@ -49,7 +49,7 @@ impl Piece {
         }
     }
 
-    /// `placeDoubleLowerOrUpperSupport`: a log pillar down, or a chain up, from each side of
+    /// A log pillar down, or a chain up, from each side of
     /// the floor at `z` that got planks.
     pub(super) fn pillars(&self, brush: &mut Brush<'_, '_, '_>, z: i32) {
         for x in [0, 2] {
@@ -64,7 +64,7 @@ impl Piece {
         }
     }
 
-    /// `fillPillarDownOrChainUp`.
+    /// Fills a pillar downwards, or a chain upwards.
     // complexity: 26, from before the limit (#1446)
     fn pillar(&self, brush: &mut Brush<'_, '_, '_>, at: Pos) {
         let [x, y, z] = brush.frame.world(at);
@@ -109,7 +109,7 @@ fn is_lava(region: &Region, [x, y, z]: Pos) -> bool {
     region.has(x, y, z, flag::LAVA)
 }
 
-/// `isReplaceableByStructures`.
+/// Whether a structure may replace the block.
 fn replaceable(region: &Region, [x, y, z]: Pos) -> bool {
     let name = region.shared.registry.name(region.get(x, y, z));
     region.is_air(x, y, z)
@@ -123,7 +123,7 @@ fn replaceable(region: &Region, [x, y, z]: Pos) -> bool {
         )
 }
 
-/// `canHangChainBelow`: a block whose underside holds a chain and that does not fall.
+/// A block whose underside holds a chain and that does not fall.
 fn holds_chain(region: &Region, [x, y, z]: Pos) -> bool {
     let state = region.get(x, y, z);
     let at =
@@ -132,7 +132,7 @@ fn holds_chain(region: &Region, [x, y, z]: Pos) -> bool {
         && !region.shared.registry.is_class(state, "FallingBlock")
 }
 
-/// `maybePlaceCobWeb`: inside the ground, by chance, where two neighbours hold it.
+/// Inside the ground, by chance, where two neighbours hold it.
 pub(super) fn cobweb(brush: &mut Brush<'_, '_, '_>, web: State, chance: f32, at: Pos) {
     let (frame, site) = (brush.frame, brush.site);
     if !frame.is_interior(brush.ctx, site, at) || brush.ctx.random.next_float() >= chance {

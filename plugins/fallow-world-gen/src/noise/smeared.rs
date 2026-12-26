@@ -1,4 +1,4 @@
-//! `SmearedPerlinNoise`: Perlin noise whose Y is smeared into steps, for the terrain's blended noise.
+//! Perlin noise whose Y is smeared into steps, for the terrain's blended noise.
 
 use super::Noise;
 use super::gradient::GradientNoise;
@@ -9,7 +9,7 @@ use crate::math::java;
 use crate::random::RandomSource;
 use crate::volume::Volume;
 
-/// `SmearedPerlinNoise`.
+/// Smeared Perlin noise.
 #[derive(Clone, Debug)]
 pub struct SmearedPerlinNoise {
     perlin: PerlinNoise,

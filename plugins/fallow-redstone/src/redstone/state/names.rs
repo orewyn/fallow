@@ -70,7 +70,7 @@ pub(super) fn kind_of(name: &str) -> Kind {
 }
 
 /// The values of the `instrument` property of a note block, in the order of vanilla's
-/// `NoteBlockInstrument`, whose ordinal a host answers for a block.
+/// the instruments, whose ordinal a host answers for a block.
 pub(crate) const INSTRUMENTS: [&str; 27] = [
     "harp",
     "basedrum",

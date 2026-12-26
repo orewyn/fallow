@@ -1,4 +1,4 @@
-//! `TerrainGenerator`: the `noise` status of a dimension, from a seed to the blocks of a
+//! The `noise` status of a dimension, from a seed to the blocks of a
 //! chunk: climate and biomes, carving mask, aquifer, ore veins, surface rules and stone.
 
 use crate::fs::Path;
@@ -64,7 +64,7 @@ pub struct TerrainGenerator {
 }
 
 impl TerrainGenerator {
-    /// `getOrCreateRandomFactory(name)` of the world's random state.
+    /// The random factory of the world's random state for a name.
     #[must_use]
     pub fn random_factory(&self, name: &str) -> WorldFactory {
         self.state.random_factory(name)
@@ -184,7 +184,7 @@ impl TerrainGenerator {
         self.state.anchors()
     }
 
-    /// `possibleBiomes()` of the dimension's biome source.
+    /// The biomes that the dimension's biome source can give.
     #[must_use]
     pub fn possible_biomes(&self) -> &[String] {
         self.biomes.possible()

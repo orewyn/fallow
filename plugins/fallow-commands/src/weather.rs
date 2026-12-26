@@ -8,11 +8,11 @@ use orewyn::prelude::*;
 /// Keeps the draws of the length apart from other draws.
 const SALT: u64 = 0x57EA;
 
-/// `ServerLevel.RAIN_DELAY`: ticks without rain.
+/// Ticks without rain.
 const CLEAR: (i32, i32) = (12_000, 180_000);
-/// `ServerLevel.RAIN_DURATION`.
+/// Ticks of rain: how long it lasts.
 const RAIN: (i32, i32) = (12_000, 24_000);
-/// `ServerLevel.THUNDER_DURATION`.
+/// Ticks of thunder: how long it lasts.
 const THUNDER: (i32, i32) = (3_600, 15_600);
 
 /// The ticks of a duration that a player typed; a tick is 50 ms.

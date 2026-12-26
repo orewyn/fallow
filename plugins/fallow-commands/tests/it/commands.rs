@@ -94,3 +94,70 @@ fn the_world_border_answers_with_vanillas_words() {
         }
     });
 }
+
+#[test]
+fn players_get_items_effects_and_a_game_mode_with_vanillas_words() {
+    let mut scenario = Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .player("alice")
+        .operator("alice", 4);
+    let lines = [
+        "give alice diamond 70",
+        "effect give alice minecraft:speed 30",
+        "effect clear alice minecraft:speed",
+        "effect clear alice",
+        "gamemode creative",
+    ];
+    for (i, line) in (0..).zip(lines) {
+        scenario = scenario.at(10 + i * 5, "alice", Action::Command(line.into()));
+    }
+    scenario.steps(45).assert(|view| {
+        let said = said(view, "alice");
+        for message in [
+            "Gave 70 minecraft:diamond to alice",
+            "Applied effect speed to alice",
+            "Removed effect speed from alice",
+            "Target has no effects to remove",
+            "Set alice's game mode to creative",
+        ] {
+            assert!(said.contains(message), "{message}: {said}");
+        }
+    });
+}
+
+#[test]
+fn players_are_cleared_and_sent_messages_and_sounds() {
+    let mut scenario = Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .player("alice")
+        .operator("alice", 4);
+    let lines = [
+        "give alice diamond 5",
+        "clear alice diamond 0",
+        "clear alice diamond 2",
+        "clear",
+        "clear",
+        "tellraw alice {text:'hello there'}",
+        "playsound block.note_block.bell block alice",
+        "stopsound alice block",
+    ];
+    for (i, line) in (0..).zip(lines) {
+        scenario = scenario.at(10 + i * 5, "alice", Action::Command(line.into()));
+    }
+    scenario.steps(60).assert(|view| {
+        let said = said(view, "alice");
+        for message in [
+            "Found 5 matching item(s) on player alice",
+            "Removed 2 item(s) from player alice",
+            "Removed 3 item(s) from player alice",
+            "No items were found on player alice",
+            "hello there",
+            "Played sound minecraft:block.note_block.bell to alice",
+            "Stopped all 'block' sounds",
+        ] {
+            assert!(said.contains(message), "{message}: {said}");
+        }
+    });
+}

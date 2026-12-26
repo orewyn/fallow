@@ -81,7 +81,7 @@ impl MaterialContext {
         biome
     }
 
-    /// `getMinSurfaceLevel`: the preliminary surface of the column plus its surface depth,
+    /// The preliminary surface of the column plus its surface depth,
     /// less 8. Blocks at or above it are surface candidates.
     #[must_use]
     pub fn min_surface_level(&self) -> i32 {

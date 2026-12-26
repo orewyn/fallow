@@ -1,5 +1,5 @@
-//! `chorus_plant`: `ChorusFlowerBlock.generatePlant` and the connection states of
-//! `ChorusPlantBlock`.
+//! `chorus_plant`: growing the plant and the connection states of
+//! its blocks.
 
 use super::Ctx;
 use crate::features::predicate::Dir;
@@ -8,7 +8,7 @@ use crate::features::registry::{State, flag};
 use crate::math::java;
 use crate::random::RandomSource;
 
-/// `maxHorizontalSpread` of the feature.
+/// How far the plant may spread sideways.
 const SPREAD: u32 = 8;
 
 /// The default states that a plant is built from.
@@ -19,7 +19,7 @@ struct Plant {
 }
 
 impl Plant {
-    /// `ChorusPlantBlock.getStateWithConnections`.
+    /// The plant state with its connections to the neighbours.
     fn connected(&self, region: &Region, pos: [i32; 3]) -> State {
         let reg = &region.shared.registry;
         let mut state = self.stem;
@@ -44,7 +44,7 @@ impl Plant {
         region.set(pos[0], pos[1], pos[2], state);
     }
 
-    /// `growTreeRecursive`.
+    /// Grows the tree, branch by branch.
     fn grow(&self, ctx: &mut Ctx, current: [i32; 3], depth: u32) {
         let [x, y, z] = current;
         let mut height = ctx.random.next_int_bounded(4) + 1;
@@ -88,7 +88,7 @@ impl Plant {
     }
 }
 
-/// `allNeighborsEmpty`: whether the four sides, except `ignore`, are air.
+/// Whether the four sides, except `ignore`, are air.
 fn neighbours_empty(region: &Region, pos: [i32; 3], ignore: Option<Dir>) -> bool {
     Dir::HORIZONTAL.iter().all(|&dir| {
         let [x, y, z] = dir.from(pos);
@@ -96,7 +96,7 @@ fn neighbours_empty(region: &Region, pos: [i32; 3], ignore: Option<Dir>) -> bool
     })
 }
 
-/// `ChorusPlantFeature.place`.
+/// Places the feature.
 pub(super) fn place(ctx: &mut Ctx, origin: [i32; 3]) -> bool {
     let [x, y, z] = origin;
     let region = &*ctx.region;

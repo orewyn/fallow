@@ -1,5 +1,5 @@
 //! What a tree places with: the region, the random source, the tree's config and the sets of
-//! blocks it has placed (`TreeFeature.place`).
+//! blocks it has placed.
 
 use super::posset::PosSet;
 use crate::features::feature::Ctx;
@@ -13,13 +13,13 @@ use crate::random::WorldgenRandom;
 /// Which of the tree's sets a write goes to.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
-    /// `rootSetter`.
+    /// Where roots are set.
     Root,
-    /// `trunkSetter`.
+    /// Where trunk blocks are set.
     Trunk,
-    /// `foliageSetter`.
+    /// Where leaves are set.
     Foliage,
-    /// `decorationSetter`.
+    /// Where decorations are set.
     Decoration,
 }
 
@@ -67,7 +67,7 @@ impl<'a> Placer<'a> {
         }
     }
 
-    /// `setBlock(pos, state, 19)` and the record of the position.
+    /// Sets the block and records the position.
     pub fn put(&mut self, kind: Kind, pos: Pos, state: State) {
         match kind {
             Kind::Root => self.roots.insert(pos),
@@ -105,19 +105,19 @@ impl<'a> Placer<'a> {
         self.region.shared.registry.name(self.get(pos)) == name
     }
 
-    /// `TreeFeature.validTreePos`.
+    /// Whether the tree may replace the block here.
     #[must_use]
     pub fn valid_tree_pos(&self, pos: Pos) -> bool {
         self.is_air(pos) || self.in_tag(pos, "replaceable_by_trees")
     }
 
-    /// `TreeFeature.isAirOrLeaves`.
+    /// Whether the block here is air or leaves.
     #[must_use]
     pub fn is_air_or_leaves(&self, pos: Pos) -> bool {
         self.is_air(pos) || self.in_tag(pos, "leaves")
     }
 
-    /// Whether the position holds a water source (`isSourceOfType(WATER)`).
+    /// Whether the position holds a water source.
     #[must_use]
     pub fn is_water_source(&self, pos: Pos) -> bool {
         let reg = &self.region.shared.registry;
@@ -125,7 +125,7 @@ impl<'a> Placer<'a> {
         reg.has(s, flag::FLUID) && !reg.has(s, flag::LAVA) && reg.has(s, flag::FLUID_SOURCE)
     }
 
-    /// Whether the position holds water of any kind (`FluidTags.WATER`).
+    /// Whether the position holds water of any kind.
     #[must_use]
     pub fn is_water(&self, pos: Pos) -> bool {
         let reg = &self.region.shared.registry;
@@ -133,7 +133,7 @@ impl<'a> Placer<'a> {
         reg.has(s, flag::FLUID) && !reg.has(s, flag::LAVA)
     }
 
-    /// The state with a property changed; unchanged when the block lacks it (`trySetValue`).
+    /// The state with a property changed; unchanged when the block lacks it.
     #[must_use]
     pub fn with(&self, state: State, property: &str, value: &str) -> State {
         self.region.shared.registry.with(state, property, value)

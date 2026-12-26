@@ -1,4 +1,4 @@
-//! `MansionPiecePlacer.createMansion`: the outer walls, then the floors.
+//! The outer walls, then the floors.
 
 use super::super::geom::{Direction, Pos, Rotation, add};
 use super::grid::{self, CORRIDOR, ENTRANCE, Grid, HORIZONTAL, Plan};
@@ -52,7 +52,7 @@ impl Cursor {
         self.rotation = self.rotation.then(Rotation::Counterclockwise90);
     }
 
-    /// `traverseOuterWalls`: walks the outline from `start` until it is back.
+    /// Walks the outline from `start` until it is back.
     fn walls(
         &mut self,
         pieces: &mut Pieces<'_>,

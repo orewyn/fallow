@@ -24,10 +24,7 @@ pub(super) fn on_corner(
     let Some((point, rotation)) = found.filter(|&(p, _)| ctx.biome_allows(p)) else {
         return Ok(None);
     };
-    let mut made = Made {
-        point: Some(point),
-        ..Made::default()
-    };
+    let mut made = Made::default();
     if ctx.detail == Detail::Point {
         return Ok(Some(made));
     }

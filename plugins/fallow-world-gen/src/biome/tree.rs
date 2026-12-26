@@ -1,4 +1,4 @@
-//! `Climate.RTree`: the search tree over the parameter points, built and searched as vanilla does.
+//! The search tree over the parameter points, built and searched as vanilla does.
 
 use alloc::string::String;
 use alloc::sync::Arc;

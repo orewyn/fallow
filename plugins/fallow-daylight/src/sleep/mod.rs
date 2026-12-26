@@ -1,4 +1,4 @@
-//! Beds, respawn anchors and the night that is skipped, as orewyn's `kernel/rest` runs them.
+//! Beds, respawn anchors and the night that is skipped, as orewyn runs them.
 
 mod beds;
 mod night;

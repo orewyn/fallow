@@ -1,4 +1,4 @@
-//! `getBaseColumn`: the noise and aquifer result of one column, which structures read for
+//! The noise and aquifer result of one column, which structures read for
 //! heights before any chunk is built.
 
 use super::{NoiseChunk, NoiseColumn, TerrainGenerator};

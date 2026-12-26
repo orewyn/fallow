@@ -1,4 +1,4 @@
-//! `updateShapeAtEdge` and `updateFromNeighbourShapes`: what `placeInWorld` does to the
+//! What placing a template does to the
 //! blocks of a template that does not know its shape.
 
 use alloc::collections::BTreeSet;
@@ -38,7 +38,7 @@ const fn dir(side: Side) -> Dir {
     }
 }
 
-/// The faces where the set of placed blocks ends, in `DiscreteVoxelShape.forAllFaces` order:
+/// The faces where the set of placed blocks ends, in vanilla's order:
 /// north and south, then down and up, then west and east.
 fn faces(placed: &BTreeSet<Pos>) -> Vec<(Pos, Side)> {
     // For each axis: the axes of the two outer loops and of the run, and its two sides.

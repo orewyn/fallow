@@ -1,4 +1,4 @@
-//! `addChildren` of each piece, in vanilla's order of random draws.
+//! The children of each piece, in vanilla's order of random draws.
 
 use super::{Builder, Kind, Shaft};
 use crate::random::RandomSource;
@@ -15,7 +15,7 @@ const SIDES: [Direction; 4] = [
 ];
 
 impl Builder {
-    /// `generateAndAddPiece`: a piece at `foot`, then its children. `depth` is that of the
+    /// A piece at `foot`, then its children. `depth` is that of the
     /// piece that asks.
     fn add(&mut self, foot: Pos, direction: Direction, depth: i32) -> Option<BBox> {
         let near =

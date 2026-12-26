@@ -1,11 +1,11 @@
-//! `FloorRoomCollection`: the templates of each floor, and where a 1 by 2 room goes.
+//! The templates of each floor, and where a 1 by 2 room goes.
 
 use super::super::geom::{Direction, Mirror, Rotation};
 use crate::random::{LegacyRandom, RandomSource};
 use alloc::borrow::ToOwned as _;
 use alloc::string::String;
 
-/// The template names of the rooms of a floor (`FloorRoomCollection`).
+/// The template names of the rooms of a floor.
 pub(super) struct Names<'a> {
     pub(super) first: bool,
     pub(super) random: &'a mut LegacyRandom,

@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, doors, trapdoors, fence gates and the rails that signals power. The engine is orewyn's, copied as it is. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
+The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, doors, trapdoors, fence gates and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
 
 ## Run the plugin
 

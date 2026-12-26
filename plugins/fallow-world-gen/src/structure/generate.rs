@@ -1,4 +1,4 @@
-//! The generation point of each structure type (`findGenerationPoint`), without its pieces
+//! The generation point of each structure type, without its pieces
 //! for the types that are not jigsaw.
 
 use alloc::sync::Arc;
@@ -30,14 +30,8 @@ const SEA_LEVEL: i32 = 63;
 /// What a successful start is made of.
 #[derive(Default)]
 pub(super) struct Made {
-    /// The pieces, for the types whose layout is ported.
+    /// The pieces, for the types whose layout is supported.
     pub(super) pieces: Vec<Arc<dyn StructurePiece>>,
-    /// The generation point of the types whose pieces are not built.
-    #[cfg_attr(
-        not(test),
-        allow(dead_code, reason = "the piece builders of these types read it")
-    )]
-    pub(super) point: Option<Pos>,
     /// What the structure does once its pieces are placed in a chunk.
     pub(super) after_place: Option<Arc<dyn AfterPlace>>,
 }
@@ -60,11 +54,11 @@ pub(super) fn generate(
 ) -> Result<Option<Made>, DataError> {
     let mut random = large_feature_random(ctx.terrain.seed(), cx, cz);
     let corner = [cx * 16, 0, cz * 16];
-    let point = match def.kind.as_str() {
+    match def.kind.as_str() {
         "jigsaw" => {
             let pieces = jigsaw::start(ctx, &def.json, random, (cx, cz))?;
             let waterlogging = def.json["liquid_settings"].as_str() != Some("ignore_waterlogging");
-            return Ok(pieces.map(|pieces| Made {
+            Ok(pieces.map(|pieces| Made {
                 pieces: pieces
                     .into_iter()
                     .map(|piece| -> Arc<dyn StructurePiece> {
@@ -76,7 +70,7 @@ pub(super) fn generate(
                     })
                     .collect(),
                 ..Made::default()
-            }));
+            }))
         }
         "mineshaft" => {
             let mesa = def.json["mineshaft_type"].as_str() == Some("mesa");
@@ -86,58 +80,50 @@ pub(super) fn generate(
                     pieces,
                     ..Made::default()
                 });
-            return Ok(made);
+            Ok(made)
         }
         "stronghold" => {
             let found = ctx.biome_allows(corner);
-            return Ok(found.then(|| Made {
+            Ok(found.then(|| Made {
                 pieces: if ctx.detail == Detail::Pieces {
                     stronghold::layout(ctx.terrain.seed(), (cx, cz))
                 } else {
                     Vec::new()
                 },
-                point: Some(corner),
                 ..Made::default()
-            }));
+            }))
         }
         "swamp_hut" | "desert_pyramid" | "jungle_temple" => {
-            return Ok(scattered::start(ctx, &def.kind, &mut random, (cx, cz)));
+            Ok(scattered::start(ctx, &def.kind, &mut random, (cx, cz)))
         }
         "igloo" => {
             let made = on_top(ctx, (cx, cz), Surface::World).filter(|&p| ctx.biome_allows(p));
-            return made
-                .map(|_| templated::igloo(ctx, &mut random, (cx, cz)))
-                .transpose();
+            made.map(|_| templated::igloo(ctx, &mut random, (cx, cz)))
+                .transpose()
         }
         "buried_treasure" => {
             let top = on_top(ctx, (cx, cz), Surface::OceanFloor);
             let made = top.filter(|&p| ctx.biome_allows(p)).map(|_| Made {
                 pieces: vec![super::buried_treasure::piece((cx, cz))],
-                point: None,
                 after_place: None,
             });
-            return Ok(made);
+            Ok(made)
         }
-        "ocean_ruin" | "shipwreck" => return ocean::start(ctx, def, (cx, cz), &mut random),
+        "ocean_ruin" | "shipwreck" => ocean::start(ctx, def, (cx, cz), &mut random),
         "ocean_monument" => {
             let made = monument(ctx, (cx, cz))?.map(|_| Made {
                 pieces: vec![super::monument::building(&mut random, (cx, cz))],
-                point: None,
                 after_place: None,
             });
-            return Ok(made);
+            Ok(made)
         }
         // An end city has the point of a mansion, in the End.
-        "woodland_mansion" | "end_city" => return on_corner(ctx, def, (cx, cz), random),
-        "fortress" => return Ok(fortress_start(ctx, random, (cx, cz))),
-        "nether_fossil" => return templated::fossil(ctx, &def.json, (cx, cz), random),
-        "ruined_portal" => return templated::ruined_portal(ctx, def, (cx, cz), &mut random),
-        _ => None,
-    };
-    Ok(point.filter(|&p| ctx.biome_allows(p)).map(|point| Made {
-        point: Some(point),
-        ..Made::default()
-    }))
+        "woodland_mansion" | "end_city" => on_corner(ctx, def, (cx, cz), random),
+        "fortress" => Ok(fortress_start(ctx, random, (cx, cz))),
+        "nether_fossil" => templated::fossil(ctx, &def.json, (cx, cz), random),
+        "ruined_portal" => templated::ruined_portal(ctx, def, (cx, cz), &mut random),
+        _ => Ok(None),
+    }
 }
 
 /// A fortress picks its height after it is built, so its generation point is at y 64.
@@ -145,12 +131,11 @@ fn fortress_start(ctx: &Context<'_>, random: LegacyRandom, (cx, cz): (i32, i32))
     let point = [cx * 16, 64, cz * 16];
     ctx.biome_allows(point).then(|| Made {
         pieces: fortress::layout(random, (cx, cz)),
-        point: Some(point),
         after_place: None,
     })
 }
 
-/// `onTopOfChunkCenter`, or `None` where no height of the column has a biome of the
+/// The top of the chunk's middle, or `None` where no height of the column has a biome of the
 /// structure, which saves the height.
 pub(super) fn on_top(ctx: &Context<'_>, (cx, cz): (i32, i32), surface: Surface) -> Option<Pos> {
     let (x, z) = (cx * 16 + 8, cz * 16 + 8);
@@ -161,7 +146,7 @@ pub(super) fn on_top(ctx: &Context<'_>, (cx, cz): (i32, i32), surface: Surface) 
     Some([x, y, z])
 }
 
-/// `getLowestY`, the lowest surface under the four corners of a box, if it is at least
+/// The lowest surface under the four corners of a box, if it is at least
 /// `floor`. The first corner below `floor` settles it, and no further column is made.
 pub(super) fn lowest_y_from(
     ctx: &Context<'_>,
@@ -177,7 +162,7 @@ pub(super) fn lowest_y_from(
         })
 }
 
-/// `SinglePieceStructure`: the temples need all corners at sea level or above.
+/// The temples need all corners at sea level or above.
 pub(super) fn single_piece(
     ctx: &Context<'_>,
     (cx, cz): (i32, i32),

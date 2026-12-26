@@ -1,7 +1,11 @@
 //! The plugins `fallow:commands/<name>`, which this package and `plugins/fallow` compile. Each
 //! command is a plugin of its own, so an admin turns one off by its ID.
 
-// A path, as `plugins/fallow` includes this file by one too.
+// Paths, as `plugins/fallow` includes this file by one too.
+#[path = "plugin/messages.rs"]
+mod messages;
+#[path = "plugin/players.rs"]
+mod players;
 #[path = "plugin/worldborder.rs"]
 mod worldborder;
 
@@ -26,11 +30,15 @@ impl DifficultyCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         difficulty: Option<&str>,
-    ) -> Result<Text, Error> {
-        match difficulty.and_then(Difficulty::parse) {
-            Some(to) => set_difficulty(ctx, cmd.world(), to),
-            None => ask_difficulty(ctx, cmd.world()),
+    ) -> Result<(), Error> {
+        if let Some(to) = difficulty.and_then(Difficulty::parse) {
+            let said = set_difficulty(ctx, cmd.world(), to)?;
+            cmd.succeed(ctx, said);
+        } else {
+            let answer = ask_difficulty(ctx, cmd.world())?;
+            cmd.reply(ctx, answer);
         }
+        Ok(())
     }
 }
 
@@ -48,8 +56,10 @@ impl WeatherCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         duration: Option<Duration>,
-    ) -> Result<Text, Error> {
-        set_weather(ctx, cmd.world(), Weather::Clear, duration)
+    ) -> Result<(), Error> {
+        let said = set_weather(ctx, cmd.world(), Weather::Clear, duration)?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 
     #[orewyn::command("weather rain [duration:duration]", level = 2)]
@@ -59,8 +69,10 @@ impl WeatherCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         duration: Option<Duration>,
-    ) -> Result<Text, Error> {
-        set_weather(ctx, cmd.world(), Weather::Rain, duration)
+    ) -> Result<(), Error> {
+        let said = set_weather(ctx, cmd.world(), Weather::Rain, duration)?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 
     #[orewyn::command("weather thunder [duration:duration]", level = 2)]
@@ -70,8 +82,10 @@ impl WeatherCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         duration: Option<Duration>,
-    ) -> Result<Text, Error> {
-        set_weather(ctx, cmd.world(), Weather::Thunder, duration)
+    ) -> Result<(), Error> {
+        let said = set_weather(ctx, cmd.world(), Weather::Thunder, duration)?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 }
 
@@ -90,15 +104,18 @@ impl GameRuleCommand {
         cmd: &Command,
         rule: &str,
         value: Option<&str>,
-    ) -> Result<Text, Error> {
+    ) -> Result<(), Error> {
         let Some(value) = value else {
             let (now, answer) = ask_game_rule(ctx, cmd.world(), rule)?;
             // What `execute store` reads: the number, or 1 for true.
             let number = now.parse().unwrap_or_else(|_| i32::from(now == "true"));
             cmd.set_result(ctx, number);
-            return Ok(answer);
+            cmd.reply(ctx, answer);
+            return Ok(());
         };
-        set_game_rule(ctx, cmd.world(), rule, value)
+        let said = set_game_rule(ctx, cmd.world(), rule, value)?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 }
 
@@ -116,9 +133,11 @@ impl SetWorldSpawnCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         location: Option<[i32; 3]>,
-    ) -> Result<Text, Error> {
+    ) -> Result<(), Error> {
         let at = location.unwrap_or_else(|| cmd.position().map(floored));
-        set_world_spawn(ctx, cmd.world(), at)
+        let said = set_world_spawn(ctx, cmd.world(), at)?;
+        cmd.succeed(ctx, said);
+        Ok(())
     }
 }
 
@@ -136,4 +155,6 @@ fn floored(at: f64) -> i32 {
     }
 }
 
+pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
+pub(crate) use players::{ClearCommand, EffectCommand, GameModeCommand, GiveCommand};
 pub(crate) use worldborder::WorldBorderCommand;

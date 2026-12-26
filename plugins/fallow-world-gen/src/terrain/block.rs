@@ -95,7 +95,7 @@ fn intern(text: &str) -> &'static State {
 
 /// A block state by its text form, such as `minecraft:stone` or
 /// `minecraft:deepslate[axis=y]`. Equal states compare equal, as vanilla's canonical
-/// `BlockState` objects do. It is one interned reference, so that copying it, comparing it
+/// block states do. It is one interned reference, so that copying it, comparing it
 /// and asking what it is cost nothing and allocate nothing.
 ///
 /// No method takes a name to compare with: that compares text on every call, and the fill
@@ -157,13 +157,13 @@ impl Block {
         self.0.text
     }
 
-    /// Whether this is air (vanilla's `isAir`, for the three air blocks).
+    /// Whether this is air (for the three air blocks).
     #[must_use]
     pub fn is_air(&self) -> bool {
         self.0.air
     }
 
-    /// Whether the block holds a fluid (vanilla's `!getFluidState().isEmpty()`).
+    /// Whether the block holds a fluid (water, lava or waterlogged).
     #[must_use]
     pub fn has_fluid(&self) -> bool {
         self.0.fluid

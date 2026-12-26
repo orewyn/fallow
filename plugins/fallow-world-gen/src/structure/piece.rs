@@ -12,7 +12,7 @@ use crate::data::DataError;
 use crate::features::ChunkData;
 use crate::features::feature::Ctx;
 
-/// What `postProcess` is told about the chunk being decorated.
+/// What placing a piece is told about the chunk being decorated.
 #[derive(Clone, Copy, Debug)]
 pub struct Site {
     /// The chunk being decorated.
@@ -20,18 +20,18 @@ pub struct Site {
     /// The writable area: the chunk's columns, from one above the lowest block to the
     /// highest. A piece writes nothing outside it.
     pub chunk_box: BBox,
-    /// `referencePos`: the centre of the start's first piece, at its lowest block.
+    /// The centre of the start's first piece, at its lowest block.
     pub pivot: Pos,
 }
 
-/// `StructurePiece`.
+/// A structure piece.
 ///
 /// A piece is placed once for each chunk that its box meets, on any worker and in any order.
 /// It writes only inside [`Site::chunk_box`], and anything it keeps between calls must come
 /// out the same whichever chunk asks first: derive it from the seed, the piece and the
 /// terrain, not from what an earlier decoration left behind.
 pub trait StructurePiece: Send + Sync + fmt::Debug {
-    /// The box, which may move while the piece is placed (`ScatteredFeaturePiece`).
+    /// The box, which may move while the piece is placed.
     fn bounding_box(&self) -> BBox;
 
     /// Places the part of the piece that lies in the chunk. `ctx.random` is the decoration
@@ -50,12 +50,12 @@ pub trait StructurePiece: Send + Sync + fmt::Debug {
     /// before the piece is saved.
     fn restore(&self, _: Option<&ChunkData>) {}
 
-    /// The piece as a chunk saves it, or `None` while its saved form is not ported; a start
+    /// The piece as a chunk saves it, or `None` while its saved form is not supported; a start
     /// with such a piece is not saved.
     fn save(&self) -> Option<SavedPiece>;
 }
 
-/// `Structure.afterPlace`: what a structure does once its pieces are placed in a chunk, such
+/// What a structure does once its pieces are placed in a chunk, such
 /// as the suspicious sand of a desert pyramid.
 pub trait AfterPlace: Send + Sync + fmt::Debug {
     /// Runs after the pieces of one start were placed in the chunk.

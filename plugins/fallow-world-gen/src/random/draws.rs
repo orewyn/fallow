@@ -1,4 +1,4 @@
-//! The draws of `LegacyRandomSource`, which `WorldgenRandom` inherits: each reads the bits that
+//! The draws of the legacy random source, which the worldgen source shares: each reads the bits that
 //! the generator's own `next(bits)` gives.
 
 /// Writes the draws of [`RandomSource`](super::RandomSource) for a generator with a method

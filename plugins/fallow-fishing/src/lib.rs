@@ -1,5 +1,5 @@
 //! The part `fallow-fishing`: the plugin `fallow:fishing` and the rules of bites and catches,
-//! as vanilla's `FishingHook` has them.
+//! as vanilla has them.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it. The rules make no host call: the
 //! caller says what surrounds its line and shows what the [`Sign`]s say.

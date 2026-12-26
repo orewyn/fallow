@@ -26,7 +26,7 @@ pub(super) fn chests(p: &mut Painter<'_, '_>) {
         p.set(at(3, -10), CHISELED);
         p.set(at(3, -11), CUT);
     }
-    // `Direction.Plane.HORIZONTAL`: north, east, south and west.
+    // The horizontal directions: north, east, south and west.
     for [dx, dz] in [[0, -1], [1, 0], [0, 1], [-1, 0]] {
         p.chest(
             [10 + dx * 2, -11, 10 + dz * 2],

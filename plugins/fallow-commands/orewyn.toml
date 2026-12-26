@@ -4,7 +4,6 @@
 [[plugin]]
 id = "fallow:commands/difficulty"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -16,7 +15,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/weather"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -28,7 +26,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/gamerule"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -40,7 +37,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/setworldspawn"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -52,11 +48,86 @@ request = [
 [[plugin]]
 id = "fallow:commands/worldborder"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
     "host:display/write",
     "host:worlds/manage",
     "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/gamemode"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:clients/manage",
+    "host:display/write",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/give"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:inventory/write",
+    "host:players/state",
+    "host:registry/read",
+]
+
+[[plugin]]
+id = "fallow:commands/effect"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:players/change",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/clear"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:players/state",
+    "host:registry/read",
+]
+
+[[plugin]]
+id = "fallow:commands/playsound"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/stopsound"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/tellraw"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
 ]

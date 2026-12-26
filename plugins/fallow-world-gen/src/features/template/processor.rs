@@ -1,4 +1,4 @@
-//! The structure processors (`StructureProcessor`).
+//! The structure processors.
 
 use alloc::boxed::Box;
 use alloc::vec::Vec;
@@ -21,7 +21,7 @@ use crate::features::heightmap::Heightmap;
 use crate::features::registry::{State, StateRegistry, flag};
 use crate::random::{LegacyRandom, PositionalFactory, RandomSource, shuffle};
 
-/// A `StructureProcessor`.
+/// A structure processor.
 pub(in crate::features) enum Processor {
     /// `block_ignore`: leaves these blocks of the template out.
     Ignore(&'static [&'static str]),
@@ -52,12 +52,12 @@ pub(in crate::features) enum Processor {
 }
 
 impl Processor {
-    /// `evaluatesEntirePieceState`: it sees the whole piece, not only the chunk's part.
+    /// It sees the whole piece, not only the chunk's part.
     pub(super) fn needs_whole_piece(&self) -> bool {
         matches!(self, Self::Capped { .. })
     }
 
-    /// `processBlock`: the block to place, or `None` to skip it.
+    /// The block to place, or `None` to skip it.
     pub(super) fn process(
         &self,
         ctx: &mut Ctx,
@@ -119,7 +119,7 @@ impl Processor {
         }
     }
 
-    /// `finalizeProcessing`: only `capped` does something with the whole list.
+    /// Only `capped` does something with the whole list.
     pub(super) fn finish(
         &self,
         ctx: &mut Ctx,
@@ -164,7 +164,7 @@ fn differs(a: &Info, b: &Info) -> bool {
     a.pos != b.pos || a.state != b.state || a.nbt != b.nbt
 }
 
-/// `JigsawReplacementProcessor`.
+/// The processor that replaces jigsaw blocks.
 fn replace_jigsaw(registry: &StateRegistry, mut info: Info) -> Option<Info> {
     if registry.name(info.state) != "minecraft:jigsaw" {
         return Some(info);

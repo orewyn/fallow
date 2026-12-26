@@ -1,4 +1,4 @@
-//! Where the decoration of a chunk places structures: `applyBiomeDecoration` walks the
+//! Where the decoration of a chunk places structures: decoration walks the
 //! generation steps and, in each, every structure of that step before the step's features.
 
 use crate::math::java;
@@ -54,7 +54,7 @@ impl WorldStructures {
     }
 }
 
-/// `StructureStart.placeInChunk`.
+/// Places the parts of a structure start that lie in a chunk.
 ///
 /// # Errors
 /// When a piece fails.
@@ -87,14 +87,14 @@ pub fn place_in_chunk(
     }
 }
 
-/// `HashCommon.mix`, the hash of fastutil's long sets.
+/// The hash of an open-addressing set of longs.
 fn mix(key: i64) -> u64 {
     let mut h = key.cast_unsigned().wrapping_mul(0x9E37_79B9_7F4A_7C15);
     h ^= h >> 32;
     h ^ (h >> 16)
 }
 
-/// The starts in the order a `LongOpenHashSet` of their packed chunks iterates them: the
+/// The starts in the order such a set of their packed chunks iterates them: the
 /// chunk `(0, 0)` first, then the table from its last slot down. `starts` are in insertion
 /// order.
 // ponytail: a table that grows would break ties between colliding keys differently; a chunk
@@ -105,7 +105,7 @@ fn in_set_order(starts: &[Arc<Start>]) -> Vec<Arc<Start>> {
     order.into_iter().map(|i| Arc::clone(&starts[i])).collect()
 }
 
-/// `ChunkPos.pack`.
+/// A chunk position packed into one integer.
 fn pack((x, z): (i32, i32)) -> i64 {
     i64::from(x.cast_unsigned()) | (i64::from(z) << 32)
 }

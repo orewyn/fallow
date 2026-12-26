@@ -4,7 +4,6 @@
 [[plugin]]
 id = "fallow:copper"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = ["host:blocks/behaviour", "host:blocks/read", "host:log/write"]

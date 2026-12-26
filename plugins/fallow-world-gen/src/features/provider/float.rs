@@ -1,4 +1,4 @@
-//! `FloatProvider`.
+//! Float providers.
 
 use crate::math::java;
 use serde_json::Value;
@@ -7,7 +7,7 @@ use super::{bad, type_of};
 use crate::data::DataError;
 use crate::random::RandomSource;
 
-/// `FloatProvider`.
+/// A float provider.
 #[derive(Clone, Copy, Debug)]
 pub enum FloatProvider {
     /// A fixed value.
@@ -36,7 +36,7 @@ pub enum FloatProvider {
     },
 }
 
-/// `ClampedNormalFloat.sample`.
+/// A sample of the clamped normal distribution.
 pub fn clamped_normal<R: RandomSource>(
     random: &mut R,
     mean: f32,

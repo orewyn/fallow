@@ -49,14 +49,14 @@ impl Sampler {
         Some(values.to_vec())
     }
 
-    /// The value at a block position (vanilla's `DensitySampler.sampleValue`).
+    /// The value at a block position.
     #[must_use]
     pub fn sample_value(&self, x: i32, y: i32, z: i32) -> f32 {
         PointEval::new(&self.graph).value(self.root, x, y, z)
     }
 
     /// Fills `out` (laid out by `volume`) with the value at every point of the volume
-    /// (`DensitySampler.sampleVolume`). Some functions round differently from the point
+    /// (the volume path). Some functions round differently from the point
     /// path: noise uses the batch path, and `mul` does not skip a zero.
     ///
     /// # Panics

@@ -9,7 +9,7 @@ by orewyn
 
 The part `fallow-world-gen`, with the plugin `fallow:world-gen`: Terrain, caves, biomes, ores, trees, structures.
 
-It holds the vanilla world generator, moved from orewyn. It is `no_std` on the orewyn SDK. A plugin of yours links the generator alone with the feature `library`, which leaves `fallow:world-gen` out.
+It holds the vanilla world generator. It is `no_std` on the orewyn SDK. A plugin of yours links the generator alone with the feature `library`, which leaves `fallow:world-gen` out.
 
 ## Run it
 
@@ -23,6 +23,6 @@ The copies of the plugin, one for each generation thread, share what they comput
 
 ## Vanilla recordings
 
-The tests compare the generator with what Minecraft 26.4.1 wrote, in [`reference/vanilla/`](reference/vanilla/). `chunks_*.txt` hold every block of some overworld, nether and end chunks, taken from a vanilla server that decorated its chunks in the order of [`order.rs`](src/provider/order.rs). After a change to that order, or to record other chunks, run [`reference/record-chunks.sh`](reference/record-chunks.sh).
+The tests compare the generator, block for block, with the chunks in [`tests/recordings/`](tests/recordings/), which record what a Minecraft 26.4.1 world holds when its chunks are decorated in the order of [`order.rs`](src/provider/order.rs). After a change to that order, or to record other chunks, run [`reference/record-chunks.sh`](reference/record-chunks.sh).
 
 Without `data/vanilla` the tests fail: `cargo xtask check` extracts it first.

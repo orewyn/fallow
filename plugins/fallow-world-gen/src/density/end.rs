@@ -14,7 +14,7 @@ use crate::noise::{Noise, SimplexNoise};
 use crate::random::{LegacyRandom, RandomSource};
 use crate::state::RandomState;
 
-/// `EndIslandFunction.Sampler`: the outer islands, a simplex noise on a grid of 16 blocks.
+/// The outer islands, a simplex noise on a grid of 16 blocks.
 #[derive(Clone)]
 pub(super) struct EndIslands(Arc<SimplexNoise>);
 
@@ -38,7 +38,7 @@ impl fmt::Debug for EndIslands {
     }
 }
 
-/// `EndIslandFunction.getHeightValue`: the highest of the islands within 12 cells.
+/// The highest of the islands within 12 cells.
 fn height_value(noise: &SimplexNoise, x: i32, z: i32) -> f32 {
     let (cell_x, cell_z) = (x / 2, z / 2);
     let (sub_x, sub_z) = (x % 2, z % 2);
@@ -120,9 +120,9 @@ pub(super) fn distance_to_point(v: &Value) -> Result<Node, DataError> {
 /// Compiles `slice`: the input at a fixed coordinate.
 pub(super) fn slice(b: &mut Builder, v: &Value) -> Result<Node, DataError> {
     // ponytail: the Y axis only, the one the data uses. Upgrade path: the X, Z and XZ samplers
-    // of `SliceFunction`.
+    // of a slice.
     if v.get("axis").and_then(Value::as_str) != Some("y") {
-        return Err(DataError::invalid("slice: only the y axis is ported"));
+        return Err(DataError::invalid("slice: only the y axis is supported"));
     }
     let at = v
         .get("coordinate")

@@ -1,4 +1,4 @@
-//! `DesertPyramidPiece` and `DesertPyramidStructure.afterPlace`.
+//! The desert pyramid piece, and what follows once it is placed.
 
 use alloc::vec::Vec;
 mod basement;
@@ -70,7 +70,7 @@ impl AfterPlace for Scattered<DesertPyramid> {
         suspicious(ctx, site, frame.world([x, corner[1], z]));
 
         let mut sand: Vec<Pos> = cellar::sand().map(|at| frame.world(at)).collect();
-        // `Vec3i.compareTo`: by Y, then Z, then X.
+        // By Y, then Z, then X.
         sand.sort_unstable_by_key(|&[x, y, z]| (y, z, x));
         sand.dedup();
         let bounds = frame.bbox();
@@ -92,7 +92,7 @@ impl AfterPlace for Scattered<DesertPyramid> {
     }
 }
 
-/// `RandomSource.createThreadLocalInstance(seed).forkPositional().at(at)`.
+/// The positional random source at `at`, from `seed`.
 fn positional(seed: i64, [x, y, z]: Pos) -> LegacyRandom {
     let seed = LegacyRandom::new(seed).next_long();
     LegacyPositionalFactory::new(seed).at(x, y, z)
@@ -109,7 +109,7 @@ fn suspicious(ctx: &mut Ctx<'_>, site: &Site, at @ [x, y, z]: Pos) {
         .registry
         .default_state("minecraft:suspicious_sand");
     ctx.region.set(x, y, z, state.unwrap_or_default());
-    // `BlockPos.asLong`.
+    // A block position packed into one integer.
     let packed = (i64::from(x) & 0x03FF_FFFF) << 38
         | (i64::from(z) & 0x03FF_FFFF) << 12
         | (i64::from(y) & 0xFFF);

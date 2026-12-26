@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-daylight`: the day passes, rain and thunder come and go while the game rules `advance_time` and `advance_weather` hold, and players rest in beds and at respawn anchors. The weather timers are orewyn's, ported from vanilla. With the feature `library` it exports no plugin, so any plugin can link `Daylight`; the crate docs show how.
+The part `fallow-daylight`: the day passes, rain and thunder come and go while the game rules `advance_time` and `advance_weather` hold, and players rest in beds and at respawn anchors. The weather timers are those of orewyn. With the feature `library` it exports no plugin, so any plugin can link `Daylight`; the crate docs show how.
 
 ## Run the plugin
 

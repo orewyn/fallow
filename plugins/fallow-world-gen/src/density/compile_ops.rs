@@ -1,4 +1,4 @@
-//! `compileSampler` for the leaf and operator types: noises, shifts and the two operand
+//! Compiling the leaf and operator types: noises, shifts and the two operand
 //! operators.
 
 use serde_json::Value;

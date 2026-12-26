@@ -10,7 +10,7 @@ use crate::features::predicate::Dir;
 use crate::random::RandomSource;
 use crate::random::shuffle;
 
-/// `placeVine(pos, property)`.
+/// Places a vine with the given face.
 fn vine(c: &mut Context, pos: Pos, face: &str) {
     let s = c.block("minecraft:vine", &[(face, "true")]);
     c.set(pos, s);
@@ -80,7 +80,7 @@ pub(super) fn cocoa(c: &mut Context, prob: f32) {
     }
 }
 
-/// `BeehiveBlockEntity.Occupant.create`: a bee that has been in the nest for `ticks`.
+/// A bee that has been in the nest for `ticks`.
 fn bee(ticks: i32) -> Tag {
     let entity = Compound::from([("id".into(), Tag::String("minecraft:bee".into()))]);
     Tag::Compound(Compound::from([

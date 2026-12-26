@@ -17,7 +17,7 @@ enum Side {
 }
 
 impl Builder {
-    /// `addChildren` of the piece at `index`.
+    /// The children of the piece at `index`.
     pub(super) fn children(&mut self, index: usize) {
         use Side::{Forward, Left, Right};
         let facing = self.pieces[index].frame.orientation;
@@ -72,7 +72,7 @@ impl Builder {
         }
     }
 
-    /// `generateSmallDoorChildForward`, `Left` and `Right`: the foot of the door and the way
+    /// For a child behind a small door, ahead, left or right: the foot of the door and the way
     /// it leads. Forward takes `(across, up)`; the sides take `(up, along)`, but the five
     /// crossing hands them `(height, up)` in the same two places.
     fn door(&self, index: usize, side: Side, a: i32, b: i32) -> (Pos, Direction) {
@@ -97,7 +97,7 @@ impl Builder {
         }
     }
 
-    /// `generateAndAddPiece` behind the door at `foot` of a piece at `depth`.
+    /// Generates and adds a piece behind the door at `foot` of a piece at `depth`.
     fn add(&mut self, foot: Pos, direction: Direction, depth: i32) {
         let start = self.pieces[0].frame.bbox().min;
         let near = (foot[0] - start[0]).abs() <= RANGE && (foot[2] - start[2]).abs() <= RANGE;

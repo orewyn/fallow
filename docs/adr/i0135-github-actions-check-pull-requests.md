@@ -1,6 +1,6 @@
 # i0135. GitHub Actions checks pull requests
 
-Status: accepted (changes [ADR i0001](i0001-checks-in-git-hooks.md))
+Status: accepted (changes [ADR i0001](i0001-checks-in-git-hooks.md); how actions are pinned is changed by [ADR i0147](i0147-actions-are-locked-in-a-lockfile.md))
 
 ## Context
 

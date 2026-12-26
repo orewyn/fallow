@@ -1,4 +1,4 @@
-//! Eyes of ender in end portal frames, copied from orewyn's `vanilla/blocks/families/portal.rs`.
+//! Eyes of ender in end portal frames.
 
 use orewyn::blocks::Level;
 use orewyn::prelude::*;

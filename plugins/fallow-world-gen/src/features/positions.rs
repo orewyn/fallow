@@ -1,12 +1,12 @@
-//! `BlockPos` iteration orders that features draw and place in.
+//! Iteration orders of positions that features draw and place in.
 
-/// `distManhattan`.
+/// The Manhattan distance.
 #[must_use]
 pub fn manhattan(a: [i32; 3], b: [i32; 3]) -> i32 {
     (a[0] - b[0]).abs() + (a[1] - b[1]).abs() + (a[2] - b[2]).abs()
 }
 
-/// `BlockPos.withinBoxByManhattanDistance(origin, reach)`: nearest first; at equal distance by x,
+/// Nearest first; at equal distance by x,
 /// then y, and each positive z offset before its mirror.
 pub fn within_box_by_manhattan(
     origin: [i32; 3],
@@ -27,7 +27,7 @@ pub fn within_box_by_manhattan(
     })
 }
 
-/// `BlockPos.betweenClosed` over the square of radius `reach` around `origin`, at its Y: x runs
+/// The positions of the square of radius `reach` around `origin`, at its Y: x runs
 /// fastest, then z.
 pub fn square(origin: [i32; 3], reach: i32) -> impl Iterator<Item = [i32; 3]> {
     (-reach..=reach).flat_map(move |dz| {
@@ -39,7 +39,7 @@ pub fn square(origin: [i32; 3], reach: i32) -> impl Iterator<Item = [i32; 3]> {
 mod tests {
     use super::*;
 
-    /// The order of `BlockPos.withinBoxByManhattanDistance(ZERO, 1, 0, 1)`.
+    /// The order of a box of radius 1 in x and z, nearest first.
     #[test]
     fn manhattan_box_goes_out_from_the_middle() {
         let got: Vec<_> = within_box_by_manhattan([0, 0, 0], [1, 0, 1])

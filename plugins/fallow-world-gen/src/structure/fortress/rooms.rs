@@ -2,7 +2,7 @@
 
 use super::draw::Draw;
 
-/// `RoomCrossing.postProcess`.
+/// Places the room crossing.
 pub(super) fn room_crossing(d: &mut Draw<'_, '_>) {
     d.bricks(&[[0, 0, 0, 6, 1, 6]]);
     d.air(&[[0, 2, 0, 6, 7, 6]]);
@@ -28,7 +28,7 @@ pub(super) fn room_crossing(d: &mut Draw<'_, '_>) {
     d.pillars([0, 0, 6, 6]);
 }
 
-/// `StairsRoom.postProcess`.
+/// Places the stairs room.
 pub(super) fn stairs_room(d: &mut Draw<'_, '_>) {
     d.bricks(&[[0, 0, 0, 6, 1, 6]]);
     d.air(&[[0, 2, 0, 6, 10, 6]]);
@@ -57,7 +57,7 @@ pub(super) fn stairs_room(d: &mut Draw<'_, '_>) {
     d.pillars([0, 0, 6, 6]);
 }
 
-/// `MonsterThrone.postProcess`.
+/// Places the blaze spawner room.
 pub(super) fn monster_throne(d: &mut Draw<'_, '_>) {
     d.air(&[[0, 2, 0, 6, 7, 7]]);
     d.bricks(&[

@@ -4,4 +4,3 @@
 [[plugin]]
 id = "fallow:advancements"
 version = "0.1.0"
-kind = "extension"

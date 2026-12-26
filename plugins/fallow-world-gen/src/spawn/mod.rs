@@ -1,4 +1,4 @@
-//! The world spawn: the climate search for the origin chunk (`NoiseSpawnFinder`), and the
+//! The world spawn: the climate search for the origin chunk, and the
 //! spiral over the chunks around it that picks the first standable column.
 
 mod finder;

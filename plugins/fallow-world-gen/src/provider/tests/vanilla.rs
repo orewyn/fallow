@@ -118,24 +118,24 @@ fn check(stem: Stem, dimension: Dimension, text: &str) {
 
 #[test]
 fn overworld_chunks_are_those_of_vanilla() {
-    let text = include_str!("../../../reference/vanilla/chunks_overworld.txt");
+    let text = include_str!("../../../tests/recordings/chunks_overworld.txt");
     check(Stem::OVERWORLD, Dimension::OVERWORLD, text);
 }
 
 #[test]
 fn chunks_with_trees_across_borders_are_those_of_vanilla() {
-    let text = include_str!("../../../reference/vanilla/chunks_forest.txt");
+    let text = include_str!("../../../tests/recordings/chunks_forest.txt");
     check(Stem::OVERWORLD, Dimension::OVERWORLD, text);
 }
 
 #[test]
 fn nether_chunks_are_those_of_vanilla() {
-    let text = include_str!("../../../reference/vanilla/chunks_nether.txt");
+    let text = include_str!("../../../tests/recordings/chunks_nether.txt");
     check(Stem::NETHER, Dimension::NETHER, text);
 }
 
 #[test]
 fn end_chunks_are_those_of_vanilla() {
-    let text = include_str!("../../../reference/vanilla/chunks_end.txt");
+    let text = include_str!("../../../tests/recordings/chunks_end.txt");
     check(Stem::END, Dimension::END, text);
 }

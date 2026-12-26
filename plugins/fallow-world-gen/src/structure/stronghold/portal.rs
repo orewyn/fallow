@@ -1,4 +1,4 @@
-//! `postProcess` of the portal room.
+//! Placing the portal room.
 
 use super::door::Door;
 use super::piece::Piece;

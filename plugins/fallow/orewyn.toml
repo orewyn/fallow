@@ -5,7 +5,6 @@
 [[plugin]]
 id = "fallow:world-gen"
 version = "0.1.0"
-kind = "foundation"
 
 [plugin.provides]
 "orewyn:world-gen/api" = "0.2"
@@ -17,8 +16,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -41,7 +42,6 @@ memory-mib = 512
 [[plugin]]
 id = "fallow:mobs"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -49,8 +49,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -70,7 +72,6 @@ request = [
 [[plugin]]
 id = "fallow:growth"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -78,8 +79,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -177,7 +180,6 @@ hard-deadline-ms = 1000
 [[plugin]]
 id = "fallow:fire"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -185,8 +187,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -216,7 +220,6 @@ hard-deadline-ms = 1000
 [[plugin]]
 id = "fallow:copper"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -224,8 +227,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -293,7 +298,6 @@ request = [
 [[plugin]]
 id = "fallow:sculk"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -301,8 +305,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -322,7 +328,6 @@ request = [
 [[plugin]]
 id = "fallow:redstone"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -330,8 +335,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -467,7 +474,6 @@ hard-deadline-ms = 1000
 [[plugin]]
 id = "fallow:crafting"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -475,8 +481,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -496,7 +504,6 @@ request = [
 [[plugin]]
 id = "fallow:advancements"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -504,8 +511,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -525,7 +534,6 @@ request = [
 [[plugin]]
 id = "fallow:statistics"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -533,8 +541,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -610,7 +620,6 @@ react = true
 [[plugin]]
 id = "fallow:recipe-book"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -618,8 +627,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -639,7 +650,6 @@ request = [
 [[plugin]]
 id = "fallow:hunger"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -647,8 +657,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -678,7 +690,6 @@ react = true
 [[plugin]]
 id = "fallow:daylight"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -686,8 +697,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -737,7 +750,6 @@ request = [
 [[plugin]]
 id = "fallow:portals"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -745,8 +757,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -774,7 +788,6 @@ request = [
 [[plugin]]
 id = "fallow:loot"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -782,8 +795,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -806,7 +821,6 @@ react = true
 [[plugin]]
 id = "fallow:fishing"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -814,8 +828,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -835,7 +851,6 @@ request = [
 [[plugin]]
 id = "fallow:maps"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -843,8 +858,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -864,7 +881,6 @@ request = [
 [[plugin]]
 id = "fallow:trials"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -872,8 +888,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -893,7 +911,6 @@ request = [
 [[plugin]]
 id = "fallow:archaeology"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -901,8 +918,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -922,7 +941,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/difficulty"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -930,8 +948,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -951,7 +971,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/weather"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -959,8 +978,220 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/clear"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:cache/use",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/playsound"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:cache/use",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/stopsound"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:cache/use",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/tellraw"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:cache/use",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/gamemode"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:cache/use",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/give"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:cache/use",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/effect"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:cache/use",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -980,7 +1211,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/worldborder"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -988,8 +1218,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -1009,7 +1241,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/gamerule"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -1017,8 +1248,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",
@@ -1038,7 +1271,6 @@ request = [
 [[plugin]]
 id = "fallow:commands/setworldspawn"
 version = "0.1.0"
-kind = "extension"
 
 [plugin.permissions]
 request = [
@@ -1046,8 +1278,10 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:cache/use",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
     "host:loot/write",

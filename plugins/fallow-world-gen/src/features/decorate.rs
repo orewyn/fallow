@@ -1,4 +1,4 @@
-//! `ChunkGenerator.applyBiomeDecoration`: the features of a chunk, step by step, from the
+//! The features of a chunk, step by step, from the
 //! per-chunk decoration seed.
 
 use crate::math::java;
@@ -18,7 +18,7 @@ use crate::data::DataError;
 use crate::random::WorldgenRandom;
 use crate::structure::{Placed, place_in_chunk};
 
-/// The number of `GenerationStep.Decoration` values: structures may sit in a step that has
+/// The number of decoration steps: structures may sit in a step that has
 /// no feature.
 const STRUCTURE_STEPS: usize = 11;
 
@@ -39,7 +39,7 @@ pub struct Decorator {
 
 type Node = (usize, usize);
 
-/// `Graph.depthFirstSearch`: true when a cycle is found.
+/// True when a cycle is found.
 fn dfs(
     edges: &BTreeMap<Node, BTreeSet<Node>>,
     discovered: &mut BTreeSet<Node>,
@@ -162,7 +162,7 @@ impl Decorator {
                     java::count(index),
                     java::count(step_index),
                 );
-                // Data that is not ported yet (a predicate or provider of a later track) costs
+                // Data that is not supported yet (a predicate or provider of a later track) costs
                 // that feature, not the chunk; the parity check lists it.
                 let placed = match self.lib.placed(name) {
                     Ok(placed) => placed,
@@ -183,7 +183,7 @@ impl Decorator {
     }
 }
 
-/// `FeatureSorter.buildFeaturesPerStep`.
+/// The features of each step, in an order that respects every biome's list.
 fn sort(
     biomes: &[String],
     steps: &BTreeMap<String, Vec<Vec<String>>>,

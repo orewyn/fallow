@@ -22,7 +22,7 @@ impl BlockPile {
         })
     }
 
-    /// `BlockPileFeature.place`.
+    /// Places the feature.
     pub(super) fn place(&self, ctx: &mut Ctx, origin: [i32; 3]) -> bool {
         let [x, y, z] = origin;
         if y < ctx.region.min_y() + 5 {
@@ -30,7 +30,7 @@ impl BlockPile {
         }
         let xr = 2 + ctx.random.next_int_bounded(2);
         let zr = 2 + ctx.random.next_int_bounded(2);
-        // `BlockPos.betweenClosed` runs through x fastest, then y, then z.
+        // The loop runs through x fastest, then y, then z.
         for bz in z - zr..=z + zr {
             for by in y..=y + 1 {
                 for bx in x - xr..=x + xr {

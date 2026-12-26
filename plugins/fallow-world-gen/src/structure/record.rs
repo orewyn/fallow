@@ -15,7 +15,7 @@ use super::world::Start;
 
 /// The starts of the chunk and the references of the starts that reach it.
 ///
-/// A start whose pieces are not all ported is left out, and vanilla drops a start without
+/// A start whose pieces are not all supported is left out, and vanilla drops a start without
 /// pieces.
 #[must_use]
 pub fn chunk_structures(

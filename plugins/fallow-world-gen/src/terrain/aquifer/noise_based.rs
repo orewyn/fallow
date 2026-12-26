@@ -1,4 +1,4 @@
-//! `Aquifer.NoiseBasedAquifer`: the lookup of the nearest aquifer centres.
+//! The lookup of the nearest aquifer centres.
 
 use crate::math::java;
 use alloc::boxed::Box;
@@ -14,7 +14,7 @@ use crate::volume::Volume;
 
 const FLOWING_UPDATE_SIMILARITY: f64 = -0.76; // similarity(10 * 10, 12 * 12)
 
-/// The six density functions of `Aquifer.Config`.
+/// The six density functions of the aquifer config.
 #[derive(Clone)]
 pub struct Config {
     /// `barrier`.
@@ -68,7 +68,7 @@ pub(super) fn similarity(d1: i32, d2: i32) -> f64 {
 }
 
 impl NoiseBasedAquifer {
-    /// `Aquifer.Config.create`. `random` is the factory for `minecraft:aquifer`; `volume`
+    /// Builds the config. `random` is the factory for `minecraft:aquifer`; `volume`
     /// is the chunk's volume. `kept` holds the surface levels that other chunks sampled with
     /// the same `surface_level`.
     #[must_use]
@@ -143,7 +143,7 @@ impl NoiseBasedAquifer {
         self.schedule
     }
 
-    /// `computeSubstance`.
+    /// The block, if any, that fills a position.
     pub fn compute_substance(&mut self, bx: i32, by: i32, bz: i32, density: f64) -> Cell {
         if density > 0.0 {
             self.schedule = false;
@@ -165,7 +165,7 @@ impl NoiseBasedAquifer {
         self.among_centres(bx, by, bz, density)
     }
 
-    /// The part of `computeSubstance` that asks the centres. Out of line, so that the
+    /// The part of the substance computation that asks the centres. Out of line, so that the
     /// blocks answered above do not pay for its stack frame.
     #[inline(never)]
     fn among_centres(&mut self, bx: i32, by: i32, bz: i32, density: f64) -> Cell {

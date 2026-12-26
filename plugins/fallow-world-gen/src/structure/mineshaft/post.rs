@@ -1,4 +1,4 @@
-//! `postProcess` of the room, the crossing, the stairs and the corridor.
+//! Placing the room, the crossing, the stairs and the corridor.
 
 use super::Kind;
 use super::piece::Piece;

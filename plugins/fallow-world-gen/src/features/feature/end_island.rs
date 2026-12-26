@@ -5,7 +5,7 @@ use crate::math::Float as _;
 use crate::math::java;
 use crate::random::RandomSource;
 
-/// `EndIslandFeature.place`.
+/// Places the feature.
 pub(super) fn place(ctx: &mut Ctx, origin: [i32; 3]) -> bool {
     let Some(stone) = ctx
         .region

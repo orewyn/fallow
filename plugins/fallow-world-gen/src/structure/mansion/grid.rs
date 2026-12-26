@@ -1,4 +1,4 @@
-//! `MansionGrid`: which cells of the floor plan are corridors and rooms.
+//! Which cells of the floor plan are corridors and rooms.
 
 use super::super::geom::Direction;
 use super::identify::identify_rooms;
@@ -23,7 +23,7 @@ pub(super) const ID_MASK: i32 = 0xFFFF;
 /// The cell of the entrance.
 pub(super) const ENTRANCE: (i32, i32) = (7, 4);
 
-/// `Direction.Plane.HORIZONTAL`.
+/// The four horizontal directions.
 pub(super) const HORIZONTAL: [Direction; 4] = [
     Direction::North,
     Direction::East,
@@ -31,7 +31,7 @@ pub(super) const HORIZONTAL: [Direction; 4] = [
     Direction::West,
 ];
 
-/// `SimpleGrid`: cells by `(x, y)`, where y runs along Z in the world.
+/// Cells by `(x, y)`, where y runs along Z in the world.
 pub(super) struct Grid([[i32; SIZE as usize]; SIZE as usize]);
 
 impl Grid {
@@ -74,7 +74,7 @@ impl Grid {
             .any(|(dx, dy)| self.get(x + dx, y + dy) == value)
     }
 
-    /// `isHouse`.
+    /// Whether the cell is part of the house.
     pub(super) fn is_house(&self, x: i32, y: i32) -> bool {
         (CORRIDOR..=TEST_ROOM).contains(&self.get(x, y))
     }
@@ -100,7 +100,7 @@ pub(super) fn recursive_corridor(
     let ahead = step(at, heading, 1);
     grid.set_if(ahead.0, ahead.1, 0, CORRIDOR);
     for _ in 0..8 {
-        // `Direction.from2DDataValue`.
+        // The horizontal direction of an index.
         let next = [
             Direction::South,
             Direction::West,

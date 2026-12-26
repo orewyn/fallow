@@ -1,11 +1,11 @@
-//! `generateRoomGraph`: a 5 by 3 by 5 grid of possible rooms, with openings that are closed
+//! A 5 by 3 by 5 grid of possible rooms, with openings that are closed
 //! at random while every room keeps a way to the entry.
 
 use crate::math::java;
 use crate::random::{LegacyRandom, RandomSource};
 use alloc::vec::Vec;
 
-/// `Direction.get3DDataValue`; the opposite of a direction is `d ^ 1`.
+/// The index of a direction; the opposite of a direction is `d ^ 1`.
 pub(super) const DOWN: usize = 0;
 pub(super) const UP: usize = 1;
 pub(super) const NORTH: usize = 2;
@@ -29,7 +29,7 @@ const ROOF: usize = CELLS;
 const LEFT_WING: usize = CELLS + 1;
 const RIGHT_WING: usize = CELLS + 2;
 
-/// `RoomDefinition`.
+/// A room of the grid.
 #[derive(Clone, Debug, Default)]
 struct Cell {
     present: bool,
@@ -81,7 +81,7 @@ impl<'a> Node<'a> {
         Node { id, ..self }
     }
 
-    /// `countOpenings`.
+    /// Counts the openings of the room.
     pub(super) fn openings(self) -> usize {
         self.grid.cells[self.id].open.iter().filter(|&&o| o).count()
     }
@@ -184,7 +184,7 @@ impl Grid {
         }
     }
 
-    /// `findSource`.
+    /// Finds the source room.
     fn reaches_source(&mut self, id: usize, scan: u32) -> bool {
         if self.cells[id].source {
             return true;

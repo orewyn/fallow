@@ -1,4 +1,4 @@
-//! `OceanMonumentPieces`: the monument is one piece, the building, which holds a graph of
+//! The monument is one piece, the building, which holds a graph of
 //! rooms and places its shell and then the rooms that meet the chunk.
 
 use alloc::vec::Vec;
@@ -24,7 +24,7 @@ use crate::data::DataError;
 use crate::features::feature::Ctx;
 use crate::random::{LegacyRandom, RandomSource};
 
-/// `Direction.Plane.HORIZONTAL`.
+/// The four horizontal directions.
 const HORIZONTAL: [Direction; 4] = [
     Direction::North,
     Direction::East,
@@ -32,7 +32,7 @@ const HORIZONTAL: [Direction; 4] = [
     Direction::West,
 ];
 
-/// `MonumentBuilding`.
+/// The building of a monument.
 #[derive(Debug)]
 pub(super) struct Building {
     frame: Frame,

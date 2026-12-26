@@ -181,7 +181,7 @@ impl Library {
 }
 
 impl Library {
-    /// The placed features of a biome, by step (`BiomeGenerationSettings.features()`).
+    /// The placed features of a biome, by step.
     ///
     /// # Errors
     /// When the biome file is missing or malformed.
@@ -195,7 +195,7 @@ impl Library {
             .collect())
     }
 
-    /// `BiomeGenerationSettings.hasFeature(feature)`: whether a biome lists the placed feature in
+    /// Whether a biome lists the placed feature in
     /// any step.
     #[must_use]
     pub fn biome_has_feature(&self, biome: &str, feature: &str) -> bool {

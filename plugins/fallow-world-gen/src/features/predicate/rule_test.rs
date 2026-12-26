@@ -1,4 +1,4 @@
-//! `RuleTest`, as ore targets use it.
+//! Rule tests, as ore targets use it.
 
 use crate::math::java;
 use alloc::borrow::ToOwned as _;
@@ -14,7 +14,7 @@ use crate::features::region::Region;
 use crate::features::registry::{State, StateRegistry};
 use crate::random::RandomSource;
 
-/// A `RuleTest`, as ore targets use it.
+/// A rule test, as ore targets use it.
 #[derive(Clone, Debug)]
 pub enum RuleTest {
     /// Always true.

@@ -30,4 +30,4 @@ Terrain and features are medians of five runs on a noisy machine. The blocks of 
 ## Consequences
 
 - Mobs ([#9](https://github.com/orewyn/fallow/issues/9)), redstone ([#13](https://github.com/orewyn/fallow/issues/13)) and terrain ([#6](https://github.com/orewyn/fallow/issues/6)) no longer wait for issue 3.
-- The mob figures are those of the ADR and were not measured again. The first port of a mob measures a herd of 1,000 zombies.
+- The mob figures are those of the ADR and were not measured again. The first mob of a plugin measures a herd of 1,000 zombies.

@@ -7,7 +7,7 @@ use crate::features::feature::Ctx;
 use crate::features::registry::State;
 use crate::random::RandomSource;
 
-/// The block classes that are a `RandomizableContainer`: placing one draws its loot seed.
+/// The block classes that hold loot that is not yet rolled: placing one draws its loot seed.
 const CONTAINERS: [&str; 7] = [
     "ChestBlock",
     "BarrelBlock",

@@ -2,7 +2,7 @@
 
 use super::Kind;
 
-/// `PieceWeight`: a piece type that may still be drawn.
+/// A piece type that may still be drawn.
 #[derive(Clone, Copy)]
 pub(super) struct Weight {
     pub(super) kind: Kind,

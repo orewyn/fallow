@@ -1,4 +1,4 @@
-//! `CubicSpline`: a spline whose coordinate is a density function, and whose values are
+//! A spline whose coordinate is a density function, and whose values are
 //! constants or splines.
 
 use crate::math::java;
@@ -10,7 +10,7 @@ use super::java_float::lerp;
 use super::node::Id;
 use crate::data::DataError;
 
-/// `CubicSpline` with its coordinates, which are nodes of the graph.
+/// A cubic spline with its coordinates, which are nodes of the graph.
 #[derive(Debug)]
 pub(super) struct Spline {
     coordinates: Vec<Id>,
@@ -51,7 +51,7 @@ impl Spline {
         &self.coordinates
     }
 
-    /// `CubicSpline.sample`, reading coordinate `i` through `coordinate_value(i)`.
+    /// The value of the spline, reading coordinate `i` through `coordinate_value(i)`.
     pub(super) fn sample(&self, coordinate_value: &mut dyn FnMut(usize) -> f32) -> f32 {
         self.curve.sample(coordinate_value)
     }

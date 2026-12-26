@@ -13,18 +13,18 @@ use crate::features::pos::{Pos, off};
 use crate::features::provider::{IntProvider, bad, type_of};
 use crate::random::{RandomSource, WorldgenRandom};
 
-/// `FoliagePlacer.FoliageAttachment`.
+/// A place where foliage is attached to the trunk.
 #[derive(Clone, Copy, Debug)]
 pub struct Attachment {
     /// The position.
     pub pos: Pos,
-    /// `radiusOffsetXZ`.
+    /// How much wider the foliage is in x and z.
     pub radius_offset: i32,
-    /// `foliageHeightOffset`.
+    /// How much higher the foliage is.
     pub height_offset: i32,
-    /// `sizeX`.
+    /// The size along x.
     pub size_x: i32,
-    /// `sizeZ`.
+    /// The size along z.
     pub size_z: i32,
 }
 
@@ -48,7 +48,7 @@ impl Attachment {
         }
     }
 
-    /// `doubleTrunk()`.
+    /// Whether the trunk is two by two.
     #[must_use]
     pub fn double_trunk(&self) -> bool {
         self.size_x == 2 && self.size_z == 2
@@ -71,7 +71,7 @@ pub(super) enum Shape {
     Poplar(IntProvider, f32),
 }
 
-/// A `FoliagePlacer`.
+/// A foliage placer.
 pub struct Foliage {
     radius: IntProvider,
     offset: IntProvider,
@@ -107,7 +107,7 @@ impl Foliage {
         })
     }
 
-    /// `foliageHeight(random, treeHeight, tree)`.
+    /// The height of the foliage.
     pub fn height(&self, random: &mut WorldgenRandom, tree_height: i32) -> i32 {
         match &self.shape {
             Shape::Blob(h) | Shape::Bush(h) | Shape::Fancy(h) | Shape::MegaJungle(h) => *h,
@@ -122,7 +122,7 @@ impl Foliage {
         }
     }
 
-    /// `foliageRadius(random, trunkHeight)`.
+    /// The radius of the foliage.
     pub fn leaf_radius(&self, random: &mut WorldgenRandom, trunk_height: i32) -> i32 {
         let r = self.radius.sample(random);
         if matches!(self.shape, Shape::Pine(_)) {
@@ -132,7 +132,7 @@ impl Foliage {
         }
     }
 
-    /// `createFoliage(...)` with the offset drawn first.
+    /// Creates the foliage, with the offset drawn first.
     pub fn create(&self, p: &mut Placer, att: &Attachment, foliage_height: i32, leaf_radius: i32) {
         let offset = self.offset.sample(p.random);
         let args = shapes::Args {
@@ -149,7 +149,7 @@ impl Foliage {
     }
 }
 
-/// `tryPlaceLeaf`.
+/// Places a leaf if the position allows it.
 pub(super) fn try_place_leaf(p: &mut Placer, pos: Pos) -> bool {
     let persistent = {
         let reg = &p.region.shared.registry;
@@ -168,7 +168,7 @@ pub(super) fn try_place_leaf(p: &mut Placer, pos: Pos) -> bool {
     true
 }
 
-/// `placeLeavesRow` with a skip rule that sees the signed offsets.
+/// A row of leaves with a skip rule that sees the signed offsets.
 pub(super) fn leaves_row(
     p: &mut Placer,
     origin: Pos,

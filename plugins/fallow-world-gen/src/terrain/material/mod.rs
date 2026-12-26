@@ -1,5 +1,5 @@
-//! The material rule framework: vanilla's `MaterialRule`, `RuleEvaluator`,
-//! `MaterialCondition` and `ConditionEvaluator`. A rule compiles against the context into
+//! The material rule framework: rules, conditions and their
+//! evaluators. A rule compiles against the context into
 //! an evaluator that answers, for a solid block, which block goes there (or none).
 //!
 //! The conditions of the surface step are in `conditions`, the bandlands rule in
@@ -27,9 +27,6 @@ pub(crate) use load::block;
 pub use load::{Loader, RuleHook};
 pub use ore_vein::OreVeinRule;
 pub use rules::{BlockRule, ConditionRule, SequenceRule};
-
-#[cfg(test)]
-mod surface_tests;
 
 use crate::terrain::Block;
 

@@ -12,7 +12,7 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-orewyn = { workspace = true, features = ["extension"] }
+orewyn = { workspace = true, features = ["plugin"] }
 
 [lints]
 workspace = true

@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use orewyn::test::prelude::*;
 
 /// Vanilla's chunks -2 to 1 on both axes, around the spawn point.
-const RECORDED: &str = include_str!("../../reference/vanilla/chunks_overworld.txt");
+const RECORDED: &str = include_str!("../../tests/recordings/chunks_overworld.txt");
 const SEED: i64 = 4242;
 /// The step at which the chunks around the spawn point are there.
 const LOADED: u64 = 600;

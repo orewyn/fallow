@@ -28,7 +28,7 @@ const DARK_OAK: [&str; 4] = [
     "minecraft:iron_chain",
 ];
 
-/// `MineShaftPiece`.
+/// A mineshaft piece.
 #[derive(Debug)]
 pub(super) struct Piece {
     pub(super) frame: Frame,
@@ -85,7 +85,7 @@ impl Piece {
         (b.max[axis] - b.min[axis] + 1) / 5
     }
 
-    /// `isInInvalidLocation`: a blocking biome in the middle of the part in this chunk, or a
+    /// A blocking biome in the middle of the part in this chunk, or a
     /// liquid on the faces of that part grown by one block.
     fn blocked(&self, ctx: &Ctx<'_>, site: &Site) -> bool {
         let grown = self.frame.bbox().inflated(1);
@@ -121,7 +121,7 @@ impl Piece {
         })
     }
 
-    /// The keys of `addAdditionalSaveData`.
+    /// The keys of the saved data.
     fn data(&self) -> (&'static str, Compound) {
         let flag = |on: bool| Tag::Byte(i8::from(on));
         let mut data = Compound::from([("MST".into(), Tag::Int(i32::from(self.mesa)))]);
@@ -146,7 +146,7 @@ impl Piece {
             }
             Kind::Crossing { facing, two_floors } => {
                 put("tf", flag(two_floors));
-                // `Direction.get2DDataValue`.
+                // The index of a horizontal direction.
                 let d = match facing {
                     Direction::West => 1,
                     Direction::North => 2,

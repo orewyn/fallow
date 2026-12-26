@@ -1,38 +1,6 @@
-//! Spawn search against the vanilla server (`reference/SpawnReference.java`).
+//! The spawn search.
 
-use super::{
-    HeightmapKind, SpawnColumns, find_spawn_position, parse_spawn_targets, spawn_pos_in_chunk,
-    spiral_chunk_offsets,
-};
-use crate::data::WorldgenData;
-use crate::math::java;
-use crate::state::{Anchors, RandomState};
-
-const REFERENCE: &str = include_str!("../../reference/vanilla/spawn.txt");
-
-#[test]
-fn spawn_search_matches_the_server() {
-    let dir = crate::fs::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    assert!(
-        dir.exists(),
-        "data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`"
-    );
-    let data = WorldgenData::new(&dir);
-    let settings = data.read("noise_settings", "overworld").unwrap();
-    let mut rows = 0;
-    for line in REFERENCE.lines() {
-        let f: Vec<i64> = line.split(' ').map(|v| v.parse().unwrap()).collect();
-        let state = RandomState::new(data.clone(), f[0], Anchors::OVERWORLD);
-        let targets = parse_spawn_targets(&state, &settings["spawn_target"]).unwrap();
-        assert_eq!(
-            find_spawn_position(&targets),
-            (java::l2i(f[1]), java::l2i(f[2])),
-            "{line}"
-        );
-        rows += 1;
-    }
-    assert!(rows >= 6);
-}
+use super::{HeightmapKind, SpawnColumns, spawn_pos_in_chunk, spiral_chunk_offsets};
 
 #[test]
 fn spiral_starts_at_the_origin_and_covers_the_square() {

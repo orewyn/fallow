@@ -18,13 +18,13 @@ mod cuboid;
 mod parse;
 mod scan;
 
-/// `Biome.BIOME_INFO_NOISE`.
+/// The noise that picks between biome colours and features.
 fn biome_info_noise() -> &'static SimplexNoise {
     static NOISE: OnceLock<SimplexNoise> = OnceLock::new();
     NOISE.get_or_init(|| SimplexNoise::new(&mut LegacyRandom::new(2345), true))
 }
 
-/// A `PlacementModifier`.
+/// A placement modifier.
 #[derive(Clone, Debug)]
 pub enum Modifier {
     /// `biome`: the feature must be in the generation settings of the biome at the position.

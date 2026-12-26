@@ -1,7 +1,7 @@
-//! `WorldgenRandom`: a Xoroshiro generator read through `LegacyRandomSource`'s methods.
+//! The worldgen random source: a Xoroshiro generator read through the legacy source's methods.
 //!
-//! In 26.4.1 the class extends `LegacyRandomSource` and only replaces `next(bits)`, so
-//! `nextInt(bound)`, `nextDouble` and the others follow the legacy algorithms over the top bits
+//! In 26.4.1 it differs from the legacy source only in how it draws bits, so
+//! bounded integers, doubles and the others follow the legacy algorithms over the top bits
 //! of the Xoroshiro stream, not Xoroshiro's own methods.
 
 use super::draws::legacy_draws;
@@ -9,7 +9,7 @@ use super::gaussian::next_gaussian;
 use super::{PositionalFactory, RandomSource, XoroshiroFactory, XoroshiroRandom};
 use crate::math::java;
 
-/// `WorldgenRandom` over a `XoroshiroRandomSource`.
+/// The worldgen random source over Xoroshiro.
 #[derive(Clone, Debug)]
 pub struct WorldgenRandom {
     source: XoroshiroRandom,
@@ -31,7 +31,7 @@ impl WorldgenRandom {
         java::l2i((self.source.next_long().cast_unsigned() >> (64 - bits)).cast_signed())
     }
 
-    /// `setDecorationSeed(seed, x, z)`: returns the decoration seed.
+    /// Returns the decoration seed.
     pub fn set_decoration_seed(&mut self, seed: i64, x: i32, z: i32) -> i64 {
         self.set_seed(seed);
         let x_scale = self.next_long() | 1;
@@ -44,7 +44,7 @@ impl WorldgenRandom {
         result
     }
 
-    /// `setFeatureSeed(seed, index, step)`.
+    /// Seeds the source for one feature of one decoration step.
     pub fn set_feature_seed(&mut self, seed: i64, index: i32, step: i32) {
         self.set_seed(
             seed.wrapping_add(i64::from(index))
@@ -54,7 +54,7 @@ impl WorldgenRandom {
 }
 
 /// The positional factory of a [`WorldgenRandom`]: its generators wrap Xoroshiro ones.
-// ponytail: vanilla's `WorldgenRandom.forkPositional` returns the plain Xoroshiro factory, whose
+// ponytail: vanilla's positional fork here returns the plain Xoroshiro factory, whose
 // generators use Xoroshiro's own methods. No feature forks a positional factory yet. Upgrade path:
 // return `XoroshiroFactory` from a separate method where one does.
 #[derive(Clone, Copy, Debug)]

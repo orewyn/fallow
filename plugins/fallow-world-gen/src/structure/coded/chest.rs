@@ -1,4 +1,4 @@
-//! `StructurePiece.createChest` and `reorient`: chests that face away from a wall.
+//! Chests that face away from a wall.
 
 use super::{Ctx, Frame, Pos, Site, State, flag};
 use crate::features::Dir;
@@ -6,7 +6,7 @@ use crate::features::Region;
 use crate::random::RandomSource;
 
 impl Frame {
-    /// `createChest`: a chest with a loot table at the local position `at`, once.
+    /// A chest with a loot table at the local position `at`, once.
     pub fn create_chest(&self, ctx: &mut Ctx<'_>, site: &Site, at: Pos, table: &str) {
         let pos = self.world(at);
         if !site.chunk_box.contains(pos) || name(ctx.region, pos) == "minecraft:chest" {
@@ -23,7 +23,7 @@ fn name(region: &Region, [x, y, z]: Pos) -> &str {
     region.shared.registry.name(region.get(x, y, z))
 }
 
-/// `StructurePiece.reorient`: the chest state at `pos`.
+/// The chest state at `pos`.
 #[must_use]
 pub fn reorient(region: &Region, pos: Pos) -> State {
     let registry = &region.shared.registry;
