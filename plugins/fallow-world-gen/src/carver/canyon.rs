@@ -6,7 +6,7 @@ use core::f32::consts::{PI, TAU};
 
 use serde_json::Value;
 
-use super::ellipsoid::{ChunkPos, can_reach, carve_ellipsoid};
+use super::ellipsoid::{ChunkPos, Skip, can_reach, carve_ellipsoid};
 use super::mask::CarverOutput;
 use super::providers::{FloatProvider, HeightProvider};
 use crate::data::DataError;
@@ -143,10 +143,9 @@ impl CanyonCarver {
                 if !can_reach(chunk, x, z, step, distance, thickness) {
                     return;
                 }
-                let min_y = context.min_y;
-                let skip = |xd: f64, yd: f64, zd: f64, world_y: i32| {
-                    let index = java::index(world_y - min_y);
-                    (xd * xd + zd * zd) * f64::from(widths[index - 1]) + yd * yd / 6.0 >= 1.0
+                let skip = Skip::Widths {
+                    widths: &widths,
+                    min_y: context.min_y,
                 };
                 carve_ellipsoid(
                     chunk,
@@ -156,7 +155,7 @@ impl CanyonCarver {
                     horizontal_radius,
                     vertical_radius,
                     output,
-                    &skip,
+                    skip,
                 );
             }
         }

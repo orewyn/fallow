@@ -16,7 +16,7 @@ mod tests;
 use crate::math::java;
 pub use canyon::CanyonCarver;
 pub use cave::CaveCarver;
-pub use ellipsoid::{ChunkPos, can_reach, carve_ellipsoid};
+pub use ellipsoid::{ChunkPos, Skip, can_reach, carve_ellipsoid};
 pub use mask::{CarverOutput, CarvingMask};
 pub use providers::{FloatProvider, HeightProvider, IntProvider, VerticalAnchor};
 

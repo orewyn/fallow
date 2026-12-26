@@ -7,6 +7,12 @@ use alloc::vec::Vec;
 pub trait CarverOutput {
     /// `carve(x, y, z)`: `x` and `z` are 0 to 15.
     fn carve(&mut self, x: i32, y: i32, z: i32);
+    /// Carves Y `low..=high` of one column, from the top down.
+    fn carve_span(&mut self, x: i32, z: i32, low: i32, high: i32) {
+        for y in (low..=high).rev() {
+            self.carve(x, y, z);
+        }
+    }
     /// The lowest Y a carver may write.
     fn min_y(&self) -> i32;
     /// The highest Y a carver may write.
@@ -86,6 +92,17 @@ impl CarverOutput for CarvingMask {
     fn carve(&mut self, x: i32, y: i32, z: i32) {
         let i = self.index(x, y, z);
         self.bits[i / 64] |= 1 << (i % 64);
+    }
+
+    /// A column's bits are adjacent, so a span is set a word at a time.
+    fn carve_span(&mut self, x: i32, z: i32, low: i32, high: i32) {
+        let mut bit = self.index(x, low, z);
+        let end = bit + java::index(high - low) + 1;
+        while bit < end {
+            let count = (end - bit).min(64 - bit % 64);
+            self.bits[bit / 64] |= (u64::MAX >> (64 - count)) << (bit % 64);
+            bit += count;
+        }
     }
 
     fn min_y(&self) -> i32 {
