@@ -20,7 +20,8 @@ if [ "${1:-}" = tool ]; then exit 0; fi
 manifest=$(cargo metadata --locked --format-version 1 |
     jq -r '.packages[] | select(.name == "orewyn-sdk") | .manifest_path')
 sdk=${manifest%/crates/*}
-data=$(cd "$sdk" && .github/scripts/data-key.sh)
+# An SDK from before it had this script makes the data for each commit.
+data=$(cd "$sdk" && .github/scripts/data-key.sh 2>/dev/null || echo "$SDK_COMMIT")
 if [ "$(cat "$kept/data" 2>/dev/null)" != "$data" ]; then
     version=$(sed -n 's/^pub const VERSION_NAME: &str = "\(.*\)";$/\1/p' "$sdk/crates/orewyn/src/version.rs")
     (cd "$sdk" && cargo xtask extract-data --version "$version")

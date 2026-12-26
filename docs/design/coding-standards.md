@@ -18,7 +18,7 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 | Parts | the same step | Every part has its package in `plugins/` and its tables in the package `fallow`; a crate in `crates/` has two or more plugins that use it and depends on none; no part depends on a part its "Needs" does not list, and nothing on a product other than orewyn ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)) |
 | Test layout | the same step | A crate's integration tests are one binary, `tests/it/`, and every file in it is compiled |
 | Speed of the build | the same step | The release profile has `opt-level = 3` for every package, and every README builds packages with `--release` |
-| ADR numbers | the same step, `cargo xtask merge` | An ADR is named `ADR-NNNN-title.md`; a new one takes the next free number; no two share a number |
+| ADR numbers | the same step, `cargo xtask merge` | An ADR is named `ADR-NNNN-title.md`; a new one takes the next free number; no two share a number. The merge compares the numbers with main before it and again on the commit that it made; when two merges at once took one number, the record merged later is renamed to the next free number |
 | Speed and outcome | the tests in `plugins/fallow-world-gen/src/provider/tests/budget.rs` | Generated chunks keep their fingerprint; work grows linearly, nothing is made twice, and allocations stay within budgets that only go down |
 | Commit messages | the `commit-msg` hook | Conventional commits; a `fix:` changes a test |
 | Hooks | `.githooks/`, installed by any `cargo xtask check` | The fast checks of what changed before each commit, and no tests |
