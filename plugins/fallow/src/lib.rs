@@ -52,6 +52,8 @@ orewyn::export!(
     advancements::Advancements,
     archaeology::Archaeology,
     commands::DifficultyCommand,
+    commands::GameRuleCommand,
+    commands::SetWorldSpawnCommand,
     commands::WeatherCommand,
     copper::Copper,
     crafting::Crafting,

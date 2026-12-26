@@ -30,3 +30,34 @@ fn difficulty_and_weather_answer_with_vanillas_words() {
             }
         });
 }
+
+#[test]
+fn game_rules_and_the_world_spawn_answer_with_vanillas_words() {
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .player("alice")
+        .operator("alice", 4)
+        .at(
+            10,
+            "alice",
+            Action::Command("gamerule keep_inventory true".into()),
+        )
+        .at(
+            15,
+            "alice",
+            Action::Command("gamerule keep_inventory".into()),
+        )
+        .at(20, "alice", Action::Command("setworldspawn 1 80 2".into()))
+        .steps(30)
+        .assert(|view| {
+            let said = said(view, "alice");
+            for message in [
+                "keep_inventory is now set to: true",
+                "keep_inventory is currently set to: true",
+                "Set the world spawn point to 1, 80, 2",
+            ] {
+                assert!(said.contains(message), "{message}: {said}");
+            }
+        });
+}

@@ -24,3 +24,27 @@ request = [
     "host:worlds/manage",
     "host:worlds/read",
 ]
+
+[[plugin]]
+id = "fallow:commands/gamerule"
+version = "0.1.0"
+kind = "extension"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/setworldspawn"
+version = "0.1.0"
+kind = "extension"
+
+[plugin.permissions]
+request = [
+    "host:display/write",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
