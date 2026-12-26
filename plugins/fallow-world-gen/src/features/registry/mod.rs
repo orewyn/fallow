@@ -5,9 +5,11 @@ use crate::fs::Path;
 use crate::math::java;
 use alloc::borrow::ToOwned as _;
 use alloc::collections::BTreeMap;
+use alloc::sync::Arc;
 use alloc::{string::String, vec::Vec};
 
-use orewyn::chunks::{Compound, Tag};
+use orewyn::chunks::{BlockRegistry, Compound, Tag};
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::data::DataError;
@@ -16,9 +18,10 @@ use crate::data::DataError;
 pub type State = u32;
 
 pub mod flag;
-mod read;
+mod report;
 
-use self::read::read_block;
+pub(crate) use self::report::block_report;
+use self::report::read_blocks;
 
 struct BlockInfo {
     name: String,
@@ -41,6 +44,8 @@ pub struct StateRegistry {
     /// The data of a new block entity of each block that has one.
     block_entities: Vec<Option<Compound>>,
     by_text: crate::sync::Mutex<BTreeMap<String, State>>,
+    /// Held so that later users of the directory do not parse the report again.
+    _report: Arc<BlockRegistry>,
 }
 
 impl StateRegistry {
@@ -49,48 +54,19 @@ impl StateRegistry {
     /// # Errors
     /// When a report is missing or malformed.
     pub fn load(vanilla_dir: &Path) -> Result<Self, DataError> {
-        let read = |name: &str| -> Result<Value, DataError> {
-            let path = vanilla_dir.join("reports").join(name);
-            let text = crate::fs::read_to_string(&path).map_err(|cause| DataError::Read {
-                path: path.clone(),
-                cause,
-            })?;
-            serde_json::from_str(&text).map_err(|source| DataError::Parse { path, source })
-        };
-        let report = read("blocks.json")?;
-        let flags = read("block_flags.json")?;
-        let class_report = read("block_classes.json")?;
-        let entity_report = read("block_entities.json")?;
-        let flags: Vec<u64> = flags
-            .as_array()
-            .ok_or_else(|| DataError::invalid("block_flags.json"))?
-            .iter()
-            .map(|v| v.as_u64().unwrap_or(0))
-            .collect();
-        let mut blocks = Vec::new();
-        let mut classes = Vec::new();
-        let mut block_entities = Vec::new();
-        let mut by_name = BTreeMap::new();
+        let report = block_report(vanilla_dir)?;
+        let flags: Vec<u64> = read(vanilla_dir, "block_flags.json")?;
+        let class_report: BTreeMap<String, Vec<String>> = read(vanilla_dir, "block_classes.json")?;
+        let entity_report: Value = read(vanilla_dir, "block_entities.json")?;
         let mut states = vec![(0, Vec::new()); flags.len()];
-        let object = report
-            .as_object()
-            .ok_or_else(|| DataError::invalid("blocks.json"))?;
-        let mut names: Vec<&String> = object.keys().collect();
-        names.sort();
-        for name in names {
-            let index = u32::try_from(blocks.len()).map_err(|_| DataError::invalid("blocks"))?;
-            let info = read_block(name, &object[name], index, &mut states)?;
-            classes.push(
-                class_report[name]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|c| c.as_str().map(str::to_owned))
-                    .collect(),
-            );
-            block_entities.push(new_block_entity(&entity_report[name])?);
-            by_name.insert(name.clone(), blocks.len());
-            blocks.push(info);
+        let blocks = read_blocks(&report, &mut states)?;
+        let mut classes = Vec::with_capacity(blocks.len());
+        let mut block_entities = Vec::with_capacity(blocks.len());
+        let mut by_name = BTreeMap::new();
+        for (index, block) in blocks.iter().enumerate() {
+            classes.push(class_report.get(&block.name).cloned().unwrap_or_default());
+            block_entities.push(new_block_entity(&entity_report[&block.name])?);
+            by_name.insert(block.name.clone(), index);
         }
         // An extract from before 2026-12-23 marked no state as lava, so features took lava for
         // water. Refuse it rather than generate a different world.
@@ -107,6 +83,7 @@ impl StateRegistry {
             classes,
             block_entities,
             by_text: crate::sync::Mutex::default(),
+            _report: report,
         })
     }
 
@@ -236,6 +213,16 @@ impl StateRegistry {
             pairs => format!("{}[{pairs}]", block.name),
         }
     }
+}
+
+/// A report of `vanilla_dir/reports`.
+fn read<T: DeserializeOwned>(vanilla_dir: &Path, name: &str) -> Result<T, DataError> {
+    let path = vanilla_dir.join("reports").join(name);
+    let text = crate::fs::read_to_string(&path).map_err(|cause| DataError::Read {
+        path: path.clone(),
+        cause,
+    })?;
+    serde_json::from_str(&text).map_err(|source| DataError::Parse { path, source })
 }
 
 /// An entry of `block_entities.json`; `null` for a block with no block entity.
