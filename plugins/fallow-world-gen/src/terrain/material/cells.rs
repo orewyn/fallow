@@ -2,6 +2,7 @@
 //! The values are those of the volume path over the whole chunk.
 
 use crate::density::{Bounds, Sampler};
+use crate::math::java;
 use crate::volume::Volume;
 use alloc::vec::Vec;
 
@@ -30,8 +31,9 @@ pub(super) struct Cells {
     /// The cells along Y and along Z.
     rows_and_depth: [usize; 2],
     bounds: Option<Bounds>,
-    /// The last skipped cell that was asked for. Readers walk down columns, so the next
-    /// blocks are mostly in it, and are answered without working out their cell again.
+    /// The last skipped cell that was asked for, with the skipped cells under it that are
+    /// already known. Readers walk down columns, so the next blocks are mostly in it, and
+    /// are answered without working out their cell again.
     zero: Volume,
 }
 
@@ -60,6 +62,38 @@ impl Cells {
     pub(super) fn skipping_non_positive(mut self) -> Self {
         self.bounds = Some(Bounds::new(self.sampler.clone(), self.volume));
         self
+    }
+
+    /// The lowest and the highest Y outside which the bounds of the layers of cells show
+    /// that the volume holds nothing above zero, or `None` when no layer holds anything.
+    /// An end that reaches the edge of the volume is open: the bounds say nothing past it.
+    /// Without bounds or blocks, every Y.
+    pub(super) fn positive_band(&mut self) -> Option<(i32, i32)> {
+        let v = self.volume;
+        let Some(bounds) = self.bounds.as_mut().filter(|_| v.size() > 0) else {
+            return Some((i32::MIN, i32::MAX));
+        };
+        let height = CELL[1];
+        let layer = |iy: usize| {
+            let size = [v.size_x, height.min(v.size_y - iy), v.size_z];
+            Volume::new(size, [v.min_x, v.block_y(iy), v.min_z])
+        };
+        let mut positive = (0..v.size_y)
+            .step_by(height)
+            .filter(|&iy| bounds.upper(&layer(iy)) > 0.0);
+        let first = positive.next()?;
+        let last = positive.next_back().unwrap_or(first);
+        let lo = if first == 0 {
+            i32::MIN
+        } else {
+            v.block_y(first)
+        };
+        let hi = if last + height >= v.size_y {
+            i32::MAX
+        } else {
+            v.block_y(last + height - 1)
+        };
+        Some((lo, hi))
     }
 
     #[inline]
@@ -100,7 +134,15 @@ impl Cells {
                 values[iy % cy + (iz % cz + ix % cx * depth) * height]
             }
             Cell::Unknown | Cell::Skipped => {
-                self.zero = self.cell_volume(ix - ix % cx, iy - iy % cy, iz - iz % cz);
+                let below = self.filled[index - iy / cy..index]
+                    .iter()
+                    .rev()
+                    .take_while(|c| matches!(c, Cell::Skipped))
+                    .count();
+                let mut zero = self.cell_volume(ix - ix % cx, iy - iy % cy, iz - iz % cz);
+                zero.min_y -= java::count(below * cy);
+                zero.size_y += below * cy;
+                self.zero = zero;
                 0.0
             }
         }

@@ -57,6 +57,12 @@ impl RuleEvaluator for Program {
     }
 }
 
+/// The evaluator of a rule that can give no block in this chunk. The rules around it
+/// compile without it.
+pub(super) fn nothing() -> Box<dyn RuleEvaluator> {
+    Box::new(Program(Vec::new()))
+}
+
 /// The steps of a compiled rule: a program's own, so that programs join without nesting.
 fn ops_of(mut rule: Box<dyn RuleEvaluator>) -> Vec<Op> {
     rule.take_ops().unwrap_or_else(|| vec![Op::Rule(rule)])
@@ -84,7 +90,7 @@ impl MaterialRule for ConditionRule {
     fn compile(&self, ctx: &mut MaterialContext) -> Box<dyn RuleEvaluator> {
         let condition = self.condition.compile(ctx);
         match condition.constant() {
-            Some(false) => Box::new(Program(Vec::new())),
+            Some(false) => nothing(),
             Some(true) => self.then_run.compile(ctx),
             None => {
                 let mut then_run = ops_of(self.then_run.compile(ctx));
