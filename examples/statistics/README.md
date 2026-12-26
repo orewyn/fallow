@@ -4,4 +4,4 @@ A plugin that links the rules of [`fallow-statistics`](../../plugins/fallow-stat
 
 The call is in [`src/lib.rs`](src/lib.rs): `Counter::moved` in the handler of `orewyn:player/move`. The first move of a run says where it starts.
 
-Test it with `cargo orewyn test` in this folder, after `cargo orewyn build` in the root.
+Test it with `cargo orewyn test` in this folder, after `cargo orewyn build --release` in the root.
