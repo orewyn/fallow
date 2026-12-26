@@ -38,6 +38,15 @@ pub trait RuleEvaluator {
     /// The block for the solid cell at `(x, y, z)`, or `None` to leave it to the next rule.
     fn try_apply(&mut self, ctx: &MaterialContext, x: i32, y: i32, z: i32) -> Option<Block>;
 
+    /// Whether the rule gives no block for any cell of the chunk that has a Y from `ys.0`
+    /// to `ys.1`.
+    fn never_gives(&self, _ys: (i32, i32)) -> bool {
+        false
+    }
+
+    /// Adds the Ys at which [`Self::never_gives`] can start to answer otherwise.
+    fn edges(&self, _edges: &mut Vec<i32>) {}
+
     /// The steps of a rule that is a program of them, taken out so that the rule around it
     /// can join them to its own.
     fn take_ops(&mut self) -> Option<Vec<rules::Op>> {
@@ -55,6 +64,15 @@ pub trait ConditionEvaluator {
     fn constant(&self) -> Option<bool> {
         None
     }
+
+    /// The answer, when it is the same for every block of the chunk that has a Y from
+    /// `ys.0` to `ys.1` and is under the preliminary surface of its column.
+    fn deep(&self, _ys: (i32, i32)) -> Option<bool> {
+        self.constant()
+    }
+
+    /// Adds the Ys at which [`Self::deep`] can start to answer otherwise.
+    fn deep_edges(&self, _edges: &mut Vec<i32>) {}
 }
 
 /// A rule that compiles into an evaluator.

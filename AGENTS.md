@@ -20,13 +20,13 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | Task | Command |
 |---|---|
 | Set up hooks | Nothing to do: any `cargo xtask check` installs them (`cargo xtask install-hooks` by hand) |
-| Check what you changed | `cargo xtask check --changed`: lints, and only the tests of the files you changed; `--fast`, without tests, is run by the pre-commit hook |
+| Lint what you changed | `cargo xtask check --changed --fast`: lints and static checks, no tests; the pre-commit hook runs it |
 | All checks | `OREWYN_FULL_CHECK=1 cargo xtask check`, run on the latest main by one thread and by no other ([below](#merging-and-main)) |
 | Merge a pull request | `cargo xtask merge <number>` |
 | Check the workflows | `actionlint` and `zizmor --persona pedantic .github` ([guide](docs/guides/github-actions.md#change-a-workflow)) |
 | Build | `cargo build --workspace` |
 | Build the plugins | `cargo orewyn build` (in the root: every package, in `target/orewyn/`; `fallow.wasm` holds every plugin) |
-| Test the plugin | `cargo orewyn test` in the folder of the plugin you changed, which builds the package first |
+| Test a plugin you wrote tests for | `cargo orewyn test` in its folder, which builds the package first. It takes no name yet ([orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)). A test outside a plugin: `cargo nextest run -p <crate> --test it <new test>` (`--lib` for a unit test) |
 | Move the SDK to its latest commit | `cargo update -p orewyn-sdk`, then install `cargo orewyn` of that commit |
 | Lint | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
 | Licences, advisories (by hand) | `cargo deny check` |
@@ -47,7 +47,7 @@ Most rules are enforced by `cargo xtask check` and the git hooks: formatting, cl
 - The code of one plugin lives in `plugins/`. It moves to `crates/` when a second plugin needs it, not before ([ADR i0042](docs/adr/i0042-one-package-for-each-part.md)). `cargo xtask check` enforces it.
 - A new crate needs a reason that a module cannot meet: another compile target, a proc-macro, a binary, or a user that must not link the rest.
 - Fix a bug only after a regression test that fails because of it.
-- Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. Nothing runs tests before a push or a merge: the thread that watches main runs them. Run only the tests of the files you changed (`cargo xtask check --changed`): never the full check, the workspace or a whole crate. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
+- Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. Nothing runs tests before a push or a merge: the thread that watches main runs them. Run only the tests you wrote in this change, by name: never the tests of the files you changed, the full check, the workspace or a whole crate. A change to documentation or templates alone needs no checks. The one exception: in a plugin's folder `cargo orewyn test` takes no name yet ([orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)), so it runs that plugin's tests. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
 - Ask the owner before you change scope, acceptance criteria or the workspace layout.
 - Fail fast: if an approach does not work, stop, report the evidence and propose options.
 

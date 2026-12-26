@@ -120,7 +120,7 @@ impl WorldGenerator for VanillaGenerator {
             preset,
             world.seed,
             world.structures,
-            None,
+            self.addresses(),
         );
         LOCAL.lock().remove(&key);
         match found {

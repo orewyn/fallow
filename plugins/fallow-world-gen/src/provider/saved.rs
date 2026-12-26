@@ -53,23 +53,21 @@ pub(super) fn entities(chunk: &mut Chunk, data: &ChunkData) -> Result<(), String
 }
 
 fn entity_nbt(placed: &StructureEntity) -> Compound {
-    match *placed {
+    match placed {
         StructureEntity::ChestCart {
             at,
             loot_table,
             seed,
-        } => chest_cart(at, loot_table, seed),
+        } => chest_cart(*at, loot_table, *seed),
         StructureEntity::ItemFrame {
             block,
             facing,
             item,
-        } => item_frame(block, facing, item),
+        } => item_frame(*block, *facing, item),
         // No hung entity has the face 6, so a stand in the block of a frame differs from it.
-        StructureEntity::ArmorStand { block, ref nbt } => {
-            with_uuid(nbt.clone(), hung_uuid(block, 6))
-        }
-        StructureEntity::EndCrystal { block, yaw } => end_crystal(block, yaw),
-        StructureEntity::Mob { ref nbt, .. } => mob(nbt),
+        StructureEntity::ArmorStand { block, nbt } => with_uuid(nbt.clone(), hung_uuid(*block, 6)),
+        StructureEntity::EndCrystal { block, yaw } => end_crystal(*block, *yaw),
+        StructureEntity::Mob { nbt, .. } => mob(nbt),
     }
 }
 

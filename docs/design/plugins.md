@@ -74,7 +74,23 @@ generator = "fallow:world-gen"
 spawn = [0.5, 80.0, 0.5]
 ```
 
-One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it.
+One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. Its copies, one for each generation thread, share undecorated chunks and decorations in orewyn's cache, so that one of them computes each ([ADR i0103](../adr/i0103-the-copies-of-the-generator-share-their-chunks.md)).
+
+For now, give it one generation thread:
+
+```toml
+[tick]
+generation-threads = 1
+```
+
+Each thread runs its own copy of the plugin, and the copies do not share their work yet ([#103](https://github.com/orewyn/fallow/issues/103)), so more threads repeat it. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`, orewyn 44d89e6, fallow a5bd0be):
+
+| `tick.generation-threads` | Wall time | CPU time | Peak memory of the instance |
+|---|---|---|---|
+| 4 (default) | 52 s | 217 s | 1,755 MiB |
+| 1 | 45 s | 54 s | 643 MiB |
+
+The setting also limits the threads that light chunks.
 
 The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR i0042](../adr/i0042-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 

@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 mod fill;
 #[cfg(test)]
 mod fill_tests;
+mod wire;
 
 use crate::math::java;
 use alloc::sync::Arc;
@@ -103,14 +104,27 @@ fn corner_fiddles(
     out
 }
 
+/// Appends to `seen` the biomes that it does not have yet. The names of one generator are
+/// shared, so the text is compared only where no pointer matches.
+pub(crate) fn add_distinct(seen: &mut Vec<Arc<str>>, biomes: &[Arc<str>]) {
+    for b in biomes {
+        if !seen.iter().any(|s| Arc::ptr_eq(s, b)) && !seen.iter().any(|s| **s == **b) {
+            seen.push(Arc::clone(b));
+        }
+    }
+}
+
 /// The noise biomes around a chunk (a margin of one quart on each side) and their jitters.
 pub struct ChunkBiomes {
     min_quart: [i32; 3],
     y_size: usize,
     noise: Vec<Arc<str>>,
+    /// The biomes of `noise`, each once, in order of first appearance.
+    distinct: Vec<Arc<str>>,
     fiddle: Vec<[f64; 3]>,
     /// For each parent quart, whether the eight around a block there have one biome.
     uniform: Vec<bool>,
+    zoom_seed: i64,
     min_y: i32,
     max_y: i32,
 }
@@ -120,13 +134,7 @@ impl ChunkBiomes {
     /// each block are drawn from these), in order of first appearance.
     #[must_use]
     pub fn distinct(&self) -> Vec<Arc<str>> {
-        let mut seen: Vec<Arc<str>> = Vec::new();
-        for b in &self.noise {
-            if !seen.iter().any(|s| **s == **b) {
-                seen.push(Arc::clone(b));
-            }
-        }
-        seen
+        self.distinct.clone()
     }
 
     /// Builds the table of chunk `(cx, cz)` of `height` blocks from `min_y`. `noise_biome`
@@ -148,15 +156,36 @@ impl ChunkBiomes {
                 }
             }
         }
+        Self::of(
+            min_quart,
+            y_size,
+            noise,
+            zoom_seed,
+            (min_y, min_y + height - 1),
+        )
+    }
+
+    /// The table of these noise biomes; the rest follows from them.
+    fn of(
+        min_quart: [i32; 3],
+        y_size: usize,
+        noise: Vec<Arc<str>>,
+        zoom_seed: i64,
+        (min_y, max_y): (i32, i32),
+    ) -> Self {
         let uniform = uniform_cells(&noise, y_size);
+        let mut distinct = Vec::new();
+        add_distinct(&mut distinct, &noise);
         Self {
             min_quart,
             y_size,
             fiddle: corner_fiddles(zoom_seed, min_quart, y_size, &uniform),
             uniform,
             noise,
+            zoom_seed,
+            distinct,
             min_y,
-            max_y: min_y + height - 1,
+            max_y,
         }
     }
 

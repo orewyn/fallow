@@ -8,6 +8,7 @@ use super::bounds_ops::combine;
 use super::graph::Graph;
 use super::interval::Interval;
 use super::node::{Id, Node};
+use super::sampled::Sampled;
 use super::sampler::Sampler;
 use super::volume_eval::Values;
 use crate::volume::Volume;
@@ -22,6 +23,8 @@ pub struct Bounds {
     pub(super) unsampled: bool,
     /// The exact values of each node that does not depend on Y, over one layer of a grid.
     pub(super) layers: BTreeMap<(Id, i32), (Volume, Values)>,
+    /// What was sampled for any node, which the next one starts from.
+    pub(super) sampled: Sampled,
 }
 
 impl Bounds {
@@ -34,6 +37,7 @@ impl Bounds {
             corners: BTreeMap::new(),
             unsampled: false,
             layers: BTreeMap::new(),
+            sampled: Sampled::default(),
         }
     }
 
@@ -45,6 +49,22 @@ impl Bounds {
             unsampled: true,
             ..Self::new(sampler, volume)
         }
+    }
+
+    /// Takes over the noises that others sampled over the same chunk.
+    pub(crate) fn take_noises(&mut self, from: &mut Sampled) {
+        self.sampled.take_noises(from);
+    }
+
+    /// Gives the noises back, with those that were sampled here.
+    pub(crate) fn give_noises(&mut self, into: &mut Sampled) {
+        into.take_noises(&mut self.sampled);
+    }
+
+    /// What was sampled on the way, for whoever samples the same function over the same
+    /// chunk next.
+    pub(crate) fn into_sampled(self) -> Sampled {
+        self.sampled
     }
 
     /// A number that no value in `cell` exceeds.

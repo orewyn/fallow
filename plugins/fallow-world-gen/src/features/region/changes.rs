@@ -5,8 +5,10 @@ use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 use orewyn::chunks::Compound;
 
-use super::{ChunkData, StructureEntity};
+use super::{ChunkData, Journal, StructureEntity};
 use crate::features::registry::State;
+
+mod wire;
 
 /// The blocks, block entities and notes that differ, and the post processing marks and
 /// entities that were added.
@@ -43,7 +45,7 @@ pub(crate) struct Before {
 impl ChunkData {
     /// Starts to record what is written into this chunk.
     pub(crate) fn begin(&mut self) -> Before {
-        self.journal = Some(Vec::new());
+        self.journal = Some(Journal::default());
         Before {
             post_process: self.post_process.len(),
             block_entities: self.block_entities.clone(),
@@ -59,7 +61,7 @@ impl ChunkData {
         if let Some(journal) = &mut self.journal
             && old != state
         {
-            journal.push((u32::try_from(at).unwrap_or(u32::MAX), old));
+            journal.note(self.states.len(), at, old);
         }
         old
     }
@@ -67,11 +69,9 @@ impl ChunkData {
     /// The states that differ from those at [`Self::begin`], by index. It costs as much as
     /// was written, however large the chunk is.
     fn written(&mut self) -> Vec<(u32, State)> {
-        let mut journal = self.journal.take().unwrap_or_default();
-        // Stable, so the first of each index keeps the state from before the first write.
-        journal.sort_by_key(|(at, _)| *at);
-        journal.dedup_by_key(|(at, _)| *at);
+        let journal = self.journal.take().unwrap_or_default();
         let mut written: Vec<_> = journal
+            .into_sorted()
             .into_iter()
             .filter_map(|(at, old)| {
                 let new = *self.states.get(usize::try_from(at).ok()?)?;
@@ -164,7 +164,7 @@ mod tests {
         after.entities.push(StructureEntity::ItemFrame {
             block: [1, 2, 3],
             facing: 3,
-            item: "minecraft:elytra",
+            item: "minecraft:elytra".into(),
         });
         let changes = after.finish(mark);
         before.apply(&changes);

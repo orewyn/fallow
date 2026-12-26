@@ -1,7 +1,8 @@
 //! The entities that structures place, the only ones that generation writes
 //! ([ADR i0193](https://github.com/orewyn/orewyn/blob/main/docs/adr/i0193-one-list-of-structure-entities.md)).
 
-use alloc::borrow::ToOwned as _;
+use alloc::borrow::{Cow, ToOwned as _};
+use alloc::string::ToString as _;
 use orewyn::chunks::{Compound, Tag};
 
 use super::{ChunkData, Region};
@@ -14,7 +15,7 @@ pub enum StructureEntity {
         /// The block of its rail.
         at: [i32; 3],
         /// The name of its loot table.
-        loot_table: &'static str,
+        loot_table: Cow<'static, str>,
         /// The seed of its loot.
         seed: i64,
     },
@@ -25,7 +26,7 @@ pub enum StructureEntity {
         /// The side it faces, 0 (down) to 5 (east).
         facing: u8,
         /// The name of the item in it.
-        item: &'static str,
+        item: Cow<'static, str>,
     },
     /// An armour stand of a structure template.
     ArmorStand {
@@ -63,20 +64,20 @@ impl StructureEntity {
     pub(crate) fn saved(&self) -> ([i32; 3], Compound) {
         let block = self.block();
         let [x, y, z] = block.map(f64::from);
-        let saved = match *self {
+        let saved = match self {
             Self::ChestCart {
                 loot_table, seed, ..
             } => data(
                 "minecraft:chest_minecart",
                 [x + 0.5, y + 0.5, z + 0.5],
                 [
-                    ("LootTable", Tag::String(loot_table.into())),
-                    ("LootTableSeed", Tag::Long(seed)),
+                    ("LootTable", Tag::String(loot_table.to_string())),
+                    ("LootTableSeed", Tag::Long(*seed)),
                 ],
             ),
             Self::ItemFrame { facing, item, .. } => {
                 let stack = Compound::from([
-                    ("id".into(), Tag::String(item.into())),
+                    ("id".into(), Tag::String(item.to_string())),
                     ("count".into(), Tag::Int(1)),
                 ]);
                 data(
@@ -94,10 +95,10 @@ impl StructureEntity {
                 [x + 0.5, y, z + 0.5],
                 [(
                     "Rotation",
-                    Tag::List(vec![Tag::Float(yaw), Tag::Float(0.0)]),
+                    Tag::List(vec![Tag::Float(*yaw), Tag::Float(0.0)]),
                 )],
             ),
-            Self::ArmorStand { ref nbt, .. } | Self::Mob { ref nbt, .. } => nbt.clone(),
+            Self::ArmorStand { nbt, .. } | Self::Mob { nbt, .. } => nbt.clone(),
         };
         (block, saved)
     }

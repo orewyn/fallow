@@ -8,9 +8,8 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::Chunk;
 
-use super::convert::MAPS;
 use super::half_made::half_made;
-use super::memo::State;
+use super::served::{region_blocks, served_heightmaps};
 use super::{Local, VanillaGenerator, convert, order, saved};
 use crate::features::{ChunkChanges, ChunkData, Decoration, PackedChunk};
 
@@ -57,7 +56,7 @@ impl VanillaGenerator {
     }
 
     /// The chunk at `pos` as the terrain step leaves it.
-    fn undecorated(
+    pub(super) fn undecorated(
         &self,
         local: &Local,
         structures: bool,
@@ -66,8 +65,20 @@ impl VanillaGenerator {
         if let Some(old) = self.old_chunk(pos) {
             return Ok(local.world.borrow().stored(&old.chunk));
         }
+        let packed = self.packed(local, structures, pos)?;
+        let states = local.world.borrow_mut().spare_states();
+        Ok(packed.unpack(states))
+    }
+
+    /// The terrain of the chunk at `pos`, which the current version generates.
+    pub(super) fn packed(
+        &self,
+        local: &Local,
+        structures: bool,
+        pos: (i32, i32),
+    ) -> Result<Arc<PackedChunk>, String> {
         let key = (local.seed, structures, pos);
-        let packed = self.terrain.get_or_make(key, || {
+        self.terrain.get_or_make(&local.share, key, || {
             let world = local.world.borrow();
             let terrain = world.terrain();
             let around = self.shaping(local, terrain, pos)?;
@@ -75,8 +86,7 @@ impl VanillaGenerator {
                 .generate_bearded(pos.0, pos.1, around.beard.as_ref())
                 .map_err(|e| format!("{} chunk {} {}: {e}", self.stem.id, pos.0, pos.1))?;
             Ok(PackedChunk::new(&world.undecorated(pos, &buffer, biomes)))
-        })?;
-        Ok(packed.unpack())
+        })
     }
 
     /// The decorations of the chunks `of`, in the order of `of`.
@@ -91,70 +101,26 @@ impl VanillaGenerator {
             .collect()
     }
 
-    /// Makes what is missing for the decorations of `of`, taking whatever is ready and that no
-    /// other worker is making, so that workers that need the same decorations share the work and
-    /// do not queue for it. This only orders the work: [`Self::decoration`] would make it too.
-    fn share_work(
-        &self,
-        local: &Local,
-        structures: bool,
-        of: Vec<(i32, i32)>,
-    ) -> Result<(), String> {
-        let state = |pos: (i32, i32)| self.decorations.state(&(local.seed, structures, pos));
-        let mut missing = Vec::new();
-        let mut seen = BTreeSet::new();
-        let mut open = of;
-        while let Some(pos) = open.pop() {
-            if seen.insert(pos) && state(pos) != State::Made {
-                missing.push(pos);
-                open.extend(order::before(pos));
-            }
-        }
-        while !missing.is_empty() {
-            let mut made = false;
-            for pos in &missing {
-                let ready = state(*pos) == State::Missing
-                    && order::before(*pos).iter().all(|p| state(*p) == State::Made);
-                if ready {
-                    self.decoration(local, structures, *pos)?;
-                    made = true;
-                }
-            }
-            missing.retain(|pos| state(*pos) != State::Made);
-            // Nothing is ready: wait for one that another worker is making.
-            if let Some(pos) = missing
-                .iter()
-                .find(|p| !made && state(**p) == State::Making)
-            {
-                self.decoration(local, structures, *pos)?;
-            } else if !made {
-                // One was dropped as it was made: the caller makes it when it asks.
-                break;
-            }
-        }
-        Ok(())
-    }
-
     /// What decorating the chunk at `pos` changes. It depends on the decorations that come
     /// before it around it, and so on those before them; each is made once.
-    fn decoration(
+    pub(super) fn decoration(
         &self,
         local: &Local,
         structures: bool,
         pos: (i32, i32),
     ) -> Result<Arc<Decoration>, String> {
         let key = (local.seed, structures, pos);
-        self.decorations.get_or_make(key, || {
+        self.decorations.get_or_make(&local.share, key, || {
             if self.old_chunk(pos).is_some_and(|old| !half_made(&old)) {
                 return Ok(Decoration::none());
             }
             let earlier = self.decorations(local, structures, order::before(pos))?;
-            let around = order::writers(pos)
-                .into_iter()
-                .map(|at| Ok((at, self.undecorated(local, structures, at)?)))
-                .collect::<Result<Vec<_>, String>>()?;
+            // Before the chunks are unpacked, so that they take the buffers of the last ones.
+            local.world.borrow_mut().clear();
+            // Before the chunks are unpacked, so that they take the buffers of the last ones.
+            local.world.borrow_mut().clear();
+            let around = self.terrains(local, structures, order::writers(pos))?;
             let mut world = local.world.borrow_mut();
-            world.clear();
             for (at, terrain) in around {
                 world.load(at, terrain, changes(&earlier, at));
             }
@@ -175,13 +141,10 @@ impl VanillaGenerator {
         let (cx, cz) = pos;
         self.share_work(local, structures, order::writers(pos))?;
         let writers = self.decorations(local, structures, order::writers(pos))?;
+        local.world.borrow_mut().clear();
         let terrain = self.undecorated(local, structures, pos)?;
-        let beside = beside(changes(&writers, pos), pos)
-            .into_iter()
-            .map(|at| Ok((at, self.undecorated(local, structures, at)?)))
-            .collect::<Result<Vec<_>, String>>()?;
+        let beside = self.terrains(local, structures, beside(changes(&writers, pos), pos))?;
         let mut world = local.world.borrow_mut();
-        world.clear();
         world.load(pos, terrain, changes(&writers, pos));
         // ponytail: a chunk beside this one gets the decorations that also write into this one,
         // not its other writers, so a support that only those place is missed. Upgrade path:
@@ -193,25 +156,19 @@ impl VanillaGenerator {
         let air = self.blocks.state_id("minecraft:air", &[]).ok_or("no air")?;
         let extent = chunk.dimension;
         let heights = extent.min_y..=extent.min_y + extent.height - 1;
-        // Feature states are the block state IDs of the vanilla report.
-        convert::states_into(chunk, heights, air, |x, y, z| Ok(world.state(x, y, z)))?;
         let data = world
             .region()
             .chunk(pos)
             .ok_or_else(|| format!("{id}: chunk {cx} {cz} was not generated"))?;
+        region_blocks(chunk, heights, air, &world, data)?;
         convert::biomes(chunk, data.biomes(), &self.biomes)?;
         saved::block_entities(chunk, data);
-        for (kind, map) in MAPS {
-            let heights = world
-                .region()
-                .fresh_heights(pos, map)
-                .ok_or_else(|| format!("{id}: no heights for chunk {cx} {cz}"))?;
-            let mut out = [0_u16; 256];
-            for (to, from) in out.iter_mut().zip(heights) {
-                *to = u16::try_from(from).unwrap_or(0);
-            }
-            chunk.heightmaps.set_map(kind, out);
-        }
+        served_heightmaps(chunk, &mut world, pos)
+            .ok_or_else(|| format!("{id}: no heights for chunk {cx} {cz}"))?;
+        let data = world
+            .region()
+            .chunk(pos)
+            .ok_or_else(|| format!("{id}: chunk {cx} {cz} was not generated"))?;
         // The structure data of this chunk is saved with it, whether or not its terrain is kept.
         chunk.opaque.clear();
         if let Some(near) = self.saved(local, world.terrain(), pos, Some(data))? {

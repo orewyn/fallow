@@ -11,7 +11,7 @@ use super::library::Library;
 use super::promote::promote;
 use super::region::{ChunkData, Region, Shared};
 use super::registry::{State, StateRegistry};
-use crate::biome::ChunkBiomes;
+use crate::biome::{ChunkBiomes, add_distinct};
 use crate::data::{DataError, WorldgenData};
 use crate::structure::{Beardifier, WorldStructures};
 use crate::terrain::{ChunkBuffer, TerrainGenerator};
@@ -46,6 +46,8 @@ pub struct FeatureWorld {
     decorated: BTreeSet<(i32, i32)>,
     /// The structures of the seed, in a world that has them.
     structures: Option<Arc<WorldStructures>>,
+    /// The state buffers of forgotten chunks, for the next ones ([`Self::spare_states`]).
+    spare: Vec<Vec<State>>,
 }
 
 impl FeatureWorld {
@@ -147,11 +149,7 @@ impl FeatureWorld {
         let mut distinct: Vec<Arc<str>> = Vec::new();
         for oz in -1..=1 {
             for ox in -1..=1 {
-                for b in &self.biomes[&(cx + ox, cz + oz)] {
-                    if !distinct.iter().any(|d| **d == **b) {
-                        distinct.push(Arc::clone(b));
-                    }
-                }
+                add_distinct(&mut distinct, &self.biomes[&(cx + ox, cz + oz)]);
             }
         }
         let placed = match &self.structures {

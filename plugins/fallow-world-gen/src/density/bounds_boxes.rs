@@ -5,6 +5,7 @@ use super::bounds::Bounds;
 use super::graph::Graph;
 use super::interval::Interval;
 use super::node::Id;
+use super::sampled::Sampled;
 use super::upscale::Upscale;
 use super::volume_eval::{Values, VolumeEval};
 use crate::math::java;
@@ -21,6 +22,14 @@ fn span(
     let first = java::index((lo - min).div_euclid(step).max(0));
     let last = java::index((lo + java::count(size) - 1 - min).div_euclid(step).max(0)) + 1;
     first.min(count - 1)..=last.min(count - 1)
+}
+
+/// The values of `id` over `volume`, from and into what is already sampled.
+fn sample(graph: &Graph, sampled: &mut Sampled, id: Id, volume: &Volume) -> Values {
+    let mut eval = VolumeEval::with_done(graph, core::mem::take(sampled));
+    let values = eval.get(id, volume);
+    *sampled = eval.into_done();
+    values
 }
 
 /// The range of the values at the grid points around `cell`.
@@ -66,10 +75,10 @@ impl Bounds {
         u: &Upscale,
         cell: &Volume,
     ) -> Interval {
-        let volume = self.volume;
+        let (volume, sampled) = (self.volume, &mut self.sampled);
         let (grid, values) = self.corners.entry(id).or_insert_with(|| {
             let grid = u.corner_grid(&volume);
-            let values = VolumeEval::new(graph).get(u.input, &grid);
+            let values = sample(graph, sampled, u.input, &grid);
             (grid, values)
         });
         around(grid, values, cell)
@@ -122,9 +131,10 @@ impl Bounds {
         cell: &Volume,
         grid: &Volume,
     ) -> Interval {
+        let sampled = &mut self.sampled;
         let (values_grid, values) = self.layers.entry((id, grid.step_x)).or_insert_with(|| {
             let layer = Volume { size_y: 1, ..*grid };
-            let values = VolumeEval::new(graph).get(id, &layer);
+            let values = sample(graph, sampled, id, &layer);
             (layer, values)
         });
         around(values_grid, values, cell)
