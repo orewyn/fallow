@@ -53,7 +53,7 @@ fn aquifer_matches_vanilla() {
                     let code = match aquifer.compute_substance(bx, by, bz, density) {
                         Cell::Solid => 0,
                         Cell::Block(b) if b.is_air() => 1,
-                        Cell::Block(b) if b.is("minecraft:water") => 2,
+                        Cell::Block(b) if b.is_water() => 2,
                         Cell::Block(_) => 3,
                     } + if aquifer.should_schedule_fluid_update() {
                         4
