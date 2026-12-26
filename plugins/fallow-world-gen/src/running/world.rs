@@ -1,14 +1,16 @@
 //! What the rules read of the running world.
 
-use fallow_world_gen::features::{Level, State, StateRegistry, Tags, flag};
+use crate::features::{Level, State, StateRegistry, Tags, flag};
 use orewyn::chunks::behaviour::{BlockView, Pos, Side};
 
-use crate::data::Data;
+use crate::running::Data;
 
 /// The data and a view of the world.
 #[derive(Clone, Copy)]
-pub(crate) struct World<'a> {
+pub struct World<'a> {
+    /// The vanilla data.
     pub data: &'a Data,
+    /// The running world.
     pub view: &'a dyn BlockView,
 }
 
@@ -32,6 +34,7 @@ impl Level for World<'_> {
 
 impl World<'_> {
     /// What stays where a block breaks: the water or lava in it, or air.
+    #[must_use]
     pub fn left(&self, state: State) -> State {
         let flags = self.data.registry.flags(state);
         if flags & flag::FLUID == 0 {
@@ -46,7 +49,15 @@ impl World<'_> {
         })
     }
 
+    /// Whether the biome at a position makes fire burn out faster.
+    #[must_use]
+    pub fn humid(&self, pos: Pos) -> bool {
+        let id = self.view.biome(pos).map(|id| id as usize);
+        id.is_some_and(|id| self.data.humid.get(id) == Some(&true))
+    }
+
     /// Whether rain falls on a block: vanilla's `isRainingAt`.
+    #[must_use]
     pub fn rains_at(&self, pos: Pos) -> bool {
         let [x, y, z] = pos;
         let climate = || {
@@ -67,58 +78,73 @@ impl World<'_> {
     }
 
     /// The state at a position; air where nothing is loaded.
+    #[must_use]
     pub fn get(&self, pos: Pos) -> State {
         self.view.state(pos).unwrap_or(self.data.air)
     }
 
+    /// The name of the block of a state.
+    #[must_use]
     pub fn name(&self, state: State) -> &str {
         self.data.registry.name(state)
     }
 
     /// Whether the block of a state is of the Java class.
+    #[must_use]
     pub fn is(&self, state: State, class: &str) -> bool {
         self.data.registry.is_class(state, class)
     }
 
     /// The value of a property, or an empty string.
+    #[must_use]
     pub fn prop(&self, state: State, key: &str) -> &str {
         self.data.registry.get(state, key).unwrap_or("")
     }
 
     /// The state with one property changed.
+    #[must_use]
     pub fn with(&self, state: State, key: &str, value: &str) -> State {
         self.data.registry.with(state, key, value)
     }
 
+    /// Whether a state has a flag.
+    #[must_use]
     pub fn flag(&self, state: State, flag: u64) -> bool {
         self.data.registry.has(state, flag)
     }
 
+    /// Whether the block of a state is in a block tag.
+    #[must_use]
     pub fn tagged(&self, state: State, tag: &str) -> bool {
         self.data.blocks.contains(tag, self.name(state))
     }
 
     /// Whether two states are of the same block.
+    #[must_use]
     pub fn same_block(&self, a: State, b: State) -> bool {
         self.data.registry.block_index(a) == self.data.registry.block_index(b)
     }
 
     /// Whether the face of a state on `side` is sturdy.
+    #[must_use]
     pub fn sturdy(&self, state: State, side: Side) -> bool {
         self.flag(state, 1 << (flag::STURDY_SHIFT + dir_index(side)))
     }
 
     /// Whether the face of a state on `side` supports the middle of a block.
+    #[must_use]
     pub fn center_sturdy(&self, state: State, side: Side) -> bool {
         self.flag(state, 1 << (flag::CENTER_SHIFT + dir_index(side)))
     }
 
     /// Whether the block next to `pos` on `side` gives a sturdy face toward `pos`.
+    #[must_use]
     pub fn sturdy_at(&self, pos: Pos, side: Side) -> bool {
         self.sturdy(self.get(side.from(pos)), side.opposite())
     }
 
     /// Whether the block at `pos` is a water source.
+    #[must_use]
     pub fn water_source(&self, pos: Pos) -> bool {
         let s = self.get(pos);
         self.flag(s, flag::FLUID_SOURCE) && !self.flag(s, flag::LAVA)

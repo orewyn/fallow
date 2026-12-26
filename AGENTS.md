@@ -9,7 +9,7 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | Path | What it is |
 |---|---|
 | `plugins/fallow-<part>` | One package for each part of the [parts table](docs/design/plugins.md#parts): `orewyn.toml`, `src/plugin.rs` and the rules of the part |
-| `crates/<name>` | Code that two or more plugins share, and nothing else (there is none yet: the first adds `crates/*` to the workspace members) |
+| `crates/<name>` | Code that two or more plugins share, and nothing else |
 | `plugins/fallow` | The package of every plugin: a manifest with every table, the `plugin.rs` of every part, and its tests |
 | `examples` | Plugins of another author that link the rules of a part |
 | `xtask` | Developer tasks: `check`, `merge`, the git hooks |

@@ -6,8 +6,8 @@ use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::{Cause, Change, Reaction, TickRandom};
 
 use super::Trees;
-use crate::level::World;
 use fallow_world_gen::features::{State, can_survive, flag};
+use fallow_world_gen::running::World;
 
 /// The block that ticks.
 #[derive(Clone, Copy)]

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["plugins/*", "examples/*", "xtask"]
+members = ["crates/*", "plugins/*", "examples/*", "xtask"]
 
 [workspace.package]
 version = "0.0.1"
@@ -15,7 +15,9 @@ publish = false
 [workspace.dependencies]
 allocation-counter = "0.8.1"
 anyhow = "1.0.105"
+fallow-blocks = { path = "crates/fallow-blocks" }
 fallow-copper = { path = "plugins/fallow-copper", features = ["library"] }
+fallow-fire = { path = "plugins/fallow-fire", features = ["library"] }
 fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
 fallow-growth = { path = "plugins/fallow-growth", features = ["library"] }
 fallow-hunger = { path = "plugins/fallow-hunger", features = ["library"] }

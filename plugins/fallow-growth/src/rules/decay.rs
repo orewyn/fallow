@@ -4,8 +4,8 @@ use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
 use super::{Cx, Dice, Growth, set};
-use crate::level::World;
 use fallow_world_gen::features::State;
+use fallow_world_gen::running::World;
 
 /// The distance from a log through leaves that a neighbour gives, 7 where it gives none.
 fn distance_of(w: &World<'_>, state: State) -> u32 {

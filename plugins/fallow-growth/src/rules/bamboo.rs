@@ -5,8 +5,8 @@ use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
 use super::{Cx, Dice, Growth, destroyed};
-use crate::level::World;
 use fallow_world_gen::features::State;
+use fallow_world_gen::running::World;
 
 const BAMBOO: &str = "minecraft:bamboo";
 

@@ -15,10 +15,7 @@ extern crate self as fallow_growth;
 #[cfg(not(feature = "library"))]
 mod plugin;
 
-mod data;
 mod growth;
-mod level;
 mod rules;
-mod world;
 
 pub use growth::Growth;

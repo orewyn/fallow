@@ -1,9 +1,24 @@
 //! The plugin `fallow:fire`, which this package and `plugins/fallow` compile.
-//! It holds no rules yet.
+
+use orewyn::blocks::Level;
+use orewyn::prelude::*;
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:fire")]
-pub(crate) struct Fire;
+#[derive(Default)]
+pub(crate) struct Fire {
+    rules: fallow_fire::Fire,
+}
 
 #[orewyn::handlers(id = "fallow:fire")]
-impl Fire {}
+impl Fire {
+    #[orewyn::scheduled_tick]
+    fn burn(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.scheduled_tick(ctx, level, at);
+    }
+
+    #[orewyn::random_tick]
+    fn light(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.random_tick(ctx, level, at);
+    }
+}

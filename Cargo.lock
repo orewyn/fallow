@@ -867,6 +867,7 @@ name = "fallow"
 version = "0.0.1"
 dependencies = [
  "fallow-copper",
+ "fallow-fire",
  "fallow-growth",
  "fallow-hunger",
  "fallow-loot",
@@ -884,6 +885,13 @@ dependencies = [
 
 [[package]]
 name = "fallow-archaeology"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-blocks"
 version = "0.0.1"
 dependencies = [
  "orewyn-sdk",
@@ -945,6 +953,8 @@ dependencies = [
 name = "fallow-fire"
 version = "0.0.1"
 dependencies = [
+ "fallow-blocks",
+ "fallow-world-gen",
  "orewyn-sdk",
 ]
 
@@ -960,6 +970,7 @@ dependencies = [
 name = "fallow-growth"
 version = "0.0.1"
 dependencies = [
+ "fallow-blocks",
  "fallow-world-gen",
  "orewyn-sdk",
  "serde_json",

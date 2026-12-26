@@ -1,16 +1,23 @@
-//! The running world as the rules read it, over the public SDK, and what they answer.
+//! What the parts that claim blocks share: the running world as vanilla's rules read it, over
+//! the public SDK, and what they answer.
+#![no_std]
+#![forbid(unsafe_code)]
+
+extern crate alloc;
 
 use alloc::format;
 use core::cell::RefCell;
 
 use orewyn::blocks::Level;
 use orewyn::chunks::behaviour::{BlockView, Effect, Pos};
-use orewyn::chunks::game_rules::{GameRules, RuleValue, SPREAD_VINES};
+use orewyn::chunks::game_rules::{
+    FIRE_SPREAD_RADIUS_AROUND_PLAYER, GameRules, RuleValue, SPREAD_VINES,
+};
 use orewyn::chunks::ticks::Reaction;
 use orewyn::prelude::*;
 
-/// The block that ticks and the blocks around it.
-pub(crate) struct View<'a, 'l> {
+/// The block that ticks and the blocks around it, as a `BlockView`.
+pub struct View<'a, 'l> {
     world: WorldHandle,
     io: RefCell<(&'a mut Ctx, &'a mut Level<'l>)>,
 }
@@ -20,6 +27,7 @@ const fn place([x, y, z]: Pos) -> BlockPos {
 }
 
 impl<'a, 'l> View<'a, 'l> {
+    /// The view of the world of `level`.
     pub fn new(ctx: &'a mut Ctx, level: &'a mut Level<'l>) -> Self {
         Self {
             world: level.world(),
@@ -70,10 +78,14 @@ impl BlockView for View<'_, '_> {
 
     fn game_rules(&self) -> GameRules {
         let mut rules = GameRules::default();
-        let name = SPREAD_VINES.rule().id();
-        let value = self.ctx(|ctx| ctx.game_rule(self.world, name));
-        if let Ok(value) = value.map(|v| v == "true") {
-            let _ = rules.set(SPREAD_VINES.rule(), RuleValue::Bool(value));
+        let vines = SPREAD_VINES.rule();
+        let fire = FIRE_SPREAD_RADIUS_AROUND_PLAYER.rule();
+        for rule in [vines, fire] {
+            let value = self.ctx(|ctx| ctx.game_rule(self.world, rule.id()));
+            let value = value.ok().and_then(|v| RuleValue::parse(rule, &v).ok());
+            if let Some(value) = value {
+                let _ = rules.set(rule, value);
+            }
         }
         rules
     }
@@ -81,7 +93,7 @@ impl BlockView for View<'_, '_> {
 
 /// Does what a rule answered. A plugin raises no block events, so what a rule offers as a
 /// change that can be cancelled is set at once.
-pub(crate) fn apply(ctx: &mut Ctx, level: &mut Level<'_>, reaction: Reaction) {
+pub fn apply(ctx: &mut Ctx, level: &mut Level<'_>, reaction: Reaction) {
     let changes = reaction.changes.into_iter().flat_map(|c| c.blocks);
     for (pos, state) in reaction.blocks.into_iter().chain(changes) {
         report(ctx, level.set(place(pos), BlockState(state)));
