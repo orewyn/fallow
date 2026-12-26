@@ -12,11 +12,14 @@ use orewyn::chunks::{
 use super::VanillaGenerator;
 use crate::{math::java, stem::Stem};
 
+mod biomes;
 mod budget;
 mod cost;
 mod features;
 mod order;
+mod packed;
 mod reference;
+mod shared;
 
 fn setup() -> Option<(VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry)> {
     setup_stem(Stem::OVERWORLD)

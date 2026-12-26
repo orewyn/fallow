@@ -73,6 +73,11 @@ impl<K: Ord + Copy, V> Memo<K, V> {
         }
     }
 
+    /// Keeps a value that was made elsewhere, unless the key has one.
+    pub(super) fn insert(&self, key: K, value: V) {
+        self.cell(key).value.get_or_init(|| Ok(Arc::new(value)));
+    }
+
     fn cell(&self, key: K) -> Cell<V> {
         let mut inner = self.inner.lock();
         if let Some(cell) = inner.cells.get(&key) {

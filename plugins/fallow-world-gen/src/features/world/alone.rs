@@ -2,10 +2,16 @@
 //! keeps what each decoration changed and chooses what every chunk holds before the next one.
 
 use super::FeatureWorld;
+use crate::cache::Shareable;
 use crate::data::DataError;
 use crate::features::promote::promote;
-use crate::features::region::{ChunkChanges, ChunkData};
+use crate::features::region::{ChunkChanges, ChunkData, Region};
+use crate::features::registry::State;
+use crate::wire::{Reader, Writer};
 use alloc::vec::Vec;
+
+/// The most buffers that are kept: a decoration takes one for each of its 9 chunks.
+const SPARE: usize = 9;
 
 /// The 3 by 3 chunks around a chunk, as offsets from it.
 fn offsets() -> impl Iterator<Item = (i32, i32)> {
@@ -33,10 +39,37 @@ impl Decoration {
     }
 }
 
+impl Shareable for Decoration {
+    fn to_bytes(&self) -> Vec<u8> {
+        let mut to = Writer::default();
+        to.list(self.chunks.iter(), |to, chunk| chunk.write(to));
+        to.0
+    }
+
+    fn from_bytes(bytes: &[u8]) -> Option<Self> {
+        let chunks = Reader(bytes).list(ChunkChanges::read)?;
+        Some(Self { chunks })
+    }
+}
+
 impl FeatureWorld {
-    /// Forgets every chunk.
+    /// Forgets every chunk, and keeps the state buffers of some for the next ones.
     pub fn clear(&mut self) {
-        self.retain(|_| false);
+        let dropped = self.region.drain().map(ChunkData::into_states);
+        self.spare.extend(dropped);
+        self.spare.truncate(SPARE);
+        self.biomes.clear();
+        self.decorated.clear();
+    }
+
+    /// A buffer for the states of a chunk, that of a forgotten one when there is one. What it
+    /// holds is of no use: write all of it.
+    pub(crate) fn spare_states(&mut self) -> Vec<State> {
+        self.spare.pop().unwrap_or_default()
+    }
+
+    pub(crate) fn region_mut(&mut self) -> &mut Region {
+        &mut self.region
     }
 
     /// Adds the chunk at `pos`: its terrain, then what `earlier` decorations changed in it, in

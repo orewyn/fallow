@@ -18,3 +18,5 @@ Until the copies of the generator share their work ([#103](https://github.com/or
 ## Use it from another plugin
 
 `contract::Generators` is the whole generator behind `orewyn:world-gen/api`; hand the four functions of the contract on to it, as [the plugin](src/plugin.rs) does. Its parts are public too: `terrain::TerrainGenerator`, `provider::VanillaGenerator` and `features::FeatureWorld`. The plugin needs the permission `host:vanilla-data/read`.
+
+The copies of the plugin, one for each generation thread, share what they compute. `Generators::sharing` takes a `cache::Cache` for that; [the plugin](src/plugin.rs) implements it with `orewyn::cache`, which needs `host:cache/use`. Without it each copy computes its own.

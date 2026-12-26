@@ -11,6 +11,7 @@ use super::interval::Interval;
 use super::java_float::clamp;
 use super::node::{Binary, Id, Node};
 use super::ops;
+use super::sampled::Sampled;
 use super::volume_eval::{Values, VolumeEval};
 use crate::volume::Volume;
 use alloc::vec::Vec;
@@ -30,13 +31,13 @@ pub(super) struct CellEval<'g> {
 }
 
 impl<'g> CellEval<'g> {
-    pub(super) fn new(graph: &'g Graph, volume: Volume) -> Self {
+    pub(super) fn new(graph: &'g Graph, volume: Volume, sampled: Sampled) -> Self {
         Self {
             graph,
             volume,
             cell: volume,
             number: 0,
-            whole: VolumeEval::new(graph),
+            whole: VolumeEval::with_done(graph, sampled),
             corners: vec![None; graph.len()],
             bounds: vec![None; graph.len()],
             values: vec![Vec::new(); graph.len()],

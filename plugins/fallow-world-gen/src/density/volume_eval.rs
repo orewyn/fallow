@@ -2,7 +2,6 @@
 //! each volume it is asked for, and a node that does not depend on Y on one layer only.
 
 use crate::math::java;
-use alloc::collections::BTreeMap;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::ptr;
@@ -13,24 +12,31 @@ use super::misc::FindTop;
 use super::node::{Blend, Id, Node, NoiseRef};
 use super::ops;
 use super::point::PointEval;
+use super::sampled::Sampled;
 use crate::noise::Noise;
 use crate::volume::Volume;
 
 /// The values of one node over one volume, shared by every parent.
 pub(super) type Values = Arc<[f32]>;
 
-/// The evaluator of one call. It caches buffers, so it serves one graph only.
+/// The evaluator of one graph. It caches buffers, so it serves that graph only.
 pub(super) struct VolumeEval<'g> {
     graph: &'g Graph,
-    done: BTreeMap<(Id, Volume), Values>,
+    done: Sampled,
 }
 
 impl<'g> VolumeEval<'g> {
     pub(super) fn new(graph: &'g Graph) -> Self {
-        Self {
-            graph,
-            done: BTreeMap::new(),
-        }
+        Self::with_done(graph, Sampled::default())
+    }
+
+    /// With what an evaluator of the same graph has computed.
+    pub(super) fn with_done(graph: &'g Graph, done: Sampled) -> Self {
+        Self { graph, done }
+    }
+
+    pub(super) fn into_done(self) -> Sampled {
+        self.done
     }
 
     pub(super) fn is_of(&self, graph: &Graph) -> bool {
@@ -39,21 +45,27 @@ impl<'g> VolumeEval<'g> {
 
     /// The values of node `id`, laid out by `volume`.
     pub(super) fn get(&mut self, id: Id, volume: &Volume) -> Values {
-        if let Some(values) = self.done.get(&(id, *volume)) {
+        if let Some(values) = self.done.nodes.get(&(id, *volume)) {
             return Arc::clone(values);
         }
-        let values = if self.graph.y_free(id) && volume.size_y > 1 {
-            let layer = Volume {
-                size_y: 1,
-                min_y: 0,
-                step_y: 1,
-                ..*volume
-            };
-            ops::repeat_layer(&self.get(id, &layer), volume.size_y)
+        // What does not depend on Y has one key, whichever Ys are asked for.
+        let layer = Volume {
+            size_y: 1,
+            min_y: 0,
+            step_y: 1,
+            ..*volume
+        };
+        let values = if self.graph.y_free(id) && *volume != layer {
+            let flat = self.get(id, &layer);
+            if volume.size_y == 1 {
+                flat
+            } else {
+                ops::repeat_layer(&flat, volume.size_y)
+            }
         } else {
             self.compute(id, volume)
         };
-        self.done.insert((id, *volume), Arc::clone(&values));
+        self.done.nodes.insert((id, *volume), Arc::clone(&values));
         values
     }
 
@@ -193,12 +205,26 @@ impl<'g> VolumeEval<'g> {
         volume: &Volume,
     ) -> Values {
         if shifts.iter().all(Option::is_none) {
+            let key = (
+                Arc::as_ptr(&noise.0).addr(),
+                [xz_scale.to_bits(), y_scale.to_bits()],
+                *volume,
+            );
+            if let Some(values) = self.done.noises.get(&key) {
+                return Arc::clone(values);
+            }
+            #[cfg(test)]
+            super::noise_log::record(noise, (xz_scale, y_scale), shifts, volume);
             let mut out = vec![0.0; volume.size()];
             noise
                 .0
                 .add_to_volume(&mut out, volume, xz_scale, y_scale, 1.0);
-            return out.into();
+            let values: Values = out.into();
+            self.done.noises.insert(key, Arc::clone(&values));
+            return values;
         }
+        #[cfg(test)]
+        super::noise_log::record(noise, (xz_scale, y_scale), shifts, volume);
         let [sx, sy, sz] = shifts.map(|s| s.map(|s| self.get(s, volume)));
         let at = |s: &Option<Values>, i: usize| s.as_ref().map_or(0.0, |b| f64::from(b[i]));
         let mut i = 0;
