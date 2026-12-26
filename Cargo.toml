@@ -22,6 +22,7 @@ fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
 fallow-growth = { path = "plugins/fallow-growth", features = ["library"] }
 fallow-hunger = { path = "plugins/fallow-hunger", features = ["library"] }
 fallow-loot = { path = "plugins/fallow-loot", features = ["library"] }
+fallow-redstone = { path = "plugins/fallow-redstone", features = ["library"] }
 fallow-statistics = { path = "plugins/fallow-statistics", features = ["library"] }
 fallow-world-gen = { path = "plugins/fallow-world-gen", features = ["library"] }
 libm = "0.2.16"

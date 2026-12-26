@@ -13,7 +13,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
 | `fallow-sculk` | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
-| `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | |
+| `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
 | `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
@@ -28,7 +28,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-archaeology` | `fallow:archaeology` | Brushing suspicious sand and gravel | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | |
 
-`fallow-growth` and `fallow-fire` link the block states, the tree features and the view of a running world of `fallow-world-gen`, not its plugin, so each still runs alone. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
+`fallow-growth` and `fallow-fire` link the block states, the tree features and the view of a running world of `fallow-world-gen`, not its plugin, so each still runs alone. `fallow-redstone` links its data files in the same way. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
 [`fallow-statistics`](../../plugins/fallow-statistics) replaces orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; its README lists what the SDK does not let it count yet ([ADR i0025](../adr/i0025-statistics-count-from-events.md)).
 
@@ -39,6 +39,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 [`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces orewyn's rules for those hooks with no `[plugins]` key; its README lists what orewyn still does.
 
 [`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what orewyn still does.
+
+[`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what orewyn still does.
 
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
