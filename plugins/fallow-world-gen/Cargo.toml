@@ -21,6 +21,7 @@ public-api = true
 library = []
 
 [dependencies]
+fallow-random.workspace = true
 libm.workspace = true
 md-5.workspace = true
 # A generator reads the vanilla data, which needs a world-aware world, and the block report.

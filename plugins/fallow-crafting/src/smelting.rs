@@ -1,10 +1,12 @@
 //! Cooking in furnaces as vanilla's data says it.
 
-use alloc::collections::{BTreeMap, BTreeSet};
+use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use serde::Deserialize;
+
+use crate::tags::Tags;
 
 #[derive(Deserialize)]
 struct Header {
@@ -31,11 +33,6 @@ enum Choices {
 struct Outcome {
     id: String,
     count: Option<u8>,
-}
-
-#[derive(Deserialize)]
-struct TagFile {
-    values: Vec<String>,
 }
 
 /// The kind of furnace, which cooks its own recipes.
@@ -90,7 +87,7 @@ pub struct Cooked {
 pub struct Smelting {
     /// By furnace and ingredient: an item, or a tag with its `#`.
     recipes: BTreeMap<(Furnace, String), Cooked>,
-    tags: BTreeMap<String, BTreeSet<String>>,
+    tags: Tags,
 }
 
 impl Smelting {
@@ -125,12 +122,8 @@ impl Smelting {
     /// yet.
     #[must_use]
     pub fn missing_tag(&self) -> Option<&str> {
-        let named = self.recipes.keys().map(|(_, choice)| choice);
-        let nested = self.tags.values().flatten();
-        named
-            .chain(nested)
-            .find(|c| c.starts_with('#') && !self.tags.contains_key(*c))
-            .map(String::as_str)
+        let named = self.recipes.keys().map(|(_, choice)| choice.as_str());
+        self.tags.missing(named)
     }
 
     /// Gives the tag `tag`, with its `#`, the values of its file of vanilla's data.
@@ -139,18 +132,7 @@ impl Smelting {
     ///
     /// The file is no tag.
     pub fn add_tag(&mut self, tag: &str, json: &[u8]) -> Result<(), crate::Error> {
-        let file: TagFile = serde_json::from_slice(json)?;
-        self.tags
-            .insert(tag.into(), file.values.into_iter().collect());
-        Ok(())
-    }
-
-    fn holds(&self, choice: &str, item: &str) -> bool {
-        choice == item
-            || self
-                .tags
-                .get(choice)
-                .is_some_and(|tag| tag.iter().any(|value| self.holds(value, item)))
+        self.tags.add(tag, json)
     }
 
     /// What `item` becomes in `furnace`.
@@ -158,7 +140,7 @@ impl Smelting {
     pub fn cook(&self, furnace: Furnace, item: &str) -> Option<&Cooked> {
         self.recipes
             .iter()
-            .find(|((at, choice), _)| *at == furnace && self.holds(choice, item))
+            .find(|((at, choice), _)| *at == furnace && self.tags.holds(choice, item))
             .map(|(_, cooked)| cooked)
     }
 }

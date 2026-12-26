@@ -1,5 +1,7 @@
 //! The part in an instance: a claimed stand brews only what the plugin answers.
 
+mod enchanting;
+
 use orewyn::test::{Action, Face, Scenario};
 
 #[test]

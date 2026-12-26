@@ -1,0 +1,16 @@
+[package]
+name = "fallow-random"
+description = "Java's 48-bit random generator, which the parts that repeat vanilla's draws share."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Libraries of other authors take the generator from the parts that use it.
+[package.metadata.standards]
+public-api = true
+
+[lints]
+workspace = true
