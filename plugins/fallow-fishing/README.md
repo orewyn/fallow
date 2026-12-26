@@ -7,7 +7,13 @@
 
 by orewyn
 
-The library of the part `fallow-fishing`: the rules of bites and catches, as vanilla has them. It is `no_std` on the orewyn SDK and exports no plugin, so any plugin can link it.
+The part `fallow-fishing`: the plugin `fallow:fishing` and the rules of bites and catches, as vanilla has them. It is `no_std` on the orewyn SDK.
+
+A plugin of yours links the rules alone with the feature `library`, which leaves `fallow:fishing` out:
+
+```toml
+fallow-fishing = { git = "https://github.com/orewyn/fallow", features = ["library"] }
+```
 
 | Call | Rule |
 |---|---|
@@ -28,4 +34,4 @@ if line.tick(around, open, &mut random) == fallow_fishing::Sign::Bite {
 
 [`examples/fishing`](../../examples/fishing) is a whole plugin that does this.
 
-The plugin `fallow:fishing` in [`plugins/fallow-fishing`](../../plugins/fallow-fishing) does nothing yet: the SDK does not tell a plugin about the bobber of a fishing rod, so it cannot show a bite or give a catch ([ADR i0027](../../docs/adr/i0027-fishing-rules-before-the-rod.md)).
+The plugin `fallow:fishing` does nothing yet: the SDK does not tell a plugin about the bobber of a fishing rod, so it cannot show a bite or give a catch ([ADR i0027](../../docs/adr/i0027-fishing-rules-before-the-rod.md)).

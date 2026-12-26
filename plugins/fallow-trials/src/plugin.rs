@@ -1,7 +1,5 @@
 //! The plugin `fallow:trials`, which this package and `plugins/fallow` compile.
-//! It holds no rule: those belong in the library.
-
-use fallow_trials as _;
+//! It holds no rules yet.
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:trials")]

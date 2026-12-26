@@ -15,7 +15,7 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 | Complexity | the same step | A complexity of 20 per hand-written function ([Simplicity](#simplicity)) |
 | Copies | the same step | No block of 12 or more equal lines of code in two places of a crate ([Simplicity](#simplicity)) |
 | Unused code | the same step | No `pub` item and no dependency that nothing names ([Simplicity](#simplicity)) |
-| Parts | the same step | Every part has its library, its plugin and its tables in the package `fallow`; no library depends on a plugin crate, no part on a part its "Needs" does not list, and nothing on a product other than orewyn ([ADR i0004](../adr/i0004-the-layout-of-the-parts.md)) |
+| Parts | the same step | Every part has its package in `plugins/` and its tables in the package `fallow`; a crate in `crates/` has two or more plugins that use it and depends on none; no part depends on a part its "Needs" does not list, and nothing on a product other than orewyn ([ADR i0042](../adr/i0042-one-package-for-each-part.md)) |
 | Test layout | the same step | A crate's integration tests are one binary, `tests/it/`, and every file in it is compiled |
 | ADR numbers | the same step, `cargo xtask merge` | A new ADR is named `iNNNN-title.md` after its issue, then `iNNNN.2-title.md`; older ones keep `NNNN-title.md`; no two share a number |
 | Commit messages | the `commit-msg` hook | Conventional commits; a `fix:` changes a test |

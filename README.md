@@ -11,7 +11,7 @@ Vanilla features that a server runs without and a survival server wants.
 
 fallow is an [orewyn](https://github.com/orewyn/orewyn) plugin. What an instance needs in order to run stays in orewyn; what only a survival server wants belongs here, so that a minigame server can leave it out. [The boundary](docs/design/boundary.md) says what goes where, and [the plugins and libraries](docs/design/plugins.md) lists the parts.
 
-Status: world generation works in game, with `generator = "fallow:world-gen"` ([how](docs/design/plugins.md#the-generator)). The library of [fishing](crates/fallow-fishing) holds rules, but its plugin waits for the SDK. The other parts are still empty. Each part has its library in `crates/` and its plugin in `plugins/`, and `fallow` holds every plugin.
+Status: world generation works in game, with `generator = "fallow:world-gen"` ([how](docs/design/plugins.md#the-generator)). [Fishing](plugins/fallow-fishing) holds rules, but its plugin waits for the SDK. The other parts are still empty. Each part is one package in `plugins/`, and `fallow` holds every plugin.
 
 ## Develop
 
@@ -27,7 +27,7 @@ cargo install --git https://github.com/orewyn/orewyn orewyn --bin cargo-orewyn -
 
 The tests run a real instance, which needs Minecraft's data: the first `cargo xtask check --changed` extracts it into the SDK's checkout, which needs Java 25 or newer (`JAVA=<path>` picks it). `cargo orewyn test` in the folder of a plugin works after that.
 
-`cargo orewyn build` writes the packages to `target/orewyn/`. Copy `fallow.wasm` into the `plugins/` folder of an instance for every part, or `fallow-<part>-plugin.wasm` for one part. An instance that has both does not start.
+`cargo orewyn build` writes the packages to `target/orewyn/`. Copy `fallow.wasm` into the `plugins/` folder of an instance for every part, or `fallow-<part>.wasm` for one part (`fallow-world-gen-plugin.wasm` until it moves). An instance that has both does not start.
 
 ```sh
 cargo xtask check --changed

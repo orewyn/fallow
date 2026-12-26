@@ -860,25 +860,6 @@ dependencies = [
 name = "fallow"
 version = "0.0.1"
 dependencies = [
- "fallow-advancements",
- "fallow-archaeology",
- "fallow-commands",
- "fallow-copper",
- "fallow-crafting",
- "fallow-daylight",
- "fallow-fire",
- "fallow-fishing",
- "fallow-growth",
- "fallow-hunger",
- "fallow-loot",
- "fallow-maps",
- "fallow-mobs",
- "fallow-portals",
- "fallow-recipe-book",
- "fallow-redstone",
- "fallow-sculk",
- "fallow-statistics",
- "fallow-trials",
  "fallow-world-gen",
  "orewyn-sdk",
 ]
@@ -891,25 +872,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-advancements-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-advancements",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-archaeology"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-archaeology-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-archaeology",
  "orewyn-sdk",
 ]
 
@@ -921,25 +886,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-commands-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-commands",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-copper"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-copper-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-copper",
  "orewyn-sdk",
 ]
 
@@ -951,25 +900,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-crafting-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-crafting",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-daylight"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-daylight-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-daylight",
  "orewyn-sdk",
 ]
 
@@ -982,25 +915,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-example-one-library"
-version = "0.0.1"
-dependencies = [
- "fallow-growth",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-fire"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-fire-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-fire",
  "orewyn-sdk",
 ]
 
@@ -1013,25 +930,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-fishing-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-fishing",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-growth"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-growth-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-growth",
  "orewyn-sdk",
 ]
 
@@ -1043,25 +944,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-hunger-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-hunger",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-loot"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-loot-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-loot",
  "orewyn-sdk",
 ]
 
@@ -1073,25 +958,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-maps-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-maps",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-mobs"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-mobs-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-mobs",
  "orewyn-sdk",
 ]
 
@@ -1103,25 +972,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-portals-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-portals",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-recipe-book"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-recipe-book-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-recipe-book",
  "orewyn-sdk",
 ]
 
@@ -1133,25 +986,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-redstone-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-redstone",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-sculk"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-sculk-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-sculk",
  "orewyn-sdk",
 ]
 
@@ -1163,25 +1000,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-statistics-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-statistics",
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-trials"
 version = "0.0.1"
 dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-trials-plugin"
-version = "0.0.1"
-dependencies = [
- "fallow-trials",
  "orewyn-sdk",
 ]
 

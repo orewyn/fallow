@@ -1,5 +1,5 @@
 [package]
-name = "fallow-hunger-plugin"
+name = "fallow-hunger"
 description = "The plugin fallow:hunger."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-hunger.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

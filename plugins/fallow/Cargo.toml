@@ -13,25 +13,6 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-fallow-advancements.workspace = true
-fallow-archaeology.workspace = true
-fallow-commands.workspace = true
-fallow-copper.workspace = true
-fallow-crafting.workspace = true
-fallow-daylight.workspace = true
-fallow-fire.workspace = true
-fallow-fishing.workspace = true
-fallow-growth.workspace = true
-fallow-hunger.workspace = true
-fallow-loot.workspace = true
-fallow-maps.workspace = true
-fallow-mobs.workspace = true
-fallow-portals.workspace = true
-fallow-recipe-book.workspace = true
-fallow-redstone.workspace = true
-fallow-sculk.workspace = true
-fallow-statistics.workspace = true
-fallow-trials.workspace = true
 fallow-world-gen.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 

@@ -1,5 +1,5 @@
 [package]
-name = "fallow-growth-plugin"
+name = "fallow-growth"
 description = "The plugin fallow:growth."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-growth.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

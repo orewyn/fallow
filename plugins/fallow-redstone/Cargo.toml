@@ -1,5 +1,5 @@
 [package]
-name = "fallow-redstone-plugin"
+name = "fallow-redstone"
 description = "The plugin fallow:redstone."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-redstone.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

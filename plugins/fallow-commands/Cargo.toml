@@ -1,5 +1,5 @@
 [package]
-name = "fallow-commands-plugin"
+name = "fallow-commands"
 description = "The plugin fallow:commands."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-commands.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

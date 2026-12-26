@@ -26,51 +26,58 @@ fn the_parts_table_gives_what_each_part_needs() {
 }
 
 #[test]
-fn a_part_without_its_plugin_or_its_row_is_a_problem() {
+fn a_part_without_its_package_or_its_row_is_a_problem() {
     let members = [
-        member("fallow-fire", "crates/fallow-fire/", &[]),
-        member("fallow-fire-plugin", "plugins/fallow-fire/", &[]),
-        member("fallow-loot", "crates/fallow-loot/", &[]),
-        member("fallow-new", "crates/fallow-new/", &[]),
+        member("fallow-fire", "plugins/fallow-fire/", &[]),
+        member("fallow-new", "plugins/fallow-new/", &[]),
     ];
     let mut problems = Vec::new();
-    crates(&needs(DOC), &members, &mut problems);
+    layout(&needs(DOC), &members, &mut problems);
     assert_eq!(problems.len(), 2, "{problems:?}");
     assert!(problems[0].contains("plugins/fallow-loot/"), "{problems:?}");
     assert!(problems[1].contains("fallow-new"), "{problems:?}");
 }
 
 #[test]
+fn a_crate_is_only_for_code_that_two_plugins_share() {
+    let mut members = vec![
+        member("fallow-shared", "crates/fallow-shared/", &[]),
+        member("fallow-fire", "plugins/fallow-fire/", &["fallow-shared"]),
+        member("fallow-loot", "plugins/fallow-loot/", &[]),
+        member("fallow", "plugins/fallow/", &["fallow-shared"]),
+    ];
+    let problems = |members: &[Member]| {
+        let mut problems = Vec::new();
+        layout(&needs(DOC), members, &mut problems);
+        problems
+    };
+    assert!(problems(&members)[0].contains("crates/fallow-shared"));
+    members[2].deps.insert("fallow-shared".to_owned());
+    assert!(problems(&members).is_empty());
+}
+
+#[test]
 fn a_part_needs_only_what_its_row_lists() {
     let members = [
-        member("fallow-loot", "crates/fallow-loot/", &["fallow-fire"]),
-        member("fallow-fire", "crates/fallow-fire/", &["fallow-loot"]),
-        member(
-            "fallow-fire-plugin",
-            "plugins/fallow-fire/",
-            &["fallow-fire", "fallow-loot"],
-        ),
+        member("fallow-loot", "plugins/fallow-loot/", &["fallow-fire"]),
+        member("fallow-fire", "plugins/fallow-fire/", &["fallow-loot"]),
         member("fallow", "plugins/fallow/", &["fallow-fire", "fallow-loot"]),
     ];
     let mut problems = Vec::new();
     dependencies(&needs(DOC), &members, &mut problems);
-    assert_eq!(problems.len(), 2, "{problems:?}");
+    assert_eq!(problems.len(), 1, "{problems:?}");
 }
 
 #[test]
-fn a_library_does_not_depend_on_a_plugin() {
+fn a_shared_crate_does_not_depend_on_a_plugin() {
     let members = [
-        member(
-            "fallow-fire",
-            "crates/fallow-fire/",
-            &["fallow-fire-plugin"],
-        ),
-        member("fallow-fire-plugin", "plugins/fallow-fire/", &[]),
+        member("fallow-shared", "crates/fallow-shared/", &["fallow-fire"]),
+        member("fallow-fire", "plugins/fallow-fire/", &[]),
     ];
     let mut problems = Vec::new();
     dependencies(&needs(DOC), &members, &mut problems);
     assert_eq!(problems.len(), 1, "{problems:?}");
-    assert!(problems[0].contains("library"), "{problems:?}");
+    assert!(problems[0].contains("shared crate"), "{problems:?}");
 }
 
 #[test]

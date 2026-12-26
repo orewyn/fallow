@@ -1,7 +1,5 @@
 //! The plugin `fallow:redstone`, which this package and `plugins/fallow` compile.
-//! It holds no rule: those belong in the library.
-
-use fallow_redstone as _;
+//! It holds no rules yet.
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:redstone")]

@@ -1,5 +1,5 @@
 [package]
-name = "fallow-crafting-plugin"
+name = "fallow-crafting"
 description = "The plugin fallow:crafting."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-crafting.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

@@ -1,5 +1,5 @@
 [package]
-name = "fallow-trials-plugin"
+name = "fallow-trials"
 description = "The plugin fallow:trials."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-trials.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

@@ -1,5 +1,5 @@
 [package]
-name = "fallow-recipe-book-plugin"
+name = "fallow-recipe-book"
 description = "The plugin fallow:recipe-book."
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-fallow-recipe-book.workspace = true
 orewyn = { workspace = true, features = ["extension"] }
 
 [lints]

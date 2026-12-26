@@ -2,7 +2,7 @@
 
 > **orewyn is what every game needs. fallow is what makes it vanilla survival.**
 
-fallow is a set of optional plugins for [orewyn](https://github.com/orewyn/orewyn), and a library for each. An instance without fallow runs any minigame. An instance with it is a survival server.
+fallow is a set of optional plugins for [orewyn](https://github.com/orewyn/orewyn), whose rules other plugins can link. An instance without fallow runs any minigame. An instance with it is a survival server.
 
 **One question decides where a behaviour goes: would a minigame miss it?** If so, or if the client works it out by itself, it is orewyn's. If it exists only because vanilla survival has it, it is fallow's. orewyn's [What the core is](https://github.com/orewyn/orewyn/blob/main/docs/design/core.md) has the full table.
 
