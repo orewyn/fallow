@@ -88,8 +88,8 @@ fn generated_chunks_are_those_of_the_fingerprint() {
     assert_eq!(
         got,
         [
-            "e36b7080618459e70670982e5a1f65965b42ab324fbd435af11738c4e3dd6c3a",
-            "4ca323a38fb497deb3b6226b60fa7750f56be5be83b3d8b3f1973e290b924cd6",
+            "6aca80efe7f829430daa40feb1a6cca74b627c6a57e129302f8a482c90a2bd43",
+            "a2920815e8e70b36b4a593ed3a37d40cb195e0ca11390ee90f9bfbfb69ca07cf",
             "d565cc7c2df858924e8e71ee006e80e669189160fe5c654e363df95ac7009270",
         ]
     );
@@ -127,11 +127,26 @@ fn cost(setup: &Setup, at: i32, side: i32) -> Cost {
 }
 
 const SEED: i64 = 7;
-/// Allocations and bytes for each chunk of a fresh area of 6 by 6 chunks.
-const ALLOCATIONS: u64 = 35_200;
-const BYTES: u64 = 29_300_000;
+/// Where the fresh areas of 6 by 6 chunks start. A structure is laid out once, by whichever
+/// area reaches it first, so one area alone measures mostly where its structures are.
+const AREAS: [i32; 4] = [100, 200, 300, 400];
+/// Allocations and bytes for each chunk of those areas, on average.
+const ALLOCATIONS: u64 = 18_300;
+const BYTES: u64 = 18_800_000;
 /// Allocations for a chunk whose terrain and decorations are kept.
 const KEPT_ALLOCATIONS: u64 = 260;
+
+/// The mean cost of the [`AREAS`].
+fn mean_of_areas(setup: &Setup) -> Cost {
+    let costs = AREAS.map(|at| cost(setup, at, 6));
+    let mean = |of: fn(&Cost) -> u64| costs.iter().map(of).sum::<u64>() / 4;
+    Cost {
+        allocations: mean(|c| c.allocations),
+        bytes: mean(|c| c.bytes),
+        decorations: mean(|c| c.decorations),
+        terrains: mean(|c| c.terrains),
+    }
+}
 
 /// Work grows with the number of chunks and no faster, nothing is made twice, and a chunk
 /// stays within its budget of allocations. The first chunk builds the worker's generator.
@@ -140,7 +155,7 @@ fn the_work_of_a_chunk_stays_within_budget_and_grows_linearly() {
     let setup = required(Stem::OVERWORLD);
     serve(&setup, Dimension::OVERWORLD, SEED, (1000, 1000));
     let small = cost(&setup, 0, 3);
-    let large = cost(&setup, 100, 6);
+    let large = mean_of_areas(&setup);
     let again = cost(&setup, 100, 6);
     let report = format!("small {small:?}\nlarge {large:?}\nagain {again:?}");
     assert!(large.allocations <= ALLOCATIONS, "allocations\n{report}");

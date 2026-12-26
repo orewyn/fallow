@@ -1,22 +1,23 @@
 //! The order in which a served world decorates its chunks
 //! ([ADR 0370](https://github.com/orewyn/orewyn/blob/main/docs/adr/0370-served-chunks-are-decorated-once-in-a-colour-order.md)).
 //!
-//! Chunks have 9 colours, by `x mod 3` and `z mod 3`, and every chunk of one colour is decorated
-//! before any of the next. Two chunks of one colour are 3 apart, so their 3 by 3 chunks never
-//! meet, and the order between them does not matter.
+//! Chunks have 16 colours, by `x mod 4` and `z mod 4`, and every chunk of one colour is decorated
+//! before any of the next. Two chunks of one colour are 4 apart, so their 3 by 3 chunks never
+//! meet, and the order between them does not matter. The colours and their turns are those of
+//! [ADR i0106](../../../../docs/adr/i0106-sixteen-colours-of-decoration.md).
 
 use crate::math::java;
 use alloc::vec::Vec;
 
-/// The turn of each colour, indexed `(x mod 3) * 3 + z mod 3`: of all 9! orders, this one needs
-/// the fewest other decorations for one chunk (84).
-const TURNS: [u8; 9] = [0, 1, 2, 4, 5, 3, 7, 6, 8];
+/// The turn of each colour, indexed `(x mod 4) * 4 + z mod 4`. A served chunk needs at most 52
+/// other decorations; the best order of 9 colours needs 84.
+const TURNS: [u8; 16] = [2, 15, 14, 3, 5, 8, 9, 6, 7, 10, 11, 4, 1, 12, 13, 0];
 
 /// How far apart, in chunks, two decorations can be and still touch the same chunk.
 const REACH: i32 = 2;
 
 fn turn((x, z): (i32, i32)) -> u8 {
-    TURNS[java::index(x.rem_euclid(3) * 3 + z.rem_euclid(3))]
+    TURNS[java::index(x.rem_euclid(4) * 4 + z.rem_euclid(4))]
 }
 
 /// The chunks within `radius` of `pos`, in the order of their turns.
@@ -58,8 +59,8 @@ mod tests {
     }
 
     #[test]
-    fn one_chunk_needs_at_most_84_decorations() {
-        for pos in square((-7, 5), 1) {
+    fn one_chunk_needs_at_most_52_decorations() {
+        for pos in square((-7, 5), 2) {
             let mut seen = BTreeSet::new();
             let mut open = writers(pos);
             while let Some(next) = open.pop() {
@@ -67,7 +68,7 @@ mod tests {
                     open.extend(before(next));
                 }
             }
-            assert!(seen.len() <= 84, "{}", seen.len());
+            assert!(seen.len() <= 52, "{}", seen.len());
         }
     }
 }
