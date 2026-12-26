@@ -58,10 +58,12 @@ impl PackedChunk {
         }
     }
 
-    /// The chunk again, for decoration to write into.
+    /// The chunk again, for decoration to write into, with its states in the buffer `states`,
+    /// whose old contents are all dropped.
     #[must_use]
-    pub fn unpack(&self) -> ChunkData {
-        let mut states = Vec::with_capacity(self.sections.len() * SECTION);
+    pub fn unpack(&self, mut states: Vec<State>) -> ChunkData {
+        states.clear();
+        states.reserve_exact(self.sections.len() * SECTION);
         for section in &self.sections {
             match section {
                 Section::Uniform(state) => states.resize(states.len() + SECTION, *state),

@@ -46,6 +46,8 @@ pub struct FeatureWorld {
     decorated: BTreeSet<(i32, i32)>,
     /// The structures of the seed, in a world that has them.
     structures: Option<Arc<WorldStructures>>,
+    /// The state buffers of forgotten chunks, for the next ones ([`Self::spare_states`]).
+    spare: Vec<Vec<State>>,
 }
 
 impl FeatureWorld {

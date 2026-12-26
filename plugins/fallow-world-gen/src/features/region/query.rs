@@ -4,8 +4,7 @@ use crate::math::java;
 use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 
-use super::height::prime;
-use super::{Region, index};
+use super::{ChunkData, Region, index};
 use crate::features::heightmap::Heightmap;
 use crate::features::predicate::Dir;
 use crate::features::registry::{State, flag};
@@ -21,15 +20,6 @@ impl Region {
     #[must_use]
     pub fn is_air(&self, x: i32, y: i32, z: i32) -> bool {
         self.has(x, y, z, flag::AIR)
-    }
-
-    /// A heightmap of the chunk at `pos`, computed from its blocks as they are now: heights
-    /// above the lowest block, `z * 16 + x`.
-    #[must_use]
-    pub fn fresh_heights(&self, pos: (i32, i32), map: Heightmap) -> Option<Vec<i16>> {
-        let chunk = self.chunk(pos)?;
-        let [heights] = prime(&self.shared, &chunk.states, self.extent, [map]);
-        Some(heights)
     }
 
     /// `isFaceSturdy(level, pos, face)`.
@@ -82,6 +72,11 @@ impl Region {
         if let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) {
             chunk.write(index(min_y, x, y, z), state);
         }
+    }
+
+    /// Takes every chunk out of the region.
+    pub(crate) fn drain(&mut self) -> impl Iterator<Item = ChunkData> + use<> {
+        self.chunks.drain()
     }
 
     /// Keeps the chunks for which `keep` is true.

@@ -3,6 +3,7 @@
 use crate::fs::Path;
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::sync::Arc;
+use alloc::vec::Vec;
 
 use orewyn::chunks::Preset;
 
@@ -69,6 +70,7 @@ impl FeatureWorld {
             biomes: BTreeMap::new(),
             decorated: BTreeSet::new(),
             structures: None,
+            spare: Vec::new(),
         })
     }
 }

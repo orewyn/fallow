@@ -116,6 +116,22 @@ pub(super) fn states_into(
     mut state: impl FnMut(i32, i32, i32) -> Result<u32, String>,
 ) -> Result<(), String> {
     let (x0, z0) = (chunk.pos.x * 16, chunk.pos.z * 16);
+    sections_into(chunk, heights, air, |y0, ids| {
+        for (i, slot) in (0_i32..).zip(ids) {
+            *slot = state(x0 + (i & 15), y0 + (i >> 8), z0 + ((i >> 4) & 15))?;
+        }
+        Ok(())
+    })
+}
+
+/// As [`states_into`], but `fill` gives a whole chunk section at once: the one that starts at
+/// height `y0`, indexed `(y * 16 + z) * 16 + x`.
+pub(super) fn sections_into(
+    chunk: &mut Chunk,
+    heights: core::ops::RangeInclusive<i32>,
+    air: u32,
+    mut fill: impl FnMut(i32, &mut [u32]) -> Result<(), String>,
+) -> Result<(), String> {
     let mut ids = vec![0_u32; 4096];
     let mut section_y = chunk.dimension.min_y;
     for section in &mut chunk.sections {
@@ -124,15 +140,17 @@ pub(super) fn states_into(
         if y0 < *heights.start() || y0 + 15 > *heights.end() {
             continue;
         }
+        fill(y0, &mut ids)?;
         let single = section.blocks.kind() == PaletteKind::Single;
         let kept = single.then(|| section.blocks.get(0));
-        for (i, slot) in (0_i32..).zip(&mut ids) {
-            let id = state(x0 + (i & 15), y0 + (i >> 8), z0 + ((i >> 4) & 15))?;
-            *slot = match (id == air, kept) {
-                (false, _) => id,
-                (true, Some(kept)) => kept,
-                (true, None) => section.blocks.get(java::index(i)),
-            };
+        // All air over one kept state: the section already holds the outcome.
+        if single && ids.iter().all(|id| *id == air) {
+            continue;
+        }
+        for (i, slot) in ids.iter_mut().enumerate() {
+            if *slot == air {
+                *slot = kept.unwrap_or_else(|| section.blocks.get(i));
+            }
         }
         section.blocks.set_all(&ids);
     }

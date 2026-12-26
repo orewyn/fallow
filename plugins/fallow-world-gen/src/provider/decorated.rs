@@ -8,9 +8,9 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::Chunk;
 
-use super::convert::MAPS;
 use super::half_made::half_made;
 use super::memo::State;
+use super::served::{region_blocks, served_heightmaps};
 use super::{Local, VanillaGenerator, convert, order, saved};
 use crate::features::{ChunkChanges, ChunkData, Decoration, PackedChunk};
 
@@ -76,7 +76,8 @@ impl VanillaGenerator {
                 .map_err(|e| format!("{} chunk {} {}: {e}", self.stem.id, pos.0, pos.1))?;
             Ok(PackedChunk::new(&world.undecorated(pos, &buffer, biomes)))
         })?;
-        Ok(packed.unpack())
+        let states = local.world.borrow_mut().spare_states();
+        Ok(packed.unpack(states))
     }
 
     /// The decorations of the chunks `of`, in the order of `of`.
@@ -149,12 +150,13 @@ impl VanillaGenerator {
                 return Ok(Decoration::none());
             }
             let earlier = self.decorations(local, structures, order::before(pos))?;
+            // Before the chunks are unpacked, so that they take the buffers of the last ones.
+            local.world.borrow_mut().clear();
             let around = order::writers(pos)
                 .into_iter()
                 .map(|at| Ok((at, self.undecorated(local, structures, at)?)))
                 .collect::<Result<Vec<_>, String>>()?;
             let mut world = local.world.borrow_mut();
-            world.clear();
             for (at, terrain) in around {
                 world.load(at, terrain, changes(&earlier, at));
             }
@@ -175,13 +177,13 @@ impl VanillaGenerator {
         let (cx, cz) = pos;
         self.share_work(local, structures, order::writers(pos))?;
         let writers = self.decorations(local, structures, order::writers(pos))?;
+        local.world.borrow_mut().clear();
         let terrain = self.undecorated(local, structures, pos)?;
         let beside = beside(changes(&writers, pos), pos)
             .into_iter()
             .map(|at| Ok((at, self.undecorated(local, structures, at)?)))
             .collect::<Result<Vec<_>, String>>()?;
         let mut world = local.world.borrow_mut();
-        world.clear();
         world.load(pos, terrain, changes(&writers, pos));
         // ponytail: a chunk beside this one gets the decorations that also write into this one,
         // not its other writers, so a support that only those place is missed. Upgrade path:
@@ -193,25 +195,19 @@ impl VanillaGenerator {
         let air = self.blocks.state_id("minecraft:air", &[]).ok_or("no air")?;
         let extent = chunk.dimension;
         let heights = extent.min_y..=extent.min_y + extent.height - 1;
-        // Feature states are the block state IDs of the vanilla report.
-        convert::states_into(chunk, heights, air, |x, y, z| Ok(world.state(x, y, z)))?;
         let data = world
             .region()
             .chunk(pos)
             .ok_or_else(|| format!("{id}: chunk {cx} {cz} was not generated"))?;
+        region_blocks(chunk, heights, air, &world, data)?;
         convert::biomes(chunk, data.biomes(), &self.biomes)?;
         saved::block_entities(chunk, data);
-        for (kind, map) in MAPS {
-            let heights = world
-                .region()
-                .fresh_heights(pos, map)
-                .ok_or_else(|| format!("{id}: no heights for chunk {cx} {cz}"))?;
-            let mut out = [0_u16; 256];
-            for (to, from) in out.iter_mut().zip(heights) {
-                *to = u16::try_from(from).unwrap_or(0);
-            }
-            chunk.heightmaps.set_map(kind, out);
-        }
+        served_heightmaps(chunk, &mut world, pos)
+            .ok_or_else(|| format!("{id}: no heights for chunk {cx} {cz}"))?;
+        let data = world
+            .region()
+            .chunk(pos)
+            .ok_or_else(|| format!("{id}: chunk {cx} {cz} was not generated"))?;
         // The structure data of this chunk is saved with it, whether or not its terrain is kept.
         chunk.opaque.clear();
         if let Some(near) = self.saved(local, world.terrain(), pos, Some(data))? {

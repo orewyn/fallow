@@ -11,6 +11,7 @@ mod changes;
 mod chunks;
 mod entities;
 mod height;
+mod journal;
 mod notes;
 mod packed;
 mod query;
@@ -20,11 +21,12 @@ mod shared;
 pub use changes::ChunkChanges;
 use chunks::Chunks;
 pub use entities::StructureEntity;
+use journal::Journal;
 pub use packed::PackedChunk;
 pub use random::LEVEL_RANDOM;
 pub use shared::Shared;
 
-use self::height::{prime_worldgen, update_final_heights};
+use self::height::{WORLDGEN, prime_missing, update_final_heights};
 use super::registry::State;
 use crate::biome::ChunkBiomes;
 use crate::state::Anchors;
@@ -42,8 +44,8 @@ pub struct ChunkData {
     notes: BTreeMap<[i32; 3], [i32; 2]>,
     /// The entities that structures place, in the order in which they were placed.
     entities: Vec<StructureEntity>,
-    /// While a decoration is recorded, each write: the index and the state it replaced.
-    journal: Option<Vec<(u32, State)>>,
+    /// While a decoration is recorded, what it has written.
+    journal: Option<Journal>,
 }
 
 impl ChunkData {
@@ -51,6 +53,16 @@ impl ChunkData {
     #[must_use]
     pub fn biomes(&self) -> &ChunkBiomes {
         &self.biomes
+    }
+
+    /// The states, indexed as [`Self::new`] takes them.
+    pub(crate) fn states(&self) -> &[State] {
+        &self.states
+    }
+
+    /// The buffer of the states, for another chunk to be unpacked into.
+    pub(crate) fn into_states(self) -> Vec<State> {
+        self.states
     }
 
     /// A chunk from its states, indexed `((y - min_y) * 16 + z) * 16 + x`, over the whole height
@@ -130,7 +142,7 @@ impl Region {
 
     /// Takes the `_WG` maps of `chunk`, unless it has them.
     pub(crate) fn prime_worldgen(&self, chunk: &mut ChunkData) {
-        prime_worldgen(&self.shared, chunk, self.extent);
+        prime_missing(&self.shared, chunk, self.extent, WORLDGEN);
     }
 
     /// The chunk data at a position.

@@ -18,6 +18,7 @@ mod order;
 mod place;
 mod preset;
 mod saved;
+mod served;
 mod spawn;
 mod structures;
 
