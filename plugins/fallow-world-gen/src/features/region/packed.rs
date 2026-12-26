@@ -8,6 +8,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::Compound;
 
 use super::ChunkData;
+use super::height::WORLDGEN;
 use crate::biome::ChunkBiomes;
 use crate::features::registry::State;
 
@@ -21,12 +22,13 @@ enum Section {
     Wide(Box<[State]>),
 }
 
-/// A chunk as the terrain step leaves it, without its heightmaps.
+/// A chunk as the terrain step leaves it, with its `_WG` heightmaps and no other.
 pub struct PackedChunk {
     sections: Vec<Section>,
     biomes: Arc<ChunkBiomes>,
     post_process: Vec<[i32; 3]>,
     block_entities: BTreeMap<[i32; 3], Compound>,
+    worldgen_heights: [Option<Vec<i16>>; 2],
 }
 
 fn pack(states: &[State]) -> Section {
@@ -44,7 +46,7 @@ fn pack(states: &[State]) -> Section {
 }
 
 impl PackedChunk {
-    /// Packs `chunk`. Its heightmaps are left out.
+    /// Packs `chunk`. Of its heightmaps only the `_WG` ones are kept: they never change.
     #[must_use]
     pub fn new(chunk: &ChunkData) -> Self {
         Self {
@@ -52,6 +54,7 @@ impl PackedChunk {
             biomes: Arc::clone(&chunk.biomes),
             post_process: chunk.post_process.clone(),
             block_entities: chunk.block_entities.clone(),
+            worldgen_heights: WORLDGEN.map(|map| chunk.heightmaps[map.index()].clone()),
         }
     }
 
@@ -69,6 +72,9 @@ impl PackedChunk {
         let mut chunk = ChunkData::new(states, Arc::clone(&self.biomes));
         chunk.post_process.clone_from(&self.post_process);
         chunk.block_entities.clone_from(&self.block_entities);
+        for (map, heights) in WORLDGEN.iter().zip(&self.worldgen_heights) {
+            chunk.heightmaps[map.index()].clone_from(heights);
+        }
         chunk
     }
 }

@@ -53,18 +53,49 @@ pub(super) fn prime<const N: usize>(
     out
 }
 
-/// Primes the two `_WG` maps of a chunk.
+/// The maps that are taken from the terrain and that no later write changes.
+pub(super) const WORLDGEN: [Heightmap; 2] = [Heightmap::WorldSurfaceWg, Heightmap::OceanFloorWg];
+
+/// Primes the two `_WG` maps of a chunk that does not have them yet.
 pub(super) fn prime_worldgen(shared: &Shared, chunk: &mut ChunkData, extent: Dimension) {
-    let maps = [Heightmap::WorldSurfaceWg, Heightmap::OceanFloorWg];
+    let maps = WORLDGEN;
+    if maps
+        .iter()
+        .all(|map| chunk.heightmaps[map.index()].is_some())
+    {
+        return;
+    }
     let primed = prime(shared, &chunk.states, extent, maps);
     for (map, heights) in maps.into_iter().zip(primed) {
         chunk.heightmaps[map.index()] = Some(heights);
     }
 }
 
+/// Updates the maps that follow writes, after `state` was written at `at`, in the chunk.
+/// Every status from `terrain` on keeps the final heightmaps and not the `_WG` ones
+/// (`ChunkStatus.heightmapsAfter`). A map that is not primed yet needs no update.
+pub(super) fn update_final_heights(
+    chunk: &mut ChunkData,
+    shared: &Shared,
+    extent: Dimension,
+    [x, y, z]: [i32; 3],
+    state: State,
+) {
+    for map in [
+        Heightmap::WorldSurface,
+        Heightmap::OceanFloor,
+        Heightmap::MotionBlocking,
+        Heightmap::MotionBlockingNoLeaves,
+    ] {
+        if let Some(h) = chunk.heightmaps[map.index()].as_mut() {
+            update_height(h, shared, &chunk.states, extent, map, x, y, z, state);
+        }
+    }
+}
+
 /// `Heightmap.update`.
 #[allow(clippy::too_many_arguments, reason = "mirrors Heightmap.update")]
-pub(super) fn update_height(
+fn update_height(
     heights: &mut [i16],
     shared: &Shared,
     states: &[State],

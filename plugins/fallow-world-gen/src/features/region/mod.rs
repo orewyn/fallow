@@ -24,8 +24,7 @@ pub use packed::PackedChunk;
 pub use random::LEVEL_RANDOM;
 pub use shared::Shared;
 
-use self::height::{prime_worldgen, update_height};
-use super::heightmap::Heightmap;
+use self::height::{prime_worldgen, update_final_heights};
 use super::registry::State;
 use crate::biome::ChunkBiomes;
 use crate::state::Anchors;
@@ -43,6 +42,8 @@ pub struct ChunkData {
     notes: BTreeMap<[i32; 3], [i32; 2]>,
     /// The entities that structures place, in the order in which they were placed.
     entities: Vec<StructureEntity>,
+    /// While a decoration is recorded, each write: the index and the state it replaced.
+    journal: Option<Vec<(u32, State)>>,
 }
 
 impl ChunkData {
@@ -64,6 +65,7 @@ impl ChunkData {
             block_entities: BTreeMap::new(),
             notes: BTreeMap::new(),
             entities: Vec::new(),
+            journal: None,
         }
     }
 }
@@ -122,8 +124,13 @@ impl Region {
     /// Adds a chunk as the terrain step leaves it. The `_WG` heightmaps are taken now, because
     /// no later write changes them.
     pub fn insert(&mut self, pos: (i32, i32), mut chunk: ChunkData) {
-        prime_worldgen(&self.shared, &mut chunk, self.extent);
+        self.prime_worldgen(&mut chunk);
         self.chunks.insert(pos, chunk);
+    }
+
+    /// Takes the `_WG` maps of `chunk`, unless it has them.
+    pub(crate) fn prime_worldgen(&self, chunk: &mut ChunkData) {
+        prime_worldgen(&self.shared, chunk, self.extent);
     }
 
     /// The chunk data at a position.
@@ -193,34 +200,13 @@ impl Region {
             return false;
         };
         let at = index(extent.min_y, x, y, z);
-        let old = core::mem::replace(&mut chunk.states[at], state);
+        let old = chunk.write(at, state);
         let same_block = shared.registry.block_index(old) == shared.registry.block_index(state);
         // A block keeps its entity (a chest its loot) when only its state changes.
         if !same_block {
             chunk.replace_block_entity([x, y, z], shared.registry.new_block_entity(state));
         }
-        // Every status from `terrain` on keeps the final heightmaps and not the `_WG` ones
-        // (`ChunkStatus.heightmapsAfter`). A map that is not primed yet needs no update.
-        for map in [
-            Heightmap::WorldSurface,
-            Heightmap::OceanFloor,
-            Heightmap::MotionBlocking,
-            Heightmap::MotionBlockingNoLeaves,
-        ] {
-            if let Some(h) = chunk.heightmaps[map.index()].as_mut() {
-                update_height(
-                    h,
-                    shared,
-                    &chunk.states,
-                    extent,
-                    map,
-                    x & 15,
-                    y,
-                    z & 15,
-                    state,
-                );
-            }
-        }
+        update_final_heights(chunk, shared, extent, [x & 15, y, z & 15], state);
         true
     }
 

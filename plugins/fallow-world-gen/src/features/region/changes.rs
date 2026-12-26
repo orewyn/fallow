@@ -1,7 +1,7 @@
 //! What a decoration changed in one chunk, so that it can be written again into a fresh copy of
 //! the chunk without running the decoration.
 
-use crate::math::java;
+use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 use orewyn::chunks::Compound;
 
@@ -32,49 +32,85 @@ impl ChunkChanges {
     }
 }
 
-/// How many states are compared at once: one layer of a chunk.
-const LAYER: usize = 256;
+/// What a chunk held before a decoration, as far as its writes do not say.
+pub(crate) struct Before {
+    post_process: usize,
+    block_entities: BTreeMap<[i32; 3], Compound>,
+    notes: BTreeMap<[i32; 3], [i32; 2]>,
+    entities: usize,
+}
 
 impl ChunkData {
-    /// What turns `before` into this chunk. `before` is an earlier state of the same chunk.
-    #[must_use]
-    pub fn changes_since(&self, before: &Self) -> ChunkChanges {
-        let mut states = Vec::new();
-        let layers = self.states.chunks(LAYER).zip(before.states.chunks(LAYER));
-        for (layer, (now, then)) in (0_u32..).zip(layers) {
-            if now == then {
-                continue;
-            }
-            for (i, (new, old)) in
-                (layer * java::count(LAYER).cast_unsigned()..).zip(now.iter().zip(then))
-            {
-                if new != old {
-                    states.push((i, *new));
-                }
-            }
+    /// Starts to record what is written into this chunk.
+    pub(crate) fn begin(&mut self) -> Before {
+        self.journal = Some(Vec::new());
+        Before {
+            post_process: self.post_process.len(),
+            block_entities: self.block_entities.clone(),
+            notes: self.notes.clone(),
+            entities: self.entities.len(),
         }
-        let marks = self.post_process.get(before.post_process.len()..);
+    }
+
+    /// Writes the state at index `at` and returns the one it replaces. Every write into a
+    /// loaded chunk goes through here, or [`Self::finish`] misses it.
+    pub(super) fn write(&mut self, at: usize, state: State) -> State {
+        let old = core::mem::replace(&mut self.states[at], state);
+        if let Some(journal) = &mut self.journal
+            && old != state
+        {
+            journal.push((u32::try_from(at).unwrap_or(u32::MAX), old));
+        }
+        old
+    }
+
+    /// The states that differ from those at [`Self::begin`], by index. It costs as much as
+    /// was written, however large the chunk is.
+    fn written(&mut self) -> Vec<(u32, State)> {
+        let mut journal = self.journal.take().unwrap_or_default();
+        // Stable, so the first of each index keeps the state from before the first write.
+        journal.sort_by_key(|(at, _)| *at);
+        journal.dedup_by_key(|(at, _)| *at);
+        journal
+            .into_iter()
+            .filter_map(|(at, old)| {
+                let new = *self.states.get(usize::try_from(at).ok()?)?;
+                (new != old).then_some((at, new))
+            })
+            .collect()
+    }
+
+    /// What turns this chunk as it was at [`Self::begin`] into what it is now.
+    pub(crate) fn finish(&mut self, before: Before) -> ChunkChanges {
+        let Before {
+            post_process,
+            block_entities,
+            notes: held,
+            entities,
+        } = before;
+        let states = self.written();
+        let marks = self.post_process.get(post_process..);
         let now = &self.block_entities;
-        let written = now
+        let mut changed: Vec<_> = now
             .iter()
-            .filter(|(pos, data)| before.block_entities.get(*pos) != Some(*data))
-            .map(|(pos, data)| (*pos, Some(data.clone())));
-        let removed = before
-            .block_entities
-            .keys()
-            .filter(|pos| !now.contains_key(*pos))
-            .map(|pos| (*pos, None));
+            .filter(|(pos, data)| block_entities.get(*pos) != Some(*data))
+            .map(|(pos, data)| (*pos, Some(data.clone())))
+            .collect();
+        let removed = block_entities
+            .into_keys()
+            .filter(|pos| !now.contains_key(pos));
+        changed.extend(removed.map(|pos| (pos, None)));
         let notes = self
             .notes
             .iter()
-            .filter(|(key, value)| before.notes.get(*key) != Some(*value))
+            .filter(|(key, value)| held.get(*key) != Some(*value))
             .map(|(key, value)| (*key, *value))
             .collect();
-        let entities = self.entities.get(before.entities.len()..);
+        let entities = self.entities.get(entities..);
         ChunkChanges {
             entities: entities.unwrap_or_default().to_vec(),
             notes,
-            block_entities: written.chain(removed).collect(),
+            block_entities: changed,
             states,
             post_process: marks.unwrap_or_default().to_vec(),
         }
@@ -100,6 +136,7 @@ impl ChunkData {
 #[cfg(test)]
 mod tests {
     use alloc::sync::Arc;
+    use alloc::vec::Vec;
 
     use orewyn::chunks::Tag;
 
@@ -115,7 +152,8 @@ mod tests {
         before.replace_block_entity([1, 2, 3], Some(&data("kept")));
         before.replace_block_entity([4, 5, 6], Some(&data("removed")));
         let mut after = before.clone();
-        after.states[300] = 7;
+        let mark = after.begin();
+        after.write(300, 7);
         after.post_process.push([1, 1, 1]);
         after.notes.insert([0, 64, 0], [71, 70]);
         after.replace_block_entity([4, 5, 6], None);
@@ -125,12 +163,33 @@ mod tests {
             facing: 3,
             item: "minecraft:elytra",
         });
-        let changes = after.changes_since(&before);
+        let changes = after.finish(mark);
         before.apply(&changes);
         assert_eq!(before.states, after.states);
         assert_eq!(before.post_process, after.post_process);
         assert_eq!(before.block_entities, after.block_entities);
         assert_eq!(before.notes, after.notes);
         assert_eq!(before.entities, after.entities);
+    }
+
+    /// The record of the writes says what a comparison of every block would say.
+    #[test]
+    fn the_recorded_states_are_those_that_differ() {
+        let plains: Arc<str> = Arc::from("minecraft:plains");
+        let biomes = ChunkBiomes::new((0, 0), (0, 16), 0, |_, _, _| Arc::clone(&plains));
+        let before = ChunkData::new(vec![0; 4096], Arc::new(biomes));
+        let mut after = before.clone();
+        let _mark = after.begin();
+        // Positions that repeat, and writes that put back what was there.
+        for i in 0..5000_u32 {
+            after.write((i * 7919 % 600) as usize, i % 3);
+        }
+        let compared: Vec<_> = (0_u32..)
+            .zip(after.states.iter().zip(&before.states))
+            .filter(|(_, (new, old))| new != old)
+            .map(|(at, (new, _))| (at, *new))
+            .collect();
+        assert!(!compared.is_empty());
+        assert_eq!(after.written(), compared);
     }
 }

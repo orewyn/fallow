@@ -29,7 +29,9 @@ impl FeatureWorld {
         let states = buffer.mapped(min_y, max_y, |block| {
             registry.parse(block.as_str()).unwrap_or(air)
         });
-        ChunkData::new(states, biomes)
+        let mut chunk = ChunkData::new(states, biomes);
+        self.region.prime_worldgen(&mut chunk);
+        chunk
     }
 
     /// The chunk at `pos` as storage holds it, an old chunk that new ones decorate around.
