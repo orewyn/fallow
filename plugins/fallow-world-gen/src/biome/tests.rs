@@ -8,11 +8,11 @@ fn vanilla_dir() -> crate::fs::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1")
 }
 
-fn source() -> Option<BiomeSource> {
+fn source() -> BiomeSource {
     let path = vanilla_dir().join("reports/biome_parameters/overworld.json");
-    let text = crate::fs::read_to_string(path).ok()?;
-    let json: serde_json::Value = serde_json::from_str(&text).ok()?;
-    BiomeSource::from_report(&json).ok()
+    let text = crate::fs::read_to_string(path).expect("run `cargo xtask extract-data`");
+    let json: serde_json::Value = serde_json::from_str(&text).expect("json");
+    BiomeSource::from_report(&json).expect("source")
 }
 
 #[test]
@@ -24,7 +24,7 @@ fn quantize_truncates_toward_zero() {
 
 #[test]
 fn a_hint_never_changes_the_biome() {
-    let Some(source) = source() else { return };
+    let source = source();
     // The previous answer as the hint, over climates that are unrelated to each other.
     let mut hint = SearchMemory::default();
     let mut random = LegacyRandom::new(42);

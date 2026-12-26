@@ -15,13 +15,13 @@ use crate::features::registry::flag;
 use crate::features::survive::can_survive;
 use crate::state::Anchors;
 
-fn shared() -> Option<Arc<Shared>> {
+fn shared() -> Arc<Shared> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    if !dir.exists() {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return None;
-    }
-    Some(Arc::new(Shared::load(&dir).unwrap()))
+    assert!(
+        dir.exists(),
+        "no data/vanilla: run `cargo xtask extract-data`"
+    );
+    Arc::new(Shared::load(&dir).unwrap())
 }
 
 /// A region of one chunk of air.
@@ -40,7 +40,7 @@ fn air_region(shared: Arc<Shared>) -> Region {
 /// The terrain status and later ones keep the final heightmaps, not the `_WG` ones.
 #[test]
 fn a_write_moves_the_final_heightmaps_and_not_the_worldgen_ones() {
-    let Some(shared) = shared() else { return };
+    let shared = shared();
     let stone = shared.registry.default_state("minecraft:stone").unwrap();
     let extent = Dimension::OVERWORLD;
     let mut region = air_region(shared);
@@ -55,7 +55,7 @@ fn a_write_moves_the_final_heightmaps_and_not_the_worldgen_ones() {
 /// The extracted flags once marked no fluid as lava, so features took lava for water.
 #[test]
 fn lava_is_flagged_as_lava_and_water_is_not() {
-    let Some(shared) = shared() else { return };
+    let shared = shared();
     let registry = &shared.registry;
     let state = |name: &str| registry.default_state(name).unwrap();
     for (name, lava) in [("minecraft:lava", true), ("minecraft:water", false)] {
@@ -70,7 +70,7 @@ fn lava_is_flagged_as_lava_and_water_is_not() {
 /// stays, and a block that was not marked is left alone.
 #[test]
 fn a_promoted_chunk_updates_only_its_marked_blocks() {
-    let Some(shared) = shared() else { return };
+    let shared = shared();
     let registry = |name: &str| shared.registry.default_state(name).unwrap();
     let [air, grass, dirt] =
         ["minecraft:air", "minecraft:short_grass", "minecraft:dirt"].map(registry);
@@ -89,9 +89,7 @@ fn a_promoted_chunk_updates_only_its_marked_blocks() {
 
 #[test]
 fn a_block_keeps_its_entity_when_only_its_state_changes() {
-    let Some(shared) = shared() else {
-        return;
-    };
+    let shared = shared();
     let chest = shared.registry.parse("minecraft:chest[facing=north]");
     let turned = shared.registry.parse("minecraft:chest[facing=east]");
     let stone = shared.registry.parse("minecraft:stone");
@@ -112,7 +110,7 @@ fn a_block_keeps_its_entity_when_only_its_state_changes() {
 /// tree's edge once removed it, so later trees placed others.
 #[test]
 fn a_hanging_propagule_survives_under_mangrove_leaves() {
-    let Some(shared) = shared() else { return };
+    let shared = shared();
     let registry = &shared.registry;
     let leaves = registry.default_state("minecraft:mangrove_leaves").unwrap();
     let propagule = registry

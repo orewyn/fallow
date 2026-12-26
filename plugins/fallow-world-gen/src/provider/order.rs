@@ -10,7 +10,7 @@ use alloc::vec::Vec;
 
 /// The turn of each colour, indexed `(x mod 3) * 3 + z mod 3`: of all 9! orders, this one needs
 /// the fewest other decorations for one chunk (84).
-const TURNS: [u8; 9] = [0, 1, 2, 4, 5, 3, 7, 6, 8];
+pub(super) const TURNS: [u8; 9] = [0, 1, 2, 4, 5, 3, 7, 6, 8];
 
 /// How far apart, in chunks, two decorations can be and still touch the same chunk.
 const REACH: i32 = 2;

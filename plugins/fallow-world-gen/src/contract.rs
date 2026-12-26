@@ -144,10 +144,10 @@ mod tests {
     #[test]
     fn a_chunk_of_the_nether_and_of_the_end_has_its_rock() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-        if read_to_string(root.join("network.json")).is_err() {
-            eprintln!("skipped: no data/vanilla (run `cargo xtask extract-data`)");
-            return;
-        }
+        assert!(
+            read_to_string(root.join("network.json")).is_ok(),
+            "no data/vanilla (run `cargo xtask extract-data`)"
+        );
         let mut generators = Generators {
             root,
             ..Generators::default()

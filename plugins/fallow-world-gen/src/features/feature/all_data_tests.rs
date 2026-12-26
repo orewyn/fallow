@@ -26,10 +26,10 @@ const PENDING: [&str; 10] = [
 #[test]
 fn every_placed_feature_parses() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    if !dir.exists() {
-        eprintln!("data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`");
-        return;
-    }
+    assert!(
+        dir.exists(),
+        "data/vanilla/26.4.1 is missing: run `cargo xtask extract-data`"
+    );
     let shared = Arc::new(Shared::load(&dir).unwrap());
     let lib = Library::new(shared, WorldgenData::new(&dir));
     let root = dir.join("data/minecraft/worldgen/placed_feature");
