@@ -18,20 +18,24 @@ extern crate self as fallow_commands;
 #[cfg(not(feature = "library"))]
 mod plugin;
 
+mod clear;
 mod difficulty;
 mod effect;
 mod gamemode;
 mod gamerule;
 mod give;
+mod sound;
 mod spawn;
 mod weather;
 mod worldborder;
 
+pub use clear::{clear_items, clear_said};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use gamemode::set_game_mode_of;
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
+pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::set_world_spawn;
 pub use weather::set_weather;
 pub use worldborder::{BorderChange, ask_world_border, change_world_border};

@@ -2,6 +2,8 @@
 //! command is a plugin of its own, so an admin turns one off by its ID.
 
 // Paths, as `plugins/fallow` includes this file by one too.
+#[path = "plugin/messages.rs"]
+mod messages;
 #[path = "plugin/players.rs"]
 mod players;
 #[path = "plugin/worldborder.rs"]
@@ -153,5 +155,6 @@ fn floored(at: f64) -> i32 {
     }
 }
 
-pub(crate) use players::{EffectCommand, GameModeCommand, GiveCommand};
+pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
+pub(crate) use players::{ClearCommand, EffectCommand, GameModeCommand, GiveCommand};
 pub(crate) use worldborder::WorldBorderCommand;

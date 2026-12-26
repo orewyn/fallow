@@ -1,6 +1,8 @@
-//! The commands that act on players: `/gamemode`, `/give` and `/effect`.
+//! The commands that act on players: `/gamemode`, `/give`, `/clear` and `/effect`.
 
-use fallow_commands::{NewEffect, give, give_effect, set_game_mode_of, take_effects};
+use fallow_commands::{
+    NewEffect, clear_items, clear_said, give, give_effect, set_game_mode_of, take_effects,
+};
 use orewyn::prelude::*;
 
 /// The players that a command names, or else the one that runs it.
@@ -119,6 +121,38 @@ impl EffectCommand {
     ) -> Result<(), Error> {
         let who = targets(cmd, who)?;
         let said = take_effects(ctx, &who, effect)?;
+        cmd.succeed(ctx, said);
+        Ok(())
+    }
+}
+
+/// `/clear`.
+#[orewyn::plugin(id = "fallow:commands/clear")]
+pub(crate) struct ClearCommand;
+
+#[orewyn::handlers(id = "fallow:commands/clear")]
+impl ClearCommand {
+    /// Takes items from players
+    #[orewyn::command("clear [targets:players] [item:id] [count:int(0..6400)]", level = 2)]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn clear(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        who: Option<Vec<PlayerHandle>>,
+        item: Option<&str>,
+        count: Option<i64>,
+    ) -> Result<(), Error> {
+        let who = targets(cmd, who)?;
+        let most = count
+            .and_then(|c| u32::try_from(c).ok())
+            .unwrap_or(u32::MAX);
+        let mut total = 0_u32;
+        for &player in &who {
+            total = total.saturating_add(clear_items(ctx, player, item, most)?);
+        }
+        cmd.set_result(ctx, i32::try_from(total).unwrap_or(i32::MAX));
+        let said = clear_said(ctx, &who, most, total)?;
         cmd.succeed(ctx, said);
         Ok(())
     }
