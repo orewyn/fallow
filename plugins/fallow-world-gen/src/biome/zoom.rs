@@ -57,23 +57,20 @@ fn fiddles(seed: i64, qx: i32, qy: i32, qz: i32) -> [f64; 3] {
 /// For each quart of `noise`, whether it and the seven quarts after it, one step along
 /// each axis, have the same biome. `false` for the last quart of an axis.
 fn uniform_cells(noise: &[Arc<str>], y_size: usize) -> Vec<bool> {
-    let same = |a: &Arc<str>, b: &Arc<str>| Arc::ptr_eq(a, b) || a == b;
+    let same = |i: usize, j: usize| Arc::ptr_eq(&noise[i], &noise[j]) || noise[i] == noise[j];
     let (step_x, step_z) = (6 * y_size, y_size);
-    (0..noise.len())
-        .map(|i| {
-            let (x, z, y) = (i / step_x, i / step_z % 6, i % y_size);
-            x < 5
-                && z < 5
-                && y + 1 < y_size
-                && (1..8).all(|corner| {
-                    let at = i
-                        + usize::from(corner & 4 != 0) * step_x
-                        + usize::from(corner & 2 != 0)
-                        + usize::from(corner & 1 != 0) * step_z;
-                    same(&noise[i], &noise[at])
-                })
-        })
-        .collect()
+    // One axis at a time: a pair along Y, then two pairs along Z, then two squares along X.
+    // Each pass reads only itself and later quarts, so it can write in place.
+    let mut uniform: Vec<bool> = (0..noise.len())
+        .map(|i| i % y_size + 1 < y_size && same(i, i + 1))
+        .collect();
+    for i in 0..noise.len() {
+        uniform[i] = i / step_z % 6 < 5 && uniform[i] && uniform[i + step_z] && same(i, i + step_z);
+    }
+    for i in 0..noise.len() {
+        uniform[i] = i / step_x < 5 && uniform[i] && uniform[i + step_x] && same(i, i + step_x);
+    }
+    uniform
 }
 
 /// The noise biomes around a chunk (a margin of one quart on each side) and their jitters.
