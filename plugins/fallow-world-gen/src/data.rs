@@ -91,6 +91,16 @@ pub(crate) fn vanilla_name(id: &str) -> Option<&str> {
     name.split('/').all(inside).then_some(name)
 }
 
+/// Where `dir` holds the file of `id`.
+fn file(dir: &Path, id: &str) -> Result<PathBuf, DataError> {
+    let Some(name) = vanilla_name(id) else {
+        return Err(DataError::Missing {
+            path: dir.to_owned(),
+        });
+    };
+    Ok(dir.join(format!("{name}.json")))
+}
+
 /// The JSON of `id` in the data packs; `None` where none has it.
 pub(crate) fn packed(
     packs: Option<&Arc<dyn DataPacks>>,
@@ -143,24 +153,20 @@ impl WorldgenData {
         self.json(&self.root.join(registry), id)
     }
 
-    /// The structure template `id`, which sits beside the `worldgen` directory.
+    /// The structure template `id`, which sits beside the `worldgen` directory. Its JSON is
+    /// large and is not kept: the caller keeps what it parses from it.
     ///
     /// # Errors
     /// When the file is missing or is not JSON.
-    pub fn structure(&self, id: &str) -> Result<Arc<Value>, DataError> {
+    pub fn structure(&self, id: &str) -> Result<Value, DataError> {
         if let Some(found) = packed(self.packs.as_ref(), "structure", id) {
-            return found.map(Arc::new);
+            return found;
         }
-        self.json(&self.root.with_file_name("structure"), id)
+        read_json(file(&self.root.with_file_name("structure"), id)?)
     }
 
     fn json(&self, dir: &Path, id: &str) -> Result<Arc<Value>, DataError> {
-        let Some(name) = vanilla_name(id) else {
-            return Err(DataError::Missing {
-                path: dir.to_owned(),
-            });
-        };
-        let path = dir.join(format!("{name}.json"));
+        let path = file(dir, id)?;
         let cache = || self.read.lock();
         if let Some(json) = cache().get(&path) {
             return Ok(Arc::clone(json));
@@ -192,7 +198,23 @@ pub(crate) fn ids(value: &Value) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::ids;
+    use super::{WorldgenData, ids};
+    use crate::fs::PathBuf;
+
+    /// The library keeps the template that it parses. Keeping its JSON too took 200 MB in a
+    /// large area, past the memory of the plugin.
+    #[test]
+    fn a_structure_template_is_not_kept_as_json() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
+        let data = WorldgenData::new(&dir);
+        let read = allocation_counter::measure(|| {
+            drop(
+                data.structure("minecraft:igloo/top")
+                    .expect("no data/vanilla"),
+            );
+        });
+        assert_eq!(read.bytes_current, 0, "{read:?}");
+    }
 
     #[test]
     fn a_holder_set_is_one_id_or_a_list() {
