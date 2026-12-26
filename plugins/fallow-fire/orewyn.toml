@@ -11,6 +11,7 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:log/write",
+    "host:registry/read",
     "host:vanilla-data/read",
     "host:worlds/read",
 ]

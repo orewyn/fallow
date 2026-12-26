@@ -34,4 +34,4 @@ if line.tick(around, open, &mut random) == fallow_fishing::Sign::Bite {
 
 [`examples/fishing`](../../examples/fishing) is a whole plugin that does this.
 
-The plugin `fallow:fishing` does nothing yet: the SDK does not tell a plugin about the bobber of a fishing rod, so it cannot show a bite or give a catch ([ADR i0027](../../docs/adr/i0027-fishing-rules-before-the-rod.md)).
+The plugin `fallow:fishing` does nothing yet: it does not use the SDK's calls for the bobber of a fishing rod, so it shows no bite and gives no catch ([ADR i0027](../../docs/adr/i0027-fishing-rules-before-the-rod.md)).

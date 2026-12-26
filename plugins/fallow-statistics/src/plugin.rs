@@ -7,7 +7,7 @@ use orewyn::prelude::*;
 // A handler has nothing to do about an error: a handle is stale only when the
 // player left in the same tick, and the manifest asks for every permission.
 
-/// The plugin of the part. One copy counts for every world of its `worlds`.
+/// The plugin of the part. One copy counts for every world.
 #[orewyn::plugin(id = "fallow:statistics")]
 #[derive(Default)]
 pub(crate) struct Statistics(Counter);
