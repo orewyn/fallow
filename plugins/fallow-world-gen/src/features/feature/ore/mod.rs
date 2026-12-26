@@ -8,6 +8,8 @@ use serde_json::Value;
 use crate::features::feature::Ctx;
 
 mod blob;
+mod target;
+use self::target::Target;
 use crate::data::DataError;
 use crate::features::blockset::parse_state;
 use crate::features::heightmap::Heightmap;
@@ -21,7 +23,7 @@ use crate::random::{RandomSource, WorldgenRandom};
 
 /// The config of `ore` and `scattered_ore`.
 pub struct Ore {
-    targets: Vec<(RuleTest, State)>,
+    targets: Vec<(Target, State)>,
     size: i32,
     discard_chance: f32,
 }
@@ -30,8 +32,9 @@ impl Ore {
     pub(super) fn parse(lib: &Library, v: &Value) -> Result<Self, DataError> {
         let mut targets = Vec::new();
         for t in v["targets"].as_array().ok_or_else(|| bad("targets"))? {
+            let test = RuleTest::parse(&lib.shared.registry, &t["target"])?;
             targets.push((
-                RuleTest::parse(&lib.shared.registry, &t["target"])?,
+                Target::new(&lib.shared, test),
                 parse_state(&lib.shared.registry, &t["state"])?,
             ));
         }
