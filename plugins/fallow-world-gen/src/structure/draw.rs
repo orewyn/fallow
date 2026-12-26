@@ -140,7 +140,21 @@ impl WorldStructures {
         set: usize,
         chunk: (i32, i32),
     ) -> Result<Option<Start>, DataError> {
-        if !self.possible(terrain, set) || !self.is_structure_chunk(terrain, set, chunk) {
+        if !self.possible(terrain, set) {
+            return Ok(None);
+        }
+        self.start_of_possible(terrain, set, chunk)
+    }
+
+    /// [`Self::start`] of a set that [`Self::possible`] is known to hold for: that answer
+    /// compares biome names, which is too much to repeat for every chunk.
+    pub(super) fn start_of_possible(
+        &self,
+        terrain: &TerrainGenerator,
+        set: usize,
+        chunk: (i32, i32),
+    ) -> Result<Option<Start>, DataError> {
+        if !self.is_structure_chunk(terrain, set, chunk) {
             return Ok(None);
         }
         for structure in self.order(terrain, set, chunk) {

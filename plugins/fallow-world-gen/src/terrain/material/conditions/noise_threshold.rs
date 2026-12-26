@@ -3,10 +3,9 @@
 use alloc::boxed::Box;
 use alloc::sync::Arc;
 
-use crate::noise::{Noise, NoiseStack};
-use crate::terrain::material::{
-    ConditionEvaluator, LazyXz, LazyY, MaterialCondition, MaterialContext,
-};
+use crate::noise::NoiseStack;
+use crate::terrain::material::context::NoiseValue;
+use crate::terrain::material::{ConditionEvaluator, MaterialCondition, MaterialContext};
 
 /// `noise_threshold`.
 pub struct NoiseThreshold {
@@ -21,37 +20,24 @@ pub struct NoiseThreshold {
 }
 
 impl MaterialCondition for NoiseThreshold {
-    fn compile(&self, _ctx: &mut MaterialContext) -> Box<dyn ConditionEvaluator> {
+    fn compile(&self, ctx: &mut MaterialContext) -> Box<dyn ConditionEvaluator> {
         Box::new(Eval {
-            noise: Arc::clone(&self.noise),
+            value: ctx.noise_value(&self.noise, self.is_3d),
             min: self.min_threshold,
             max: self.max_threshold,
-            is_3d: self.is_3d,
-            cache_2d: LazyXz::new(),
-            cache_3d: LazyY::new(),
         })
     }
 }
 
 struct Eval {
-    noise: Arc<NoiseStack>,
+    value: Arc<NoiseValue>,
     min: f64,
     max: f64,
-    is_3d: bool,
-    cache_2d: LazyXz<f64>,
-    cache_3d: LazyY<f64>,
 }
 
 impl ConditionEvaluator for Eval {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
-        let noise = &self.noise;
-        let (x, z) = (f64::from(ctx.block_x()), f64::from(ctx.block_z()));
-        let value = if self.is_3d {
-            let y = f64::from(ctx.block_y());
-            self.cache_3d.get(ctx, || f64::from(noise.get3(x, y, z)))
-        } else {
-            self.cache_2d.get(ctx, || f64::from(noise.get3(x, 0.0, z)))
-        };
+        let value = self.value.get(ctx);
         value >= self.min && value <= self.max
     }
 }

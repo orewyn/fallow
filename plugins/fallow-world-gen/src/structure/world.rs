@@ -162,7 +162,7 @@ impl WorldStructures {
         });
         let mut out = Vec::new();
         for &set in sets {
-            if let Some(start) = self.start(terrain, set, chunk)? {
+            if let Some(start) = self.start_of_possible(terrain, set, chunk)? {
                 out.push(Arc::new(start));
             }
         }
