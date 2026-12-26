@@ -848,6 +848,11 @@ request = [
     "host:worlds/read",
 ]
 
+[plugin.events."orewyn:player/fish"]
+react = true
+
+[plugin.events."orewyn:world/player-left"]
+
 [[plugin]]
 id = "fallow:maps"
 version = "0.1.0"

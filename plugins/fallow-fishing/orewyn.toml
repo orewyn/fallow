@@ -4,3 +4,21 @@
 [[plugin]]
 id = "fallow:fishing"
 version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:display/write",
+    "host:log/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:players/change",
+    "host:players/state",
+    "host:schedule/timers",
+    "host:worlds/read",
+]
+
+[plugin.events."orewyn:player/fish"]
+react = true
+
+[plugin.events."orewyn:world/player-left"]
