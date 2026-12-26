@@ -2,6 +2,8 @@
 
 #![allow(clippy::unwrap_used, reason = "tests fail loudly")]
 
+mod plugin;
+
 use fallow_fishing::{Line, Sign, Spot, Surroundings, is_open_water, velocity};
 use orewyn::random::Random;
 

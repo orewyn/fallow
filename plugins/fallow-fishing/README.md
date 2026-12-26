@@ -20,6 +20,7 @@ fallow-fishing = { git = "https://github.com/orewyn/fallow", features = ["librar
 | `Line::tick` | The wait, the fish that comes, the bite and the escape, with Lure, rain and a covered sky |
 | `is_open_water`, `Spot::of` | The open water that treasure needs |
 | `experience`, `counts_as_fish`, `velocity` | What reeling in a bite brings |
+| `toward`, `block_of` | Where a fish shows around the bobber |
 
 It makes no host call. The caller says what surrounds its line and shows what the `Sign`s say:
 
@@ -34,4 +35,18 @@ if line.tick(around, open, &mut random) == fallow_fishing::Sign::Bite {
 
 [`examples/fishing`](../../examples/fishing) is a whole plugin that does this.
 
-The plugin `fallow:fishing` does nothing yet: it does not use the SDK's calls for the bobber of a fishing rod, so it shows no bite and gives no catch ([ADR-0011](../../docs/adr/ADR-0011-fishing-rules-before-the-rod.md)).
+## The plugin
+
+`fallow:fishing` takes the place of orewyn's fish that bite. Turn that part off, or both bite:
+
+```toml
+[plugins]
+"vanilla:fishing" = false
+```
+
+A rod still casts, floats, pulls and reels as orewyn has it. The plugin adds the wait, the splashes and wake of a fish, the bite, and the catch from `minecraft:gameplay/fishing` with its experience.
+
+## Differences
+
+- Only the player who fishes sees and hears the fish.
+- The wake of a fish does not drift to the sides.

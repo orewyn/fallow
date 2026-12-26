@@ -22,7 +22,7 @@ orewyn is modular and does not have many vanilla features by default. Install al
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
 | [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule` and `/weather` |
 
-Each part has a README that lists what is missing. [Fishing](plugins/fallow-fishing) does not catch anything yet. See [all parts](docs/design/plugins.md).
+Each part has a README that lists what is missing. See [all parts](docs/design/plugins.md).
 
 ## Build
 

@@ -23,7 +23,10 @@ library = []
 [dependencies]
 # The square root that `no_std` does not have.
 libm.workspace = true
-orewyn = { workspace = true, features = ["plugin"] }
+orewyn = { workspace = true, features = ["world-plugin"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
 
 [lints]
 workspace = true

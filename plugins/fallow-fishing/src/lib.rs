@@ -21,12 +21,20 @@
 #![forbid(unsafe_code)]
 
 #[cfg(not(feature = "library"))]
+extern crate alloc;
+// `plugin.rs` names the rules as `plugins/fallow`, which compiles it too, does.
+#[cfg(not(feature = "library"))]
+extern crate self as fallow_fishing;
+
+#[cfg(not(feature = "library"))]
 mod plugin;
 
 mod bite;
 mod catch;
+mod place;
 mod water;
 
 pub use bite::{Line, Sign, Surroundings};
 pub use catch::{counts_as_fish, experience, velocity};
+pub use place::{block_of, toward};
 pub use water::{Spot, is_open_water};
