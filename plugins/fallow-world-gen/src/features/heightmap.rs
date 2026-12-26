@@ -42,41 +42,55 @@ impl Heightmap {
     pub fn index(self) -> usize {
         self as usize
     }
+
+    /// The bit of the type, for masks.
+    pub(crate) fn bit(self) -> u8 {
+        1 << self.index()
+    }
 }
 
-/// The `isOpaque` predicate of each type, as a table over all states.
+/// The `isOpaque` predicate of each type, as a bit per type for every state.
 pub struct HeightPredicates {
-    tables: [Vec<bool>; 6],
+    masks: Vec<u8>,
 }
 
 impl HeightPredicates {
-    /// Builds the tables for every state.
+    /// Builds the table for every state.
     #[must_use]
     pub fn new(registry: &StateRegistry, tags: &Tags) -> Self {
-        let make = |f: &dyn Fn(State) -> bool| -> Vec<bool> {
-            (0..java::count(registry.len()).cast_unsigned())
-                .map(f)
-                .collect()
+        let mask = |s: State| {
+            let tagged = |tag: &str| tags.contains(tag, registry.name(s));
+            let surface = !registry.has(s, flag::AIR);
+            let motion = tagged("blocks_motion_in_heightmap");
+            let fluid = registry.has(s, flag::FLUID);
+            let no_leaves = tagged("blocks_motion_in_heightmap_no_leaves");
+            // In the order of `Heightmap`.
+            let counts = [
+                surface,
+                surface,
+                motion,
+                motion,
+                motion || fluid,
+                no_leaves || fluid,
+            ];
+            (counts.iter().rev()).fold(0, |mask, &c| (mask << 1) | u8::from(c))
         };
-        let motion = |s: State| tags.contains("blocks_motion_in_heightmap", registry.name(s));
-        let motion_no_leaves =
-            |s: State| tags.contains("blocks_motion_in_heightmap_no_leaves", registry.name(s));
-        let fluid = |s: State| registry.has(s, flag::FLUID);
         Self {
-            tables: [
-                make(&|s| !registry.has(s, flag::AIR)),
-                make(&|s| !registry.has(s, flag::AIR)),
-                make(&motion),
-                make(&motion),
-                make(&|s| motion(s) || fluid(s)),
-                make(&|s| motion_no_leaves(s) || fluid(s)),
-            ],
+            masks: (0..java::count(registry.len()).cast_unsigned())
+                .map(mask)
+                .collect(),
         }
+    }
+
+    /// The heightmaps that a state counts for, as [`Heightmap::bit`]s.
+    #[must_use]
+    pub(crate) fn mask(&self, state: State) -> u8 {
+        self.masks[state as usize]
     }
 
     /// Whether a state counts for the heightmap.
     #[must_use]
     pub fn opaque(&self, map: Heightmap, state: State) -> bool {
-        self.tables[map.index()][state as usize]
+        self.mask(state) & map.bit() != 0
     }
 }
