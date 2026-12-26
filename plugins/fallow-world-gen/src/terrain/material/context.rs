@@ -16,8 +16,8 @@ mod surface;
 /// only. A lazy condition remembers the counter it last computed at.
 #[derive(Debug, Default)]
 pub struct MaterialContext {
-    xz_counter: Cell<u64>,
-    y_counter: Cell<u64>,
+    xz_counter: u64,
+    y_counter: u64,
     block_x: i32,
     block_z: i32,
     block_y: i32,
@@ -31,7 +31,7 @@ pub struct MaterialContext {
     surface_depth: i32,
     preliminary: Option<(Vec<f32>, Volume)>,
     secondary_cache: Cell<Option<(u64, f64)>>,
-    min_surface_cache: Cell<Option<(u64, i32)>>,
+    min_surface_level: i32,
     biome_cache: RefCell<Option<(u64, Arc<str>)>>,
 }
 
@@ -56,8 +56,8 @@ impl MaterialContext {
 
     /// `updateXZ`: a new column.
     pub fn update_xz(&mut self, x: i32, z: i32, gradient_x: i32, gradient_z: i32) {
-        self.xz_counter.set(self.xz_counter.get() + 1);
-        self.y_counter.set(self.y_counter.get() + 1);
+        self.xz_counter += 1;
+        self.y_counter += 1;
         self.block_x = x;
         self.block_z = z;
         self.surface_gradient_x = gradient_x;
@@ -66,11 +66,12 @@ impl MaterialContext {
             .env
             .as_ref()
             .map_or(0, |env| env.system.surface_depth(x, z));
+        self.min_surface_level = self.column_min_surface_level();
     }
 
     /// `updateY`: a new block in the column.
     pub fn update_y(&mut self, above: i32, below: i32, water_height: i32, y: i32) {
-        self.y_counter.set(self.y_counter.get() + 1);
+        self.y_counter += 1;
         self.stone_depth_above = above;
         self.stone_depth_below = below;
         self.water_height = water_height;
@@ -141,7 +142,7 @@ impl<T: Copy> LazyXz<T> {
 
     /// The value for this column, computed once.
     pub fn get(&mut self, ctx: &MaterialContext, compute: impl FnOnce() -> T) -> T {
-        let now = ctx.xz_counter.get();
+        let now = ctx.xz_counter;
         match self.last {
             Some((at, v)) if at == now => v,
             _ => {
@@ -168,7 +169,7 @@ impl<T: Copy> LazyY<T> {
 
     /// The value for this block, computed once.
     pub fn get(&mut self, ctx: &MaterialContext, compute: impl FnOnce() -> T) -> T {
-        let now = ctx.y_counter.get();
+        let now = ctx.y_counter;
         match self.last {
             Some((at, v)) if at == now => v,
             _ => {

@@ -5,13 +5,16 @@ use super::{ConditionEvaluator, MaterialCondition, MaterialContext, MaterialRule
 use crate::terrain::Block;
 use alloc::boxed::Box;
 use alloc::vec::Vec;
+use deep::Deep;
+
+mod deep;
 
 /// `block`: always this state.
 pub struct BlockRule(pub Block);
 
 impl MaterialRule for BlockRule {
     fn compile(&self, _ctx: &mut MaterialContext) -> Box<dyn RuleEvaluator> {
-        Box::new(Program(vec![Op::Block(self.0)]))
+        Program::boxed(vec![Op::Block(self.0)])
     }
 }
 
@@ -29,38 +32,86 @@ pub enum Op {
 }
 
 /// The steps of a rule, run from the first until one gives a block.
-struct Program(Vec<Op>);
+struct Program {
+    ops: Vec<Op>,
+    /// The same for the blocks under the preliminary surface, made when one is first asked.
+    deep: Option<Deep>,
+}
+
+impl Program {
+    fn boxed(ops: Vec<Op>) -> Box<Self> {
+        Box::new(Self { ops, deep: None })
+    }
+}
+
+/// What one step says.
+enum Flow {
+    Next,
+    /// Leave out this many steps.
+    Skip(usize),
+    Give(Block),
+}
+
+#[inline]
+fn run(op: &mut Op, body: usize, ctx: &MaterialContext, at: [i32; 3]) -> Flow {
+    match op {
+        Op::Test { condition, .. } => {
+            if !condition.test(ctx) && body > 0 {
+                return Flow::Skip(body);
+            }
+        }
+        Op::Block(block) => return Flow::Give(*block),
+        Op::Rule(rule) => {
+            if let Some(block) = rule.try_apply(ctx, at[0], at[1], at[2]) {
+                return Flow::Give(block);
+            }
+        }
+    }
+    Flow::Next
+}
 
 impl RuleEvaluator for Program {
     fn try_apply(&mut self, ctx: &MaterialContext, x: i32, y: i32, z: i32) -> Option<Block> {
-        let mut ops = self.0.iter_mut();
+        // Under the preliminary surface a column stays under it, so what is known there is
+        // not asked again.
+        if ctx.block_y() < ctx.min_surface_level() {
+            let ops = &mut self.ops;
+            let deep = self.deep.get_or_insert_with(|| Deep::new(ops));
+            let mut steps = deep.steps(ctx).iter();
+            while let Some(step) = steps.next() {
+                match run(&mut ops[step.at], step.body, ctx, [x, y, z]) {
+                    Flow::Next => {}
+                    Flow::Skip(body) => _ = steps.nth(body - 1),
+                    Flow::Give(block) => return Some(block),
+                }
+            }
+            return None;
+        }
+        let mut ops = self.ops.iter_mut();
         while let Some(op) = ops.next() {
-            match op {
-                Op::Test { condition, body } => {
-                    if !condition.test(ctx) && *body > 0 {
-                        ops.nth(*body - 1);
-                    }
-                }
-                Op::Block(block) => return Some(*block),
-                Op::Rule(rule) => {
-                    if let Some(block) = rule.try_apply(ctx, x, y, z) {
-                        return Some(block);
-                    }
-                }
+            let body = match op {
+                Op::Test { body, .. } => *body,
+                _ => 0,
+            };
+            match run(op, body, ctx, [x, y, z]) {
+                Flow::Next => {}
+                Flow::Skip(body) => _ = ops.nth(body - 1),
+                Flow::Give(block) => return Some(block),
             }
         }
         None
     }
 
     fn take_ops(&mut self) -> Option<Vec<Op>> {
-        Some(core::mem::take(&mut self.0))
+        self.deep = None;
+        Some(core::mem::take(&mut self.ops))
     }
 }
 
 /// The evaluator of a rule that can give no block in this chunk. The rules around it
 /// compile without it.
 pub(super) fn nothing() -> Box<dyn RuleEvaluator> {
-    Box::new(Program(Vec::new()))
+    Program::boxed(Vec::new())
 }
 
 /// The steps of a compiled rule: a program's own, so that programs join without nesting.
@@ -74,7 +125,7 @@ pub struct SequenceRule(pub Vec<Box<dyn MaterialRule>>);
 impl MaterialRule for SequenceRule {
     fn compile(&self, ctx: &mut MaterialContext) -> Box<dyn RuleEvaluator> {
         let ops = self.0.iter().flat_map(|r| ops_of(r.compile(ctx)));
-        Box::new(Program(ops.collect()))
+        Program::boxed(ops.collect())
     }
 }
 
@@ -99,7 +150,7 @@ impl MaterialRule for ConditionRule {
                     let body = then_run.len();
                     then_run.insert(0, Op::Test { condition, body });
                 }
-                Box::new(Program(then_run))
+                Program::boxed(then_run)
             }
         }
     }

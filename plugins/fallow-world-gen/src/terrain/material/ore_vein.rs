@@ -7,6 +7,7 @@ use crate::density::Sampler;
 use crate::random::{PositionalFactory, RandomSource, WorldFactory};
 use crate::terrain::Block;
 use alloc::boxed::Box;
+use alloc::vec::Vec;
 
 /// `OreVeinRule`.
 pub struct OreVeinRule {
@@ -66,6 +67,14 @@ impl MaterialRule for OreVeinRule {
 }
 
 impl RuleEvaluator for Evaluator {
+    fn never_gives(&self, (lo, hi): (i32, i32)) -> bool {
+        hi < self.band.0 || lo > self.band.1
+    }
+
+    fn edges(&self, edges: &mut Vec<i32>) {
+        edges.extend([self.band.0, self.band.1.saturating_add(1)]);
+    }
+
     fn try_apply(&mut self, _: &MaterialContext, x: i32, y: i32, z: i32) -> Option<Block> {
         if y < self.band.0 || y > self.band.1 {
             return None;
