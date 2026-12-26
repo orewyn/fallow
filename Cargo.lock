@@ -871,6 +871,7 @@ dependencies = [
  "fallow-growth",
  "fallow-hunger",
  "fallow-loot",
+ "fallow-portals",
  "fallow-redstone",
  "fallow-statistics",
  "fallow-world-gen",

@@ -1,0 +1,127 @@
+//! The hooks of fire and of Nether portals, copied from orewyn's `kernel/portals/light.rs` and
+//! `vanilla/blocks/families/portal.rs`.
+
+use alloc::collections::BTreeMap;
+use core::cell::RefCell;
+
+use orewyn::blocks::Level;
+use orewyn::chunks::portal::{Cell, Shape, find, find_empty};
+use orewyn::prelude::*;
+
+/// Vanilla's rules of portals.
+#[derive(Default)]
+pub struct Portals {
+    /// The names of the block states that were seen, to ask the host once for each.
+    names: BTreeMap<BlockState, String>,
+}
+
+impl Portals {
+    /// Fire was placed: it lights the frame around it, and else it gets its first tick.
+    pub fn fire_placed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        let Some(name) = self.name(ctx, level, at) else {
+            return;
+        };
+        if !self.light(ctx, level, at) && name.starts_with("minecraft:fire") {
+            // The claim replaces orewyn's rule, which schedules this tick.
+            let delay = 30 + u32::try_from(level.random(at).next_u64() % 10).unwrap_or_default();
+            if let Err(e) = level.schedule(at, delay, 0) {
+                ctx.warn(format!("could not schedule a tick: {e}"));
+            }
+        }
+    }
+
+    /// Fills the empty obsidian frame around `at` with portal blocks. Returns whether there is
+    /// one. Portals light in every world but the End.
+    pub fn light(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
+        // ponytail: the End is known by its world's name. Upgrade path: the dimension of a world
+        // over the SDK.
+        if ctx.world("orewyn:world_the_end").ok() == Some(level.world()) {
+            return false;
+        }
+        let shape = self.shape(ctx, level, |cell| {
+            find_empty(cell, [at.x, at.y, at.z], i32::MIN)
+        });
+        let Some(shape) = shape else {
+            return false;
+        };
+        let axis = if shape.axis_x { "x" } else { "z" };
+        let name = format!("minecraft:nether_portal[axis={axis}]");
+        for [x, y, z] in shape.blocks() {
+            set(ctx, level, BlockPos::new(x, y, z), &name);
+        }
+        true
+    }
+
+    /// A block beside a portal block changed: a portal that lost a part of its frame goes out.
+    pub fn shape_changed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        let Some(name) = self.name(ctx, level, at) else {
+            return;
+        };
+        if !name.starts_with("minecraft:nether_portal") {
+            return;
+        }
+        // ponytail: vanilla ignores a change in front of or behind a portal, which the hook does
+        // not tell; only a portal without a frame differs.
+        let axis_x = name.contains("axis=x");
+        let shape: Shape = self.shape(ctx, level, |cell| {
+            find(cell, [at.x, at.y, at.z], axis_x, i32::MIN)
+        });
+        if !shape.is_complete() {
+            set(ctx, level, at, "minecraft:air");
+        }
+    }
+
+    /// The name of the block at `at`, with its properties; `None` where no chunk is loaded.
+    pub(crate) fn name(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+    ) -> Option<String> {
+        let state = level.get(at)?;
+        if let Some(name) = self.names.get(&state) {
+            return Some(name.clone());
+        }
+        let name = ctx.block_state_name(state).ok()?;
+        self.names.insert(state, name.clone());
+        Some(name)
+    }
+
+    /// Runs a search for a frame, which reads the blocks through a `Fn`.
+    fn shape<T>(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        search: impl FnOnce(&dyn Fn([i32; 3]) -> Cell) -> T,
+    ) -> T {
+        let io = RefCell::new((self, ctx, level));
+        search(&|pos| {
+            let (portals, ctx, level) = &mut *io.borrow_mut();
+            portals.cell(ctx, level, pos)
+        })
+    }
+
+    fn cell(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, [x, y, z]: [i32; 3]) -> Cell {
+        let Some(name) = self.name(ctx, level, BlockPos::new(x, y, z)) else {
+            return Cell::Other;
+        };
+        match name.split('[').next().unwrap_or_default() {
+            "minecraft:nether_portal" => Cell::Portal,
+            "minecraft:obsidian" => Cell::Frame,
+            "minecraft:air"
+            | "minecraft:cave_air"
+            | "minecraft:void_air"
+            | "minecraft:fire"
+            | "minecraft:soul_fire" => Cell::Open,
+            _ => Cell::Other,
+        }
+    }
+}
+
+/// Sets the block at `at` to the state of this name.
+pub(crate) fn set(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, name: &str) {
+    let done = ctx.block_state(name).and_then(|state| level.set(at, state));
+    if let Err(e) = done {
+        ctx.warn(format!("could not set {name}: {e}"));
+    }
+}
