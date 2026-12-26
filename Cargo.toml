@@ -141,16 +141,12 @@ opt-level = 3
 opt-level = 3
 debug = false
 
+# The generator is measurably faster at 3 than at "s", for half a megabyte more. One level for
+# every package, so that no dependency of a hot path is left small; `cargo xtask check` holds it.
 [profile.release]
-# A small component that stops at the first panic.
-opt-level = "s"
+opt-level = 3
+# Stops at the first panic.
 panic = "abort"
 lto = true
+codegen-units = 1
 strip = true
-
-# The generator is measurably faster at 3 than at "s", for half a megabyte more.
-[profile.release.package.fallow-world-gen]
-opt-level = 3
-
-[profile.release.package.orewyn-shared]
-opt-level = 3

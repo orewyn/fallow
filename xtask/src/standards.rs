@@ -10,6 +10,7 @@ mod file_length;
 mod lints;
 mod parts;
 mod sources;
+mod speed;
 mod test_layout;
 mod unused;
 
@@ -25,7 +26,8 @@ use crate::workspace::Member;
 pub(crate) fn check(root: &Path, members: &[Member]) -> Result<()> {
     eprintln!(
         "check: coding standards (lint inheritance, workspace dependencies, file length, function \
-         complexity, copied code, unused code, test layout, ADR numbers, parts)"
+         complexity, copied code, unused code, test layout, ADR numbers, parts, \
+         speed of the build)"
     );
     let mut problems = Vec::new();
     let sources = sources::read(root)?;
@@ -51,6 +53,8 @@ pub(crate) fn check(root: &Path, members: &[Member]) -> Result<()> {
     complexity::check(&sources, &mut problems)?;
     adr::check(root, &mut problems)?;
     parts::check(root, members, &mut problems)?;
+    let dirs: Vec<&str> = members.iter().map(|m| m.dir.as_str()).collect();
+    speed::check(root, &dirs, &mut problems)?;
     if !problems.is_empty() {
         bail!(
             "the coding standards are broken (docs/design/coding-standards.md):\n  {}",
