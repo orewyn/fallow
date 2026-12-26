@@ -17,9 +17,10 @@ use anyhow::{Result, bail};
 const USAGE: &str = "usage: cargo xtask <task>
 
 tasks:
-  check [--changed] [--fast]
+  check [--changed] [--fast | --tests [--shard N/COUNT]]
                         --changed: lint what differs from origin/main and run only the tests of the
-                        changed files; --fast: no tests. Without --changed it is the full check, which
+                        changed files; --fast: no tests; --tests: only the tests, or one of COUNT
+                        parts of them. Without --changed it is the full check, which
                         needs OREWYN_FULL_CHECK=1 (the thread that watches main). Installs the git hooks
   merge <number>        squash merge a pull request, unless main is failing
   main <status | red <reason> | green>

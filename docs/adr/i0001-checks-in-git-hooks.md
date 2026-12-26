@@ -1,6 +1,6 @@
 # i0001. Checks run in git hooks and `cargo xtask`
 
-Status: accepted
+Status: accepted, changed by [ADR i0135](i0135-github-actions-check-pull-requests.md): GitHub Actions runs the same commands for each pull request
 
 ## Context
 

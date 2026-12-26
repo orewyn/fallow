@@ -13,4 +13,4 @@ State here the threat model of this project: who controls which input, and what 
 - **review**: every queue has a bound, every wait on a peer a timeout, and a limit that one peer reaches never costs another.
 - **review**: secrets never reach a log, an error message or a `Debug` output. Compare them in constant time.
 - **review**: a path built from outside data stays inside its configured folder.
-- **check, by hand** (`cargo deny check`): no yanked crate, no unknown registry or git source, no wildcard version, only the listed licences. Run it when `Cargo.lock` changes.
+- **check** (`cargo deny check` in [GitHub Actions](../guides/github-actions.md), and by hand): no yanked crate, no unknown registry or git source, no wildcard version, only the listed licences. Run it when `Cargo.lock` changes.
