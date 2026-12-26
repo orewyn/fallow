@@ -81,7 +81,7 @@ pub(super) fn stalk(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
             under: cx.w.view,
             blocks: &blocks,
         };
-        let w = crate::level::World {
+        let w = fallow_world_gen::running::World {
             data: cx.w.data,
             view: &view,
         };

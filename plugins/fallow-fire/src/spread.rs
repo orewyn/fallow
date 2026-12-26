@@ -1,0 +1,198 @@
+//! The scheduled tick of fire: vanilla's `FireBlock.tick`. It ages, burns out, burns its
+//! neighbours and catches in the air around them.
+
+use alloc::collections::BTreeMap;
+use alloc::string::ToString as _;
+
+use fallow_world_gen::features::{State, flag};
+use orewyn::chunks::behaviour::{BlockView, Pos, Side};
+use orewyn::chunks::game_rules::FIRE_SPREAD_RADIUS_AROUND_PLAYER;
+use orewyn::chunks::ticks::{Cause, Change, Reaction, TickPriority, TickRandom};
+
+use crate::flame::{SIDES, age, aged, beside_fuel, delay, odds};
+use fallow_world_gen::running::World;
+
+// ponytail: every world burns as on normal difficulty. Upgrade path: read the world's
+// difficulty through `BlockView` with issue 221.
+const DIFFICULTY: u32 = 2;
+
+/// The world as it will be once the changes of this tick are applied.
+struct Pending<'a> {
+    view: &'a dyn BlockView,
+    changes: BTreeMap<Pos, State>,
+}
+
+impl BlockView for Pending<'_> {
+    fn state(&self, pos: Pos) -> Option<u32> {
+        self.changes
+            .get(&pos)
+            .copied()
+            .or_else(|| self.view.state(pos))
+    }
+}
+
+/// Whether `fire_spread_radius_around_player` stops fire: no flame ages, burns or catches.
+// ponytail: only 0 is applied; a positive radius burns wherever blocks tick. Upgrade path: the
+// view says how near the nearest player is.
+pub(crate) fn fire_is_off(w: &World<'_>) -> bool {
+    w.view.game_rules().int(FIRE_SPREAD_RADIUS_AROUND_PLAYER) == 0
+}
+
+/// Whether rain falls on a block or beside it.
+fn near_rain(w: &World<'_>, pos: Pos) -> bool {
+    let beside = [Side::West, Side::East, Side::North, Side::South];
+    w.rains_at(pos) || beside.iter().any(|s| w.rains_at(s.from(pos)))
+}
+
+/// One tick of a flame.
+pub(crate) fn tick(w: &World<'_>, pos: Pos, state: State, random: &mut TickRandom) -> Reaction {
+    let mut reaction = Reaction {
+        ticks: vec![(pos, delay(random.next_below(10)), TickPriority::Normal)],
+        ..Reaction::default()
+    };
+    if fire_is_off(w) {
+        return reaction;
+    }
+    let below = w.get(Side::Down.from(pos));
+    // ponytail: the tag of the overworld, also in the Nether and the End, where only bedrock
+    // of the End differs. Upgrade path: the dimension type over the SDK.
+    let forever = "infiniburn_overworld";
+    let forever = w.tagged(below, forever);
+    let held = w.sturdy(below, Side::Up);
+    let age = age(w, state);
+    let fuelled = beside_fuel(w, pos);
+    if !held && !fuelled {
+        reaction.blocks.push((pos, w.data.air));
+        return reaction;
+    }
+    // Rain puts a flame out that does not burn for ever, sooner the older it is.
+    if !forever && near_rain(w, pos) && random.next_below(100) < 20 + age * 3 {
+        reaction.blocks.push((pos, w.data.air));
+        return reaction;
+    }
+    let older = 15.min(age + random.next_below(3) / 2);
+    if older != age {
+        reaction
+            .blocks
+            .push((pos, w.with(state, "age", &older.to_string())));
+    }
+    if !forever {
+        let starved = !fuelled && age > 3;
+        let spent = age == 15 && random.next_below(4) == 0 && odds(w, below).0 == 0;
+        if starved || (fuelled && spent) {
+            reaction.blocks = vec![(pos, w.data.air)];
+        }
+        if !fuelled || spent {
+            return reaction;
+        }
+    }
+    let mut pending = Pending {
+        view: w.view,
+        changes: BTreeMap::new(),
+    };
+    let humid = w.humid(pos);
+    burn_neighbours(w, &mut pending, pos, age, humid, random);
+    catch(w, &mut pending, pos, age, humid, random);
+    reaction.changes = pending
+        .changes
+        .into_iter()
+        .map(|(to, state)| Change {
+            cause: if w.view.state(to).is_some_and(|s| w.flag(s, flag::AIR)) {
+                Cause::Ignite
+            } else {
+                Cause::Burn
+            },
+            from: pos,
+            blocks: vec![(to, state)],
+        })
+        .collect();
+    reaction
+}
+
+/// The blocks beside the flame burn away, or turn into fire.
+fn burn_neighbours(
+    w: &World<'_>,
+    pending: &mut Pending<'_>,
+    pos: Pos,
+    age: u32,
+    humid: bool,
+    random: &mut TickRandom,
+) {
+    for side in SIDES {
+        let to = side.from(pos);
+        let level = matches!(side, Side::Down | Side::Up);
+        let chance = if level { 250 } else { 300 } - if humid { 50 } else { 0 };
+        let seen = World {
+            view: &*pending,
+            ..*w
+        };
+        let Some(there) = seen.view.state(to) else {
+            continue;
+        };
+        if random.next_below(chance) >= odds(&seen, there).1 {
+            continue;
+        }
+        let next = if random.next_below(age + 10) < 5 && !w.rains_at(to) {
+            let older = 15.min(age + random.next_below(5) / 4);
+            aged(&seen, to, older)
+        } else {
+            Some(w.data.air)
+        };
+        if let Some(next) = next {
+            pending.changes.insert(to, next);
+        }
+    }
+}
+
+/// New flames in the air near blocks that can burn.
+// complexity: 27, from before the limit (#1446)
+fn catch(
+    w: &World<'_>,
+    pending: &mut Pending<'_>,
+    [x, y, z]: Pos,
+    age: u32,
+    humid: bool,
+    random: &mut TickRandom,
+) {
+    for dx in -1..=1 {
+        for dz in -1..=1 {
+            for dy in -1..=4_i32 {
+                if (dx, dy, dz) == (0, 0, 0) {
+                    continue;
+                }
+                let to = [x + dx, y + dy, z + dz];
+                let seen = World {
+                    view: &*pending,
+                    ..*w
+                };
+                let lure = catch_odds(&seen, to);
+                if lure == 0 {
+                    continue;
+                }
+                let mut chance = (lure + 40 + DIFFICULTY * 7) / (age + 30);
+                if humid {
+                    chance /= 2;
+                }
+                let height = u32::try_from(dy - 1).unwrap_or(0);
+                if chance == 0 || random.next_below(100 + height * 100) > chance || near_rain(w, to)
+                {
+                    continue;
+                }
+                let older = 15.min(age + random.next_below(5) / 4);
+                if let Some(next) = aged(&seen, to, older) {
+                    pending.changes.insert(to, next);
+                }
+            }
+        }
+    }
+}
+
+/// How readily fire catches at `pos`: the best odds beside it, if it is air.
+fn catch_odds(w: &World<'_>, pos: Pos) -> u32 {
+    let there = w.view.state(pos);
+    if !there.is_some_and(|s| w.flag(s, flag::AIR)) {
+        return 0;
+    }
+    let beside = SIDES.iter().map(|s| odds(w, w.get(s.from(pos))).0);
+    beside.max().unwrap_or(0)
+}

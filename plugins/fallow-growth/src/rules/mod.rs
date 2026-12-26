@@ -8,8 +8,8 @@ use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{Effect, Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
-use crate::level::World;
 use fallow_world_gen::features::State;
+use fallow_world_gen::running::World;
 
 mod bamboo;
 mod bonemeal;

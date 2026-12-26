@@ -4,8 +4,8 @@ use orewyn::chunks::behaviour::Side;
 use orewyn::chunks::ticks::{Reaction, TickPriority};
 
 use super::{Cx, Dice, Growth};
-use crate::level::World;
 use fallow_world_gen::features::State;
+use fallow_world_gen::running::World;
 
 fn crack(cx: Cx<'_>) -> Reaction {
     let hatch = cx.number(cx.state, "hatch");

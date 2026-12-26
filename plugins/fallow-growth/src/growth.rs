@@ -6,10 +6,10 @@ use orewyn::blocks::Level;
 use orewyn::chunks::ticks::TickRandom;
 use orewyn::prelude::*;
 
-use crate::data::Data;
-use crate::level::World;
 use crate::rules::{self, Cx, Dice, Trees};
-use crate::world::{View, apply};
+use fallow_blocks::{View, apply};
+use fallow_world_gen::running::Data;
+use fallow_world_gen::running::World;
 
 /// Vanilla's rules of growing blocks. The data is read on the first call.
 #[derive(Default)]

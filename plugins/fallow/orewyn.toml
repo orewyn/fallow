@@ -183,6 +183,16 @@ request = [
     "host:worlds/read",
 ]
 
+[plugin.limits]
+memory-mib = 512
+# The first call reads the vanilla data.
+hard-deadline-ms = 1000
+
+# Fire that spreads, and lava that sets things alight.
+[plugin.blocks]
+"minecraft:fire" = ["scheduled-tick"]
+"minecraft:lava" = ["random-tick"]
+
 [[plugin]]
 id = "fallow:copper"
 version = "0.1.0"

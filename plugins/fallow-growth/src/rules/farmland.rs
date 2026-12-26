@@ -73,7 +73,7 @@ impl Growth for Farmland {
 pub(crate) struct Path;
 
 impl Growth for Path {
-    fn ticks(&self, _: &crate::level::World<'_>, _: u32) -> bool {
+    fn ticks(&self, _: &fallow_world_gen::running::World<'_>, _: u32) -> bool {
         false
     }
 

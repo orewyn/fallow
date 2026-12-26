@@ -4,8 +4,8 @@ use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
 use super::{Cx, Dice, Growth, destroyed};
-use crate::level::World;
 use fallow_world_gen::features::State;
+use fallow_world_gen::running::World;
 
 /// Whether the head can grow into a place: water for kelp, air for the vines.
 pub(super) fn takes(cx: Cx<'_>, place: Pos) -> bool {

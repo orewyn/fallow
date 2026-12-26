@@ -5,3 +5,22 @@
 id = "fallow:fire"
 version = "0.1.0"
 kind = "extension"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:log/write",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[plugin.limits]
+memory-mib = 512
+# The first call reads the vanilla data.
+hard-deadline-ms = 1000
+
+# Fire that spreads, and lava that sets things alight.
+[plugin.blocks]
+"minecraft:fire" = ["scheduled-tick"]
+"minecraft:lava" = ["random-tick"]
