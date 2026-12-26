@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "name": "a hungry player eats",
+      "ticks": 320,
+      "health": 20,
+      "food": 2,
+      "saturation": 0,
+      "actions": [
+        {
+          "do": "eat",
+          "at": 1,
+          "item": "bread"
+        },
+        {
+          "do": "eat",
+          "at": 40,
+          "item": "cooked_beef"
+        },
+        {
+          "do": "eat",
+          "at": 80,
+          "item": "dried_kelp"
+        },
+        {
+          "do": "eat",
+          "at": 100,
+          "item": "cookie"
+        },
+        {
+          "do": "eat",
+          "at": 140,
+          "item": "golden_carrot"
+        },
+        {
+          "do": "eat",
+          "at": 180,
+          "item": "honey_bottle"
+        },
+        {
+          "do": "eat",
+          "at": 230,
+          "item": "rabbit_stew"
+        },
+        {
+          "do": "eat",
+          "at": 270,
+          "item": "apple"
+        }
+      ]
+    },
+    {
+      "name": "a full player eats only what is always edible",
+      "ticks": 160,
+      "health": 20,
+      "food": 20,
+      "saturation": 5,
+      "actions": [
+        {
+          "do": "eat",
+          "at": 1,
+          "item": "bread"
+        },
+        {
+          "do": "eat",
+          "at": 40,
+          "item": "golden_apple"
+        },
+        {
+          "do": "eat",
+          "at": 100,
+          "item": "chorus_fruit"
+        }
+      ]
+    },
+    {
+      "name": "eating while sprinting",
+      "ticks": 200,
+      "health": 15,
+      "food": 17,
+      "saturation": 0,
+      "exhaustion": 3.9,
+      "actions": [
+        {
+          "do": "sprint",
+          "at": 1,
+          "until": 200,
+          "by": [
+            0.2806,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "do": "eat",
+          "at": 10,
+          "item": "cooked_porkchop"
+        }
+      ]
+    }
+  ]
+}
