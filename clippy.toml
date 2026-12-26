@@ -11,6 +11,7 @@ disallowed-types = [
     { path = "std::collections::HashSet", reason = "iteration order differs between runs. Use BTreeSet (docs/design/coding-standards.md)" },
 ]
 disallowed-methods = [
+    { path = "orewyn::chunks::Chunk::add_entity", reason = "reads and writes all of a chunk's saved data for one entity, so a loop is quadratic: write the entity list once (provider/saved.rs)", allow-invalid = true },
     { path = "std::thread::spawn", reason = "a plugin cannot start threads" },
     { path = "tokio::sync::mpsc::unbounded_channel", reason = "a queue without a bound lets a peer fill the memory; use a bounded channel (docs/design/security.md)", allow-invalid = true },
     { path = "reqwest::Response::text", reason = "reads an answer of any size; read it in chunks up to a limit (docs/design/security.md)", allow-invalid = true },

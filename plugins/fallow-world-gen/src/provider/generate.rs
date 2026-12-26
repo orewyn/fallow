@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::behaviour::{BlockView, Built};
 use orewyn::chunks::provider::{Found, NeighbourRef, OldChunks, Sought, WorldCtx, WorldGenerator};
-use orewyn::chunks::{Chunk, Preset, Status, StatusPlan};
+use orewyn::chunks::{Chunk, ChunkPos, Preset, Status, StatusPlan};
 
 use super::{LOCAL, VanillaGenerator, spawn};
 use crate::stem::Stem;
@@ -79,6 +79,18 @@ impl WorldGenerator for VanillaGenerator {
             return other.locate_structure(world, structure, from, radius);
         }
         self.locate(world, structure, from, radius)
+    }
+
+    fn place_area(
+        &self,
+        world: &WorldCtx,
+        structure: &str,
+        at: [i32; 3],
+    ) -> Result<Option<(ChunkPos, ChunkPos)>, String> {
+        if let Some(other) = self.of(world) {
+            return other.place_area(world, structure, at);
+        }
+        self.area(world, structure, at)
     }
 
     fn place_structure(

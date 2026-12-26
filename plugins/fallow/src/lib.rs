@@ -58,7 +58,7 @@ orewyn::export!(
     fire::Fire,
     fishing::Fishing,
     growth::Growth,
-    hunger::Hunger,
+    hunger::HungerPlugin,
     loot::Loot,
     maps::Maps,
     mobs::Mobs,

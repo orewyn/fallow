@@ -1,18 +1,20 @@
-//! The generator behind `orewyn:world-gen/api`: bytes in, bytes out. A plugin hands the four
-//! functions of the contract on to a [`Generators`], which picks the dimension of each chunk.
+//! The generator behind `orewyn:world-gen`: bytes in, bytes out. A plugin hands the functions
+//! of its contracts on to a [`Generators`], which picks the dimension of each world.
 
 use alloc::collections::BTreeMap;
 use alloc::string::{String, ToString as _};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use orewyn::chunks::codec::{decode_chunk, decode_neighbours, encode_chunk};
+use orewyn::chunks::codec::{decode_chunk, decode_neighbours, decode_world, encode_chunk};
 use orewyn::chunks::provider::{NeighbourRef, WorldCtx, WorldGenerator as _};
-use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Preset, Status, StatusPlan};
+use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Status, StatusPlan};
 
 use crate::fs::{PathBuf, read_to_string};
 use crate::provider::VanillaGenerator;
 use crate::stem::Stem;
+
+mod searches;
 
 /// The dimension types that the generators fill, one on each line.
 pub const DIMENSION_TYPES: &str = "minecraft:overworld\nminecraft:the_nether\nminecraft:the_end";
@@ -20,7 +22,7 @@ pub const DIMENSION_TYPES: &str = "minecraft:overworld\nminecraft:the_nether\nmi
 /// The vanilla generators of one instance, each made when its first chunk is asked for.
 ///
 /// The contract has one provider in an instance, so one plugin fills all three dimensions. The
-/// extent of a chunk says which one it is of.
+/// dimension type of a world says which one it is.
 #[derive(Default)]
 pub struct Generators {
     /// The data folder: empty in a plugin, where paths are relative to it.
@@ -43,11 +45,11 @@ impl Generators {
     /// [`WorldGenerator::generate`](orewyn::chunks::provider::WorldGenerator::generate) does.
     ///
     /// # Errors
-    /// When the bytes cannot be decoded, no vanilla dimension has the extent of the chunk, or
-    /// the step fails.
+    /// When the bytes cannot be decoded, the world has no vanilla dimension type, or the step
+    /// fails.
     pub fn generate(
         &mut self,
-        seed: i64,
+        about: &[u8],
         chunk: &[u8],
         status: u8,
         neighbours: &[u8],
@@ -73,37 +75,27 @@ impl Generators {
                 chunk,
             })
             .collect();
-        let stem = Stem::ALL
-            .into_iter()
-            .find(|stem| stem.dimension == chunk.dimension)
-            .ok_or("no vanilla dimension has the height of this world")?;
-        let made = self
-            .of(stem)?
-            .generate(&world(seed), chunk, status, &near)?;
+        let (world, made) = self.asked(about)?;
+        let made = made.generate(&world, chunk, status, &near)?;
         Ok(encode_chunk(&made))
     }
 
-    /// The generator of `stem`, made on first use.
-    fn of(&mut self, stem: Stem) -> Result<&VanillaGenerator, String> {
+    /// The world that `about` names, and the generator of its dimension, made on first use.
+    fn asked(&mut self, about: &[u8]) -> Result<(WorldCtx, &VanillaGenerator), String> {
+        let world = decode_world(about).map_err(|e| e.to_string())?;
+        let stem = Stem::ALL
+            .into_iter()
+            .find(|stem| stem.dimension_type == world.dimension)
+            .ok_or_else(|| format!("no vanilla dimension is a `{}`", world.dimension))?;
         let (blocks, biomes) = match &self.registries {
             Some(known) => known,
             None => self.registries.insert(registries(&self.root)?),
         };
         let root = &self.root;
-        Ok(self.made.entry(stem.id).or_insert_with(|| {
+        let made = self.made.entry(stem.id).or_insert_with(|| {
             VanillaGenerator::for_stem(stem, root.clone(), Arc::clone(blocks), biomes.clone())
-        }))
-    }
-}
-
-/// What the contract says of a world. It does not say whether the world has structures or
-/// which preset it has, so it has them and is the normal one, as vanilla's default.
-fn world(seed: i64) -> WorldCtx {
-    WorldCtx {
-        world: String::from("fallow:world"),
-        seed,
-        structures: true,
-        preset: Preset::Normal,
+        });
+        Ok((world, made))
     }
 }
 
@@ -124,12 +116,13 @@ fn registries(root: &PathBuf) -> Result<(Arc<BlockRegistry>, BiomeRegistry), Str
 
 #[cfg(test)]
 mod tests {
-    use orewyn::chunks::{ChunkPos, Dimension, Formats, Strategy};
+    use orewyn::chunks::codec::encode_world;
+    use orewyn::chunks::{ChunkPos, Dimension, DimensionType, Formats, Preset, Strategy};
 
     use super::*;
 
-    /// The Nether and the End through the bytes of the contract: the height of the chunk
-    /// picks the generator.
+    /// The Nether and the End through the bytes of the contract: the dimension type of the
+    /// world picks the generator.
     #[test]
     fn a_chunk_of_the_nether_and_of_the_end_has_its_rock() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
@@ -150,13 +143,33 @@ mod tests {
                 global_bits: biomes.global_bits(),
             },
         };
-        for (dimension, rock) in [
-            (Dimension::NETHER, "minecraft:netherrack"),
-            (Dimension::END, "minecraft:end_stone"),
+        for (dimension, dimension_type, rock) in [
+            (
+                Dimension::NETHER,
+                DimensionType::THE_NETHER,
+                "minecraft:netherrack",
+            ),
+            (
+                Dimension::END,
+                DimensionType::THE_END,
+                "minecraft:end_stone",
+            ),
         ] {
+            let about = encode_world(&WorldCtx {
+                world: String::from("test:world"),
+                seed: 1,
+                structures: true,
+                dimension: String::from(dimension_type),
+                preset: Preset::Normal,
+            });
             let empty = Chunk::empty(ChunkPos { x: 0, z: 0 }, dimension, formats, 0, 0);
             let bytes = generators
-                .generate(1, &encode_chunk(&empty), Status::Features as u8, &[0; 4])
+                .generate(
+                    &about,
+                    &encode_chunk(&empty),
+                    Status::Features as u8,
+                    &[0; 4],
+                )
                 .unwrap();
             let chunk = decode_chunk(&bytes).unwrap();
             let rock = blocks.state_id(rock, &[]).unwrap();

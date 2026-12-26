@@ -1,7 +1,9 @@
 //! `WorldCarver.carveEllipsoid` and `canReach`.
 
+use core::ops::RangeInclusive;
+
 use super::mask::CarverOutput;
-use crate::math::floor;
+use crate::math::{floor, java};
 
 /// A chunk position.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,8 +40,57 @@ impl ChunkPos {
     }
 }
 
-/// `CarveSkipChecker`: whether a point of the ellipsoid stays solid.
-pub type SkipChecker<'a> = &'a dyn Fn(f64, f64, f64, i32) -> bool;
+/// `CarveSkipChecker`: which points of the ellipsoid stay solid. `xd`, `yd` and `zd` are a
+/// block's distances from the centre, in radii.
+#[derive(Clone, Copy, Debug)]
+pub enum Skip<'a> {
+    /// A cave's: below the floor level, or outside the ellipsoid.
+    Floor(f64),
+    /// A canyon's: a width factor for each Y from one above `min_y`.
+    Widths {
+        /// The squared width factors.
+        widths: &'a [f32],
+        /// The lowest Y of the world.
+        min_y: i32,
+    },
+}
+
+impl Skip<'_> {
+    /// Carves what stays of `ys` in one column, from the top down.
+    fn carve_column(
+        self,
+        (x, z): (i32, i32),
+        (xd, zd): (f64, f64),
+        ys: RangeInclusive<i32>,
+        yd: impl Fn(i32) -> f64,
+        output: &mut dyn CarverOutput,
+    ) {
+        match self {
+            // What a cave carves of a column is one run of blocks (`yd` only rises with Y),
+            // so only its two ends are searched for.
+            Self::Floor(floor_level) => {
+                let carved = |&world_y: &i32| {
+                    let yd = yd(world_y);
+                    !(yd <= floor_level || xd * xd + yd * yd + zd * zd >= 1.0)
+                };
+                if let Some(high) = ys.clone().rev().find(carved) {
+                    let low = (*ys.start()..high).find(carved).unwrap_or(high);
+                    output.carve_span(x, z, low, high);
+                }
+            }
+            Self::Widths { widths, min_y } => {
+                for world_y in ys.rev() {
+                    let yd = yd(world_y);
+                    let width = f64::from(widths[java::index(world_y - min_y) - 1]);
+                    let skipped = (xd * xd + zd * zd) * width + yd * yd / 6.0 >= 1.0;
+                    if !skipped {
+                        output.carve(x, world_y, z);
+                    }
+                }
+            }
+        }
+    }
+}
 
 /// `carveEllipsoid`: carves every block inside the ellipsoid that the checker keeps.
 #[allow(clippy::too_many_arguments, reason = "vanilla's signature")]
@@ -51,7 +102,7 @@ pub fn carve_ellipsoid(
     horizontal_radius: f64,
     vertical_radius: f64,
     output: &mut dyn CarverOutput,
-    skip: SkipChecker<'_>,
+    skip: Skip<'_>,
 ) {
     let center_x = f64::from(chunk.block_x(8));
     let center_z = f64::from(chunk.block_z(8));
@@ -74,12 +125,8 @@ pub fn carve_ellipsoid(
             if xd * xd + zd * zd >= 1.0 {
                 continue;
             }
-            for world_y in (min_y + 1..=max_y).rev() {
-                let yd = (f64::from(world_y) - 0.5 - y) / vertical_radius;
-                if !skip(xd, yd, zd, world_y) {
-                    output.carve(xi, world_y, zi);
-                }
-            }
+            let yd = |world_y: i32| (f64::from(world_y) - 0.5 - y) / vertical_radius;
+            skip.carve_column((xi, zi), (xd, zd), min_y + 1..=max_y, yd, output);
         }
     }
 }

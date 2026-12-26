@@ -19,6 +19,16 @@ use crate::random::WorldgenRandom;
 use crate::structure::{BBox, Start, place_in_chunk};
 
 impl VanillaGenerator {
+    /// The corners of the chunks that [`Self::place`] reads and writes.
+    pub(super) fn area(
+        &self,
+        world: &WorldCtx,
+        structure: &str,
+        at: [i32; 3],
+    ) -> Result<Option<(ChunkPos, ChunkPos)>, String> {
+        self.with_start(world, structure, at, |start, _, _| Ok(area_of(start)))
+    }
+
     pub(super) fn place(
         &self,
         world: &WorldCtx,
@@ -26,12 +36,30 @@ impl VanillaGenerator {
         at: [i32; 3],
         view: &dyn BlockView,
     ) -> Result<Option<Built>, String> {
+        let library = library_of(&self.dir).map_err(|e| e.to_string())?;
+        self.with_start(world, structure, at, |start, salt, failed| {
+            self.built(&library, start, salt, world.seed, view)
+                .map_err(failed)
+        })
+    }
+
+    /// Runs `f` on the start of `structure` in the chunk of `at`, if one starts there.
+    fn with_start<T>(
+        &self,
+        world: &WorldCtx,
+        structure: &str,
+        at: [i32; 3],
+        f: impl FnOnce(
+            &Start,
+            (usize, usize),
+            &dyn Fn(DataError) -> String,
+        ) -> Result<Option<T>, String>,
+    ) -> Result<Option<T>, String> {
         let catalog = self.catalog()?;
         let index = catalog
             .structure(structure)
             .ok_or_else(|| format!("There is no structure with type \"{structure}\""))?;
         let def = &catalog.structures[index];
-        let library = library_of(&self.dir).map_err(|e| e.to_string())?;
         let centre = ChunkPos::of_block(at[0], at[2]);
         let failed = |e: DataError| format!("{}: {e}", self.stem.id);
         // As vanilla, a world without structures can have one placed.
@@ -43,9 +71,7 @@ impl VanillaGenerator {
             let Some(start) = start else {
                 return Ok(None);
             };
-            let salt = (def.step_index, def.step);
-            self.built(&library, &start, salt, world.seed, view)
-                .map_err(failed)
+            f(&start, (def.step_index, def.step), &failed)
         })?
     }
 
@@ -58,12 +84,10 @@ impl VanillaGenerator {
         seed: i64,
         view: &dyn BlockView,
     ) -> Result<Option<Built>, DataError> {
-        let Some(all) = start.piece_boxes().reduce(BBox::union) else {
+        let Some((low, high)) = area_of(start) else {
             return Ok(None);
         };
         let dimension = self.stem.dimension;
-        let low = ChunkPos::of_block(all.min[0], all.min[2]);
-        let high = ChunkPos::of_block(all.max[0], all.max[2]);
         let chunks: Vec<ChunkPos> = (low.x..=high.x)
             .flat_map(|x| (low.z..=high.z).map(move |z| ChunkPos { x, z }))
             .collect();
@@ -100,4 +124,11 @@ impl VanillaGenerator {
         }
         Ok(Some(plot.built(view)))
     }
+}
+
+/// The chunk corners of the pieces of `start`; `None` for a start without pieces.
+fn area_of(start: &Start) -> Option<(ChunkPos, ChunkPos)> {
+    let all = start.piece_boxes().reduce(BBox::union)?;
+    let corner = |p: [i32; 3]| ChunkPos::of_block(p[0], p[2]);
+    Some((corner(all.min), corner(all.max)))
 }

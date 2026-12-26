@@ -13,10 +13,12 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+fallow-copper.workspace = true
+fallow-hunger.workspace = true
 fallow-loot.workspace = true
 fallow-statistics.workspace = true
 fallow-world-gen.workspace = true
-orewyn = { workspace = true, features = ["world-plugin"] }
+orewyn = { workspace = true, features = ["block-plugin"] }
 
 [dev-dependencies]
 orewyn = { workspace = true, features = ["test"] }

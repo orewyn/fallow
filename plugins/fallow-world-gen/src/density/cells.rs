@@ -117,6 +117,18 @@ impl CellDensity {
         Cell::Values(start)
     }
 
+    /// The height from which up column `(x, z)` holds nothing but -1.
+    #[must_use]
+    pub fn filled_height(&self, x: usize, z: usize) -> usize {
+        let [_, height, depth] = self.points;
+        let [sx, sy, sz] = self.size;
+        let rows = height.div_ceil(sy);
+        let first = (x / sx * depth.div_ceil(sz) + z / sz) * rows;
+        let cells = &self.cells[first..first + rows];
+        let top = cells.iter().rposition(|c| !matches!(c, Cell::Gap));
+        top.map_or(0, |cy| ((cy + 1) * sy).min(height))
+    }
+
     /// The density of column `(x, z)` of the volume, from the bottom up: one item for each
     /// block of the volume's height `size_y`, with its index.
     #[must_use]
@@ -132,21 +144,36 @@ impl CellDensity {
         // The cells at the far edges may be smaller.
         let size_z = sz.min(depth - z / sz * sz);
         let in_layer = x % sx * size_z + z % sz;
-        (0..size_y.div_ceil(sy)).flat_map(move |cy| {
-            let base = cy * sy;
-            let rows = sy.min(size_y - base);
-            let cell = (base < height).then(|| self.cells[first + cy]);
-            let size_y = sy.min(height.saturating_sub(base));
-            (0..rows).map(move |y| {
-                let density = match cell {
-                    Some(Cell::Solid) => Density::Solid,
-                    Some(Cell::Values(start)) => {
-                        Density::Value(self.values[start + in_layer * size_y + y])
-                    }
-                    Some(Cell::Gap) | None => Density::Value(-1.0),
-                };
-                (base + y, density)
-            })
+        // The first row of the current cell and its column there, `None` if it is solid:
+        // looked up once for each cell, not for each block.
+        // No row is within `sy` of the start value, so the first block looks up its cell.
+        let (mut base, mut run) = (usize::MAX / 2, None);
+        (0..size_y).map(move |y| {
+            if y.wrapping_sub(base) >= sy {
+                base = y - y % sy;
+                run = self.run(first + y / sy, base, in_layer);
+            }
+            let density = run.map_or(Density::Solid, |values: &[f32]| {
+                Density::Value(values.get(y - base).copied().unwrap_or(-1.0))
+            });
+            (y, density)
         })
+    }
+
+    /// The values of one column of cell number `cell`, which starts at row `base`; `None`
+    /// if the cell is solid, and empty where the density is -1.
+    fn run(&self, cell: usize, base: usize, in_layer: usize) -> Option<&[f32]> {
+        let [_, height, _] = self.points;
+        if base >= height {
+            return Some(&[]);
+        }
+        match self.cells[cell] {
+            Cell::Solid => None,
+            Cell::Gap => Some(&[]),
+            Cell::Values(start) => {
+                let rows = self.size[1].min(height - base);
+                Some(&self.values[start + in_layer * rows..][..rows])
+            }
+        }
     }
 }

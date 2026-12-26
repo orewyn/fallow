@@ -5,33 +5,61 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::Dimension;
 
-use super::{Region, Shared, index};
+use super::{ChunkData, Region, Shared, index};
 use crate::features::heightmap::Heightmap;
 use crate::features::registry::State;
 
-/// `Heightmap.primeHeightmaps` for one type: the first Y above the top counting block.
-pub(super) fn prime(
+/// `Heightmap.primeHeightmaps`: for each of `maps`, the first Y above the top counting block.
+pub(super) fn prime<const N: usize>(
     shared: &Shared,
     states: &[State],
     extent: Dimension,
-    map: Heightmap,
-) -> Vec<i16> {
-    let min_y = extent.min_y;
-    let mut out = vec![0i16; 256];
-    for z in 0..16 {
-        for x in 0..16 {
-            let mut top = 0;
-            for y in (min_y..min_y + extent.height).rev() {
-                let s = states[index(min_y, x, y, z)];
-                if shared.heights.opaque(map, s) {
-                    top = y + 1 - min_y;
-                    break;
+    maps: [Heightmap; N],
+) -> [Vec<i16>; N] {
+    let mut out = maps.map(|_| vec![0i16; 256]);
+    // The maps that each column still lacks, and the columns that lack any.
+    let mut pending = [maps.iter().fold(0, |bits, map| bits | map.bit()); 256];
+    let mut open = 256;
+    let empty_is_zero = shared.heights.mask(0) == 0;
+    // One pass down the layers, in the order of memory, for all maps at once.
+    let layers = states
+        .as_chunks::<256>()
+        .0
+        .iter()
+        .take(java::index(extent.height));
+    for (level, layer) in layers.enumerate().rev() {
+        // Most layers are the air above the terrain: state 0, which counts for nothing.
+        if empty_is_zero && layer.iter().fold(0, |any, &s| any | s) == 0 {
+            continue;
+        }
+        let top = java::i2s(java::count(level + 1));
+        for (slot, (&state, pending)) in layer.iter().zip(&mut pending).enumerate() {
+            let hit = shared.heights.mask(state) & *pending;
+            if hit == 0 {
+                continue;
+            }
+            for (map, heights) in maps.iter().zip(&mut out) {
+                if hit & map.bit() != 0 {
+                    heights[slot] = top;
                 }
             }
-            out[java::index(z * 16 + x)] = java::i2s(top);
+            *pending &= !hit;
+            open -= usize::from(*pending == 0);
+        }
+        if open == 0 {
+            break;
         }
     }
     out
+}
+
+/// Primes the two `_WG` maps of a chunk.
+pub(super) fn prime_worldgen(shared: &Shared, chunk: &mut ChunkData, extent: Dimension) {
+    let maps = [Heightmap::WorldSurfaceWg, Heightmap::OceanFloorWg];
+    let primed = prime(shared, &chunk.states, extent, maps);
+    for (map, heights) in maps.into_iter().zip(primed) {
+        chunk.heightmaps[map.index()] = Some(heights);
+    }
 }
 
 /// `Heightmap.update`.
@@ -82,7 +110,8 @@ impl Region {
             return extent.min_y;
         };
         if chunk.heightmaps[map.index()].is_none() {
-            chunk.heightmaps[map.index()] = Some(prime(shared, &chunk.states, extent, map));
+            let [heights] = prime(shared, &chunk.states, extent, [map]);
+            chunk.heightmaps[map.index()] = Some(heights);
         }
         let h = chunk.heightmaps[map.index()]
             .as_ref()

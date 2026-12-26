@@ -151,7 +151,13 @@ fn find_column_max_y(
     aquifer: &mut Aquifer,
 ) -> i32 {
     let (bx, bz) = (volume.block_x(x), volume.block_z(z));
-    for (y, found) in density.column(x, z, volume.size_y).rev() {
+    // Above both the values and the aquifer's reach there is only air, which needs no look.
+    let air = aquifer.air_from_y().saturating_sub(volume.min_y);
+    let air = usize::try_from(air)
+        .unwrap_or(0)
+        .div_ceil(java::index(volume.step_y));
+    let end = density.filled_height(x, z).max(air).min(volume.size_y);
+    for (y, found) in density.column(x, z, end).rev() {
         let Density::Value(d) = found else {
             return java::count(y);
         };

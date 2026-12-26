@@ -32,6 +32,10 @@ No part needs another today. Where vanilla joins two of them, such as a hopper t
 
 [`fallow-statistics`](../../plugins/fallow-statistics) replaces orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; its README lists what the SDK does not let it count yet ([ADR i0025](../adr/i0025-statistics-count-from-events.md)).
 
+[`fallow-hunger`](../../plugins/fallow-hunger) replaces orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; orewyn keeps the eating and the effects of food ([ADR i0021](../adr/i0021-hunger-keeps-what-orewyn-does-not.md)).
+
+[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces orewyn's rule for those blocks with no `[plugins]` key; orewyn keeps waxing, scraping and lightning until a plugin can claim the use of a block.
+
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until the SDK tells a plugin about the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
 
 ## Keys
@@ -58,7 +62,7 @@ generator = "fallow:world-gen"
 spawn = [0.5, 80.0, 0.5]
 ```
 
-One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The height and sky light of a chunk say which dimension it is of. Worlds always have structures and the normal preset, because the contract passes neither setting. `/locate`, `/place structure` and the spawn search do not work yet: they run under the tick deadline, so set `spawn` in the config. The plugin asks for 512 MiB, so set `raise-limits = true` for it.
+One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it.
 
 The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR i0042](../adr/i0042-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 

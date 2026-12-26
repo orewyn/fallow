@@ -15,11 +15,15 @@
 )]
 use super::*;
 
+use alloc::collections::BTreeSet;
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use fallow_world_gen::contract::{DIMENSION_TYPES, Generators};
-use orewyn::chunks::codec::encode_spawn;
+use fallow_world_gen::contract::Generators;
+use orewyn::chunks::ChunkPos;
+use orewyn::chunks::provider::{OldChunk, OldChunks};
+use orewyn::old_chunks;
 use orewyn::world::host::types::handles::WorldHandle;
 
 /// The plugin of the part.
@@ -27,12 +31,34 @@ use orewyn::world::host::types::handles::WorldHandle;
 #[derive(Default)]
 pub(crate) struct WorldGen {
     generators: Generators,
+    /// The worlds that blend with their old chunks already.
+    blended: BTreeSet<(u32, u32)>,
 }
 
 #[orewyn::handlers(id = "fallow:world-gen")]
 impl WorldGen {}
 
-#[orewyn::provides("orewyn:world-gen/api@0.1")]
+/// The old chunks of a world, which the host reads from its storage.
+struct Stored(WorldHandle);
+
+impl OldChunks for Stored {
+    // ponytail: the host does not say whether a world has old chunks, so every overworld is
+    // asked, and pays the blending maths. Upgrade path: a host function that says so.
+    fn may_hold_old_chunks(&self, _world: &str) -> bool {
+        true
+    }
+
+    fn old_chunk(&self, _world: &str, pos: ChunkPos) -> Result<Option<OldChunk>, String> {
+        old_chunks::old(self.0, pos.x, pos.z).map_err(|e| e.message().into())
+    }
+
+    fn keep_blending_heights(&self, _world: &str, pos: ChunkPos, heights: &[f32]) {
+        // Heights that are not kept are computed again, from the chunk as it is then.
+        drop(old_chunks::keep_heights(self.0, pos.x, pos.z, heights));
+    }
+}
+
+#[orewyn::provides("orewyn:world-gen/api@0.2")]
 #[allow(
     clippy::unused_self,
     clippy::unnecessary_wraps,
@@ -40,38 +66,37 @@ impl WorldGen {}
     reason = "the contract gives the signatures, and the macro calls them"
 )]
 impl WorldGen {
-    fn statuses(&mut self, _world: WorldHandle) -> Result<Vec<u8>, String> {
+    fn statuses(&mut self, _world: WorldHandle, _about: Vec<u8>) -> Result<Vec<u8>, String> {
         Ok(Generators::statuses())
     }
 
     fn generate(
         &mut self,
-        _world: WorldHandle,
-        seed: i64,
+        world: WorldHandle,
+        about: Vec<u8>,
         chunk: Vec<u8>,
         status: u8,
         neighbours: Vec<u8>,
     ) -> Result<Vec<u8>, String> {
-        self.generators.generate(seed, &chunk, status, &neighbours)
+        if self.blended.insert((world.slot, world.generation)) {
+            self.generators
+                .use_storage(&about, Arc::new(Stored(world)))?;
+        }
+        self.generators
+            .generate(&about, &chunk, status, &neighbours)
     }
 
-    fn dimension_types(&mut self, _world: WorldHandle) -> Result<String, String> {
-        Ok(String::from(DIMENSION_TYPES))
+    fn dimension_types(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<String, String> {
+        self.generators.dimension_types(&about)
     }
 
-    fn spawn(&mut self, _world: WorldHandle, _seed: i64) -> Result<Vec<u8>, String> {
-        // The config or storage decides: vanilla's spawn search takes longer than the deadline
-        // of this call.
-        Ok(encode_spawn(None))
+    fn spawn(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<Vec<u8>, String> {
+        self.generators.spawn(&about)
     }
 }
 
-/// `/locate` and `/place` are asked on the tick, which a search or a structure does not fit in,
-/// so they say so. Animals are what new chunks need from this contract.
-#[orewyn::provides("orewyn:world-gen/structures@0.1")]
+#[orewyn::provides("orewyn:world-gen/structures@0.2")]
 #[allow(
-    clippy::unused_self,
-    clippy::unnecessary_wraps,
     clippy::needless_pass_by_value,
     clippy::too_many_arguments,
     reason = "the contract gives the signatures, and the macro calls them"
@@ -80,44 +105,57 @@ impl WorldGen {
     fn find(
         &mut self,
         _world: WorldHandle,
-        _seed: i64,
-        _biome: bool,
-        _sought: String,
-        _x: i32,
-        _y: i32,
-        _z: i32,
+        about: Vec<u8>,
+        biome: bool,
+        sought: String,
+        x: i32,
+        y: i32,
+        z: i32,
     ) -> Result<Vec<u8>, String> {
-        Err(String::from(NO_SEARCH))
+        self.generators.find(&about, biome, &sought, [x, y, z])
     }
 
     fn locate(
         &mut self,
         _world: WorldHandle,
-        _seed: i64,
-        _structure: String,
-        _x: i32,
-        _y: i32,
-        _z: i32,
-        _radius: i32,
+        about: Vec<u8>,
+        structure: String,
+        x: i32,
+        y: i32,
+        z: i32,
+        radius: i32,
     ) -> Result<Vec<u8>, String> {
-        Err(String::from(NO_SEARCH))
+        self.generators
+            .locate(&about, &structure, [x, y, z], radius)
+    }
+
+    fn place_area(
+        &mut self,
+        _world: WorldHandle,
+        about: Vec<u8>,
+        structure: String,
+        x: i32,
+        y: i32,
+        z: i32,
+    ) -> Result<Vec<u8>, String> {
+        self.generators.place_area(&about, &structure, [x, y, z])
     }
 
     fn place(
         &mut self,
         _world: WorldHandle,
-        _seed: i64,
-        _structure: String,
-        _x: i32,
-        _y: i32,
-        _z: i32,
+        about: Vec<u8>,
+        structure: String,
+        x: i32,
+        y: i32,
+        z: i32,
+        around: Vec<u8>,
     ) -> Result<Vec<u8>, String> {
-        Err(String::from(NO_SEARCH))
+        self.generators
+            .place(&about, &structure, [x, y, z], &around)
     }
 
-    fn animals(&mut self, _world: WorldHandle) -> Result<bool, String> {
-        Ok(true)
+    fn animals(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<bool, String> {
+        self.generators.animals(&about)
     }
 }
-
-const NO_SEARCH: &str = "fallow cannot search or place structures yet";

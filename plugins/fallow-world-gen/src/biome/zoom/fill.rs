@@ -69,7 +69,8 @@ impl ChunkBiomes {
                 for gx in xs.clone() {
                     let corners = self.corners([gx.parent, gy.parent, gz.parent]);
                     let picks = corners.map(|c| values[c]);
-                    if picks.iter().all(|p| *p == picks[0]) {
+                    // One biome all around has one value, and no jitters to compare.
+                    if self.uniform[corners[0]] || picks.iter().all(|p| *p == picks[0]) {
                         each_block(&gx, &gy, &gz, |i, _| out[i] = picks[0]);
                     } else {
                         let squares = self.squares(&corners);

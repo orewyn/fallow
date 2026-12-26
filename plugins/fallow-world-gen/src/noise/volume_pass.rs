@@ -73,32 +73,45 @@ impl Pass<'_> {
         }
     }
 
-    /// The XZ dot products and Y gradient components of the eight corners of the cell of
-    /// `column` at `floor_y`. Corner order: 000, 100, 010, 110, 001, 101, 011, 111.
+    /// The corners of the cell of `column` that lie on the lattice Y `lattice_y`. A cell is
+    /// the face at its `floor_y` and the face one above.
     #[inline]
-    fn corners(&self, column: &Column, floor_y: i32) -> ([f32; 8], [f32; 8]) {
+    fn face(&self, column: &Column, lattice_y: i32) -> Face {
         let n = self.noise;
         let (x0, x1) = column.lattice;
         let (rx, rz) = (column.rx, column.rz);
-        let xy00 = n.permute(x0.wrapping_add(floor_y));
-        let xy01 = n.permute(x0.wrapping_add(floor_y).wrapping_add(1));
-        let xy10 = n.permute(x1.wrapping_add(floor_y));
-        let xy11 = n.permute(x1.wrapping_add(floor_y).wrapping_add(1));
+        let xy0 = n.permute(x0.wrapping_add(lattice_y));
+        let xy1 = n.permute(x1.wrapping_add(lattice_y));
         let corner = |xy: i32, dz: i32, fx: f32, fz: f32| {
             let g = n.permute_to_grad(xy.wrapping_add(column.floor_z).wrapping_add(dz));
             (g[0] * fx + g[2] * fz, g[1])
         };
         let c = [
-            corner(xy00, 0, rx, rz),
-            corner(xy10, 0, rx - 1.0, rz),
-            corner(xy01, 0, rx, rz),
-            corner(xy11, 0, rx - 1.0, rz),
-            corner(xy00, 1, rx, rz - 1.0),
-            corner(xy10, 1, rx - 1.0, rz - 1.0),
-            corner(xy01, 1, rx, rz - 1.0),
-            corner(xy11, 1, rx - 1.0, rz - 1.0),
+            corner(xy0, 0, rx, rz),
+            corner(xy1, 0, rx - 1.0, rz),
+            corner(xy0, 1, rx, rz - 1.0),
+            corner(xy1, 1, rx - 1.0, rz - 1.0),
         ];
-        (c.map(|c| c.0), c.map(|c| c.1))
+        Face {
+            dxz: c.map(|c| c.0),
+            gy: c.map(|c| c.1),
+        }
+    }
+}
+
+/// The XZ dot products and Y gradient components of four corners, in the order (x, z):
+/// 00, 10, 01, 11.
+#[derive(Clone, Copy, Default)]
+struct Face {
+    dxz: [f32; 4],
+    gy: [f32; 4],
+}
+
+impl Face {
+    /// The four dot products at `y` above this face.
+    #[inline]
+    fn dots(&self, y: f32) -> [f32; 4] {
+        core::array::from_fn(|i| self.dxz[i] + self.gy[i] * y)
     }
 }
 

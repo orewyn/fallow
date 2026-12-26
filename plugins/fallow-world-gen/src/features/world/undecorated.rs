@@ -2,46 +2,33 @@
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use orewyn::chunks::Chunk;
+use orewyn::chunks::{Chunk, PaletteKind};
 
 use super::FeatureWorld;
 use crate::biome::ChunkBiomes;
 use crate::features::region::ChunkData;
-use crate::features::registry::State;
-use crate::terrain::{Block, ChunkBuffer};
+use crate::math::java;
+use crate::terrain::ChunkBuffer;
+
+/// The blocks of one chunk section.
+const SECTION: usize = 4096;
 
 impl FeatureWorld {
     /// The terrain of the chunk at `pos` as decoration reads and writes it.
     #[must_use]
     pub fn undecorated(
         &self,
-        pos: (i32, i32),
+        _: (i32, i32),
         buffer: &ChunkBuffer,
         biomes: Arc<ChunkBiomes>,
     ) -> ChunkData {
         let registry = &self.region.shared.registry;
-        let mut states: Vec<State> = Vec::new();
         let air = registry.default_state("minecraft:air").unwrap_or(0);
-        // Terrain has few different blocks, in long runs: parse each once for the chunk.
-        let mut known: Vec<(Block, State)> = Vec::new();
-        let mut last = (Block::air(), air);
-        for y in self.region.min_y()..=self.region.max_y() {
-            for z in 0..16 {
-                for x in 0..16 {
-                    let block = buffer.get(pos.0 * 16 + x, y, pos.1 * 16 + z);
-                    if block != last.0 {
-                        let found = known.iter().find(|(b, _)| *b == block).map(|(_, s)| *s);
-                        let state = found.unwrap_or_else(|| {
-                            let state = registry.parse(block.as_str()).unwrap_or(air);
-                            known.push((block, state));
-                            state
-                        });
-                        last = (block, state);
-                    }
-                    states.push(last.1);
-                }
-            }
-        }
+        // Terrain has few different blocks: parse each once for the chunk, then copy.
+        let (min_y, max_y) = (self.region.min_y(), self.region.max_y());
+        let states = buffer.mapped(min_y, max_y, |block| {
+            registry.parse(block.as_str()).unwrap_or(air)
+        });
         ChunkData::new(states, biomes)
     }
 
@@ -56,13 +43,18 @@ impl FeatureWorld {
             .registry
             .default_state("minecraft:air")
             .unwrap_or(0);
-        let mut states = Vec::new();
-        for y in self.region.min_y()..=self.region.max_y() {
-            for z in 0..16 {
-                for x in 0..16 {
-                    let block = chunk.block(pos.0 * 16 + x, y, pos.1 * 16 + z);
-                    states.push(block.unwrap_or(air));
+        let (min_y, max_y) = (self.region.min_y(), self.region.max_y());
+        let mut states = Vec::with_capacity(java::index(max_y - min_y + 1) * SECTION);
+        // A chunk section is indexed as `ChunkData` is: take it whole.
+        for y in (min_y..=max_y).step_by(16) {
+            let index = usize::try_from((y - chunk.dimension.min_y) >> 4).ok();
+            let end = states.len() + SECTION;
+            match index.and_then(|at| chunk.sections.get(at)) {
+                None => states.resize(end, air),
+                Some(section) if section.blocks.kind() == PaletteKind::Single => {
+                    states.resize(end, section.blocks.get(0));
                 }
+                Some(section) => states.extend((0..SECTION).map(|i| section.blocks.get(i))),
             }
         }
         ChunkData::new(states, biomes)

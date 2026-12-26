@@ -28,7 +28,8 @@ impl Region {
     #[must_use]
     pub fn fresh_heights(&self, pos: (i32, i32), map: Heightmap) -> Option<Vec<i16>> {
         let chunk = self.chunk(pos)?;
-        Some(prime(&self.shared, &chunk.states, self.extent, map))
+        let [heights] = prime(&self.shared, &chunk.states, self.extent, [map]);
+        Some(heights)
     }
 
     /// `isFaceSturdy(level, pos, face)`.

@@ -1,7 +1,7 @@
 //! `stone_depth`: how far a block is from the open air above or below the stone.
 
 use crate::math::java;
-use crate::terrain::material::{ConditionEvaluator, LazyY, MaterialCondition, MaterialContext};
+use crate::terrain::material::{ConditionEvaluator, MaterialCondition, MaterialContext};
 use alloc::boxed::Box;
 
 /// `stone_depth`.
@@ -23,7 +23,6 @@ impl MaterialCondition for StoneDepth {
             add_surface_depth: self.add_surface_depth,
             range: self.secondary_depth_range,
             ceiling: self.ceiling,
-            cache: LazyY::new(),
         })
     }
 }
@@ -33,32 +32,28 @@ struct Eval {
     add_surface_depth: bool,
     range: i32,
     ceiling: bool,
-    cache: LazyY<bool>,
 }
 
 impl ConditionEvaluator for Eval {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
-        let (offset, add, range, ceiling) = (
-            self.offset,
-            self.add_surface_depth,
-            self.range,
-            self.ceiling,
-        );
-        self.cache.get(ctx, || {
-            let stone = if ceiling {
-                ctx.stone_depth_below()
-            } else {
-                ctx.stone_depth_above()
-            };
-            let surface = if add { ctx.surface_depth() } else { 0 };
-            let secondary = if range == 0 {
-                0
-            } else {
-                // `Mth.map(secondary, -1, 1, 0, range)`, truncated.
-                let alpha = (ctx.surface_secondary() - -1.0) / (1.0 - -1.0);
-                java::d2i(0.0 + alpha * (f64::from(range) - 0.0))
-            };
-            stone <= 1 + offset + surface + secondary
-        })
+        // Cheaper than a cache, and no evaluator is shared between rules.
+        let stone = if self.ceiling {
+            ctx.stone_depth_below()
+        } else {
+            ctx.stone_depth_above()
+        };
+        let surface = if self.add_surface_depth {
+            ctx.surface_depth()
+        } else {
+            0
+        };
+        let secondary = if self.range == 0 {
+            0
+        } else {
+            // `Mth.map(secondary, -1, 1, 0, range)`, truncated.
+            let alpha = (ctx.surface_secondary() - -1.0) / (1.0 - -1.0);
+            java::d2i(0.0 + alpha * (f64::from(self.range) - 0.0))
+        };
+        stone <= 1 + self.offset + surface + secondary
     }
 }

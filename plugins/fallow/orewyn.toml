@@ -8,17 +8,21 @@ version = "0.1.0"
 kind = "foundation"
 
 [plugin.provides]
-"orewyn:world-gen/api" = "0.1"
-"orewyn:world-gen/structures" = "0.1"
+"orewyn:world-gen/api" = "0.2"
+"orewyn:world-gen/structures" = "0.2"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -35,12 +39,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -54,12 +62,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -73,12 +85,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -92,17 +108,69 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
     "host:worlds/read",
 ]
+
+# Every copper block that still ages: not waxed and not oxidized.
+[plugin.blocks]
+"minecraft:copper_block" = ["random-tick"]
+"minecraft:exposed_copper" = ["random-tick"]
+"minecraft:weathered_copper" = ["random-tick"]
+"minecraft:cut_copper" = ["random-tick"]
+"minecraft:exposed_cut_copper" = ["random-tick"]
+"minecraft:weathered_cut_copper" = ["random-tick"]
+"minecraft:chiseled_copper" = ["random-tick"]
+"minecraft:exposed_chiseled_copper" = ["random-tick"]
+"minecraft:weathered_chiseled_copper" = ["random-tick"]
+"minecraft:cut_copper_slab" = ["random-tick"]
+"minecraft:exposed_cut_copper_slab" = ["random-tick"]
+"minecraft:weathered_cut_copper_slab" = ["random-tick"]
+"minecraft:cut_copper_stairs" = ["random-tick"]
+"minecraft:exposed_cut_copper_stairs" = ["random-tick"]
+"minecraft:weathered_cut_copper_stairs" = ["random-tick"]
+"minecraft:copper_door" = ["random-tick"]
+"minecraft:exposed_copper_door" = ["random-tick"]
+"minecraft:weathered_copper_door" = ["random-tick"]
+"minecraft:copper_trapdoor" = ["random-tick"]
+"minecraft:exposed_copper_trapdoor" = ["random-tick"]
+"minecraft:weathered_copper_trapdoor" = ["random-tick"]
+"minecraft:copper_bars" = ["random-tick"]
+"minecraft:exposed_copper_bars" = ["random-tick"]
+"minecraft:weathered_copper_bars" = ["random-tick"]
+"minecraft:copper_grate" = ["random-tick"]
+"minecraft:exposed_copper_grate" = ["random-tick"]
+"minecraft:weathered_copper_grate" = ["random-tick"]
+"minecraft:copper_bulb" = ["random-tick"]
+"minecraft:exposed_copper_bulb" = ["random-tick"]
+"minecraft:weathered_copper_bulb" = ["random-tick"]
+"minecraft:copper_lantern" = ["random-tick"]
+"minecraft:exposed_copper_lantern" = ["random-tick"]
+"minecraft:weathered_copper_lantern" = ["random-tick"]
+"minecraft:copper_chest" = ["random-tick"]
+"minecraft:exposed_copper_chest" = ["random-tick"]
+"minecraft:weathered_copper_chest" = ["random-tick"]
+"minecraft:copper_golem_statue" = ["random-tick"]
+"minecraft:exposed_copper_golem_statue" = ["random-tick"]
+"minecraft:weathered_copper_golem_statue" = ["random-tick"]
+"minecraft:lightning_rod" = ["random-tick"]
+"minecraft:exposed_lightning_rod" = ["random-tick"]
+"minecraft:weathered_lightning_rod" = ["random-tick"]
+"minecraft:copper_chain" = ["random-tick"]
+"minecraft:exposed_copper_chain" = ["random-tick"]
+"minecraft:weathered_copper_chain" = ["random-tick"]
 
 [[plugin]]
 id = "fallow:sculk"
@@ -111,12 +179,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -130,12 +202,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -149,12 +225,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -168,12 +248,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -187,12 +271,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -262,12 +350,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -281,17 +373,31 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
     "host:worlds/read",
 ]
+
+[plugin.events."orewyn:world/player-entered"]
+
+[plugin.events."orewyn:world/player-left"]
+
+[plugin.events."orewyn:player/exertion"]
+react = true
+
+[plugin.events."orewyn:player/consume-item"]
+react = true
 
 [[plugin]]
 id = "fallow:daylight"
@@ -300,12 +406,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -319,12 +429,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -338,12 +452,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -360,12 +478,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -379,12 +501,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -398,12 +524,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -417,12 +547,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -436,12 +570,16 @@ kind = "extension"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:old-chunks/read",
     "host:log/write",
     "host:loot/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:vanilla-data/read",
