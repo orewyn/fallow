@@ -21,8 +21,7 @@ mod new;
 mod undecorated;
 
 /// The library of each data directory: the block states, the tags and the features read so
-/// far depend only on the files, so the worlds of every worker and seed share them
-/// ([ADR 0266](https://github.com/orewyn/orewyn/blob/main/docs/adr/0266-tables-are-shared-and-chunks-are-packed.md)).
+/// far depend only on the files, so the worlds of every worker and seed share them.
 static LIBRARIES: crate::shared::Shared<PathBuf, Library> = crate::shared::Shared::new();
 
 /// The library of a data directory, read once for every user of it.

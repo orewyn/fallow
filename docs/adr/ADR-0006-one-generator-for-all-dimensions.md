@@ -1,4 +1,4 @@
-# i0006. One generator plugin for all dimensions
+# ADR-0006. One generator plugin for all dimensions
 
 Status: accepted
 

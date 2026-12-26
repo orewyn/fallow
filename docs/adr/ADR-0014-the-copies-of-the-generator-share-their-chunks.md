@@ -1,10 +1,10 @@
-# i0103. The copies of the generator share their chunks
+# ADR-0014. The copies of the generator share their chunks
 
 Status: accepted
 
 ## Context
 
-The host runs `generate` on one copy of `fallow:world-gen` for each generation thread. Each copy has its own memory, so the undecorated chunks and decorations that one copy kept, the others computed again. orewyn gives the copies of a plugin a shared cache ([orewyn ADR i1712](https://github.com/orewyn/orewyn/blob/main/docs/adr/i1712-the-copies-of-a-plugin-share-a-cache.md)).
+The host runs `generate` on one copy of `fallow:world-gen` for each generation thread. Each copy has its own memory, so the undecorated chunks and decorations that one copy kept, the others computed again. orewyn gives the copies of a plugin a shared cache.
 
 ## Decision
 

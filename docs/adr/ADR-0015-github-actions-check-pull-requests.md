@@ -1,10 +1,10 @@
-# i0135. GitHub Actions checks pull requests
+# ADR-0015. GitHub Actions checks pull requests
 
-Status: accepted (changes [ADR i0001](i0001-checks-in-git-hooks.md); how actions are pinned is changed by [ADR i0147](i0147-actions-are-locked-in-a-lockfile.md))
+Status: accepted (changes [ADR-0001](ADR-0001-checks-in-git-hooks.md); how actions are pinned is changed by [ADR-0017](ADR-0017-actions-are-locked-in-a-lockfile.md))
 
 ## Context
 
-The checks ran in git hooks and in one thread because the minutes of a private repository are paid. Standard runners are free for a public repository, which this one will be. Anyone can open a pull request against a public repository, and only contributors may start a run. [orewyn decided the same](https://github.com/orewyn/orewyn/blob/main/docs/adr/i1765-github-actions-check-pull-requests.md), and its reasons hold here.
+The checks ran in git hooks and in one thread because the minutes of a private repository are paid. Standard runners are free for a public repository, which this one will be. Anyone can open a pull request against a public repository, and only contributors may start a run.
 
 ## Decision
 

@@ -1,6 +1,6 @@
-# i0002.2. fallow is WebAssembly on the public SDK
+# ADR-0003. fallow is WebAssembly on the public SDK
 
-Status: accepted; [i0003](i0003-every-part-runs-as-webassembly.md) has the measurements
+Status: accepted; [ADR-0004](ADR-0004-every-part-runs-as-webassembly.md) has the measurements
 
 ## Context
 
@@ -17,4 +17,4 @@ fallow is WebAssembly and uses only what every plugin author can use. Its rules 
 ## Consequences
 
 - fallow proves that the SDK is enough to build vanilla survival. Each gap becomes a capability for everyone.
-- It costs speed: 2 to 3.5 times the native time ([i0003](i0003-every-part-runs-as-webassembly.md)).
+- It costs speed: 2 to 3.5 times the native time ([ADR-0004](ADR-0004-every-part-runs-as-webassembly.md)).

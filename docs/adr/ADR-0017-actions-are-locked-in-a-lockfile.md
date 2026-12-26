@@ -1,10 +1,10 @@
-# i0147. Actions are locked in a lockfile
+# ADR-0017. Actions are locked in a lockfile
 
-Status: accepted (changes [ADR i0135](i0135-github-actions-check-pull-requests.md))
+Status: accepted (changes [ADR-0015](ADR-0015-github-actions-check-pull-requests.md))
 
 ## Context
 
-ADR i0135 pinned each action to a commit in the workflow. That leaves open what an action itself uses, and says nothing about the repository behind the name. GitHub's [lockfile for workflows](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles) covers both.
+ADR-0015 pinned each action to a commit in the workflow. That leaves open what an action itself uses, and says nothing about the repository behind the name. GitHub's [lockfile for workflows](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles) covers both.
 
 ## Decision
 

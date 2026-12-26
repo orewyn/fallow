@@ -1,5 +1,5 @@
 //! The piece interface: what a structure start is made of, and how the decoration of a chunk
-//! places it ([ADR 0330](https://github.com/orewyn/orewyn/blob/main/docs/adr/0330-one-piece-interface-for-all-structures.md)).
+//! places it.
 
 use alloc::fmt;
 use alloc::sync::Arc;

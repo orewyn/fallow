@@ -56,7 +56,7 @@ const KEPT_WITH_CACHE: (usize, usize) = (256, 256);
 type Key = (PathBuf, &'static str, Preset, i64, bool, [Option<usize>; 2]);
 
 /// The generators made so far, by [`Key`]. A plugin instance has one thread, so these are the
-/// generators of one worker ([ADR 0125](https://github.com/orewyn/orewyn/blob/main/docs/adr/0125-the-vanilla-overworld-provider.md)).
+/// generators of one worker.
 static LOCAL: Mutex<BTreeMap<Key, Arc<Local>>> = Mutex::new(BTreeMap::new());
 
 /// What one worker keeps for one seed.

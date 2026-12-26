@@ -1,4 +1,4 @@
-# i0021. The hunger plugin keeps exhaustion and its timers itself
+# ADR-0009. The hunger plugin keeps exhaustion and its timers itself
 
 Status: accepted
 

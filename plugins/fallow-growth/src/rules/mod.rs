@@ -1,8 +1,7 @@
-//! Blocks that grow, spread, age and decay by themselves
-//! ([ADR 0530](../../../../../../docs/adr/0530-growth-and-decay.md)).
+//! Blocks that grow, spread, age and decay by themselves.
 //!
 //! Each rule does what a random tick (and the scheduled tick that goes with it) does to the blocks
-//! that the table names. The chances are vanilla's; the random numbers are not (ADR 0281).
+//! that the table names. The chances are vanilla's; the random numbers are not.
 
 use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{Effect, Pos, Side};

@@ -1,4 +1,4 @@
-# i0143. The repository holds no Java programs and no vanilla dumps
+# ADR-0016. The repository holds no Java programs and no vanilla dumps
 
 Status: accepted
 

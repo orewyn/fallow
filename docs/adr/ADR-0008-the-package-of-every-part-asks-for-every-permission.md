@@ -1,10 +1,10 @@
-# i0018.2. The package of every part asks for every permission
+# ADR-0008. The package of every part asks for every permission
 
 Status: accepted
 
 ## Context
 
-`fallow.wasm` is one component with every plugin ID ([i0004](i0004-the-layout-of-the-parts.md)). Its imports are those of all parts together, and `cargo orewyn build` wants each plugin ID of a package to request the permission of every import.
+`fallow.wasm` is one component with every plugin ID ([ADR-0005](ADR-0005-the-layout-of-the-parts.md)). Its imports are those of all parts together, and `cargo orewyn build` wants each plugin ID of a package to request the permission of every import.
 
 ## Decision
 

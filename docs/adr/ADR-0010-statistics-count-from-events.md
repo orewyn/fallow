@@ -1,4 +1,4 @@
-# i0025. Statistics are counted from the events of the SDK
+# ADR-0010. Statistics are counted from the events of the SDK
 
 Status: accepted
 

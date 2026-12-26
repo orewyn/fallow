@@ -1,7 +1,4 @@
-//! The entities of a template: armour stands
-//! ([ADR i0882](https://github.com/orewyn/orewyn/blob/main/docs/adr/i0882-template-armour-stands.md)) and mobs
-//! ([ADR i0209](https://github.com/orewyn/orewyn/blob/main/docs/adr/i0209-plugin-mobs-of-structure-templates.md)).
-//! Cushions are left out.
+//! The entities of a template: armour stands and mobs. Cushions are left out.
 
 use crate::math::Float as _;
 use alloc::vec::Vec;

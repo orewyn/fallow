@@ -1,6 +1,6 @@
 //! What a structure piece keeps between the chunks that it is placed in, such as the height it
 //! settled on. A piece holds no state of its own, because a served chunk must not depend on
-//! what its worker decorated before (ADR 0370): the value is kept in the chunks that the piece
+//! what its worker decorated before (ADR-0018): the value is kept in the chunks that the piece
 //! meets, and travels with their decorations.
 
 use super::Region;
