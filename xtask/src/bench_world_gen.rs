@@ -134,6 +134,13 @@ fn build(root: &Path) -> Result<Built> {
     let target = root.join("target/bench-instance");
     let target_dir = target.display().to_string();
     let release = ["--release", "--locked", "--target-dir", &target_dir];
+    let marker = target.join("sdk-commit");
+    let sdk_commit = commit(&sdk)?;
+    if built_from_another(&marker, &sdk_commit) {
+        let mut clean = vec!["clean", "--release", "--target-dir", &target_dir];
+        clean.extend(["-p", "orewyn", "-p", "orewyn-shared", "-p", "orewyn-macros"]);
+        cargo(&sdk, "removing the build of another SDK commit", &clean)?;
+    }
     let mut instance = vec!["build", "-p", "orewyn", "--bin", "orewyn"];
     instance.extend(release);
     cargo(&sdk, "instance", &instance)?;
@@ -141,6 +148,7 @@ fn build(root: &Path) -> Result<Built> {
     tool.extend(["--no-default-features", "--features", "cargo-orewyn"]);
     tool.extend(release);
     cargo(&sdk, "cargo orewyn", &tool)?;
+    fs::write(&marker, &sdk_commit)?;
     let status = Command::new(target.join("release/cargo-orewyn"))
         .current_dir(root.join("plugins/fallow-world-gen"))
         .args(["orewyn", "build", "--release"])
@@ -154,6 +162,14 @@ fn build(root: &Path) -> Result<Built> {
     })
 }
 
+/// Whether the target folder of `marker` may hold crates of another commit
+/// than `commit`. Cargo takes the crates of a second checkout for those of the
+/// first, as their paths in the workspace are the same, and can keep them.
+fn built_from_another(marker: &Path, commit: &str) -> bool {
+    let built = fs::read_to_string(marker).ok();
+    built.as_deref() != Some(commit) && marker.parent().is_some_and(Path::exists)
+}
+
 /// The short commit of the checkout at `folder`.
 fn commit(folder: &Path) -> Result<String> {
     let output = Command::new("git")
@@ -163,4 +179,28 @@ fn commit(folder: &Path) -> Result<String> {
         .context("running git rev-parse")?;
     ensure!(output.status.success(), "git rev-parse failed");
     Ok(String::from_utf8(output.stdout)?.trim().to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::built_from_another;
+
+    /// A build of an older SDK commit was reused for a newer one, which then
+    /// did not compile.
+    #[test]
+    fn a_build_of_another_commit_is_removed() {
+        let target = std::env::temp_dir().join("fallow-bench-world-gen-marker");
+        let marker = target.join("sdk-commit");
+        drop(std::fs::remove_dir_all(&target));
+        assert!(!built_from_another(&marker, "new"), "nothing built yet");
+        assert!(std::fs::create_dir_all(&target).is_ok());
+        assert!(
+            built_from_another(&marker, "new"),
+            "built from an unknown one"
+        );
+        assert!(std::fs::write(&marker, "old").is_ok());
+        assert!(built_from_another(&marker, "new"));
+        assert!(!built_from_another(&marker, "old"));
+        drop(std::fs::remove_dir_all(&target));
+    }
 }
