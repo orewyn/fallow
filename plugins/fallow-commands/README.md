@@ -14,6 +14,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | Plugin | Command |
 |---|---|
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
+| `fallow:commands/defaultgamemode` | `/defaultgamemode <mode>`, until the instance stops |
 | `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
 | `fallow:commands/effect` | `/effect give\|clear` |
 | `fallow:commands/fill` | `/fill <from> <to> <block> [mode\|replace [filter]]` |

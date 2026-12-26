@@ -165,7 +165,9 @@ fn floored(at: f64) -> i32 {
 
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
-pub(crate) use players::{ClearCommand, EffectCommand, GameModeCommand, GiveCommand};
+pub(crate) use players::{
+    ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
+};
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use teleport::TeleportCommand;
 pub(crate) use time::{SeedCommand, TimeCommand};
