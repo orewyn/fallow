@@ -33,7 +33,7 @@ The tests run a real instance, which needs Minecraft's data: the first `cargo xt
 cargo xtask check --changed
 ```
 
-It runs every check and installs the git hooks. [CONTRIBUTING.md](CONTRIBUTING.md) says how to make a change.
+It runs every check and installs the git hooks. [The benchmarks guide](docs/guides/benchmarks.md) says how to measure world generation. [CONTRIBUTING.md](CONTRIBUTING.md) says how to make a change.
 
 ## Licence
 

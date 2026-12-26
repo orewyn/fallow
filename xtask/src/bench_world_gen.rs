@@ -1,0 +1,142 @@
+//! `cargo xtask bench-world-gen`: how fast `fallow:world-gen` generates the
+//! overworld in a release instance, over many seeds. It builds the instance of
+//! the SDK commit in `Cargo.lock`, so instance and package always match.
+
+use std::fs;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use anyhow::{Context, Result, bail, ensure};
+
+use crate::check::cargo;
+use crate::sdk::{sdk_checkout, vanilla_data};
+use crate::workspace_root;
+use report::Sample;
+
+mod instance;
+mod report;
+
+/// What to measure.
+struct Options {
+    /// The first seed; the others follow it.
+    first_seed: u64,
+    /// How many seeds, one world each.
+    seeds: u64,
+    /// The side of the square of chunks of each world.
+    size: u32,
+}
+
+impl Options {
+    fn parse(args: &[String]) -> Result<Self> {
+        let mut options = Self {
+            first_seed: 1,
+            seeds: 50,
+            size: 128,
+        };
+        for pair in args.chunks(2) {
+            let [flag, value] = pair else {
+                bail!("{pair:?} needs a value");
+            };
+            let number: u64 = value.parse().with_context(|| format!("{flag} {value}"))?;
+            match flag.as_str() {
+                "--first-seed" => options.first_seed = number,
+                "--seeds" => options.seeds = number,
+                "--size" => options.size = u32::try_from(number)?,
+                _ => bail!("unknown option {flag}"),
+            }
+        }
+        // `pregenerate` names a square by a radius in blocks around a chunk
+        // corner, so its side in chunks is even.
+        ensure!(
+            options.size >= 2 && options.size.is_multiple_of(2),
+            "--size is an even number of chunks"
+        );
+        ensure!(options.seeds > 0, "--seeds is at least 1");
+        Ok(options)
+    }
+}
+
+/// The files that every run of an instance needs.
+struct Built {
+    instance: PathBuf,
+    package: PathBuf,
+    data: PathBuf,
+}
+
+pub(crate) fn run(args: &[String]) -> Result<()> {
+    let options = Options::parse(args)?;
+    let root = workspace_root();
+    let built = build(&root)?;
+    let folder = root.join("target/bench-world-gen");
+    fs::create_dir_all(&folder)?;
+    let results = folder.join(format!(
+        "{}-{}x{}.jsonl",
+        commit(&sdk_checkout(&root)?)?,
+        options.size,
+        options.size
+    ));
+    // A run that was stopped goes on: a seed in the file is not measured again.
+    let mut samples = report::read(&results)?;
+    for seed in options.first_seed..options.first_seed + options.seeds {
+        if samples.iter().any(|s| s.seed == seed) {
+            continue;
+        }
+        let sample = instance::measure(&built, &folder.join("run"), seed, options.size)
+            .with_context(|| format!("seed {seed}, log in {}", folder.join("run").display()))?;
+        eprintln!("{sample}");
+        append(&results, &sample)?;
+        samples.push(sample);
+    }
+    eprintln!("{}", report::summary(&samples));
+    eprintln!("each seed: {}", results.display());
+    Ok(())
+}
+
+fn append(results: &Path, sample: &Sample) -> Result<()> {
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(results)?;
+    writeln!(file, "{}", sample.json())?;
+    Ok(())
+}
+
+/// The release instance of the SDK's checkout, the release package of the
+/// generator and the vanilla data.
+fn build(root: &Path) -> Result<Built> {
+    vanilla_data(root)?;
+    let sdk = sdk_checkout(root)?;
+    let target = root.join("target/bench-instance");
+    let target_dir = target.display().to_string();
+    let release = ["--release", "--locked", "--target-dir", &target_dir];
+    let mut instance = vec!["build", "-p", "orewyn", "--bin", "orewyn"];
+    instance.extend(release);
+    cargo(&sdk, "instance", &instance)?;
+    let mut tool = vec!["build", "-p", "orewyn", "--bin", "cargo-orewyn"];
+    tool.extend(["--no-default-features", "--features", "cargo-orewyn"]);
+    tool.extend(release);
+    cargo(&sdk, "cargo orewyn", &tool)?;
+    let status = Command::new(target.join("release/cargo-orewyn"))
+        .current_dir(root.join("plugins/fallow-world-gen"))
+        .args(["orewyn", "build", "--release"])
+        .status()
+        .context("running cargo orewyn")?;
+    ensure!(status.success(), "the package did not build");
+    Ok(Built {
+        instance: target.join("release/orewyn"),
+        package: root.join("target/orewyn/fallow-world-gen.wasm"),
+        data: sdk.join("data/vanilla"),
+    })
+}
+
+/// The short commit of the checkout at `folder`.
+fn commit(folder: &Path) -> Result<String> {
+    let output = Command::new("git")
+        .current_dir(folder)
+        .args(["rev-parse", "--short=10", "HEAD"])
+        .output()
+        .context("running git rev-parse")?;
+    ensure!(output.status.success(), "git rev-parse failed");
+    Ok(String::from_utf8(output.stdout)?.trim().to_owned())
+}
