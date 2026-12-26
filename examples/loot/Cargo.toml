@@ -1,0 +1,23 @@
+[package]
+name = "fallow-example-loot"
+description = "An example plugin that fills chests with the library of fallow-loot."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# A plugin is a WebAssembly component (cdylib); the rlib lets `cargo test` link it.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fallow-loot.workspace = true
+orewyn = { workspace = true, features = ["world-plugin"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
+
+[lints]
+workspace = true
