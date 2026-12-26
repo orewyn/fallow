@@ -8,6 +8,7 @@ kind = "foundation"
 
 [plugin.provides]
 "orewyn:world-gen/api" = "0.1"
+"orewyn:world-gen/structures" = "0.1"
 
 [plugin.permissions]
 request = ["host:vanilla-data/read"]

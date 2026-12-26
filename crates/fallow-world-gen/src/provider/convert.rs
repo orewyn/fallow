@@ -10,7 +10,6 @@ use orewyn::chunks::{
     BiomeRegistry, BlockEntity, BlockPos, BlockRegistry, Chunk, HeightmapKind, PaletteKind,
 };
 
-use super::EncodeBlockEntity;
 use crate::biome::ChunkBiomes;
 use crate::features::ChunkData;
 use crate::features::Heightmap;
@@ -83,18 +82,6 @@ fn biome_ids(biomes: &ChunkBiomes, registry: &BiomeRegistry) -> Vec<u32> {
             id
         })
         .collect()
-}
-
-/// Writes the block entities of a decorated chunk into `chunk`.
-pub(super) fn block_entities(chunk: &mut Chunk, data: &ChunkData, encode: EncodeBlockEntity) {
-    chunk.block_entities = data
-        .block_entities()
-        .map(|([x, y, z], data)| {
-            let pos = BlockPos { x, y, z };
-            let nbt = encode(data);
-            (pos, BlockEntity { pos, nbt })
-        })
-        .collect();
 }
 
 /// Writes the blocks and the block biomes of `buffer` into `chunk`. Air leaves the block

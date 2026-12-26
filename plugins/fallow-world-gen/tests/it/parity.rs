@@ -1,14 +1,11 @@
 //! The plugin's overworld is block for block the one of `vanilla:overworld`.
-//!
-//! The plugin has no structures yet (orewyn#1529), so the columns are ones where the native
-//! generator puts none at these heights.
 
 use orewyn::test::prelude::*;
 
 /// The step at which the chunks around the spawn point are there.
 const LOADED: u64 = 600;
-/// Columns in several chunks around the spawn point.
-const COLUMNS: [(i32, i32); 6] = [(0, 0), (7, 9), (-13, 4), (21, -18), (-24, -27), (15, 14)];
+/// Columns in several chunks around the spawn point; (31, 30) crosses a mineshaft.
+const COLUMNS: [(i32, i32); 6] = [(0, 0), (7, 9), (-13, 4), (21, -18), (-24, -27), (31, 30)];
 
 /// What a player reads in [`COLUMNS`], from bedrock to above the sea.
 fn seen(generator: &str) -> Vec<String> {

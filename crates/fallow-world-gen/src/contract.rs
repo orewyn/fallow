@@ -94,13 +94,12 @@ impl Generators {
 }
 
 /// What the contract says of a world. It does not say whether the world has structures or
-/// which preset it has, so there are none and it is the normal one
-/// (<https://github.com/orewyn/orewyn/issues/1529>).
+/// which preset it has, so it has them and is the normal one, as vanilla's default.
 fn world(seed: i64) -> WorldCtx {
     WorldCtx {
         world: String::from("fallow:world"),
         seed,
-        structures: false,
+        structures: true,
         preset: Preset::Normal,
     }
 }
