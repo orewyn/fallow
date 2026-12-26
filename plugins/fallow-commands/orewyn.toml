@@ -182,3 +182,27 @@ request = [
     "host:worlds/manage",
     "host:worlds/read",
 ]
+
+[[plugin]]
+id = "fallow:commands/setblock"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:display/write",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/fill"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:display/write",
+    "host:worlds/read",
+]
