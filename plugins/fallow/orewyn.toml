@@ -12,7 +12,15 @@ kind = "foundation"
 "orewyn:world-gen/structures" = "0.1"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [plugin.limits]
 memory-mib = 512
@@ -23,7 +31,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:growth"
@@ -31,7 +47,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:fire"
@@ -39,7 +63,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:copper"
@@ -47,7 +79,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:sculk"
@@ -55,7 +95,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:redstone"
@@ -63,7 +111,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:crafting"
@@ -71,7 +127,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:advancements"
@@ -79,7 +143,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:statistics"
@@ -87,7 +159,71 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+# Where each player stands, each tick.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+[plugin.events."orewyn:world/player-entered"]
+
+[plugin.events."orewyn:world/player-left"]
+
+[plugin.events."orewyn:player/move"]
+react = true
+
+[plugin.events."orewyn:player/teleport"]
+react = true
+
+[plugin.events."orewyn:player/respawn"]
+react = true
+
+[plugin.events."orewyn:player/death"]
+react = true
+
+[plugin.events."orewyn:player/sleep"]
+react = true
+
+[plugin.events."orewyn:player/wake"]
+react = true
+
+[plugin.events."orewyn:player/break-block"]
+react = true
+
+[plugin.events."orewyn:player/place-block"]
+react = true
+
+[plugin.events."orewyn:player/use-bucket"]
+react = true
+
+[plugin.events."orewyn:player/ignite"]
+react = true
+
+[plugin.events."orewyn:player/consume-item"]
+react = true
+
+[plugin.events."orewyn:player/damage-item"]
+react = true
+
+[plugin.events."orewyn:player/drop-item"]
+react = true
+
+[plugin.events."orewyn:player/pickup-item"]
+react = true
+
+[plugin.events."orewyn:player/container-craft"]
+react = true
+
+[plugin.events."orewyn:player/container-open"]
+react = true
 
 [[plugin]]
 id = "fallow:recipe-book"
@@ -95,7 +231,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:hunger"
@@ -103,7 +247,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:daylight"
@@ -111,7 +263,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:portals"
@@ -119,7 +279,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:loot"
@@ -127,7 +295,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:fishing"
@@ -135,7 +311,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:maps"
@@ -143,7 +327,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:trials"
@@ -151,7 +343,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:archaeology"
@@ -159,7 +359,15 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
 
 [[plugin]]
 id = "fallow:commands"
@@ -167,4 +375,12 @@ version = "0.1.0"
 kind = "extension"
 
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = [
+    "host:blocks/read",
+    "host:clients/read",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
