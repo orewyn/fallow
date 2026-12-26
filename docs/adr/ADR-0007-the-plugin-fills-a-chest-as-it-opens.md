@@ -1,4 +1,4 @@
-# i0018. The plugin fills a chest as it opens
+# ADR-0007. The plugin fills a chest as it opens
 
 Status: accepted
 

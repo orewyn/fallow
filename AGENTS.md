@@ -44,7 +44,7 @@ Most rules are enforced by `cargo xtask check` and the git hooks: formatting, cl
 - A dependency is stated in `[workspace.dependencies]`; a crate takes it with `workspace = true`.
 - A new integration test is a module in `tests/it/` of its crate, never a file of its own at the top of `tests/`.
 - Keep files short: split modules early, nest them by topic, and share code through a module or crate instead of copying it.
-- The code of one plugin lives in `plugins/`. It moves to `crates/` when a second plugin needs it, not before ([ADR i0042](docs/adr/i0042-one-package-for-each-part.md)). `cargo xtask check` enforces it.
+- The code of one plugin lives in `plugins/`. It moves to `crates/` when a second plugin needs it, not before ([ADR-0012](docs/adr/ADR-0012-one-package-for-each-part.md)). `cargo xtask check` enforces it.
 - A new crate needs a reason that a module cannot meet: another compile target, a proc-macro, a binary, or a user that must not link the rest.
 - Fix a bug only after a regression test that fails because of it.
 - Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. Nothing runs tests before a push or a merge: the thread that watches main runs them. Run only the tests you wrote in this change, by name: never the tests of the files you changed, the full check, the workspace or a whole crate. A change to documentation or templates alone needs no checks. The one exception: in a plugin's folder `cargo orewyn test` takes no name yet ([orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)), so it runs that plugin's tests. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
@@ -74,7 +74,7 @@ This repository was made from [orewyn/template](https://github.com/orewyn/templa
 | Kind | Place |
 |---|---|
 | Design, one topic per file | `docs/design/` |
-| Decisions | `docs/adr/iNNNN-title.md` from [the template](docs/adr/.TEMPLATE.md), where NNNN is the number of the issue (`i0473-title.md`); a second ADR of the same issue is `iNNNN.2-title.md` |
+| Decisions | `docs/adr/ADR-NNNN-title.md` from [the template](docs/adr/.TEMPLATE.md), with the next free number, cited "ADR-NNNN". A record belongs to this repository only and never refers to another repository's record |
 | Background: problem, domain, constraints, research | `docs/context/` |
 | Facts to look up: config, commands, formats, APIs; generated where possible | `docs/reference/` |
 | Human guides (build, run, configure) | `docs/guides/` |

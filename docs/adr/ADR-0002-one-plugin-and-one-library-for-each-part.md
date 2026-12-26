@@ -1,6 +1,6 @@
-# i0002. One plugin and one library for each part
+# ADR-0002. One plugin and one library for each part
 
-Status: superseded by i0042 (the two crates of each part)
+Status: superseded by [ADR-0012](ADR-0012-one-package-for-each-part.md) (the two crates of each part)
 
 ## Context
 

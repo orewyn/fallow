@@ -140,7 +140,7 @@ mod tests {
 
     #[test]
     fn documents_select_no_crate() {
-        assert!(names(&["README.md", "docs/adr/0001-a.md"]).is_empty());
+        assert!(names(&["README.md", "docs/adr/ADR-0001-a.md"]).is_empty());
     }
 
     #[test]

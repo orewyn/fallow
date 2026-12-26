@@ -1,5 +1,4 @@
-//! The entities that structures place, the only ones that generation writes
-//! ([ADR i0193](https://github.com/orewyn/orewyn/blob/main/docs/adr/i0193-one-list-of-structure-entities.md)).
+//! The entities that structures place, the only ones that generation writes.
 
 use alloc::borrow::{Cow, ToOwned as _};
 use alloc::string::ToString as _;

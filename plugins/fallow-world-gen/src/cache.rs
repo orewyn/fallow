@@ -1,5 +1,5 @@
 //! The values that the copies of a generator share, so that one copy computes each
-//! ([ADR i0103](https://github.com/orewyn/fallow/blob/main/docs/adr/i0103-the-copies-of-the-generator-share-their-chunks.md)).
+//! ([ADR-0014](https://github.com/orewyn/fallow/blob/main/docs/adr/ADR-0014-the-copies-of-the-generator-share-their-chunks.md)).
 
 use alloc::vec::Vec;
 

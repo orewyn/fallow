@@ -30,9 +30,9 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 `fallow-growth` and `fallow-fire` link the block states, the tree features and the view of a running world of `fallow-world-gen`, not its plugin, so each still runs alone. `fallow-redstone` links its data files in the same way. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
-[`fallow-statistics`](../../plugins/fallow-statistics) replaces orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; its README lists what the SDK does not let it count yet ([ADR i0025](../adr/i0025-statistics-count-from-events.md)).
+[`fallow-statistics`](../../plugins/fallow-statistics) replaces orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; its README lists what the SDK does not let it count yet ([ADR-0010](../adr/ADR-0010-statistics-count-from-events.md)).
 
-[`fallow-hunger`](../../plugins/fallow-hunger) replaces orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; orewyn keeps the eating and the effects of food ([ADR i0021](../adr/i0021-hunger-keeps-what-orewyn-does-not.md)).
+[`fallow-hunger`](../../plugins/fallow-hunger) replaces orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; orewyn keeps the eating and the effects of food ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)).
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces orewyn's rule for those blocks with no `[plugins]` key; orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
 
@@ -48,7 +48,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/clear`, `/difficulty`, `/effect`, `/gamemode`, `/gamerule`, `/give`, `/playsound`, `/setworldspawn`, `/stopsound`, `/tellraw`, `/weather` and `/worldborder` so far.
 
-[`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until it uses the SDK's calls for the bobber ([ADR i0027](../adr/i0027-fishing-rules-before-the-rod.md)).
+[`fallow-fishing`](../../plugins/fallow-fishing) holds its rules; its plugin catches nothing until it uses the SDK's calls for the bobber ([ADR-0011](../adr/ADR-0011-fishing-rules-before-the-rod.md)).
 
 ## Keys
 
@@ -74,7 +74,7 @@ generator = "fallow:world-gen"
 spawn = [0.5, 80.0, 0.5]
 ```
 
-One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. Its copies, one for each generation thread, share undecorated chunks and decorations in orewyn's cache, so that one of them computes each ([ADR i0103](../adr/i0103-the-copies-of-the-generator-share-their-chunks.md)).
+One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. Its copies, one for each generation thread, share undecorated chunks and decorations in orewyn's cache, so that one of them computes each ([ADR-0014](../adr/ADR-0014-the-copies-of-the-generator-share-their-chunks.md)).
 
 For now, give it one generation thread:
 
@@ -92,7 +92,7 @@ Each thread runs its own copy of the plugin, and the copies do not share their w
 
 The setting also limits the threads that light chunks.
 
-The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR i0042](../adr/i0042-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
+The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 
 - The tables of the package `fallow` request the permissions of every part, because one component holds the imports of all of them.
 - A part whose rules others link has the feature `library`, which leaves its plugin out. A package can export its plugin once, so a plugin that links the rules takes that feature.
@@ -107,4 +107,4 @@ The package `fallow` compiles the `plugin.rs` of each part, so no handler is wri
 3. The part passes the cases that orewyn passed.
 4. orewyn drops its copy.
 
-Until step 4 a server runs one of the two, never both. The order is in the [milestones](https://github.com/orewyn/fallow/milestones). Growth goes first of the parts that change blocks, because it is small. Every part is WebAssembly, and world generation moves before it is made faster ([i0003](../adr/i0003-every-part-runs-as-webassembly.md)).
+Until step 4 a server runs one of the two, never both. The order is in the [milestones](https://github.com/orewyn/fallow/milestones). Growth goes first of the parts that change blocks, because it is small. Every part is WebAssembly, and world generation moves before it is made faster ([ADR-0004](../adr/ADR-0004-every-part-runs-as-webassembly.md)).

@@ -1,10 +1,10 @@
-# i0004. The layout of the parts
+# ADR-0005. The layout of the parts
 
-Status: superseded by i0042
+Status: superseded by [ADR-0012](ADR-0012-one-package-for-each-part.md)
 
 ## Context
 
-[i0002](i0002-one-plugin-and-one-library-for-each-part.md) gives each part a library and a plugin, and one package all of them. Cargo wants the names of the packages of a workspace to differ, and the code of a plugin must be compiled into two packages without being written twice.
+[ADR-0002](ADR-0002-one-plugin-and-one-library-for-each-part.md) gives each part a library and a plugin, and one package all of them. Cargo wants the names of the packages of a workspace to differ, and the code of a plugin must be compiled into two packages without being written twice.
 
 ## Decision
 

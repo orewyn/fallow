@@ -45,7 +45,7 @@ tracing = { version = "0.1.45", default-features = false }
 orewyn = { package = "orewyn-sdk", git = "https://github.com/orewyn/orewyn", default-features = false }
 
 # The lint set is part of the coding standards (docs/design/coding-standards.md,
-# ADR i0001). `cargo xtask check` denies every warning, and checks that every
+# ADR-0001). `cargo xtask check` denies every warning, and checks that every
 # crate inherits this table.
 [workspace.lints.rust]
 unsafe_code = "forbid"

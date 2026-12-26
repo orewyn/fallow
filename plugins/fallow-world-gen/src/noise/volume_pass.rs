@@ -5,11 +5,8 @@
 //! from the single point path. This code keeps that order.
 //!
 //! The Y part is the same for every column of the volume, so it is computed once
-//! (`rows`). Then only the corners and the blend are left. [`scalar`] does them point by
-//! point and is the reference; `simd` does a row in each lane, on AVX2 and AVX-512, and
-//! must give the same bits ([ADR 0361]).
-//!
-//! [ADR 0361]: ../../../../../docs/adr/0361-noise-volumes-blend-rows-in-simd-lanes.md
+//! (`rows`). Then only the corners and the blend are left, which [`scalar`] does point by
+//! point.
 
 mod rows;
 mod scalar;

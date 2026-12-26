@@ -1,4 +1,4 @@
-//! The layout of the parts (`docs/design/plugins.md`, ADR i0042): each part is
+//! The layout of the parts (`docs/design/plugins.md`, ADR-0012): each part is
 //! one package in `plugins/` with its tables in the package `fallow`, and needs
 //! only the parts that the parts table lists for it. `crates/` holds only code
 //! that plugins share.

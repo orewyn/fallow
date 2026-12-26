@@ -1,6 +1,6 @@
 # GitHub Actions
 
-Pull requests and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. Why they are built this way: [ADR i0135](../adr/i0135-github-actions-check-pull-requests.md).
+Pull requests and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md).
 
 ## The jobs
 
