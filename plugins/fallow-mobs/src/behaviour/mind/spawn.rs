@@ -21,6 +21,7 @@ impl Mind {
         let spawned = Self::with(goal_set::of(&animal), random, animal.speed, seed);
         Self {
             grazes: animal.grazes,
+            flight: animal.flight,
             grudge: animal.fights.map(|_| Grudge::default()),
             lay,
             curling: animal.curls.then(Curling::default),
@@ -33,6 +34,7 @@ impl Mind {
         Self {
             grazes: false,
             speed,
+            flight: None,
             goals,
             body: Body::new(random),
             path: None,

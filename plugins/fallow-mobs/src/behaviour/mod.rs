@@ -16,13 +16,16 @@ mod graze;
 mod ground;
 mod grudge;
 mod head;
+mod home;
 mod hop;
+mod hover;
 mod lay;
 mod leash;
 mod look;
 mod mind;
 mod pack;
 mod panic;
+mod pollinate;
 mod sit;
 mod squid;
 mod stroll;
@@ -40,11 +43,20 @@ use body::{Body, SEEN};
 
 /// What differs between the animals.
 #[derive(Debug, Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent facts, not a state"
+)]
 pub struct Animal {
     /// The `max_health` attribute; `None` for one that cannot be hurt.
     pub health: Option<f32>,
     /// What a mob that turns on whoever hurts it does then.
     pub fights: Option<Fights>,
+    /// The `flying_speed` attribute of a mob that flies. Such a mob hovers about, and
+    /// has no goals of panic, strolling or looking, as `Bee` has none.
+    pub flight: Option<f32>,
+    /// It gathers nectar from the items of `food` and lives in a hive.
+    pub hive: bool,
     /// The speed modifier of running away when hurt.
     pub panic: f32,
     /// The `movement_speed` attribute.
@@ -100,6 +112,9 @@ enum Wanted {
     Follow([f64; 3], f32),
     /// Nowhere: stop.
     Stay,
+    /// Through the air to the place that these stand for: each a block and the most
+    /// blocks above its ground.
+    Hover(Vec<([i32; 3], i32)>),
     /// At once to the first of these blocks that it can stand on.
     Teleport(Vec<[i32; 3]>),
 }

@@ -20,6 +20,13 @@ version = "0.1.0"
 request = ["host:instance/read", "host:mobs/ground"]
 
 [[plugin]]
+id = "fallow:mobs/bee"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
 id = "fallow:mobs/chicken"
 version = "0.1.0"
 
