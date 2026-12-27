@@ -965,6 +965,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-crafting"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-daylight"
 version = "0.0.1"
 dependencies = [
@@ -2236,7 +2243,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "orewyn"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#793d67accf1fd8c81bb3cad7d36ef26dec6181c2"
+source = "git+https://github.com/orewyn/orewyn#b8045d7067f0e2e36a7e64f360a653a2b1c87238"
 dependencies = [
  "aes",
  "anyhow",
@@ -2304,7 +2311,7 @@ dependencies = [
 [[package]]
 name = "orewyn-macros"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#793d67accf1fd8c81bb3cad7d36ef26dec6181c2"
+source = "git+https://github.com/orewyn/orewyn#b8045d7067f0e2e36a7e64f360a653a2b1c87238"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2316,7 +2323,7 @@ dependencies = [
 [[package]]
 name = "orewyn-sdk"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#793d67accf1fd8c81bb3cad7d36ef26dec6181c2"
+source = "git+https://github.com/orewyn/orewyn#b8045d7067f0e2e36a7e64f360a653a2b1c87238"
 dependencies = [
  "orewyn",
  "orewyn-macros",
@@ -2327,7 +2334,7 @@ dependencies = [
 [[package]]
 name = "orewyn-shared"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#793d67accf1fd8c81bb3cad7d36ef26dec6181c2"
+source = "git+https://github.com/orewyn/orewyn#b8045d7067f0e2e36a7e64f360a653a2b1c87238"
 dependencies = [
  "dlmalloc",
  "libm",

@@ -7,25 +7,28 @@
 
 by orewyn
 
-The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, smelting and enchanting table. With the feature `library` it exports no plugin, so any plugin can link it.
+The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, smelting, enchanting table, anvil and smithing table. With the feature `library` it exports no plugin, so any plugin can link it.
 
 ## The plugin
 
-`fallow:crafting` claims the brewing stand, the furnace, the blast furnace, the smoker and the enchanting table. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers and what a press of a button takes.
+`fallow:crafting` claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table and the three anvils. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes and how an anvil wears.
 
-A claimed furnace cooks only what the plugin knows, so recipes that other plugins add with `host:recipes` do not cook in one.
+Furnaces and campfires ask the instance for its recipes first, so those that other plugins add with `host:recipes` cook too and win over vanilla's ([ADR-0026](../../docs/adr/ADR-0026-claimed-furnaces-ask-the-instance-first.md)). [`examples/crafting`](../../examples/crafting) adds one.
 
-An enchanting table offers the same costs and enchantments as orewyn's for the same item, player seed and bookshelves, but for these differences:
+A player gets what orewyn gives in a station that no plugin claims, but for these differences:
 
-- A button names the enchantment that is first by ID, not one that the seed picks, and names none on a book. orewyn reads the name from the item that the plugin answers.
+- A vanilla cooking recipe that another plugin removes still cooks.
+- A smithing table knows vanilla's recipes only, not those that other plugins add. It takes any item in any slot, and what it makes unlocks no recipe advancement.
+- An anvil that is too expensive for a survival player shows no result and no cost, where orewyn shows the cost.
+- An enchanting button names the enchantment that is first by ID, not one that the seed picks, and names none on a book. orewyn reads the name from the item that the plugin answers.
 - An enchanted book keeps the book's name, lore, custom data and repair cost, and drops its other components.
-- A button that has a cost but no enchantment to give is empty.
+- An enchanting button that has a cost but no enchantment to give is empty.
 
-It does not run campfires, anvils, smithing tables, beacons or conduits yet: orewyn still does.
+It does not run beacons or conduits yet: orewyn still does.
 
 ## Use the library
 
-`Brewing` and `Smelting` hold recipes, `Enchanting` holds enchantments, and none of them makes a host call. Add each file of vanilla's `data/minecraft/recipe/brewing`, then ask it in your `#[orewyn::brew]` handler:
+`Brewing`, `Smelting` and `Smithing` hold recipes, `Enchanting` holds enchantments and items, and none of them makes a host call. Add each file of vanilla's `data/minecraft/recipe/brewing` to a `Brewing`, then ask it in your `#[orewyn::brew]` handler:
 
 ```rust
 let mut brewing = fallow_crafting::Brewing::default();
@@ -33,6 +36,11 @@ brewing.add(&file)?;
 let bottles = brewing.brew(ingredient, bottles);
 ```
 
-`Enchanting::offers` answers a `#[orewyn::enchant_offers]` handler with the seed as an `i32`, and `Enchanting::bookshelves` counts the shelves around the table.
+| Handler | Call |
+|---|---|
+| `#[orewyn::smelt]` | `Furnace::of` the block, then `Smelting::smelted`; `Furnace::cooker` names the recipes of the instance |
+| `#[orewyn::smith]` | `Smithing::smith` |
+| `#[orewyn::forge]` | `Enchanting::forge` |
+| `#[orewyn::enchant_offers]` | `Enchanting::offers` with the seed as an `i32`; `Enchanting::bookshelves` counts the shelves around the table |
 
-[`plugin.rs`](src/plugin.rs) has the whole handlers.
+[`plugin.rs`](src/plugin.rs) has the whole handlers, and [`plugin/load.rs`](src/plugin/load.rs) fills the four from the data.

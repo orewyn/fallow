@@ -2,11 +2,14 @@
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;
-use alloc::vec::Vec;
 
 use serde::Deserialize;
 
-use crate::tags::Tags;
+use orewyn::blocks::Smelted;
+use orewyn::items::Item;
+use orewyn::recipe::Cooker;
+
+use crate::tags::{Names, Tags};
 
 #[derive(Deserialize)]
 struct Header {
@@ -15,18 +18,10 @@ struct Header {
 
 #[derive(Deserialize)]
 struct Recipe {
-    ingredient: Choices,
+    ingredient: Names,
     result: Outcome,
     cookingtime: Option<u16>,
     experience: Option<f32>,
-}
-
-/// One item or tag, or a list of them.
-#[derive(Deserialize)]
-#[serde(untagged)]
-enum Choices {
-    One(String),
-    Any(Vec<String>),
 }
 
 #[derive(Deserialize)]
@@ -35,7 +30,7 @@ struct Outcome {
     count: Option<u8>,
 }
 
-/// The kind of furnace, which cooks its own recipes.
+/// The kind of furnace or campfire, which cooks its own recipes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Furnace {
     /// `minecraft:furnace`.
@@ -44,6 +39,8 @@ pub enum Furnace {
     Blast,
     /// `minecraft:smoker`.
     Smoker,
+    /// `minecraft:campfire` or `minecraft:soul_campfire`.
+    Campfire,
 }
 
 impl Furnace {
@@ -54,7 +51,19 @@ impl Furnace {
             "minecraft:furnace" => Some(Self::Furnace),
             "minecraft:blast_furnace" => Some(Self::Blast),
             "minecraft:smoker" => Some(Self::Smoker),
+            "minecraft:campfire" | "minecraft:soul_campfire" => Some(Self::Campfire),
             _ => None,
+        }
+    }
+
+    /// The station that `ctx.cooking_recipe` asks the recipes of the instance for.
+    #[must_use]
+    pub const fn cooker(self) -> Cooker {
+        match self {
+            Self::Furnace => Cooker::Furnace,
+            Self::Blast => Cooker::BlastFurnace,
+            Self::Smoker => Cooker::Smoker,
+            Self::Campfire => Cooker::Campfire,
         }
     }
 
@@ -64,6 +73,7 @@ impl Furnace {
             "minecraft:smelting" => Some((Self::Furnace, 200)),
             "minecraft:blasting" => Some((Self::Blast, 100)),
             "minecraft:smoking" => Some((Self::Smoker, 100)),
+            "minecraft:campfire_cooking" => Some((Self::Campfire, 100)),
             _ => None,
         }
     }
@@ -108,12 +118,9 @@ impl Smelting {
             time: recipe.cookingtime.unwrap_or(default_time),
             experience: recipe.experience.unwrap_or(0.0),
         };
-        let choices = match recipe.ingredient {
-            Choices::One(one) => alloc::vec![one],
-            Choices::Any(any) => any,
-        };
-        for choice in choices {
-            self.recipes.insert((furnace, choice), cooked.clone());
+        for choice in recipe.ingredient.iter() {
+            self.recipes
+                .insert((furnace, choice.into()), cooked.clone());
         }
         Ok(())
     }
@@ -142,5 +149,16 @@ impl Smelting {
             .iter()
             .find(|((at, choice), _)| *at == furnace && self.tags.holds(choice, item))
             .map(|(_, cooked)| cooked)
+    }
+
+    /// What `item` becomes in `furnace`, as a `#[orewyn::smelt]` handler answers it.
+    #[must_use]
+    pub fn smelted(&self, furnace: Furnace, item: &str) -> Option<Smelted> {
+        let cooked = self.cook(furnace, item)?;
+        Some(Smelted {
+            becomes: Item::new(&cooked.item).count(cooked.count),
+            time: cooked.time,
+            experience: cooked.experience,
+        })
     }
 }

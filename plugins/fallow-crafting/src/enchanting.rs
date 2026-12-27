@@ -1,15 +1,18 @@
 //! The enchanting table as vanilla's data says it: what it reads here, and what its
 //! buttons offer in [`offers`].
 
+mod anvil;
 mod offers;
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;
-use alloc::vec::Vec;
 
 use serde::Deserialize;
 
-use crate::tags::Tags;
+use crate::components::Components;
+
+use crate::report::Report;
+use crate::tags::{Names, Tags};
 
 /// The enchantments that a table can give.
 const TABLE: &str = "#minecraft:in_enchanting_table";
@@ -29,31 +32,6 @@ pub enum Registry {
     Item,
 }
 
-/// One name or tag, or a list of them.
-#[derive(Debug, Deserialize)]
-#[serde(untagged)]
-enum Names {
-    One(String),
-    Any(Vec<String>),
-}
-
-impl Default for Names {
-    fn default() -> Self {
-        Self::Any(Vec::new())
-    }
-}
-
-impl Names {
-    fn iter(&self) -> impl Iterator<Item = &str> {
-        match self {
-            Self::One(one) => core::slice::from_ref(one),
-            Self::Any(any) => any,
-        }
-        .iter()
-        .map(String::as_str)
-    }
-}
-
 /// The level window of an enchantment: `base` for level 1, more for each level above.
 #[derive(Debug, Clone, Copy, Deserialize)]
 struct Cost {
@@ -65,6 +43,9 @@ struct Cost {
 struct Enchantment {
     weight: i32,
     max_level: i32,
+    /// The levels that each of its levels costs at an anvil.
+    #[serde(default)]
+    anvil_cost: i32,
     min_cost: Cost,
     max_cost: Cost,
     supported_items: Names,
@@ -73,24 +54,8 @@ struct Enchantment {
     exclusive_set: Names,
 }
 
-#[derive(Deserialize)]
-struct ItemReport {
-    components: Components,
-}
-
-#[derive(Deserialize)]
-struct Components {
-    #[serde(rename = "minecraft:enchantable")]
-    enchantable: Option<Enchantable>,
-}
-
-#[derive(Deserialize)]
-struct Enchantable {
-    value: i32,
-}
-
-/// The data of the enchanting table: enchantments, the enchantability of items and the
-/// tags that both name. It makes no host call.
+/// The data of the enchanting table and the anvil: enchantments, items and the tags that
+/// both name. It makes no host call.
 ///
 /// Add every enchantment, then the tags until [`missing_tag`](Self::missing_tag) is `None`,
 /// and each item before it is asked about.
@@ -115,8 +80,8 @@ struct Enchantable {
 #[derive(Debug, Default)]
 pub struct Enchanting {
     enchantments: BTreeMap<String, Enchantment>,
-    /// By item; `None` for one that no table enchants.
-    items: BTreeMap<String, Option<i32>>,
+    items: BTreeMap<String, Report>,
+    components: Components,
     blocks: Tags,
     enchantment_tags: Tags,
     item_tags: Tags,
@@ -140,9 +105,18 @@ impl Enchanting {
     ///
     /// The file is no item report.
     pub fn add_item(&mut self, id: &str, json: &[u8]) -> Result<(), crate::Error> {
-        let report: ItemReport = serde_json::from_slice(json)?;
-        let value = report.components.enchantable.map(|e| e.value);
-        self.items.insert(id.into(), value);
+        self.items.insert(id.into(), Report::read(json)?);
+        Ok(())
+    }
+
+    /// Adds the component types of the game from vanilla's `reports/registries.json`, which
+    /// [`forge`](Self::forge) needs to take a name away.
+    ///
+    /// # Errors
+    ///
+    /// The file is no registry report.
+    pub fn add_components(&mut self, json: &[u8]) -> Result<(), crate::Error> {
+        self.components = Components::read(json)?;
         Ok(())
     }
 
@@ -160,6 +134,8 @@ impl Enchanting {
             let primary = e.primary_items.iter().flat_map(Names::iter);
             e.supported_items.iter().chain(primary)
         });
+        let materials = self.items.values().flat_map(|i| i.repairable.iter());
+        let items = items.chain(materials);
         let exclusive = all().flat_map(|e| e.exclusive_set.iter());
         let enchantments = core::iter::once(TABLE).chain(exclusive);
         let blocks = [PROVIDERS, TRANSMITTERS].into_iter();
