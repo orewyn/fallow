@@ -29,6 +29,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/say` | `/say <message>` |
 | `fallow:commands/seed` | `/seed` |
 | `fallow:commands/time` | `/time set\|add\|query` |
+| `fallow:commands/random` | `/random value\|roll <range> [sequence]`, `/random reset <sequence\|*> [seed] [includeWorldSeed] [includeSequenceId]` |
 | `fallow:commands/playsound` | `/playsound <sound> [source] [players] [position] [volume] [pitch]` |
 | `fallow:commands/stopsound` | `/stopsound <players> [source] [sound]` |
 | `fallow:commands/teleport` | `/teleport`, `/tp` |
@@ -46,8 +47,23 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 "fallow:commands/weather" = false
 ```
 
+## Random sequences
+
+A named sequence draws the numbers of vanilla and goes on after a restart. The sequences are kept on the world `orewyn:world`, and a new one takes the seed of that world. If your default world has another name, or you want another world, name it in `plugins/fallow.commands.random/config.toml`:
+
+```toml
+world = "example:lobby"
+```
+
+The world must be an Anvil world that is not read-only, else the sequences go when the instance stops ([ADR-0025](../../docs/adr/ADR-0025-random-sequences-are-kept-on-a-world-named-by-a-setting.md)).
+
+A plugin that links the library keeps sequences of its own with `Sequences::load` and `Sequences::save` under its own key.
+
 ## Differences
 
+- `/random` keeps at most 32 KiB of sequences, a few hundred of them.
+- `/random reset` takes its arguments as free text, so the client does not complete them.
+- Loot tables of orewyn do not draw from these sequences.
 - `/damage` answers before the hit lands, so it says "Applied" also when something else stops it: a game rule, a hit just before, or a target without health. It does not hurt an item or another thing without health.
 
 - `/damage` hits with at most 1024, more than any health. It knows the damage types of vanilla, not those of a data pack.

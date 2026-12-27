@@ -33,6 +33,7 @@ orewyn::export!(
     plugin::MeCommand,
     plugin::MsgCommand,
     plugin::PlaySoundCommand,
+    plugin::RandomCommand,
     plugin::SayCommand,
     plugin::SeedCommand,
     plugin::SetBlockCommand,
@@ -54,6 +55,7 @@ mod gamemode;
 mod gamerule;
 mod give;
 mod harm;
+mod random;
 mod sound;
 mod spawn;
 mod talk;
@@ -66,10 +68,12 @@ pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use clear::{clear_items, clear_said};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
+pub use fallow_random::Xoroshiro128;
 pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
+pub use random::{RandomRange, Seeding, Sequences};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::set_world_spawn;
 pub use talk::{sender_name, tell_everyone, whisper};

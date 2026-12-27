@@ -935,6 +935,7 @@ dependencies = [
 name = "fallow-commands"
 version = "0.0.1"
 dependencies = [
+ "fallow-random",
  "orewyn-sdk",
 ]
 
@@ -1063,6 +1064,9 @@ dependencies = [
 [[package]]
 name = "fallow-random"
 version = "0.0.1"
+dependencies = [
+ "md-5",
+]
 
 [[package]]
 name = "fallow-recipe-book"
@@ -1110,7 +1114,6 @@ dependencies = [
  "allocation-counter",
  "fallow-random",
  "libm",
- "md-5",
  "orewyn-sdk",
  "proptest",
  "serde",

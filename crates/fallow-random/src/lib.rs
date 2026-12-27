@@ -1,5 +1,6 @@
-//! Java's 48-bit linear congruential generator, which vanilla draws many of its numbers
-//! from, and how a bounded integer and a float come from its bits.
+//! The generators that vanilla draws its numbers from: Java's 48-bit linear congruential
+//! generator, with how a bounded integer and a float come from its bits, and
+//! Xoroshiro128++.
 //!
 //! ```
 //! use fallow_random::Lcg48;
@@ -9,6 +10,10 @@
 //! ```
 #![no_std]
 #![forbid(unsafe_code)]
+
+mod xoroshiro;
+
+pub use xoroshiro::{Xoroshiro128, hash_of};
 
 const MULTIPLIER: i64 = 0x5_DEEC_E66D;
 const MASK: i64 = (1 << 48) - 1;
