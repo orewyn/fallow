@@ -71,6 +71,31 @@ fn a_cod_swims_about() {
         });
 }
 
+#[test]
+fn a_bat_hangs_until_a_player_comes_near() {
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .mobs("fallow:mobs")
+        .player("alice")
+        .watch_entities("alice")
+        .console(1, "setblock 10 66 0 minecraft:stone")
+        .console(3, "summon minecraft:bat 10.5 65 0.5")
+        // Far from alice it stays where it hangs, under the stone.
+        .console(60, "tp alice 9.5 64 0.5")
+        .steps(160)
+        .assert(|view| {
+            let seen = view.entities("alice");
+            let hung = |s: &Sighting| {
+                let [x, y, z] = s.at;
+                (x - 10.5).abs() < 0.1 && (y - 65.1).abs() < 0.1 && (z - 0.5).abs() < 0.1
+            };
+            assert!(seen.iter().any(hung), "it never hung: {seen:?}");
+            let flew = |s: &Sighting| (s.at[0] - 10.5).abs() > 1.5 || (s.at[2] - 0.5).abs() > 1.5;
+            assert!(seen.iter().any(flew), "it never flew: {seen:?}");
+        });
+}
+
 /// Which of `kinds` appear by themselves around a player who joins a new world of `seed`, with
 /// the terrain of `fallow:world-gen`.
 fn appear_by_themselves(seed: i64, kinds: [&'static str; 2]) {
