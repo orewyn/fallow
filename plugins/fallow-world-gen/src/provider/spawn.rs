@@ -5,14 +5,13 @@
 use crate::math::java;
 use crate::sync::RefCell;
 use alloc::borrow::ToOwned as _;
-use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::string::ToString as _;
 
+use orewyn::chunks::Chunk;
 use orewyn::chunks::provider::WorldCtx;
-use orewyn::chunks::{Chunk, ChunkPos, Formats, Strategy};
 
-use super::VanillaGenerator;
+use super::{Served, VanillaGenerator};
 use crate::features::flag;
 use crate::spawn::{HeightmapKind, SpawnColumns, spawn_pos_in_chunk, spiral_chunk_offsets};
 use crate::terrain::TerrainGenerator;
@@ -21,42 +20,20 @@ use crate::terrain::TerrainGenerator;
 struct Columns<'a> {
     generator: &'a VanillaGenerator,
     world: &'a WorldCtx,
-    chunks: RefCell<BTreeMap<(i32, i32), Option<Chunk>>>,
+    served: RefCell<Served<'a>>,
 }
 
 impl Columns<'_> {
     fn with<T>(&self, x: i32, z: i32, f: impl FnOnce(&Chunk) -> T) -> Option<T> {
         let key = (x >> 4, z >> 4);
-        let mut chunks = self.chunks.borrow_mut();
-        let chunk = chunks.entry(key).or_insert_with(|| {
-            let formats = Formats {
-                blocks: Strategy::Blocks {
-                    global_bits: self.generator.blocks.global_bits(),
-                },
-                biomes: Strategy::Biomes {
-                    global_bits: self.generator.biomes.global_bits(),
-                },
-            };
-            let air = self.generator.blocks.state_id("minecraft:air", &[])?;
-            let mut chunk = Chunk::empty(
-                ChunkPos { x: key.0, z: key.1 },
-                self.generator.stem.dimension,
-                formats,
-                air,
-                0,
-            );
-            let (seed, structures) = (self.world.seed, self.world.structures);
-            // Under a ceiling the search wants the bare terrain: any block that is neither
-            // air nor fluid is a floor there.
-            if self.generator.stem.ceiling {
-                self.generator.terrain_into(seed, structures, &mut chunk)
-            } else {
-                self.generator.decorated_into(seed, structures, &mut chunk)
-            }
-            .ok()?;
-            Some(chunk)
-        });
-        chunk.as_ref().map(f)
+        let mut served = self.served.borrow_mut();
+        // Under a ceiling the search wants the bare terrain: any block that is neither air nor
+        // fluid is a floor there.
+        if self.generator.stem.ceiling {
+            served.ensure(key).ok().map(f)
+        } else {
+            served.serve(&[key]).ok()?.first().map(f)
+        }
     }
 
     fn fluid_or_air(&self, x: i32, y: i32, z: i32) -> (bool, bool) {
@@ -144,7 +121,7 @@ pub(super) fn find(
     let columns = Columns {
         generator: g,
         world,
-        chunks: RefCell::new(BTreeMap::new()),
+        served: RefCell::new(Served::new(g, world)),
     };
     if g.stem.ceiling {
         let anchors = g.with_terrain(seed, TerrainGenerator::anchors)?;

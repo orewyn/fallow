@@ -4,13 +4,10 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use orewyn::chunks::{
-    BiomeRegistry, BlockRegistry, Chunk, HeightmapKind, PaletteKind, PalettedContainer,
-};
+use orewyn::chunks::{BiomeRegistry, Chunk, HeightmapKind, PaletteKind, PalettedContainer};
 
 use crate::biome::ChunkBiomes;
 use crate::features::Heightmap;
-use crate::terrain::{Block, ChunkBuffer};
 
 /// The chunk model's heightmaps and the vanilla predicate of each.
 pub(super) const MAPS: [(HeightmapKind, Heightmap); 6] = [
@@ -28,32 +25,6 @@ pub(super) const MAPS: [(HeightmapKind, Heightmap); 6] = [
 /// Marks a noise biome that the registry does not know; an error only when a block has it.
 const UNKNOWN: u32 = u32::MAX;
 
-fn state_id(blocks: &BlockRegistry, text: &str) -> Option<u32> {
-    let (name, props) = text
-        .split_once('[')
-        .map_or((text, ""), |(n, p)| (n, p.trim_end_matches(']')));
-    let wanted: Vec<(&str, &str)> = props.split(',').filter_map(|p| p.split_once('=')).collect();
-    blocks.state_id_or_default(name, &wanted)
-}
-
-/// The registry IDs of the generator's blocks: a chunk has few different ones, in long runs.
-struct States<'a> {
-    blocks: &'a BlockRegistry,
-    known: Vec<(Block, u32)>,
-}
-
-impl States<'_> {
-    fn id(&mut self, block: Block) -> Result<u32, String> {
-        if let Some((_, id)) = self.known.iter().find(|(b, _)| *b == block) {
-            return Ok(*id);
-        }
-        let id = state_id(self.blocks, block.as_str())
-            .ok_or_else(|| format!("unknown block state {}", block.as_str()))?;
-        self.known.push((block, id));
-        Ok(id)
-    }
-}
-
 /// The registry ID of each biome around the chunk, [`UNKNOWN`] for a name that the
 /// registry does not have.
 fn biome_ids(biomes: &ChunkBiomes, registry: &BiomeRegistry) -> Vec<u32> {
@@ -62,51 +33,9 @@ fn biome_ids(biomes: &ChunkBiomes, registry: &BiomeRegistry) -> Vec<u32> {
         .collect()
 }
 
-/// Writes the blocks and the block biomes of `buffer` into `chunk`. Air leaves the block
-/// that the chunk had, and a chunk section outside the heights of `buffer` keeps its blocks.
-pub(super) fn fill(
-    chunk: &mut Chunk,
-    buffer: &ChunkBuffer,
-    biomes: &ChunkBiomes,
-    blocks: &BlockRegistry,
-    registry: &BiomeRegistry,
-) -> Result<(), String> {
-    let air = blocks.state_id("minecraft:air", &[]).ok_or("no air")?;
-    let mut states = States {
-        blocks,
-        known: vec![(Block::air(), air)],
-    };
-    let mut last = (Block::air(), air);
-    let heights = buffer.min_y()..=buffer.max_y();
-    states_into(chunk, heights, air, |x, y, z| {
-        let block = buffer.get(x, y, z);
-        if block != last.0 {
-            last = (block, states.id(block)?);
-        }
-        Ok(last.1)
-    })?;
-    self::biomes(chunk, biomes, registry)
-}
-
-/// Writes the state that `state` gives for each block of the chunk sections that lie whole
-/// inside `heights`, a chunk section at a time. `air` leaves the block that the chunk had.
-pub(super) fn states_into(
-    chunk: &mut Chunk,
-    heights: core::ops::RangeInclusive<i32>,
-    air: u32,
-    mut state: impl FnMut(i32, i32, i32) -> Result<u32, String>,
-) -> Result<(), String> {
-    let (x0, z0) = (chunk.pos.x * 16, chunk.pos.z * 16);
-    sections_into(chunk, heights, air, |y0, ids| {
-        for (i, slot) in (0_i32..).zip(ids) {
-            *slot = state(x0 + (i & 15), y0 + (i >> 8), z0 + ((i >> 4) & 15))?;
-        }
-        Ok(())
-    })
-}
-
-/// As [`states_into`], but `fill` gives a whole chunk section at once: the one that starts at
-/// height `y0`, indexed `(y * 16 + z) * 16 + x`.
+/// Writes the states that `fill` gives for each chunk section that lies whole inside
+/// `heights`: the one that starts at height `y0`, indexed `(y * 16 + z) * 16 + x`. `air`
+/// leaves the block that the chunk had.
 pub(super) fn sections_into(
     chunk: &mut Chunk,
     heights: core::ops::RangeInclusive<i32>,

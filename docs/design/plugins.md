@@ -80,23 +80,14 @@ generator = "fallow:world-gen"
 spawn = [0.5, 80.0, 0.5]
 ```
 
-One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. Its copies, one for each generation thread, share undecorated chunks and decorations in orewyn's cache, so that one of them computes each ([ADR-0014](../adr/ADR-0014-the-copies-of-the-generator-share-their-chunks.md)).
+One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. It makes a chunk in three steps, `carvers`, `features` and `full`: decoration writes into the chunks around, in the order in which chunks are asked for and up to 2 by 2 chunks in one call ([ADR-0032](../adr/ADR-0032-served-chunks-are-decorated-in-the-order-they-are-asked-for.md)).
 
-For now, give it one generation thread:
-
-```toml
-[tick]
-generation-threads = 1
-```
-
-Each thread runs its own copy of the plugin, and the copies do not share their work yet ([#103](https://github.com/orewyn/fallow/issues/103)), so more threads repeat it. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`, orewyn 44d89e6, fallow a5bd0be):
+Each generation thread runs its own copy of the plugin, and the copies repeat no work: with more threads a chunk costs about the same CPU time. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`):
 
 | `tick.generation-threads` | Wall time | CPU time | Peak memory of the instance |
 |---|---|---|---|
-| 4 (default) | 52 s | 217 s | 1,755 MiB |
-| 1 | 45 s | 54 s | 643 MiB |
-
-The setting also limits the threads that light chunks.
+| 4 (default) | 5 s | 16 s | 382 MiB |
+| 1 | 15 s | 15 s | 257 MiB |
 
 The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 

@@ -32,6 +32,20 @@ impl ChunkChanges {
     pub fn marks(&self) -> &[[i32; 3]] {
         &self.post_process
     }
+
+    /// The states that were written, by their index in the chunk.
+    pub(crate) fn states(&self) -> &[(u32, State)] {
+        &self.states
+    }
+
+    /// Whether nothing was changed.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.states.is_empty()
+            && self.post_process.is_empty()
+            && self.block_entities.is_empty()
+            && self.notes.is_empty()
+            && self.entities.is_empty()
+    }
 }
 
 /// What a chunk held before a decoration, as far as its writes do not say.
@@ -43,6 +57,19 @@ pub(crate) struct Before {
 }
 
 impl ChunkData {
+    /// Everything that the chunk holds beside its states, as changes to a chunk without it.
+    pub(crate) fn all_but_states(&self) -> ChunkChanges {
+        ChunkChanges {
+            states: Vec::new(),
+            post_process: self.post_process.clone(),
+            block_entities: (self.block_entities.iter())
+                .map(|(pos, data)| (*pos, Some(data.clone())))
+                .collect(),
+            notes: self.notes.iter().map(|(k, v)| (*k, *v)).collect(),
+            entities: self.entities.clone(),
+        }
+    }
+
     /// Starts to record what is written into this chunk.
     pub(crate) fn begin(&mut self) -> Before {
         self.journal = Some(Journal::default());

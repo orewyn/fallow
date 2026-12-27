@@ -50,7 +50,6 @@ mod plugin;
 
 pub mod biome;
 pub mod blending;
-pub mod cache;
 pub mod carver;
 pub mod contract;
 pub mod data;

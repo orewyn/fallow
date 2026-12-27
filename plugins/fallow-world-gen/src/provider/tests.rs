@@ -9,19 +9,21 @@ use orewyn::chunks::{
     Strategy,
 };
 
-use super::VanillaGenerator;
+use super::{Served, VanillaGenerator};
 use crate::{math::java, stem::Stem};
 
 mod biomes;
 mod budget;
 mod cost;
 mod features;
-mod history;
 mod order;
-mod packed;
-mod reference;
-mod shared;
 mod vanilla;
+
+/// The chunk at `pos` of `world`, served alone.
+fn serve_one(g: &VanillaGenerator, world: &WorldCtx, pos: (i32, i32)) -> Chunk {
+    let mut served = Served::new(g, world);
+    served.serve(&[pos]).unwrap().remove(0)
+}
 
 fn setup() -> (VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry) {
     setup_stem(Stem::OVERWORLD)
@@ -120,7 +122,7 @@ fn name_at(c: &Chunk, blocks: &BlockRegistry, x: i32, y: i32, z: i32) -> String 
 
 #[test]
 fn the_spawn_stands_on_dry_ground() {
-    let (g, blocks, biomes) = setup();
+    let (g, blocks, _) = setup();
     let world = WorldCtx {
         world: "minecraft:overworld".into(),
         seed: 1,
@@ -129,14 +131,7 @@ fn the_spawn_stands_on_dry_ground() {
         preset: orewyn::chunks::Preset::Normal,
     };
     let (x, y, z) = g.spawn(&world).expect("a spawn");
-    let chunk = g
-        .generate(
-            &world,
-            empty(&blocks, &biomes, x >> 4, z >> 4),
-            Status::Features,
-            &[],
-        )
-        .unwrap();
+    let chunk = serve_one(&g, &world, (x >> 4, z >> 4));
     assert_eq!(name_at(&chunk, &blocks, x, y, z), "minecraft:air");
     assert_ne!(name_at(&chunk, &blocks, x, y - 1, z), "minecraft:air");
     assert_ne!(name_at(&chunk, &blocks, x, y - 1, z), "minecraft:water");

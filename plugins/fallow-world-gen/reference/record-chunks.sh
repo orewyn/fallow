@@ -1,7 +1,7 @@
 #!/bin/sh
 # Records the chunks in ../tests/recordings/chunks_*.txt from the vanilla server, which the tests compare
-# fallow:world-gen with, block for block. Run it again after a change to the order of
-# src/provider/order.rs. It accepts the Minecraft EULA (https://aka.ms/MinecraftEULA) for the
+# fallow:world-gen with, block for block. Run it again after a change to the order in which
+# chunks are decorated. It accepts the Minecraft EULA (https://aka.ms/MinecraftEULA) for the
 # local, throwaway server that it starts. It needs Java 25 (`$JAVA_HOME`) and the jars that
 # `cargo xtask extract-data` leaves in the SDK's checkout.
 set -eu
@@ -34,7 +34,7 @@ record() {
     # own order, so they are removed.
     server none
     find world -name '*.mca' -delete
-    server "$root/plugins/fallow-world-gen/src/provider/order.rs,$reference/../tests/recordings/chunks_$1.txt,$2,$3,$4,$5,$6"
+    server "$reference/../tests/recordings/chunks_$1.txt,$2,$3,$4,$5,$6"
     grep -q 'CHUNKS RECORDED' server.log || { tail -40 server.log >&2; exit 1; }
     echo "recorded chunks_$1.txt"
 }
