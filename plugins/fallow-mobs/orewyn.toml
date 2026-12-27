@@ -1,6 +1,118 @@
-# The plugin of the part `fallow-mobs`. `plugins/fallow/orewyn.toml` repeats each
+# The plugins of the part `fallow-mobs`. `plugins/fallow/orewyn.toml` repeats each
 # table, which `cargo xtask check` enforces.
 
+# The mobs of each world that names it in `mobs`.
 [[plugin]]
 id = "fallow:mobs"
 version = "0.1.0"
+
+[plugin.provides]
+"orewyn:mobs/api" = "0.1"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/armadillo"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/chicken"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/cod"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/cow"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/glow_squid"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/goat"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/mooshroom"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/pig"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/pufferfish"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/rabbit"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/salmon"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/sheep"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/squid"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/tropical_fish"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/wolf"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]

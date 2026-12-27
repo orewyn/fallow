@@ -1,9 +1,83 @@
-//! The plugin `fallow:mobs`, which this package and `plugins/fallow` compile.
-//! It holds no rules yet.
+//! The plugins `fallow:mobs` and `fallow:mobs/<name>`, which this package and `plugins/fallow`
+//! compile. `fallow:mobs` runs the mobs of each world that names it; a `fallow:mobs/<name>` holds
+//! no code and only says that the mob of that name is on.
+
+use fallow_mobs::{KINDS, Kind};
+use orewyn::mob_provider::{Minds, types};
+use orewyn::prelude::*;
+// The handle of the contract, not the `WorldHandle` of the prelude.
+use orewyn::world::host::types::handles::WorldHandle as Handle;
+
+// The type that `provides` implements the contract on: `export!` defines it at the root of
+// the crate.
+use crate::__OrewynExports;
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:mobs")]
-pub(crate) struct Mobs;
+#[derive(Default)]
+pub(crate) struct Mobs {
+    minds: Minds,
+}
 
 #[orewyn::handlers(id = "fallow:mobs")]
 impl Mobs {}
+
+#[orewyn::provides("orewyn:mobs/api@0.1")]
+#[allow(
+    clippy::unused_self,
+    clippy::unnecessary_wraps,
+    clippy::needless_pass_by_value,
+    reason = "the contract gives the signatures, and the macro calls them"
+)]
+impl Mobs {
+    fn types(&mut self, ctx: &mut Ctx, _world: Handle) -> Result<Vec<u8>, String> {
+        let on = ctx.running_plugins();
+        let is_on = |name: &str| {
+            on.iter()
+                .any(|id| id.strip_prefix("fallow:mobs/") == Some(name))
+        };
+        let run: Vec<_> = KINDS
+            .iter()
+            .filter(|(name, _)| is_on(name))
+            .map(|(name, kind)| kind.mob_type(name))
+            .collect();
+        Ok(types(&run))
+    }
+
+    fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
+        self.minds.think(world, &mobs, |name, seed| {
+            Kind::of(name).map(|kind| kind.mind(seed))
+        })
+    }
+}
+
+/// The plugins that turn one mob on, each with its struct.
+macro_rules! switches {
+    ($($name:ident = $id:literal),* $(,)?) => {$(
+        /// A switch of one mob.
+        #[orewyn::plugin(id = $id)]
+        #[derive(Default)]
+        pub(crate) struct $name;
+
+        #[orewyn::handlers(id = $id)]
+        impl $name {}
+    )*};
+}
+
+switches!(
+    Armadillo = "fallow:mobs/armadillo",
+    Chicken = "fallow:mobs/chicken",
+    Cod = "fallow:mobs/cod",
+    Cow = "fallow:mobs/cow",
+    GlowSquid = "fallow:mobs/glow_squid",
+    Goat = "fallow:mobs/goat",
+    Mooshroom = "fallow:mobs/mooshroom",
+    Pig = "fallow:mobs/pig",
+    Pufferfish = "fallow:mobs/pufferfish",
+    Rabbit = "fallow:mobs/rabbit",
+    Salmon = "fallow:mobs/salmon",
+    Sheep = "fallow:mobs/sheep",
+    Squid = "fallow:mobs/squid",
+    TropicalFish = "fallow:mobs/tropical_fish",
+    Wolf = "fallow:mobs/wolf",
+);

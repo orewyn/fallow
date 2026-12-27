@@ -1,5 +1,46 @@
-//! The package of the plugin `fallow:mobs`.
+//! The part `fallow-mobs`: the plugin `fallow:mobs` and what vanilla's animals, fish and squid
+//! want.
+//!
+//! With the feature `library` it exports no plugin, so any plugin can link it. The behaviours
+//! name no mob: an [`Animal`] is numbers and food, so a plugin gives the mind of a cow to a mob
+//! that follows something else.
 #![no_std]
 #![forbid(unsafe_code)]
 
+extern crate alloc;
+
+// `plugin.rs` names the rules as the package `fallow`, which compiles it too, does.
+#[cfg(not(feature = "library"))]
+extern crate self as fallow_mobs;
+
+#[cfg(not(feature = "library"))]
 mod plugin;
+
+// A package of several plugins names each; `plugins/fallow` has its own list.
+#[cfg(not(feature = "library"))]
+orewyn::export!(
+    plugin::Mobs,
+    plugin::Armadillo,
+    plugin::Chicken,
+    plugin::Cod,
+    plugin::Cow,
+    plugin::GlowSquid,
+    plugin::Goat,
+    plugin::Mooshroom,
+    plugin::Pig,
+    plugin::Pufferfish,
+    plugin::Rabbit,
+    plugin::Salmon,
+    plugin::Sheep,
+    plugin::Squid,
+    plugin::TropicalFish,
+    plugin::Wolf,
+);
+
+mod animals;
+mod behaviour;
+mod kinds;
+
+pub use animals::{ARMADILLO, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
+pub use behaviour::{Animal, Fights, FishMind, Hare, Mind, SquidMind};
+pub use kinds::{KINDS, Kind};

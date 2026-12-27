@@ -1,0 +1,125 @@
+//! One animal from tick to tick: its goals, the path that it walks and where its head points.
+
+use orewyn::mobs::block_of;
+use orewyn::mobs::goals::is_full_tick;
+use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
+use orewyn::chunks::physics::Drive;
+
+use super::anger::Jaws;
+use super::curl::Curling;
+use super::goal_set::Goals;
+use super::head::Head;
+use super::hop::Hop;
+use super::lay::Lay;
+use super::leash;
+use super::way::Path;
+use super::{Body, SEEN};
+
+mod spawn;
+
+/// The mind of one animal.
+pub struct Mind {
+    grazes: bool,
+    pub(super) speed: f32,
+    goals: Goals,
+    pub(super) body: Body,
+    pub(super) path: Option<Path>,
+    /// The wait for the next egg of one that lays.
+    pub(super) lay: Option<Lay>,
+    /// The shell of one that rolls up.
+    pub(super) curling: Option<Curling>,
+    /// The hops of one that hops.
+    hop: Option<Hop>,
+    head: Head,
+    jaws: Jaws,
+    age: u32,
+    /// Spreads the mobs over the two kinds of ticks.
+    spread: u32,
+}
+
+impl core::fmt::Debug for Mind {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Mind")
+            .field("body", &self.body)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Mind {
+    fn choose(&mut self, senses: &MobSenses<'_>, world: &dyn MobWorld) {
+        self.body.feet = senses.feet;
+        self.body.grazeable = self.grazes && world.grazeable(block_of(senses.feet));
+        self.body.graze = None;
+        self.body.eye_y = senses.feet[1] + f64::from(senses.size[2]);
+        self.body.walking = self.path.is_some();
+        self.body.see(senses.feet, senses.players);
+        (self.body.baby, self.body.in_love) = (senses.baby, senses.in_love);
+        // One that rolls up runs from its surroundings only, not from who hits it.
+        self.body.hurt = senses.hurt && !(self.curling.is_some() && senses.attacked);
+        (self.body.sitting, self.body.owner) = (senses.sitting, senses.owner);
+        self.body.target = senses.target;
+        self.body.mate = None;
+        self.body.peers.clear();
+        let feet = senses.feet;
+        let near = |at: [f64; 3]| {
+            let far: f64 = (0..3).map(|i| (at[i] - feet[i]) * (at[i] - feet[i])).sum();
+            far <= SEEN * SEEN
+        };
+        if senses.baby || senses.in_love {
+            let others = senses.peers.iter().filter(|p| p.id != senses.id);
+            self.body.peers.extend(others.filter(|p| near(p.feet)));
+        }
+        self.age = self.age.saturating_add(1);
+        if is_full_tick(self.age, self.spread) {
+            self.goals.tick(&mut self.body);
+        } else {
+            self.goals.tick_running(&mut self.body, false);
+        }
+    }
+}
+
+impl MobMind for Mind {
+    fn tick(&mut self, senses: MobSenses<'_>, world: &mut dyn MobWorld) -> MobAction {
+        let curl = self.curl(&senses, world);
+        if self.curling.as_ref().is_some_and(Curling::curled) {
+            return self.lie(&senses, curl);
+        }
+        self.choose(&senses, world);
+        if let Some(holder) = senses.leash {
+            self.body.wanted = Some(leash::wanted(senses.feet, holder));
+        }
+        let teleport = self.jump(world);
+        self.plan(&senses, world);
+        let step = self.walk(&senses);
+        let walks = step.is_some();
+        let (yaw, mut drive) = step.unwrap_or_else(|| (senses.yaw, Drive::default()));
+        drive.floats = true;
+        let hop = self.hop.as_mut().and_then(|hop| {
+            let pace = self.path.as_ref().map_or(0.0, |p| p.speed);
+            hop.step(senses.on_ground, walks, pace, &mut drive)
+        });
+        drive.jump |= world.water(block_of(senses.feet));
+        let (look, eye_y) = (self.body.look, self.body.eye_y);
+        let (yaw, head) = self.head.turn(&senses, look, eye_y, yaw, walks);
+        let mate = self.body.mate.take();
+        let lays = self.shed(&senses);
+        let bites = self.jaws.tick(&self.body, senses.size);
+        MobAction {
+            door: None,
+            bites,
+            yaw,
+            head,
+            drive,
+            mate,
+            lays,
+            hop,
+            teleport,
+            enter: None,
+            gathered: false,
+            graze: self.body.graze.take(),
+            jet: None,
+            curl,
+            fuse: None,
+        }
+    }
+}
