@@ -3,7 +3,7 @@
 
 use fallow_trials::{FullConfig, Mob, block_of, health};
 use orewyn::prelude::*;
-use orewyn::rays::{Ray, RayHit};
+use orewyn::rays::{Blocks, Ray, RayHit, Shape};
 
 use super::Mobs;
 use super::find::Person;
@@ -53,7 +53,12 @@ impl<'a> Around<'a> {
 
     /// Whether nothing stands between the spawner and `to`.
     fn sees(&mut self, to: [f64; 3]) -> bool {
-        let ray = Ray::new(to, self.center());
+        let mut ray = Ray::new(to, self.center());
+        // ponytail: vanilla clips visual shapes, which differ for glass.
+        ray.blocks = Some(Blocks {
+            shape: Shape::Collision,
+            ..Blocks::default()
+        });
         match self
             .ctx
             .trace(self.world, &[ray])
@@ -89,16 +94,22 @@ impl<'a> Around<'a> {
             && (!sight || self.sees([x, y + EYES, z]))
     }
 
-    /// Whether a mob of `height` blocks fits at `position` and has a floor.
-    fn room_at(&mut self, position: [f64; 3], height: i32, flies: bool) -> bool {
-        let [x, y, z] = block_of(position);
-        let mut solid = |dy: i32| {
-            let Ok(Some(state)) = self.ctx.block(self.world, [x, y + dy, z]) else {
-                return None;
-            };
-            self.ctx.has_collision(self.world, state).ok()
-        };
-        (0..height).all(|dy| solid(dy) == Some(false)) && (flies || solid(-1) == Some(true))
+    /// Whether nothing is where a mob of this size would be at `position`. A
+    /// spawner's mob needs no floor.
+    fn room_at(&mut self, position: [f64; 3], height: i32, width: f64) -> bool {
+        let [x, y, z] = position;
+        let half = width / 2.0;
+        [[-half, -half], [-half, half], [half, -half], [half, half]]
+            .into_iter()
+            .all(|[dx, dz]| {
+                let [bx, by, bz] = block_of([x + dx, y, z + dz]);
+                (0..height).all(|dy| {
+                    let Ok(Some(state)) = self.ctx.block(self.world, [bx, by + dy, bz]) else {
+                        return false;
+                    };
+                    self.ctx.has_collision(self.world, state) == Ok(false)
+                })
+            })
     }
 
     /// A place near the spawner, as vanilla draws it.
@@ -116,8 +127,12 @@ impl<'a> Around<'a> {
         let turn = self.random.unit() * 360.0;
         #[expect(clippy::cast_possible_truncation, reason = "a yaw below 360")]
         let rotation = [turn as f32, 0.0];
-        // A number may still be in use from before a restart.
-        for _ in 0..16 {
+        // A random start, so that a restart does not give a saved mob's number again.
+        if self.mobs.last_number == 0 {
+            self.mobs.last_number = u32::try_from(self.random.below(1 << 31)).unwrap_or(0);
+        }
+        // A number may still be in use.
+        for _ in 0..4 {
             self.mobs.last_number = self.mobs.last_number.wrapping_add(1);
             let number = self.mobs.last_number;
             let health = health(kind);

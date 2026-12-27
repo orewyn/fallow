@@ -23,6 +23,18 @@ pub fn height(kind: &str) -> i32 {
     }
 }
 
+/// The blocks of width that a mob of `kind` needs.
+#[must_use]
+pub fn width(kind: &str) -> f64 {
+    match kind {
+        "spider" => 1.4,
+        "cave_spider" => 0.7,
+        "silverfish" => 0.4,
+        "slime" => 1.04,
+        _ => 0.6,
+    }
+}
+
 /// The block that `position` is in.
 #[must_use]
 #[expect(clippy::cast_possible_truncation, reason = "a world is within i32")]

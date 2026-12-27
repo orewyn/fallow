@@ -10,6 +10,17 @@ use super::room::Around;
 
 /// The ticks between two searches around a player.
 const SEARCH_EVERY: u64 = 20;
+/// The ticks a loaded mob has to show up.
+const LOAD_GRACE: u64 = 100;
+/// The type of the block entity.
+const ID: &str = "minecraft:trial_spawner";
+/// The keys that say how a spawner runs.
+const SETTINGS: [&str; 4] = [
+    "normal_config",
+    "ominous_config",
+    "target_cooldown_length",
+    "required_player_range",
+];
 
 /// A player of this tick.
 pub(super) struct Person {
@@ -73,27 +84,54 @@ pub(super) fn spawners(ctx: &mut Ctx, people: &[Person], known: &mut Vec<Known>)
         };
         for entity in found {
             let at = [entity.at.x, entity.at.y, entity.at.z];
-            let same = |k: &Known| k.world == person.world && k.at == at;
-            if !known.iter().any(same) {
-                known.extend(Known::read(person.world, &entity));
+            // Most block entities are none of ours, and need no parsing.
+            if !entity.nbt.windows(ID.len()).any(|w| w == ID.as_bytes()) {
+                continue;
+            }
+            let same = |k: &&mut Known| k.world == person.world && k.at == at;
+            let now = ctx.game_time(person.world).unwrap_or(0);
+            match known.iter_mut().find(same) {
+                Some(old) => old.refresh(&entity, now),
+                None => known.extend(Known::read(person.world, &entity, now)),
             }
         }
     }
 }
 
 impl Known {
-    fn read(world: WorldHandle, found: &BlockEntity) -> Option<Self> {
+    /// Reads the spawner again if something else gave it other settings.
+    fn refresh(&mut self, found: &BlockEntity, now: u64) {
+        let Ok(Tag::Compound(fresh)) = nbt::read_unnamed(&found.nbt) else {
+            return;
+        };
+        let differs = SETTINGS.iter().any(|key| {
+            let get = |of: &[(String, Tag)]| of.iter().find(|(n, _)| n == key).cloned();
+            get(&self.entity) != get(&fresh)
+        });
+        if differs && let Some(new) = Self::read(self.world, found, now) {
+            *self = new;
+        }
+    }
+
+    fn read(world: WorldHandle, found: &BlockEntity, now: u64) -> Option<Self> {
         let Tag::Compound(entity) = nbt::read_unnamed(&found.nbt).ok()? else {
             return None;
         };
         let id = entity.iter().find(|(n, _)| n == "id")?;
-        if !matches!(&id.1, Tag::String(id) if id == "minecraft:trial_spawner") {
+        if !matches!(&id.1, Tag::String(id) if id == ID) {
             return None;
         }
         Some(Self {
             world,
             at: [found.at.x, found.at.y, found.at.z],
-            spawner: Spawner::read(&entity),
+            spawner: {
+                let mut spawner = Spawner::read(&entity);
+                // The chunks of saved mobs may load after the spawner's.
+                for mob in &mut spawner.mobs {
+                    mob.spawned_at = now + LOAD_GRACE;
+                }
+                spawner
+            },
             // ponytail: a named config is read again for each spawner that
             // loads; cache them if a chamber costs.
             config: FullConfig::of_entity(&entity, |path| orewyn::vanilla_data::read(path).ok()),

@@ -1,6 +1,6 @@
 //! The answers to [`fallow_trials::Room`].
 
-use fallow_trials::{Config, Cue, Mob, Offer, Room, height};
+use fallow_trials::{Config, Cue, Mob, Offer, Room, height, width};
 use orewyn::prelude::*;
 
 use super::super::stacks;
@@ -68,7 +68,7 @@ impl Room for Around<'_> {
         let kind = offer.kind;
         let position = self.draw_place(config.spawn_range);
         let middle = [position[0], position[1] + 0.5, position[2]];
-        if !self.room_at(position, height(kind), kind == "breeze") || !self.sees(middle) {
+        if !self.room_at(position, height(kind), width(kind)) || !self.sees(middle) {
             return None;
         }
         let number = self.spawn_as(kind, position)?;
@@ -117,13 +117,17 @@ impl Room for Around<'_> {
         };
         let up = f64::from(u8::try_from(self.random.below(4)).unwrap_or(0));
         let at = [x, y + 4.0 + up, z];
-        if !self.room_at(at, 1, true) {
+        if !self.room_at(at, 1, 0.25) {
             return false;
         }
         let seed = self.random.next_u64();
         let items = stacks::roll(self.ctx, table, seed);
         let total: u64 = items.iter().map(|i| u64::from(i.amount())).sum();
         let mut left = self.random.below(total.max(1));
+        // A table that gives nothing waits for the next turn too.
+        if total == 0 {
+            return true;
+        }
         let chosen = items.into_iter().find(|i| {
             let inside = left < u64::from(i.amount());
             left = left.saturating_sub(u64::from(i.amount()));

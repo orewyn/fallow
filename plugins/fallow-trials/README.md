@@ -39,6 +39,7 @@ It needs a world with physics, and the vanilla data that the instance extracted.
 | A spawner with `required_player_range` over 16 wakes from that far | It wakes from about 16 blocks | Only the chunks around a player are searched |
 | Spawn eggs set the mob | orewyn refuses the egg | |
 | Particles of spawning and the omen | Sounds only | |
+| Glass does not hide a player or a place to spawn at | It does | The host traces collision shapes |
 
 Vaults are not part of it yet.
 
