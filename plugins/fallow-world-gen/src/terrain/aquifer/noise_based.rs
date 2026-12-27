@@ -172,6 +172,10 @@ impl NoiseBasedAquifer {
     /// blocks answered above do not pay for its stack frame.
     #[inline(never)]
     fn among_centres(&mut self, bx: i32, by: i32, bz: i32, density: f64) -> Cell {
+        if let Some(fluid) = self.settled(bx, by, bz) {
+            self.schedule = false;
+            return Cell::Block(fluid);
+        }
         let (d, idx) = self.nearest(bx, by, bz);
         self.decide(bx, by, bz, density, &d, &idx)
     }

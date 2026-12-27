@@ -8,7 +8,7 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
+use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobTarget, MobWorld};
 use orewyn::chunks::paths::{PathMode, PathQuery};
 use orewyn::chunks::physics::{BUOYANCY, Drive};
 use orewyn::chunks::ticks::TickRandom;
@@ -193,7 +193,8 @@ impl MobMind for FishMind {
             yaw,
             head,
             drive,
-            bites: false,
+            target: MobTarget::Keep,
+            attack: None,
             mate: None,
             lays: false,
             teleport: None,

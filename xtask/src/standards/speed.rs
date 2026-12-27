@@ -11,10 +11,14 @@ use toml::{Table, Value};
 /// The command that builds the packages that an admin installs.
 const BUILD: &str = "cargo orewyn build";
 
-/// Reports a release profile that is not optimised for speed, and a README that tells a reader
+/// The compiler flag of the 128 bit SIMD of WebAssembly, which every host of the plugins runs.
+const SIMD: &str = "target-feature=+simd128";
+
+/// Reports a release profile or a plugin target that is not built for speed, and a README that tells a reader
 /// to build without it.
 pub(super) fn check(root: &Path, dirs: &[&str], problems: &mut Vec<String>) -> Result<()> {
     problems.extend(profile(&super::read(&root.join("Cargo.toml"))?));
+    problems.extend(target(&super::read(&root.join(".cargo/config.toml"))?));
     for dir in std::iter::once(&"").chain(dirs) {
         let readme = root.join(dir).join("README.md");
         if readme.exists() {
@@ -42,6 +46,19 @@ fn profile(manifest: &Table) -> Vec<String> {
         }
     }
     out
+}
+
+/// The plugins are compiled with SIMD.
+fn target(config: &Table) -> Option<String> {
+    let flags = config
+        .get("target")
+        .and_then(|t| t.get("wasm32-wasip2"))
+        .and_then(|t| t.get("rustflags"))
+        .and_then(Value::as_array);
+    let simd = flags.is_some_and(|f| f.iter().any(|f| f.as_str() == Some(SIMD)));
+    (!simd).then(|| {
+        format!(".cargo/config.toml: `[target.wasm32-wasip2]` needs `rustflags` with `{SIMD}`")
+    })
 }
 
 /// The lines of a README that build packages without `--release`.
@@ -73,6 +90,14 @@ mod tests {
         let lowered =
             "[profile.release]\nopt-level = 3\n[profile.release.package.a]\nopt-level = 1";
         assert_eq!(profile(&table(lowered)).len(), 1);
+    }
+
+    #[test]
+    fn the_plugins_are_compiled_with_simd() {
+        let flags = "[target.wasm32-wasip2]\nrustflags = [\"-C\", \"target-feature=+simd128\"]";
+        assert!(target(&table(flags)).is_none());
+        assert!(target(&table("[target.wasm32-wasip2]\nrustflags = []")).is_some());
+        assert!(target(&table("")).is_some());
     }
 
     #[test]
