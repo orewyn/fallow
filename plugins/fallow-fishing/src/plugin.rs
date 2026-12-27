@@ -86,7 +86,8 @@ impl Cast {
             return Ok(false);
         };
         let world = ctx.world_of(self.player)?;
-        let [x, y, z] = block_of(bobber.position);
+        let at = <[f64; 3]>::from(bobber.position);
+        let [x, y, z] = block_of(at);
         let above = [x, y + 1, z];
         let around = Surroundings {
             in_water: bobber.water_depth > 0.0,
@@ -104,10 +105,10 @@ impl Cast {
         match sign {
             Sign::Nothing => {}
             Sign::Splash { angle, distance } => {
-                show::splash(ctx, self, world, bobber.position, angle, distance)?;
+                show::splash(ctx, self, world, at, angle, distance)?;
             }
             Sign::Wake { angle, distance } => {
-                show::wake(ctx, self, world, bobber.position, angle, distance)?;
+                show::wake(ctx, self, world, at, angle, distance)?;
             }
             Sign::Bite => {
                 let open = line.is_open_water();
@@ -117,11 +118,11 @@ impl Cast {
                     None,
                     i32::try_from(bobber.luck).unwrap_or(i32::MAX),
                     open,
-                    bobber.position,
+                    at,
                 )?;
                 // A bite wears the rod by one, as vanilla does.
                 ctx.bite(self.player, &catch, experience(&mut self.random), 1)?;
-                show::bite(ctx, self, bobber.position)?;
+                show::bite(ctx, self, at)?;
             }
             Sign::GotAway => ctx.end_bite(self.player)?,
         }

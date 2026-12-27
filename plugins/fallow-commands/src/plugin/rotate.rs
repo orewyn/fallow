@@ -19,7 +19,7 @@ impl RotateCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         target: Entity,
-        rotation: [f32; 2],
+        rotation: Rotation,
     ) -> Result<(), Error> {
         Self::run(ctx, cmd, &target, Turn::To(rotation))
     }
@@ -33,7 +33,7 @@ impl RotateCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         target: Entity,
-        location: [f64; 3],
+        location: Vec3,
     ) -> Result<(), Error> {
         Self::run(ctx, cmd, &target, Turn::Facing(location))
     }

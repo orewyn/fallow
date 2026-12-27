@@ -19,11 +19,11 @@ impl SetBlockCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        pos: [i32; 3],
+        pos: BlockPos,
         block: &str,
         mode: Option<&str>,
     ) -> Result<(), Error> {
-        let said = set_block(ctx, cmd.world(), pos, block, BlockMode::parse(mode))?;
+        let said = set_block(ctx, cmd.world(), pos.into(), block, BlockMode::parse(mode))?;
         cmd.succeed(ctx, said);
         Ok(())
     }
@@ -46,13 +46,13 @@ impl FillCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        from: [i32; 3],
-        to: [i32; 3],
+        from: BlockPos,
+        to: BlockPos,
         block: &str,
         mode: Option<&str>,
     ) -> Result<(), Error> {
         let fill = Fill {
-            area: Area::new(from, to),
+            area: Area::new(from.into(), to.into()),
             block,
             mode: BlockMode::parse(mode),
             only: None,
@@ -69,13 +69,13 @@ impl FillCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        from: [i32; 3],
-        to: [i32; 3],
+        from: BlockPos,
+        to: BlockPos,
         block: &str,
         filter: Option<&str>,
     ) -> Result<(), Error> {
         let fill = Fill {
-            area: Area::new(from, to),
+            area: Area::new(from.into(), to.into()),
             block,
             mode: BlockMode::Replace,
             only: filter,

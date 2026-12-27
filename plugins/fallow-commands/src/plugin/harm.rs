@@ -92,9 +92,9 @@ impl DamageCommand {
         target: Entity,
         amount: f64,
         kind: &str,
-        location: [f64; 3],
+        location: Vec3,
     ) -> Result<(), Error> {
-        let from = DamageFrom::Place(location);
+        let from = DamageFrom::Place(location.into());
         hurt(ctx, cmd, &target, amount, kind, from)
     }
 

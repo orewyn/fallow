@@ -18,7 +18,12 @@ use crate::container::{Unfilled, slots, twin};
 ///
 /// When the world handle is stale, a permission is missing or there is no such
 /// table. The container keeps its table then, so no loot is lost.
-pub fn fill_chest(ctx: &mut Ctx, world: WorldHandle, at: [i32; 3]) -> Result<bool, Error> {
+pub fn fill_chest(
+    ctx: &mut Ctx,
+    world: WorldHandle,
+    at: impl Into<BlockPos>,
+) -> Result<bool, Error> {
+    let at = at.into();
     let Some(state) = ctx.block(world, at)? else {
         return Ok(false);
     };
@@ -29,7 +34,7 @@ pub fn fill_chest(ctx: &mut Ctx, world: WorldHandle, at: [i32; 3]) -> Result<boo
     };
     let mut filled = fill_block(ctx, world, at, size)?;
     if let Some(step) = twin(&state) {
-        let other = [at[0] + step[0], at[1] + step[1], at[2] + step[2]];
+        let other = BlockPos::new(at.x + step[0], at.y + step[1], at.z + step[2]);
         let same = match ctx.block(world, other)? {
             Some(s) => ctx.block_state_name(s)?.split('[').next() == Some(block),
             None => false,
@@ -41,8 +46,8 @@ pub fn fill_chest(ctx: &mut Ctx, world: WorldHandle, at: [i32; 3]) -> Result<boo
     Ok(filled)
 }
 
-fn fill_block(ctx: &mut Ctx, world: WorldHandle, at: [i32; 3], size: u8) -> Result<bool, Error> {
-    let chunk = [at[0] >> 4, at[2] >> 4];
+fn fill_block(ctx: &mut Ctx, world: WorldHandle, at: BlockPos, size: u8) -> Result<bool, Error> {
+    let chunk = [at.x >> 4, at.z >> 4];
     let entities = ctx.block_entities(world, &[chunk])?;
     let Some(unfilled) = entities
         .iter()
@@ -52,7 +57,10 @@ fn fill_block(ctx: &mut Ctx, world: WorldHandle, at: [i32; 3], size: u8) -> Resu
         return Ok(false);
     };
     let seed = unfilled.seed;
-    let position: Vec<u8> = at.iter().flat_map(|v| v.to_le_bytes()).collect();
+    let position: Vec<u8> = [at.x, at.y, at.z]
+        .into_iter()
+        .flat_map(i32::to_le_bytes)
+        .collect();
     let position = hash_name(&unfilled.table) ^ hash_bytes(&position);
     // Vanilla draws a container with no seed from the random sequence of its
     // world, which the SDK does not give: the table and the place seed it.
