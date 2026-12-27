@@ -76,6 +76,7 @@ orewyn::export!(
     commands::TellRawCommand,
     commands::GameRuleCommand,
     commands::SetWorldSpawnCommand,
+    commands::SpawnPointCommand,
     commands::WeatherCommand,
     commands::WorldBorderCommand,
     copper::Copper,

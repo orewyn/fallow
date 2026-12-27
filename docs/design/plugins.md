@@ -48,7 +48,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather, and beds, respawn anchors and the skipped night, each when its config says so, with `[plugins]` `"vanilla:daylight" = false` and `"vanilla:sleep" = false` to stop orewyn's; orewyn keeps the respawn and the phantoms.
 
-[`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/clear`, `/clone`, `/damage`, `/defaultgamemode`, `/difficulty`, `/effect`, `/experience` (also `/xp`), `/fill`, `/gamemode`, `/gamerule`, `/give`, `/kill`, `/me`, `/msg`, `/playsound`, `/rotate`, `/say`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/stopsound`, `/teleport`, `/tellraw`, `/tick`, `/weather` and `/worldborder` so far.
+[`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/clear`, `/clone`, `/damage`, `/defaultgamemode`, `/difficulty`, `/effect`, `/experience` (also `/xp`), `/fill`, `/gamemode`, `/gamerule`, `/give`, `/kill`, `/me`, `/msg`, `/playsound`, `/rotate`, `/say`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/spawnpoint`, `/stopsound`, `/teleport`, `/tellraw`, `/tick`, `/weather` and `/worldborder` so far.
 
 [`fallow-crafting`](../../plugins/fallow-crafting) brews, smelts and runs enchanting tables so far; campfires, anvils, smithing, beacons and conduits are still orewyn's.
 
