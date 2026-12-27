@@ -1,11 +1,13 @@
 //! The way of one animal: the path that a goal asked for, and the steps along it.
 
+use alloc::borrow::ToOwned;
+
 use orewyn::chunks::mobs::{MobSenses, MobWorld};
 use orewyn::chunks::paths::{FoundPath, PathMode, PathQuery};
 use orewyn::chunks::physics::Drive;
 use orewyn::mobs::{Walk, block_of};
 
-use super::{Mind, Wanted, ground};
+use super::{Mind, Wanted, ground, hover};
 
 /// How long a path may be: the `follow_range` attribute.
 pub(super) const FOLLOW_RANGE: f32 = 16.0;
@@ -42,7 +44,8 @@ impl Mind {
     pub(super) fn plan(&mut self, senses: &MobSenses<'_>, world: &mut dyn MobWorld) {
         let in_water = world.water(block_of(senses.feet));
         // A mob that falls waits for the ground.
-        if !senses.on_ground && !in_water {
+        let flies = self.flight.is_some();
+        if !flies && !senses.on_ground && !in_water {
             return;
         }
         let (targets, speed, follows) = match self.body.wanted.take() {
@@ -53,6 +56,7 @@ impl Mind {
                 let stands = targets.into_iter().find_map(|t| ground::standing(world, t));
                 (stands, speed, false)
             }
+            Some(Wanted::Hover(targets)) => (hover::spot(world, &targets), 1.0, false),
             Some(Wanted::Follow(feet, speed)) => {
                 let target = block_of(feet);
                 let current = self.path.as_ref();
@@ -64,8 +68,13 @@ impl Mind {
         };
         let [width, height, _] = senses.size;
         self.path = targets.and_then(|target| {
-            let mut query = PathQuery::new(0, PathMode::Walk, senses.feet, width, height, target);
-            (query.follow_range, query.can_float) = (FOLLOW_RANGE, true);
+            let mode = if flies { PathMode::Fly } else { PathMode::Walk };
+            let mut query = PathQuery::new(0, mode, senses.feet, width, height, target);
+            (query.follow_range, query.can_float) = (FOLLOW_RANGE, !flies);
+            if flies {
+                query.costs.push(("water".to_owned(), -1.0));
+                query.seed = u64::from(self.body.random.next_below(u32::MAX));
+            }
             (query.on_ground, query.in_water) = (senses.on_ground, in_water);
             let found = world.find_path(&query)?;
             Some(Path {
@@ -88,7 +97,11 @@ impl Mind {
     pub(super) fn walk(&mut self, senses: &MobSenses<'_>) -> Option<(f32, Drive)> {
         let path = self.path.as_mut()?;
         path.age += 1;
-        let speed = self.speed * path.speed;
+        // The flying speed in the air, the walking speed on the ground.
+        let speed = match self.flight {
+            Some(flying) if !senses.on_ground => flying,
+            _ => self.speed,
+        } * path.speed;
         let step = (path.age < STUCK)
             .then(|| path.walk.steer(senses.feet, senses.size[0], speed))
             .flatten();

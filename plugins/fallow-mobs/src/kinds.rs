@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
-use crate::animals::{ARMADILLO, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
+use crate::animals::{ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
 use crate::behaviour::{Animal, FishMind, Mind, SquidMind};
 use crate::rules::{self, SHEARED};
 
@@ -31,8 +31,9 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 15] = [
+pub const KINDS: [(&str, Kind); 16] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
+    ("bee", Kind::Walks(BEE)),
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish),
     ("cow", Kind::Walks(COW)),
@@ -86,6 +87,10 @@ impl Kind {
                 ..MobType::default()
             };
         };
+        let mut forages = Vec::new();
+        if animal.hive {
+            forages.extend(animal.food.iter().map(ToString::to_string));
+        }
         let tamed = |wild| animal.fights.map_or(wild, |f| f.tamed_health);
         MobType {
             kind,
@@ -94,6 +99,7 @@ impl Kind {
             bite: animal.fights.map(|f| f.damage),
             rules: rules::of(animal, name),
             leashes: true,
+            forages,
             ..MobType::default()
         }
     }

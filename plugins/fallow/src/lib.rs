@@ -93,6 +93,7 @@ orewyn::export!(
     maps::Maps,
     mobs::Mobs,
     mobs::Armadillo,
+    mobs::Bee,
     mobs::Chicken,
     mobs::Cod,
     mobs::Cow,
