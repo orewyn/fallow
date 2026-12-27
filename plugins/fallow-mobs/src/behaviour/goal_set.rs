@@ -21,8 +21,9 @@ pub(super) type Goals = GoalSelector<Body, dyn Goal<Body> + Send>;
 /// The goals of a new `animal`.
 pub(super) fn of(animal: &Animal) -> Goals {
     let mut goals = Goals::default();
-    if animal.fights.is_some() {
-        goals.add_boxed(3, Box::new(Attack));
+    if let Some(fights) = animal.fights {
+        let speed = fights.chase;
+        goals.add_boxed(3, Box::new(Attack { speed }));
     }
     let breed = animal.hare.map_or(1.0, |h| h.breed);
     goals.add_boxed(3, Box::new(Breed::new(breed)));

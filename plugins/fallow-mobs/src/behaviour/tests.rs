@@ -14,6 +14,7 @@ mod curl;
 mod eggs;
 mod family;
 mod graze;
+mod guard;
 mod hare;
 
 const ANIMAL: Animal = Animal {
@@ -28,6 +29,7 @@ const ANIMAL: Animal = Animal {
     feeds: &["minecraft:wheat"],
     lays: false,
     hare: None,
+    guards: None,
     tamed_by: None,
     curls: false,
     grazes: false,

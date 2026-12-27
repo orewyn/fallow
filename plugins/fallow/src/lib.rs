@@ -100,6 +100,7 @@ orewyn::export!(
     mobs::Goat,
     mobs::Mooshroom,
     mobs::Pig,
+    mobs::PolarBear,
     mobs::Pufferfish,
     mobs::Rabbit,
     mobs::Salmon,

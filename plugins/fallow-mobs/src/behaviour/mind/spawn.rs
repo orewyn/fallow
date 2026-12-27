@@ -6,6 +6,7 @@ use super::super::anger::Jaws;
 use super::super::curl::Curling;
 use super::super::goal_set::{self, Goals};
 use super::super::grudge::Grudge;
+use super::super::guard::Watch;
 use super::super::head::Head;
 use super::super::hop::Hop;
 use super::super::lay::Lay;
@@ -22,6 +23,8 @@ impl Mind {
         Self {
             grazes: animal.grazes,
             grudge: animal.fights.map(|_| Grudge::default()),
+            guard: animal.guards.map(Watch::new),
+            jaws: Jaws::new(animal.guards.is_some_and(|g| g.rears)),
             lay,
             curling: animal.curls.then(Curling::default),
             hop: animal.hare.map(|_| Hop::default()),
@@ -42,6 +45,8 @@ impl Mind {
             head: Head::default(),
             jaws: Jaws::default(),
             grudge: None,
+            guard: None,
+            standing: None,
             age: 0,
             spread: u32::from(spread_by.is_multiple_of(2)),
         }
