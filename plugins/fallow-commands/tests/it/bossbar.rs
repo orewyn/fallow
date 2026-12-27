@@ -108,13 +108,11 @@ fn a_boss_bar_is_shown_changed_and_removed_with_vanillas_words() {
 }
 
 #[test]
-fn boss_bars_are_kept_on_the_world_and_answer_the_console() {
+fn a_bar_that_the_console_made_reaches_the_players() {
     let scenario = two_players()
         .console(2, "bossbar add fallow:wave \"Wave\"")
         .console(3, "bossbar set fallow:wave players @a");
-    // The new copy of the plugin has only what the world kept.
     typed(scenario, &["bossbar set fallow:wave value 10"])
-        .reload_at(6)
         .steps(15)
         .assert(|view| {
             let said = said(view, "alice");

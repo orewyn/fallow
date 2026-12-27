@@ -6,6 +6,8 @@
 mod blocks;
 #[path = "plugin/bossbar.rs"]
 mod bossbar;
+#[path = "plugin/clone.rs"]
+mod clone;
 #[path = "plugin/harm.rs"]
 mod harm;
 #[path = "plugin/messages.rs"]
@@ -169,6 +171,7 @@ fn floored(at: f64) -> i32 {
 
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use bossbar::BossBarCommand;
+pub(crate) use clone::CloneCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{
