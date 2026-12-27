@@ -1,0 +1,68 @@
+//! The rules of the bodies of vanilla 26.4.1's mobs: how they breed, are tamed and sheared,
+//! graze and lay. orewyn keeps the bodies, and does what these say.
+
+use alloc::string::ToString;
+
+use orewyn::chunks::mobs::{Breeding, Grazing, Laying, MobRules, Shearing, Taming};
+
+use crate::behaviour::Animal;
+
+/// How every animal here breeds: 30 seconds in love, 5 minutes of rest and a baby that is
+/// grown after 20 minutes.
+pub const BREEDING: Breeding = Breeding {
+    love: 600,
+    rest: 6_000,
+    growth: 24_000,
+    experience: [1, 7],
+};
+
+/// What a sheep gets from a bite of grass.
+pub const GRAZING: Grazing = Grazing {
+    plants: true,
+    turf: true,
+    growth: 60,
+    regrows: true,
+};
+
+/// One use of its item in this many tames a mob.
+const TAMES_ONE_IN: u32 = 3;
+
+/// The types that shears take something from, without `minecraft:`.
+pub const SHEARED: [&str; 4] = ["bogged", "mooshroom", "sheep", "snow_golem"];
+
+/// What shears take from the type `name`; `None` for one that they take nothing from.
+#[must_use]
+pub fn shearing(name: &str) -> Option<Shearing> {
+    SHEARED.contains(&name).then(|| Shearing {
+        table: ["minecraft:shearing/", name].concat(),
+        becomes: (name == "mooshroom").then(|| "cow".to_string()),
+    })
+}
+
+/// What the type `name` lays when its mind says so; `None` for one that lays nothing.
+#[must_use]
+pub fn laying(name: &str) -> Option<Laying> {
+    let (table, sound) = match name {
+        "armadillo" => ("armadillo_shed", "entity.armadillo.scute_drop"),
+        "chicken" => ("chicken_lay", "entity.chicken.egg"),
+        _ => return None,
+    };
+    Some(Laying {
+        table: ["minecraft:gameplay/", table].concat(),
+        sound: sound.to_string(),
+    })
+}
+
+/// The rules of the animal `animal` of the type `name`.
+pub(crate) fn of(animal: Animal, name: &str) -> MobRules {
+    MobRules {
+        breeding: Some(BREEDING),
+        taming: animal.tamed_by.map(|item| Taming {
+            item: item.to_string(),
+            one_in: TAMES_ONE_IN,
+        }),
+        shearing: shearing(name),
+        grazing: animal.grazes.then_some(GRAZING),
+        laying: animal.lays.then(|| laying(name)).flatten(),
+    }
+}

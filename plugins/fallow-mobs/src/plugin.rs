@@ -7,7 +7,7 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
-use fallow_mobs::{KINDS, Kind, call_packs, spawn_lists};
+use fallow_mobs::{Kind, call_packs, mob_types, spawn_lists};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::MobBatch;
 use orewyn::mob_provider::{Minds, spawns, types};
@@ -43,12 +43,7 @@ impl Mobs {
             on.iter()
                 .any(|id| id.strip_prefix("fallow:mobs/") == Some(name))
         };
-        let run: Vec<_> = KINDS
-            .iter()
-            .filter(|(name, _)| is_on(name))
-            .map(|(name, kind)| kind.mob_type(name))
-            .collect();
-        Ok(types(&run))
+        Ok(types(&mob_types(is_on)))
     }
 
     fn spawns(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
