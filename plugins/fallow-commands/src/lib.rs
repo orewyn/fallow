@@ -33,6 +33,7 @@ orewyn::export!(
     plugin::MeCommand,
     plugin::MsgCommand,
     plugin::PlaySoundCommand,
+    plugin::RotateCommand,
     plugin::SayCommand,
     plugin::SeedCommand,
     plugin::SetBlockCommand,
@@ -54,6 +55,7 @@ mod gamemode;
 mod gamerule;
 mod give;
 mod harm;
+mod rotate;
 mod sound;
 mod spawn;
 mod talk;
@@ -70,6 +72,7 @@ pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
+pub use rotate::{Turn, rotate};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::set_world_spawn;
 pub use talk::{sender_name, tell_everyone, whisper};

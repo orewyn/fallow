@@ -935,6 +935,7 @@ dependencies = [
 name = "fallow-commands"
 version = "0.0.1"
 dependencies = [
+ "libm",
  "orewyn-sdk",
 ]
 
