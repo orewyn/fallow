@@ -24,3 +24,7 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.orewyn]
 opt-level = 2
+
+# Every host of the plugins runs 128 bit SIMD, and the noise of world generation uses it.
+[target.wasm32-wasip2]
+rustflags = ["-C", "target-feature=+simd128"]
