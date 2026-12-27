@@ -16,7 +16,7 @@ pub(crate) fn hear(
 }
 
 /// The players of `world` within `range` blocks of `at`.
-pub(crate) fn near(ctx: &mut Ctx, world: WorldHandle, at: Vec3, range: f64) -> Vec<PlayerHandle> {
+fn near(ctx: &mut Ctx, world: WorldHandle, at: Vec3, range: f64) -> Vec<PlayerHandle> {
     let players: Vec<_> = ctx
         .query("players")
         .map(|q| q.players().collect())
