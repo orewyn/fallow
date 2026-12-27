@@ -30,17 +30,18 @@ Each part has a README that lists what is missing. See [all parts](docs/design/p
 
 You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer for tests, and an [orewyn instance](https://github.com/orewyn/orewyn#run-orewyn).
 
-1. Install the plugin tool.
-
-   ```sh
-   cargo install --git https://github.com/orewyn/orewyn orewyn --bin cargo-orewyn --no-default-features --features cargo-orewyn --locked
-   ```
-
-2. Get fallow.
+1. Get fallow.
 
    ```sh
    git clone https://github.com/orewyn/fallow.git
    cd fallow
+   ```
+
+2. Install the plugin tool from the orewyn commit that `Cargo.lock` pins.
+
+   ```sh
+   rev=$(grep -m1 -o 'github.com/orewyn/orewyn#[0-9a-f]*' Cargo.lock | cut -d'#' -f2)
+   cargo install --git https://github.com/orewyn/orewyn --rev "$rev" orewyn --bin cargo-orewyn --no-default-features --features cargo-orewyn --locked
    ```
 
 3. Build the package.

@@ -17,7 +17,7 @@ The plugin claims the placing of fire, the shape of Nether portals and the use o
 
 A gateway of the End with no exit gets one when a player, an entity or an ender pearl enters it. The plugin looks outward from the middle of the End, as vanilla does, for end stone on the outer islands, and makes a small island where there is none. It builds a gateway there that leads back. For a seed, it is the place that vanilla picks.
 
-The traveller waits while the chunks on the way are loaded or generated, for at most 60 seconds. A gateway in another world stays as it is. See [ADR-0028](../../docs/adr/ADR-0028-the-exit-of-a-gateway-is-found-over-ticks.md).
+The traveller waits while the chunks on the way are loaded or generated, for at most 60 seconds. A gateway in another world stays as it is. See [ADR-0030](../../docs/adr/ADR-0030-the-exit-of-a-gateway-is-found-over-ticks.md).
 
 ## What orewyn still does
 

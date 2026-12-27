@@ -4,8 +4,19 @@
 //! such a box block after block, so the candidates are kept for the next block. A column is
 //! walked from block to block too, so the horizontal part of each distance is kept with them.
 
+use super::FluidStatus;
 use super::noise_based::{NoiseBasedAquifer, grid_x, grid_y};
 use crate::math::java;
+use crate::terrain::Block;
+
+/// Whether all twelve centres have one status.
+#[derive(Default)]
+enum Shared {
+    #[default]
+    Unasked,
+    One(FluidStatus),
+    Differs,
+}
 
 /// The twelve candidate centres of one anchor cell, in vanilla's order.
 #[derive(Default)]
@@ -19,16 +30,14 @@ pub(super) struct Candidates {
     y: [i32; 12],
     z: [i32; 12],
     index: [usize; 12],
+    shared: Shared,
 }
 
 impl NoiseBasedAquifer {
     /// The squared distances to the four nearest centres, nearest first, and their places in
     /// the grid.
     pub(super) fn nearest(&mut self, bx: i32, by: i32, bz: i32) -> ([i32; 4], [usize; 4]) {
-        let anchor = [grid_x(bx - 5), grid_y(by + 1), grid_x(bz - 5)];
-        if self.candidates.anchor != Some(anchor) {
-            self.gather(anchor);
-        }
+        self.seek(bx, by, bz);
         if self.candidates.column != Some([bx, bz]) {
             self.candidates.flatten(bx, bz);
         }
@@ -52,6 +61,41 @@ impl NoiseBasedAquifer {
         )
     }
 
+    /// Makes the candidates those of the block.
+    fn seek(&mut self, bx: i32, by: i32, bz: i32) {
+        let anchor = [grid_x(bx - 5), grid_y(by + 1), grid_x(bz - 5)];
+        if self.candidates.anchor != Some(anchor) {
+            self.gather(anchor);
+        }
+    }
+
+    /// The fluid of a gap whose twelve candidate centres all have one status, which is most
+    /// gaps. Then neither the distances nor the pressures matter: equal statuses push with 0,
+    /// and no update is needed. `None` where they differ, and for water over lava, whose
+    /// update depends on the distances.
+    pub(super) fn settled(&mut self, bx: i32, by: i32, bz: i32) -> Option<Block> {
+        self.seek(bx, by, bz);
+        if matches!(self.candidates.shared, Shared::Unasked) {
+            self.candidates.shared = self.ask_shared();
+        }
+        let Shared::One(status) = &self.candidates.shared else {
+            return None;
+        };
+        let fluid = status.at(by);
+        (!(fluid.is_water() && self.lies_on_lava(bx, by, bz))).then_some(fluid)
+    }
+
+    /// Stops at the first centre that differs, so that no further one is computed for this.
+    fn ask_shared(&mut self) -> Shared {
+        let [first, rest @ ..] = self.candidates.index;
+        let status = self.status(first);
+        if rest.into_iter().all(|index| self.status(index) == status) {
+            Shared::One(status)
+        } else {
+            Shared::Differs
+        }
+    }
+
     fn gather(&mut self, anchor: [i32; 3]) {
         let mut i = 0;
         for x1 in 0..=1 {
@@ -68,6 +112,7 @@ impl NoiseBasedAquifer {
         }
         self.candidates.anchor = Some(anchor);
         self.candidates.column = None;
+        self.candidates.shared = Shared::Unasked;
     }
 }
 

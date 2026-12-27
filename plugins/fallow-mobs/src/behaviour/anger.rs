@@ -1,5 +1,5 @@
 //! Going for whom it is angry at, as vanilla does: it runs after them and bites once a second what
-//! it reaches. Who it is angry at, and for how long, is the kernel's.
+//! it reaches. Whom it is angry at, and for how long, is in [`grudge`](super::grudge).
 //!
 //! `ponytail:` it does not leap at its target, and it bites through a corner that hides its target.
 //! Upgrade path: the leap, and a ray from its eyes.

@@ -1,7 +1,6 @@
 //! The plugin `fallow:portals`, which this package and `plugins/fallow` compile.
 
 use orewyn::blocks::Level;
-use orewyn::events::Reaction;
 use orewyn::prelude::*;
 
 /// The timer that runs every tick while the exit of a gateway is looked for.

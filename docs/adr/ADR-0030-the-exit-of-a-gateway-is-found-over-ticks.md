@@ -1,4 +1,4 @@
-# ADR-0028. The exit of an end gateway is found over several ticks
+# ADR-0030. The exit of an end gateway is found over several ticks
 
 ## Context
 
