@@ -14,7 +14,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
 | `fallow-sculk` | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
-| `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, beacons, conduits | |
+| `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
 | `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
@@ -40,7 +40,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what orewyn still does.
 
-[`fallow-mobs`](../../plugins/fallow-mobs) runs the minds of the animals, fish and squid for each world with `mobs = "fallow:mobs"`, in place of `vanilla:mobs`, and each `fallow:mobs/<name>` turns one on ([ADR-0023](../adr/ADR-0023-each-mob-is-switched-by-a-plugin-of-its-own.md)); the plugin also lists which animals appear where, in place of the lists of the vanilla data ([ADR-0024](../adr/ADR-0024-the-spawn-lists-are-tables-of-the-part.md)). Monsters do not appear by themselves there, monsters, bees and villagers stand still, and orewyn keeps the spawn cycle, breeding and taming.
+[`fallow-mobs`](../../plugins/fallow-mobs) runs the minds of the animals, fish and squid for each world with `mobs = "fallow:mobs"`, in place of `vanilla:mobs`, and each `fallow:mobs/<name>` turns one on ([ADR-0023](../adr/ADR-0023-each-mob-is-switched-by-a-plugin-of-its-own.md)); the plugin also lists which animals appear where, in place of the lists of the vanilla data ([ADR-0024](../adr/ADR-0024-the-spawn-lists-are-tables-of-the-part.md)). Monsters do not appear by themselves there, monsters, bees and villagers stand still, and orewyn keeps the spawn cycle. The plugin also gives the rules of breeding, taming, shearing, grazing and laying, and orewyn keeps the bodies that they change ([ADR-0037](../adr/ADR-0037-the-rules-of-bodies-are-data-of-the-mob-types.md)). A bogged and a snow golem have a shearing rule and no mind.
 
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what orewyn still does.
 
@@ -50,7 +50,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/bossbar`, `/clear`, `/clone`, `/damage`, `/defaultgamemode`, `/difficulty`, `/effect`, `/experience` (also `/xp`), `/fill`, `/fillbiome`, `/gamemode`, `/gamerule`, `/give`, `/kill`, `/me`, `/msg`, `/playsound`, `/random`, `/rotate`, `/say`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/spawnpoint`, `/stopsound`, `/teleport`, `/tellraw`, `/tick`, `/weather` and `/worldborder` so far.
 
-[`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which orewyn reads and matches. Its claims of beacons and conduits wait for orewyn to keep them ([README](../../plugins/fallow-crafting/README.md#the-plugin)).
+[`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, grindstones, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which orewyn reads and matches. Its claims of beacons and conduits wait for orewyn to keep them ([README](../../plugins/fallow-crafting/README.md#the-plugin)).
 
 [`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
 

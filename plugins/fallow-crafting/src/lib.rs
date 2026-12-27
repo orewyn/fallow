@@ -1,10 +1,10 @@
 //! The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing,
-//! smelting, enchanting table, anvil, smithing table, beacons and conduits.
+//! smelting, enchanting table, anvil, smithing table, grindstone, beacons and conduits.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it: [`Brewing`]
 //! holds recipes and says what a brewing stand makes of its bottles,
 //! [`Smelting`] what a furnace or campfire cooks, [`Smithing`] what a smithing table makes,
-//! [`Enchanting`] what an enchanting table offers and an anvil forges, and [`beacon_gifts`]
+//! [`Enchanting`] what an enchanting table offers, an anvil forges and a grindstone makes, and [`beacon_gifts`]
 //! and [`conduit_gifts`] what a beacon and a conduit give.
 //!
 //! ```

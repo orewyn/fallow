@@ -2,11 +2,13 @@
 
 use alloc::boxed::Box;
 use alloc::string::ToString;
+use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobMind, MobType};
+use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{ARMADILLO, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
 use crate::behaviour::{Animal, FishMind, Mind, SquidMind};
+use crate::rules::{self, SHEARED};
 
 /// The `max_health` of a fish and of a squid.
 const FISH_HEALTH: f32 = 3.0;
@@ -67,8 +69,8 @@ impl Kind {
         }
     }
 
-    /// What a mob provider answers for the type `name` of this kind: what feeds, tames,
-    /// hurts and leads it.
+    /// What a mob provider answers for the type `name` of this kind: what feeds, hurts and
+    /// leads it, and the rules of its body.
     #[must_use]
     pub fn mob_type(self, name: &str) -> MobType {
         let kind = name.to_string();
@@ -90,9 +92,46 @@ impl Kind {
             eats: animal.feeds.iter().map(ToString::to_string).collect(),
             health: animal.health.map(|wild| (wild, tamed(wild))),
             bite: animal.fights.map(|f| f.damage),
-            tamed_by: animal.tamed_by.map(ToString::to_string),
+            rules: rules::of(animal, name),
             leashes: true,
             ..MobType::default()
         }
+    }
+}
+
+/// What a mob provider answers for `types`: each mob of [`KINDS`] that `is_on`, and the rule
+/// of what shears take from each other type that has one, whether or not its mind is on.
+#[must_use]
+pub fn mob_types(is_on: impl Fn(&str) -> bool) -> Vec<MobType> {
+    let run = KINDS.iter().filter(|(name, _)| is_on(name));
+    let bodies = SHEARED.iter().filter(|name| !is_on(name));
+    run.map(|(name, kind)| kind.mob_type(name))
+        .chain(bodies.map(|&name| MobType {
+            kind: name.to_string(),
+            rules: MobRules {
+                shearing: rules::shearing(name),
+                ..MobRules::default()
+            },
+            ..MobType::default()
+        }))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn found<'a>(types: &'a [MobType], kind: &str) -> &'a MobType {
+        types.iter().find(|t| t.kind == kind).expect("the type")
+    }
+
+    #[test]
+    fn a_bone_tames_a_wolf_once_in_three_and_a_mob_that_is_off_keeps_its_wool() {
+        let types = mob_types(|name| name == "wolf");
+        let taming = found(&types, "wolf").rules.taming.as_ref().expect("taming");
+        assert_eq!((&*taming.item, taming.one_in), ("minecraft:bone", 3));
+        let sheep = &found(&types, "sheep").rules;
+        assert!(sheep.shearing.is_some() && sheep.breeding.is_none());
+        assert!(types.iter().all(|t| t.rules.is_valid()));
     }
 }

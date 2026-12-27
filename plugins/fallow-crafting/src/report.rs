@@ -18,6 +18,8 @@ struct Components {
     enchantable: Option<Enchantable>,
     #[serde(rename = "minecraft:max_damage", default)]
     max_damage: u32,
+    #[serde(rename = "minecraft:max_stack_size", default)]
+    max_stack: u8,
     #[serde(rename = "minecraft:repairable")]
     repairable: Option<Repairable>,
     #[serde(rename = "minecraft:provides_trim_material")]
@@ -41,6 +43,8 @@ pub(crate) struct Report {
     pub(crate) enchantability: Option<i32>,
     /// 0 for an item that takes no damage.
     pub(crate) max_damage: u32,
+    /// The most that one stack holds.
+    pub(crate) max_stack: u8,
     /// The items and tags that repair it.
     pub(crate) repairable: Names,
     /// The material that it gives a trim.
@@ -54,6 +58,7 @@ impl Report {
         Ok(Self {
             enchantability: components.enchantable.map(|e| e.value),
             max_damage: components.max_damage,
+            max_stack: components.max_stack,
             repairable: components.repairable.map(|r| r.items).unwrap_or_default(),
             trim_material: components.trim_material,
         })

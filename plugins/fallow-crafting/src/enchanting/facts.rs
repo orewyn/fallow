@@ -1,4 +1,4 @@
-//! What an anvil reads of an item.
+//! What an anvil and a grindstone read of an item.
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -6,7 +6,9 @@ use alloc::vec::Vec;
 use orewyn::chunks::tag::Tag;
 use orewyn::items::Item;
 
-use super::{BOOK, NAME, REPAIR_COST};
+pub(super) const BOOK: &str = "minecraft:enchanted_book";
+pub(super) const NAME: &str = "minecraft:custom_name";
+pub(super) const REPAIR_COST: &str = "minecraft:repair_cost";
 
 /// A change of the custom name.
 #[derive(PartialEq)]

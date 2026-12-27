@@ -1,5 +1,6 @@
 //! A plugin that takes the behaviours of `fallow-mobs` and not the plugin `fallow:mobs`: its
-//! pigs do all that a vanilla pig does, but they follow and breed by gold.
+//! pigs do all that a vanilla pig does, but they follow and breed by gold, and their babies are
+//! grown after one minute.
 #![no_std]
 #![forbid(unsafe_code)]
 #![expect(
@@ -12,7 +13,8 @@ extern crate alloc;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use fallow_mobs::{Animal, Kind, PIG, spawn_lists};
+use fallow_mobs::{Animal, BREEDING, Kind, PIG, spawn_lists};
+use orewyn::chunks::mobs::{Breeding, MobRules, MobType};
 use orewyn::mob_provider::{Minds, spawns, types};
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
@@ -23,6 +25,23 @@ const GOLD_PIG: Kind = Kind::Walks(Animal {
     feeds: &["minecraft:gold_ingot"],
     ..PIG
 });
+
+/// What the instance is told of the gold pig: the rules of a pig, with another rule of
+/// breeding.
+fn gold_pig() -> MobType {
+    let pig = GOLD_PIG.mob_type("pig");
+    let breeding = Some(Breeding {
+        growth: 1_200,
+        ..BREEDING
+    });
+    MobType {
+        rules: MobRules {
+            breeding,
+            ..pig.rules
+        },
+        ..pig
+    }
+}
 
 /// The plugin of the example.
 #[orewyn::plugin]
@@ -43,7 +62,7 @@ impl Herd {}
 )]
 impl Herd {
     fn types(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
-        Ok(types(&[GOLD_PIG.mob_type("pig")]))
+        Ok(types(&[gold_pig()]))
     }
 
     fn spawns(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
