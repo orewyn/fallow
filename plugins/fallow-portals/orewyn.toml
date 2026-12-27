@@ -9,11 +9,30 @@ version = "0.1.0"
 request = [
     "host:blocks/behaviour",
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
+    "host:display/write",
+    "host:entities/read",
+    "host:entities/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:players/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:structures/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
+
+# Where each player stands, to throw from there and to tell who is near.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+[plugin.events."orewyn:player/use-item"]
+react = true
 
 # Fire that lights a frame, a portal that stands only in a whole one, and the frames of an
 # end portal.
@@ -22,3 +41,7 @@ request = [
 "minecraft:soul_fire" = ["placing"]
 "minecraft:nether_portal" = ["shape"]
 "minecraft:end_portal_frame" = ["use"]
+
+# Something waits at an end gateway with no exit.
+[plugin.events."orewyn:world/gateway"]
+react = true

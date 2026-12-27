@@ -3,6 +3,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use fallow_nbt::from_json;
 use orewyn::loot::LootStack;
 use orewyn::nbt::{self, Tag};
 use orewyn::random::Random;
@@ -116,67 +117,10 @@ fn item(slot: u8, stack: LootStack) -> Tag {
         ),
     ]);
     let components: Option<Value> = serde_json::from_str(&stack.components).ok();
-    if let Some(Tag::Compound(c)) = components.as_ref().and_then(tag)
+    if let Some(Tag::Compound(c)) = components.as_ref().and_then(from_json)
         && !c.is_empty()
     {
         entries.push(("components".into(), Tag::Compound(c)));
     }
     Tag::Compound(entries)
-}
-
-/// JSON as NBT, as vanilla converts it: the smallest number type that holds the
-/// value.
-fn tag(value: &Value) -> Option<Tag> {
-    Some(match value {
-        Value::Null => return None,
-        Value::Bool(b) => Tag::Byte(i8::from(*b)),
-        Value::Number(n) => match n.as_i64() {
-            Some(v) => integer(v),
-            None => fraction(n.as_f64()?),
-        },
-        Value::String(s) => Tag::String(s.clone()),
-        Value::Array(items) => list(items.iter().filter_map(tag).collect()),
-        Value::Object(map) => Tag::Compound(
-            map.iter()
-                .filter_map(|(k, v)| Some((k.clone(), tag(v)?)))
-                .collect(),
-        ),
-    })
-}
-
-fn integer(v: i64) -> Tag {
-    if let Ok(b) = i8::try_from(v) {
-        Tag::Byte(b)
-    } else if let Ok(s) = i16::try_from(v) {
-        Tag::Short(s)
-    } else {
-        i32::try_from(v).map_or(Tag::Long(v), Tag::Int)
-    }
-}
-
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::float_cmp,
-    reason = "a number gets the narrowest tag that holds it exactly"
-)]
-fn fraction(d: f64) -> Tag {
-    if f64::from(d as f32) == d {
-        Tag::Float(d as f32)
-    } else {
-        Tag::Double(d)
-    }
-}
-
-/// A list of NBT holds one kind: mixed entries are wrapped in compounds under
-/// an empty name, as vanilla writes them.
-fn list(items: Vec<Tag>) -> Tag {
-    let kind = |t: &Tag| core::mem::discriminant(t);
-    if items.windows(2).all(|w| kind(&w[0]) == kind(&w[1])) {
-        return Tag::List(items);
-    }
-    let wrap = |t| match t {
-        Tag::Compound(c) => Tag::Compound(c),
-        other => Tag::Compound(Vec::from([(String::new(), other)])),
-    };
-    Tag::List(items.into_iter().map(wrap).collect())
 }

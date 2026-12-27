@@ -3,6 +3,9 @@
 use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
+/// The timer that runs every tick while the exit of a gateway is looked for.
+const GATEWAYS: &str = "gateways";
+
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:portals")]
 #[derive(Default)]
@@ -33,5 +36,45 @@ impl Portals {
     ) -> bool {
         let player = used.player;
         self.rules.use_frame(ctx, level, at, player, item)
+    }
+
+    #[orewyn::react("orewyn:player/use-item")]
+    fn throw(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerUseItem>) {
+        self.rules.use_item(ctx, r.event);
+    }
+
+    #[orewyn::located]
+    fn found(&mut self, ctx: &mut Ctx, reply: &Answer<Option<BlockPos>>) {
+        self.rules.located(ctx, reply);
+    }
+
+    #[orewyn::react("orewyn:world/gateway")]
+    fn gateway(&mut self, ctx: &mut Ctx, r: &Reaction<GatewayEntry>) {
+        let began = self
+            .rules
+            .gateway_entered(ctx, r.world, r.event.gateway)
+            .and_then(|began| {
+                if began {
+                    ctx.every(GATEWAYS, 1)
+                } else {
+                    Ok(())
+                }
+            });
+        if let Err(e) = began {
+            ctx.warn(format!(
+                "could not look for the exit of an end gateway: {e}"
+            ));
+        }
+    }
+
+    #[orewyn::timer]
+    fn timed(&mut self, ctx: &mut Ctx, name: &str) {
+        self.rules.fly(ctx, name);
+        if name == GATEWAYS
+            && !self.rules.seek_exits(ctx)
+            && let Err(e) = ctx.cancel(GATEWAYS)
+        {
+            ctx.warn(format!("could not stop the timer: {e}"));
+        }
     }
 }

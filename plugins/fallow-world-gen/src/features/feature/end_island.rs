@@ -1,8 +1,6 @@
 //! `end_island`: a cone of end stone below the origin.
 
 use super::Ctx;
-use crate::math::Float as _;
-use crate::math::java;
 use crate::random::RandomSource;
 
 /// Places the feature.
@@ -15,20 +13,13 @@ pub(super) fn place(ctx: &mut Ctx, origin: [i32; 3]) -> bool {
     else {
         return false;
     };
-    let mut size = java::i2f(ctx.random.next_int_bounded(3)) + 4.0;
-    let mut dy = 0;
-    while size > 0.5 {
-        let (low, high) = (java::f2i((-size).floor()), java::f2i(size.ceil()));
-        for dx in low..=high {
-            for dz in low..=high {
-                if java::i2f(dx * dx + dz * dz) <= (size + 1.0) * (size + 1.0) {
-                    let [x, y, z] = origin;
-                    ctx.region.set(x + dx, y + dy, z + dz, stone);
-                }
-            }
-        }
-        size -= java::i2f(ctx.random.next_int_bounded(2)) + 0.5;
-        dy -= 1;
-    }
+    let [x, y, z] = origin;
+    let (random, region) = (&mut ctx.random, &mut ctx.region);
+    fallow_end::island(
+        |bound| random.next_int_bounded(bound),
+        |[dx, dy, dz]| {
+            region.set(x + dx, y + dy, z + dz, stone);
+        },
+    );
     true
 }

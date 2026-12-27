@@ -9,7 +9,9 @@ use orewyn::blocks::Smelted;
 use orewyn::items::Item;
 use orewyn::recipe::Cooker;
 
-use crate::tags::{Names, Tags};
+use fallow_tags::Tags;
+
+use crate::tags::Names;
 
 #[derive(Deserialize)]
 struct Header {

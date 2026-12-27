@@ -1,6 +1,7 @@
 //! `end_gateway`: the gateway block in its bedrock frame.
 
 use alloc::vec::Vec;
+use fallow_end::GatewayBlock;
 use orewyn::chunks::Tag;
 use serde_json::Value;
 
@@ -57,20 +58,13 @@ fn frame(ctx: &mut Ctx, origin: [i32; 3]) -> bool {
         return false;
     };
     let [x, y, z] = origin;
-    for dz in -1..=1 {
-        for dy in -2..=2i32 {
-            for dx in -1..=1 {
-                let end = dy.abs() == 2;
-                let state = if (dx, dy, dz) == (0, 0, 0) {
-                    gateway
-                } else if dy != 0 && (dx == 0 || dz == 0) && (!end || (dx == 0 && dz == 0)) {
-                    bedrock
-                } else {
-                    air
-                };
-                ctx.region.set(x + dx, y + dy, z + dz, state);
-            }
-        }
+    for ([dx, dy, dz], block) in fallow_end::gateway() {
+        let state = match block {
+            GatewayBlock::Gateway => gateway,
+            GatewayBlock::Bedrock => bedrock,
+            GatewayBlock::Air => air,
+        };
+        ctx.region.set(x + dx, y + dy, z + dz, state);
     }
     true
 }

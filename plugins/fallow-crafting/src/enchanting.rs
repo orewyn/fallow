@@ -12,7 +12,9 @@ use serde::Deserialize;
 use crate::components::Components;
 
 use crate::report::Report;
-use crate::tags::{Names, Tags};
+use fallow_tags::Tags;
+
+use crate::tags::Names;
 
 /// The enchantments that a table can give.
 const TABLE: &str = "#minecraft:in_enchanting_table";

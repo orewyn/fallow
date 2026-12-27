@@ -7,7 +7,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use serde_json::Value;
 
-use super::blockset::{BlockSet, parse_state};
+use super::blockset::{BlockSet, BlockTag, parse_state};
 use super::heightmap::Heightmap;
 use super::provider::{bad, type_of};
 use super::region::Region;
@@ -47,7 +47,7 @@ pub enum BlockPredicate {
     /// `matching_blocks`.
     Blocks([i32; 3], BlockSet),
     /// `matching_block_tag`.
-    Tag([i32; 3], String),
+    Tag([i32; 3], BlockTag),
     /// `matching_fluids`.
     Fluids([i32; 3], Vec<String>),
     /// `would_survive`.
@@ -95,11 +95,12 @@ impl BlockPredicate {
             "matching_blocks" => Self::Blocks(offset(v), BlockSet::parse(&v["blocks"])?),
             "matching_block_tag" => Self::Tag(
                 offset(v),
-                v["tag"]
-                    .as_str()
-                    .ok_or_else(|| bad("tag"))?
-                    .trim_start_matches('#')
-                    .to_owned(),
+                BlockTag::new(
+                    v["tag"]
+                        .as_str()
+                        .ok_or_else(|| bad("tag"))?
+                        .trim_start_matches('#'),
+                ),
             ),
             "matching_fluids" => {
                 let names = match &v["fluids"] {
@@ -155,10 +156,7 @@ impl BlockPredicate {
             Self::Tag(o, tag) => {
                 let p = at(o);
                 let state = region.get(p[0], p[1], p[2]);
-                region
-                    .shared
-                    .blocks
-                    .contains(tag, region.shared.registry.name(state))
+                tag.contains(&region.shared, state)
             }
             Self::Fluids(o, names) => {
                 let p = at(o);

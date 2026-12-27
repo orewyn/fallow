@@ -1,9 +1,70 @@
 //! The plugin `fallow:trials`, which this package and `plugins/fallow` compile.
-//! It holds no rules yet.
+//! It holds no rule: those are in the library.
 
-/// The plugin of the part.
+use alloc::collections::BTreeMap;
+
+use orewyn::entities::StandSlot;
+use orewyn::prelude::*;
+
+/// The players of a tick and the spawners near them.
+#[path = "plugin/find.rs"]
+mod find;
+/// What the rules ask of the world.
+#[path = "plugin/room.rs"]
+mod room;
+/// Rolls of loot tables: gear and rewards.
+#[path = "plugin/stacks.rs"]
+mod stacks;
+
+/// The gear that waits for its mob to appear.
+type Gear = Vec<(StandSlot, Option<Item>)>;
+
+/// What spawners share: the numbers of their mobs and the gear of the newest.
+#[derive(Default)]
+struct Mobs {
+    last_number: u32,
+    gear: BTreeMap<u32, Gear>,
+}
+
+/// The plugin of the part. One copy looks after every world.
 #[orewyn::plugin(id = "fallow:trials")]
-pub(crate) struct Trials;
+#[derive(Default)]
+pub(crate) struct Trials {
+    spawners: Vec<find::Known>,
+    mobs: Mobs,
+    /// The last tick it ran in, for the system runs after each call too.
+    ran: u64,
+}
 
 #[orewyn::handlers(id = "fallow:trials")]
-impl Trials {}
+impl Trials {
+    #[orewyn::tick]
+    fn run(&mut self, ctx: &mut Ctx) {
+        if ctx.tick() == self.ran {
+            return;
+        }
+        self.ran = ctx.tick();
+        let people = find::people(ctx);
+        find::spawners(ctx, &people, &mut self.spawners);
+        // A spawner whose block is gone or unloaded is forgotten: its state is saved.
+        let mobs = &mut self.mobs;
+        self.spawners
+            .retain_mut(|known| known.tick(ctx, &people, mobs));
+    }
+
+    #[orewyn::on_world("orewyn:world/entity-spawned")]
+    fn spawned(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
+        let Some(entity) = &event.entity else {
+            return;
+        };
+        if entity.plugin != "fallow:trials" {
+            return;
+        }
+        if let Some(gear) = self.mobs.gear.remove(&entity.number) {
+            let uuid = alloc::format!("{:032x}", entity.uuid);
+            if let Err(e) = ctx.equip_any(&uuid, &gear) {
+                ctx.warn(alloc::format!("a trial mob keeps no gear: {e}"));
+            }
+        }
+    }
+}
