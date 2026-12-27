@@ -30,6 +30,7 @@ orewyn::export!(
     plugin::EffectCommand,
     plugin::ExperienceCommand,
     plugin::FillCommand,
+    plugin::FillBiomeCommand,
     plugin::GameModeCommand,
     plugin::GiveCommand,
     plugin::KillCommand,
@@ -53,6 +54,7 @@ orewyn::export!(
     plugin::WorldBorderCommand,
 );
 
+mod biomes;
 mod blocks;
 mod bossbar;
 mod clear;
@@ -77,6 +79,7 @@ mod time;
 mod weather;
 mod worldborder;
 
+pub use biomes::{BiomeFill, fill_biome};
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
 pub use clear::{clear_items, clear_said};

@@ -26,6 +26,7 @@ fallow-mobs.workspace = true
 fallow-portals.workspace = true
 fallow-redstone.workspace = true
 fallow-statistics.workspace = true
+fallow-trials.workspace = true
 fallow-world-gen.workspace = true
 orewyn = { workspace = true, features = ["block-plugin"] }
 

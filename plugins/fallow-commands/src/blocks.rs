@@ -94,14 +94,20 @@ impl BlockMode {
     }
 }
 
-/// Refuses a box of more blocks than `max_block_modifications` of `world`.
-pub(crate) fn check_size(ctx: &mut Ctx, world: WorldHandle, area: Area) -> Result<(), Error> {
+/// Refuses a box of more blocks than `max_block_modifications` of `world`. `space` is what
+/// vanilla's message calls the box.
+pub(crate) fn check_size(
+    ctx: &mut Ctx,
+    world: WorldHandle,
+    area: Area,
+    space: &str,
+) -> Result<(), Error> {
     let rule = ctx.game_rule(world, "max_block_modifications")?;
     let limit = rule.parse().unwrap_or(LIMIT);
     let size = area.size();
     if size > limit {
         return Err(Error::from(format!(
-            "Too many blocks in the specified area (maximum {limit}, but specified {size})"
+            "Too many blocks in the specified {space} (maximum {limit}, but specified {size})"
         )));
     }
     Ok(())
@@ -229,7 +235,7 @@ pub struct Fill<'a> {
 pub fn fill(ctx: &mut Ctx, world: &str, fill: Fill<'_>) -> Result<(usize, Text), Error> {
     let state = state_of(ctx, fill.block)?;
     let handle = ctx.world(world)?;
-    check_size(ctx, handle, fill.area)?;
+    check_size(ctx, handle, fill.area, "area")?;
     let count = write(ctx, world, fill.area, state, fill.mode, fill.only)?;
     if count == 0 {
         return Err(Error::from(String::from("No blocks were filled")));
