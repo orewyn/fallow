@@ -11,7 +11,9 @@ The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, 
 
 ## The plugin
 
-`fallow:crafting` claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, and a beacon's pyramid, beam and screen and a conduit's water and frame.
+`fallow:crafting` turns on vanilla's recipes of the crafting grid (dyeing and repairing included) and of the stonecutter, so they work with `vanilla:crafting` off. They stay vanilla's recipes, which another plugin can remove or replace. It needs `host:recipes/write` for that.
+
+It also claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, and a beacon's pyramid, beam and screen and a conduit's water and frame.
 
 Furnaces and campfires ask the instance for its recipes first, so those that other plugins add with `host:recipes` cook too and win over vanilla's ([ADR-0026](../../docs/adr/ADR-0026-claimed-furnaces-ask-the-instance-first.md)). [`examples/crafting`](../../examples/crafting) adds one.
 

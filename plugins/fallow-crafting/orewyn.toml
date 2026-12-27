@@ -11,8 +11,11 @@ request = [
     "host:blocks/read",
     "host:log/write",
     "host:recipes/read",
+    "host:recipes/write",
     "host:vanilla-data/read",
 ]
+
+[plugin.events."orewyn:recipe/load"]
 
 [plugin.blocks]
 "minecraft:anvil" = ["forge"]
