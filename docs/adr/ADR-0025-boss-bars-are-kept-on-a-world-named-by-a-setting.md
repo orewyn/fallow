@@ -1,4 +1,4 @@
-# ADR-0024. Boss bars are kept on a world named by a setting
+# ADR-0025. Boss bars are kept on a world named by a setting
 
 ## Context
 

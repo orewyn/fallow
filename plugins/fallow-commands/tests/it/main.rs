@@ -2,4 +2,5 @@
 
 mod bossbar;
 mod commands;
+mod harm;
 mod world;
