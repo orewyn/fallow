@@ -10,12 +10,19 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:log/write",
+    "host:recipes/read",
     "host:vanilla-data/read",
 ]
 
 [plugin.blocks]
+"minecraft:anvil" = ["forge"]
 "minecraft:blast_furnace" = ["smelt"]
 "minecraft:brewing_stand" = ["brew"]
+"minecraft:campfire" = ["smelt"]
+"minecraft:chipped_anvil" = ["forge"]
+"minecraft:damaged_anvil" = ["forge"]
 "minecraft:enchanting_table" = ["enchant"]
 "minecraft:furnace" = ["smelt"]
+"minecraft:smithing_table" = ["smith"]
 "minecraft:smoker" = ["smelt"]
+"minecraft:soul_campfire" = ["smelt"]
