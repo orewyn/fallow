@@ -504,6 +504,31 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:commands/clone"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:players/change",
+    "host:players/state",
+    "host:registry/read",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:commands/teleport"
 version = "0.1.0"
 
