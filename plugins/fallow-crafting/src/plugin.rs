@@ -28,9 +28,8 @@ impl Crafting {
     #[orewyn::start]
     fn start(&mut self, _: &mut Ctx) -> Result<(), Error> {
         self.brewing = load::brewing()?;
-        self.smelting = load::cooking()?;
+        (self.smelting, self.smithing) = load::recipes()?;
         self.enchanting = load::enchantments()?;
-        self.smithing = load::smithing()?;
         Ok(())
     }
 

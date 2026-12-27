@@ -15,6 +15,10 @@ request = [
     "host:vanilla-data/read",
 ]
 
+[plugin.limits]
+# The first call reads the vanilla data.
+hard-deadline-ms = 1000
+
 [plugin.events."orewyn:recipe/load"]
 
 [plugin.blocks]

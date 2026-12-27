@@ -48,30 +48,29 @@ pub(super) fn brewing() -> Result<Brewing, Error> {
     Ok(brewing)
 }
 
-/// Every cooking recipe of the data, and the item tags that they name.
-pub(super) fn cooking() -> Result<Smelting, Error> {
+/// Every cooking and smithing recipe of the data, the item tags that they name and the
+/// component types. It reads each recipe file once for both, as the start of the plugin has a
+/// deadline.
+pub(super) fn recipes() -> Result<(Smelting, Smithing), Error> {
     let mut smelting = Smelting::default();
-    each_recipe(|name, file| smelting.add(file).map_err(|e| bad(name, &e)))?;
+    let mut smithing = Smithing::default();
+    each_recipe(|name, file| {
+        smelting.add(file).map_err(|e| bad(name, &e))?;
+        smithing.add(name, file).map_err(|e| bad(name, &e))
+    })?;
     while let Some(tag) = smelting.missing_tag().map(String::from) {
         let file = tag_file("item", &tag)?;
         smelting.add_tag(&tag, &file).map_err(|e| bad(&tag, &e))?;
     }
-    Ok(smelting)
-}
-
-/// Every smithing recipe of the data, the item tags that they name and the component types.
-pub(super) fn smithing() -> Result<Smithing, Error> {
-    let mut table = Smithing::default();
-    each_recipe(|name, file| table.add(name, file).map_err(|e| bad(name, &e)))?;
-    while let Some(tag) = table.missing_tag().map(String::from) {
+    while let Some(tag) = smithing.missing_tag().map(String::from) {
         let file = tag_file("item", &tag)?;
-        table.add_tag(&tag, &file).map_err(|e| bad(&tag, &e))?;
+        smithing.add_tag(&tag, &file).map_err(|e| bad(&tag, &e))?;
     }
     let file = vanilla_data::read(REGISTRIES)?;
-    table
+    smithing
         .add_components(&file)
         .map_err(|e| bad(REGISTRIES, &e))?;
-    Ok(table)
+    Ok((smelting, smithing))
 }
 
 /// Reads the tags that `table` names and does not have yet.

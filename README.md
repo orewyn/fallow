@@ -55,7 +55,7 @@ You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer f
 ## Install
 
 1. Copy `fallow.wasm` into the `plugins` folder of your instance.
-2. Add this to `orewyn.toml`. It selects vanilla terrain and gives four parts more memory and time:
+2. Add this to `orewyn.toml`. It selects vanilla terrain and gives five parts more memory and time:
 
    ```toml
    [worlds."orewyn:world"]
@@ -72,6 +72,9 @@ You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer f
    raise-limits = true
 
    [plugins."fallow:redstone"]
+   raise-limits = true
+
+   [plugins."fallow:crafting"]
    raise-limits = true
    ```
 
