@@ -7,9 +7,9 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, fish and squid want. They stroll, look around, follow food and their parents, breed, panic, sit and follow their owner. Sheep graze, chickens lay, armadillos roll up and rabbits hop.
+The part `fallow-mobs`: what vanilla's animals, fish and squid want. They stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. Sheep graze, chickens lay, armadillos roll up and rabbits hop.
 
-The plugin chooses what each mob does. orewyn keeps the body: health, drops, saving, paths, breeding and taming.
+The plugin chooses what each mob does and which animals appear where. orewyn keeps the body: health, drops, saving, paths, breeding and taming.
 
 ## Run the plugin
 
@@ -23,9 +23,13 @@ mobs = "fallow:mobs"
 
 A world that uses it cannot turn it off while it runs.
 
+## Which mobs appear
+
+A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal, in the spawn cycle and in new chunks. An animal that the plugin does not run, such as a horse, appears and stands still. No monster appears by itself ([#10](https://github.com/orewyn/fallow/issues/10)). The lists name vanilla's biomes, so a biome of a data pack gets no animals.
+
 ## Turn one mob off
 
-Each mob has a plugin ID of its own. The change applies at the next start. A mob that is off stands still.
+Each mob has a plugin ID of its own. The change applies at the next start. A mob that is off stands still, and still appears.
 
 ```toml
 [plugins]
@@ -46,10 +50,9 @@ const GOLD_PIG: Kind = Kind::Walks(Animal {
 });
 ```
 
-`Kind::mob_type` answers `types` and `Kind::mind` gives each mob its mind. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin.
+`Kind::mob_type` answers `types`, `spawn_lists` answers `spawns` and `Kind::mind` gives each mob its mind. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin. Its pigs appear where vanilla's do, as it keeps only them in the lists.
 
 ## What is missing
 
-- Monsters, bees and villagers stand still in a world that names `fallow:mobs`. Keep `vanilla:mobs` if you need them ([#10](https://github.com/orewyn/fallow/issues/10), [#11](https://github.com/orewyn/fallow/issues/11)).
-- The spawn lists are still orewyn's ([#188](https://github.com/orewyn/fallow/issues/188)).
+- Monsters do not appear by themselves, and monsters, bees and villagers stand still, in a world that names `fallow:mobs`. Keep `vanilla:mobs` if you need them ([#10](https://github.com/orewyn/fallow/issues/10), [#11](https://github.com/orewyn/fallow/issues/11)).
 - The rules of breeding, taming, shearing, grazing and laying are still orewyn's ([#189](https://github.com/orewyn/fallow/issues/189)).

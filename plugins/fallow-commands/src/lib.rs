@@ -22,6 +22,7 @@ mod plugin;
 #[cfg(not(feature = "library"))]
 orewyn::export!(
     plugin::ClearCommand,
+    plugin::CloneCommand,
     plugin::DamageCommand,
     plugin::DefaultGameModeCommand,
     plugin::DifficultyCommand,
@@ -49,6 +50,7 @@ orewyn::export!(
 
 mod blocks;
 mod clear;
+mod clone;
 mod difficulty;
 mod effect;
 mod gamemode;
@@ -66,6 +68,7 @@ mod worldborder;
 
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use clear::{clear_items, clear_said};
+pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use gamemode::{set_default_mode, set_game_mode_of};

@@ -1,5 +1,5 @@
 //! The part `fallow-mobs`: the plugin `fallow:mobs` and what vanilla's animals, fish and squid
-//! want.
+//! want, and where the animals appear.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it. The behaviours
 //! name no mob: an [`Animal`] is numbers and food, so a plugin gives the mind of a cow to a mob
@@ -40,7 +40,9 @@ orewyn::export!(
 mod animals;
 mod behaviour;
 mod kinds;
+mod spawns;
 
 pub use animals::{ARMADILLO, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
 pub use behaviour::{Animal, Fights, FishMind, Hare, Mind, SquidMind};
 pub use kinds::{KINDS, Kind};
+pub use spawns::spawn_lists;
