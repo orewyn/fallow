@@ -25,7 +25,7 @@ impl TerrainGenerator {
             self.state.random_factory("minecraft:aquifer"),
             volume,
             picker,
-            self.surface_levels.as_ref(),
+            self.kept_levels().cloned(),
         )))
     }
 

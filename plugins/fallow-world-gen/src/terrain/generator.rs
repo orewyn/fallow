@@ -49,7 +49,7 @@ pub struct TerrainGenerator {
     /// The surface depth noise and the clay bands, which every chunk reads.
     material_system: Arc<MaterialSystem>,
     /// The preliminary surface levels sampled so far, where chunks can share them.
-    surface_levels: Option<SurfaceLevels>,
+    surface_levels: Option<Arc<SurfaceLevels>>,
     carvers: BTreeMap<String, Carver>,
     biome_carvers: BTreeMap<String, Vec<String>>,
     pub(super) biomes: Box<dyn BiomeProvider>,
@@ -149,13 +149,13 @@ impl TerrainGenerator {
             .map(|json| Config::from_json(&state, json))
             .transpose()?;
         let rule = material::load_material_rule(&data, &state, &settings.material_rule)?;
-        let surface_levels = surface_level::shared(&state, &settings, blend.is_some())?;
+        let surface_levels = surface_level::shared(&state, &settings)?;
         Ok(Self {
             rule,
             aquifer_config,
             extensions: SurfaceExtensions::new(&state, settings.sea_level)?,
             material_system: Arc::new(MaterialSystem::new(&state, settings.sea_level)?),
-            surface_levels,
+            surface_levels: surface_levels.map(Arc::new),
             final_density: router.final_density,
             chunk_surface_level: router.chunk_surface_level,
             seed,
