@@ -1,14 +1,12 @@
 //! Rule tests, as ore targets use it.
 
 use crate::math::java;
-use alloc::borrow::ToOwned as _;
 use alloc::boxed::Box;
-use alloc::string::String;
 use alloc::vec::Vec;
 use serde_json::Value;
 
 use crate::data::DataError;
-use crate::features::blockset::parse_state;
+use crate::features::blockset::{BlockTag, parse_state};
 use crate::features::provider::bad;
 use crate::features::region::Region;
 use crate::features::registry::{State, StateRegistry};
@@ -24,7 +22,7 @@ pub enum RuleTest {
     /// `blockstate_match`.
     State(State),
     /// `tag_match`.
-    Tag(String),
+    Tag(BlockTag),
     /// `random_block_match`.
     RandomBlock(State, f32),
     /// `random_blockstate_match`.
@@ -61,13 +59,12 @@ impl RuleTest {
             "always_true" => Self::AlwaysTrue,
             "block_match" => Self::Block(block("block")?),
             "blockstate_match" => Self::State(block("block_state")?),
-            "tag_match" => Self::Tag(
+            "tag_match" => Self::Tag(BlockTag::new(
                 v["tag"]
                     .as_str()
                     .unwrap_or_default()
-                    .trim_start_matches('#')
-                    .to_owned(),
-            ),
+                    .trim_start_matches('#'),
+            )),
             "random_block_match" => Self::RandomBlock(block("block")?, prob()),
             "random_blockstate_match" => Self::RandomState(block("block_state")?, prob()),
             "height_match" => Self::Height(
@@ -94,7 +91,7 @@ impl RuleTest {
             Self::AlwaysTrue => true,
             Self::Block(b) => reg.block_index(state) == reg.block_index(*b),
             Self::State(s) => state == *s,
-            Self::Tag(tag) => region.shared.blocks.contains(tag, reg.name(state)),
+            Self::Tag(tag) => tag.contains(&region.shared, state),
             Self::RandomBlock(b, p) => {
                 reg.block_index(state) == reg.block_index(*b) && random.next_float() < *p
             }
