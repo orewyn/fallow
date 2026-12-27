@@ -1,5 +1,7 @@
 //! The samples of the preliminary surface level that a generator keeps, so that the chunks
 //! whose aquifers and surface rules read a point compute it once between them.
+//!
+//! The volume path and the point path can round differently, so each has its own map.
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
@@ -9,7 +11,7 @@ use crate::sync::RefCell;
 use crate::terrain::Bound;
 use crate::volume::Volume;
 
-/// Points kept before the map starts again. A chunk next to made ones adds 44.
+/// Points kept before a map starts again. A chunk next to made ones adds 44.
 // ponytail: a map that is cleared when it is full. Upgrade path: least recently used eviction.
 const KEPT: usize = 16_384;
 
@@ -20,12 +22,32 @@ const KEPT: usize = 16_384;
 #[derive(Default)]
 pub struct SurfaceLevels {
     points: RefCell<BTreeMap<(i32, i32), f32>>,
+    /// The values of the point path, which the aquifer asks for centres around a chunk.
+    /// Neighbouring chunks have the same centres.
+    values: RefCell<BTreeMap<(i32, i32), f32>>,
     /// The points that were sampled and not found.
     #[cfg(test)]
     pub(crate) computed: core::sync::atomic::AtomicUsize,
 }
 
 impl SurfaceLevels {
+    /// `sampler.sample_value(x, 0, z)`, computed once while it is kept.
+    pub(crate) fn value(&self, sampler: &Sampler, x: i32, z: i32) -> f32 {
+        if let Some(level) = self.values.borrow().get(&(x, z)) {
+            return *level;
+        }
+        let level = sampler.sample_value(x, 0, z);
+        #[cfg(test)]
+        self.computed
+            .fetch_add(1, core::sync::atomic::Ordering::Relaxed);
+        let mut values = self.values.borrow_mut();
+        if values.len() >= KEPT {
+            values.clear();
+        }
+        values.insert((x, z), level);
+        level
+    }
+
     /// `sampler.sample_volume(volume)`, with the kept points taken from the map. A volume
     /// that is not one layer at Y 0 is sampled whole.
     pub(crate) fn sample(&self, sampler: &Sampler, volume: &Volume) -> Vec<f32> {
