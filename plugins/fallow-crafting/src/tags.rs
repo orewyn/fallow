@@ -18,6 +18,31 @@ enum Value {
     Optional { id: String },
 }
 
+/// One name or tag, or a list of them.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub(crate) enum Names {
+    One(String),
+    Any(Vec<String>),
+}
+
+impl Default for Names {
+    fn default() -> Self {
+        Self::Any(Vec::new())
+    }
+}
+
+impl Names {
+    pub(crate) fn iter(&self) -> impl Iterator<Item = &str> {
+        match self {
+            Self::One(one) => core::slice::from_ref(one),
+            Self::Any(any) => any,
+        }
+        .iter()
+        .map(String::as_str)
+    }
+}
+
 /// The tags of one registry, each with its `#`, and their values in the order of the file.
 #[derive(Debug, Default)]
 pub(crate) struct Tags(BTreeMap<String, Vec<String>>);
@@ -47,6 +72,11 @@ impl Tags {
                 .0
                 .get(choice)
                 .is_some_and(|tag| tag.iter().any(|value| self.holds(value, name)))
+    }
+
+    /// Whether one of `choices` is or holds `name`.
+    pub(crate) fn any_holds(&self, choices: &Names, name: &str) -> bool {
+        choices.iter().any(|choice| self.holds(choice, name))
     }
 
     /// The names of the tag `tag`, nested tags in place and each name once.

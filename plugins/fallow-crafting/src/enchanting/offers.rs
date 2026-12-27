@@ -148,7 +148,7 @@ impl Enchanting {
             item.get("minecraft:enchantments"),
             Some(Tag::Compound(levels)) if !levels.is_empty()
         );
-        let Some(&Some(enchantability)) = self.items.get(item.id()) else {
+        let Some(enchantability) = self.items.get(item.id()).and_then(|i| i.enchantability) else {
             return none;
         };
         if enchanted_already {
@@ -179,11 +179,7 @@ impl Enchanting {
     fn draw<'a>(&'a self, random: &mut Lcg48, item: &Item, mut power: i32) -> Vec<Candidate<'a>> {
         let book = item.is(BOOK);
         let fits = |e: &Enchantment| {
-            let holds = |names: &super::Names| {
-                names
-                    .iter()
-                    .any(|choice| self.item_tags.holds(choice, item.id()))
-            };
+            let holds = |names| self.item_tags.any_holds(names, item.id());
             book || (holds(&e.supported_items) && e.primary_items.as_ref().is_none_or(holds))
         };
         let mut available: Vec<Candidate<'a>> = self
@@ -207,7 +203,7 @@ impl Enchanting {
         take_weighted(&available, random, &mut drawn);
         while random.int_below(50) <= power {
             if let Some(last) = drawn.last() {
-                available.retain(|other| self.compatible(last, other));
+                available.retain(|other| self.compatible(last.id, other.id));
             }
             if available.is_empty() {
                 break;
@@ -224,12 +220,14 @@ impl Enchanting {
         drawn
     }
 
-    /// Whether two enchantments can be on one item.
-    fn compatible(&self, a: &Candidate<'_>, b: &Candidate<'_>) -> bool {
-        let excludes = |first: &Candidate<'_>, id: &str| {
-            let mut set = first.enchantment.exclusive_set.iter();
-            set.any(|choice| self.enchantment_tags.holds(choice, id))
+    /// Whether two enchantments can be on one item. Both must be known.
+    pub(super) fn compatible(&self, a: &str, b: &str) -> bool {
+        let (Some(first), Some(second)) = (self.enchantments.get(a), self.enchantments.get(b))
+        else {
+            return false;
         };
-        a.id != b.id && !excludes(a, b.id) && !excludes(b, a.id)
+        a != b
+            && !self.enchantment_tags.any_holds(&first.exclusive_set, b)
+            && !self.enchantment_tags.any_holds(&second.exclusive_set, a)
     }
 }
