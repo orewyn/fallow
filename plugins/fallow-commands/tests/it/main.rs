@@ -5,4 +5,5 @@ mod commands;
 mod experience;
 mod harm;
 mod rotate;
+mod tick;
 mod world;
