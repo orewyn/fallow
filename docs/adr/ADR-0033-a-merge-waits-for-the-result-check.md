@@ -1,4 +1,4 @@
-# ADR-0031. A merge into main waits for the Result check
+# ADR-0033. A merge into main waits for the Result check
 
 ## Context
 
