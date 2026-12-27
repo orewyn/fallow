@@ -99,3 +99,25 @@ fn unsampled_bounds_of_the_final_density_hold_and_find_the_sky() {
     }
     assert!(sky * 3 > layers, "sky in {sky} of {layers} layers");
 }
+
+/// A server compiles every overworld with the blend functions, since it may hold old chunks.
+/// A chunk that blends with none must find the sky as a plain world does.
+#[test]
+fn a_chunk_without_a_blender_finds_the_sky_as_a_plain_world() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
+    let data = WorldgenData::new(&dir);
+    let settings = data.read("noise_settings", "overworld").expect("settings");
+    let uppers = |state: RandomState| {
+        let function = &settings["noise_router"]["final_density"];
+        let sampler = compile(&state, function).expect("compile");
+        let chunk = Volume::new([16, 384, 16], [48, -64, -32]);
+        let mut bounds = Bounds::without_noise_samples(sampler, chunk);
+        let layer = |y| Volume::new([16, 8, 16], [48, -64 + y * 8, -32]);
+        (0..48)
+            .map(|y| bounds.upper(&layer(y)).to_bits())
+            .collect::<Vec<_>>()
+    };
+    let plain = RandomState::new(data.clone(), 1, Anchors::OVERWORLD);
+    let blending = RandomState::new(data, 1, Anchors::OVERWORLD).blending();
+    assert_eq!(uppers(blending), uppers(plain));
+}

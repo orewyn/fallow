@@ -936,6 +936,7 @@ name = "fallow-commands"
 version = "0.0.1"
 dependencies = [
  "fallow-random",
+ "libm",
  "orewyn-sdk",
 ]
 
@@ -960,6 +961,14 @@ dependencies = [
 name = "fallow-daylight"
 version = "0.0.1"
 dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-daylight"
+version = "0.0.1"
+dependencies = [
+ "fallow-daylight",
  "orewyn-sdk",
 ]
 

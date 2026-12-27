@@ -1,13 +1,11 @@
 //! `/random`.
 
-use fallow_commands::{RandomRange, Seeding, Sequences, Xoroshiro128, tell_everyone};
+use fallow_commands::{RandomRange, Seeding, Sequences, Xoroshiro128, kept_world, tell_everyone};
 use orewyn::cmd::Range;
 use orewyn::prelude::*;
 
 /// Where the plugin keeps its sequences.
 const KEY: &str = "fallow:commands/random/sequences";
-/// The world that keeps them when the setting `world` names none.
-const WORLD: &str = "orewyn:world";
 
 /// `/random`.
 #[orewyn::plugin(id = "fallow:commands/random")]
@@ -28,22 +26,15 @@ impl RandomCommand {
         change: impl FnOnce(&mut Sequences, i64) -> T,
     ) -> Result<T, Error> {
         let tick = ctx.tick();
-        let named = ctx.setting("world");
-        let world = named.as_deref().unwrap_or(WORLD);
-        let handle = ctx.world(world).map_err(|_| {
-            Error::from(format!(
-                "Random sequences are kept on the world {world}, which is not there; set \
-                 `world` in the config.toml of the plugin"
-            ))
-        })?;
+        let (world, handle) = kept_world(ctx, "Random sequences")?;
         let seed = ctx.seed(handle)?;
         // A copy, so that a save that fails leaves what this tick drew before.
         let mut sequences = match &self.held {
             Some((at, held)) if *at == tick => held.clone(),
-            _ => Sequences::load(ctx, world, KEY)?,
+            _ => Sequences::load(ctx, &world, KEY)?,
         };
         let out = change(&mut sequences, seed);
-        sequences.save(ctx, world, KEY)?;
+        sequences.save(ctx, &world, KEY)?;
         self.held = Some((tick, sequences));
         Ok(out)
     }

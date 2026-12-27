@@ -1,4 +1,4 @@
-# ADR-0025. Random sequences are kept on a world named by a setting
+# ADR-0026. Random sequences are kept on a world named by a setting
 
 ## Context
 

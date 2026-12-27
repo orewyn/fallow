@@ -14,6 +14,8 @@ struct World {
     timers: Timers,
     /// The weather that was last asked for, to see one that somebody else set.
     told: Option<Weather>,
+    /// The part of a tick of day time that a slow or fast clock has collected.
+    partial: f32,
 }
 
 /// The day and the weather of the worlds that were added.
@@ -23,17 +25,15 @@ pub struct Daylight {
 }
 
 impl Daylight {
-    /// Runs the day and the weather of a world from the next tick. The Nether and the End have
-    /// neither.
+    /// Runs the day and the weather of a world from the next tick. A world of the Nether or
+    /// the End has neither, so nothing runs for it.
     pub fn add(&mut self, world: &str) {
-        // ponytail: known by their names. Upgrade path: the dimension of a world over the SDK.
-        if !world.ends_with("_nether") && !world.ends_with("_the_end") {
-            let new = World {
-                timers: Timers::default(),
-                told: None,
-            };
-            self.worlds.insert(world.to_string(), new);
-        }
+        let new = World {
+            timers: Timers::default(),
+            told: None,
+            partial: 0.0,
+        };
+        self.worlds.insert(world.to_string(), new);
     }
 
     /// Stops running a world.
@@ -42,16 +42,15 @@ impl Daylight {
     }
 
     /// One tick of the day and the weather, while the game rules `advance_time` and
-    /// `advance_weather` hold.
+    /// `advance_weather` hold. The day runs at the rate of the world's clock, and stands
+    /// while the clock is paused.
     pub fn tick(&mut self, ctx: &mut Ctx) {
         for (index, (name, world)) in (0_u64..).zip(&mut self.worlds) {
             let Ok(handle) = ctx.world(name) else {
                 continue;
             };
-            let done = day(ctx, handle).and_then(|()| {
-                let mut random = TickRandom::new(&[SALT, index, ctx.tick()]);
-                weather(ctx, handle, world, &mut random)
-            });
+            let mut random = TickRandom::new(&[SALT, index, ctx.tick()]);
+            let done = run(ctx, handle, world, &mut random);
             if let Err(e) = done {
                 ctx.warn(format!("could not run the day of {name}: {e}"));
             }
@@ -59,14 +58,51 @@ impl Daylight {
     }
 }
 
-fn day(ctx: &mut Ctx, world: WorldHandle) -> Result<(), Error> {
+fn run(
+    ctx: &mut Ctx,
+    handle: WorldHandle,
+    world: &mut World,
+    random: &mut TickRandom,
+) -> Result<(), Error> {
+    let dimension = ctx.dimension(handle)?;
+    if dimension == "minecraft:the_nether" || dimension == "minecraft:the_end" {
+        return Ok(());
+    }
+    day(ctx, handle, &mut world.partial)?;
+    weather(ctx, handle, world, random)
+}
+
+fn day(ctx: &mut Ctx, world: WorldHandle, partial: &mut f32) -> Result<(), Error> {
     if ctx.game_rule(world, "advance_time")? != "true" {
         return Ok(());
     }
-    // ponytail: a tick a tick, without the rate and the pause of `/time`. Upgrade path: the
-    // clock over the SDK.
-    let now = ctx.world_time(world)?;
-    ctx.set_world_time(world, now.saturating_add(1))
+    let full = advance(partial, ctx.world_clock(world)?);
+    if full > 0 {
+        let now = ctx.world_time(world)?;
+        ctx.set_world_time(world, now.saturating_add(full))?;
+    }
+    Ok(())
+}
+
+/// The whole ticks of day time that one tick of the world adds, and keeps the rest.
+fn advance(partial: &mut f32, clock: WorldClock) -> u64 {
+    if clock.paused {
+        return 0;
+    }
+    *partial += clock.rate;
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a rate is not negative, and the cast saturates"
+    )]
+    let full = *partial as u64;
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the whole ticks of one rate are small"
+    )]
+    let taken = full as f32;
+    *partial -= taken;
+    full
 }
 
 fn weather(
@@ -100,4 +136,25 @@ fn weather(
         world.told = Some(next);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The day time that `ticks` ticks of the world add.
+    fn after(ticks: u64, rate: f32, paused: bool) -> u64 {
+        let mut partial = 0.0;
+        (0..ticks)
+            .map(|_| advance(&mut partial, WorldClock { rate, paused }))
+            .sum()
+    }
+
+    #[test]
+    fn a_clock_sets_the_pace_of_the_day() {
+        assert_eq!(after(60, 1.0, false), 60);
+        assert_eq!(after(60, 4.0, false), 240);
+        assert_eq!(after(60, 0.25, false), 15);
+        assert_eq!(after(60, 1.0, true), 0);
+    }
 }
