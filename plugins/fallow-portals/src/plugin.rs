@@ -28,10 +28,10 @@ impl Portals {
         ctx: &mut Ctx,
         level: &mut Level<'_>,
         at: BlockPos,
-        player: PlayerHandle,
-        _face: u8,
+        used: orewyn::blocks::BlockUse,
         item: &str,
     ) -> bool {
+        let player = used.player;
         self.rules.use_frame(ctx, level, at, player, item)
     }
 }

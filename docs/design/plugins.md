@@ -40,6 +40,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what orewyn still does.
 
+[`fallow-mobs`](../../plugins/fallow-mobs) runs the minds of the animals, fish and squid for each world with `mobs = "fallow:mobs"`, in place of `vanilla:mobs`, and each `fallow:mobs/<name>` turns one on ([ADR-0023](../adr/ADR-0023-each-mob-is-switched-by-a-plugin-of-its-own.md)); monsters, bees and villagers stand still there, and orewyn keeps spawning, breeding and taming.
+
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what orewyn still does.
 
 [`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key; orewyn keeps travel and the search for the partner portal.

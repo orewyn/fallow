@@ -1,0 +1,72 @@
+//! What a player sees of the mobs of a world that names `fallow:mobs`.
+
+use orewyn::test::prelude::*;
+
+/// Where the player stands: the spawn point of a run.
+const PLAYER: [f64; 3] = [0.5, 64.0, 0.5];
+
+/// The arena with a wall between the player and a mob at `x = 8`.
+fn walled() -> Scenario {
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .mobs("fallow:mobs")
+        .player("alice")
+        .watch_entities("alice")
+        .console(1, "fill 4 64 -3 4 65 3 minecraft:stone")
+}
+
+#[test]
+fn a_cow_follows_wheat_around_a_wall() {
+    walled()
+        .console(2, "give alice minecraft:wheat")
+        .console(3, "summon minecraft:cow 8.5 64 0.5")
+        .steps(100)
+        .assert(|view| {
+            let seen = view.entities("alice");
+            assert!(
+                view.reached("alice", "cow", PLAYER, 3.0).is_some(),
+                "{seen:?}"
+            );
+        });
+}
+
+#[test]
+fn a_mob_that_is_turned_off_stands_still() {
+    walled()
+        .without("fallow:mobs/pig")
+        .console(2, "give alice minecraft:carrot")
+        .console(3, "summon minecraft:pig 8.5 64 0.5")
+        .steps(100)
+        .assert(|view| {
+            let seen = view.entities("alice");
+            assert!(!seen.is_empty(), "no pig was seen");
+            let still = |s: &Sighting| {
+                let [x, _, z] = s.at;
+                (x - 8.5).abs() < 0.1 && (z - 0.5).abs() < 0.1
+            };
+            assert!(seen.iter().all(still), "{seen:?}");
+        });
+}
+
+#[test]
+fn a_cod_swims_about() {
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .mobs("fallow:mobs")
+        .player("alice")
+        .watch_entities("alice")
+        .console(1, "fill 6 64 -6 18 66 6 minecraft:water")
+        .console(3, "summon minecraft:cod 12.5 65 0.5")
+        .steps(100)
+        .assert(|view| {
+            let seen = view.entities("alice");
+            // Sideways, as a fish that sinks or floats up only would not have moved.
+            let swam = seen.iter().any(|s| {
+                let [x, _, z] = s.at;
+                (x - 12.5).abs() > 1.0 || (z - 0.5).abs() > 1.0
+            });
+            assert!(swam, "{seen:?}");
+        });
+}

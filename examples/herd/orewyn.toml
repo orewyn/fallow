@@ -1,0 +1,11 @@
+# Runs the pigs of the worlds that name it in `mobs`: they follow gold.
+[[plugin]]
+id = "example:herd"
+version = "0.1.0"
+
+[plugin.provides]
+"orewyn:mobs/api" = "0.1"
+
+# The minds look at the blocks before them.
+[plugin.permissions]
+request = ["host:mobs/ground"]

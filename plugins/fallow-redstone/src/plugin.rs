@@ -48,8 +48,7 @@ impl Redstone {
         ctx: &mut Ctx,
         level: &mut Level<'_>,
         at: BlockPos,
-        _player: PlayerHandle,
-        _face: u8,
+        _used: orewyn::blocks::BlockUse,
         _item: &str,
     ) -> bool {
         self.rules.use_block(ctx, level, at)
