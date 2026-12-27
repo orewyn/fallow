@@ -16,14 +16,20 @@ use crate::check::cargo;
 /// network.
 pub(crate) fn vanilla_data(root: &Path) -> Result<()> {
     let sdk = sdk_checkout(root)?;
-    if !extracted(&sdk) {
-        cargo(
-            &sdk,
-            "vanilla data of the SDK (once for each SDK commit)",
-            &["xtask", "extract-data"],
-        )?;
-    }
+    extract(&sdk)?;
     link_data(root, &sdk)
+}
+
+/// Extracts `data/vanilla/` into the orewyn checkout `sdk` when it has none that is finished.
+pub(crate) fn extract(sdk: &Path) -> Result<()> {
+    if extracted(sdk) {
+        return Ok(());
+    }
+    cargo(
+        sdk,
+        "vanilla data of orewyn (once for each commit)",
+        &["xtask", "extract-data"],
+    )
 }
 
 /// Whether the SDK's checkout holds a finished extraction. `extract-data` writes

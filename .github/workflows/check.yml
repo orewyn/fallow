@@ -1,7 +1,8 @@
-# The checks of a pull request, and of main after each merge. Two jobs answer
-# within minutes and decide whether a pull request can merge: Lint and Tests of
-# the change. The full suite follows them and only informs. Who can start a run,
-# and why the workflow is built as it is: docs/guides/github-actions.md.
+# The checks of a pull request, and of main after each merge. Lint and Tests of
+# the change decide whether a pull request can merge. Every test runs once a
+# night, and when someone starts the workflow by hand.
+# Who can start a run, and why the workflow is built as it is:
+# docs/guides/github-actions.md.
 name: Check
 
 on:
@@ -11,6 +12,9 @@ on:
     types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
+  # Every test, once a night.
+  schedule:
+    - cron: "13 1 * * *"
   workflow_dispatch:
 
 # Each job asks for what it needs. None but `prune`, which runs no code of the
@@ -20,8 +24,7 @@ permissions: {}
 concurrency:
   # A push to a pull request ends its older run, and so does its merge. On main
   # each job has a group of its own: the running one ends first, and of those
-  # that wait only the latest runs. So the full suite of one commit does not
-  # hold back the build that a later one keeps for the pull requests.
+  # that wait only the latest runs.
   group: check-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -68,15 +71,21 @@ jobs:
         id: paths
         run: |
           tests=true
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # The checked out commit is the pull request merged into main.
+          case "$GITHUB_EVENT_NAME" in
+          pull_request | push)
+            # The checked out commit is the pull request merged into main, or
+            # the one commit of a squash merge.
             tests=$(git diff --name-only --no-renames HEAD^1 HEAD | .github/scripts/needs-tests.sh)
-          fi
+            ;;
+          esac
           echo "tests=$tests" | tee -a "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
     needs: gate
+    # Every pull request, for its title and documents. Otherwise only for a
+    # change that needs tests.
+    if: needs.gate.outputs.tests == 'true' || github.event_name == 'pull_request'
     concurrency: lint-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -98,8 +107,10 @@ jobs:
       - run: .github/scripts/toolchain.sh
       # From the newest build of main, also after a change of Cargo.lock: cargo
       # compiles only what that touches, and keep-built.sh limits what is left over.
+      # The nightly run builds from nothing.
       - uses: actions/cache/restore@v6.1.0
         id: built
+        if: github.event_name != 'schedule'
         with:
           key: lint-${{ github.sha }}
           restore-keys: lint-
@@ -108,7 +119,14 @@ jobs:
       # Advisories are not checked here: a new one would fail a change that has
       # nothing to do with it. advisories.yml looks for them each day.
       - name: Dependencies
-        run: cargo deny --locked check bans licenses sources
+        run: |
+          # The checked out commit is the pull request merged into main.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            deny.toml Cargo.lock Cargo.toml '**/Cargo.toml'; then
+            echo "No dependency changed."
+            exit
+          fi
+          cargo deny --locked check bans licenses sources
       - name: Find the commit of the SDK
         run: |
           commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
@@ -138,21 +156,21 @@ jobs:
           git reset --quiet --soft HEAD^1
           cargo xtask commit-msg "$RUNNER_TEMP/title"
       - run: .github/scripts/trim-built.sh
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
+        if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
       - name: Keep the build for the pull requests
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
+        if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6.1.0
         with:
           key: ${{ steps.built.outputs.cache-primary-key }}
           path: ${{ env.BUILT_PATHS }}
 
-  # The tests written in or beside the changed files, as `cargo xtask check
+  # The test suites of the changed crates and plugins, as `cargo xtask check
   # --changed` picks them. On main it only builds, for the pull requests to start
   # from.
   changed:
     name: Tests of the change
     needs: gate
-    if: needs.gate.outputs.tests == 'true'
+    if: needs.gate.outputs.tests == 'true' && github.event_name != 'schedule'
     concurrency: changed-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -205,9 +223,9 @@ jobs:
             rustup run "$(rustup show active-toolchain | cut -d ' ' -f 1)" \
             target/debug/xtask check --tests
       - run: .github/scripts/trim-built.sh
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
+        if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
       - name: Keep the build for the pull requests
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
+        if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6.1.0
         with:
           key: ${{ steps.built.outputs.cache-primary-key }}
@@ -235,27 +253,19 @@ jobs:
               xargs --no-run-if-empty -n 1 gh cache delete
           done
 
-  # Starts after the fast jobs, so that the full suite of one pull request does
-  # not take the runners from the fast jobs of another.
+  # Every test, on one runner: nobody waits for the nightly run.
   test:
-    name: Full suite (${{ matrix.shard }} of 2)
-    needs: [gate, lint, changed]
+    name: Full suite
+    needs: gate
     if: >-
-      !cancelled() && needs.gate.outputs.tests == 'true' &&
-      (github.event_name != 'pull_request' ||
-       needs.lint.result == 'success' && needs.changed.result == 'success')
-    concurrency: test-${{ matrix.shard }}-${{ github.event_name == 'push' && 'main' || github.run_id }}
+      needs.gate.outputs.tests == 'true' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     permissions:
       contents: read
     env:
       CARGO_INCREMENTAL: "0"
-    strategy:
-      # Every shard reports, so one run shows all that is broken.
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -268,11 +278,6 @@ jobs:
           distribution: temurin
           java-version: "25"
       - run: .github/scripts/toolchain.sh
-      - uses: Swatinem/rust-cache@v2.9.3
-        with:
-          shared-key: tests
-          cache-bin: "false"
-          save-if: ${{ matrix.shard == 1 && github.ref == 'refs/heads/main' }}
       - name: Find the commit of the SDK
         run: |
           commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
@@ -286,18 +291,18 @@ jobs:
           path: .cache/sdk
       - name: Vanilla data and the plugin tool
         run: .github/sdk.sh
-      - name: Run the shard
+      - name: Run every test
         env:
           OREWYN_FULL_CHECK: "1"
-          SHARD: ${{ matrix.shard }}
-        run: cargo xtask check --tests --shard "$SHARD/2"
+        run: cargo xtask check --tests
 
   # The one result that a ruleset requires. It does not wait for the full suite.
   # It runs even when the gate refused the run, because GitHub counts a skipped
   # job as passed. Main has none: a later commit ends jobs of an earlier one that wait.
+  # It also runs when someone cancels the run, and fails then, for the same reason.
   result:
     name: Result
-    if: ${{ !cancelled() && !github.event.repository.private && github.event_name != 'push' && github.event.action != 'closed' }}
+    if: ${{ always() && !github.event.repository.private && github.event_name != 'push' && github.event_name != 'schedule' && github.event.action != 'closed' }}
     needs: [gate, lint, changed]
     runs-on: ubuntu-slim
     timeout-minutes: 5

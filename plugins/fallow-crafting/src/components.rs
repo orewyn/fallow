@@ -29,10 +29,14 @@ impl Components {
         Ok(Self(registries.components.entries.into_keys().collect()))
     }
 
-    /// `into` with the changed components of `from`, but `left_out`. A removed component,
+    /// `into` with the changed components of `from`, but those `left_out`. A removed component,
     /// `!name`, stays removed. `None` before the types are read.
-    pub(crate) fn carry(&self, from: &Item, mut into: Item, left_out: &str) -> Option<Item> {
-        for name in self.0.iter().filter(|name| *name != left_out) {
+    pub(crate) fn carry(&self, from: &Item, mut into: Item, left_out: &[&str]) -> Option<Item> {
+        for name in self
+            .0
+            .iter()
+            .filter(|name| !left_out.contains(&name.as_str()))
+        {
             for key in [name.clone(), alloc::format!("!{name}")] {
                 if let Some(value) = from.get(&key) {
                     into = into.component(&key, value.clone());

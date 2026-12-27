@@ -7,9 +7,9 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, fish and squid want. They stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. Sheep graze, chickens lay, armadillos roll up and rabbits hop. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner.
+The part `fallow-mobs`: what vanilla's animals, fish and squid want. They stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner.
 
-The plugin chooses what each mob does and which animals appear where. orewyn keeps the body: health, damage, drops, saving, paths, breeding and taming.
+The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
 ## Run the plugin
 
@@ -29,7 +29,7 @@ A world that uses the plugin spawns by its lists, not by those of the vanilla da
 
 ## Turn one mob off
 
-Each mob has a plugin ID of its own. The change applies at the next start. A mob that is off stands still, and still appears.
+Each mob has a plugin ID of its own. The change applies at the next start. A mob that is off stands still, and still appears. Shears still take from it.
 
 ```toml
 [plugins]
@@ -50,11 +50,20 @@ const GOLD_PIG: Kind = Kind::Walks(Animal {
 });
 ```
 
-`Kind::mob_type` answers `types`, `spawn_lists` answers `spawns` and `Kind::mind` gives each mob its mind. A plugin with wolves also passes each batch through `call_packs` before the minds choose, or a hurt wolf calls no other. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin. Its pigs appear where vanilla's do, as it keeps only them in the lists.
+`mob_types` or `Kind::mob_type` answers `types`, `spawn_lists` answers `spawns` and `Kind::mind` gives each mob its mind. A plugin with wolves also passes each batch through `call_packs` before the minds choose, or a hurt wolf calls no other. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin. Its pigs appear where vanilla's do, as it keeps only them in the lists.
+
+Each `MobType` carries its `MobRules`. `BREEDING`, `GRAZING`, `shearing` and `laying` are the rules of vanilla, so you can change one and keep the rest. These pigs have babies that are grown after one minute:
+
+```rust,ignore
+let pig = GOLD_PIG.mob_type("pig");
+let breeding = Some(Breeding { growth: 1_200, ..BREEDING });
+let quick = MobType { rules: MobRules { breeding, ..pig.rules }, ..pig };
+```
+
+A type that your plugin does not list in `types` has no rules in your world: shears take nothing from it.
 
 ## What is missing
 
 - Monsters do not appear by themselves, and monsters, bees and villagers stand still, in a world that names `fallow:mobs`. Keep `vanilla:mobs` if you need them ([#10](https://github.com/orewyn/fallow/issues/10), [#11](https://github.com/orewyn/fallow/issues/11)).
 - An angry wolf does not look angry, and a sitting wolf that is hurt stays sitting. Both need orewyn ([orewyn#2111](https://github.com/orewyn/orewyn/issues/2111), [orewyn#2291](https://github.com/orewyn/orewyn/issues/2291)).
 - The anger is in the plugin's memory: a restart or a reload of the plugin calms every wolf.
-- The rules of breeding, taming, shearing, grazing and laying are still orewyn's ([#189](https://github.com/orewyn/fallow/issues/189)).

@@ -1,6 +1,8 @@
 //! One animal from tick to tick: its goals, the path that it walks and where its head points.
 
-use orewyn::chunks::mobs::{MobAction, MobAttack, MobMind, MobSenses, MobTarget, MobWorld};
+use orewyn::chunks::mobs::{
+    MobAction, MobAttack, MobLooks, MobMind, MobSenses, MobTarget, MobWorld,
+};
 use orewyn::chunks::physics::Drive;
 use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
@@ -129,6 +131,7 @@ impl MobMind for Mind {
             jet: None,
             curl,
             fuse: None,
+            looks: MobLooks::default(),
         }
     }
 }

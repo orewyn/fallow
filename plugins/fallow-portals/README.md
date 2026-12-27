@@ -31,6 +31,5 @@ Everything about travel: carrying a traveller through a gateway that has an exit
 - A reload forgets a search for an exit that is open. The next entry after the wait starts it again.
 - The eye that a frame takes, or that is thrown, may come from another slot than the hand that clicked.
 - A thrown eye leaves the hand when the search is answered, some ticks after the click.
-- A shattering eye shows portal particles, not vanilla's level event 2003 ([orewyn#2261](https://github.com/orewyn/orewyn/issues/2261)).
 - An eye starts at the height of a standing player, also for one who sneaks.
 - A reload of the plugin ends the eyes in the air: they are removed and drop nothing.

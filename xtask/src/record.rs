@@ -15,7 +15,7 @@ use server::Server;
 
 mod containers;
 mod play;
-mod region;
+pub(crate) mod region;
 mod server;
 mod write;
 
@@ -66,7 +66,7 @@ fn cases(folder: &Path) -> Result<Vec<PathBuf>> {
 }
 
 /// The version whose data the SDK extracted, which is the one its instance runs.
-fn version(sdk: &Path) -> Result<String> {
+pub(crate) fn version(sdk: &Path) -> Result<String> {
     fs::read_dir(sdk.join("data/vanilla"))?
         .flatten()
         .filter(|e| e.path().is_dir())

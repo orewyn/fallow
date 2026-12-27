@@ -1,9 +1,12 @@
 //! The plugin `fallow:crafting`, which this package and `plugins/fallow` compile.
 //! It holds no rule: those are in the library. It runs brewing stands, furnaces, campfires,
-//! enchanting tables, smithing tables, anvils, beacons and conduits.
+//! enchanting tables, smithing tables, anvils, grindstones, beacons and conduits, and it turns on vanilla's
+//! grid and stonecutter recipes.
 
 use fallow_crafting::{Brewing, Enchanting, Furnace, Smelting, Smithing};
-use orewyn::blocks::{Beacon, Brewed, EnchantOffer, Forged, Forging, Gift, Level, Nearby, Smelted};
+use orewyn::blocks::{
+    Beacon, Brewed, EnchantOffer, Forged, Forging, Gift, Ground, Level, Nearby, Smelted,
+};
 use orewyn::prelude::*;
 
 #[path = "plugin/load.rs"]
@@ -27,10 +30,21 @@ impl Crafting {
     #[orewyn::start]
     fn start(&mut self, _: &mut Ctx) -> Result<(), Error> {
         self.brewing = load::brewing()?;
-        self.smelting = load::cooking()?;
+        (self.smelting, self.smithing) = load::recipes()?;
         self.enchanting = load::enchantments()?;
-        self.smithing = load::smithing()?;
         Ok(())
+    }
+
+    /// Vanilla's grid and stonecutter recipes, which the instance reads from its data. They
+    /// stay vanilla's, so other plugins remove and replace them.
+    #[orewyn::react("orewyn:recipe/load")]
+    #[allow(clippy::unused_self, reason = "the SDK calls a handler on the plugin")]
+    fn recipes(&mut self, ctx: &mut Ctx, _: &Reaction<'_, RecipeLoad>) {
+        for kind in ["crafting", "stonecutting"] {
+            if let Err(why) = ctx.turn_on_vanilla_recipes(kind) {
+                ctx.warn(why.message());
+            }
+        }
     }
 
     #[orewyn::brew]
@@ -94,6 +108,20 @@ impl Crafting {
         load::learn(ctx, &mut self.enchanting, on.input.id());
         self.enchanting
             .forge(&on.input, on.addition.as_ref(), &on.name, on.creative)
+    }
+
+    #[orewyn::grind]
+    fn grind(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        items: &[Option<Item>; 2],
+    ) -> Option<Ground> {
+        for item in items.iter().flatten() {
+            load::learn(ctx, &mut self.enchanting, item.id());
+        }
+        self.enchanting.grind(items, &mut level.random(at))
     }
 
     #[orewyn::enchant_offers]

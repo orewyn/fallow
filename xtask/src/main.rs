@@ -18,19 +18,19 @@ use anyhow::{Result, bail};
 const USAGE: &str = "usage: cargo xtask <task>
 
 tasks:
-  check [--changed] [--fast | --tests [--shard N/COUNT]]
-                        --changed: lint what differs from origin/main and run only the tests of the
-                        changed files; --fast: no tests; --tests: only the tests, or one of COUNT
-                        parts of them. Without --changed it is the full check, which
+  check [--changed] [--fast | --tests]
+                        --changed: lint what differs from origin/main and run the test suites of
+                        the changed crates and plugins; --fast: no tests; --tests: only the
+                        tests. Without --changed it is the full check, which
                         needs OREWYN_FULL_CHECK=1 (the thread that watches main). Installs the git hooks
   merge <number>        squash merge a pull request, unless main is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
-  bench-world-gen [--generator ID] [--seeds N] [--first-seed N] [--size CHUNKS]
-                  [--generation-threads N]
-                        pregenerate an overworld with fallow:world-gen, or the generator
-                        given, for each seed in a release instance and report speed, CPU
-                        time and memory
+  bench-world-gen [--server fallow,vanilla,paper,pumpkin] [--parity] [--accept-eula] [--seeds N]
+                  [--first-seed N] [--size CHUNKS] [--orewyn DIR] [--generator ID]
+                  [--generation-threads N] [--java-workers N]
+                        pregenerate an overworld for each seed on each server and report
+                        speed, CPU time and memory; --parity compares the worlds
                         (docs/guides/benchmarks.md)
   record <part> --accept-eula
                         play the cases in plugins/<part>/tests/vanilla/cases in the vanilla

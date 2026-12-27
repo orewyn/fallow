@@ -8,15 +8,10 @@ use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::items::Item;
 
 use super::Enchanting;
-use facts::{Rename, holder, levels, rename, repair_cost};
-
-mod facts;
+use super::facts::{BOOK, NAME, REPAIR_COST, Rename, holder, levels, rename, repair_cost};
 
 /// The levels from which an anvil gives a survival player nothing.
 const TOO_EXPENSIVE: u64 = 40;
-const BOOK: &str = "minecraft:enchanted_book";
-const NAME: &str = "minecraft:custom_name";
-const REPAIR_COST: &str = "minecraft:repair_cost";
 
 /// What the second input does to the first.
 struct Work {
@@ -204,7 +199,7 @@ impl Enchanting {
             let bare = Item::new(input.id()).count(input.amount());
             item = self
                 .components
-                .carry(input, bare.damage(work.damage), NAME)?;
+                .carry(input, bare.damage(work.damage), &[NAME])?;
         }
         if let Rename::Set(name) = name {
             item = item.component(NAME, Tag::String((*name).into()));

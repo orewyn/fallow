@@ -6,7 +6,7 @@
 
 use core::f32::consts::{PI, TAU};
 
-use orewyn::chunks::mobs::{Jet, MobAction, MobMind, MobSenses, MobTarget, MobWorld};
+use orewyn::chunks::mobs::{Jet, MobAction, MobLooks, MobMind, MobSenses, MobTarget, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
 use orewyn::mobs::block_of;
@@ -142,6 +142,7 @@ impl MobMind for SquidMind {
             fuse: None,
             target: MobTarget::Keep,
             attack: None,
+            looks: MobLooks::default(),
         }
     }
 }

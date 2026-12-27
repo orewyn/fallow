@@ -8,15 +8,19 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 |---|---|
 | Gate | Refuses a pull request from a fork, and decides whether the change needs tests: a change to documents that no test reads does not |
 | Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
-| Tests of the change | `cargo xtask check --changed --tests`. On main it only builds, for pull requests to start from |
-| Result | Passes when Lint and Tests of the change passed. It is the only job that can block a merge |
-| Full suite | Every test, in shards of whole plugins. In a pull request it starts after the fast jobs passed, and it informs and blocks nothing |
+| Tests of the change | `cargo xtask check --changed --tests`: the whole test suite of each changed crate and plugin. On main it only builds, for pull requests to start from |
+| Result | Passes when Lint and Tests of the change passed. The ruleset of main requires it, and no other job ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
+| Full suite | Every test, in the nightly run |
+
+A merge of documents that no test reads starts no job on main but Gate.
+
+Every test runs once a night on main, and when someone starts the workflow by hand, and not after a change ([ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md)). So a change that breaks a test of a crate or plugin that it did not touch shows in the next nightly run.
 
 The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft, or when the SDK changed how it extracts it.
 
-A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs, so the build for the pull requests stays fresh while a full suite runs. `Result` runs in pull requests only.
+A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs. `Result` runs in pull requests only.
 
-Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow after a change that everything depends on. [`trim-built.sh`](../../.github/scripts/trim-built.sh) first drops the compiler's state of the build before the last, which nothing reads. Main starts from nothing when its build has grown past 16 GB.
+Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow after a change that everything depends on. [`trim-built.sh`](../../.github/scripts/trim-built.sh) first drops the compiler's state of the build before the last, which nothing reads. Main starts from nothing when its build has grown past 16 GB. It keeps a build only from a job that passed. The nightly run restores no build.
 
 [`toolchain.sh`](../../.github/scripts/toolchain.sh) names the toolchain of `rust-toolchain.toml` in `RUSTUP_TOOLCHAIN`. A dependency can carry a toolchain file of its own, which would otherwise pick the compiler for that crate.
 
@@ -29,7 +33,7 @@ The SDK is a git dependency on [orewyn/orewyn](https://github.com/orewyn/orewyn)
 These settings are what keeps others from starting a run. A pull request can change a workflow file, so the check in the workflow alone is not enough.
 
 1. **Settings, Actions, General, Approval for running fork pull request workflows from contributors**: *Require approval for all external contributors*. GitHub's default asks only for a person's first contribution.
-2. **Settings, Actions, General, Actions permissions**: allow the actions of the owner and of GitHub, and `Swatinem/rust-cache@*`. Turn on *Require actions to be pinned to a full-length commit SHA*: the lockfile meets it.
+2. **Settings, Actions, General, Actions permissions**: allow the actions of the owner and of GitHub. Turn on *Require actions to be pinned to a full-length commit SHA*: the lockfile meets it.
 3. **Settings, Actions, General, Workflow permissions**: read only. Turn off *Allow GitHub Actions to create and approve pull requests*.
 4. **Settings, Actions, Policies**: add an active policy whose actors are the role Write and above and `dependabot[bot]`, and whose events are `pull_request`, `push`, `schedule` and `workflow_dispatch`.
 5. **Settings, Advanced Security**: turn on private vulnerability reporting ([SECURITY.md](../../SECURITY.md) sends people there), secret scanning with push protection, and Dependabot alerts. Turn off the default setup of CodeQL: it scans every pull request, and GitHub refuses the findings of `codeql.yml` while it is on.
@@ -37,7 +41,11 @@ These settings are what keeps others from starting a run. A pull request can cha
 GitHub offers some of these only once the repository is public. Set the rest first, and those straight after.
 
 6. Start *Check* on main once (**Actions**, **Check**, **Run workflow**), before any pull request does. It fills the caches that every pull request reads.
-7. **Settings, Rules, Rulesets**: for `main`, block deletions and force pushes and require a pull request. To make merges wait for the checks, require the status check `Result` from the source GitHub Actions.
+7. **Settings, Rules, Rulesets**: for `main`, block deletions and force pushes and require a pull request. Require the status check `Result` from the source GitHub Actions, so that a merge waits for the checks. Do not require the branch to be up to date.
+
+## A merge that GitHub refuses
+
+`cargo xtask merge` fails until `Result` passed on the last commit of the pull request. Wait for the run to end, fix what failed, and merge again. A pull request with a merge conflict gets no run: merge main into its branch first. When a failure of main fails the check, the pull request waits for the fix. The pull request that fixes main passes, because it is checked as merged into main.
 
 ## A pull request from a fork
 
