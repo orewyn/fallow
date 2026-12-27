@@ -12,7 +12,7 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 | Result | Passes when Lint and Tests of the change passed. The ruleset of main requires it, and no other job ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
 | Full suite | Every test, in the nightly run |
 
-A merge of documents that no test reads starts no job on main but Gate. The nightly run and the daily CodeQL scan do nothing when main has no new commit.
+A merge of documents that no test reads starts no job on main but Gate.
 
 Every test runs once a night on main, and when someone starts the workflow by hand, and not after a change ([ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md)). So a change that breaks a test of a crate or plugin that it did not touch shows in the next nightly run.
 
@@ -20,7 +20,7 @@ The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraf
 
 A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs. `Result` runs in pull requests only.
 
-Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow after a change that everything depends on. [`trim-built.sh`](../../.github/scripts/trim-built.sh) first drops the compiler's state of the build before the last, which nothing reads. Main starts from nothing when its build has grown past 16 GB.
+Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow after a change that everything depends on. [`trim-built.sh`](../../.github/scripts/trim-built.sh) first drops the compiler's state of the build before the last, which nothing reads. Main starts from nothing when its build has grown past 16 GB. It keeps a build only from a job that passed. The nightly run restores no build.
 
 [`toolchain.sh`](../../.github/scripts/toolchain.sh) names the toolchain of `rust-toolchain.toml` in `RUSTUP_TOOLCHAIN`. A dependency can carry a toolchain file of its own, which would otherwise pick the compiler for that crate.
 
@@ -33,7 +33,7 @@ The SDK is a git dependency on [orewyn/orewyn](https://github.com/orewyn/orewyn)
 These settings are what keeps others from starting a run. A pull request can change a workflow file, so the check in the workflow alone is not enough.
 
 1. **Settings, Actions, General, Approval for running fork pull request workflows from contributors**: *Require approval for all external contributors*. GitHub's default asks only for a person's first contribution.
-2. **Settings, Actions, General, Actions permissions**: allow the actions of the owner and of GitHub, and `Swatinem/rust-cache@*`. Turn on *Require actions to be pinned to a full-length commit SHA*: the lockfile meets it.
+2. **Settings, Actions, General, Actions permissions**: allow the actions of the owner and of GitHub. Turn on *Require actions to be pinned to a full-length commit SHA*: the lockfile meets it.
 3. **Settings, Actions, General, Workflow permissions**: read only. Turn off *Allow GitHub Actions to create and approve pull requests*.
 4. **Settings, Actions, Policies**: add an active policy whose actors are the role Write and above and `dependabot[bot]`, and whose events are `pull_request`, `push`, `schedule` and `workflow_dispatch`.
 5. **Settings, Advanced Security**: turn on private vulnerability reporting ([SECURITY.md](../../SECURITY.md) sends people there), secret scanning with push protection, and Dependabot alerts. Turn off the default setup of CodeQL: it scans every pull request, and GitHub refuses the findings of `codeql.yml` while it is on.
