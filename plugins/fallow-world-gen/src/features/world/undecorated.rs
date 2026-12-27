@@ -57,7 +57,7 @@ impl FeatureWorld {
                 Some(section) if section.blocks.kind() == PaletteKind::Single => {
                     states.resize(end, section.blocks.get(0));
                 }
-                Some(section) => states.extend((0..SECTION).map(|i| section.blocks.get(i))),
+                Some(section) => states.extend_from_slice(&section.blocks.values()),
             }
         }
         if let Some(bytes) = carried {
