@@ -85,8 +85,8 @@ fn appear_by_themselves(seed: i64, kinds: [&'static str; 2]) {
         .steps(100)
         .assert(|view| {
             for kind in kinds {
-                let seen = view.reached("alice", kind, PLAYER, 128.0);
-                assert!(seen.is_some(), "no {kind}: {:?}", view.entities("alice"));
+                let near = view.reached("alice", kind, PLAYER, 128.0);
+                assert!(near.is_some(), "no {kind}: {:?}", view.entities("alice"));
             }
         });
 }
