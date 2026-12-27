@@ -1,0 +1,53 @@
+//! The anger of one that fights back, as vanilla does: whoever hurts it is its target for 20 to
+//! 39 seconds. orewyn picks no target for the mobs of a plugin, so the mind keeps the anger.
+//!
+//! `ponytail:` only players make it angry, and it keeps no anger over a restart or a reload of
+//! the plugin. Upgrade paths: a mob of `near` as a target, and a component on the entity.
+
+use orewyn::chunks::mobs::{MobSenses, MobTarget};
+use orewyn::chunks::ticks::TickRandom;
+
+/// The shortest and the longest anger, in ticks: 20 and 39 seconds.
+const LASTS: [i32; 2] = [400, 780];
+
+/// Whether a mob with these senses may go for `id`: a player that can be hurt, and not its
+/// owner.
+pub(super) fn may_go_for(senses: &MobSenses<'_>, id: u128) -> bool {
+    senses
+        .players
+        .iter()
+        .any(|p| p.id == id && !p.harmless && senses.owner != Some(p.feet))
+}
+
+/// Whom one mob is angry at, and for how long.
+#[derive(Debug, Default)]
+pub(super) struct Grudge {
+    /// The player and the ticks left.
+    at: Option<(u128, u32)>,
+    /// Who had hit it in the last tick.
+    hit_by: Option<u128>,
+    /// It was hurt a moment before the last tick.
+    hurt: bool,
+}
+
+impl Grudge {
+    /// One tick: a new hit starts the anger again.
+    pub(super) fn tick(&mut self, senses: &MobSenses<'_>, random: &mut TickRandom) -> MobTarget {
+        let new = senses.hurt_by != self.hit_by || (senses.hurt && !self.hurt);
+        (self.hit_by, self.hurt) = (senses.hurt_by, senses.hurt);
+        if let Some(by) = senses.hurt_by.filter(|&by| new && may_go_for(senses, by)) {
+            let [least, most] = LASTS;
+            self.at = Some((by, random.next_between(least, most).unsigned_abs()));
+        }
+        self.at = self
+            .at
+            .filter(|&(at, left)| left > 0 && may_go_for(senses, at))
+            .map(|(at, left)| (at, left - 1));
+        match self.at {
+            Some((at, _)) => MobTarget::Entity(at),
+            // A mind that started again leaves whom the one before it chose.
+            None if senses.target.is_some() => MobTarget::Nobody,
+            None => MobTarget::Keep,
+        }
+    }
+}
