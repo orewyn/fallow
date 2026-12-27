@@ -65,6 +65,7 @@ orewyn::export!(
     commands::MeCommand,
     commands::MsgCommand,
     commands::PlaySoundCommand,
+    commands::RotateCommand,
     commands::SayCommand,
     commands::SeedCommand,
     commands::SetBlockCommand,

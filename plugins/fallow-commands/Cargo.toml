@@ -20,6 +20,7 @@ public-api = true
 library = []
 
 [dependencies]
+libm = { workspace = true }
 orewyn = { workspace = true, features = ["world-plugin"] }
 
 [dev-dependencies]
