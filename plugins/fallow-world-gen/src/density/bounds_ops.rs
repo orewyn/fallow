@@ -1,7 +1,8 @@
 //! The bounds of each operator from the bounds of its children.
 
+use super::blend;
 use super::interval::Interval;
-use super::node::{Binary, Id, Node, Unary};
+use super::node::{Binary, Blend, Id, Node, Unary};
 use super::ops;
 use crate::noise::Noise;
 use crate::volume::Volume;
@@ -11,6 +12,11 @@ use crate::volume::Volume;
 pub(super) fn combine(node: &Node, cell: &Volume, mut of: impl FnMut(Id) -> Interval) -> Interval {
     match node {
         Node::Constant(v) => Interval::point(*v),
+        Node::Blend(function) if blend::idle() => match function {
+            Blend::Alpha => Interval::point(1.0),
+            Blend::Offset => Interval::point(0.0),
+            Blend::Density(input) => of(*input),
+        },
         Node::Gradient(g) => g.bounds(cell),
         Node::Noise { noise, .. } => {
             let bound = noise.0.bound();
