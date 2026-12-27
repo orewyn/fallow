@@ -12,7 +12,7 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 | Result | Passes when Lint and Tests of the change passed. It is the only job that can block a merge |
 | Full suite | Every test, in shards of whole plugins. In a pull request it starts after the fast jobs passed, and it informs and blocks nothing |
 
-The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft.
+The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft, or when the SDK changed how it extracts it.
 
 A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs, so the build for the pull requests stays fresh while a full suite runs. `Result` runs in pull requests only.
 
