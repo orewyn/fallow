@@ -139,7 +139,7 @@ impl Piece {
     /// the middle of the first section.
     // ponytail: vanilla gives the spawner to whichever chunk of the corridor is decorated
     // first, which would differ between worker counts. Upgrade path: a note that says which
-    // chunk has placed it (ADR-0028).
+    // chunk has placed it (ADR-0030).
     fn holds_spawner(&self, brush: &Brush<'_, '_, '_>) -> bool {
         let [x, _, z] = self.frame.world([1, 0, 2]);
         let [_, y, _] = brush.site.chunk_box.min;

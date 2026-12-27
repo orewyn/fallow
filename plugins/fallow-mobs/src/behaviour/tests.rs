@@ -9,6 +9,7 @@ use orewyn::chunks::paths::{FoundPath, PathQuery};
 
 use super::{Animal, Mind};
 
+mod anger;
 mod curl;
 mod eggs;
 mod family;
@@ -73,8 +74,6 @@ impl MobWorld for Floor {
 /// A grown animal at the middle of the floor, with no other.
 fn alone() -> MobSenses<'static> {
     MobSenses {
-        near: &[],
-        hurt_by: None,
         feet: [0.5, 63.0, 0.5],
         yaw: 0.0,
         size: [0.9, 1.4, 1.3],
@@ -98,6 +97,8 @@ fn alone() -> MobSenses<'static> {
         target: None,
         forage: None,
         breaks_doors: false,
+        near: &[],
+        hurt_by: None,
     }
 }
 

@@ -8,6 +8,7 @@ use orewyn::mobs::goals::is_full_tick;
 use super::anger::Jaws;
 use super::curl::Curling;
 use super::goal_set::Goals;
+use super::grudge::Grudge;
 use super::head::Head;
 use super::hop::Hop;
 use super::lay::Lay;
@@ -32,6 +33,8 @@ pub struct Mind {
     hop: Option<Hop>,
     head: Head,
     jaws: Jaws,
+    /// Whom one that fights back is angry at.
+    grudge: Option<Grudge>,
     age: u32,
     /// Spreads the mobs over the two kinds of ticks.
     spread: u32,
@@ -104,9 +107,14 @@ impl MobMind for Mind {
         let mate = self.body.mate.take();
         let lays = self.shed(&senses);
         let bites = self.jaws.tick(&self.body, senses.size);
+        let random = &mut self.body.random;
+        let target = self
+            .grudge
+            .as_mut()
+            .map_or(MobTarget::Keep, |g| g.tick(&senses, random));
         MobAction {
             door: None,
-            target: MobTarget::Keep,
+            target,
             attack: bites.then_some(MobAttack::Bite),
             yaw,
             head,
