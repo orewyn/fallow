@@ -78,7 +78,7 @@ pub fn beacon_reaches(at: BlockPos, layers: u8, [x, y, z]: [f64; 3]) -> bool {
 pub fn beacon_gifts(at: BlockPos, beacon: &Beacon, near: &[Nearby]) -> Vec<Gift> {
     let powers = beacon_powers(beacon);
     near.iter()
-        .filter(|n| beacon_reaches(at, beacon.layers, n.feet))
+        .filter(|n| beacon_reaches(at, beacon.layers, n.feet.into()))
         .flat_map(|n| {
             let gift = |p: &Power<'_>| Gift::new(n.player, p.effect, p.amplifier, p.duration);
             powers.iter().map(gift)
@@ -116,7 +116,7 @@ pub fn conduit_reaches(at: BlockPos, frame: u8, feet: [f64; 3]) -> bool {
 #[must_use]
 pub fn conduit_gifts(at: BlockPos, frame: u8, near: &[Nearby]) -> Vec<Gift> {
     near.iter()
-        .filter(|n| n.wet && conduit_reaches(at, frame, n.feet))
+        .filter(|n| n.wet && conduit_reaches(at, frame, n.feet.into()))
         .map(|n| Gift::new(n.player, "conduit_power", 0, CONDUIT_TICKS))
         .collect()
 }
