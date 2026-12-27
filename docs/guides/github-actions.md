@@ -9,8 +9,8 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 | Gate | Refuses a pull request from a fork, and decides whether the change needs tests: a change to documents that no test reads does not |
 | Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
 | Tests of the change | `cargo xtask check --changed --tests`. On main it only builds, for pull requests to start from |
-| Result | Passes when Lint and Tests of the change passed. The ruleset of main requires it, and no other job ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
-| Full suite | Every test, in shards of whole plugins. In a pull request it starts after the fast jobs passed, and it informs and blocks nothing |
+| Result | Passes when Gate passed and every other job of the pull request passed or was skipped. The ruleset of main requires it, and no other ([ADR-0034](../adr/ADR-0034-result-waits-for-every-job.md)) |
+| Full suite | Every test, in shards of whole plugins. In a pull request it starts after the fast jobs passed, and `Result` waits for it |
 
 The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft, or when the SDK changed how it extracts it.
 
@@ -41,7 +41,7 @@ GitHub offers some of these only once the repository is public. Set the rest fir
 
 ## A merge that GitHub refuses
 
-`cargo xtask merge` fails until `Result` passed on the last commit of the pull request. Wait for the run to end, fix what failed, and merge again. A pull request with a merge conflict gets no run: merge main into its branch first. When a failure of main fails the check, the pull request waits for the fix. The pull request that fixes main passes, because it is checked as merged into main.
+`cargo xtask merge` fails until `Result` passed on the last commit of the pull request. Wait for the run to end, which includes the full suite, fix what failed, and merge again. A pull request with a merge conflict gets no run: merge main into its branch first. When a failure of main fails the check, the pull request waits for the fix. The pull request that fixes main passes, because it is checked as merged into main.
 
 ## A pull request from a fork
 
