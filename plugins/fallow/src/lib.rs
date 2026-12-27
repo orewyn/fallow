@@ -60,6 +60,7 @@ orewyn::export!(
     commands::EffectCommand,
     commands::ExperienceCommand,
     commands::FillCommand,
+    commands::FillBiomeCommand,
     commands::GameModeCommand,
     commands::GiveCommand,
     commands::KillCommand,

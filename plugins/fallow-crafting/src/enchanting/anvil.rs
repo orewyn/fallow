@@ -129,8 +129,9 @@ impl Enchanting {
         let report = self.items.get(input.id());
         let max = report.map_or(0, |r| r.max_damage);
         let damageable = max > 0 && input.get("minecraft:unbreakable").is_none();
-        let repairs =
-            |r: &crate::report::Report| self.item_tags.any_holds(&r.repairable, addition.id());
+        let repairs = |r: &crate::report::Report| {
+            self.item_tags.any_holds(r.repairable.iter(), addition.id())
+        };
         if damageable && report.is_some_and(repairs) {
             return mend(work, max, addition.amount());
         }
@@ -162,7 +163,9 @@ impl Enchanting {
                 Some(have) if have == level => level.saturating_add(1),
                 have => have.unwrap_or(0).max(level),
             };
-            let supported = self.item_tags.any_holds(&rule.supported_items, input.id());
+            let supported = self
+                .item_tags
+                .any_holds(rule.supported_items.iter(), input.id());
             let mut fits = supported || creative || input.is(BOOK);
             for (other, _) in &work.enchantments {
                 if *other != id && !self.compatible(&id, other) {

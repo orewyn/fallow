@@ -936,6 +936,7 @@ name = "fallow-commands"
 version = "0.0.1"
 dependencies = [
  "fallow-random",
+ "fallow-tags",
  "libm",
  "orewyn-sdk",
 ]
@@ -952,6 +953,7 @@ name = "fallow-crafting"
 version = "0.0.1"
 dependencies = [
  "fallow-random",
+ "fallow-tags",
  "libm",
  "orewyn-sdk",
  "serde",
@@ -1116,6 +1118,14 @@ version = "0.0.1"
 dependencies = [
  "libm",
  "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-tags"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

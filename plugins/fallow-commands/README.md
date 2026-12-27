@@ -23,6 +23,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/effect` | `/effect give\|clear` |
 | `fallow:commands/experience` | `/experience`, `/xp` `add\|set\|query`, in points or levels |
 | `fallow:commands/fill` | `/fill <from> <to> <block> [mode\|replace [filter]]` |
+| `fallow:commands/fillbiome` | `/fillbiome <from> <to> <biome> [replace <filter>]` |
 | `fallow:commands/setblock` | `/setblock <pos> <block> [mode]` |
 | `fallow:commands/gamemode` | `/gamemode <mode> [players]` |
 | `fallow:commands/give` | `/give <players> <item> [count]` |
@@ -94,6 +95,8 @@ A plugin that links the library keeps sequences of its own with `Sequences::load
 - `/teleport` moves players only ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
+
+- `/fillbiome` changes at most 32768 biomes in one command, also when `max_block_modifications` is higher. Its `#` filter reads the tags of vanilla's data, not those of a data pack. A position outside the world answers "That position is not loaded".
 
 - `/spawnpoint` keeps the yaw and drops the pitch, so it answers with a pitch of 0 ([orewyn#2125](https://github.com/orewyn/orewyn/issues/2125)).
 
