@@ -20,6 +20,7 @@ public-api = true
 library = []
 
 [dependencies]
+fallow-nbt.workspace = true
 # The rules read and write the world, so they need a world-aware plugin world.
 orewyn = { workspace = true, features = ["world-plugin"] }
 serde_json = { workspace = true, features = ["alloc"] }
