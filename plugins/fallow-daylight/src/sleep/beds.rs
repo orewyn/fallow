@@ -103,7 +103,7 @@ impl Sleep {
             return explode(ctx, level, &[head, foot]);
         }
         if property(name, "occupied") == Some("true") {
-            say(ctx, player, "This bed is occupied");
+            say(ctx, player, "block.minecraft.bed.occupied");
             return Ok(());
         }
         for half in [head, foot] {
@@ -111,7 +111,7 @@ impl Sleep {
             let Some(above) = above else { continue };
             let block = ctx.block_properties(above)?;
             if block.full_cube && block.solid {
-                say(ctx, player, "This bed is obstructed");
+                say(ctx, player, "block.minecraft.bed.obstructed");
                 return Ok(());
             }
         }
@@ -121,11 +121,7 @@ impl Sleep {
         if dark(ctx, world)? {
             ctx.sleep(player, head)?;
         } else {
-            say(
-                ctx,
-                player,
-                "You can sleep only at night or during thunderstorms",
-            );
+            say(ctx, player, "block.minecraft.bed.no_sleep");
         }
         Ok(())
     }
@@ -145,6 +141,7 @@ impl Sleep {
             let next = format!("minecraft:respawn_anchor[charges={}]", charges + 1);
             let next = ctx.block_state(&next)?;
             level.set(at, next)?;
+            self.anchor_sound(ctx, player, at, "charge")?;
             if ctx.game_mode(player)? != GameMode::Creative {
                 ctx.take_items(player, item, 1)?;
             }
@@ -174,7 +171,32 @@ impl Sleep {
         // ponytail: looks south after the respawn. Upgrade path: the yaw of a player over the
         // SDK.
         ctx.set_respawn_point(player, world, block, 0.0, false)?;
-        say(ctx, player, "Respawn point set");
+        if ctx.dimension(world)? == "minecraft:the_nether" {
+            // Only an anchor sets a point there.
+            self.anchor_sound(ctx, player, block, "set_spawn")?;
+        }
+        // In the chat, as vanilla says it, and not above the hotbar.
+        ctx.tell_styled(player, &Text::translate("block.minecraft.set_spawn", []))
+    }
+
+    /// The sound `block.respawn_anchor.<what>` for the players of the clicker's world.
+    fn anchor_sound(
+        &self,
+        ctx: &mut Ctx,
+        clicker: PlayerHandle,
+        at: BlockPos,
+        what: &str,
+    ) -> Result<(), Error> {
+        let sound = Sound::new(&format!("minecraft:block.respawn_anchor.{what}"))
+            .category(SoundCategory::Block)
+            .seed(ctx.tick().cast_signed());
+        let centre = [at.x, at.y, at.z].map(|v| f64::from(v) + 0.5);
+        let here = self.players.get(&clicker);
+        for (&player, world) in &self.players {
+            if Some(world) == here {
+                ctx.play_sound(player, &sound, centre)?;
+            }
+        }
         Ok(())
     }
 }

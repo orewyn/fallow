@@ -964,6 +964,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-daylight"
+version = "0.0.1"
+dependencies = [
+ "fallow-daylight",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-fishing"
 version = "0.0.1"
 dependencies = [
