@@ -7,6 +7,7 @@ use serde_json::json;
 
 use super::spot::TemplateSpot;
 use crate::data::DataError;
+use crate::features::ChunkData;
 use crate::features::feature::Ctx;
 use crate::features::heightmap::Heightmap;
 use crate::features::library::Library;
@@ -107,7 +108,8 @@ impl Ruin {
             }
         }
         let drops = top - lowest > 2 && hanging > (x - to_x).abs() - 2;
-        self.spot.set_height(if drops { lowest + 1 } else { floor });
+        self.spot
+            .keep_at(ctx, if drops { lowest + 1 } else { floor });
     }
 
     // ponytail: the drowned are not spawned, as worldgen writes no entities yet. Upgrade
@@ -149,6 +151,10 @@ impl Ruin {
 impl StructurePiece for Ruin {
     fn bounding_box(&self) -> BBox {
         self.spot.bbox()
+    }
+
+    fn restore(&self, chunk: Option<&ChunkData>) {
+        self.spot.restore(chunk);
     }
 
     fn post_process(&self, ctx: &mut Ctx<'_>, site: &Site) -> Result<(), DataError> {

@@ -151,6 +151,7 @@ impl FeatureWorld {
                 add_distinct(&mut distinct, &self.biomes[&(cx + ox, cz + oz)]);
             }
         }
+        self.region.gather_notes((cx, cz));
         let placed = match &self.structures {
             Some(s) => s.placed(&self.terrain, (cx, cz))?,
             None => Vec::new(),

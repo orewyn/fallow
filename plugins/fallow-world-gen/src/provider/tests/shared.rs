@@ -15,7 +15,7 @@ use crate::cache::Cache;
 
 /// A cache that keeps every value, or none.
 #[derive(Default)]
-struct Kept {
+pub(super) struct Kept {
     values: Mutex<BTreeMap<Vec<u8>, Vec<u8>>>,
     drops: bool,
     puts: Mutex<usize>,

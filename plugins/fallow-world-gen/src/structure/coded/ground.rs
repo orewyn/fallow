@@ -31,6 +31,18 @@ impl Frame {
         self.height.set(kept.map(|[height, _]| height));
     }
 
+    /// Moves a piece that finds its own height to `y`, and keeps that in the chunks it meets.
+    pub(crate) fn keep_at(&self, ctx: &mut Ctx<'_>, y: i32) {
+        let b = self.bbox();
+        let chunks = (
+            (b.min[0] >> 4, b.min[2] >> 4),
+            (b.max[0] >> 4, b.max[2] >> 4),
+        );
+        let key = self.key();
+        ctx.region.keep_note(key, [y, y], chunks);
+        self.apply(Some([y, y]));
+    }
+
     /// Moves the box to where it settled, or settles it on the ground height that `find` gives,
     /// `offset` below the floor; `false` without one.
     fn settle(

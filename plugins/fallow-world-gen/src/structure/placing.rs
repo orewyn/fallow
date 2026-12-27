@@ -63,6 +63,10 @@ pub fn place_in_chunk(
     ctx: &mut Ctx<'_>,
     chunk: (i32, i32),
 ) -> Result<(), DataError> {
+    // A piece that moves is where this chunk says it is, not where it was last placed.
+    for piece in &start.pieces {
+        piece.restore(ctx.region.chunk(chunk));
+    }
     let Some(first) = start.pieces.first().map(|p| p.bounding_box()) else {
         return Ok(());
     };

@@ -8,6 +8,7 @@ use orewyn::chunks::structures::CodedPiece;
 use orewyn::chunks::{Compound, Tag};
 
 use crate::data::DataError;
+use crate::features::ChunkData;
 use crate::features::feature::Ctx;
 use crate::features::template::{PlaceRandom, Placement, Processor, place};
 use crate::structure::coded::Frame;
@@ -20,6 +21,8 @@ pub(crate) struct TemplateSpot {
     /// The size before rotation.
     pub(super) size: Pos,
     position: Cell<Pos>,
+    /// The height it was laid out at.
+    layout: i32,
     pub(super) rotation: Rotation,
     pivot: Pos,
 }
@@ -36,6 +39,7 @@ impl TemplateSpot {
             name,
             size,
             position: Cell::new(position),
+            layout: position[1],
             rotation,
             pivot,
         }
@@ -50,6 +54,44 @@ impl TemplateSpot {
     pub(super) fn set_height(&self, y: i32) {
         let [x, _, z] = self.position.get();
         self.position.set([x, y, z]);
+    }
+
+    /// Where the height of this template is kept: where it was laid out, told apart by its
+    /// name from the other layers of a cold ruin.
+    fn key(&self) -> Pos {
+        let [x, _, z] = self.position.get();
+        let name = self.name.bytes().fold(0_i32, |hash, b| {
+            hash.wrapping_mul(31).wrapping_add(i32::from(b))
+        });
+        [x, name, z]
+    }
+
+    /// The height that `chunk` says the template settled at.
+    pub(super) fn kept(&self, chunk: Option<&ChunkData>) -> Option<i32> {
+        chunk?.note(self.key()).map(|[y, _]| y)
+    }
+
+    /// The height that the chunk being decorated holds for the template.
+    pub(super) fn noted(&self, ctx: &Ctx<'_>) -> Option<i32> {
+        ctx.region.note(self.key()).map(|[y, _]| y)
+    }
+
+    /// Puts the template where `chunk` says it settled, or where it was laid out.
+    pub(super) fn restore(&self, chunk: Option<&ChunkData>) {
+        self.set_height(self.kept(chunk).unwrap_or(self.layout));
+    }
+
+    /// Moves the template to the height `y`, and keeps that in the chunks it meets and those
+    /// beside them, among which is the one that saves its start.
+    pub(super) fn keep_at(&self, ctx: &mut Ctx<'_>, y: i32) {
+        let key = self.key();
+        self.set_height(y);
+        let b = self.bbox();
+        let chunks = (
+            ((b.min[0] >> 4) - 1, (b.min[2] >> 4) - 1),
+            ((b.max[0] >> 4) + 1, (b.max[2] >> 4) + 1),
+        );
+        ctx.region.keep_note(key, [y, 0], chunks);
     }
 
     /// The bounding box of a placed template.

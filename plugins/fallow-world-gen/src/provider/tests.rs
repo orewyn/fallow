@@ -16,6 +16,7 @@ mod biomes;
 mod budget;
 mod cost;
 mod features;
+mod history;
 mod order;
 mod packed;
 mod reference;
