@@ -203,7 +203,11 @@ jobs:
         run: |
           cargo build --package xtask
           # Every test program is handed to `true`, so this builds and runs none.
-          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=true target/debug/xtask check --tests
+          # `rustup run` keeps the pinned toolchain for dependencies that name one
+          # of their own; `cargo xtask` does that by itself.
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=true \
+            rustup run "$(rustup show active-toolchain | cut -d ' ' -f 1)" \
+            target/debug/xtask check --tests
       - run: .github/scripts/trim-built.sh
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
       - name: Keep the build for the pull requests
