@@ -1,4 +1,4 @@
-# ADR-0036. The rules of bodies are data of the mob types
+# ADR-0037. The rules of bodies are data of the mob types
 
 ## Context
 
