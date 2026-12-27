@@ -14,6 +14,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | Plugin | Command |
 |---|---|
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
+| `fallow:commands/clone` | `/clone [from <dimension>] <begin> <end> [to <dimension>] <destination> [strict] [replace\|masked\|filtered <filter>] [force\|move\|normal]` |
 | `fallow:commands/damage` | `/damage <target> <amount> [type [at <pos>\|by <entity> [from <cause>]]]` |
 | `fallow:commands/kill` | `/kill [targets]` |
 | `fallow:commands/defaultgamemode` | `/defaultgamemode <mode>`, until the instance stops |
@@ -57,6 +58,9 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 - `/teleport` moves players only ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
+
+- `/clone` takes the IDs of orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
+- `/clone` does not copy the block ticks that still wait, such as that of a repeater on its way ([orewyn#2086](https://github.com/orewyn/orewyn/issues/2086)). It writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
 
 - `/msg` reaches players of this instance only.
 

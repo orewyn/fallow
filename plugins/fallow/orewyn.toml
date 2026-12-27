@@ -1642,6 +1642,39 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:commands/clone"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:cache/use",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:display/write",
+    "host:entities/any",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:mobs/ground",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:commands/teleport"
 version = "0.1.0"
 

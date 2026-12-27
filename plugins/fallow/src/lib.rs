@@ -52,6 +52,7 @@ orewyn::export!(
     advancements::Advancements,
     archaeology::Archaeology,
     commands::ClearCommand,
+    commands::CloneCommand,
     commands::DamageCommand,
     commands::DefaultGameModeCommand,
     commands::DifficultyCommand,
