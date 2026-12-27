@@ -9,6 +9,9 @@ set -eu
 
 kept="$PWD/.cache/sdk"
 if [ "$(cat "$kept/tool" 2>/dev/null)" != "${SDK_COMMIT:?}" ]; then
+    # Cargo takes what a kept build folder holds of another commit as current,
+    # and installs that tool again, so the SDK's own crates are built anew.
+    rm -rf "$PWD"/target/sdk-tool/release/.fingerprint/orewyn*
     CARGO_TARGET_DIR="$PWD/target/sdk-tool" cargo install --locked --force --root "$kept" \
         --git https://github.com/orewyn/orewyn --rev "$SDK_COMMIT" \
         orewyn --bin cargo-orewyn --no-default-features --features cargo-orewyn
