@@ -94,6 +94,7 @@ orewyn::export!(
     mobs::Mobs,
     mobs::Armadillo,
     mobs::Bat,
+    mobs::Bee,
     mobs::Chicken,
     mobs::Cod,
     mobs::Cow,
