@@ -10,9 +10,11 @@ use orewyn::blocks::EnchantOffer;
 use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::items::Item;
 
-/// The extracted data of the run, which `cargo orewyn test` names.
+/// The extracted data of the run. `cargo orewyn test` names it only when the SDK's own
+/// checkout has none; else it is this repository's `data`.
 fn data() -> PathBuf {
-    let root = PathBuf::from(std::env::var_os("OREWYN_DATA_DIR").unwrap_or_default());
+    let own = || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla");
+    let root = std::env::var_os("OREWYN_DATA_DIR").map_or_else(own, PathBuf::from);
     let versions = std::fs::read_dir(&root).into_iter().flatten().flatten();
     let found = versions.map(|v| v.path()).find(|v| v.join("data").is_dir());
     found.unwrap_or_else(|| root.join("no-vanilla-data"))
