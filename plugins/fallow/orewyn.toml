@@ -1753,6 +1753,7 @@ request = [
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:recipes/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
