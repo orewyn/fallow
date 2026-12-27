@@ -4,7 +4,7 @@
 //! A goat does not ram and keeps its horns, no rabbit is a killer bunny or raids crops, and a
 //! chicken has no jockey. Upgrade path: mobs that hit, jump and change blocks.
 
-use crate::behaviour::{Animal, Fights, Hare};
+use crate::behaviour::{Animal, Fights, Guard, Hare};
 
 mod bee;
 
@@ -28,6 +28,7 @@ pub const ARMADILLO: Animal = Animal {
     lays: true,
     curls: true,
     hare: None,
+    guards: None,
 };
 
 /// The items of the `chicken_food` tag.
@@ -56,6 +57,7 @@ pub const CHICKEN: Animal = Animal {
     lays: true,
     grazes: false,
     hare: None,
+    guards: None,
     tamed_by: None,
     curls: false,
 };
@@ -78,6 +80,7 @@ pub const COW: Animal = Animal {
     grazes: false,
     lays: false,
     hare: None,
+    guards: None,
 };
 
 /// A goat. What sets a goat apart, its scream and its horns, is the core's.
@@ -97,6 +100,7 @@ pub const GOAT: Animal = Animal {
     grazes: false,
     lays: false,
     hare: None,
+    guards: None,
     curls: false,
 };
 
@@ -126,6 +130,35 @@ pub const PIG: Animal = Animal {
     grazes: false,
     lays: false,
     hare: None,
+    guards: None,
+};
+
+/// A polar bear. It guards its cubs, hunts foxes and rears up before it bites.
+pub const POLAR_BEAR: Animal = Animal {
+    health: Some(30.0),
+    fights: Some(Fights {
+        damage: 6.0,
+        chase: 1.25,
+        tamed_health: 30.0,
+    }),
+    guards: Some(Guard {
+        hunts: &["fox"],
+        rears: true,
+    }),
+    panic: 2.0,
+    speed: 0.25,
+    stroll: 1.0,
+    tempt: 1.0,
+    follow_parent: 1.25,
+    feeds: &[],
+    food: &[],
+    tamed_by: None,
+    curls: false,
+    grazes: false,
+    lays: false,
+    hare: None,
+    flight: None,
+    hive: false,
 };
 
 /// The items of the `rabbit_food` tag.
@@ -156,6 +189,7 @@ pub const RABBIT: Animal = Animal {
         breed: 0.8,
         look: 10.0,
     }),
+    guards: None,
     tamed_by: None,
 };
 
@@ -177,6 +211,7 @@ pub const SHEEP: Animal = Animal {
     grazes: true,
     lays: false,
     hare: None,
+    guards: None,
 };
 
 /// A wolf. A bone tames it, and a tamed one sits or follows its owner. It turns on whoever hurts it.
@@ -184,6 +219,7 @@ pub const WOLF: Animal = Animal {
     health: Some(8.0),
     fights: Some(Fights {
         damage: 4.0,
+        chase: 1.0,
         tamed_health: 40.0,
     }),
     flight: None,
@@ -200,4 +236,5 @@ pub const WOLF: Animal = Animal {
     grazes: false,
     lays: false,
     hare: None,
+    guards: None,
 };

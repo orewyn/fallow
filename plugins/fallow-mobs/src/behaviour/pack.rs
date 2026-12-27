@@ -10,11 +10,12 @@ use crate::kinds::Kind;
 
 /// How far a hurt mob calls its kind, to the sides and up: its `follow_range`, and 10.
 const CALL: [f64; 2] = [16.0, 10.0];
+/// The same of one that guards its young.
+const GUARD_CALL: [f64; 2] = [20.0, 10.0];
 
 /// Whether `other` comes when `victim` calls: a calm one of its kind near it, and for a tamed
 /// victim one of the same owner.
-fn comes(victim: &MobSense, other: &MobSense) -> bool {
-    let [side, height] = CALL;
+fn comes(victim: &MobSense, other: &MobSense, [side, height]: [f64; 2]) -> bool {
     let far = |i: usize| (other.feet[i] - victim.feet[i]).abs();
     other.number != victim.number
         && other.kind == victim.kind
@@ -26,19 +27,28 @@ fn comes(victim: &MobSense, other: &MobSense) -> bool {
         && victim.owner.is_none_or(|owner| other.owner == Some(owner))
 }
 
-/// Tells the calm mobs near a hurt one that fights back who hit it, as if it had hit them.
+/// Tells the calm mobs near a hurt one that fights back who hit it, as if it had hit them. Of
+/// those that guard their young, only a hurt baby calls, and only the grown ones come.
 pub fn call_packs(batch: &mut MobBatch) {
-    let fights = |kind: &str| matches!(Kind::of(kind), Some(Kind::Walks(a)) if a.fights.is_some());
+    let animal = |kind: &str| match Kind::of(kind) {
+        Some(Kind::Walks(a)) if a.fights.is_some() => Some(a),
+        _ => None,
+    };
     let mut calls: Vec<(usize, u128)> = Vec::new();
     for victim in &batch.mobs {
-        let Some(by) = victim.hurt_by.filter(|_| fights(&victim.kind)) else {
+        let Some((animal, by)) = animal(&victim.kind).zip(victim.hurt_by) else {
             continue;
         };
+        let guards = animal.guards.is_some();
+        if guards && !victim.baby {
+            continue;
+        }
+        let call = if guards { GUARD_CALL } else { CALL };
         if may_go_for(&batch.senses(victim), by) {
             let called = batch.mobs.iter().enumerate();
             calls.extend(
                 called
-                    .filter(|(_, m)| comes(victim, m))
+                    .filter(|(_, m)| comes(victim, m, call) && !(guards && m.baby))
                     .map(|(i, _)| (i, by)),
             );
         }

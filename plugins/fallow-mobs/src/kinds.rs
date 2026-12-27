@@ -6,7 +6,9 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
-use crate::animals::{ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
+use crate::animals::{
+    ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF,
+};
 use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
 use crate::rules::{self, SHEARED};
 
@@ -34,7 +36,7 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 17] = [
+pub const KINDS: [(&str, Kind); 18] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
@@ -45,6 +47,7 @@ pub const KINDS: [(&str, Kind); 17] = [
     ("goat", Kind::Walks(GOAT)),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
     ("pig", Kind::Walks(PIG)),
+    ("polar_bear", Kind::Walks(POLAR_BEAR)),
     ("pufferfish", Kind::Fish),
     ("rabbit", Kind::Walks(RABBIT)),
     ("salmon", Kind::Fish),

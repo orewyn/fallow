@@ -83,6 +83,7 @@ switches!(
     Goat = "fallow:mobs/goat",
     Mooshroom = "fallow:mobs/mooshroom",
     Pig = "fallow:mobs/pig",
+    PolarBear = "fallow:mobs/polar_bear",
     Pufferfish = "fallow:mobs/pufferfish",
     Rabbit = "fallow:mobs/rabbit",
     Salmon = "fallow:mobs/salmon",

@@ -150,6 +150,9 @@ impl Mind {
             fuse: None,
             looks: MobLooks::default(),
             throws: false,
+            take: None,
+            throw_item: None,
+            answer: None,
         }
     }
 
