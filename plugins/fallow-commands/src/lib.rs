@@ -21,6 +21,7 @@ mod plugin;
 // A package of several plugins names each; `plugins/fallow` has its own list.
 #[cfg(not(feature = "library"))]
 orewyn::export!(
+    plugin::BossBarCommand,
     plugin::ClearCommand,
     plugin::DefaultGameModeCommand,
     plugin::DifficultyCommand,
@@ -45,6 +46,7 @@ orewyn::export!(
 );
 
 mod blocks;
+mod bossbar;
 mod clear;
 mod difficulty;
 mod effect;
@@ -60,6 +62,7 @@ mod weather;
 mod worldborder;
 
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
+pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
 pub use clear::{clear_items, clear_said};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
