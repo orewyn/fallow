@@ -14,7 +14,8 @@ pub enum Destination<'a> {
     Entity(&'a Entity),
 }
 
-fn called(ctx: &mut Ctx, entity: &Entity) -> Result<String, Error> {
+/// How a message names an entity: a player by name, anything else by its type.
+pub(crate) fn called(ctx: &mut Ctx, entity: &Entity) -> Result<String, Error> {
     match entity.player {
         Some(player) => ctx.player_name(player),
         None => Ok(entity.kind.clone()),

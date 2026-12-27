@@ -14,6 +14,8 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | Plugin | Command |
 |---|---|
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
+| `fallow:commands/damage` | `/damage <target> <amount> [type [at <pos>\|by <entity> [from <cause>]]]` |
+| `fallow:commands/kill` | `/kill [targets]` |
 | `fallow:commands/defaultgamemode` | `/defaultgamemode <mode>`, until the instance stops |
 | `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
 | `fallow:commands/effect` | `/effect give\|clear` |
@@ -45,6 +47,12 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 ```
 
 ## Differences
+
+- `/damage` answers before the hit lands, so it says "Applied" also when something else stops it: a game rule, a hit just before, or a target without health. It does not hurt an item or another thing without health.
+
+- `/damage` hits with at most 1024, more than any health. It knows the damage types of vanilla, not those of a data pack.
+
+- `/kill` and `/damage` name a mob by its type.
 
 - `/teleport` moves players only ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
