@@ -65,6 +65,8 @@ A plugin that links the library keeps sequences of its own with `Sequences::load
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
 - `/random reset` takes its arguments as free text, so the client does not complete them.
 - Loot tables of orewyn do not draw from these sequences.
+- Numbers from no sequence come from the seed and the game time of a world, so someone who knows both can predict them.
+- `/random roll` by anything but a player says `Server`, and the console does not hear the roll of a player.
 - `/damage` answers before the hit lands, so it says "Applied" also when something else stops it: a game rule, a hit just before, or a target without health. It does not hurt an item or another thing without health.
 
 - `/damage` hits with at most 1024, more than any health. It knows the damage types of vanilla, not those of a data pack.

@@ -37,8 +37,9 @@ impl RandomCommand {
             ))
         })?;
         let seed = ctx.seed(handle)?;
-        let mut sequences = match self.held.take() {
-            Some((at, held)) if at == tick => held,
+        // A copy, so that a save that fails leaves what this tick drew before.
+        let mut sequences = match &self.held {
+            Some((at, held)) if *at == tick => held.clone(),
             _ => Sequences::load(ctx, world, KEY)?,
         };
         let out = change(&mut sequences, seed);
@@ -48,15 +49,25 @@ impl RandomCommand {
     }
 
     /// The number that `value` and `roll` show, from a sequence when one is named.
-    fn draw(&mut self, ctx: &mut Ctx, range: RandomRange, id: Option<&str>) -> Result<i32, Error> {
+    fn draw(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        range: RandomRange,
+        id: Option<&str>,
+    ) -> Result<i32, Error> {
         if let Some(id) = id {
             return self.change(ctx, |sequences, seed| sequences.draw(seed, id, range));
         }
-        let tick = ctx.tick();
-        let source = self.unnamed.get_or_insert_with(|| {
-            let seed = ctx.random(0).next_u64().cast_signed();
-            Xoroshiro128::new(seed ^ tick.cast_signed())
-        });
+        let source = if let Some(source) = &mut self.unnamed {
+            source
+        } else {
+            // A plugin has no random source of the system. The game time goes on over
+            // a restart, so the numbers do not start again.
+            let world = ctx.world(cmd.world())?;
+            let seed = ctx.seed(world)? ^ ctx.game_time(world)?.cast_signed();
+            self.unnamed.insert(Xoroshiro128::new(seed))
+        };
         Ok(range.draw(source))
     }
 
@@ -67,7 +78,7 @@ impl RandomCommand {
         range: Range,
         id: Option<&str>,
     ) -> Result<(), Error> {
-        let value = self.draw(ctx, RandomRange::new(range)?, id)?;
+        let value = self.draw(ctx, cmd, RandomRange::new(range)?, id)?;
         cmd.set_result(ctx, value);
         cmd.reply(ctx, text!("Randomized value: {value}"));
         Ok(())
@@ -81,7 +92,7 @@ impl RandomCommand {
         id: Option<&str>,
     ) -> Result<(), Error> {
         let range = RandomRange::new(range)?;
-        let value = self.draw(ctx, range, id)?;
+        let value = self.draw(ctx, cmd, range, id)?;
         let (min, max) = range.ends();
         let name = match cmd.player() {
             Ok(player) => ctx.player_name(player)?,
@@ -129,7 +140,9 @@ fn seeding(words: &[&str]) -> Result<Option<Seeding>, Error> {
     let flag = |at: usize| match words.get(at) {
         None | Some(&"true") => Ok(true),
         Some(&"false") => Ok(false),
-        Some(word) => Err(Error::from(format!("Invalid boolean '{word}'"))),
+        Some(word) => Err(Error::from(format!(
+            "Invalid boolean, expected 'true' or 'false' but found '{word}'"
+        ))),
     };
     let Some(seed) = words.first() else {
         return Ok(None);
@@ -151,6 +164,7 @@ fn seeding(words: &[&str]) -> Result<Option<Seeding>, Error> {
 fn sequence_id(word: &str) -> Result<String, Error> {
     let (space, path) = word.split_once(':').unwrap_or(("minecraft", word));
     let allowed = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || "_.-".contains(c);
+    let space = if space.is_empty() { "minecraft" } else { space };
     if !space.chars().all(allowed) || !path.chars().all(|c| allowed(c) || c == '/') {
         return Err(Error::from(format!("Invalid ID '{word}'")));
     }
