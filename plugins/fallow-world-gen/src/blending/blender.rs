@@ -98,6 +98,20 @@ impl Blender {
         }))
     }
 
+    /// A blender of no old chunk, for a test of what a blending chunk does differently.
+    #[cfg(test)]
+    pub(crate) fn empty() -> Self {
+        Self {
+            all: Vec::new(),
+            near: Vec::new(),
+            by_pos: BTreeMap::new(),
+            sides: Vec::new(),
+            shift: Arc::new(NoiseStack::builder().build()),
+            offsets: RefCell::default(),
+            densities: RefCell::default(),
+        }
+    }
+
     /// What an old chunk holds at exactly this cell, also from the
     /// far side of the chunk before.
     fn fixed(
