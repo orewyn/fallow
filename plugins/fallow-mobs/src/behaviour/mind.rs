@@ -159,6 +159,7 @@ impl MobMind for Mind {
             curl,
             fuse: None,
             looks: MobLooks::default(),
+            throws: false,
         }
     }
 }

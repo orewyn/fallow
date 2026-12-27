@@ -74,6 +74,7 @@ macro_rules! switches {
 
 switches!(
     Armadillo = "fallow:mobs/armadillo",
+    Bat = "fallow:mobs/bat",
     Bee = "fallow:mobs/bee",
     Chicken = "fallow:mobs/chicken",
     Cod = "fallow:mobs/cod",
