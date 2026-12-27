@@ -4,12 +4,16 @@
 // Paths, as `plugins/fallow` includes this file by one too.
 #[path = "plugin/blocks.rs"]
 mod blocks;
+#[path = "plugin/clone.rs"]
+mod clone;
 #[path = "plugin/harm.rs"]
 mod harm;
 #[path = "plugin/messages.rs"]
 mod messages;
 #[path = "plugin/players.rs"]
 mod players;
+#[path = "plugin/rotate.rs"]
+mod rotate;
 #[path = "plugin/spawn.rs"]
 mod spawn;
 #[path = "plugin/talk.rs"]
@@ -130,11 +134,13 @@ impl GameRuleCommand {
 }
 
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
+pub(crate) use clone::CloneCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
 };
+pub(crate) use rotate::RotateCommand;
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use teleport::TeleportCommand;

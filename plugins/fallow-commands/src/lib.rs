@@ -22,6 +22,7 @@ mod plugin;
 #[cfg(not(feature = "library"))]
 orewyn::export!(
     plugin::ClearCommand,
+    plugin::CloneCommand,
     plugin::DamageCommand,
     plugin::DefaultGameModeCommand,
     plugin::DifficultyCommand,
@@ -33,6 +34,7 @@ orewyn::export!(
     plugin::MeCommand,
     plugin::MsgCommand,
     plugin::PlaySoundCommand,
+    plugin::RotateCommand,
     plugin::SayCommand,
     plugin::SeedCommand,
     plugin::SetBlockCommand,
@@ -49,12 +51,14 @@ orewyn::export!(
 
 mod blocks;
 mod clear;
+mod clone;
 mod difficulty;
 mod effect;
 mod gamemode;
 mod gamerule;
 mod give;
 mod harm;
+mod rotate;
 mod sound;
 mod spawn;
 mod talk;
@@ -65,12 +69,14 @@ mod worldborder;
 
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use clear::{clear_items, clear_said};
+pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
+pub use rotate::{Turn, rotate};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::{set_spawn_point, set_world_spawn};
 pub use talk::{sender_name, tell_everyone, whisper};
