@@ -26,7 +26,7 @@ sdk=${manifest%/crates/*}
 # An SDK from before it had this script makes the data for each commit.
 data=$(cd "$sdk" && .github/scripts/data-key.sh 2>/dev/null || echo "$SDK_COMMIT")
 if [ "$(cat "$kept/data" 2>/dev/null)" != "$data" ]; then
-    version=$(sed -n 's/^pub const VERSION_NAME: &str = "\(.*\)";$/\1/p' "$sdk/crates/orewyn/src/version.rs")
+    version=$(sed -n 's/^pub const VERSION_NAME: &str = "\(.*\)";$/\1/p' "$sdk/crates/orewyn-model/src/version.rs")
     (cd "$sdk" && cargo xtask extract-data --version "$version")
     rm -rf "$kept/vanilla"
     cp -R "$sdk/data/vanilla" "$kept/vanilla"
