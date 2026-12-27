@@ -2,6 +2,7 @@
 
 mod data;
 mod enchanting;
+mod grid;
 mod recorded;
 mod rules;
 mod stations;

@@ -1198,6 +1198,7 @@ request = [
     "host:progress/write",
     "host:rays/read",
     "host:recipes/read",
+    "host:recipes/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -1206,6 +1207,8 @@ request = [
     "host:worlds/manage",
     "host:worlds/read",
 ]
+
+[plugin.events."orewyn:recipe/load"]
 
 [plugin.blocks]
 "minecraft:anvil" = ["forge"]
