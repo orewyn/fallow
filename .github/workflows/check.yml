@@ -175,10 +175,10 @@ jobs:
       - uses: actions/cache/restore@v6.1.0
         id: built
         with:
-          key: tests-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-${{ github.sha }}
+          key: tests-v2-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-${{ github.sha }}
           restore-keys: |
-            tests-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-
-            ${{ github.event_name == 'pull_request' && 'tests-' || '' }}
+            tests-v2-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}-
+            ${{ github.event_name == 'pull_request' && 'tests-v2-' || '' }}
           path: ${{ env.BUILT_PATHS }}
       - run: .github/scripts/keep-built.sh
       - name: Find the commit of the SDK
