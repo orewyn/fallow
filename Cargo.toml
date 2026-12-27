@@ -16,6 +16,7 @@ publish = false
 allocation-counter = "0.8.1"
 anyhow = "1.0.105"
 fallow-blocks = { path = "crates/fallow-blocks" }
+fallow-nbt = { path = "crates/fallow-nbt" }
 fallow-commands = { path = "plugins/fallow-commands", features = ["library"] }
 fallow-copper = { path = "plugins/fallow-copper", features = ["library"] }
 fallow-daylight = { path = "plugins/fallow-daylight", features = ["library"] }
@@ -31,6 +32,7 @@ fallow-random = { path = "crates/fallow-random" }
 fallow-redstone = { path = "plugins/fallow-redstone", features = ["library"] }
 fallow-statistics = { path = "plugins/fallow-statistics", features = ["library"] }
 fallow-tags = { path = "crates/fallow-tags" }
+fallow-trials = { path = "plugins/fallow-trials", features = ["library"] }
 fallow-world-gen = { path = "plugins/fallow-world-gen", features = ["library"] }
 fastnbt = "2.6.1"
 flate2 = "1.1.9"

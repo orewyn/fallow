@@ -906,6 +906,7 @@ dependencies = [
  "fallow-portals",
  "fallow-redstone",
  "fallow-statistics",
+ "fallow-trials",
  "fallow-world-gen",
  "orewyn-sdk",
 ]
@@ -1054,6 +1055,7 @@ dependencies = [
 name = "fallow-loot"
 version = "0.0.1"
 dependencies = [
+ "fallow-nbt",
  "orewyn-sdk",
  "serde_json",
 ]
@@ -1070,6 +1072,14 @@ name = "fallow-mobs"
 version = "0.0.1"
 dependencies = [
  "libm",
+ "orewyn-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "fallow-nbt"
+version = "0.0.1"
+dependencies = [
  "orewyn-sdk",
  "serde_json",
 ]
@@ -1132,7 +1142,10 @@ dependencies = [
 name = "fallow-trials"
 version = "0.0.1"
 dependencies = [
+ "fallow-nbt",
+ "libm",
  "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]
