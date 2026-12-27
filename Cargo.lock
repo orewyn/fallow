@@ -951,6 +951,7 @@ name = "fallow-crafting"
 version = "0.0.1"
 dependencies = [
  "fallow-random",
+ "libm",
  "orewyn-sdk",
  "serde",
  "serde_json",

@@ -1,10 +1,11 @@
 //! The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing,
-//! smelting, enchanting table, anvil and smithing table.
+//! smelting, enchanting table, anvil, smithing table, beacons and conduits.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it: [`Brewing`]
 //! holds recipes and says what a brewing stand makes of its bottles,
 //! [`Smelting`] what a furnace or campfire cooks, [`Smithing`] what a smithing table makes,
-//! and [`Enchanting`] what an enchanting table offers and an anvil forges.
+//! [`Enchanting`] what an enchanting table offers and an anvil forges, and [`beacon_gifts`]
+//! and [`conduit_gifts`] what a beacon and a conduit give.
 //!
 //! ```
 //! use fallow_crafting::Brewing;
@@ -29,6 +30,7 @@ extern crate self as fallow_crafting;
 #[cfg(not(feature = "library"))]
 mod plugin;
 
+mod beacons;
 mod brewing;
 mod components;
 mod enchanting;
@@ -37,6 +39,9 @@ mod smelting;
 mod smithing;
 mod tags;
 
+pub use beacons::{
+    Power, beacon_gifts, beacon_powers, beacon_reaches, conduit_gifts, conduit_reaches,
+};
 pub use brewing::Brewing;
 pub use enchanting::{Enchanting, Registry};
 pub use serde_json::Error;

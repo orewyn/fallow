@@ -7,13 +7,15 @@
 
 by orewyn
 
-The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, smelting, enchanting table, anvil and smithing table. With the feature `library` it exports no plugin, so any plugin can link it.
+The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, smelting, enchanting table, anvil, smithing table, beacons and conduits. With the feature `library` it exports no plugin, so any plugin can link it.
 
 ## The plugin
 
-`fallow:crafting` claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table and the three anvils. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes and how an anvil wears.
+`fallow:crafting` claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, and a beacon's pyramid, beam and screen and a conduit's water and frame.
 
 Furnaces and campfires ask the instance for its recipes first, so those that other plugins add with `host:recipes` cook too and win over vanilla's ([ADR-0026](../../docs/adr/ADR-0026-claimed-furnaces-ask-the-instance-first.md)). [`examples/crafting`](../../examples/crafting) adds one.
+
+**Beacons and conduits do not reach the plugin yet.** orewyn drops a claim of either block up to commit `09a6ec0a` (its table of claims holds 14 of its 16 hooks), so orewyn still runs both. The handlers take over, with no change here, on an instance that keeps the claims.
 
 A player gets what orewyn gives in a station that no plugin claims, but for these differences:
 
@@ -23,8 +25,6 @@ A player gets what orewyn gives in a station that no plugin claims, but for thes
 - An enchanting button names the enchantment that is first by ID, not one that the seed picks, and names none on a book. orewyn reads the name from the item that the plugin answers.
 - An enchanted book keeps the book's name, lore, custom data and repair cost, and drops its other components.
 - An enchanting button that has a cost but no enchantment to give is empty.
-
-It does not run beacons or conduits yet: orewyn still does.
 
 ## Use the library
 
@@ -41,6 +41,8 @@ let bottles = brewing.brew(ingredient, bottles);
 | `#[orewyn::smelt]` | `Furnace::of` the block, then `Smelting::smelted`; `Furnace::cooker` names the recipes of the instance |
 | `#[orewyn::smith]` | `Smithing::smith` |
 | `#[orewyn::forge]` | `Enchanting::forge` |
+| `#[orewyn::beacon]` | `beacon_gifts`; `beacon_powers` and `beacon_reaches` are its halves |
+| `#[orewyn::conduit]` | `conduit_gifts`; `conduit_reaches` says how far |
 | `#[orewyn::enchant_offers]` | `Enchanting::offers` with the seed as an `i32`; `Enchanting::bookshelves` counts the shelves around the table |
 
 [`plugin.rs`](src/plugin.rs) has the whole handlers, and [`plugin/load.rs`](src/plugin/load.rs) fills the four from the data.
