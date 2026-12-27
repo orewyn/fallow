@@ -18,6 +18,8 @@ mod rotate;
 mod talk;
 #[path = "plugin/teleport.rs"]
 mod teleport;
+#[path = "plugin/tick.rs"]
+mod tick;
 #[path = "plugin/time.rs"]
 mod time;
 #[path = "plugin/worldborder.rs"]
@@ -179,5 +181,6 @@ pub(crate) use players::{
 pub(crate) use rotate::RotateCommand;
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use teleport::TeleportCommand;
+pub(crate) use tick::TickCommand;
 pub(crate) use time::{SeedCommand, TimeCommand};
 pub(crate) use worldborder::WorldBorderCommand;
