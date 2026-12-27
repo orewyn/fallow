@@ -4,6 +4,8 @@ use alloc::boxed::Box;
 
 use crate::features::registry::State;
 
+mod wire;
+
 /// The blocks of a chunk section.
 pub(super) const SECTION: usize = 4096;
 
@@ -43,11 +45,15 @@ impl<const BYTES: usize> Few<BYTES> {
     /// `N` is [`Self::BLOCKS`], which a type cannot name here.
     fn unpack_into<const N: usize>(&self, states: &mut [State; SECTION]) {
         let palette = self.palette.map(State::from);
-        let blocks = states.as_chunks_mut::<N>().0;
+        self.map_into::<State, N>(states, |place| palette[place]);
+    }
+
+    /// Writes over `blocks` what `of` makes of the place of each block.
+    fn map_into<T, const N: usize>(&self, blocks: &mut [T; SECTION], of: impl Fn(usize) -> T) {
+        let blocks = blocks.as_chunks_mut::<N>().0;
         for (byte, blocks) in self.indices.iter().zip(blocks) {
             let byte = usize::from(*byte);
-            *blocks =
-                core::array::from_fn(|at| palette[(byte >> (at * Self::BITS)) & (Self::MASK)]);
+            *blocks = core::array::from_fn(|at| of((byte >> (at * Self::BITS)) & (Self::MASK)));
         }
     }
 }
@@ -109,18 +115,7 @@ impl Section {
             return Self::Uniform(first);
         }
         match palette(states) {
-            Some((found, len, indices)) => {
-                let used = &found[..len];
-                Few::new(used, &indices)
-                    .map(Self::Two)
-                    .or_else(|| Few::new(used, &indices).map(Self::Four))
-                    .unwrap_or_else(|| {
-                        Self::Eight(Box::new(Bytes {
-                            palette: found,
-                            indices,
-                        }))
-                    })
-            }
+            Some((found, len, indices)) => Self::placed(&found, len, &indices),
             // Checked first, so that the copy is allocated once, at its size.
             None if states.iter().all(|s| u16::try_from(*s).is_ok()) => Self::Narrow(
                 states
@@ -130,6 +125,21 @@ impl Section {
             ),
             None => Self::Wide(states.as_slice().into()),
         }
+    }
+
+    /// The section of the first `len` states of `found`, and for each block the place of its
+    /// state among them.
+    fn placed(found: &[State; 256], len: usize, indices: &[u8; SECTION]) -> Self {
+        let used = &found[..len];
+        Few::new(used, indices)
+            .map(Self::Two)
+            .or_else(|| Few::new(used, indices).map(Self::Four))
+            .unwrap_or_else(|| {
+                Self::Eight(Box::new(Bytes {
+                    palette: *found,
+                    indices: *indices,
+                }))
+            })
     }
 
     /// Writes the states of the section over `states`.

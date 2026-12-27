@@ -65,9 +65,19 @@ impl Writer {
         if palette.len() < 2 {
             return;
         }
+        self.run_places(values, |v| place(&palette, v));
+    }
+
+    /// The part of [`Self::runs`] after the palette: the length of each run of `values`,
+    /// and the place of its value among those of the palette.
+    pub(crate) fn run_places<T: PartialEq + Copy>(
+        &mut self,
+        values: &[T],
+        place: impl Fn(T) -> u32,
+    ) {
         for run in values.chunk_by(|a, b| a == b) {
             self.var(u32::try_from(run.len()).unwrap_or(u32::MAX));
-            self.var(place(&palette, run[0]));
+            self.var(place(run[0]));
         }
     }
 
@@ -152,11 +162,21 @@ impl<'a> Reader<'a> {
             values.fill(only);
             return Some(());
         }
+        self.run_places(values, |at| palette.get(at).copied())
+    }
+
+    /// Fills `values` with what [`Writer::run_places`] wrote; `value` gives the value at a
+    /// place of the palette.
+    pub(crate) fn run_places<T: Copy>(
+        &mut self,
+        values: &mut [T],
+        value: impl Fn(usize) -> Option<T>,
+    ) -> Option<()> {
         let mut filled = 0_usize;
         while filled < values.len() {
             let len = usize::try_from(self.var()?).ok()?;
             let end = filled.checked_add(len)?;
-            let value = *palette.get(usize::try_from(self.var()?).ok()?)?;
+            let value = value(usize::try_from(self.var()?).ok()?)?;
             values.get_mut(filled..end)?.fill(value);
             filled = end;
         }
