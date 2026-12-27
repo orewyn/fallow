@@ -1,4 +1,4 @@
-//! The three steps of a served chunk (ADR-0030): terrain, then decoration, which also writes
+//! The three steps of a served chunk (ADR-0032): terrain, then decoration, which also writes
 //! into the 8 chunks around, then the finishing step, once all 9 around it are decorated.
 
 use alloc::string::String;

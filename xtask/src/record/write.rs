@@ -2,6 +2,7 @@
 
 use serde_json::{Value, json};
 
+use super::containers::Held;
 use super::play::{Blocks, Played, Seen};
 
 pub(super) fn recording(version: &str, command: &str, played: &Played) -> String {
@@ -18,13 +19,27 @@ pub(super) fn recording(version: &str, command: &str, played: &Played) -> String
             format!(" {step}")
         })
         .collect();
+    let items: Vec<String> = played.items.iter().map(|step| stacks(step)).collect();
+    let items = if items.is_empty() {
+        String::new()
+    } else {
+        format!(",\n\"items\": [\n{}\n]", items.join(",\n"))
+    };
     format!(
-        "{{\n\"version\": {},\n\"command\": {},\n\"area\": {},\n\"steps\": [\n{}\n]\n}}\n",
+        "{{\n\"version\": {},\n\"command\": {},\n\"area\": {},\n\"steps\": [\n{}\n]{items}\n}}\n",
         json!(version),
         json!(command),
         json!(played.area),
         steps.join(",\n")
     )
+}
+
+fn stacks(held: &[Held]) -> String {
+    let stacks: Value = held
+        .iter()
+        .map(|([x, y, z], slot, item, count)| json!([x, y, z, slot, item, count]))
+        .collect();
+    format!(" {stacks}")
 }
 
 fn blocks(blocks: &Blocks) -> Value {

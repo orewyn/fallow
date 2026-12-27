@@ -1,4 +1,4 @@
-# ADR-0030. Served chunks are decorated in the order they are asked for
+# ADR-0032. Served chunks are decorated in the order they are asked for
 
 Status: accepted. Replaces ADR-0014 and ADR-0018.
 

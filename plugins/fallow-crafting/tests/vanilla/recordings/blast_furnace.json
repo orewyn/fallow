@@ -1,0 +1,13 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-crafting --accept-eula",
+"area": [[-2,-1,-2],[2,2,2]],
+"steps": [
+ [[0,0,0,"minecraft:blast_furnace[facing=north,lit=true]"]],
+ []
+],
+"items": [
+ [[0,0,0,0,"minecraft:raw_gold",1]],
+ [[0,0,0,2,"minecraft:gold_ingot",1]]
+]
+}

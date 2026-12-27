@@ -1,5 +1,5 @@
 //! What an unfinished chunk keeps beside its blocks, from one generation step to the next
-//! (ADR-0030).
+//! (ADR-0032).
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;

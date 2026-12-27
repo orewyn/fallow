@@ -1,6 +1,6 @@
 //! The extracted data that the tests read.
 
-#![allow(clippy::panic, reason = "a test fails loudly")]
+#![allow(clippy::panic, clippy::unwrap_used, reason = "a test fails loudly")]
 
 use std::path::PathBuf;
 
@@ -30,4 +30,14 @@ pub(crate) fn files(folder: &str) -> Vec<String> {
         .collect();
     names.sort();
     names
+}
+
+/// The number of an item with its namespace, which the inventory observations show.
+pub(crate) fn item_id(item: &str) -> i32 {
+    let registries: serde_json::Value =
+        serde_json::from_slice(&read("reports/registries.json")).unwrap();
+    let entry = &registries["minecraft:item"]["entries"][item];
+    let id = entry["protocol_id"].as_i64();
+    id.and_then(|id| i32::try_from(id).ok())
+        .unwrap_or_else(|| panic!("no item {item}"))
 }

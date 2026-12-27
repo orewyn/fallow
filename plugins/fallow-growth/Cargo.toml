@@ -26,6 +26,7 @@ orewyn = { workspace = true, features = ["block-plugin"] }
 serde_json.workspace = true
 
 [dev-dependencies]
+fallow-recorded.workspace = true
 orewyn = { workspace = true, features = ["test"] }
 
 [lints]

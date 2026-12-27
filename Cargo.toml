@@ -30,6 +30,7 @@ fallow-loot = { path = "plugins/fallow-loot", features = ["library"] }
 fallow-mobs = { path = "plugins/fallow-mobs", features = ["library"] }
 fallow-portals = { path = "plugins/fallow-portals", features = ["library"] }
 fallow-random = { path = "crates/fallow-random" }
+fallow-recorded = { path = "crates/fallow-recorded" }
 fallow-redstone = { path = "plugins/fallow-redstone", features = ["library"] }
 fallow-statistics = { path = "plugins/fallow-statistics", features = ["library"] }
 fallow-tags = { path = "crates/fallow-tags" }
