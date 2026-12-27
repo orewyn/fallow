@@ -82,7 +82,7 @@ impl Side {
         let entities = ctx
             .block_entities(world, &chunks)?
             .into_iter()
-            .map(|BlockEntity { at, nbt }| (at, nbt))
+            .map(|BlockEntity { at, nbt }| (at.into(), nbt))
             .collect();
         Ok(Self {
             world,

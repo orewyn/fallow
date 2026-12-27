@@ -19,13 +19,13 @@ impl CloneCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        begin: [i32; 3],
-        end: [i32; 3],
-        destination: [i32; 3],
+        begin: BlockPos,
+        end: BlockPos,
+        destination: BlockPos,
         options: Option<&str>,
     ) -> Result<(), Error> {
-        let area = Area::new(begin, end);
-        Self::run(ctx, cmd, (None, area), (None, destination), options)
+        let area = Area::new(begin.into(), end.into());
+        Self::run(ctx, cmd, (None, area), (None, destination.into()), options)
     }
 
     #[orewyn::command(
@@ -39,14 +39,20 @@ impl CloneCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        begin: [i32; 3],
-        end: [i32; 3],
+        begin: BlockPos,
+        end: BlockPos,
         to: &str,
-        destination: [i32; 3],
+        destination: BlockPos,
         options: Option<&str>,
     ) -> Result<(), Error> {
-        let area = Area::new(begin, end);
-        Self::run(ctx, cmd, (None, area), (Some(to), destination), options)
+        let area = Area::new(begin.into(), end.into());
+        Self::run(
+            ctx,
+            cmd,
+            (None, area),
+            (Some(to), destination.into()),
+            options,
+        )
     }
 
     #[orewyn::command(
@@ -61,13 +67,19 @@ impl CloneCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         from: &str,
-        begin: [i32; 3],
-        end: [i32; 3],
-        destination: [i32; 3],
+        begin: BlockPos,
+        end: BlockPos,
+        destination: BlockPos,
         options: Option<&str>,
     ) -> Result<(), Error> {
-        let area = Area::new(begin, end);
-        Self::run(ctx, cmd, (Some(from), area), (None, destination), options)
+        let area = Area::new(begin.into(), end.into());
+        Self::run(
+            ctx,
+            cmd,
+            (Some(from), area),
+            (None, destination.into()),
+            options,
+        )
     }
 
     #[orewyn::command(
@@ -82,18 +94,18 @@ impl CloneCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         from: &str,
-        begin: [i32; 3],
-        end: [i32; 3],
+        begin: BlockPos,
+        end: BlockPos,
         to: &str,
-        destination: [i32; 3],
+        destination: BlockPos,
         options: Option<&str>,
     ) -> Result<(), Error> {
-        let area = Area::new(begin, end);
+        let area = Area::new(begin.into(), end.into());
         Self::run(
             ctx,
             cmd,
             (Some(from), area),
-            (Some(to), destination),
+            (Some(to), destination.into()),
             options,
         )
     }

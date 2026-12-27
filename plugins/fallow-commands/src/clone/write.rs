@@ -128,7 +128,7 @@ impl Copy {
             };
             let list = if let Some(nbt) = entity {
                 copy.entities.push(BlockEntity {
-                    at,
+                    at: at.into(),
                     nbt: nbt.clone(),
                 });
                 &mut copy.with_data

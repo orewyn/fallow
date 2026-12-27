@@ -62,7 +62,7 @@ impl BlockView for View<'_, '_> {
     }
 
     fn motion_surface(&self, x: i32, z: i32) -> Option<i32> {
-        self.ctx(|ctx| ctx.height(self.world, HeightKind::MotionBlocking, [x, z]))
+        self.ctx(|ctx| ctx.height(self.world, HeightKind::MotionBlocking, [x, 0, z]))
             .ok()?
     }
 
