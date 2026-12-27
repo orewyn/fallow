@@ -2,6 +2,8 @@
 //! buttons offer in [`offers`].
 
 mod anvil;
+mod facts;
+mod grind;
 mod offers;
 
 use alloc::collections::BTreeMap;
@@ -18,6 +20,8 @@ use crate::tags::Names;
 
 /// The enchantments that a table can give.
 const TABLE: &str = "#minecraft:in_enchanting_table";
+/// The enchantments that a grindstone leaves on an item.
+const CURSES: &str = "#minecraft:curse";
 /// The blocks that give a table power.
 const PROVIDERS: &str = "#minecraft:enchantment_power_provider";
 /// The blocks that let the power through.
@@ -56,8 +60,8 @@ struct Enchantment {
     exclusive_set: Names,
 }
 
-/// The data of the enchanting table and the anvil: enchantments, items and the tags that
-/// both name. It makes no host call.
+/// The data of the enchanting table, the anvil and the grindstone: enchantments, items and
+/// the tags that they name. It makes no host call.
 ///
 /// Add every enchantment, then the tags until [`missing_tag`](Self::missing_tag) is `None`,
 /// and each item before it is asked about.
@@ -139,7 +143,7 @@ impl Enchanting {
         let materials = self.items.values().flat_map(|i| i.repairable.iter());
         let items = items.chain(materials);
         let exclusive = all().flat_map(|e| e.exclusive_set.iter());
-        let enchantments = core::iter::once(TABLE).chain(exclusive);
+        let enchantments = [TABLE, CURSES].into_iter().chain(exclusive);
         let blocks = [PROVIDERS, TRANSMITTERS].into_iter();
         let item = self.item_tags.missing(items);
         item.map(|tag| (Registry::Item, tag))
