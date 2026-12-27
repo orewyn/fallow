@@ -988,6 +988,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-explorer"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-fishing"
 version = "0.0.1"
 dependencies = [
