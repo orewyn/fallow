@@ -8,13 +8,14 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 |---|---|
 | Gate | Refuses a pull request from a fork, and decides whether the change needs tests: a change to documents that no test reads does not |
 | Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
-| Tests of the change | `cargo xtask check --changed --tests`. On main it only builds, for pull requests to start from |
+| Tests of the change | `cargo xtask check --changed --tests`: the whole test suite of each changed crate and plugin. On main it only builds, for pull requests to start from |
 | Result | Passes when Lint and Tests of the change passed. The ruleset of main requires it, and no other job ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
-| Full suite | Every test, in shards of whole plugins. In a pull request it starts after the fast jobs passed, and it informs and blocks nothing |
+
+No job runs every test, on a pull request or on main ([ADR-0034](../adr/ADR-0034-ci-runs-no-full-suite.md)). A change can break a test of a crate or plugin that it did not touch, and no job then shows it.
 
 The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft, or when the SDK changed how it extracts it.
 
-A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs, so the build for the pull requests stays fresh while a full suite runs. `Result` runs in pull requests only.
+A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs. `Result` runs in pull requests only.
 
 Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow after a change that everything depends on. [`trim-built.sh`](../../.github/scripts/trim-built.sh) first drops the compiler's state of the build before the last, which nothing reads. Main starts from nothing when its build has grown past 16 GB.
 

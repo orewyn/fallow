@@ -1,7 +1,8 @@
 //! What a change can break, for `cargo xtask check --changed`: the crates to
-//! lint and the tests of the changed files. The rules only look at paths and
-//! file text, so the same change always gives the same selection. A path no rule
-//! knows lints every crate and selects no test.
+//! lint and the crates to test. A crate that depends on a changed one is linted
+//! but not tested (docs/adr/ADR-0034-ci-runs-no-full-suite.md). The rules only
+//! look at paths, so the same change always gives the same selection. A path no
+//! rule knows lints every crate and tests none.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -9,7 +10,6 @@ use std::process::Command;
 
 use anyhow::{Result, ensure};
 
-use super::narrow::{self, Checkout, Tests};
 use crate::workspace::Member;
 
 /// Paths that no build or test reads.
@@ -26,8 +26,8 @@ const STATIC_ONLY: [&str; 6] = [
 pub(super) struct Selection<'a> {
     /// The crates to lint.
     pub(super) lint: Vec<&'a Member>,
-    /// The tests of the changed files; `None` is every test.
-    pub(super) tests: Option<Tests>,
+    /// The crates whose test suites run; `None` is every crate.
+    pub(super) tests: Option<Vec<&'a Member>>,
 }
 
 impl<'a> Selection<'a> {
@@ -40,7 +40,7 @@ impl<'a> Selection<'a> {
     }
 
     pub(super) fn tests_anything(&self) -> bool {
-        self.tests.as_ref() != Some(&Tests::default())
+        self.tests.as_ref().is_none_or(|t| !t.is_empty())
     }
 }
 
@@ -52,17 +52,33 @@ pub(super) fn since_main<'a>(root: &Path, members: &'a [Member]) -> Result<Selec
     changed.push_str(&git(root, &["ls-files", "--others", "--exclude-standard"])?);
     let changed: Vec<&str> = changed.lines().collect();
     let lint = select(&changed, members);
-    let tests = narrow::select(&changed, members, &Checkout(root));
-    let names: Vec<&str> = lint.iter().map(|m| m.name.as_str()).collect();
+    let tests = changed_members(&changed, members);
     eprintln!(
-        "check: {} changed files; lint {names:?}; {} test filters",
+        "check: {} changed files; lint {:?}; test {:?}",
         changed.len(),
-        tests.filters.len()
+        names_of(&lint),
+        names_of(&tests)
     );
     Ok(Selection {
         lint,
         tests: Some(tests),
     })
+}
+
+fn names_of<'a>(members: &[&'a Member]) -> Vec<&'a str> {
+    members.iter().map(|m| m.name.as_str()).collect()
+}
+
+/// The members that hold a changed path. A document changes no behaviour.
+fn changed_members<'a>(changed: &[&str], members: &'a [Member]) -> Vec<&'a Member> {
+    members
+        .iter()
+        .filter(|m| {
+            changed
+                .iter()
+                .any(|path| path.starts_with(&m.dir) && !is_markdown(path))
+        })
+        .collect()
 }
 
 /// Where to compare from. Without `origin/main` only what is not committed
@@ -111,9 +127,12 @@ fn select<'a>(changed: &[&str], members: &'a [Member]) -> Vec<&'a Member> {
 }
 
 fn is_static(path: &str) -> bool {
-    let top_level_document =
-        !path.contains('/') && Path::new(path).extension().is_some_and(|e| e == "md");
+    let top_level_document = !path.contains('/') && is_markdown(path);
     top_level_document || STATIC_ONLY.iter().any(|prefix| path.starts_with(prefix))
+}
+
+fn is_markdown(path: &str) -> bool {
+    Path::new(path).extension().is_some_and(|e| e == "md")
 }
 
 #[cfg(test)]
@@ -136,6 +155,17 @@ mod tests {
         let members = members();
         let selected = select(changed, &members);
         selected.iter().map(|m| m.name.clone()).collect()
+    }
+
+    #[test]
+    fn only_a_changed_crate_is_tested() {
+        let members = members();
+        let changed = [
+            "crates/core/src/lib.rs",
+            "crates/tool/README.md",
+            "Cargo.lock",
+        ];
+        assert_eq!(names_of(&changed_members(&changed, &members)), ["core"]);
     }
 
     #[test]
