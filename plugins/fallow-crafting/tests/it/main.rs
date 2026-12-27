@@ -2,6 +2,7 @@
 
 mod data;
 mod enchanting;
+mod manifest;
 mod rules;
 mod stations;
 

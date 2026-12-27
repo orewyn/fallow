@@ -26,6 +26,15 @@ A player gets what orewyn gives in a station that no plugin claims, but for thes
 - An enchanted book keeps the book's name, lore, custom data and repair cost, and drops its other components.
 - An enchanting button that has a cost but no enchantment to give is empty.
 
+## Run the plugin
+
+The plugin reads the vanilla data when it starts, so it needs raised limits. With the instance's limits it can trap at the start.
+
+```toml
+[plugins."fallow:crafting"]
+raise-limits = true
+```
+
 ## Use the library
 
 `Brewing`, `Smelting` and `Smithing` hold recipes, `Enchanting` holds enchantments and items, and none of them makes a host call. Add each file of vanilla's `data/minecraft/recipe/brewing` to a `Brewing`, then ask it in your `#[orewyn::brew]` handler:
