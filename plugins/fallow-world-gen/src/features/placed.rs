@@ -2,7 +2,9 @@
 
 use super::feature::Ctx;
 use super::library::PlacedFeature;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
+use core::cell::RefCell;
 
 /// `top` is the name of the
 /// feature that the `biome` modifier checks (only for the features of a biome's list).
@@ -16,11 +18,21 @@ pub fn place_placed(
         return placed.feature.place(ctx, origin);
     }
     let lib = ctx.lib;
+    // Positions of one feature mostly lie in one biome: keep the last answer.
+    let last: RefCell<Option<(Arc<str>, bool)>> = RefCell::new(None);
     let biome_ok = |region: &super::region::Region, pos: [i32; 3]| -> bool {
         match top {
             Some(name) => {
                 let biome = region.biome(pos[0], pos[1], pos[2]);
-                lib.biome_has_feature(&biome, name)
+                let mut last = last.borrow_mut();
+                match &*last {
+                    Some((held, has)) if Arc::ptr_eq(held, &biome) => *has,
+                    _ => {
+                        let has = lib.biome_has_feature(&biome, name);
+                        *last = Some((biome, has));
+                        has
+                    }
+                }
             }
             None => false,
         }

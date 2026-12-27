@@ -52,7 +52,7 @@ impl PlaySoundCommand {
         sound: &str,
         source: Option<&str>,
         who: Option<Vec<PlayerHandle>>,
-        pos: Option<[f64; 3]>,
+        pos: Option<Vec3>,
         volume: Option<f64>,
         pitch: Option<f64>,
     ) -> Result<(), Error> {
@@ -63,7 +63,7 @@ impl PlaySoundCommand {
         let played = PlayedSound {
             sound,
             source,
-            at: pos.unwrap_or_else(|| cmd.position()),
+            at: pos.unwrap_or_else(|| cmd.position()).into(),
             volume: volume.unwrap_or(1.0) as f32,
             pitch: pitch.unwrap_or(1.0) as f32,
         };

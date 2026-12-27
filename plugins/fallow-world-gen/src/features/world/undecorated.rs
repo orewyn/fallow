@@ -1,7 +1,6 @@
 //! Terrain as decoration reads and writes it, before anything is placed.
 
 use alloc::sync::Arc;
-use alloc::vec::Vec;
 use orewyn::chunks::{Chunk, PaletteKind};
 
 use super::FeatureWorld;

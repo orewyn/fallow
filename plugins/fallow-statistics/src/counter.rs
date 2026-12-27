@@ -78,7 +78,7 @@ impl Counter {
         let player = event.player;
         let body = self.players.entry(player).or_default();
         let was_on_ground = core::mem::replace(&mut body.on_ground, event.on_ground);
-        let Some(to) = event.position else {
+        let Some(to) = event.position.map(<[f64; 3]>::from) else {
             return Ok(());
         };
         let Some(from) = body.at.replace(to) else {

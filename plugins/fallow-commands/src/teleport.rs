@@ -9,12 +9,13 @@ use orewyn::prelude::*;
 #[derive(Debug, Clone, Copy)]
 pub enum Destination<'a> {
     /// A position in the world of the sender, with the look when the command gives one.
-    Place([f64; 3], Option<[f32; 2]>),
+    Place(Vec3, Option<Rotation>),
     /// Where an entity stands.
     Entity(&'a Entity),
 }
 
-fn called(ctx: &mut Ctx, entity: &Entity) -> Result<String, Error> {
+/// How a message names an entity: a player by name, anything else by its type.
+pub(crate) fn called(ctx: &mut Ctx, entity: &Entity) -> Result<String, Error> {
     match entity.player {
         Some(player) => ctx.player_name(player),
         None => Ok(entity.kind.clone()),
@@ -39,7 +40,7 @@ pub fn teleport(
         .ok_or_else(|| Error::from(String::from("Only players can be moved")))?;
     let (world, position, look, label) = match to {
         Destination::Place(position, look) => {
-            let [x, y, z] = position;
+            let Vec3 { x, y, z } = position;
             let label = format!("{x:.6}, {y:.6}, {z:.6}");
             (ctx.world(world)?, position, look, label)
         }

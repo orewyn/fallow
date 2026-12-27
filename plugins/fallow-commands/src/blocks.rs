@@ -4,7 +4,7 @@ use alloc::format;
 
 use orewyn::prelude::*;
 
-/// The most blocks of one `/fill` when the game rule cannot be read.
+/// The most blocks of one command when the game rule cannot be read.
 const LIMIT: u64 = 32_768;
 
 /// The box between two corners, both of them included.
@@ -27,13 +27,28 @@ impl Area {
         Self { low, high }
     }
 
-    fn size(self) -> u64 {
+    pub(crate) fn size(self) -> u64 {
         (0..3)
             .map(|a| u64::from(self.high[a].abs_diff(self.low[a])) + 1)
             .fold(1, u64::saturating_mul)
     }
 
-    fn positions(self) -> Vec<[i32; 3]> {
+    pub(crate) fn corners(self) -> [[i32; 3]; 2] {
+        [self.low, self.high]
+    }
+
+    /// The box of the same size whose lowest corner is `low`.
+    pub(crate) fn moved_to(self, low: [i32; 3]) -> Self {
+        let high =
+            [0, 1, 2].map(|a| low[a].saturating_add(self.high[a].saturating_sub(self.low[a])));
+        Self { low, high }
+    }
+
+    pub(crate) fn intersects(self, other: Self) -> bool {
+        (0..3).all(|a| self.low[a] <= other.high[a] && other.low[a] <= self.high[a])
+    }
+
+    pub(crate) fn positions(self) -> Vec<[i32; 3]> {
         let Self { low, high } = self;
         (low[2]..=high[2])
             .flat_map(|z| {
@@ -79,6 +94,29 @@ impl BlockMode {
     }
 }
 
+/// Refuses a box of more blocks than `max_block_modifications` of `world`.
+pub(crate) fn check_size(ctx: &mut Ctx, world: WorldHandle, area: Area) -> Result<(), Error> {
+    let rule = ctx.game_rule(world, "max_block_modifications")?;
+    let limit = rule.parse().unwrap_or(LIMIT);
+    let size = area.size();
+    if size > limit {
+        return Err(Error::from(format!(
+            "Too many blocks in the specified area (maximum {limit}, but specified {size})"
+        )));
+    }
+    Ok(())
+}
+
+/// The ID with its namespace. A command gives a block as the player typed it, and the
+/// instance asks for the namespace.
+pub(crate) fn namespaced(id: &str) -> String {
+    if id.split('[').next().is_some_and(|b| b.contains(':')) {
+        String::from(id)
+    } else {
+        format!("minecraft:{id}")
+    }
+}
+
 /// The block that the command writes.
 ///
 /// # Errors
@@ -88,7 +126,7 @@ fn state_of(ctx: &mut Ctx, block: &str) -> Result<BlockState, Error> {
     if block.contains('{') {
         return Err(Error::from(String::from("Block data is not supported yet")));
     }
-    ctx.block_state(block)
+    ctx.block_state(&namespaced(block))
         .map_err(|_| Error::from(format!("Unknown block type '{block}'")))
 }
 
@@ -191,14 +229,7 @@ pub struct Fill<'a> {
 pub fn fill(ctx: &mut Ctx, world: &str, fill: Fill<'_>) -> Result<(usize, Text), Error> {
     let state = state_of(ctx, fill.block)?;
     let handle = ctx.world(world)?;
-    let rule = ctx.game_rule(handle, "max_block_modifications")?;
-    let limit = rule.parse().unwrap_or(LIMIT);
-    let size = fill.area.size();
-    if size > limit {
-        return Err(Error::from(format!(
-            "Too many blocks in the specified area (maximum {limit}, but specified {size})"
-        )));
-    }
+    check_size(ctx, handle, fill.area)?;
     let count = write(ctx, world, fill.area, state, fill.mode, fill.only)?;
     if count == 0 {
         return Err(Error::from(String::from("No blocks were filled")));

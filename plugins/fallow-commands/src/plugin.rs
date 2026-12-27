@@ -4,14 +4,30 @@
 // Paths, as `plugins/fallow` includes this file by one too.
 #[path = "plugin/blocks.rs"]
 mod blocks;
+#[path = "plugin/bossbar.rs"]
+mod bossbar;
+#[path = "plugin/clone.rs"]
+mod clone;
+#[path = "plugin/experience.rs"]
+mod experience;
+#[path = "plugin/harm.rs"]
+mod harm;
 #[path = "plugin/messages.rs"]
 mod messages;
 #[path = "plugin/players.rs"]
 mod players;
+#[path = "plugin/random.rs"]
+mod random;
+#[path = "plugin/rotate.rs"]
+mod rotate;
+#[path = "plugin/spawn.rs"]
+mod spawn;
 #[path = "plugin/talk.rs"]
 mod talk;
 #[path = "plugin/teleport.rs"]
 mod teleport;
+#[path = "plugin/tick.rs"]
+mod tick;
 #[path = "plugin/time.rs"]
 mod time;
 #[path = "plugin/worldborder.rs"]
@@ -19,9 +35,7 @@ mod worldborder;
 
 use core::time::Duration;
 
-use fallow_commands::{
-    ask_difficulty, ask_game_rule, set_difficulty, set_game_rule, set_weather, set_world_spawn,
-};
+use fallow_commands::{ask_difficulty, ask_game_rule, set_difficulty, set_game_rule, set_weather};
 use orewyn::prelude::*;
 
 /// `/difficulty`.
@@ -127,48 +141,20 @@ impl GameRuleCommand {
     }
 }
 
-/// `/setworldspawn`.
-#[orewyn::plugin(id = "fallow:commands/setworldspawn")]
-pub(crate) struct SetWorldSpawnCommand;
-
-#[orewyn::handlers(id = "fallow:commands/setworldspawn")]
-impl SetWorldSpawnCommand {
-    /// Sets where players appear
-    #[orewyn::command("setworldspawn [location:block_pos]", level = 2)]
-    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn set_spawn(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        location: Option<[i32; 3]>,
-    ) -> Result<(), Error> {
-        let at = location.unwrap_or_else(|| cmd.position().map(floored));
-        let said = set_world_spawn(ctx, cmd.world(), at)?;
-        cmd.succeed(ctx, said);
-        Ok(())
-    }
-}
-
-/// The block that holds a coordinate.
-#[allow(
-    clippy::cast_possible_truncation,
-    reason = "a world is smaller than an i32"
-)]
-fn floored(at: f64) -> i32 {
-    let block = at as i32;
-    if f64::from(block) > at {
-        block - 1
-    } else {
-        block
-    }
-}
-
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
+pub(crate) use bossbar::BossBarCommand;
+pub(crate) use clone::CloneCommand;
+pub(crate) use experience::ExperienceCommand;
+pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
 };
+pub(crate) use random::RandomCommand;
+pub(crate) use rotate::RotateCommand;
+pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use teleport::TeleportCommand;
+pub(crate) use tick::TickCommand;
 pub(crate) use time::{SeedCommand, TimeCommand};
 pub(crate) use worldborder::WorldBorderCommand;

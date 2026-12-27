@@ -935,6 +935,8 @@ dependencies = [
 name = "fallow-commands"
 version = "0.0.1"
 dependencies = [
+ "fallow-random",
+ "libm",
  "orewyn-sdk",
 ]
 
@@ -950,6 +952,7 @@ name = "fallow-crafting"
 version = "0.0.1"
 dependencies = [
  "fallow-random",
+ "libm",
  "orewyn-sdk",
  "serde",
  "serde_json",
@@ -959,6 +962,21 @@ dependencies = [
 name = "fallow-daylight"
 version = "0.0.1"
 dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-crafting"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-daylight"
+version = "0.0.1"
+dependencies = [
+ "fallow-daylight",
  "orewyn-sdk",
 ]
 
@@ -1051,6 +1069,7 @@ version = "0.0.1"
 dependencies = [
  "libm",
  "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]
@@ -1063,6 +1082,9 @@ dependencies = [
 [[package]]
 name = "fallow-random"
 version = "0.0.1"
+dependencies = [
+ "md-5",
+]
 
 [[package]]
 name = "fallow-recipe-book"
@@ -1110,7 +1132,6 @@ dependencies = [
  "allocation-counter",
  "fallow-random",
  "libm",
- "md-5",
  "orewyn-sdk",
  "proptest",
  "serde",

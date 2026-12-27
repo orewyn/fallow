@@ -18,32 +18,86 @@ extern crate self as fallow_commands;
 #[cfg(not(feature = "library"))]
 mod plugin;
 
+// A package of several plugins names each; `plugins/fallow` has its own list.
+#[cfg(not(feature = "library"))]
+orewyn::export!(
+    plugin::BossBarCommand,
+    plugin::ClearCommand,
+    plugin::CloneCommand,
+    plugin::DamageCommand,
+    plugin::DefaultGameModeCommand,
+    plugin::DifficultyCommand,
+    plugin::EffectCommand,
+    plugin::ExperienceCommand,
+    plugin::FillCommand,
+    plugin::GameModeCommand,
+    plugin::GiveCommand,
+    plugin::KillCommand,
+    plugin::MeCommand,
+    plugin::MsgCommand,
+    plugin::PlaySoundCommand,
+    plugin::RandomCommand,
+    plugin::RotateCommand,
+    plugin::SayCommand,
+    plugin::SeedCommand,
+    plugin::SetBlockCommand,
+    plugin::TimeCommand,
+    plugin::StopSoundCommand,
+    plugin::TeleportCommand,
+    plugin::TickCommand,
+    plugin::TellRawCommand,
+    plugin::GameRuleCommand,
+    plugin::SetWorldSpawnCommand,
+    plugin::SpawnPointCommand,
+    plugin::WeatherCommand,
+    plugin::WorldBorderCommand,
+);
+
 mod blocks;
+mod bossbar;
 mod clear;
+mod clone;
 mod difficulty;
 mod effect;
+mod experience;
 mod gamemode;
 mod gamerule;
 mod give;
+mod harm;
+mod kept;
+mod random;
+mod rotate;
 mod sound;
 mod spawn;
+mod sprint;
 mod talk;
 mod teleport;
+mod tick;
 mod time;
 mod weather;
 mod worldborder;
 
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
+pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
 pub use clear::{clear_items, clear_said};
+pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
+pub use experience::{ExperienceUnit, add_experience, ask_experience, set_experience};
+pub use fallow_random::Xoroshiro128;
 pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
+pub use harm::{DamageFrom, damage, kill};
+pub use kept::kept_world;
+pub use random::{RandomRange, Seeding, Sequences};
+pub use rotate::{Turn, rotate};
 pub use sound::{PlayedSound, play_to, stop_for};
-pub use spawn::set_world_spawn;
+pub use spawn::{set_spawn_point, set_world_spawn};
+pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
 pub use talk::{sender_name, tell_everyone, whisper};
 pub use teleport::{Destination, teleport};
+pub use tick::{ask_tick, freeze_ticks, set_tick_rate, step_game, stop_step};
 pub use time::{add_time, ask_seed, ask_time, set_time, time_of};
 pub use weather::set_weather;
 pub use worldborder::{BorderChange, ask_world_border, change_world_border};

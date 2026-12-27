@@ -1,0 +1,11 @@
+# A plugin of another author, so it is not in the namespace `fallow`. A claimed furnace of
+# `fallow:crafting` cooks its recipe.
+
+[[plugin]]
+id = "example:crafting"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:recipes/write"]
+
+[plugin.events."orewyn:recipe/load"]

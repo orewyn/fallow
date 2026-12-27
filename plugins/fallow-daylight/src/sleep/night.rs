@@ -5,7 +5,7 @@ use alloc::collections::BTreeMap;
 use orewyn::chunks::sleep::Sleepers;
 use orewyn::prelude::*;
 
-use super::{Sleep, beds, report, say};
+use super::{Sleep, beds, report, say, say_with};
 
 impl Sleep {
     /// One tick: counts the sleepers of each world, wakes them by day and skips the night.
@@ -80,13 +80,13 @@ impl Sleep {
         if percentage > 100 || !moved {
             return;
         }
-        let line = if count.sleeping >= needed {
-            "Sleeping through this night".to_string()
-        } else {
-            format!("{}/{needed} players sleeping", count.sleeping)
-        };
         for &player in players {
-            say(ctx, player, &line);
+            if count.sleeping >= needed {
+                say(ctx, player, "sleep.skipping_night");
+            } else {
+                let numbers = [count.sleeping, needed];
+                say_with(ctx, player, "sleep.players_sleeping", &numbers);
+            }
         }
     }
 }

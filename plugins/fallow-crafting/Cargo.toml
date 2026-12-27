@@ -1,6 +1,6 @@
 [package]
 name = "fallow-crafting"
-description = "The plugin fallow:crafting and vanilla's rules of brewing, smelting and enchanting."
+description = "The plugin fallow:crafting and vanilla's rules of brewing, smelting, enchanting, smithing, anvils, beacons and conduits."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -22,6 +22,7 @@ library = []
 
 [dependencies]
 fallow-random.workspace = true
+libm.workspace = true
 orewyn = { workspace = true, features = ["block-plugin"] }
 serde.workspace = true
 serde_json.workspace = true

@@ -22,7 +22,7 @@ impl TeleportCommand {
     /// Moves the sender to a position
     #[orewyn::command("teleport <location:position>", level = 2, alias = "tp")]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn go(&mut self, ctx: &mut Ctx, cmd: &Command, location: [f64; 3]) -> Result<(), Error> {
+    fn go(&mut self, ctx: &mut Ctx, cmd: &Command, location: Vec3) -> Result<(), Error> {
         let sender = Self::sender(cmd)?;
         Self::run(ctx, cmd, &sender, Destination::Place(location, None))
     }
@@ -57,8 +57,8 @@ impl TeleportCommand {
         ctx: &mut Ctx,
         cmd: &Command,
         targets: &[Entity],
-        location: [f64; 3],
-        rotation: Option<[f32; 2]>,
+        location: Vec3,
+        rotation: Option<Rotation>,
     ) -> Result<(), Error> {
         Self::run(ctx, cmd, targets, Destination::Place(location, rotation))
     }

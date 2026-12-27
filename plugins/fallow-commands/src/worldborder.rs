@@ -75,7 +75,8 @@ fn resize(ctx: &mut Ctx, world: WorldHandle, size: f64, ticks: u64) -> Result<Te
 
 #[allow(clippy::float_cmp, reason = "vanilla compares the centres exactly")]
 fn center(ctx: &mut Ctx, world: WorldHandle, [x, z]: [f64; 2]) -> Result<Text, Error> {
-    if ctx.world_border(world)?.center == [x, z] {
+    let at = Vec3::new(x, 0.0, z);
+    if ctx.world_border(world)?.center == at {
         return refused("The world border is already centered there");
     }
     if x.abs() > MAX_CENTER || z.abs() > MAX_CENTER {
@@ -83,7 +84,7 @@ fn center(ctx: &mut Ctx, world: WorldHandle, [x, z]: [f64; 2]) -> Result<Text, E
             "World border cannot be further out than {MAX_CENTER} blocks"
         )));
     }
-    ctx.set_border_center(world, x, z)?;
+    ctx.set_border_center(world, at)?;
     Ok(text!(
         "Set the center of the world border to {x:.2}, {z:.2}"
     ))

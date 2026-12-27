@@ -1,6 +1,9 @@
 //! The part in an instance: a claimed stand brews only what the plugin answers.
 
+mod data;
 mod enchanting;
+mod rules;
+mod stations;
 
 use orewyn::test::{Action, Face, Scenario};
 

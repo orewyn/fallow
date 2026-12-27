@@ -3,27 +3,12 @@
 
 #![allow(clippy::unwrap_used, clippy::panic, reason = "a test fails loudly")]
 
-use std::path::PathBuf;
+use crate::data::{data, read};
 
 use fallow_crafting::{Enchanting, Registry};
 use orewyn::blocks::EnchantOffer;
 use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::items::Item;
-
-/// The extracted data of the run. `cargo orewyn test` names it only when the SDK's own
-/// checkout has none; else it is this repository's `data`.
-fn data() -> PathBuf {
-    let own = || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla");
-    let root = std::env::var_os("OREWYN_DATA_DIR").map_or_else(own, PathBuf::from);
-    let versions = std::fs::read_dir(&root).into_iter().flatten().flatten();
-    let found = versions.map(|v| v.path()).find(|v| v.join("data").is_dir());
-    found.unwrap_or_else(|| root.join("no-vanilla-data"))
-}
-
-fn read(path: &str) -> Vec<u8> {
-    let path = data().join(path);
-    std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
-}
 
 /// The table as the plugin fills it, with `items`.
 fn table(items: &[&str]) -> Enchanting {
