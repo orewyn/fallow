@@ -2,4 +2,5 @@
 
 mod frame;
 mod gateway;
+mod throw;
 mod vanilla_exit;

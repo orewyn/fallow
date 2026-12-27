@@ -7,19 +7,14 @@
 
 use orewyn::test::{Action, Face, Scenario, View};
 
-use crate::data::read;
-
-/// The number of an item, which the inventory observations show.
-fn id(item: &str) -> i64 {
-    let registries: serde_json::Value =
-        serde_json::from_slice(&read("reports/registries.json")).unwrap();
-    let entry = &registries["minecraft:item"]["entries"][format!("minecraft:{item}")];
-    entry["protocol_id"].as_i64().unwrap()
-}
+use crate::data::item_id;
 
 /// Whether Ann saw a screen with one of `item`.
 fn saw(view: &View, item: &str) -> bool {
-    let stack = format!("Stack {{ item: {}, count: 1, damage: 0 }}", id(item));
+    let stack = format!(
+        "Stack {{ item: {}, count: 1, damage: 0 }}",
+        item_id(&format!("minecraft:{item}"))
+    );
     view.log()
         .of_kind("inventory")
         .iter()
@@ -42,7 +37,7 @@ fn a_campfire_cooks_what_the_plugin_says() {
         .steps(240)
         .assert(|view| {
             let dropped = view.log().of_kind("item-entity");
-            let cooked = format!("1 of item {}", id("cooked_beef"));
+            let cooked = format!("1 of item {}", item_id("minecraft:cooked_beef"));
             assert!(dropped.iter().any(|o| o.value == cooked), "{dropped:?}");
         });
 }

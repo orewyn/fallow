@@ -29,6 +29,7 @@ serde_json.workspace = true
 fallow-tags.workspace = true
 
 [dev-dependencies]
+fallow-recorded.workspace = true
 orewyn = { workspace = true, features = ["test"] }
 
 [lints]

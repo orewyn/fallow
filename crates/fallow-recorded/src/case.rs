@@ -6,31 +6,36 @@ use serde_json::Value;
 
 /// Where the origin of a case is in the world: on the floor of the arena. The recorder
 /// plays the case at the same place.
-pub(super) const ORIGIN: [i32; 3] = [0, 64, 0];
+pub(crate) const ORIGIN: [i32; 3] = [0, 64, 0];
 
 /// A position, relative to the origin of the case.
-pub(super) type Pos = [i32; 3];
+pub(crate) type Pos = [i32; 3];
 
 /// Block states by position.
-pub(super) type Blocks = BTreeMap<Pos, String>;
+pub(crate) type Blocks = BTreeMap<Pos, String>;
 
 /// What vanilla did in a step.
-pub(super) enum Seen {
+pub(crate) enum Seen {
     /// The blocks that differ from the step before.
     Changes(Blocks),
     /// What the tries of a random tick changed.
     Outcomes(Vec<Blocks>),
 }
 
-pub(super) struct Case {
-    pub(super) setup: Vec<(Pos, String)>,
-    pub(super) steps: Vec<(Value, Seen)>,
+pub(crate) struct Case {
+    pub(crate) setup: Vec<(Pos, String)>,
+    pub(crate) steps: Vec<(Value, Seen)>,
     /// Every position that the recorder watched.
-    pub(super) area: Vec<Pos>,
+    pub(crate) area: Vec<Pos>,
+    pub(crate) recording: Value,
+    /// The containers whose items the recorder read after each step.
+    pub(crate) containers: Vec<Pos>,
+    /// The parts of vanilla survival that the instance runs without.
+    pub(crate) without: Vec<String>,
 }
 
 impl Case {
-    pub(super) fn new(case: &Value, recording: &Value) -> Self {
+    pub(crate) fn new(case: &Value, recording: &Value) -> Self {
         let setup = list(&case["blocks"])
             .iter()
             .map(|b| (pos(&b["at"]), b["state"].as_str().unwrap().to_owned()))
@@ -54,15 +59,25 @@ impl Case {
             .flat_map(|x| (low[1]..=high[1]).map(move |y| (x, y)))
             .flat_map(|(x, y)| (low[2]..=high[2]).map(move |z| [x, y, z]))
             .collect();
-        Self { setup, steps, area }
+        let optional = |key: &str| case[key].as_array().into_iter().flatten();
+        Self {
+            setup,
+            steps,
+            area,
+            recording: recording.clone(),
+            containers: optional("containers").map(pos).collect(),
+            without: optional("without")
+                .map(|p| p.as_str().unwrap().to_owned())
+                .collect(),
+        }
     }
 }
 
-pub(super) fn world(at: Pos) -> Pos {
+pub(crate) fn world(at: Pos) -> Pos {
     [0, 1, 2].map(|i| at[i] + ORIGIN[i])
 }
 
-pub(super) fn pos(value: &Value) -> Pos {
+pub(crate) fn pos(value: &Value) -> Pos {
     [0, 1, 2].map(|i| i32::try_from(value[i].as_i64().unwrap()).unwrap())
 }
 
@@ -78,7 +93,7 @@ fn blocks(value: &Value) -> Blocks {
 }
 
 /// A state with its properties in the order of their keys, so that both sides write it alike.
-pub(super) fn sorted(state: &str) -> String {
+pub(crate) fn sorted(state: &str) -> String {
     let Some((name, properties)) = state.split_once('[') else {
         return state.to_owned();
     };

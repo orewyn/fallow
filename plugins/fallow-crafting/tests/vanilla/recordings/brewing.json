@@ -1,0 +1,13 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-crafting --accept-eula",
+"area": [[-2,-1,-2],[2,2,2]],
+"steps": [
+ [[0,0,0,"minecraft:brewing_stand[has_bottle_0=true,has_bottle_1=false,has_bottle_2=false]"]],
+ []
+],
+"items": [
+ [[0,0,0,0,"minecraft:potion",1],[0,0,0,3,"minecraft:nether_wart",1]],
+ [[0,0,0,0,"minecraft:potion",1]]
+]
+}
