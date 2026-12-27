@@ -7,8 +7,8 @@ opt-level = 3
 [profile.dev.package.syn]
 opt-level = 3
 
-# The plugin SDK is a git dependency of a private repository: fetch it with the
-# git command line, which has your credentials.
+# The plugin SDK is a git dependency: fetch it with the git command line, which
+# uses your git settings.
 [net]
 git-fetch-with-cli = true
 

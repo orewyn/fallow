@@ -49,7 +49,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     };
     hooks::ensure_installed()?;
     if !fast && scope.tests_anything() {
-        suite::tools_installed()?;
+        suite::tools_installed(&root)?;
     }
     if !only_tests {
         static_checks(&root, &members, &scope.lint)?;
