@@ -25,8 +25,9 @@ pub(super) struct Sample {
 /// One number of a sample: its name and how it is read.
 type Metric = (&'static str, fn(&Sample) -> f64);
 
-const METRICS: [Metric; 5] = [
+const METRICS: [Metric; 6] = [
     ("chunks/s", Sample::speed),
+    ("chunks/s with save", Sample::speed_with_save),
     ("CPU ms/chunk", Sample::cpu_ms),
     ("seconds", |s| s.seconds),
     ("peak MiB", |s| s.peak_mib),
@@ -44,6 +45,11 @@ impl Sample {
 
     fn speed(&self) -> f64 {
         self.count() / self.seconds
+    }
+
+    /// Chunks over the time until they were generated and the server had stopped.
+    pub(super) fn speed_with_save(&self) -> f64 {
+        self.count() / (self.seconds + self.stop_seconds)
     }
 
     fn cpu_ms(&self) -> f64 {
@@ -125,6 +131,16 @@ pub(super) fn summary(samples: &[Sample]) -> String {
         ));
     }
     lines.join("\n")
+}
+
+/// The mean speed with save of the samples of these seeds.
+pub(super) fn mean_speed(samples: &[Sample], seeds: &[u64]) -> Option<f64> {
+    let of_seeds: Vec<f64> = samples
+        .iter()
+        .filter(|s| seeds.contains(&s.seed))
+        .map(Sample::speed_with_save)
+        .collect();
+    (!of_seeds.is_empty()).then(|| mean(&of_seeds))
 }
 
 fn mean(values: &[f64]) -> f64 {

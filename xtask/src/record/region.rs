@@ -8,12 +8,16 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use fastnbt::Value;
 
+pub(crate) use sections::Section;
+
+mod sections;
+
 /// The properties of each block's default state, which a saved state leaves out.
-pub(super) struct Defaults(BTreeMap<String, BTreeMap<String, String>>);
+pub(crate) struct Defaults(BTreeMap<String, BTreeMap<String, String>>);
 
 impl Defaults {
     /// Reads the block report that Mojang's data generator wrote.
-    pub(super) fn read(report: &Path) -> Result<Self> {
+    pub(crate) fn read(report: &Path) -> Result<Self> {
         let text = fs::read(report).with_context(|| format!("reading {}", report.display()))?;
         let blocks: serde_json::Map<String, serde_json::Value> = serde_json::from_slice(&text)?;
         let defaults = blocks.into_iter().map(|(name, block)| {
@@ -36,13 +40,17 @@ impl Defaults {
     fn text(&self, state: &Value) -> Result<String> {
         let name = match state {
             Value::String(_) => state,
-            _ => field(state, "id").or_else(|_| field(state, ""))?,
+            // Pumpkin still writes `Name` and `Properties`, the keys before 26.4.
+            _ => field(state, "id")
+                .or_else(|_| field(state, ""))
+                .or_else(|_| field(state, "Name"))?,
         };
         let Value::String(name) = name else {
             anyhow::bail!("a block without a name");
         };
         let mut properties = self.0.get(name).context("an unknown block")?.clone();
-        if let Ok(Value::Compound(saved)) = field(state, "properties") {
+        let saved = field(state, "properties").or_else(|_| field(state, "Properties"));
+        if let Ok(Value::Compound(saved)) = saved {
             for (key, value) in saved {
                 if let Value::String(value) = value {
                     properties.insert(key.clone(), value.clone());
@@ -61,14 +69,14 @@ impl Defaults {
 }
 
 /// The chunks of a saved world, each read once.
-pub(super) struct World<'a> {
+pub(crate) struct World<'a> {
     defaults: &'a Defaults,
     regions: PathBuf,
     chunks: BTreeMap<(i32, i32), Value>,
 }
 
 impl<'a> World<'a> {
-    pub(super) fn new(folder: &Path, defaults: &'a Defaults) -> Self {
+    pub(crate) fn new(folder: &Path, defaults: &'a Defaults) -> Self {
         Self {
             defaults,
             regions: folder.join("dimensions/minecraft/overworld/region"),
@@ -99,7 +107,7 @@ impl<'a> World<'a> {
             let Ok(Value::LongArray(data)) = field(states, "data") else {
                 anyhow::bail!("a section without its blocks");
             };
-            unpack(data, palette.len(), cell)?
+            unpack(data, palette.len(), 4, cell)?
         };
         self.defaults
             .text(palette.get(index).context("a block outside the palette")?)
@@ -160,8 +168,8 @@ impl<'a> World<'a> {
 
 /// The palette index of a cell: the fewest bits that hold the palette, at least four, and no
 /// index across two longs.
-fn unpack(data: &[i64], palette: usize, cell: usize) -> Result<usize> {
-    let bits = (usize::BITS - (palette - 1).leading_zeros()).max(4) as usize;
+fn unpack(data: &[i64], palette: usize, least: u32, cell: usize) -> Result<usize> {
+    let bits = (usize::BITS - (palette - 1).leading_zeros()).max(least) as usize;
     let per_long = 64 / bits;
     let long = data.get(cell / per_long).context("a short section")?;
     let value = (long.cast_unsigned() >> (cell % per_long * bits)) & ((1 << bits) - 1);
@@ -190,6 +198,6 @@ mod tests {
     fn an_index_never_crosses_two_longs() {
         // Seventeen states take five bits, twelve to a long.
         let data = [0, 7_i64 << 5];
-        assert_eq!(unpack(&data, 17, 13).ok(), Some(7));
+        assert_eq!(unpack(&data, 17, 4, 13).ok(), Some(7));
     }
 }

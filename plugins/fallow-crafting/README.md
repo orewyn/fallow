@@ -31,6 +31,15 @@ A player gets what orewyn gives in a station that no plugin claims, but for thes
 
 [`tests/vanilla`](tests/vanilla) holds furnaces, blast furnaces, smokers and brewing stands to [recordings](../../docs/guides/recordings.md) of the vanilla server. No recording covers the other stations: the recorder has no player and reads only the stacks of containers.
 
+## Run the plugin
+
+The plugin reads the vanilla data when it starts, so it needs raised limits. With the instance's limits it can trap at the start.
+
+```toml
+[plugins."fallow:crafting"]
+raise-limits = true
+```
+
 ## Use the library
 
 `Brewing`, `Smelting` and `Smithing` hold recipes, `Enchanting` holds enchantments and items for the table, the anvil and the grindstone, and none of them makes a host call. Add each file of vanilla's `data/minecraft/recipe/brewing` to a `Brewing`, then ask it in your `#[orewyn::brew]` handler:

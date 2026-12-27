@@ -26,11 +26,11 @@ tasks:
   merge <number>        squash merge a pull request, unless main is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
-  bench-world-gen [--generator ID] [--seeds N] [--first-seed N] [--size CHUNKS]
-                  [--generation-threads N]
-                        pregenerate an overworld with fallow:world-gen, or the generator
-                        given, for each seed in a release instance and report speed, CPU
-                        time and memory
+  bench-world-gen [--server fallow,vanilla,paper,pumpkin] [--parity] [--accept-eula] [--seeds N]
+                  [--first-seed N] [--size CHUNKS] [--orewyn DIR] [--generator ID]
+                  [--generation-threads N] [--java-workers N]
+                        pregenerate an overworld for each seed on each server and report
+                        speed, CPU time and memory; --parity compares the worlds
                         (docs/guides/benchmarks.md)
   record <part> --accept-eula
                         play the cases in plugins/<part>/tests/vanilla/cases in the vanilla
