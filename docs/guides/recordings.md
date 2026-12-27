@@ -64,9 +64,9 @@ A case of a station names the containers to look into, and can put items in them
 
 Give a furnace its `cooking_total_time` (200 ticks, or 100 for a blast furnace or smoker). Without it vanilla cooks the first item of a furnace placed with a command at once.
 
-The recording holds the slot, item and count of each stack after each step. The test opens the screen of each container and compares. It does not see components, so it cannot tell one potion from another. The test's ticks run on while it looks, so keep each step some 40 ticks away from the tick in which the station finishes.
+The recording holds the slot, item and count of each stack after each step. The test opens the screen of each container and compares. It does not see components, so it cannot tell one potion from another. The test's ticks run on while it looks, about 35 ticks for each look, so count them and keep each look well away from the tick in which the station finishes.
 
-The recorder has no player, so it can only record stations that work by themselves: furnaces and brewing stands.
+The recorder has no player and reads only the stacks of containers, so it records furnaces and brewing stands. It cannot see what a campfire drops or what a beacon or conduit gives.
 
 ## Run the cases
 

@@ -172,6 +172,13 @@ pub(crate) fn play(case: &Case, item_id: &dyn Fn(&str) -> i32) -> Vec<String> {
     }
     // Not after the setup: vanilla's game stands still then and the instance's runs.
     let vanilla = items::recorded(&case.recording, item_id);
+    if !case.containers.is_empty() {
+        assert_eq!(
+            vanilla.len(),
+            case.steps.len(),
+            "the case needs a new recording"
+        );
+    }
     let after = vanilla.iter().zip(&held[1..]).enumerate();
     after
         .filter(|(_, (vanilla, got))| vanilla != got)

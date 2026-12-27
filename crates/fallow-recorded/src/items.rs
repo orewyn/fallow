@@ -41,10 +41,10 @@ pub(crate) fn seen(view: &View, at: Pos, [from, to]: [u64; 2], items: &mut Items
             let (window, slots) = o.value.split_once(' ')?;
             (window != "0").then(|| slots.to_owned())
         })
-        .last();
+        .next_back();
     let screen = screen.unwrap_or_else(|| panic!("no screen of the container at {at:?}"));
     // `[(0, Stack { item: 1, count: 2, damage: 0 }), ...]`
-    for entry in screen.split("(").skip(1) {
+    for entry in screen.split('(').skip(1) {
         let numbers: Vec<i32> = entry
             .split(|c: char| !c.is_ascii_digit())
             .filter_map(|n| n.parse().ok())

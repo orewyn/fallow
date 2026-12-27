@@ -2,7 +2,8 @@
 
 use serde_json::{Value, json};
 
-use super::play::{Blocks, Held, Played, Seen};
+use super::containers::Held;
+use super::play::{Blocks, Played, Seen};
 
 pub(super) fn recording(version: &str, command: &str, played: &Played) -> String {
     let steps: Vec<String> = played

@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use anyhow::{Context, Result, bail};
 use serde_json::Value;
 
+use super::containers::{Held, held, optional_positions};
 use super::region::{Defaults, World};
 use super::server::Server;
 
@@ -30,9 +31,6 @@ pub(super) struct Played {
     /// What the containers held after each step: position, slot, item and count.
     pub(super) items: Vec<Vec<Held>>,
 }
-
-/// A stack in a container.
-pub(super) type Held = (Pos, i64, String, i64);
 
 /// The server and what reading its world needs.
 struct Run<'a> {
@@ -77,7 +75,7 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
             Seen::Changes(changes)
         });
         if !containers.is_empty() {
-            items.push(held(&mut run, &containers)?);
+            items.push(held(run.server, run.defaults, &containers)?);
         }
     }
     Ok(Played {
@@ -85,24 +83,6 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
         steps: seen,
         items,
     })
-}
-
-fn optional_positions(case: &Value, key: &str) -> Result<Vec<Pos>> {
-    let Some(list) = case.get(key) else {
-        return Ok(Vec::new());
-    };
-    Ok(serde_json::from_value(list.clone())?)
-}
-
-fn held(run: &mut Run<'_>, containers: &[Pos]) -> Result<Vec<Held>> {
-    let mut saved = World::new(run.server.saved()?, run.defaults);
-    let mut held = Vec::new();
-    for &at in containers {
-        for (slot, item, count) in saved.items(world(at))? {
-            held.push((at, slot, item, count));
-        }
-    }
-    Ok(held)
 }
 
 /// The corners of what a case names, two blocks wider, down to the floor.
@@ -233,7 +213,7 @@ fn fill(server: &mut Server, low: Pos, high: Pos, block: &str) -> Result<()> {
     server.run(&format!("fill {} {block} strict", corners.join(" ")))
 }
 
-fn world(at: Pos) -> Pos {
+pub(super) fn world(at: Pos) -> Pos {
     [0, 1, 2].map(|i| at[i] + ORIGIN[i])
 }
 

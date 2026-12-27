@@ -5,7 +5,7 @@
   ],
   "containers": [[0, 0, 0]],
   "steps": [
-    {"do": "step", "ticks": 20},
+    {"do": "step", "ticks": 10},
     {"do": "step", "ticks": 120}
   ]
 }
