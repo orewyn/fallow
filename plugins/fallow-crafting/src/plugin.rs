@@ -1,6 +1,7 @@
 //! The plugin `fallow:crafting`, which this package and `plugins/fallow` compile.
 //! It holds no rule: those are in the library. It runs brewing stands, furnaces, campfires,
-//! enchanting tables, smithing tables, anvils, beacons and conduits.
+//! enchanting tables, smithing tables, anvils, beacons and conduits, and it turns on vanilla's
+//! grid and stonecutter recipes.
 
 use fallow_crafting::{Brewing, Enchanting, Furnace, Smelting, Smithing};
 use orewyn::blocks::{Beacon, Brewed, EnchantOffer, Forged, Forging, Gift, Level, Nearby, Smelted};
@@ -30,6 +31,18 @@ impl Crafting {
         (self.smelting, self.smithing) = load::recipes()?;
         self.enchanting = load::enchantments()?;
         Ok(())
+    }
+
+    /// Vanilla's grid and stonecutter recipes, which the instance reads from its data. They
+    /// stay vanilla's, so other plugins remove and replace them.
+    #[orewyn::react("orewyn:recipe/load")]
+    #[allow(clippy::unused_self, reason = "the SDK calls a handler on the plugin")]
+    fn recipes(&mut self, ctx: &mut Ctx, _: &Reaction<'_, RecipeLoad>) {
+        for kind in ["crafting", "stonecutting"] {
+            if let Err(why) = ctx.turn_on_vanilla_recipes(kind) {
+                ctx.warn(why.message());
+            }
+        }
     }
 
     #[orewyn::brew]

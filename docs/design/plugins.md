@@ -50,7 +50,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/bossbar`, `/clear`, `/clone`, `/damage`, `/defaultgamemode`, `/difficulty`, `/effect`, `/experience` (also `/xp`), `/fill`, `/fillbiome`, `/gamemode`, `/gamerule`, `/give`, `/kill`, `/me`, `/msg`, `/playsound`, `/random`, `/rotate`, `/say`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/spawnpoint`, `/stopsound`, `/teleport`, `/tellraw`, `/tick`, `/weather` and `/worldborder` so far.
 
-[`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, beacons and conduits. Its claims of beacons and conduits wait for orewyn to keep them ([README](../../plugins/fallow-crafting/README.md#the-plugin)).
+[`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which orewyn reads and matches. Its claims of beacons and conduits wait for orewyn to keep them ([README](../../plugins/fallow-crafting/README.md#the-plugin)).
 
 [`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
 
