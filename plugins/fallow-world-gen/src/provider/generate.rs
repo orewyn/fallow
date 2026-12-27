@@ -81,6 +81,9 @@ impl WorldGenerator for VanillaGenerator {
         centres: &[ChunkPos],
         step: Step,
     ) -> Result<Vec<Chunk>, String> {
+        if step.status != Status::Features {
+            return Err(String::from("only decoration comes in tiles"));
+        }
         if let Some(other) = self.of(world) {
             return other.generate_tile(world, region, centres, step);
         }

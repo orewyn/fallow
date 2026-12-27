@@ -143,6 +143,7 @@ impl MobMind for SquidMind {
             target: MobTarget::Keep,
             attack: None,
             looks: MobLooks::default(),
+            throws: false,
         }
     }
 }

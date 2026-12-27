@@ -78,7 +78,11 @@ impl<'a> Served<'a> {
             self.decorate(&tile)?;
         }
         for pos in wanted {
-            if self.chunks.get(pos).is_some_and(|c| c.status < Status::Full) {
+            if self
+                .chunks
+                .get(pos)
+                .is_some_and(|c| c.status < Status::Full)
+            {
                 self.finish(*pos)?;
             }
         }
@@ -128,9 +132,7 @@ impl<'a> Served<'a> {
         let region: Vec<&Chunk> = (around.iter())
             .filter_map(|pos| self.chunks.get(pos))
             .collect();
-        let centres: Vec<ChunkPos> = (centres.iter())
-            .map(|&(x, z)| ChunkPos { x, z })
-            .collect();
+        let centres: Vec<ChunkPos> = (centres.iter()).map(|&(x, z)| ChunkPos { x, z }).collect();
         let step = plan().steps().iter().copied().find(|s| s.writes);
         let step = step.ok_or("no step writes its neighbours")?;
         let made = self
