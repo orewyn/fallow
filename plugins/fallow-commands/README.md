@@ -13,6 +13,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 
 | Plugin | Command |
 |---|---|
+| `fallow:commands/bossbar` | `/bossbar add\|remove\|list\|set\|get` |
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
 | `fallow:commands/clone` | `/clone [from <dimension>] <begin> <end> [to <dimension>] <destination> [strict] [replace\|masked\|filtered <filter>] [force\|move\|normal]` |
 | `fallow:commands/damage` | `/damage <target> <amount> [type [at <pos>\|by <entity> [from <cause>]]]` |
@@ -50,6 +51,18 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 "fallow:commands/weather" = false
 ```
 
+## Boss bars
+
+A player who is on a bar sees it again after they join, and the bars are there after a restart. They are kept on the world `orewyn:world`. If your default world has another name, or you want another world, name it in `plugins/fallow.commands.bossbar/config.toml`:
+
+```toml
+world = "example:lobby"
+```
+
+The world must be an Anvil world that is not read-only, else the bars go when the instance stops ([ADR-0025](../../docs/adr/ADR-0025-boss-bars-are-kept-on-a-world-named-by-a-setting.md)).
+
+A plugin that links the library keeps bars of its own with `BossBarStore::new("acme:plugin/bars")`. It cannot change the bars of the command.
+
 ## Differences
 
 - `/damage` answers before the hit lands, so it says "Applied" also when something else stops it: a game rule, a hit just before, or a target without health. It does not hurt an item or another thing without health.
@@ -58,6 +71,7 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 
 - `/kill` and `/damage` name a mob by its type.
 
+- `/bossbar` does not suggest the IDs of the bars. The bars of an instance are limited to 32 KiB together, about 1,500 places for players on bars.
 - `/teleport` moves players only ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
