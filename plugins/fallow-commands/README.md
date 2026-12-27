@@ -34,6 +34,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/teleport` | `/teleport`, `/tp` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
+| `fallow:commands/spawnpoint` | `/spawnpoint [targets] [position] [rotation]` |
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
 | `fallow:commands/worldborder` | `/worldborder get\|add\|set\|center\|damage\|warning` |
 
@@ -57,6 +58,8 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 - `/teleport` moves players only ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
+
+- `/spawnpoint` keeps the yaw and drops the pitch, so it answers with a pitch of 0 ([orewyn#2125](https://github.com/orewyn/orewyn/issues/2125)).
 
 - `/msg` reaches players of this instance only.
 

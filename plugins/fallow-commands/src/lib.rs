@@ -42,6 +42,7 @@ orewyn::export!(
     plugin::TellRawCommand,
     plugin::GameRuleCommand,
     plugin::SetWorldSpawnCommand,
+    plugin::SpawnPointCommand,
     plugin::WeatherCommand,
     plugin::WorldBorderCommand,
 );
@@ -71,7 +72,7 @@ pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
 pub use sound::{PlayedSound, play_to, stop_for};
-pub use spawn::set_world_spawn;
+pub use spawn::{set_spawn_point, set_world_spawn};
 pub use talk::{sender_name, tell_everyone, whisper};
 pub use teleport::{Destination, teleport};
 pub use time::{add_time, ask_seed, ask_time, set_time, time_of};

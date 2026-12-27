@@ -2,4 +2,5 @@
 
 mod commands;
 mod harm;
+mod spawn;
 mod world;
