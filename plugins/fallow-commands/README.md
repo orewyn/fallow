@@ -73,7 +73,7 @@ A named sequence draws the numbers of vanilla and goes on after a restart. The s
 world = "example:lobby"
 ```
 
-The world must be an Anvil world that is not read-only, else the sequences go when the instance stops ([ADR-0026](../../docs/adr/ADR-0026-random-sequences-are-kept-on-a-world-named-by-a-setting.md)).
+The world must be an Anvil world that is not read-only, else the sequences go when the instance stops ([ADR-0027](../../docs/adr/ADR-0027-random-sequences-are-kept-on-a-world-named-by-a-setting.md)).
 
 A plugin that links the library keeps sequences of its own with `Sequences::load` and `Sequences::save` under its own key.
 
