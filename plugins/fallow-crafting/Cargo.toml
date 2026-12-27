@@ -26,6 +26,7 @@ libm.workspace = true
 orewyn = { workspace = true, features = ["block-plugin"] }
 serde.workspace = true
 serde_json.workspace = true
+fallow-tags.workspace = true
 
 [dev-dependencies]
 fallow-recorded.workspace = true

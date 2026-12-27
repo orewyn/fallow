@@ -1,0 +1,107 @@
+//! The actions of a case as the steps of a scenario.
+
+use orewyn::test::prelude::*;
+use serde_json::Value;
+
+use crate::case::{Case, Pos, pos, world};
+
+pub(crate) const PLAYER: &str = "alice";
+/// Ticks of a step of the harness.
+const TICKS_PER_STEP: u64 = 3;
+/// Steps after an action until what it did has reached the player.
+pub(crate) const SETTLE: u64 = 3;
+/// Steps of many random ticks, enough that a block that can change does.
+const RANDOM: u64 = 20;
+
+/// When the area was seen, and when the screen of each container was open.
+pub(crate) struct Look {
+    pub(crate) step: u64,
+    pub(crate) screens: Vec<[u64; 2]>,
+}
+
+/// A scenario and the step that the next action goes into.
+pub(crate) struct Script {
+    pub(crate) scenario: Option<Scenario>,
+    pub(crate) step: u64,
+}
+
+impl Script {
+    fn add(&mut self, change: impl FnOnce(Scenario, u64) -> Scenario) {
+        let step = self.step;
+        self.scenario = self.scenario.take().map(|s| change(s, step));
+    }
+
+    pub(crate) fn console(&mut self, line: &str) {
+        self.add(|s, step| s.console(step, line));
+    }
+
+    pub(crate) fn wait(&mut self, steps: u64) {
+        self.step += steps;
+    }
+
+    /// Looks at the whole area and into every container.
+    pub(crate) fn observe(&mut self, case: &Case) -> Look {
+        self.wait(SETTLE);
+        for &at in &case.area {
+            let [x, y, z] = world(at);
+            self.add(|s, step| s.observe_block(step, PLAYER, x, y, z));
+        }
+        let step = self.step;
+        self.wait(1);
+        let screens = case.containers.iter().map(|&at| self.open(at)).collect();
+        Look { step, screens }
+    }
+
+    /// Opens the screen of a container with an empty hand, and closes it again.
+    fn open(&mut self, at: Pos) -> [u64; 2] {
+        let [x, y, z] = world(at);
+        self.console(&format!("clear {PLAYER}"));
+        self.wait(SETTLE);
+        let from = self.step;
+        self.add(|s, step| s.at(step, PLAYER, Action::Use(x, y, z, Face::Up)));
+        self.wait(SETTLE);
+        let to = self.step;
+        self.add(|s, step| s.at(step, PLAYER, Action::CloseMenu));
+        self.wait(1);
+        [from, to]
+    }
+
+    /// Does one step of the case.
+    pub(crate) fn act(&mut self, action: &Value) {
+        let number = |key: &str| action[key].as_u64().unwrap();
+        match action["do"].as_str().unwrap() {
+            "step" => self.wait(number("ticks").div_ceil(TICKS_PER_STEP)),
+            "random" => {
+                self.console("gamerule random_tick_speed 4096");
+                self.wait(RANDOM);
+                self.console("gamerule random_tick_speed 0");
+            }
+            "break" => {
+                let [x, y, z] = world(pos(&action["at"]));
+                self.add(|s, step| s.at(step, PLAYER, Action::StartDig(x, y, z)));
+            }
+            "use" => {
+                let item = action["item"].as_str().unwrap();
+                self.console(&format!("clear {PLAYER}"));
+                self.console(&format!("give {PLAYER} {item}"));
+                self.wait(SETTLE);
+                let [x, y, z] = world(pos(&action["against"]));
+                let face = face(action["face"].as_str().unwrap());
+                self.add(|s, step| s.at(step, PLAYER, Action::Use(x, y, z, face)));
+            }
+            other => panic!("unknown step {other}"),
+        }
+    }
+}
+
+fn face(name: &str) -> Face {
+    match name {
+        "down" => Face::Down,
+        "up" => Face::Up,
+        "north" => Face::North,
+        "south" => Face::South,
+        "west" => Face::West,
+        "east" => Face::East,
+        other => panic!("no face {other}"),
+    }
+}

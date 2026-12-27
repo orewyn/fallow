@@ -139,7 +139,7 @@ pub fn clone_blocks(
         ));
     }
     let rules = world_of(ctx, world)?;
-    check_size(ctx, rules, source)?;
+    check_size(ctx, rules, source, "area")?;
     let filter = BlockPredicate::of(ctx, request.options.filter)?;
     let source = Side::read(ctx, from, source)?;
     let target = Side::read(ctx, to, target)?;

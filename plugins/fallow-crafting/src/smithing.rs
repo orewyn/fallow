@@ -10,7 +10,9 @@ use serde::Deserialize;
 
 use crate::components::Components;
 use crate::report::Report;
-use crate::tags::{Names, Tags};
+use fallow_tags::Tags;
+
+use crate::tags::Names;
 
 const TRIM: &str = "minecraft:trim";
 const PROVIDES: &str = "minecraft:provides_trim_material";
@@ -143,9 +145,9 @@ impl Smithing {
             return None;
         };
         let fits = |r: &&Recipe| {
-            self.tags.any_holds(&r.template, template.id())
-                && self.tags.any_holds(&r.base, base.id())
-                && self.tags.any_holds(&r.addition, addition.id())
+            self.tags.any_holds(r.template.iter(), template.id())
+                && self.tags.any_holds(r.base.iter(), base.id())
+                && self.tags.any_holds(r.addition.iter(), addition.id())
         };
         self.recipes
             .values()
