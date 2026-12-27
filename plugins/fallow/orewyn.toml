@@ -2441,6 +2441,7 @@ request = [
     "host:clients/read",
     "host:display/write",
     "host:entities/any",
+    "host:instance/manage",
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
