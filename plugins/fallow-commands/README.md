@@ -115,7 +115,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - The instance does not save teams, so they are gone after it stops ([orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).
 - `/team join` and `/team leave` take players who are online and entities, not other names.
-- `/team modify` has no `deathMessageVisibility`.
+- `/team modify` has no `deathMessageVisibility`, and the client does not complete its options and values ([orewyn#2397](https://github.com/orewyn/orewyn/issues/2397)).
 - `/team list` and `/team empty` see a `join` or `leave` only from the next tick.
 - After a change from another plugin or a restart of this one, a change with `/team modify` drops the colours of the other texts of that team ([orewyn#2395](https://github.com/orewyn/orewyn/issues/2395)).
 

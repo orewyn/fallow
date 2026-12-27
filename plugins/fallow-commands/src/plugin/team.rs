@@ -28,20 +28,6 @@ fn executor(cmd: &Command) -> Result<Entity, Error> {
         .ok_or_else(|| Error::new("An entity is required to run this command here"))
 }
 
-impl TeamCommand {
-    fn change(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        team: &str,
-        setting: TeamSetting<'_>,
-    ) -> Result<(), Error> {
-        let answer = self.teams.modify(ctx, team, setting)?;
-        answered(ctx, cmd, answer);
-        Ok(())
-    }
-}
-
 #[allow(
     clippy::needless_pass_by_value,
     reason = "a command takes its entities by value"
@@ -111,101 +97,19 @@ impl TeamCommand {
         Ok(())
     }
 
-    #[orewyn::command("team modify <team:word> displayName <name:component>", level = 2)]
-    fn title(&mut self, ctx: &mut Ctx, cmd: &Command, team: &str, name: &str) -> Result<(), Error> {
-        self.change(ctx, cmd, team, TeamSetting::Title(name))
-    }
-
-    #[orewyn::command("team modify <team:word> prefix <prefix:component>", level = 2)]
-    fn prefix(
+    #[orewyn::command("team modify <team:word> <option:word> <value:text>", level = 2)]
+    fn modify(
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
         team: &str,
-        prefix: &str,
-    ) -> Result<(), Error> {
-        self.change(ctx, cmd, team, TeamSetting::Prefix(prefix))
-    }
-
-    #[orewyn::command("team modify <team:word> suffix <suffix:component>", level = 2)]
-    fn suffix(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        team: &str,
-        suffix: &str,
-    ) -> Result<(), Error> {
-        self.change(ctx, cmd, team, TeamSetting::Suffix(suffix))
-    }
-
-    #[orewyn::command(
-        "team modify <team:word> color \
-         <color:reset|black|dark_blue|dark_green|dark_aqua|dark_red|dark_purple|gold|gray|\
-         dark_gray|blue|green|aqua|red|light_purple|yellow|white>",
-        level = 2
-    )]
-    fn color(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        team: &str,
-        color: &str,
-    ) -> Result<(), Error> {
-        self.change(ctx, cmd, team, TeamSetting::Color(color))
-    }
-
-    #[orewyn::command("team modify <team:word> friendlyFire <allowed:bool>", level = 2)]
-    fn friendly_fire(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        team: &str,
-        allowed: bool,
-    ) -> Result<(), Error> {
-        self.change(ctx, cmd, team, TeamSetting::FriendlyFire(allowed))
-    }
-
-    #[orewyn::command(
-        "team modify <team:word> seeFriendlyInvisibles <allowed:bool>",
-        level = 2
-    )]
-    fn see_invisible(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        team: &str,
-        allowed: bool,
-    ) -> Result<(), Error> {
-        self.change(ctx, cmd, team, TeamSetting::SeeInvisible(allowed))
-    }
-
-    #[orewyn::command(
-        "team modify <team:word> nametagVisibility \
-         <value:never|hideForOtherTeams|hideForOwnTeam|always>",
-        level = 2
-    )]
-    fn name_tags(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        team: &str,
+        option: &str,
         value: &str,
     ) -> Result<(), Error> {
-        self.change(ctx, cmd, team, TeamSetting::NameTags(value))
-    }
-
-    #[orewyn::command(
-        "team modify <team:word> collisionRule <value:always|never|pushOtherTeams|pushOwnTeam>",
-        level = 2
-    )]
-    fn collision(
-        &mut self,
-        ctx: &mut Ctx,
-        cmd: &Command,
-        team: &str,
-        value: &str,
-    ) -> Result<(), Error> {
-        self.change(ctx, cmd, team, TeamSetting::Collision(value))
+        let setting = TeamSetting::parse(option, value)?;
+        let answer = self.teams.modify(ctx, team, setting)?;
+        answered(ctx, cmd, answer);
+        Ok(())
     }
 }
 

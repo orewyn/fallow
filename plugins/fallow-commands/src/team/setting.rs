@@ -7,7 +7,27 @@ use orewyn::scoreboard::{Team, Who};
 
 use super::{TeamAnswer, TeamStore, shown};
 
-/// One option of `/team modify`, as typed.
+/// The colours of `color`, apart from `reset`.
+const COLORS: [&str; 16] = [
+    "black",
+    "dark_blue",
+    "dark_green",
+    "dark_aqua",
+    "dark_red",
+    "dark_purple",
+    "gold",
+    "gray",
+    "dark_gray",
+    "blue",
+    "green",
+    "aqua",
+    "red",
+    "light_purple",
+    "yellow",
+    "white",
+];
+
+/// One option of `/team modify`.
 #[derive(Debug, Clone, Copy)]
 pub enum TeamSetting<'a> {
     /// `displayName <component>`.
@@ -16,16 +36,53 @@ pub enum TeamSetting<'a> {
     Prefix(&'a str),
     /// `suffix <component>`.
     Suffix(&'a str),
-    /// `color <color>`, with `reset` for none.
+    /// `color <color>`, empty for `reset`.
     Color(&'a str),
     /// `friendlyFire <bool>`.
     FriendlyFire(bool),
     /// `seeFriendlyInvisibles <bool>`.
     SeeInvisible(bool),
-    /// `nametagVisibility <value>`.
-    NameTags(&'a str),
-    /// `collisionRule <value>`.
-    Collision(&'a str),
+    /// `nametagVisibility <value>`: who sees the tags.
+    NameTags(Who),
+    /// `collisionRule <value>`: whom the members push.
+    Collision(Who),
+}
+
+impl<'a> TeamSetting<'a> {
+    /// Reads an option and its value as vanilla writes them. They are words here, as a
+    /// command of a plugin has no words with capitals.
+    ///
+    /// # Errors
+    ///
+    /// When there is no such option, or it takes no such value.
+    pub fn parse(option: &str, value: &'a str) -> Result<Self, Error> {
+        let wrong = || Error::from(format!("Incorrect argument for command: {option} {value}"));
+        let flag = || value.parse::<bool>().map_err(|_| wrong());
+        Ok(match option {
+            "displayName" => Self::Title(value),
+            "prefix" => Self::Prefix(value),
+            "suffix" => Self::Suffix(value),
+            "color" if value == "reset" => Self::Color(""),
+            "color" if COLORS.contains(&value) => Self::Color(value),
+            "friendlyFire" => Self::FriendlyFire(flag()?),
+            "seeFriendlyInvisibles" => Self::SeeInvisible(flag()?),
+            "nametagVisibility" => Self::NameTags(match value {
+                "always" => Who::Everyone,
+                "never" => Who::Nobody,
+                "hideForOtherTeams" => Who::OwnTeam,
+                "hideForOwnTeam" => Who::OtherTeams,
+                _ => return Err(wrong()),
+            }),
+            "collisionRule" => Self::Collision(match value {
+                "always" => Who::Everyone,
+                "never" => Who::Nobody,
+                "pushOtherTeams" => Who::OtherTeams,
+                "pushOwnTeam" => Who::OwnTeam,
+                _ => return Err(wrong()),
+            }),
+            _ => return Err(wrong()),
+        })
+    }
 }
 
 fn unchanged(why: &str) -> Error {
@@ -41,23 +98,23 @@ fn change<T: PartialEq>(field: &mut T, to: T, why: &str) -> Result<(), Error> {
     Ok(())
 }
 
-/// Whom `nametagVisibility` shows the tags to, and vanilla's name of the value.
-fn name_tags(value: &str) -> (Who, &'static str) {
-    match value {
-        "never" => (Who::Nobody, "Never"),
-        "hideForOtherTeams" => (Who::OwnTeam, "Hide for other teams"),
-        "hideForOwnTeam" => (Who::OtherTeams, "Hide for own team"),
-        _ => (Who::Everyone, "Always"),
+/// Vanilla's name of a value of `nametagVisibility`.
+fn name_tags(who: Who) -> &'static str {
+    match who {
+        Who::Everyone => "Always",
+        Who::Nobody => "Never",
+        Who::OwnTeam => "Hide for other teams",
+        Who::OtherTeams => "Hide for own team",
     }
 }
 
-/// Whom `collisionRule` lets members push, and vanilla's name of the value.
-fn collision(value: &str) -> (Who, &'static str) {
-    match value {
-        "never" => (Who::Nobody, "Never"),
-        "pushOtherTeams" => (Who::OtherTeams, "Push other teams"),
-        "pushOwnTeam" => (Who::OwnTeam, "Push own team"),
-        _ => (Who::Everyone, "Always"),
+/// Vanilla's name of a value of `collisionRule`.
+fn collision(who: Who) -> &'static str {
+    match who {
+        Who::Everyone => "Always",
+        Who::Nobody => "Never",
+        Who::OtherTeams => "Push other teams",
+        Who::OwnTeam => "Push own team",
     }
 }
 
@@ -68,12 +125,12 @@ fn color(team: &mut Team, name: &str, value: &str) -> Result<Text, Error> {
         to.into(),
         "That team already has that color",
     )?;
-    Ok(if to.is_empty() {
+    Ok(if value.is_empty() {
         text!("Cleared the color for team ").then(shown(name, team))
     } else {
         text!("Updated the color for team ")
             .then(shown(name, team))
-            .then(text!(" to {to}"))
+            .then(text!(" to {value}"))
     })
 }
 
@@ -119,15 +176,15 @@ fn apply(team: &mut Team, name: &str, setting: TeamSetting<'_>, text: Text) -> R
             change(&mut team.see_invisible, on, &why)?;
             of(team, "Team ", after)
         }
-        TeamSetting::NameTags(value) => {
-            let (who, said) = name_tags(value);
+        TeamSetting::NameTags(who) => {
+            let said = name_tags(who);
             let why = "Nametag visibility is already that value";
             change(&mut team.name_tags, who, why)?;
             let after = format!(" is now \"{said}\"");
             of(team, "Nametag visibility for team ", &after)
         }
-        TeamSetting::Collision(value) => {
-            let (who, said) = collision(value);
+        TeamSetting::Collision(who) => {
+            let said = collision(who);
             let why = "Collision rule is already that value";
             change(&mut team.collision, who, why)?;
             let after = format!(" is now \"{said}\"");
