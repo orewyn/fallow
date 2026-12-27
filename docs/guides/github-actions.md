@@ -12,6 +12,8 @@ Pull requests and main are checked by [`check.yml`](../../.github/workflows/chec
 | Result | Passes when Lint and Tests of the change passed. The ruleset of main requires it, and no other job ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
 | Full suite | Every test, in the nightly run |
 
+A merge of documents that no test reads starts no job on main but Gate. The nightly run and the daily CodeQL scan do nothing when main has no new commit.
+
 Every test runs once a night on main, and when someone starts the workflow by hand, and not after a change ([ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md)). So a change that breaks a test of a crate or plugin that it did not touch shows in the next nightly run.
 
 The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft, or when the SDK changed how it extracts it.

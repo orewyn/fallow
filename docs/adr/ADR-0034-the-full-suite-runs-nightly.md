@@ -6,7 +6,7 @@ The account has 20 runners and often uses all of them. The full suite ran after 
 
 ## Decision
 
-GitHub Actions runs the full suite, on one runner, once a night on main, and when someone starts the workflow by hand. No pull request or merge runs it. A pull request runs the whole test suite of each crate and plugin that it changed, and of no other. This changes [ADR-0020](ADR-0020-only-the-tests-of-the-change-block-a-merge.md).
+GitHub Actions runs the full suite, on one runner, once a night on main, and when someone starts the workflow by hand. No pull request or merge runs it. A pull request runs the whole test suite of each crate and plugin that it changed, and of no other. This changes [ADR-0020](ADR-0020-only-the-tests-of-the-change-block-a-merge.md). A job that has nothing new to check does not run: a merge of documents that no test reads builds nothing on main, and the nightly run and the CodeQL scan skip a main without a new commit.
 
 ## Consequences
 
