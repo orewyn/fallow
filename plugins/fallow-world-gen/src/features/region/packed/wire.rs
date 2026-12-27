@@ -7,20 +7,8 @@ use alloc::vec::Vec;
 use super::PackedChunk;
 use crate::biome::ChunkBiomes;
 use crate::cache::Shareable;
-use crate::features::region::section::{SECTION, Section};
+use crate::features::region::section::Section;
 use crate::wire::{Reader, Writer};
-
-fn write_section(to: &mut Writer, section: &Section) {
-    let mut states = [0; SECTION];
-    section.unpack_into(&mut states);
-    to.runs(&states);
-}
-
-fn read_section(from: &mut Reader<'_>) -> Option<Section> {
-    let mut states = [0; SECTION];
-    from.runs(&mut states)?;
-    Some(Section::pack(&states))
-}
 
 impl Shareable for PackedChunk {
     fn to_bytes(&self) -> Vec<u8> {
@@ -33,7 +21,7 @@ impl Shareable for PackedChunk {
             worldgen_heights,
         } = self;
         let mut to = Writer::default();
-        to.list(sections.iter(), write_section);
+        to.list(sections.iter(), |to, section| section.write(to));
         biomes.write(&mut to);
         to.list(post_process.iter(), |to, pos| to.pos(*pos));
         to.list(block_entities.iter(), |to, (pos, data)| {
@@ -54,7 +42,7 @@ impl Shareable for PackedChunk {
 
     fn from_bytes(bytes: &[u8]) -> Option<Self> {
         let mut from = Reader(bytes);
-        let sections = from.list(read_section)?;
+        let sections = from.list(Section::read)?;
         let biomes = Arc::new(ChunkBiomes::read(&mut from)?);
         let post_process = from.list(Reader::pos)?;
         let block_entities = from.list(|from| Some((from.pos()?, from.compound()?)))?;
