@@ -26,6 +26,8 @@ A player gets what orewyn gives in a station that no plugin claims, but for thes
 - An enchanted book keeps the book's name, lore, custom data and repair cost, and drops its other components.
 - An enchanting button that has a cost but no enchantment to give is empty.
 
+[`tests/vanilla`](tests/vanilla) holds furnaces, blast furnaces, smokers and brewing stands to [recordings](../../docs/guides/recordings.md) of the vanilla server. No recording covers the other stations: the recorder has no player and reads only the stacks of containers.
+
 ## Run the plugin
 
 The plugin reads the vanilla data when it starts, so it needs raised limits. With the instance's limits it can trap at the start.

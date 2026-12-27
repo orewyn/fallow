@@ -19,7 +19,7 @@ orewyn is modular and does not have many vanilla features by default. Install al
 | [World generation](docs/design/plugins.md#the-generator) | The vanilla overworld, Nether and End |
 | [Growth](plugins/fallow-growth), [fire](plugins/fallow-fire), [copper](plugins/fallow-copper) | Crops, trees, decay, spreading fire and copper ageing |
 | [Animals](plugins/fallow-mobs) | Animals, fish and squid that appear, wander, follow food and swim |
-| [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals and the exits of end gateways |
+| [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, eyes of ender and the exits of end gateways |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
 | [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces, campfires, enchanting tables, smithing tables, anvils, beacons and conduits |
 | [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule` and `/weather` |

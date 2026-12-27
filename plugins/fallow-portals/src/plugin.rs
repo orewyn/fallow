@@ -38,6 +38,16 @@ impl Portals {
         self.rules.use_frame(ctx, level, at, player, item)
     }
 
+    #[orewyn::react("orewyn:player/use-item")]
+    fn throw(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerUseItem>) {
+        self.rules.use_item(ctx, r.event);
+    }
+
+    #[orewyn::located]
+    fn found(&mut self, ctx: &mut Ctx, reply: &Answer<Option<BlockPos>>) {
+        self.rules.located(ctx, reply);
+    }
+
     #[orewyn::react("orewyn:world/gateway")]
     fn gateway(&mut self, ctx: &mut Ctx, r: &Reaction<GatewayEntry>) {
         let began = self
@@ -58,8 +68,10 @@ impl Portals {
     }
 
     #[orewyn::timer]
-    fn seek(&mut self, ctx: &mut Ctx, _name: &str) {
-        if !self.rules.seek_exits(ctx)
+    fn timed(&mut self, ctx: &mut Ctx, name: &str) {
+        self.rules.fly(ctx, name);
+        if name == GATEWAYS
+            && !self.rules.seek_exits(ctx)
             && let Err(e) = ctx.cancel(GATEWAYS)
         {
             ctx.warn(format!("could not stop the timer: {e}"));

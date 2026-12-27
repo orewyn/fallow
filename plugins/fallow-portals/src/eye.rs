@@ -5,7 +5,7 @@ use orewyn::prelude::*;
 
 use crate::rules::{Portals, set};
 
-const EYE: &str = "minecraft:ender_eye";
+pub(crate) const EYE: &str = "minecraft:ender_eye";
 const FRAME: &str = "minecraft:end_portal_frame[";
 /// Vanilla's level events: an eye goes into a frame, and an end portal opens.
 const EYE_GOES_IN: i32 = 1503;

@@ -1,0 +1,11 @@
+{
+  "without": ["vanilla:crafting"],
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1},{Slot:2b,id:\"minecraft:stone\",count:64}]}"}
+  ],
+  "containers": [[0, 0, 0]],
+  "steps": [
+    {"do": "step", "ticks": 100},
+    {"do": "step", "ticks": 150}
+  ]
+}
