@@ -100,3 +100,29 @@ fn herds_appear_in_new_chunks() {
 fn fish_and_squid_appear_in_the_water() {
     appear_by_themselves(4, ["salmon", "squid"]);
 }
+
+#[test]
+fn a_hurt_wolf_and_its_pack_chase_and_bite_the_player() {
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .mobs("fallow:mobs")
+        .player("alice")
+        .watch_entities("alice")
+        .console(1, "gamemode survival alice")
+        .console(1, "give alice minecraft:snowball")
+        .console(2, "summon minecraft:wolf 4.5 64 0.5")
+        .console(2, "summon minecraft:wolf 4.5 64 5.5")
+        // East and down, at the first wolf.
+        .at(5, "alice", Action::UseItem(-90.0, 15.0))
+        .steps(400)
+        .assert(|view| {
+            let said = view.messages("alice");
+            let seen = view.entities("alice");
+            assert!(
+                said.iter()
+                    .any(|line| line.contains("death.attack.mob(alice,Wolf)")),
+                "{said:?} {seen:?}"
+            );
+        });
+}

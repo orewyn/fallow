@@ -9,6 +9,7 @@ use orewyn::chunks::paths::{FoundPath, PathQuery};
 
 use super::{Animal, Mind};
 
+mod anger;
 mod curl;
 mod eggs;
 mod family;
@@ -96,6 +97,8 @@ fn alone() -> MobSenses<'static> {
         target: None,
         forage: None,
         breaks_doors: false,
+        near: &[],
+        hurt_by: None,
     }
 }
 

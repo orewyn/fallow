@@ -171,6 +171,12 @@ impl NoiseBasedAquifer {
         global.fluid_type
     }
 
+    /// Whether the dimension's own fluid below the block is lava.
+    pub(super) fn lies_on_lava(&self, bx: i32, by: i32, bz: i32) -> bool {
+        let below = self.picker.compute_fluid(bx, by - 1, bz);
+        below.at(by - 1).is_lava()
+    }
+
     pub(super) fn decide(
         &mut self,
         bx: i32,
@@ -192,13 +198,7 @@ impl NoiseBasedAquifer {
             }
             return Cell::Block(fluid);
         }
-        if fluid.is_water()
-            && self
-                .picker
-                .compute_fluid(bx, by - 1, bz)
-                .at(by - 1)
-                .is_lava()
-        {
+        if fluid.is_water() && self.lies_on_lava(bx, by, bz) {
             self.set_schedule(true);
             return Cell::Block(fluid);
         }
