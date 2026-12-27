@@ -44,6 +44,8 @@ orewyn::export!(
     plugin::SetBlockCommand,
     plugin::TimeCommand,
     plugin::StopSoundCommand,
+    plugin::TeamCommand,
+    plugin::TeamMsgCommand,
     plugin::TeleportCommand,
     plugin::TickCommand,
     plugin::TellRawCommand,
@@ -73,6 +75,7 @@ mod sound;
 mod spawn;
 mod sprint;
 mod talk;
+mod team;
 mod teleport;
 mod tick;
 mod time;
@@ -99,6 +102,7 @@ pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::{set_spawn_point, set_world_spawn};
 pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
 pub use talk::{sender_name, tell_everyone, whisper};
+pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 pub use teleport::{Destination, teleport};
 pub use tick::{ask_tick, freeze_ticks, set_tick_rate, step_game, stop_step};
 pub use time::{add_time, ask_seed, ask_time, set_time, time_of};

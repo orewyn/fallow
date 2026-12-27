@@ -76,6 +76,8 @@ orewyn::export!(
     commands::StopSoundCommand,
     commands::TeleportCommand,
     commands::TickCommand,
+    commands::TeamCommand,
+    commands::TeamMsgCommand,
     commands::TellRawCommand,
     commands::GameRuleCommand,
     commands::SetWorldSpawnCommand,

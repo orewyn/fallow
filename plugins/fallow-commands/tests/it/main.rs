@@ -8,5 +8,6 @@ mod harm;
 mod random;
 mod rotate;
 mod spawn;
+mod team;
 mod tick;
 mod world;
