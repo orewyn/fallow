@@ -24,7 +24,7 @@ fn report(item: &str) -> Vec<u8> {
 }
 
 /// The anvil as the plugin fills it, with the reports of `items`.
-fn anvil(items: &[&str]) -> Enchanting {
+pub(crate) fn anvil(items: &[&str]) -> Enchanting {
     let mut anvil = Enchanting::default();
     for file in files("data/minecraft/enchantment") {
         let id = format!("minecraft:{}", file.trim_end_matches(".json"));

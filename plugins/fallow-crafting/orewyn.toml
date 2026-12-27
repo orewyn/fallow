@@ -28,6 +28,7 @@ request = [
 "minecraft:damaged_anvil" = ["forge"]
 "minecraft:enchanting_table" = ["enchant"]
 "minecraft:furnace" = ["smelt"]
+"minecraft:grindstone" = ["grind"]
 "minecraft:smithing_table" = ["smith"]
 "minecraft:smoker" = ["smelt"]
 "minecraft:soul_campfire" = ["smelt"]

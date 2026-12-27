@@ -3,6 +3,7 @@
 mod data;
 mod enchanting;
 mod grid;
+mod grind;
 mod recorded;
 mod rules;
 mod stations;
