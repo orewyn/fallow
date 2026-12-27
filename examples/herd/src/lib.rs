@@ -12,8 +12,8 @@ extern crate alloc;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use fallow_mobs::{Animal, Kind, PIG};
-use orewyn::mob_provider::{Minds, types};
+use fallow_mobs::{Animal, Kind, PIG, spawn_lists};
+use orewyn::mob_provider::{Minds, spawns, types};
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
@@ -44,6 +44,15 @@ impl Herd {}
 impl Herd {
     fn types(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
         Ok(types(&[GOLD_PIG.mob_type("pig")]))
+    }
+
+    fn spawns(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
+        // Where pigs appear by themselves as in vanilla. An empty list means none does.
+        let mut lists = spawn_lists();
+        for list in &mut lists {
+            list.mobs.retain(|mob| mob.kind == "pig");
+        }
+        Ok(spawns(&lists))
     }
 
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
