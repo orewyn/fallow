@@ -26,7 +26,7 @@ tasks:
   merge <number>        squash merge a pull request, unless main is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
-  bench-world-gen [--server fallow,vanilla,paper] [--parity --accept-eula] [--seeds N]
+  bench-world-gen [--server fallow,vanilla,paper,pumpkin] [--parity] [--accept-eula] [--seeds N]
                   [--first-seed N] [--size CHUNKS] [--orewyn DIR] [--generator ID]
                   [--generation-threads N] [--java-workers N]
                         pregenerate an overworld for each seed on each server and report

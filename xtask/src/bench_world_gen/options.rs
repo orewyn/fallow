@@ -13,6 +13,7 @@ pub(super) enum Server {
     Fallow,
     Vanilla,
     Paper,
+    Pumpkin,
 }
 
 impl Server {
@@ -21,14 +22,15 @@ impl Server {
             Self::Fallow => "fallow",
             Self::Vanilla => "vanilla",
             Self::Paper => "paper",
+            Self::Pumpkin => "pumpkin",
         }
     }
 
     fn parse(name: &str) -> Result<Self> {
-        [Self::Fallow, Self::Vanilla, Self::Paper]
+        [Self::Fallow, Self::Vanilla, Self::Paper, Self::Pumpkin]
             .into_iter()
             .find(|server| server.name() == name)
-            .with_context(|| format!("no server {name:?}: fallow, vanilla or paper"))
+            .with_context(|| format!("no server {name:?}: fallow, vanilla, paper or pumpkin"))
     }
 }
 
@@ -115,16 +117,15 @@ impl Options {
             "--size is an even number of chunks"
         );
         ensure!(self.seeds > 0, "--seeds is at least 1");
-        let java = self.servers.iter().any(|s| *s != Server::Fallow);
+        let java = |s: &Server| matches!(s, Server::Vanilla | Server::Paper);
         ensure!(
-            !java || self.accept_eula,
+            !self.servers.iter().any(java) || self.accept_eula,
             "the Java servers need the Minecraft EULA (https://aka.ms/MinecraftEULA); \
              pass --accept-eula to accept it"
         );
         ensure!(
-            !self.parity || (java && self.servers.contains(&Server::Fallow)),
-            "--parity compares fallow with a Java server: \
-             --server fallow,vanilla or fallow,paper"
+            !self.parity || (self.servers.len() > 1 && self.servers.contains(&Server::Fallow)),
+            "--parity compares fallow with other servers: --server fallow,vanilla"
         );
         Ok(())
     }
@@ -145,6 +146,7 @@ mod tests {
         let servers = both.map(|o| o.servers);
         assert_eq!(servers, Some(vec![Server::Fallow, Server::Paper]));
         assert!(parse("--server paper").is_none());
+        assert!(parse("--server fallow,pumpkin --parity").is_some());
         assert!(parse("--parity --accept-eula").is_none());
         assert!(parse("--server paper --parity --accept-eula").is_none());
         assert!(parse("--seeds 5 --size 64").is_some());

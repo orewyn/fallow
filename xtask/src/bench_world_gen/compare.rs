@@ -13,7 +13,7 @@ use crate::record::region::Defaults;
 use crate::record::version;
 use crate::sdk::sdk_checkout;
 
-/// The comparison of fallow with one Java server.
+/// The comparison of fallow with one other server.
 pub(super) struct Comparison {
     pub(super) server: Server,
     results: PathBuf,

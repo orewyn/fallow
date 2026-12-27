@@ -40,13 +40,17 @@ impl Defaults {
     fn text(&self, state: &Value) -> Result<String> {
         let name = match state {
             Value::String(_) => state,
-            _ => field(state, "id").or_else(|_| field(state, ""))?,
+            // Pumpkin still writes `Name` and `Properties`, the keys before 26.4.
+            _ => field(state, "id")
+                .or_else(|_| field(state, ""))
+                .or_else(|_| field(state, "Name"))?,
         };
         let Value::String(name) = name else {
             anyhow::bail!("a block without a name");
         };
         let mut properties = self.0.get(name).context("an unknown block")?.clone();
-        if let Ok(Value::Compound(saved)) = field(state, "properties") {
+        let saved = field(state, "properties").or_else(|_| field(state, "Properties"));
+        if let Ok(Value::Compound(saved)) = saved {
             for (key, value) in saved {
                 if let Value::String(value) = value {
                     properties.insert(key.clone(), value.clone());
