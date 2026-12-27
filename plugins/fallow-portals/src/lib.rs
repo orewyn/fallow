@@ -28,9 +28,9 @@ mod plugin;
 
 mod eye;
 mod flight;
+mod gateway;
 mod look;
 mod nearby;
-mod gateway;
 mod rules;
 mod throw;
 

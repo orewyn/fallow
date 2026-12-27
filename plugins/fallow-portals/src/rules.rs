@@ -7,8 +7,8 @@ use orewyn::blocks::Level;
 use orewyn::chunks::portal::{Cell, Shape, find, find_empty};
 use orewyn::prelude::*;
 
-use crate::throw::Throws;
 use crate::gateway::Search;
+use crate::throw::Throws;
 
 /// Vanilla's rules of portals.
 #[derive(Default)]
