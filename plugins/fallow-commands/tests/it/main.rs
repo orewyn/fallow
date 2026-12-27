@@ -3,4 +3,5 @@
 mod clone;
 mod commands;
 mod harm;
+mod rotate;
 mod world;
