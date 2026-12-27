@@ -18,6 +18,32 @@ extern crate self as fallow_commands;
 #[cfg(not(feature = "library"))]
 mod plugin;
 
+// A package of several plugins names each; `plugins/fallow` has its own list.
+#[cfg(not(feature = "library"))]
+orewyn::export!(
+    plugin::ClearCommand,
+    plugin::DefaultGameModeCommand,
+    plugin::DifficultyCommand,
+    plugin::EffectCommand,
+    plugin::FillCommand,
+    plugin::GameModeCommand,
+    plugin::GiveCommand,
+    plugin::MeCommand,
+    plugin::MsgCommand,
+    plugin::PlaySoundCommand,
+    plugin::SayCommand,
+    plugin::SeedCommand,
+    plugin::SetBlockCommand,
+    plugin::TimeCommand,
+    plugin::StopSoundCommand,
+    plugin::TeleportCommand,
+    plugin::TellRawCommand,
+    plugin::GameRuleCommand,
+    plugin::SetWorldSpawnCommand,
+    plugin::WeatherCommand,
+    plugin::WorldBorderCommand,
+);
+
 mod blocks;
 mod clear;
 mod difficulty;
