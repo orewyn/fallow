@@ -100,8 +100,8 @@ fn alone() -> MobSenses<'static> {
         forage: None,
         breaks_doors: false,
         near: &[],
-        riders: &[],
         hurt_by: None,
+        riders: &[],
     }
 }
 

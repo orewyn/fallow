@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bees, fish and squid want. They stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want. They stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps. A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -36,7 +36,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `bee`, `chicken`, `cod`, `cow`, `glow_squid`, `goat`, `mooshroom`, `pig`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
+The mobs are `armadillo`, `bat`, `bee`, `chicken`, `cod`, `cow`, `glow_squid`, `goat`, `mooshroom`, `pig`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
 
 ## Use the behaviours in your plugin
 
@@ -64,6 +64,7 @@ A type that your plugin does not list in `types` has no rules in your world: she
 
 ## What is missing
 
+- A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.
 - Monsters do not appear by themselves, and monsters and villagers stand still, in a world that names `fallow:mobs`. Keep `vanilla:mobs` if you need them ([#10](https://github.com/orewyn/fallow/issues/10), [#11](https://github.com/orewyn/fallow/issues/11)).
 - Bees do not sting and grow no crops ([#276](https://github.com/orewyn/fallow/issues/276)). orewyn runs the hives and villagers' trade ([#385](https://github.com/orewyn/fallow/issues/385), [#386](https://github.com/orewyn/fallow/issues/386)).
 - An angry wolf does not look angry, and a sitting wolf that is hurt stays sitting. Both need orewyn ([orewyn#2111](https://github.com/orewyn/orewyn/issues/2111), [orewyn#2291](https://github.com/orewyn/orewyn/issues/2291)).
