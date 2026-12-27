@@ -13,14 +13,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -33,11 +31,12 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /**
- * A Java agent that records chunks of the vanilla server, decorated in the order in which
- * fallow:world-gen serves them (src/provider/order.rs). Run it with record-chunks.sh.
+ * A Java agent that records chunks of the vanilla server, decorated in the order in which an
+ * instance decorates for one request: in tiles of 2 by 2 (src/provider/serve.rs). Run it with
+ * record-chunks.sh.
  *
- * <p>Argument: {@code order.rs,output,dimension,seed,x,z,side}. On the first server tick it takes
- * each chunk that the wanted ones depend on to the status {@code features}, one at a time, then
+ * <p>Argument: {@code output,dimension,seed,x,z,side}. On the first server tick it takes each
+ * chunk of the 3 by 3 around the wanted ones to the status {@code features}, one at a time, then
  * post-processes the wanted chunks as vanilla does before a player sees them, writes every block
  * of them and stops the server.
  */
@@ -105,22 +104,21 @@ final class Recording {
     private Recording() {}
 
     static void record(MinecraftServer server, String[] asked) throws Exception {
-        ServerLevel level = server.getLevel(switch (asked[2]) {
+        ServerLevel level = server.getLevel(switch (asked[1]) {
             case "nether" -> Level.NETHER;
             case "end" -> Level.END;
             default -> Level.OVERWORLD;
         });
-        int x = Integer.parseInt(asked[4]);
-        int z = Integer.parseInt(asked[5]);
-        int side = Integer.parseInt(asked[6]);
+        int x = Integer.parseInt(asked[3]);
+        int z = Integer.parseInt(asked[4]);
+        int side = Integer.parseInt(asked[5]);
         List<ChunkPos> wanted = new ArrayList<>();
         for (int dx = 0; dx < side; dx++) {
             for (int dz = 0; dz < side; dz++) {
                 wanted.add(new ChunkPos(x + dx, z + dz));
             }
         }
-        int[] turns = turns(Path.of(asked[0]));
-        for (ChunkPos pos : order(turns, wanted)) {
+        for (ChunkPos pos : order(wanted)) {
             if (level.getChunkSource().getChunk(pos.x(), pos.z(), ChunkStatus.FEATURES, false) != null) {
                 throw new IllegalStateException("vanilla had decorated " + pos + " out of order");
             }
@@ -137,56 +135,39 @@ final class Recording {
         for (ChunkPos pos : wanted) {
             level.getChunk(pos.x(), pos.z()).postProcessGeneration(level);
         }
-        try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(Path.of(asked[1])))) {
+        try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(Path.of(asked[0])))) {
             out.println("# Vanilla 26.4.1, recorded by reference/record-chunks.sh.");
             out.println("# Do not edit: record again.");
-            out.println("seed " + asked[3]);
-            out.println("turns " + Arrays.toString(turns).replaceAll("[\\[\\] ]", ""));
+            out.println("seed " + asked[2]);
             for (ChunkPos pos : wanted) {
                 write(out, level.getChunk(pos.x(), pos.z()), level.getMinY(), level.getHeight());
             }
         }
     }
 
-    /** The TURNS table of order.rs: the turn of each colour. */
-    private static int[] turns(Path source) throws Exception {
-        var table = Pattern.compile("TURNS: \\[u8; \\d+] = \\[([^\\]]+)]").matcher(Files.readString(source));
-        if (!table.find()) {
-            throw new IllegalStateException("no TURNS table in " + source);
-        }
-        return Arrays.stream(table.group(1).split(",")).map(String::trim).filter(t -> !t.isEmpty())
-                .mapToInt(Integer::parseInt).toArray();
-    }
-
-    private static int turn(int[] turns, ChunkPos pos) {
-        int period = (int) Math.sqrt(turns.length);
-        return turns[Math.floorMod(pos.x(), period) * period + Math.floorMod(pos.z(), period)];
-    }
-
-    /** Every chunk that the wanted ones depend on, by turn, as order.rs has it. */
-    private static List<ChunkPos> order(int[] turns, List<ChunkPos> wanted) {
-        List<ChunkPos> open = new ArrayList<>();
+    /**
+     * The 3 by 3 chunks around each wanted one, in tiles of 2 by 2 from their north-west corner:
+     * first the tiles of even columns and rows, then those of odd rows, of odd columns, and of
+     * both. In a tile the chunks go x then z.
+     */
+    private static List<ChunkPos> order(List<ChunkPos> wanted) {
+        Set<ChunkPos> around = new HashSet<>();
         for (ChunkPos pos : wanted) {
-            open.addAll(square(pos, 1));
-        }
-        Set<ChunkPos> seen = new LinkedHashSet<>();
-        while (!open.isEmpty()) {
-            ChunkPos next = open.removeLast();
-            if (seen.add(next)) {
-                square(next, 2).stream().filter(p -> turn(turns, p) < turn(turns, next)).forEach(open::add);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    around.add(new ChunkPos(pos.x() + dx, pos.z() + dz));
+                }
             }
         }
-        return seen.stream().sorted(Comparator.<ChunkPos>comparingInt(p -> turn(turns, p))
-                .thenComparingInt(ChunkPos::x).thenComparingInt(ChunkPos::z)).toList();
-    }
-
-    private static List<ChunkPos> square(ChunkPos pos, int radius) {
-        List<ChunkPos> out = new ArrayList<>();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                out.add(new ChunkPos(pos.x() + dx, pos.z() + dz));
-            }
-        }
+        int west = around.stream().mapToInt(ChunkPos::x).min().orElseThrow();
+        int north = around.stream().mapToInt(ChunkPos::z).min().orElseThrow();
+        List<ChunkPos> out = new ArrayList<>(around);
+        out.sort(Comparator.<ChunkPos>comparingInt(pos -> (pos.x() - west) / 2 % 2)
+                .thenComparingInt(pos -> (pos.z() - north) / 2 % 2)
+                .thenComparingInt(pos -> (pos.x() - west) / 2)
+                .thenComparingInt(pos -> (pos.z() - north) / 2)
+                .thenComparingInt(ChunkPos::x)
+                .thenComparingInt(ChunkPos::z));
         return out;
     }
 

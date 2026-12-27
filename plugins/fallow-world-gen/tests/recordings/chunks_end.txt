@@ -1,7 +1,6 @@
 # Vanilla 26.4.1, recorded by reference/record-chunks.sh.
 # Do not edit: record again.
 seed 4242
-turns 0,1,2,4,5,3,7,6,8
 chunk 80 -76 0
 state minecraft:air
 state minecraft:end_stone

@@ -1,8 +1,6 @@
 //! One animal from tick to tick: its goals, the path that it walks and where its head points.
 
-use orewyn::chunks::mobs::{
-    MobAction, MobAttack, MobLooks, MobMind, MobSenses, MobTarget, MobWorld,
-};
+use orewyn::chunks::mobs::{MobAction, MobAttack, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
@@ -11,6 +9,7 @@ use super::anger::Jaws;
 use super::curl::Curling;
 use super::goal_set::Goals;
 use super::grudge::Grudge;
+use super::guard::Watch;
 use super::head::Head;
 use super::hop::Hop;
 use super::lay::Lay;
@@ -18,6 +17,7 @@ use super::leash;
 use super::way::Path;
 use super::{Body, SEEN};
 
+mod fight;
 mod spawn;
 
 /// The mind of one animal.
@@ -38,6 +38,10 @@ pub struct Mind {
     jaws: Jaws,
     /// Whom one that fights back is angry at.
     grudge: Option<Grudge>,
+    /// What one that guards its young goes for of itself.
+    guard: Option<Watch>,
+    /// Whether one that rears up last said that it stands.
+    standing: Option<bool>,
     age: u32,
     /// Spreads the mobs over the two kinds of ticks.
     spread: u32,
@@ -60,8 +64,10 @@ impl Mind {
         self.body.walking = self.path.is_some();
         self.body.see(senses.feet, senses.players);
         (self.body.baby, self.body.in_love) = (senses.baby, senses.in_love);
-        // One that rolls up runs from its surroundings only, not from who hits it.
-        self.body.hurt = senses.hurt && !(self.curling.is_some() && senses.attacked);
+        // One that rolls up, and a grown one that guards its young, runs from its
+        // surroundings only, not from who hits it.
+        let stays = self.curling.is_some() || (self.guard.is_some() && !senses.baby);
+        self.body.hurt = senses.hurt && !(stays && senses.attacked);
         (self.body.sitting, self.body.owner) = (senses.sitting, senses.owner);
         self.body.target = senses.target;
         self.body.mate = None;
@@ -71,7 +77,7 @@ impl Mind {
             let far: f64 = (0..3).map(|i| (at[i] - feet[i]) * (at[i] - feet[i])).sum();
             far <= SEEN * SEEN
         };
-        if senses.baby || senses.in_love {
+        if senses.baby || senses.in_love || self.guard.is_some() {
             let others = senses.peers.iter().filter(|p| p.id != senses.id);
             self.body.peers.extend(others.filter(|p| near(p.feet)));
         }
@@ -136,11 +142,8 @@ impl MobMind for Mind {
         let mate = self.body.mate.take();
         let lays = self.shed(&senses);
         let bites = self.jaws.tick(&self.body, senses.size);
-        let random = &mut self.body.random;
-        let target = self
-            .grudge
-            .as_mut()
-            .map_or(MobTarget::Keep, |g| g.tick(&senses, random));
+        let target = self.target(&senses);
+        let looks = self.rear();
         MobAction {
             door: None,
             target,
@@ -158,8 +161,11 @@ impl MobMind for Mind {
             jet: None,
             curl,
             fuse: None,
-            looks: MobLooks::default(),
+            looks,
             throws: false,
+            take: None,
+            throw_item: None,
+            answer: None,
         }
     }
 }

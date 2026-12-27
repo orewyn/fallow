@@ -66,10 +66,6 @@ impl<T> OnceLock<T> {
         Self(Once::new())
     }
 
-    pub(crate) fn get(&self) -> Option<&T> {
-        self.0.get()
-    }
-
     pub(crate) fn get_or_init(&self, make: impl FnOnce() -> T) -> &T {
         self.0.call_once(make)
     }

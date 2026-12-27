@@ -20,6 +20,20 @@ pub mod alone;
 mod new;
 mod undecorated;
 
+/// The 3 by 3 chunks around a chunk, in the order in which an instance decorates them for that
+/// chunk alone: tiles of 2 by 2 from the north-west, and x then z in a tile.
+const LONE: [(i32, i32); 9] = [
+    (-1, -1),
+    (-1, 0),
+    (0, -1),
+    (0, 0),
+    (-1, 1),
+    (0, 1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+];
+
 /// The library of each data directory: the block states, the tags and the features read so
 /// far depend only on the files, so the worlds of every worker and seed share them.
 static LIBRARIES: crate::shared::Shared<PathBuf, Library> = crate::shared::Shared::new();
@@ -119,12 +133,9 @@ impl FeatureWorld {
                 self.ensure_terrain((cx + dx, cz + dz))?;
             }
         }
-        // X outside, z inside: the order in which the vanilla server's chunks match. Blobs that
-        // cross a chunk border depend on which chunk decorates first.
-        for dx in -1..=1 {
-            for dz in -1..=1 {
-                self.decorate_chunk(cx + dx, cz + dz)?;
-            }
+        // Blobs that cross a chunk border depend on which chunk decorates first.
+        for (dx, dz) in LONE {
+            self.decorate_chunk(cx + dx, cz + dz)?;
         }
         // Every chunk that writes into this one has decorated, so it is promoted to full.
         promote(&mut self.region, (cx, cz));

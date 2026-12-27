@@ -177,3 +177,44 @@ fn a_bee_takes_the_nectar_of_a_flower_into_a_hive() {
             assert!(last.is_some_and(|step| step < LAST), "{last:?}");
         });
 }
+
+/// A player in survival, a polar bear and, when `cub`, its cub.
+fn bear(cub: bool) -> Scenario {
+    let scenario = Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .mobs("fallow:mobs")
+        .player("alice")
+        .watch_entities("alice")
+        .console(1, "gamemode survival alice")
+        .console(2, "summon minecraft:polar_bear 7.5 64 0.5");
+    if cub {
+        scenario.console(2, "summon minecraft:polar_bear 7.5 64 2.5 {Age:-24000}")
+    } else {
+        scenario
+    }
+}
+
+#[test]
+fn a_polar_bear_attacks_a_player_near_its_cub() {
+    bear(true).steps(400).assert(|view| {
+        let said = view.messages("alice");
+        assert!(
+            said.iter()
+                .any(|line| line.contains("death.attack.mob(alice,Polar Bear)")),
+            "{said:?} {:?}",
+            view.entities("alice")
+        );
+    });
+}
+
+#[test]
+fn a_polar_bear_without_a_cub_leaves_a_player_alone() {
+    bear(false).steps(400).assert(|view| {
+        let said = view.messages("alice");
+        assert!(
+            !said.iter().any(|line| line.contains("death.attack")),
+            "{said:?}"
+        );
+    });
+}

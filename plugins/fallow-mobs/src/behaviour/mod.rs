@@ -16,6 +16,7 @@ mod goal_set;
 mod graze;
 mod ground;
 mod grudge;
+mod guard;
 mod head;
 mod home;
 mod hop;
@@ -37,6 +38,7 @@ mod way;
 
 pub use fish::FishMind;
 pub use flit::FlitMind;
+pub use guard::Guard;
 pub use mind::Mind;
 pub use pack::call_packs;
 pub use squid::SquidMind;
@@ -83,6 +85,9 @@ pub struct Animal {
     pub curls: bool,
     /// What a rabbit does that the others do not.
     pub hare: Option<Hare>,
+    /// What one that guards its young does. It only panics at whoever hurts it while it is a
+    /// baby, and a grown one does not call others unless a baby is hurt.
+    pub guards: Option<Guard>,
 }
 
 /// A rabbit hops, runs from players and follows no grown one.
@@ -101,6 +106,8 @@ pub struct Hare {
 pub struct Fights {
     /// The `attack_damage` attribute.
     pub damage: f32,
+    /// The speed modifier of running after its target.
+    pub chase: f32,
     /// The `max_health` of a tamed one.
     pub tamed_health: f32,
 }

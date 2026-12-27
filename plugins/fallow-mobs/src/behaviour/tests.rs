@@ -14,6 +14,7 @@ mod curl;
 mod eggs;
 mod family;
 mod graze;
+mod guard;
 mod hare;
 
 const ANIMAL: Animal = Animal {
@@ -30,6 +31,7 @@ const ANIMAL: Animal = Animal {
     feeds: &["minecraft:wheat"],
     lays: false,
     hare: None,
+    guards: None,
     tamed_by: None,
     curls: false,
     grazes: false,
@@ -100,8 +102,11 @@ fn alone() -> MobSenses<'static> {
         forage: None,
         breaks_doors: false,
         near: &[],
-        hurt_by: None,
         riders: &[],
+        clicked: None,
+        held: None,
+        items: &[],
+        hurt_by: None,
     }
 }
 

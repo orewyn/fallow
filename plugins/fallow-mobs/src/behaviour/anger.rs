@@ -12,13 +12,18 @@ use super::{Body, Wanted};
 const COOLDOWN: u32 = 20;
 /// How far past its own box it reaches to the sides.
 const REACH: f64 = 0.828_285_7;
+/// How near its target one that rears up starts to wait for its bite, past a player's width.
+const REARS_WITHIN: f64 = 3.0;
+/// The ticks before a bite for which it stands.
+const REARS_FOR: u32 = 10;
 /// The half width and the height of a player.
 const PLAYER: [f64; 2] = [0.3, 1.8];
 /// A player's eyes are this high.
 const EYES: f64 = 1.62;
 
-#[derive(Default)]
-pub(super) struct Attack;
+pub(super) struct Attack {
+    pub(super) speed: f32,
+}
 
 impl Goal<Body> for Attack {
     fn flags(&self) -> Flags {
@@ -52,7 +57,7 @@ impl Goal<Body> for Attack {
             return;
         };
         body.look = Some([at[0], at[1] + EYES, at[2]]);
-        body.wanted = Some(Wanted::Follow(at, 1.0));
+        body.wanted = Some(Wanted::Follow(at, self.speed));
     }
 }
 
@@ -60,12 +65,32 @@ impl Goal<Body> for Attack {
 #[derive(Default)]
 pub(super) struct Jaws {
     wait: u32,
+    /// It rears up before it bites: the wait runs only near its target.
+    rears: bool,
 }
 
 impl Jaws {
+    pub(super) fn new(rears: bool) -> Self {
+        Self { wait: 0, rears }
+    }
+
+    /// Whether it stands on its hind legs, after the [`tick`](Self::tick) of this tick.
+    pub(super) fn rearing(&self, body: &Body) -> bool {
+        self.rears && self.wait <= REARS_FOR && Self::near(body)
+    }
+
+    fn near(body: &Body) -> bool {
+        let near = 2.0 * PLAYER[0] + REARS_WITHIN;
+        let target = body.target.filter(|_| body.attacking);
+        target.is_some_and(|at| body.distance_sq(at) < near * near)
+    }
+
     /// Whether a mob of the `size` bites in this tick.
     pub(super) fn tick(&mut self, body: &Body, size: [f32; 3]) -> bool {
         self.wait = self.wait.saturating_sub(1);
+        if self.rears && !Self::near(body) {
+            self.wait = COOLDOWN;
+        }
         let [width, height, _] = size.map(f64::from);
         let Some(at) = body.target.filter(|_| body.attacking && self.wait == 0) else {
             return false;
@@ -76,7 +101,8 @@ impl Jaws {
             && (at[2] - feet[2]).abs() < near
             && at[1] < feet[1] + height
             && feet[1] < at[1] + PLAYER[1];
-        if reaches {
+        // One that rears up and waited in vain waits again.
+        if reaches || (self.rears && self.wait == 0) {
             self.wait = COOLDOWN;
         }
         reaches

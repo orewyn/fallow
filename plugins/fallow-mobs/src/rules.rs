@@ -2,6 +2,7 @@
 //! graze and lay. orewyn keeps the bodies, and does what these say.
 
 use alloc::string::ToString;
+use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{Breeding, Grazing, Laying, MobRules, Shearing, Taming};
 
@@ -64,5 +65,6 @@ pub(crate) fn of(animal: Animal, name: &str) -> MobRules {
         shearing: shearing(name),
         grazing: animal.grazes.then_some(GRAZING),
         laying: animal.lays.then(|| laying(name)).flatten(),
+        gear: Vec::new(),
     }
 }

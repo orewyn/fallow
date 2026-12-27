@@ -13,16 +13,16 @@ It holds the vanilla world generator. It is `no_std` on the orewyn SDK. A plugin
 
 ## Run it
 
-Until the copies of the generator share their work ([#103](https://github.com/orewyn/fallow/issues/103)), set `tick.generation-threads = 1` for a world of `fallow:world-gen`: four threads take four times the CPU and 2.7 times the memory of one, and are slower ([numbers](../../docs/design/plugins.md#the-generator)). The setting also limits the threads that light chunks.
+Each generation thread takes its share of the work ([numbers](../../docs/design/plugins.md#the-generator)).
 
 ## Use it from another plugin
 
-`contract::Generators` is the whole generator behind `orewyn:world-gen/api`; hand the four functions of the contract on to it, as [the plugin](src/plugin.rs) does. Its parts are public too: `terrain::TerrainGenerator`, `provider::VanillaGenerator` and `features::FeatureWorld`. The plugin needs the permission `host:vanilla-data/read`.
+`contract::Generators` is the whole generator behind `orewyn:world-gen/api`; hand the four functions of the contract on to it, and `generate_tile` of `orewyn:world-gen/tiles`, as [the plugin](src/plugin.rs) does. Its parts are public too: `terrain::TerrainGenerator`, `provider::VanillaGenerator` and `features::FeatureWorld`. The plugin needs the permission `host:vanilla-data/read`.
 
-The copies of the plugin, one for each generation thread, share what they compute. `Generators::sharing` takes a `cache::Cache` for that; [the plugin](src/plugin.rs) implements it with `orewyn::cache`, which needs `host:cache/use`. Without it each copy computes its own.
+A chunk takes three steps: `carvers`, `features`, which also writes into the chunks around, and `full`. The instance asks for the `features` step in tiles of up to 2 by 2 chunks, and one call decorates a tile. What an unfinished chunk carries from one step to the next is saved with it. [`Served`](src/provider/serve.rs) takes chunks through the steps in memory, as the instance does.
 
 ## Vanilla recordings
 
-The tests compare the generator, block for block, with the chunks in [`tests/recordings/`](tests/recordings/), which record what a Minecraft 26.4.1 world holds when its chunks are decorated in the order of [`order.rs`](src/provider/order.rs). After a change to that order, or to record other chunks, run [`reference/record-chunks.sh`](reference/record-chunks.sh).
+The tests compare the generator, block for block, with the chunks in [`tests/recordings/`](tests/recordings/), which record what a Minecraft 26.4.1 world holds when its chunks are decorated in the order in which an instance decorates chunks asked for together: tiles of 2 by 2 in four turns, and x then z in a tile. After a change to that order, or to record other chunks, run [`reference/record-chunks.sh`](reference/record-chunks.sh).
 
 Without `data/vanilla` the tests fail: `cargo xtask check` extracts it first.

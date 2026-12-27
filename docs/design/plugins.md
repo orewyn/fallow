@@ -40,7 +40,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what orewyn still does.
 
-[`fallow-mobs`](../../plugins/fallow-mobs) runs the minds of the animals, bats, bees, fish and squid for each world with `mobs = "fallow:mobs"`, in place of `vanilla:mobs`, and each `fallow:mobs/<name>` turns one on ([ADR-0023](../adr/ADR-0023-each-mob-is-switched-by-a-plugin-of-its-own.md)); the plugin also lists which animals appear where, in place of the lists of the vanilla data ([ADR-0024](../adr/ADR-0024-the-spawn-lists-are-tables-of-the-part.md)). Monsters do not appear by themselves there, monsters and villagers stand still, and orewyn keeps the spawn cycle, the hives and the trade of villagers. The plugin also gives the rules of breeding, taming, shearing, grazing and laying, and orewyn keeps the bodies that they change ([ADR-0037](../adr/ADR-0037-the-rules-of-bodies-are-data-of-the-mob-types.md)). A bogged and a snow golem have a shearing rule and no mind.
+[`fallow-mobs`](../../plugins/fallow-mobs) runs the minds of the animals, bats, bees, fish and squid for each world with `mobs = "fallow:mobs"`, in place of `vanilla:mobs`, and each `fallow:mobs/<name>` turns one on ([ADR-0023](../adr/ADR-0023-each-mob-is-switched-by-a-plugin-of-its-own.md)); the plugin also lists which animals appear where, in place of the lists of the vanilla data ([ADR-0024](../adr/ADR-0024-the-spawn-lists-are-tables-of-the-part.md)). Monsters do not appear by themselves there, monsters and villagers stand still, and orewyn keeps the spawn cycle, the hives and the trade of villagers. The plugin also gives the rules of breeding, taming, shearing, grazing and laying, and orewyn keeps the bodies that they change ([ADR-0037](../adr/ADR-0037-the-rules-of-bodies-are-data-of-the-mob-types.md)). A bogged and a snow golem have a shearing rule and no mind. orewyn picks no target for these mobs, so the minds do: whoever hurt them, and for a polar bear a player near its cub and a fox.
 
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what orewyn still does.
 
@@ -80,23 +80,14 @@ generator = "fallow:world-gen"
 spawn = [0.5, 80.0, 0.5]
 ```
 
-One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. Its copies, one for each generation thread, share undecorated chunks and decorations in orewyn's cache, so that one of them computes each ([ADR-0014](../adr/ADR-0014-the-copies-of-the-generator-share-their-chunks.md)).
+One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. It makes a chunk in three steps, `carvers`, `features` and `full`: decoration writes into the chunks around, in the order in which chunks are asked for and up to 2 by 2 chunks in one call ([ADR-0032](../adr/ADR-0032-served-chunks-are-decorated-in-the-order-they-are-asked-for.md)).
 
-For now, give it one generation thread:
-
-```toml
-[tick]
-generation-threads = 1
-```
-
-Each thread runs its own copy of the plugin, and the copies do not share their work yet ([#103](https://github.com/orewyn/fallow/issues/103)), so more threads repeat it. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`, orewyn 44d89e6, fallow a5bd0be):
+Each generation thread runs its own copy of the plugin, and the copies repeat no work: with more threads a chunk costs about the same CPU time. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`):
 
 | `tick.generation-threads` | Wall time | CPU time | Peak memory of the instance |
 |---|---|---|---|
-| 4 (default) | 52 s | 217 s | 1,755 MiB |
-| 1 | 45 s | 54 s | 643 MiB |
-
-The setting also limits the threads that light chunks.
+| 4 (default) | 5 s | 16 s | 382 MiB |
+| 1 | 15 s | 15 s | 257 MiB |
 
 The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 

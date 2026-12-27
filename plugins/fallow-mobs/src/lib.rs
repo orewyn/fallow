@@ -31,6 +31,7 @@ orewyn::export!(
     plugin::Goat,
     plugin::Mooshroom,
     plugin::Pig,
+    plugin::PolarBear,
     plugin::Pufferfish,
     plugin::Rabbit,
     plugin::Salmon,
@@ -46,8 +47,10 @@ mod kinds;
 mod rules;
 mod spawns;
 
-pub use animals::{ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
-pub use behaviour::{Animal, Fights, FishMind, FlitMind, Hare, Mind, SquidMind, call_packs};
+pub use animals::{
+    ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF,
+};
+pub use behaviour::{Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, call_packs};
 pub use kinds::{KINDS, Kind, mob_types};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
