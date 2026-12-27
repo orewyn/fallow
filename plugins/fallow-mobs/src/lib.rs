@@ -43,6 +43,6 @@ mod kinds;
 mod spawns;
 
 pub use animals::{ARMADILLO, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
-pub use behaviour::{Animal, Fights, FishMind, Hare, Mind, SquidMind};
+pub use behaviour::{Animal, Fights, FishMind, Hare, Mind, SquidMind, call_packs};
 pub use kinds::{KINDS, Kind};
 pub use spawns::spawn_lists;

@@ -5,6 +5,7 @@ use orewyn::chunks::ticks::TickRandom;
 use super::super::anger::Jaws;
 use super::super::curl::Curling;
 use super::super::goal_set::{self, Goals};
+use super::super::grudge::Grudge;
 use super::super::head::Head;
 use super::super::hop::Hop;
 use super::super::lay::Lay;
@@ -20,6 +21,7 @@ impl Mind {
         let spawned = Self::with(goal_set::of(&animal), random, animal.speed, seed);
         Self {
             grazes: animal.grazes,
+            grudge: animal.fights.map(|_| Grudge::default()),
             lay,
             curling: animal.curls.then(Curling::default),
             hop: animal.hare.map(|_| Hop::default()),
@@ -39,6 +41,7 @@ impl Mind {
             hop: None,
             head: Head::default(),
             jaws: Jaws::default(),
+            grudge: None,
             age: 0,
             spread: u32::from(spread_by.is_multiple_of(2)),
         }

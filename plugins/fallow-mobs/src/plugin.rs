@@ -7,7 +7,9 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
-use fallow_mobs::{KINDS, Kind, spawn_lists};
+use fallow_mobs::{KINDS, Kind, call_packs, spawn_lists};
+use orewyn::chunks::db::{decode, encode};
+use orewyn::chunks::mobs::MobBatch;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
@@ -54,7 +56,9 @@ impl Mobs {
     }
 
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
-        self.minds.think(world, &mobs, |name, seed| {
+        let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
+        call_packs(&mut batch);
+        self.minds.think(world, &encode(&batch), |name, seed| {
             Kind::of(name).map(|kind| kind.mind(seed))
         })
     }

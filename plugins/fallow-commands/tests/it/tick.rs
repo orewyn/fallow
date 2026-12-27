@@ -4,9 +4,9 @@ use orewyn::test::prelude::*;
 
 use crate::commands::said;
 
-/// Runs `lines` as an operator, one every five steps, and asserts that the
-/// player hears each message.
-fn answered(lines: &[&str], messages: &'static [&str]) {
+/// Runs `lines` as an operator, one every five steps, and checks what the
+/// player hears.
+fn answered_with(lines: &[&str], check: impl Fn(&str) + 'static) {
     let mut scenario = Scenario::new()
         .plugin_under_test()
         .arena()
@@ -17,8 +17,14 @@ fn answered(lines: &[&str], messages: &'static [&str]) {
         scenario = scenario.at(at, "alice", Action::Command((*line).into()));
         at += 5;
     }
-    scenario.steps(at + 20).assert(move |view| {
-        let said = said(view, "alice");
+    scenario
+        .steps(at + 20)
+        .assert(move |view| check(&said(view, "alice")));
+}
+
+/// Runs `lines` and asserts that the player hears each message.
+fn answered(lines: &[&str], messages: &'static [&str]) {
+    answered_with(lines, move |said| {
         for message in messages {
             assert!(said.contains(message), "{message}: {said}");
         }
@@ -66,5 +72,23 @@ fn a_sprint_reports_its_time_and_stops_with_vanillas_words() {
             "No tick sprint in progress",
             "Interrupted the current tick sprint",
         ],
+    );
+}
+
+#[test]
+fn a_game_unfrozen_during_a_sprint_is_frozen_after_it() {
+    answered_with(
+        &[
+            "tick freeze",
+            "tick sprint 100d",
+            "tick unfreeze",
+            "tick sprint stop",
+            "tick query",
+        ],
+        |said| {
+            // The answer to the freeze, and the status of the query.
+            let frozen = said.matches("The game is frozen").count();
+            assert_eq!(frozen, 2, "{said}");
+        },
     );
 }

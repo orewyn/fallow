@@ -14,12 +14,14 @@ mod follow_parent;
 mod goal_set;
 mod graze;
 mod ground;
+mod grudge;
 mod head;
 mod hop;
 mod lay;
 mod leash;
 mod look;
 mod mind;
+mod pack;
 mod panic;
 mod sit;
 mod squid;
@@ -31,6 +33,7 @@ mod way;
 
 pub use fish::FishMind;
 pub use mind::Mind;
+pub use pack::call_packs;
 pub use squid::SquidMind;
 
 use body::{Body, SEEN};
