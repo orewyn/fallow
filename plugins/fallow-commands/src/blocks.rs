@@ -88,7 +88,13 @@ fn state_of(ctx: &mut Ctx, block: &str) -> Result<BlockState, Error> {
     if block.contains('{') {
         return Err(Error::from(String::from("Block data is not supported yet")));
     }
-    ctx.block_state(block)
+    // The command gives the block as the player typed it, and the instance asks for the namespace.
+    let named = if block.split('[').next().is_some_and(|b| b.contains(':')) {
+        String::from(block)
+    } else {
+        format!("minecraft:{block}")
+    };
+    ctx.block_state(&named)
         .map_err(|_| Error::from(format!("Unknown block type '{block}'")))
 }
 

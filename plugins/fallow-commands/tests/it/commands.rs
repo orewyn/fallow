@@ -201,3 +201,25 @@ fn chat_the_seed_and_the_time_answer_with_vanillas_words() {
         }
     });
 }
+
+/// orewyn's own commands answer with much the same words, so this asks for what only the
+/// plugin of the part says.
+#[test]
+fn the_commands_of_the_package_replace_those_of_orewyn() {
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .player("alice")
+        .operator("alice", 4)
+        .at(10, "alice", Action::Command("summon pig 2 100 2".into()))
+        .at(
+            20,
+            "alice",
+            Action::Command("tp @e[type=pig] 1 100 1".into()),
+        )
+        .steps(30)
+        .assert(|view| {
+            let said = said(view, "alice");
+            assert!(said.contains("Only players can be moved"), "{said}");
+        });
+}
