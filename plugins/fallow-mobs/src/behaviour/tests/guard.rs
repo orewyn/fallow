@@ -80,11 +80,14 @@ fn a_bear_hunts_a_fox() {
 #[test]
 fn a_bear_stands_before_it_bites_and_comes_down() {
     let mut mind = Mind::new(POLAR_BEAR, 7);
-    let angry = MobSenses {
-        target: Some([1.5, 63.0, 0.5]),
+    let angry = |x: f64| MobSenses {
+        target: Some([x, 63.0, 0.5]),
         ..alone()
     };
-    let actions: Vec<MobAction> = (0..40).map(|_| tick(&mut mind, &angry)).collect();
+    // It comes from afar: one whose target is in reach from the start bites at once.
+    let actions: Vec<MobAction> = (0..50)
+        .map(|t| tick(&mut mind, &angry(if t < 5 { 12.5 } else { 1.5 })))
+        .collect();
     let stands = |on: bool| MobLooks::default().flag("standing", on);
     let up = actions.iter().position(|a| a.looks == stands(true));
     let bite = actions.iter().position(|a| a.attack.is_some());
