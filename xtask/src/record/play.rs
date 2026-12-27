@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use anyhow::{Context, Result, bail};
 use serde_json::Value;
 
+use super::containers::{Held, held, optional_positions};
 use super::region::{Defaults, World};
 use super::server::Server;
 
@@ -27,6 +28,8 @@ pub(super) enum Seen {
 pub(super) struct Played {
     pub(super) area: [Pos; 2],
     pub(super) steps: Vec<Seen>,
+    /// What the containers held after each step: position, slot, item and count.
+    pub(super) items: Vec<Vec<Held>>,
 }
 
 /// The server and what reading its world needs.
@@ -58,7 +61,9 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
     }
     let mut run = Run { server, defaults };
     let mut now = read(&mut run, area)?;
+    let containers = optional_positions(case, "containers")?;
     let mut seen = Vec::new();
+    let mut items = Vec::new();
     for step in steps {
         seen.push(if text(step, "do")? == "random" {
             Seen::Outcomes(tries(&mut run, step, area, &now)?)
@@ -69,8 +74,15 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
             now = after;
             Seen::Changes(changes)
         });
+        if !containers.is_empty() {
+            items.push(held(run.server, run.defaults, &containers)?);
+        }
     }
-    Ok(Played { area, steps: seen })
+    Ok(Played {
+        area,
+        steps: seen,
+        items,
+    })
 }
 
 /// The corners of what a case names, two blocks wider, down to the floor.
@@ -201,7 +213,7 @@ fn fill(server: &mut Server, low: Pos, high: Pos, block: &str) -> Result<()> {
     server.run(&format!("fill {} {block} strict", corners.join(" ")))
 }
 
-fn world(at: Pos) -> Pos {
+pub(super) fn world(at: Pos) -> Pos {
     [0, 1, 2].map(|i| at[i] + ORIGIN[i])
 }
 

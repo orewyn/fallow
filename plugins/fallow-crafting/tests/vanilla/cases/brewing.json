@@ -1,0 +1,11 @@
+{
+  "without": ["vanilla:crafting"],
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:brewing_stand{Items:[{Slot:0b,id:\"minecraft:potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:water\"}}},{Slot:3b,id:\"minecraft:nether_wart\",count:1},{Slot:4b,id:\"minecraft:blaze_powder\",count:1}]}"}
+  ],
+  "containers": [[0, 0, 0]],
+  "steps": [
+    {"do": "step", "ticks": 200},
+    {"do": "step", "ticks": 320}
+  ]
+}

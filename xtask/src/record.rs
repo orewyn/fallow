@@ -13,6 +13,7 @@ use crate::sdk::{sdk_checkout, vanilla_data};
 use crate::workspace_root;
 use server::Server;
 
+mod containers;
 mod play;
 mod region;
 mod server;

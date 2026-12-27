@@ -1,4 +1,4 @@
-//! The block states of a saved overworld, read from its region files.
+//! The block states and container items of a saved overworld, read from its region files.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -103,6 +103,37 @@ impl<'a> World<'a> {
         };
         self.defaults
             .text(palette.get(index).context("a block outside the palette")?)
+    }
+
+    /// What the container at a position holds: slot, item and count, by slot.
+    pub(super) fn items(&mut self, [x, y, z]: [i32; 3]) -> Result<Vec<(i64, String, i64)>> {
+        let at = (x.div_euclid(16), z.div_euclid(16));
+        if !self.chunks.contains_key(&at) {
+            let chunk = self.chunk(at)?;
+            self.chunks.insert(at, chunk);
+        }
+        let entities = list(field(&self.chunks[&at], "block_entities")?)?;
+        let here = |e: &&Value| {
+            let at = |key| field(e, key).ok().and_then(Value::as_i64);
+            [at("x"), at("y"), at("z")] == [x, y, z].map(|v| Some(v.into()))
+        };
+        let entity = entities.iter().find(here);
+        let entity = entity.with_context(|| format!("no container at {x} {y} {z}"))?;
+        // A container that holds nothing may save no list.
+        let Ok(saved) = field(entity, "Items") else {
+            return Ok(Vec::new());
+        };
+        let mut items = Vec::new();
+        for item in list(saved)? {
+            let number = |key| field(item, key).ok().and_then(Value::as_i64);
+            let Value::String(name) = field(item, "id")? else {
+                anyhow::bail!("an item without a name");
+            };
+            let slot = number("Slot").context("an item without a slot")?;
+            items.push((slot, name.clone(), number("count").unwrap_or(1)));
+        }
+        items.sort();
+        Ok(items)
     }
 
     fn chunk(&self, (x, z): (i32, i32)) -> Result<Value> {
