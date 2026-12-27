@@ -60,7 +60,9 @@ fn an_eye_flies_towards_the_stronghold_and_ends() {
             let flown = (last.at[0] - first.at[0]).hypot(last.at[2] - first.at[2]);
             assert!(flown > 4.0, "{first:?} {last:?}");
             let dropped = entities.iter().any(|s| s.kind == "item");
-            let shattered = seen(view, "particles").iter().any(|p| p.contains("portal"));
+            let shattered = seen(view, "level-event")
+                .iter()
+                .any(|e| e.starts_with("2003 "));
             assert!(dropped != shattered, "{dropped} {shattered}");
             assert_eq!(held(view).last(), Some(&"0 []"), "the eye was not taken");
             let sounds = seen(view, "sound");
@@ -78,6 +80,28 @@ fn an_eye_flies_towards_the_stronghold_and_ends() {
                 "{done:?}"
             );
         });
+}
+
+#[test]
+fn a_shattered_eye_plays_the_level_event_of_vanilla() {
+    // One eye in five shatters, so of 30 eyes some do.
+    const EYES_THROWN: u64 = 30;
+    let mut scenario = thrower()
+        .sibling("fallow-world-gen")
+        .generator("fallow:world-gen")
+        .physics()
+        .console(20, "tp alice 0.5 200 0.5")
+        .console(21, "give alice minecraft:ender_eye 29");
+    for throw in 1..EYES_THROWN {
+        scenario = scenario.at(THROW + throw * 10, "alice", Action::UseItem(0.0, 0.0));
+    }
+    scenario.steps(DONE + EYES_THROWN * 10).assert(|view| {
+        let played = seen(view, "level-event");
+        assert!(
+            played.iter().any(|e| e.starts_with("2003 0 at ")),
+            "{played:?}"
+        );
+    });
 }
 
 #[test]

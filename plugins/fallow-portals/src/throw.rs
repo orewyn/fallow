@@ -5,7 +5,7 @@ use orewyn::prelude::*;
 use crate::eye::EYE;
 use crate::flight::{Flight, survives};
 use crate::look::looks_at_frame;
-use crate::nearby::{feet, hear, near};
+use crate::nearby::{feet, hear};
 use crate::rules::Portals;
 
 /// The timer that moves the eyes, every tick while one flies.
@@ -66,8 +66,7 @@ impl Portals {
         ) {
             return;
         }
-        let block = block_of(feet);
-        match ctx.locate_structure(world, "minecraft:stronghold", block, 100) {
+        match ctx.locate_structure(world, "minecraft:stronghold", block_of(feet), 100) {
             Ok(ticket) => self.throws.searches.push(Search {
                 ticket,
                 player,
@@ -200,11 +199,8 @@ impl Flying {
             );
             ctx.spawn_item(world, at, way, &self.item, 0)?;
         } else {
-            // ponytail: particles in place of vanilla's level event 2003, which a timer cannot
-            // play (orewyn/orewyn#2261).
-            for player in near(ctx, world, at, 32.0) {
-                ctx.particle(player, "portal", at, [0.5, 0.5, 0.5], 40)?;
-            }
+            // Vanilla's shatter of an eye of ender.
+            ctx.play_level_event(world, block_of(at), 2003, 0)?;
         }
         Ok(false)
     }
