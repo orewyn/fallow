@@ -1,9 +1,9 @@
 //! The plugin `fallow:crafting`, which this package and `plugins/fallow` compile.
 //! It holds no rule: those are in the library. It runs brewing stands, furnaces, campfires,
-//! enchanting tables, smithing tables and anvils.
+//! enchanting tables, smithing tables, anvils, beacons and conduits.
 
 use fallow_crafting::{Brewing, Enchanting, Furnace, Smelting, Smithing};
-use orewyn::blocks::{Brewed, EnchantOffer, Forged, Forging, Level, Smelted};
+use orewyn::blocks::{Beacon, Brewed, EnchantOffer, Forged, Forging, Gift, Level, Nearby, Smelted};
 use orewyn::prelude::*;
 
 #[path = "plugin/load.rs"]
@@ -112,5 +112,31 @@ impl Crafting {
             ctx.block_state_name(state).ok()
         });
         self.enchanting.offers(item, seed.cast_signed(), shelves)
+    }
+
+    #[orewyn::beacon]
+    #[allow(clippy::unused_self, reason = "the SDK calls a handler on the plugin")]
+    fn beacon(
+        &mut self,
+        _: &mut Ctx,
+        _: &mut Level<'_>,
+        at: BlockPos,
+        beacon: &Beacon,
+        near: &[Nearby],
+    ) -> Vec<Gift> {
+        fallow_crafting::beacon_gifts(at, beacon, near)
+    }
+
+    #[orewyn::conduit]
+    #[allow(clippy::unused_self, reason = "the SDK calls a handler on the plugin")]
+    fn conduit(
+        &mut self,
+        _: &mut Ctx,
+        _: &mut Level<'_>,
+        at: BlockPos,
+        frame: u8,
+        near: &[Nearby],
+    ) -> Vec<Gift> {
+        fallow_crafting::conduit_gifts(at, frame, near)
     }
 }

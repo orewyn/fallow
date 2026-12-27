@@ -1117,10 +1117,12 @@ request = [
 
 [plugin.blocks]
 "minecraft:anvil" = ["forge"]
+"minecraft:beacon" = ["beacon"]
 "minecraft:blast_furnace" = ["smelt"]
 "minecraft:brewing_stand" = ["brew"]
 "minecraft:campfire" = ["smelt"]
 "minecraft:chipped_anvil" = ["forge"]
+"minecraft:conduit" = ["conduit"]
 "minecraft:damaged_anvil" = ["forge"]
 "minecraft:enchanting_table" = ["enchant"]
 "minecraft:furnace" = ["smelt"]

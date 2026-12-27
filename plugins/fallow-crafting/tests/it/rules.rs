@@ -1,11 +1,14 @@
-//! The rules of the anvil, the smithing table and the campfire over the extracted data.
+//! The rules of the anvil, the smithing table, the campfire and the beacon.
 
 #![allow(clippy::unwrap_used, reason = "a test fails loudly")]
 
-use fallow_crafting::{Enchanting, Furnace, Registry, Smelting, Smithing};
-use orewyn::blocks::Forged;
+use fallow_crafting::{
+    Enchanting, Furnace, Registry, Smelting, Smithing, beacon_powers, beacon_reaches,
+};
+use orewyn::blocks::{Beacon, Forged};
 use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::items::Item;
+use orewyn::prelude::BlockPos;
 
 use crate::data::{files, read};
 
@@ -203,4 +206,33 @@ fn a_campfire_cooks_beef_in_600_ticks() {
         (cooked.item.as_str(), cooked.time),
         ("minecraft:cooked_beef", 600)
     );
+}
+
+#[test]
+fn a_full_pyramid_adds_the_second_power_and_reaches_fifty_blocks() {
+    let beacon = |layers| Beacon {
+        layers,
+        primary: Some("speed".into()),
+        secondary: Some("regeneration".into()),
+    };
+    let names = |layers| -> Vec<(String, u8, i32)> {
+        let beacon = beacon(layers);
+        let powers = beacon_powers(&beacon);
+        powers
+            .iter()
+            .map(|p| (p.effect.to_owned(), p.amplifier, p.duration))
+            .collect()
+    };
+    assert_eq!(names(1), [("speed".to_owned(), 0, 220)]);
+    assert_eq!(
+        names(4),
+        [
+            ("speed".to_owned(), 0, 340),
+            ("regeneration".to_owned(), 0, 340)
+        ]
+    );
+    let at = BlockPos::new(0, 64, 0);
+    assert!(beacon_reaches(at, 4, [51.2, 320.0, -50.2]));
+    assert!(!beacon_reaches(at, 4, [51.4, 64.0, 0.0]));
+    assert!(!beacon_reaches(at, 4, [0.0, 12.0, 0.0]));
 }
