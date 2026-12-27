@@ -25,6 +25,7 @@ orewyn = { workspace = true, features = ["world-plugin"] }
 
 [dev-dependencies]
 orewyn = { workspace = true, features = ["test"] }
+serde_json.workspace = true
 
 [lints]
 workspace = true
