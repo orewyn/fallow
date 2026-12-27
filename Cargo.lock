@@ -966,6 +966,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-end"
+version = "0.0.1"
+
+[[package]]
 name = "fallow-example-crafting"
 version = "0.0.1"
 dependencies = [
@@ -1076,6 +1080,9 @@ dependencies = [
 name = "fallow-portals"
 version = "0.0.1"
 dependencies = [
+ "fallow-end",
+ "fallow-random",
+ "libm",
  "orewyn-sdk",
 ]
 
@@ -1130,6 +1137,7 @@ name = "fallow-world-gen"
 version = "0.0.1"
 dependencies = [
  "allocation-counter",
+ "fallow-end",
  "fallow-random",
  "libm",
  "orewyn-sdk",
@@ -2244,7 +2252,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "orewyn"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#458fb78f5bf60dee5ed18977b6b8899af073d2d4"
+source = "git+https://github.com/orewyn/orewyn#d1f891fe4b6d7a6d290a7292df2279f80090764d"
 dependencies = [
  "aes",
  "anyhow",
@@ -2272,7 +2280,9 @@ dependencies = [
  "opentelemetry-otlp",
  "opentelemetry-prometheus",
  "opentelemetry_sdk",
+ "orewyn-model",
  "orewyn-shared",
+ "orewyn-telemetry",
  "png",
  "prometheus",
  "rayon",
@@ -2312,7 +2322,7 @@ dependencies = [
 [[package]]
 name = "orewyn-macros"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#458fb78f5bf60dee5ed18977b6b8899af073d2d4"
+source = "git+https://github.com/orewyn/orewyn#d1f891fe4b6d7a6d290a7292df2279f80090764d"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2322,9 +2332,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "orewyn-model"
+version = "0.0.1"
+source = "git+https://github.com/orewyn/orewyn#d1f891fe4b6d7a6d290a7292df2279f80090764d"
+dependencies = [
+ "imbl",
+ "orewyn-shared",
+ "orewyn-telemetry",
+ "png",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror",
+ "time",
+ "tokio",
+ "toml",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "orewyn-sdk"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#458fb78f5bf60dee5ed18977b6b8899af073d2d4"
+source = "git+https://github.com/orewyn/orewyn#d1f891fe4b6d7a6d290a7292df2279f80090764d"
 dependencies = [
  "orewyn",
  "orewyn-macros",
@@ -2335,7 +2365,7 @@ dependencies = [
 [[package]]
 name = "orewyn-shared"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#458fb78f5bf60dee5ed18977b6b8899af073d2d4"
+source = "git+https://github.com/orewyn/orewyn#d1f891fe4b6d7a6d290a7292df2279f80090764d"
 dependencies = [
  "dlmalloc",
  "libm",
@@ -2344,6 +2374,19 @@ dependencies = [
  "serde_json",
  "thiserror",
  "wit-bindgen 0.64.1",
+]
+
+[[package]]
+name = "orewyn-telemetry"
+version = "0.0.1"
+source = "git+https://github.com/orewyn/orewyn#d1f891fe4b6d7a6d290a7292df2279f80090764d"
+dependencies = [
+ "hyper",
+ "opentelemetry",
+ "opentelemetry-http",
+ "opentelemetry_sdk",
+ "tracing",
+ "tracing-opentelemetry",
 ]
 
 [[package]]

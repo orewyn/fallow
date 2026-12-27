@@ -44,7 +44,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what orewyn still does.
 
-[`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key; orewyn keeps travel and the search for the partner portal.
+[`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key, and gives a new end gateway its exit ([ADR-0028](../adr/ADR-0028-the-exit-of-a-gateway-is-found-over-ticks.md)); orewyn keeps travel and the search for the partner portal.
 
 [`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather, and beds, respawn anchors and the skipped night, each when its config says so, with `[plugins]` `"vanilla:daylight" = false` and `"vanilla:sleep" = false` to stop orewyn's; orewyn keeps the respawn and the phantoms. [`examples/daylight`](../../examples/daylight) links its day without its plugin.
 

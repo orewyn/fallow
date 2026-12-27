@@ -7,11 +7,15 @@ use orewyn::blocks::Level;
 use orewyn::chunks::portal::{Cell, Shape, find, find_empty};
 use orewyn::prelude::*;
 
+use crate::gateway::Search;
+
 /// Vanilla's rules of portals.
 #[derive(Default)]
 pub struct Portals {
     /// The names of the block states that were seen, to ask the host once for each.
     names: BTreeMap<BlockState, String>,
+    /// The end gateways whose exit is being looked for.
+    pub(crate) searches: Vec<Search>,
 }
 
 impl Portals {
