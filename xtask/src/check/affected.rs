@@ -1,6 +1,6 @@
 //! What a change can break, for `cargo xtask check --changed`: the crates to
 //! lint and the crates to test. A crate that depends on a changed one is linted
-//! but not tested (docs/adr/ADR-0034-ci-runs-no-full-suite.md). The rules only
+//! but not tested (docs/adr/ADR-0034-the-full-suite-runs-nightly.md). The rules only
 //! look at paths, so the same change always gives the same selection. A path no
 //! rule knows lints every crate and tests none.
 
