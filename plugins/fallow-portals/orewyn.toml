@@ -10,10 +10,26 @@ request = [
     "host:blocks/behaviour",
     "host:blocks/read",
     "host:clients/read",
+    "host:display/write",
+    "host:entities/read",
+    "host:entities/write",
+    "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:players/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:schedule/timers",
+    "host:structures/read",
     "host:worlds/read",
 ]
+
+# Where each player stands, to throw from there and to tell who is near.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+[plugin.events."orewyn:player/use-item"]
+react = true
 
 # Fire that lights a frame, a portal that stands only in a whole one, and the frames of an
 # end portal.
