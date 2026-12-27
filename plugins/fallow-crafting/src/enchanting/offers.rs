@@ -1,5 +1,6 @@
 //! What the three buttons of a table offer, by the draws of vanilla for the player's seed.
 
+use crate::tags::Names;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -179,7 +180,7 @@ impl Enchanting {
     fn draw<'a>(&'a self, random: &mut Lcg48, item: &Item, mut power: i32) -> Vec<Candidate<'a>> {
         let book = item.is(BOOK);
         let fits = |e: &Enchantment| {
-            let holds = |names| self.item_tags.any_holds(names, item.id());
+            let holds = |names: &Names| self.item_tags.any_holds(names.iter(), item.id());
             book || (holds(&e.supported_items) && e.primary_items.as_ref().is_none_or(holds))
         };
         let mut available: Vec<Candidate<'a>> = self
@@ -227,7 +228,11 @@ impl Enchanting {
             return false;
         };
         a != b
-            && !self.enchantment_tags.any_holds(&first.exclusive_set, b)
-            && !self.enchantment_tags.any_holds(&second.exclusive_set, a)
+            && !self
+                .enchantment_tags
+                .any_holds(first.exclusive_set.iter(), b)
+            && !self
+                .enchantment_tags
+                .any_holds(second.exclusive_set.iter(), a)
     }
 }
