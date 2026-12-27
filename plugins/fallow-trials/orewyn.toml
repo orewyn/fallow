@@ -4,3 +4,30 @@
 [[plugin]]
 id = "fallow:trials"
 version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:rays/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+# The players, to find the spawners near them and to see who fights.
+[plugin.queries.players]
+read = ["host:player/profile", "host:player/position"]
+
+# A mob gets its gear once it has a UUID.
+[plugin.events."orewyn:world/entity-spawned"]
+react = true
