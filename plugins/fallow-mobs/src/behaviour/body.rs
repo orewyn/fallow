@@ -2,9 +2,9 @@
 
 use alloc::vec::Vec;
 
-use orewyn::mobs::block_of;
 use orewyn::chunks::mobs::{Graze, MobPeer, MobPlayer};
 use orewyn::chunks::ticks::TickRandom;
+use orewyn::mobs::block_of;
 
 use super::Wanted;
 
@@ -80,7 +80,9 @@ impl Body {
         self.feet = feet;
         self.players.clear();
         let near = players.iter().filter(|p| {
-            let far: f64 = (0..3).map(|i| (p.feet[i] - feet[i]) * (p.feet[i] - feet[i])).sum();
+            let far: f64 = (0..3)
+                .map(|i| (p.feet[i] - feet[i]) * (p.feet[i] - feet[i]))
+                .sum();
             far <= SEEN * SEEN
         });
         self.players.extend(near.cloned());

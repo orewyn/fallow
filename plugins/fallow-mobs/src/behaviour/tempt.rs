@@ -1,8 +1,8 @@
 //! Following food, as vanilla does: the nearest player within the `tempt_range` attribute who holds
 //! it in a hand, up to 2.5 blocks.
 
-use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 use orewyn::chunks::mobs::MobPlayer;
+use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 
 use super::{Body, Wanted};
 

@@ -9,7 +9,9 @@ const NEAR: f64 = 2.0;
 const SPEED: f32 = 1.0;
 
 pub(super) fn wanted(feet: [f64; 3], holder: [f64; 3]) -> Wanted {
-    let far: f64 = (0..3).map(|i| (holder[i] - feet[i]) * (holder[i] - feet[i])).sum();
+    let far: f64 = (0..3)
+        .map(|i| (holder[i] - feet[i]) * (holder[i] - feet[i]))
+        .sum();
     if far > NEAR * NEAR {
         Wanted::Follow(holder, SPEED)
     } else {

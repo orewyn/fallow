@@ -48,10 +48,10 @@ impl Daylight {
         ctx: &mut Ctx,
         level: &mut Level<'_>,
         at: BlockPos,
-        player: PlayerHandle,
-        _face: u8,
+        used: orewyn::blocks::BlockUse,
         item: &str,
     ) -> bool {
+        let player = used.player;
         // Only on request, as the day: else orewyn's beds answer the click.
         ctx.setting_as("sleep") == Some(true) && self.sleep.use_block(ctx, level, at, player, item)
     }

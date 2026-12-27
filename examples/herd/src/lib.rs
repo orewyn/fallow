@@ -2,6 +2,10 @@
 //! pigs do all that a vanilla pig does, but they follow and breed by gold.
 #![no_std]
 #![forbid(unsafe_code)]
+#![expect(
+    clippy::used_underscore_binding,
+    reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
+)]
 
 extern crate alloc;
 
@@ -10,7 +14,6 @@ use alloc::vec::Vec;
 
 use fallow_mobs::{Animal, Kind, PIG};
 use orewyn::mob_provider::{Minds, types};
-use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 

@@ -4,8 +4,8 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobAction, MobPlayer, MobSenses};
 
-use super::{ANIMAL, Floor, Mind, MobMind, alone, holding};
 use super::super::{Animal, Hare};
+use super::{ANIMAL, Floor, Mind, MobMind, alone, holding};
 
 const RABBIT: Animal = Animal {
     hare: Some(Hare {

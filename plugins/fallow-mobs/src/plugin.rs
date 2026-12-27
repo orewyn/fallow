@@ -2,6 +2,11 @@
 //! compile. `fallow:mobs` runs the mobs of each world that names it; a `fallow:mobs/<name>` holds
 //! no code and only says that the mob of that name is on.
 
+#![expect(
+    clippy::used_underscore_binding,
+    reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
+)]
+
 use fallow_mobs::{KINDS, Kind};
 use orewyn::mob_provider::{Minds, types};
 use orewyn::prelude::*;

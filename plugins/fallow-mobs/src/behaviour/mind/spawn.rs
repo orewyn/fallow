@@ -2,7 +2,6 @@
 
 use orewyn::chunks::ticks::TickRandom;
 
-use super::Mind;
 use super::super::anger::Jaws;
 use super::super::curl::Curling;
 use super::super::goal_set::{self, Goals};
@@ -10,6 +9,7 @@ use super::super::head::Head;
 use super::super::hop::Hop;
 use super::super::lay::Lay;
 use super::super::{Animal, Body};
+use super::Mind;
 
 impl Mind {
     /// The mind of a new `animal`.

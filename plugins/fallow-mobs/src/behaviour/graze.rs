@@ -1,8 +1,8 @@
 //! Eating grass, as vanilla does: now and then the mob lowers its head for 40 ticks, and takes the
 //! bite 4 ticks before the end.
 
-use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 use orewyn::chunks::mobs::Graze as Step;
+use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 
 use super::{Body, Wanted};
 

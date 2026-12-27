@@ -5,9 +5,7 @@ use alloc::string::ToString;
 
 use orewyn::chunks::mobs::{MobMind, MobType};
 
-use crate::animals::{
-    ARMADILLO, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF,
-};
+use crate::animals::{ARMADILLO, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
 use crate::behaviour::{Animal, FishMind, Mind, SquidMind};
 
 /// The `max_health` of a fish and of a squid.

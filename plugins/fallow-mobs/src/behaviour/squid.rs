@@ -6,10 +6,10 @@
 
 use core::f32::consts::{PI, TAU};
 
-use orewyn::mobs::block_of;
 use orewyn::chunks::mobs::{Jet, MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
+use orewyn::mobs::block_of;
 
 use super::look::wrap;
 

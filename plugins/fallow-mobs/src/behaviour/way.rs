@@ -1,9 +1,9 @@
 //! The way of one animal: the path that a goal asked for, and the steps along it.
 
-use orewyn::mobs::{Walk, block_of};
 use orewyn::chunks::mobs::{MobSenses, MobWorld};
 use orewyn::chunks::paths::{FoundPath, PathMode, PathQuery};
 use orewyn::chunks::physics::Drive;
+use orewyn::mobs::{Walk, block_of};
 
 use super::{Mind, Wanted, ground};
 
