@@ -48,13 +48,13 @@ Most rules are enforced by `cargo xtask check` and the git hooks: formatting, cl
 - The code of one plugin lives in `plugins/`. It moves to `crates/` when a second plugin needs it, not before ([ADR-0012](docs/adr/ADR-0012-one-package-for-each-part.md)). `cargo xtask check` enforces it.
 - A new crate needs a reason that a module cannot meet: another compile target, a proc-macro, a binary, or a user that must not link the rest.
 - Fix a bug only after a regression test that fails because of it.
-- Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. Nothing runs tests before a push or a merge: the thread that watches main runs them. Run only the tests you wrote in this change, by name: never the tests of the files you changed, the full check, the workspace or a whole crate. A change to documentation or templates alone needs no checks. The one exception: in a plugin's folder `cargo orewyn test` takes no name yet ([orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)), so it runs that plugin's tests. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
+- Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. No hook runs tests. GitHub Actions runs the lints and the tests of the change on each pull request, and the merge is refused until its `Result` check passed ([ADR-0030](docs/adr/ADR-0030-a-merge-waits-for-the-result-check.md), [guide](docs/guides/github-actions.md#a-merge-that-github-refuses)). The thread that watches main runs the full check. Run only the tests you wrote in this change, by name: never the tests of the files you changed, the full check, the workspace or a whole crate. A change to documentation or templates alone needs no local checks. The one exception: in a plugin's folder `cargo orewyn test` takes no name yet ([orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)), so it runs that plugin's tests. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
 - Ask the owner before you change scope, acceptance criteria or the workspace layout.
 - Fail fast: if an approach does not work, stop, report the evidence and propose options.
 
 ## Definition of done
 
-1. `cargo xtask check --changed --fast` passes, and the pull request is merged with `cargo xtask merge`.
+1. `cargo xtask check --changed --fast` passes, `Result` passed, and the pull request is merged with `cargo xtask merge`.
 2. Behaviour changes have an integration test that asserts what a user observes.
 3. Docs (`README.md`, `docs/`) change in the same commit as the behaviour.
 4. Each decision has an ADR.
@@ -64,7 +64,7 @@ Most rules are enforced by `cargo xtask check` and the git hooks: formatting, cl
 One thread watches main; every other thread checks only what it changed.
 
 - The watching thread runs `OREWYN_FULL_CHECK=1 cargo xtask check` on the latest `origin/main`, and again when main has moved. It runs nothing older than the latest main.
-- When it fails, the failure is fixed in a pull request of its own. Merges are not paused while main is broken.
+- When it fails, the failure is fixed in a pull request of its own. Merges are not paused while main is broken, but a pull request whose `Result` check fails because of main waits for the fix.
 
 ## Template
 

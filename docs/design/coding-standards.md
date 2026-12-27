@@ -24,7 +24,7 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 | Hooks | `.githooks/`, installed by any `cargo xtask check` | The fast checks of what changed before each commit, and no tests |
 | Test scope | `cargo xtask check`, `.claude/test-guard.sh` | A change runs only the tests it wrote; the full check runs only when `OREWYN_FULL_CHECK` is set by the thread that watches main |
 | Workflows | `gh actions-lock --verify`, `zizmor` and `actionlint`, in the job `Lint` of [GitHub Actions](../guides/github-actions.md) | Locked actions, read-only tokens, no untrusted text in a script |
-| Merges | `cargo xtask merge` | Squash merge, and none while the full check fails on main but for its fix |
+| Merges | `cargo xtask merge` | Squash merge, and none while the full check fails on main but for its fix. The ruleset of main refuses it until the `Result` check passed ([ADR-0030](../adr/ADR-0030-a-merge-waits-for-the-result-check.md)) |
 
 ## Lint exceptions
 
