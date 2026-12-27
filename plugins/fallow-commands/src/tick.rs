@@ -74,13 +74,17 @@ pub fn set_tick_rate(ctx: &mut Ctx, rate: f32) -> Result<(i32, Text), Error> {
     Ok((whole(rate), said))
 }
 
-/// `/tick freeze` and `/tick unfreeze`. Both end a step and a sprint.
+/// `/tick freeze` and `/tick unfreeze`. A freeze ends a step and a sprint.
 ///
 /// # Errors
 ///
 /// When the host refuses the call.
 pub fn freeze_ticks(ctx: &mut Ctx, frozen: bool) -> Result<Text, Error> {
-    ctx.set_frozen(frozen)?;
+    // A sprint already runs the game, and leaves it afterwards as it was before,
+    // as vanilla does. The SDK's unfreeze would end the sprint or that state.
+    if frozen || ctx.ticking()?.sprint_left == 0 {
+        ctx.set_frozen(frozen)?;
+    }
     let status = if frozen {
         "The game is frozen"
     } else {

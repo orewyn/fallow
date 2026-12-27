@@ -111,8 +111,6 @@ A plugin that links the library keeps sequences of its own with `Sequences::load
 
 - The report of `/tick sprint` takes the time of a tick from the average of the last 100 ticks, so a short sprint also counts ticks from before it. The report goes to the log and to the player who started the sprint, not to other operators.
 
-- `/tick unfreeze` also ends a sprint.
-
 - A `/tick` command sees the changes of another one only from the next tick, so two in one function do not see each other.
 
 - `/playsound` has no `min-volume`, and does not say when a player is too far to hear.
