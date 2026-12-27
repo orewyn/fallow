@@ -9,6 +9,7 @@ mod breed;
 mod curl;
 mod fish;
 mod flee;
+mod flit;
 mod follow_owner;
 mod follow_parent;
 mod goal_set;
@@ -36,6 +37,7 @@ mod tests;
 mod way;
 
 pub use fish::FishMind;
+pub use flit::FlitMind;
 pub use guard::Guard;
 pub use mind::Mind;
 pub use pack::call_packs;

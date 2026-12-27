@@ -163,6 +163,9 @@ impl MobMind for Mind {
             fuse: None,
             looks,
             throws: false,
+            take: None,
+            throw_item: None,
+            answer: None,
         }
     }
 }

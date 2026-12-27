@@ -9,12 +9,13 @@ use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 use crate::animals::{
     ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF,
 };
-use crate::behaviour::{Animal, FishMind, Mind, SquidMind};
+use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
 use crate::rules::{self, SHEARED};
 
-/// The `max_health` of a fish and of a squid.
+/// The `max_health` of a fish, a squid and a bat.
 const FISH_HEALTH: f32 = 3.0;
 const SQUID_HEALTH: f32 = 10.0;
+const BAT_HEALTH: f32 = 6.0;
 
 /// What moves a type of mob.
 #[derive(Debug, Clone, Copy)]
@@ -29,12 +30,15 @@ pub enum Kind {
     ///
     /// `ponytail:` no baby squids and no lead. Upgrade path: a pull of the lead in the mind.
     Squid,
+    /// A bat.
+    Flits,
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 17] = [
+pub const KINDS: [(&str, Kind); 18] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
+    ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish),
@@ -70,6 +74,7 @@ impl Kind {
             Self::Walks(animal) => Box::new(Mind::new(animal, seed)),
             Self::Fish => Box::new(FishMind::new(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
+            Self::Flits => Box::new(FlitMind::new(seed)),
         }
     }
 
@@ -79,10 +84,10 @@ impl Kind {
     pub fn mob_type(self, name: &str) -> MobType {
         let kind = name.to_string();
         let Self::Walks(animal) = self else {
-            let health = if matches!(self, Self::Fish) {
-                FISH_HEALTH
-            } else {
-                SQUID_HEALTH
+            let health = match self {
+                Self::Fish => FISH_HEALTH,
+                Self::Flits => BAT_HEALTH,
+                _ => SQUID_HEALTH,
             };
             return MobType {
                 kind,

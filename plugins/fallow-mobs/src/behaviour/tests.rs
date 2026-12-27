@@ -103,6 +103,9 @@ fn alone() -> MobSenses<'static> {
         breaks_doors: false,
         near: &[],
         riders: &[],
+        clicked: None,
+        held: None,
+        items: &[],
         hurt_by: None,
     }
 }
