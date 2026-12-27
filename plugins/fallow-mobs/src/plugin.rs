@@ -7,8 +7,8 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
-use fallow_mobs::{KINDS, Kind};
-use orewyn::mob_provider::{Minds, types};
+use fallow_mobs::{KINDS, Kind, spawn_lists};
+use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
@@ -47,6 +47,10 @@ impl Mobs {
             .map(|(name, kind)| kind.mob_type(name))
             .collect();
         Ok(types(&run))
+    }
+
+    fn spawns(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
+        Ok(spawns(&spawn_lists()))
     }
 
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
