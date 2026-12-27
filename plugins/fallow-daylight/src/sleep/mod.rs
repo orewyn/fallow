@@ -30,8 +30,14 @@ impl Sleep {
     }
 }
 
-fn say(ctx: &mut Ctx, player: PlayerHandle, line: &str) {
-    if let Err(e) = ctx.action_bar(player, &Text::plain(line)) {
+/// A line of vanilla above the hotbar, which the client says in its own language.
+fn say(ctx: &mut Ctx, player: PlayerHandle, key: &str) {
+    say_with(ctx, player, key, &[]);
+}
+
+fn say_with(ctx: &mut Ctx, player: PlayerHandle, key: &str, numbers: &[u32]) {
+    let numbers = numbers.iter().map(|n| Text::plain(n.to_string()));
+    if let Err(e) = ctx.action_bar(player, &Text::translate(key, numbers)) {
         ctx.warn(format!("could not tell a player: {e}"));
     }
 }

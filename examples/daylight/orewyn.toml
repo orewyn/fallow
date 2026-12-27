@@ -1,0 +1,15 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:daylight"
+version = "0.1.0"
+
+# Read the clock, the game rules and the weather, set the time and the weather, and run once
+# a tick.
+[plugin.permissions]
+request = [
+    "host:log/write",
+    "host:schedule/timers",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
