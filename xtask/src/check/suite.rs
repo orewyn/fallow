@@ -2,10 +2,11 @@
 //! with `cargo orewyn test`, which builds its package and then runs its tests;
 //! the other crates are tested with nextest.
 
+use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 
 use super::affected::Selection;
 use super::shard::Shard;
@@ -14,7 +15,7 @@ use crate::sdk::vanilla_data;
 use crate::workspace::Member;
 
 /// Fails before any building, with the fix, when a tool is missing.
-pub(super) fn tools_installed() -> Result<()> {
+pub(super) fn tools_installed(root: &Path) -> Result<()> {
     ensure!(
         has_subcommand(&["nextest", "--version"]),
         "the tests need cargo-nextest: run `cargo install cargo-nextest --locked` once, or \
@@ -25,15 +26,29 @@ pub(super) fn tools_installed() -> Result<()> {
     let list = Command::new(env!("CARGO"))
         .args(["--color", "never", "--list"])
         .output()?;
-    ensure!(
-        String::from_utf8_lossy(&list.stdout)
-            .lines()
-            .any(|line| line.split_whitespace().next() == Some("orewyn")),
-        "the tests need cargo-orewyn: run `cargo install --git \
-         https://github.com/orewyn/orewyn orewyn --bin cargo-orewyn \
-         --no-default-features --features cargo-orewyn --locked` once"
-    );
+    if !String::from_utf8_lossy(&list.stdout)
+        .lines()
+        .any(|line| line.split_whitespace().next() == Some("orewyn"))
+    {
+        let lock = fs::read_to_string(root.join("Cargo.lock")).context("reading Cargo.lock")?;
+        let rev = pinned_commit(&lock).context("Cargo.lock pins no orewyn commit")?;
+        bail!(
+            "the tests need cargo-orewyn: run `cargo install --git \
+             https://github.com/orewyn/orewyn --rev {rev} orewyn --bin cargo-orewyn \
+             --no-default-features --features cargo-orewyn --locked` once"
+        );
+    }
     Ok(())
+}
+
+/// The commit of orewyn/orewyn that `Cargo.lock` pins, so that the tool matches the SDK.
+fn pinned_commit(lock: &str) -> Option<&str> {
+    lock.lines().find_map(|line| {
+        line.strip_prefix("source = \"git+https://github.com/orewyn/orewyn")?
+            .split_once('#')?
+            .1
+            .strip_suffix('"')
+    })
 }
 
 fn has_subcommand(args: &[&str]) -> bool {
@@ -85,5 +100,17 @@ pub(super) fn run(root: &Path, scope: &Selection, shard: Shard) -> Result<()> {
             changed_tests(root, tests)
         }
         None => every_test(root, &others),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_hint_names_the_commit_that_the_lock_pins() {
+        let lock = "source = \"registry+https://github.com/rust-lang/crates.io-index\"\n\
+                    source = \"git+https://github.com/orewyn/orewyn#0123abc\"\n";
+        assert_eq!(pinned_commit(lock), Some("0123abc"));
     }
 }
