@@ -20,6 +20,10 @@ public-api = true
 library = []
 
 [dependencies]
+fallow-end.workspace = true
+fallow-random.workspace = true
+# The square root that `no_std` does not have.
+libm.workspace = true
 orewyn = { workspace = true, features = ["block-plugin"] }
 
 [dev-dependencies]

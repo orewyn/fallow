@@ -1,0 +1,16 @@
+[package]
+name = "fallow-end"
+description = "The shapes of the End that two parts build: the island and the gateway."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Libraries of other authors take the shapes from the parts that use them.
+[package.metadata.standards]
+public-api = true
+
+[lints]
+workspace = true
