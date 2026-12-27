@@ -11,13 +11,12 @@ use serde_json::Value;
 
 use crate::check::cargo;
 
-/// Extracts `data/vanilla/` into the SDK's checkout when it has none. It needs
-/// Java 25 or newer (`$JAVA` picks the binary) and the network.
+/// Extracts `data/vanilla/` into the SDK's checkout when it has no finished
+/// extraction. It needs Java 25 or newer (`$JAVA` picks the binary) and the
+/// network.
 pub(crate) fn vanilla_data(root: &Path) -> Result<()> {
     let sdk = sdk_checkout(root)?;
-    let extracted = fs::read_dir(sdk.join("data/vanilla"))
-        .is_ok_and(|entries| entries.flatten().any(|e| e.path().is_dir()));
-    if !extracted {
+    if !extracted(&sdk) {
         cargo(
             &sdk,
             "vanilla data of the SDK (once for each SDK commit)",
@@ -25,6 +24,16 @@ pub(crate) fn vanilla_data(root: &Path) -> Result<()> {
         )?;
     }
     link_data(root, &sdk)
+}
+
+/// Whether the SDK's checkout holds a finished extraction. `extract-data` writes
+/// `extraction.sha256` last, so a folder without it stopped half way.
+fn extracted(sdk: &Path) -> bool {
+    fs::read_dir(sdk.join("data/vanilla")).is_ok_and(|entries| {
+        entries
+            .flatten()
+            .any(|e| e.path().join("extraction.sha256").is_file())
+    })
 }
 
 /// Gives the tests of a library, which read `data/` of this checkout, the data of the SDK.
@@ -61,4 +70,27 @@ pub(crate) fn sdk_checkout(root: &Path) -> Result<PathBuf> {
         .nth(3)
         .map(Path::to_path_buf)
         .context("orewyn-sdk is not in a crates/ folder")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What [`extracted`] says of an extraction before and after its stamp.
+    fn before_and_after_the_stamp(sdk: &Path) -> Result<(bool, bool)> {
+        let version = sdk.join("data/vanilla/1.0");
+        fs::create_dir_all(&version)?;
+        fs::write(version.join("version.json"), "{}")?;
+        let before = extracted(sdk);
+        fs::write(version.join("extraction.sha256"), "hash")?;
+        let after = extracted(sdk);
+        fs::remove_dir_all(sdk)?;
+        Ok((before, after))
+    }
+
+    #[test]
+    fn a_half_written_extraction_is_not_done() {
+        let sdk = std::env::temp_dir().join(format!("fallow-sdk-{}", std::process::id()));
+        assert_eq!(before_and_after_the_stamp(&sdk).ok(), Some((false, true)));
+    }
 }

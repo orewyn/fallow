@@ -12,7 +12,7 @@ plugins/fallow-<part>/tests/vanilla/
 
 ## Record
 
-Needs Java 25 or newer (`$JAVA` picks the binary) and the network the first time. `--accept-eula` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA).
+Needs a JDK of Java 25 or newer (`$JAVA` picks the binary) and the network the first time. `record`, `check` and `bench-world-gen` then extract Minecraft's data into the SDK's checkout. They extract it again when an extraction stopped before its end. `--accept-eula` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA).
 
 ```sh
 cargo xtask record fallow-growth --accept-eula
