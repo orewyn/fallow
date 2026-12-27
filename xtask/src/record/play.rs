@@ -27,7 +27,12 @@ pub(super) enum Seen {
 pub(super) struct Played {
     pub(super) area: [Pos; 2],
     pub(super) steps: Vec<Seen>,
+    /// What the containers held after each step: position, slot, item and count.
+    pub(super) items: Vec<Vec<Held>>,
 }
+
+/// A stack in a container.
+pub(super) type Held = (Pos, i64, String, i64);
 
 /// The server and what reading its world needs.
 struct Run<'a> {
@@ -58,7 +63,9 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
     }
     let mut run = Run { server, defaults };
     let mut now = read(&mut run, area)?;
+    let containers = optional_positions(case, "containers")?;
     let mut seen = Vec::new();
+    let mut items = Vec::new();
     for step in steps {
         seen.push(if text(step, "do")? == "random" {
             Seen::Outcomes(tries(&mut run, step, area, &now)?)
@@ -69,8 +76,33 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
             now = after;
             Seen::Changes(changes)
         });
+        if !containers.is_empty() {
+            items.push(held(&mut run, &containers)?);
+        }
     }
-    Ok(Played { area, steps: seen })
+    Ok(Played {
+        area,
+        steps: seen,
+        items,
+    })
+}
+
+fn optional_positions(case: &Value, key: &str) -> Result<Vec<Pos>> {
+    let Some(list) = case.get(key) else {
+        return Ok(Vec::new());
+    };
+    Ok(serde_json::from_value(list.clone())?)
+}
+
+fn held(run: &mut Run<'_>, containers: &[Pos]) -> Result<Vec<Held>> {
+    let mut saved = World::new(run.server.saved()?, run.defaults);
+    let mut held = Vec::new();
+    for &at in containers {
+        for (slot, item, count) in saved.items(world(at))? {
+            held.push((at, slot, item, count));
+        }
+    }
+    Ok(held)
 }
 
 /// The corners of what a case names, two blocks wider, down to the floor.

@@ -952,6 +952,7 @@ name = "fallow-crafting"
 version = "0.0.1"
 dependencies = [
  "fallow-random",
+ "fallow-recorded",
  "libm",
  "orewyn-sdk",
  "serde",
@@ -1034,6 +1035,7 @@ name = "fallow-growth"
 version = "0.0.1"
 dependencies = [
  "fallow-blocks",
+ "fallow-recorded",
  "fallow-world-gen",
  "orewyn-sdk",
  "serde_json",
@@ -1091,6 +1093,14 @@ name = "fallow-recipe-book"
 version = "0.0.1"
 dependencies = [
  "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-recorded"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]

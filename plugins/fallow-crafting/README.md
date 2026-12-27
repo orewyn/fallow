@@ -26,6 +26,8 @@ A player gets what orewyn gives in a station that no plugin claims, but for thes
 - An enchanted book keeps the book's name, lore, custom data and repair cost, and drops its other components.
 - An enchanting button that has a cost but no enchantment to give is empty.
 
+[`tests/vanilla`](tests/vanilla) holds furnaces, blast furnaces, smokers and brewing stands to [recordings](../../docs/guides/recordings.md) of the vanilla server. No recording covers the other stations: they need a player, which the recorder does not have.
+
 ## Use the library
 
 `Brewing`, `Smelting` and `Smithing` hold recipes, `Enchanting` holds enchantments and items, and none of them makes a host call. Add each file of vanilla's `data/minecraft/recipe/brewing` to a `Brewing`, then ask it in your `#[orewyn::brew]` handler:

@@ -8,7 +8,7 @@ plugins/fallow-<part>/tests/vanilla/
   recordings/<name>.json   written by `cargo xtask record`
 ```
 
-[`fallow-growth`](../../plugins/fallow-growth/tests) is the first part that runs its cases this way.
+[`fallow-growth`](../../plugins/fallow-growth/tests) and [`fallow-crafting`](../../plugins/fallow-crafting/tests) run their cases this way, with [`fallow-recorded`](../../crates/fallow-recorded).
 
 ## Record
 
@@ -47,6 +47,27 @@ Positions are relative to an origin. Under `y = 0` is stone.
 
 What a `random` step does is not the same from run to run. The recording holds each different outcome, and the test asks that every block is as before or as in one of them, and that something changed when vanilla changed something. The test ticks for longer than the recorder does, so give such a case blocks that end in a state that more ticks leave alone, such as leaves that decay.
 
+## Containers
+
+A case of a station names the containers to look into, and can put items in them when it places them. It can also run the instance without a part of vanilla survival, so that only the plugin can do the work.
+
+```json
+{
+  "without": ["vanilla:crafting"],
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"}
+  ],
+  "containers": [[0, 0, 0]],
+  "steps": [{"do": "step", "ticks": 300}]
+}
+```
+
+Give a furnace its `cooking_total_time` (200 ticks, or 100 for a blast furnace or smoker). Without it vanilla cooks the first item of a furnace placed with a command at once.
+
+The recording holds the slot, item and count of each stack after each step. The test opens the screen of each container and compares. It does not see components, so it cannot tell one potion from another. The test's ticks run on while it looks, so keep each step some 40 ticks away from the tick in which the station finishes.
+
+The recorder has no player, so it can only record stations that work by themselves: furnaces and brewing stands.
+
 ## Run the cases
 
 ```sh
@@ -57,4 +78,4 @@ cd plugins/fallow-growth && cargo orewyn test
 
 ## What a recording holds
 
-Block states of the case's own area, as seen from outside the server. No file of Mojang is committed ([ADR-0016](../adr/ADR-0016-no-vanilla-dumps.md)).
+Block states of the case's own area and the stacks of its containers, as seen from outside the server. No file of Mojang is committed ([ADR-0016](../adr/ADR-0016-no-vanilla-dumps.md)).

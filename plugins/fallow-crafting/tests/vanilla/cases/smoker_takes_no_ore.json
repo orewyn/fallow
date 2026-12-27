@@ -1,0 +1,11 @@
+{
+  "without": ["vanilla:crafting"],
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:smoker{cooking_total_time:100,Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"}
+  ],
+  "containers": [[0, 0, 0]],
+  "steps": [
+    {"do": "step", "ticks": 20},
+    {"do": "step", "ticks": 120}
+  ]
+}
