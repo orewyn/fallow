@@ -22,19 +22,18 @@ use crate::structure::{Placed, place_in_chunk};
 /// no feature.
 const STRUCTURE_STEPS: usize = 11;
 
-/// The features of one generation step, in the order the sorter gives.
-struct Step {
-    features: Vec<String>,
-    index: BTreeMap<String, usize>,
-}
+/// The placed features of each biome, by step.
+type BiomeSteps = BTreeMap<String, Vec<Vec<String>>>;
 
 /// The decoration of one dimension for one seed.
 pub struct Decorator {
     lib: Arc<Library>,
     seed: i64,
-    steps: Vec<Step>,
-    /// The placed features of each biome, by step.
-    biome_steps: BTreeMap<String, Vec<Vec<String>>>,
+    /// The features of each generation step, in the order the sorter gives.
+    steps: Vec<Vec<String>>,
+    /// The features of each biome, by step, as their places in `steps`: found once, so that
+    /// a chunk looks up no name.
+    biome_steps: BTreeMap<String, Vec<Vec<usize>>>,
 }
 
 type Node = (usize, usize);
@@ -96,6 +95,7 @@ impl Decorator {
             biome_steps.insert(b.clone(), lists);
         }
         let steps = sort(biomes, &biome_steps)?;
+        let biome_steps = places(&steps, biome_steps);
         Ok(Self {
             lib,
             seed,
@@ -149,14 +149,10 @@ impl Decorator {
                 let Some(lists) = self.biome_steps.get(&**biome) else {
                     continue;
                 };
-                for name in lists.get(step_index).into_iter().flatten() {
-                    if let Some(i) = step.index.get(name) {
-                        wanted.insert(*i);
-                    }
-                }
+                wanted.extend(lists.get(step_index).into_iter().flatten());
             }
             for index in wanted {
-                let name = &step.features[index];
+                let name = &step[index];
                 random.set_feature_seed(
                     decoration_seed,
                     java::count(index),
@@ -184,10 +180,7 @@ impl Decorator {
 }
 
 /// The features of each step, in an order that respects every biome's list.
-fn sort(
-    biomes: &[String],
-    steps: &BTreeMap<String, Vec<Vec<String>>>,
-) -> Result<Vec<Step>, DataError> {
+fn sort(biomes: &[String], steps: &BiomeSteps) -> Result<Vec<Vec<String>>, DataError> {
     let mut index_of: BTreeMap<String, usize> = BTreeMap::new();
     let mut names: Vec<String> = Vec::new();
     let mut edges: BTreeMap<Node, BTreeSet<Node>> = BTreeMap::new();
@@ -224,17 +217,31 @@ fn sort(
     sorted.reverse();
     Ok((0..max_step)
         .map(|step| {
-            let features: Vec<String> = sorted
+            sorted
                 .iter()
                 .filter(|n| n.0 == step)
                 .map(|n| names[n.1].clone())
-                .collect();
-            let index = features
-                .iter()
-                .enumerate()
-                .map(|(i, f)| (f.clone(), i))
-                .collect();
-            Step { features, index }
+                .collect()
         })
         .collect())
+}
+
+/// Each biome's features as their places in the sorted `steps`.
+fn places(steps: &[Vec<String>], biomes: BiomeSteps) -> BTreeMap<String, Vec<Vec<usize>>> {
+    let index: Vec<BTreeMap<&str, usize>> = (steps.iter())
+        .map(|step| step.iter().map(String::as_str).zip(0..).collect())
+        .collect();
+    (biomes.into_iter())
+        .map(|(biome, lists)| {
+            let lists = (lists.iter().zip(&index))
+                .map(|(names, index)| {
+                    let names = names.iter();
+                    names
+                        .filter_map(|n| index.get(n.as_str()).copied())
+                        .collect()
+                })
+                .collect();
+            (biome, lists)
+        })
+        .collect()
 }

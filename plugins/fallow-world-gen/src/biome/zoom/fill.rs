@@ -42,7 +42,7 @@ impl ChunkBiomes {
     fn squares(&self, corners: &[usize; 8]) -> Squares {
         let mut out = [[[0.0; 4]; 3]; 8];
         for (i, (corner, table)) in (0..).zip(corners.iter().zip(&mut out)) {
-            let jitter = self.fiddle[*corner];
+            let jitter = self.jitters.at(*corner);
             for (a, bit) in [4, 2, 1].into_iter().enumerate() {
                 for (f, slot) in (0..).zip(&mut table[a]) {
                     let fract = f64::from(f) / 4.0;
@@ -58,8 +58,8 @@ impl ChunkBiomes {
     /// Writes, for every block of the chunk section whose lowest block is at `y0` (a section
     /// that the table [`covers`](Self::covers)), the value
     /// of its biome into `out`, in the block order of a section (`y`, then `z`, then `x`).
-    /// `values` holds a value for each noise biome of [`Self::noise_biomes`], in its order;
-    /// the block at an index gets the value of the noise biome that [`Self::biome`] picks.
+    /// `values` holds a value for each biome of [`Self::distinct_biomes`], in its order;
+    /// the block at an index gets the value of the biome that [`Self::biome`] picks.
     pub fn fill_section<T: Copy + PartialEq>(&self, y0: i32, values: &[T], out: &mut [T]) {
         let (x0, z0) = ((self.min_quart[0] + 1) << 2, (self.min_quart[2] + 1) << 2);
         let xs = groups(x0, self.min_quart[0]);
@@ -68,7 +68,7 @@ impl ChunkBiomes {
             for gz in zs.clone() {
                 for gx in xs.clone() {
                     let corners = self.corners([gx.parent, gy.parent, gz.parent]);
-                    let picks = corners.map(|c| values[c]);
+                    let picks = corners.map(|c| values[usize::from(self.noise[c])]);
                     // One biome all around has one value, and no jitters to compare.
                     if self.uniform[corners[0]] || picks.iter().all(|p| *p == picks[0]) {
                         each_block(&gx, &gy, &gz, |i, _| out[i] = picks[0]);
@@ -88,12 +88,6 @@ impl ChunkBiomes {
     #[must_use]
     pub fn covers(&self, y0: i32) -> bool {
         y0 >= self.min_y && y0 + 15 <= self.max_y
-    }
-
-    /// The noise biomes around the chunk, in the order that [`Self::fill_section`] reads.
-    #[must_use]
-    pub fn noise_biomes(&self) -> &[alloc::sync::Arc<str>] {
-        &self.noise
     }
 }
 

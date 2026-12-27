@@ -32,7 +32,7 @@ fn a_filled_section_has_the_biome_of_every_block() {
         (-1, -1, 0, 128, 1),
     ] {
         let biomes = chunk(cx, cz, min_y, height, kinds);
-        let values: Vec<usize> = (0..biomes.noise_biomes().len()).collect();
+        let values: Vec<usize> = (0..biomes.distinct_biomes().len()).collect();
         for y0 in (min_y..min_y + height).step_by(16) {
             let mut out = vec![usize::MAX; 4096];
             biomes.fill_section(y0, &values, &mut out);
@@ -43,7 +43,7 @@ fn a_filled_section_has_the_biome_of_every_block() {
                     java::count((i >> 4) & 15),
                 );
                 let want = biomes.biome(cx * 16 + x, y0 + y, cz * 16 + z);
-                let got = biomes.noise_biomes().get(*picked);
+                let got = biomes.distinct_biomes().get(*picked);
                 assert_eq!(
                     got,
                     Some(&want),
@@ -53,4 +53,13 @@ fn a_filled_section_has_the_biome_of_every_block() {
             }
         }
     }
+}
+
+/// A chunk is kept for long, and most have one biome, which needs no jitters.
+#[test]
+fn only_a_chunk_of_more_than_one_biome_holds_jitters() {
+    assert_eq!(chunk(0, 0, -64, 384, 1).jitters.held.capacity(), 0);
+    assert_eq!(chunk(0, 0, -64, 384, 1).jitters.places.capacity(), 0);
+    let mixed = chunk(0, 0, -64, 384, 5);
+    assert!(!mixed.jitters.held.is_empty());
 }
