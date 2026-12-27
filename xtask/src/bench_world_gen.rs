@@ -1,6 +1,6 @@
 //! `cargo xtask bench-world-gen`: how fast `fallow:world-gen` generates the
 //! overworld in a release instance, over many seeds, and how that and its world compare
-//! with vanilla and Paper. It builds the instance of the SDK commit in `Cargo.lock`, so
+//! with vanilla, Paper and Pumpkin. It builds the instance of the SDK commit in `Cargo.lock`, so
 //! instance and package match, unless `--orewyn` names another checkout.
 
 use std::fs;
@@ -19,12 +19,12 @@ mod build;
 mod compare;
 mod instance;
 mod jars;
-mod java;
 mod options;
 mod parity;
 mod plan;
 mod process;
 mod report;
+mod rival;
 
 /// The generator of fallow. Any other ID names one that the instance holds itself.
 const FALLOW: &str = "fallow:world-gen";

@@ -1,4 +1,5 @@
-//! One world in a fresh Java server: vanilla with `/forceload`, or Paper with Chunky.
+//! One world in a fresh server that fallow is compared with: vanilla with `/forceload`,
+//! Paper with Chunky, or Pumpkin with `/forceload`.
 #![allow(
     clippy::disallowed_types,
     reason = "a native developer tool that times a process, not a plugin"
@@ -16,52 +17,88 @@ use super::process::Process;
 use super::report::Sample;
 
 mod forceload;
+pub(super) mod pumpkin;
 
-/// A Java server and how it is run.
-pub(super) struct Java {
-    pub(super) program: String,
-    /// The server jar.
-    pub(super) jar: PathBuf,
-    /// The Chunky plugin of a Paper server; vanilla has none.
-    pub(super) chunky: Option<PathBuf>,
-    /// The chunk worker threads of a Paper server.
-    pub(super) workers: u64,
+/// A server to compare with, and how it is run.
+pub(super) enum Rival {
+    Vanilla {
+        /// The `java` that runs it.
+        java: String,
+        jar: PathBuf,
+    },
+    Paper {
+        java: String,
+        jar: PathBuf,
+        /// The plugin that generates the area.
+        chunky: PathBuf,
+        /// The chunk worker threads.
+        workers: u64,
+    },
+    Pumpkin {
+        program: PathBuf,
+    },
 }
 
-impl Java {
+impl Rival {
     /// An empty server in `folder` for the world of `seed`.
     fn prepare(&self, folder: &Path, seed: u64) -> Result<()> {
         if folder.exists() {
             fs::remove_dir_all(folder)?;
         }
-        fs::create_dir_all(folder.join("plugins"))?;
-        fs::create_dir_all(folder.join("config"))?;
-        fs::write(folder.join("eula.txt"), "eula=true\n")?;
-        fs::write(folder.join("server.properties"), properties(seed))?;
-        if let Some(chunky) = &self.chunky {
-            fs::copy(chunky, folder.join("plugins/chunky.jar"))?;
-            let paper = format!("chunk-system:\n  worker-threads: {}\n", self.workers);
-            fs::write(folder.join("config/paper-global.yml"), paper)?;
+        fs::create_dir_all(folder)?;
+        match self {
+            Self::Vanilla { .. } => java_files(folder, seed)?,
+            Self::Paper {
+                chunky, workers, ..
+            } => {
+                java_files(folder, seed)?;
+                fs::create_dir_all(folder.join("plugins"))?;
+                fs::create_dir_all(folder.join("config"))?;
+                fs::copy(chunky, folder.join("plugins/chunky.jar"))?;
+                let paper = format!("chunk-system:\n  worker-threads: {workers}\n");
+                fs::write(folder.join("config/paper-global.yml"), paper)?;
+            }
+            Self::Pumpkin { .. } => {
+                fs::write(folder.join("pumpkin.toml"), pumpkin::config(seed))?;
+            }
         }
         Ok(())
+    }
+
+    fn command(&self) -> Command {
+        match self {
+            Self::Vanilla { java, jar } | Self::Paper { java, jar, .. } => {
+                let mut command = Command::new(java);
+                command
+                    .args(["-Xms4G", "-Xmx4G", "-jar"])
+                    .arg(jar)
+                    .arg("nogui");
+                command
+            }
+            Self::Pumpkin { program } => Command::new(program),
+        }
+    }
+
+    /// What the log says when the server takes commands.
+    fn ready(&self) -> &'static str {
+        match self {
+            Self::Vanilla { .. } | Self::Paper { .. } => "Done (",
+            Self::Pumpkin { .. } => "Started server; took",
+        }
     }
 
     /// Generates the `size` by `size` chunks from the origin of a new world in `folder`.
     pub(super) fn measure(&self, folder: &Path, seed: u64, size: u32) -> Result<Sample> {
         self.prepare(folder, seed)?;
-        let mut command = Command::new(&self.program);
-        command
-            .current_dir(folder)
-            .args(["-Xms4G", "-Xmx4G", "-jar"])
-            .arg(&self.jar)
-            .arg("nogui");
+        let mut command = self.command();
+        command.current_dir(folder);
         let mut server = Process::start(&mut command, &folder.join("console.log"))?;
-        server.wait_for("Done (")?;
+        server.wait_for(self.ready())?;
         // The work after the start is not part of the run.
         thread::sleep(Duration::from_secs(10));
         let cpu_before = server.cpu_seconds()?;
         let started = Instant::now();
-        let chunks = if self.chunky.is_some() {
+        let chunks = if matches!(self, Self::Paper { .. }) {
             chunky(&mut server, size)?
         } else {
             forceload::generate(&mut server, size)?
@@ -80,6 +117,13 @@ impl Java {
             stop_seconds: stopping.elapsed().as_secs_f64(),
         })
     }
+}
+
+/// What vanilla and Paper read before they start.
+fn java_files(folder: &Path, seed: u64) -> Result<()> {
+    fs::write(folder.join("eula.txt"), "eula=true\n")?;
+    fs::write(folder.join("server.properties"), properties(seed))?;
+    Ok(())
 }
 
 fn properties(seed: u64) -> String {
