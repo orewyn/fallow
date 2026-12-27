@@ -36,6 +36,7 @@ orewyn::export!(
     plugin::MeCommand,
     plugin::MsgCommand,
     plugin::PlaySoundCommand,
+    plugin::RandomCommand,
     plugin::RotateCommand,
     plugin::SayCommand,
     plugin::SeedCommand,
@@ -63,6 +64,8 @@ mod gamemode;
 mod gamerule;
 mod give;
 mod harm;
+mod kept;
+mod random;
 mod rotate;
 mod sound;
 mod spawn;
@@ -81,10 +84,13 @@ pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use experience::{ExperienceUnit, add_experience, ask_experience, set_experience};
+pub use fallow_random::Xoroshiro128;
 pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
+pub use kept::kept_world;
+pub use random::{RandomRange, Seeding, Sequences};
 pub use rotate::{Turn, rotate};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::{set_spawn_point, set_world_spawn};

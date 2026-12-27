@@ -12,10 +12,10 @@ use orewyn::prelude::*;
 
 pub use set::BarSetting;
 
+use crate::kept::kept_world;
+
 /// The key of the bars of `fallow:commands/bossbar`.
 const KEY: &str = "fallow:commands/bossbar/bars";
-/// The world that keeps the bars when the setting `world` names none.
-const WORLD: &str = "orewyn:world";
 
 /// What a command answers, and the number that `execute store` reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -155,14 +155,7 @@ impl BossBarStore {
     }
 
     fn world(ctx: &mut Ctx) -> Result<WorldHandle, Error> {
-        let name = ctx.setting("world");
-        let name = name.as_deref().unwrap_or(WORLD);
-        ctx.world(name).map_err(|_| {
-            Error::from(format!(
-                "Boss bars are kept on the world {name}, which is not there; set `world` in \
-                 the config.toml of the plugin"
-            ))
-        })
+        Ok(kept_world(ctx, "Boss bars")?.1)
     }
 
     fn bars(&mut self, ctx: &mut Ctx) -> Result<&Bars, Error> {

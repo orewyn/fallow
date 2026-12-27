@@ -1,45 +1,16 @@
-//! Xoroshiro128++ with vanilla's seed upgrade.
+//! The Xoroshiro source of world generation, over the generator of `fallow-random`.
 
 use crate::math::java;
-use md5::{Digest, Md5};
+use fallow_random::{Xoroshiro128, hash_of};
 
 use super::gaussian::next_gaussian;
 use super::support::get_seed;
 use super::{PositionalFactory, RandomSource};
 
-const GOLDEN_RATIO_64: i64 = -7_046_029_254_386_353_131;
-const SILVER_RATIO_64: i64 = 7_640_891_576_956_012_809;
-
-/// The Stafford 13 mix of a 64-bit seed.
-fn mix_stafford13(z: i64) -> i64 {
-    let z = (z ^ (z.cast_unsigned() >> 30).cast_signed()).wrapping_mul(-4_658_895_280_553_007_687);
-    let z = (z ^ (z.cast_unsigned() >> 27).cast_signed()).wrapping_mul(-7_723_592_293_110_705_685);
-    z ^ (z.cast_unsigned() >> 31).cast_signed()
-}
-
-/// The two halves for a 64-bit seed.
-fn upgrade_seed(seed: i64) -> (i64, i64) {
-    let l = seed ^ SILVER_RATIO_64;
-    let m = l.wrapping_add(GOLDEN_RATIO_64);
-    (mix_stafford13(l), mix_stafford13(m))
-}
-
-/// The MD5 of the name as two big-endian longs.
-fn seed_with_hash_of(name: &str) -> (i64, i64) {
-    let digest = Md5::digest(name.as_bytes());
-    let half = |at: usize| {
-        let mut bytes = [0u8; 8];
-        bytes.copy_from_slice(digest.get(at..at + 8).unwrap_or(&[0; 8]));
-        i64::from_be_bytes(bytes)
-    };
-    (half(0), half(8))
-}
-
 /// The Xoroshiro random source.
 #[derive(Clone, Debug)]
 pub struct XoroshiroRandom {
-    lo: i64,
-    hi: i64,
+    source: Xoroshiro128,
     gaussian: Option<f64>,
 }
 
@@ -47,38 +18,25 @@ impl XoroshiroRandom {
     /// `new XoroshiroRandomSource(seed)`.
     #[must_use]
     pub fn new(seed: i64) -> Self {
-        let (lo, hi) = upgrade_seed(seed);
-        Self::from_halves(lo, hi)
+        Self::from_source(Xoroshiro128::new(seed))
     }
 
     /// `new XoroshiroRandomSource(lo, hi)`: a zero state becomes vanilla's fixed state.
     #[must_use]
     pub fn from_halves(lo: i64, hi: i64) -> Self {
-        let (lo, hi) = if lo | hi == 0 {
-            (GOLDEN_RATIO_64, SILVER_RATIO_64)
-        } else {
-            (lo, hi)
-        };
+        Self::from_source(Xoroshiro128::from_halves(lo, hi))
+    }
+
+    fn from_source(source: Xoroshiro128) -> Self {
         Self {
-            lo,
-            hi,
+            source,
             gaussian: None,
         }
     }
 
-    /// The next 64 bits of Xoroshiro128++.
-    fn step(&mut self) -> i64 {
-        let (l, m) = (self.lo, self.hi);
-        let n = l.wrapping_add(m).rotate_left(17).wrapping_add(l);
-        let m = m ^ l;
-        self.lo = l.rotate_left(49) ^ m ^ (m << 21);
-        self.hi = m.rotate_left(28);
-        n
-    }
-
     /// The next `bits` bits.
     fn next_bits(&mut self, bits: u32) -> i64 {
-        (self.step().cast_unsigned() >> (64 - bits)).cast_signed()
+        (self.source.next_long().cast_unsigned() >> (64 - bits)).cast_signed()
     }
 }
 
@@ -86,34 +44,19 @@ impl RandomSource for XoroshiroRandom {
     type Factory = XoroshiroFactory;
 
     fn next_int(&mut self) -> i32 {
-        java::l2i(self.step())
+        java::l2i(self.source.next_long())
     }
 
     fn next_int_bounded(&mut self, bound: i32) -> i32 {
-        if bound <= 0 {
-            return 0;
-        }
-        let bound_u = bound.cast_unsigned();
-        let mut l = u64::from(self.next_int().cast_unsigned());
-        let mut m = l * u64::from(bound_u);
-        let mut n = m & 0xFFFF_FFFF;
-        if n < u64::from(bound_u) {
-            let threshold = u64::from((!bound_u).wrapping_add(1) % bound_u);
-            while n < threshold {
-                l = u64::from(self.next_int().cast_unsigned());
-                m = l * u64::from(bound_u);
-                n = m & 0xFFFF_FFFF;
-            }
-        }
-        (m >> 32) as i32
+        self.source.int_below(bound)
     }
 
     fn next_long(&mut self) -> i64 {
-        self.step()
+        self.source.next_long()
     }
 
     fn next_boolean(&mut self) -> bool {
-        self.step() & 1 != 0
+        self.source.next_long() & 1 != 0
     }
 
     fn next_float(&mut self) -> f32 {
@@ -136,20 +79,20 @@ impl RandomSource for XoroshiroRandom {
     }
 
     fn fork(&mut self) -> Self {
-        let lo = self.step();
-        let hi = self.step();
+        let lo = self.source.next_long();
+        let hi = self.source.next_long();
         Self::from_halves(lo, hi)
     }
 
     fn fork_positional(&mut self) -> XoroshiroFactory {
-        let lo = self.step();
-        let hi = self.step();
+        let lo = self.source.next_long();
+        let hi = self.source.next_long();
         XoroshiroFactory { lo, hi }
     }
 
     fn consume_count(&mut self, count: usize) {
         for _ in 0..count {
-            self.step();
+            self.source.next_long();
         }
     }
 }
@@ -177,7 +120,7 @@ impl PositionalFactory for XoroshiroFactory {
     }
 
     fn with_hash_of(&self, name: &str) -> XoroshiroRandom {
-        let (lo, hi) = seed_with_hash_of(name);
+        let (lo, hi) = hash_of(name);
         XoroshiroRandom::from_halves(lo ^ self.lo, hi ^ self.hi)
     }
 

@@ -5,6 +5,7 @@ mod clone;
 mod commands;
 mod experience;
 mod harm;
+mod random;
 mod rotate;
 mod spawn;
 mod tick;

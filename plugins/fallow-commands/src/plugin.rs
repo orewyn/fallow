@@ -16,6 +16,8 @@ mod harm;
 mod messages;
 #[path = "plugin/players.rs"]
 mod players;
+#[path = "plugin/random.rs"]
+mod random;
 #[path = "plugin/rotate.rs"]
 mod rotate;
 #[path = "plugin/spawn.rs"]
@@ -148,6 +150,7 @@ pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
 };
+pub(crate) use random::RandomCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
