@@ -4,6 +4,8 @@
 // Paths, as `plugins/fallow` includes this file by one too.
 #[path = "plugin/blocks.rs"]
 mod blocks;
+#[path = "plugin/bossbar.rs"]
+mod bossbar;
 #[path = "plugin/clone.rs"]
 mod clone;
 #[path = "plugin/harm.rs"]
@@ -136,6 +138,7 @@ impl GameRuleCommand {
 }
 
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
+pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
