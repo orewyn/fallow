@@ -42,9 +42,11 @@ orewyn::export!(
     plugin::TimeCommand,
     plugin::StopSoundCommand,
     plugin::TeleportCommand,
+    plugin::TickCommand,
     plugin::TellRawCommand,
     plugin::GameRuleCommand,
     plugin::SetWorldSpawnCommand,
+    plugin::SpawnPointCommand,
     plugin::WeatherCommand,
     plugin::WorldBorderCommand,
 );
@@ -62,8 +64,10 @@ mod harm;
 mod rotate;
 mod sound;
 mod spawn;
+mod sprint;
 mod talk;
 mod teleport;
+mod tick;
 mod time;
 mod weather;
 mod worldborder;
@@ -80,9 +84,11 @@ pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
 pub use rotate::{Turn, rotate};
 pub use sound::{PlayedSound, play_to, stop_for};
-pub use spawn::set_world_spawn;
+pub use spawn::{set_spawn_point, set_world_spawn};
+pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
 pub use talk::{sender_name, tell_everyone, whisper};
 pub use teleport::{Destination, teleport};
+pub use tick::{ask_tick, freeze_ticks, set_tick_rate, step_game, stop_step};
 pub use time::{add_time, ask_seed, ask_time, set_time, time_of};
 pub use weather::set_weather;
 pub use worldborder::{BorderChange, ask_world_border, change_world_border};

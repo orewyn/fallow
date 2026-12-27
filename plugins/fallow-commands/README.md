@@ -31,12 +31,14 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/rotate` | `/rotate <target> <yaw> <pitch>\|facing <pos>\|facing entity <entity> [feet\|eyes]` |
 | `fallow:commands/say` | `/say <message>` |
 | `fallow:commands/seed` | `/seed` |
+| `fallow:commands/tick` | `/tick query\|rate\|freeze\|unfreeze`, `/tick step [time\|stop]`, `/tick sprint <time\|stop>` |
 | `fallow:commands/time` | `/time set\|add\|query` |
 | `fallow:commands/playsound` | `/playsound <sound> [source] [players] [position] [volume] [pitch]` |
 | `fallow:commands/stopsound` | `/stopsound <players> [source] [sound]` |
 | `fallow:commands/teleport` | `/teleport`, `/tp` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
+| `fallow:commands/spawnpoint` | `/spawnpoint [targets] [position] [rotation]` |
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
 | `fallow:commands/worldborder` | `/worldborder get\|add\|set\|center\|damage\|warning` |
 
@@ -74,12 +76,22 @@ A plugin that links the library keeps bars of its own with `BossBarStore::new("a
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
 
+- `/spawnpoint` keeps the yaw and drops the pitch, so it answers with a pitch of 0 ([orewyn#2125](https://github.com/orewyn/orewyn/issues/2125)).
+
 - `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
 
 - `/clone` takes the IDs of orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
 - `/clone` does not copy the block ticks that still wait, such as that of a repeater on its way ([orewyn#2086](https://github.com/orewyn/orewyn/issues/2086)). It writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
 
 - `/msg` reaches players of this instance only.
+
+- `/tick query` has no percentiles of the tick time.
+
+- The report of `/tick sprint` takes the time of a tick from the average of the last 100 ticks, so a short sprint also counts ticks from before it. The report goes to the log and to the player who started the sprint, not to other operators.
+
+- `/tick unfreeze` also ends a sprint.
+
+- A `/tick` command sees the changes of another one only from the next tick, so two in one function do not see each other.
 
 - `/playsound` has no `min-volume`, and does not say when a player is too far to hear.
 
