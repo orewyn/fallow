@@ -3,7 +3,8 @@
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it. The behaviours
 //! name no mob: an [`Animal`] is numbers and food, so a plugin gives the mind of a cow to a mob
-//! that follows something else.
+//! that follows something else. [`Kind::mob_type`] also gives the rules of its body, which a
+//! plugin can change.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -40,9 +41,11 @@ orewyn::export!(
 mod animals;
 mod behaviour;
 mod kinds;
+mod rules;
 mod spawns;
 
 pub use animals::{ARMADILLO, CHICKEN, COW, GOAT, MOOSHROOM, PIG, RABBIT, SHEEP, WOLF};
 pub use behaviour::{Animal, Fights, FishMind, Hare, Mind, SquidMind, call_packs};
-pub use kinds::{KINDS, Kind};
+pub use kinds::{KINDS, Kind, mob_types};
+pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
