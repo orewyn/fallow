@@ -27,6 +27,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
 | `fallow:commands/me` | `/me <action>` |
 | `fallow:commands/msg` | `/msg`, `/tell`, `/w <players> <message>` |
+| `fallow:commands/rotate` | `/rotate <target> <yaw> <pitch>\|facing <pos>\|facing entity <entity> [feet\|eyes]` |
 | `fallow:commands/say` | `/say <message>` |
 | `fallow:commands/seed` | `/seed` |
 | `fallow:commands/tick` | `/tick query\|rate\|freeze\|unfreeze`, `/tick step [time\|stop]`, `/tick sprint <time\|stop>` |
@@ -59,6 +60,8 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 - `/teleport` moves players only ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
+
+- `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
 
 - `/clone` takes the IDs of orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
 - `/clone` does not copy the block ticks that still wait, such as that of a repeater on its way ([orewyn#2086](https://github.com/orewyn/orewyn/issues/2086)). It writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".

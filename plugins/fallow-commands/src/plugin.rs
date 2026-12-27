@@ -12,6 +12,8 @@ mod harm;
 mod messages;
 #[path = "plugin/players.rs"]
 mod players;
+#[path = "plugin/rotate.rs"]
+mod rotate;
 #[path = "plugin/talk.rs"]
 mod talk;
 #[path = "plugin/teleport.rs"]
@@ -176,6 +178,7 @@ pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
 };
+pub(crate) use rotate::RotateCommand;
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use teleport::TeleportCommand;
 pub(crate) use tick::TickCommand;
