@@ -164,7 +164,7 @@ impl Smithing {
         let made = Item::new(&result.id)
             .count(result.count.unwrap_or(1))
             .damage(base.used_durability());
-        self.components.carry(base, made, "")
+        self.components.carry(base, made, &[])
     }
 
     /// The base with a trim of `pattern` and the material of the addition. The trim that the
