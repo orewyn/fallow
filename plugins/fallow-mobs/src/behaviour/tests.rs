@@ -20,6 +20,8 @@ mod hare;
 const ANIMAL: Animal = Animal {
     health: Some(10.0),
     fights: None,
+    flight: None,
+    hive: false,
     panic: 2.0,
     speed: 0.25,
     stroll: 1.0,

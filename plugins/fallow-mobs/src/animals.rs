@@ -6,10 +6,16 @@
 
 use crate::behaviour::{Animal, Fights, Guard, Hare};
 
+mod bee;
+
+pub use bee::BEE;
+
 /// An armadillo. It rolls up when scared and sheds a scute now and then.
 pub const ARMADILLO: Animal = Animal {
     health: Some(12.0),
     fights: None,
+    flight: None,
+    hive: false,
     panic: 2.0,
     speed: 0.14,
     stroll: 1.0,
@@ -39,6 +45,8 @@ const SEEDS: &[&str] = &[
 pub const CHICKEN: Animal = Animal {
     health: Some(4.0),
     fights: None,
+    flight: None,
+    hive: false,
     panic: 1.4,
     speed: 0.25,
     stroll: 1.0,
@@ -58,6 +66,8 @@ pub const CHICKEN: Animal = Animal {
 pub const COW: Animal = Animal {
     health: Some(10.0),
     fights: None,
+    flight: None,
+    hive: false,
     panic: 2.0,
     speed: 0.2,
     stroll: 1.0,
@@ -77,6 +87,8 @@ pub const COW: Animal = Animal {
 pub const GOAT: Animal = Animal {
     health: Some(10.0),
     fights: None,
+    flight: None,
+    hive: false,
     panic: 2.0,
     speed: 0.2,
     stroll: 1.0,
@@ -99,6 +111,8 @@ pub const MOOSHROOM: Animal = COW;
 pub const PIG: Animal = Animal {
     health: Some(10.0),
     fights: None,
+    flight: None,
+    hive: false,
     panic: 1.25,
     speed: 0.25,
     stroll: 1.0,
@@ -143,6 +157,8 @@ pub const POLAR_BEAR: Animal = Animal {
     grazes: false,
     lays: false,
     hare: None,
+    flight: None,
+    hive: false,
 };
 
 /// The items of the `rabbit_food` tag.
@@ -165,6 +181,8 @@ pub const RABBIT: Animal = Animal {
     lays: false,
     grazes: false,
     fights: None,
+    flight: None,
+    hive: false,
     curls: false,
     hare: Some(Hare {
         flee: 2.2,
@@ -179,6 +197,8 @@ pub const RABBIT: Animal = Animal {
 pub const SHEEP: Animal = Animal {
     health: Some(8.0),
     fights: None,
+    flight: None,
+    hive: false,
     panic: 1.25,
     speed: 0.23,
     stroll: 1.0,
@@ -202,6 +222,8 @@ pub const WOLF: Animal = Animal {
         chase: 1.0,
         tamed_health: 40.0,
     }),
+    flight: None,
+    hive: false,
     panic: 1.5,
     speed: 0.3,
     stroll: 1.0,

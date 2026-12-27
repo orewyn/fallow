@@ -24,6 +24,7 @@ mod spawn;
 pub struct Mind {
     grazes: bool,
     pub(super) speed: f32,
+    pub(super) flight: Option<f32>,
     goals: Goals,
     pub(super) body: Body,
     pub(super) path: Option<Path>,
@@ -80,11 +81,30 @@ impl Mind {
             let others = senses.peers.iter().filter(|p| p.id != senses.id);
             self.body.peers.extend(others.filter(|p| near(p.feet)));
         }
+        self.remember(senses);
         self.age = self.age.saturating_add(1);
         if is_full_tick(self.age, self.spread) {
             self.goals.tick(&mut self.body);
         } else {
             self.goals.tick_running(&mut self.body, false);
+        }
+    }
+
+    /// Takes in what a mob that lives in a hive senses.
+    fn remember(&mut self, senses: &MobSenses<'_>) {
+        let Some(forage) = senses.forage else {
+            return;
+        };
+        let hive = &mut self.body.hive;
+        (hive.nectar, hive.homeward) = (forage.nectar, forage.homeward);
+        hive.without_nectar = if forage.nectar {
+            0
+        } else {
+            hive.without_nectar.saturating_add(1)
+        };
+        (hive.enter, hive.gathered) = (None, false);
+        if let Some(found) = forage.found {
+            (hive.flower, hive.home) = (found.flower, found.hive);
         }
     }
 }
@@ -109,6 +129,13 @@ impl MobMind for Mind {
             let pace = self.path.as_ref().map_or(0.0, |p| p.speed);
             hop.step(senses.on_ground, walks, pace, &mut drive)
         });
+        if self.flight.is_some() {
+            let climb = self
+                .path
+                .as_ref()
+                .map_or(0.0, |p| p.walk.climb(senses.feet));
+            drive = drive.flying(climb);
+        }
         drive.jump |= world.water(block_of(senses.feet));
         let (look, eye_y) = (self.body.look, self.body.eye_y);
         let (yaw, head) = self.head.turn(&senses, look, eye_y, yaw, walks);
@@ -128,8 +155,8 @@ impl MobMind for Mind {
             lays,
             hop,
             teleport,
-            enter: None,
-            gathered: false,
+            enter: self.body.hive.enter.take(),
+            gathered: core::mem::take(&mut self.body.hive.gathered),
             graze: self.body.graze.take(),
             jet: None,
             curl,

@@ -10,8 +10,11 @@ use super::flee::Flee;
 use super::follow_owner::FollowOwner;
 use super::follow_parent::FollowParent;
 use super::graze::Graze;
+use super::home::Home;
+use super::hover::Hover;
 use super::look;
 use super::panic::Panic;
+use super::pollinate::Pollinate;
 use super::sit::Sit;
 use super::{Animal, Body, stroll::Stroll, tempt::Tempt};
 
@@ -33,6 +36,20 @@ pub(super) fn of(animal: &Animal) -> Goals {
     } else {
         goals.add_boxed(6, Box::new(FollowParent::new(animal.follow_parent)));
     }
+    if animal.hive {
+        goals.add_boxed(5, Box::new(Pollinate::default()));
+        goals.add_boxed(5, Box::new(Home));
+    }
+    if animal.flight.is_some() {
+        goals.add_boxed(8, Box::new(Hover));
+    } else {
+        walking(&mut goals, animal);
+    }
+    goals
+}
+
+/// The goals of an animal that walks, and not of one that flies.
+fn walking(goals: &mut Goals, animal: &Animal) {
     goals.add_boxed(1, Box::new(Panic::new(animal.panic)));
     goals.add_boxed(2, Box::new(Sit));
     goals.add_boxed(5, Box::new(FollowOwner::default()));
@@ -46,5 +63,4 @@ pub(super) fn of(animal: &Animal) -> Goals {
     if animal.hare.is_none() {
         goals.add_boxed(10, Box::new(look::Around::default()));
     }
-    goals
 }

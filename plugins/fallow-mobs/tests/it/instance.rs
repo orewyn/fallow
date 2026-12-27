@@ -127,6 +127,32 @@ fn a_hurt_wolf_and_its_pack_chase_and_bite_the_player() {
         });
 }
 
+#[test]
+fn a_bee_takes_the_nectar_of_a_flower_into_a_hive() {
+    const LAST: u64 = 1_500;
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .mobs("fallow:mobs")
+        .player("alice")
+        .watch_entities("alice")
+        .console(1, "setblock 4 64 4 minecraft:poppy")
+        .console(1, "setblock 4 65 -2 minecraft:beehive[facing=south]")
+        .console(2, "summon minecraft:bee 4.5 65 3.5")
+        .steps(LAST)
+        .assert(|view| {
+            // By day a bee goes in within this time only with nectar, so one that is gone
+            // gathered it and took it home.
+            let bees = view.entities("alice");
+            let last = bees
+                .iter()
+                .filter(|s| s.kind == "bee")
+                .map(|s| s.step)
+                .max();
+            assert!(last.is_some_and(|step| step < LAST), "{last:?}");
+        });
+}
+
 /// A player in survival, a polar bear and, when `cub`, its cub.
 fn bear(cub: bool) -> Scenario {
     let scenario = Scenario::new()

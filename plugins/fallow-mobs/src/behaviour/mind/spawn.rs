@@ -22,6 +22,7 @@ impl Mind {
         let spawned = Self::with(goal_set::of(&animal), random, animal.speed, seed);
         Self {
             grazes: animal.grazes,
+            flight: animal.flight,
             grudge: animal.fights.map(|_| Grudge::default()),
             guard: animal.guards.map(Watch::new),
             jaws: Jaws::new(animal.guards.is_some_and(|g| g.rears)),
@@ -36,6 +37,7 @@ impl Mind {
         Self {
             grazes: false,
             speed,
+            flight: None,
             goals,
             body: Body::new(random),
             path: None,
