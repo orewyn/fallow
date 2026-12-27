@@ -1,0 +1,71 @@
+# Temporary, for fallow#367. Removed before the issue is closed.
+name: Probe 367
+on:
+  push:
+    branches: [claude/project-thread-h5cxgk]
+permissions: {}
+env:
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
+jobs:
+  probe:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: old
+            ref: 15cf82b
+          - name: new
+            ref: main
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git checkout --detach "$(git rev-parse --verify -q "origin/$REF" || git rev-parse "$REF")"
+        env:
+          REF: ${{ matrix.ref }}
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: .github/scripts/toolchain.sh
+      - name: SDK, data and plugin
+        run: |
+          SDK_COMMIT=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
+          export SDK_COMMIT
+          .github/sdk.sh
+          export PATH="$PWD/.cache/sdk/bin:$PATH"
+          (cd plugins/fallow-crafting && cargo orewyn build)
+          cargo build -p fallow-crafting --tests --message-format=json |
+            jq -r 'select(.reason == "compiler-artifact" and .target.name == "it" and .executable) | .executable' > "$RUNNER_TEMP/bin"
+      - name: Repeat the tests
+        run: |
+          bin=$(cat "$RUNNER_TEMP/bin")
+          export OREWYN_PACKAGE="$PWD/target/orewyn/fallow-crafting.wasm"
+          export OREWYN_PACKAGE_DIR="$PWD/target/orewyn"
+          cd plugins/fallow-crafting
+          repeat() { # label seconds args...
+            label=$1; box=$2; shift 2
+            runs=0; bad=0; end=$((SECONDS + box))
+            while [ "$SECONDS" -lt "$end" ]; do
+              runs=$((runs + 1))
+              if ! timeout 600 "$bin" "$@" > out.log 2>&1; then
+                bad=$((bad + 1))
+                echo "--- $label run $runs failed"
+                grep -E '^test .*FAILED' out.log || true
+                grep -A6 -E '^---- .*conduit' out.log | cut -c1-600 || true
+              fi
+            done
+            echo "=== $label: $runs runs, $bad failed"
+          }
+          repeat "whole binary, idle runner" 1200
+          for _ in $(seq 12); do timeout 1500 sh -c 'while :; do :; done' & done
+          repeat "conduit test, 12 busy loops" 900 --exact stations::a_conduit_gives_conduit_power_in_its_water
+          repeat "whole binary, 12 busy loops" 600
+          kill $(jobs -p) || true
