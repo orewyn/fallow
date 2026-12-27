@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-daylight`: the day passes, rain and thunder come and go while the game rules `advance_time` and `advance_weather` hold, and players rest in beds and at respawn anchors. The weather timers are those of orewyn. With the feature `library` it exports no plugin, so any plugin can link `Daylight`; the crate docs show how.
+The part `fallow-daylight`: the day passes, rain and thunder come and go while the game rules `advance_time` and `advance_weather` hold, at the pace of the world's clock, so a clock that is paused or has another rate holds, and players rest in beds and at respawn anchors. The weather timers are those of orewyn. With the feature `library` it exports no plugin, so any plugin can link `Daylight`; the crate docs show how, and [`examples/daylight`](../../examples/daylight) does it for one world.
 
 ## Run the plugin
 
@@ -36,8 +36,6 @@ The respawn itself and the charge it takes, getting up when a sleeper asks, is h
 
 - Monsters near a bed do not keep a player awake: the SDK shows a plugin only its own mobs.
 - A bed is in reach as far as a player can click, and a respawn point looks south.
-- Beds and anchors say their lines in English above the hotbar, and anchors make no sound.
-- `/time rate` and `/time pause` do not reach the plugin's day.
 - A restart or `/weather` draws a new length for the weather.
-- The Nether and the End of the day cycle are known by their names, and share the overworld's day.
+- Only players who entered a world since the plugin started hear an anchor.
 - Each tick raises `orewyn:world/settings-changed`.

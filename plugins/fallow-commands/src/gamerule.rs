@@ -31,6 +31,6 @@ pub fn set_game_rule(ctx: &mut Ctx, world: &str, name: &str, value: &str) -> Res
     let id = rule(name)?.id();
     let handle = ctx.world(world)?;
     ctx.set_game_rule(handle, id, value)?;
-    let now = ctx.game_rule(handle, id)?;
-    Ok(text!("Gamerule {id} is now set to: {now}"))
+    // The rule changes at the end of the tick, so reading it now gives the old value.
+    Ok(text!("Gamerule {id} is now set to: {value}"))
 }

@@ -70,3 +70,33 @@ fn a_cod_swims_about() {
             assert!(swam, "{seen:?}");
         });
 }
+
+/// Which of `kinds` appear by themselves around a player who joins a new world of `seed`, with
+/// the terrain of `fallow:world-gen`.
+fn appear_by_themselves(seed: i64, kinds: [&'static str; 2]) {
+    Scenario::new()
+        .plugin_under_test()
+        .sibling("fallow-world-gen")
+        .generated_world("orewyn:world", "fallow:world-gen", seed)
+        .physics()
+        .mobs("fallow:mobs")
+        .player("alice")
+        .watch_entities("alice")
+        .steps(100)
+        .assert(|view| {
+            for kind in kinds {
+                let near = view.reached("alice", kind, PLAYER, 128.0);
+                assert!(near.is_some(), "no {kind}: {:?}", view.entities("alice"));
+            }
+        });
+}
+
+#[test]
+fn herds_appear_in_new_chunks() {
+    appear_by_themselves(3, ["chicken", "sheep"]);
+}
+
+#[test]
+fn fish_and_squid_appear_in_the_water() {
+    appear_by_themselves(4, ["salmon", "squid"]);
+}

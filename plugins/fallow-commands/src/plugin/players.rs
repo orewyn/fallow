@@ -7,7 +7,10 @@ use fallow_commands::{
 use orewyn::prelude::*;
 
 /// The players that a command names, or else the one that runs it.
-fn targets(cmd: &Command, named: Option<Vec<PlayerHandle>>) -> Result<Vec<PlayerHandle>, Error> {
+pub(super) fn targets(
+    cmd: &Command,
+    named: Option<Vec<PlayerHandle>>,
+) -> Result<Vec<PlayerHandle>, Error> {
     match named {
         Some(players) => Ok(players),
         None => Ok(Vec::from([cmd.player()?])),

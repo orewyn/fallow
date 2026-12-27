@@ -12,6 +12,7 @@ use toml::{Table, Value};
 
 use crate::workspace::Member;
 
+mod exports;
 mod foreign;
 #[cfg(test)]
 mod tests;
@@ -39,7 +40,15 @@ pub(super) fn check(root: &Path, members: &[Member], problems: &mut Vec<String>)
     }
     let all = read(&format!("{ALL}orewyn.toml"))?;
     union(&manifests, &all, problems)?;
-    included(&needs, &read(&format!("{ALL}src/lib.rs"))?, problems);
+    let all_lib = read(&format!("{ALL}src/lib.rs"))?;
+    included(&needs, &all_lib, problems);
+    manifests.insert(format!("{ALL}orewyn.toml"), all);
+    for (path, manifest) in &manifests {
+        let dir = path.trim_end_matches("orewyn.toml");
+        let source = read(&format!("{dir}src/lib.rs"))?;
+        let tables = tables(manifest)?;
+        problems.extend(exports::problems(dir, tables.values(), &source));
+    }
     foreign::check(root, members, problems)
 }
 
