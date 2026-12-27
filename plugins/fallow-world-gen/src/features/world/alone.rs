@@ -8,8 +8,8 @@ use crate::features::region::{ChunkChanges, ChunkData, Region};
 use crate::features::registry::State;
 use alloc::vec::Vec;
 
-/// The most buffers that are kept: a decoration takes one for each of its 9 chunks.
-const SPARE: usize = 9;
+/// The most buffers that are kept: one for each chunk that a tile of 2 by 2 decorations reads.
+const SPARE: usize = 16;
 
 /// The 3 by 3 chunks around a chunk, as offsets from it.
 fn offsets() -> impl Iterator<Item = (i32, i32)> {

@@ -1,5 +1,5 @@
-//! Serves chunks as the instance does, over chunks kept in memory: the steps of the plan, a
-//! writing step in x then z order. The spawn search walks such chunks, and the tests compare
+//! Serves chunks as the instance does, over chunks kept in memory: the steps of the plan, with
+//! the decorations in tiles. The spawn search walks such chunks, and the tests compare
 //! them with vanilla.
 
 use alloc::collections::{BTreeMap, BTreeSet};
@@ -12,6 +12,7 @@ use orewyn::chunks::{Chunk, ChunkPos, Formats, Status, Strategy};
 
 use super::VanillaGenerator;
 use super::half_made::half_made;
+use super::steps::plan;
 
 /// The chunks of one world, made as they are asked for.
 pub struct Served<'a> {
@@ -32,6 +33,20 @@ fn around(wanted: &[(i32, i32)], radius: i32) -> BTreeSet<(i32, i32)> {
             (span.clone()).flat_map(move |dx| span.clone().map(move |dz| (x + dx, z + dz)))
         })
         .collect()
+}
+
+/// The tiles of 2 by 2 that an instance cuts the decorated chunks of one request into, in the
+/// order in which overlapping ones go. The chunks of a tile are in x then z order.
+fn tiles(decorated: &BTreeSet<(i32, i32)>) -> Vec<Vec<(i32, i32)>> {
+    let west = decorated.iter().map(|pos| pos.0).min().unwrap_or(0);
+    let north = decorated.iter().map(|pos| pos.1).min().unwrap_or(0);
+    let mut out: BTreeMap<_, Vec<_>> = BTreeMap::new();
+    for &(x, z) in decorated {
+        let tile = ((x - west) / 2, (z - north) / 2);
+        let turn = (tile.0 % 2, tile.1 % 2);
+        out.entry((turn, tile)).or_default().push((x, z));
+    }
+    out.into_values().collect()
 }
 
 impl<'a> Served<'a> {
@@ -59,11 +74,12 @@ impl<'a> Served<'a> {
         for pos in around(wanted, 2) {
             self.ensure(pos)?;
         }
-        for (status, radius) in [(Status::Features, 1), (Status::Full, 0)] {
-            for pos in around(wanted, radius) {
-                if self.chunks.get(&pos).is_some_and(|c| c.status < status) {
-                    self.step(pos, status)?;
-                }
+        for tile in tiles(&around(wanted, 1)) {
+            self.decorate(&tile)?;
+        }
+        for pos in wanted {
+            if self.chunks.get(pos).is_some_and(|c| c.status < Status::Full) {
+                self.finish(*pos)?;
             }
         }
         Ok((wanted.iter())
@@ -95,7 +111,38 @@ impl<'a> Served<'a> {
             .ok_or_else(|| String::from("no chunk"))
     }
 
-    fn step(&mut self, (cx, cz): (i32, i32), status: Status) -> Result<(), String> {
+    /// Decorates the chunks of `tile` that are not decorated yet, in one call.
+    fn decorate(&mut self, tile: &[(i32, i32)]) -> Result<(), String> {
+        let mut centres = tile.to_vec();
+        centres.retain(|pos| {
+            let chunk = self.chunks.get(pos);
+            chunk.is_some_and(|c| c.status < Status::Features)
+        });
+        if centres.is_empty() {
+            return Ok(());
+        }
+        let around = around(&centres, 1);
+        for pos in &around {
+            self.ensure(*pos)?;
+        }
+        let region: Vec<&Chunk> = (around.iter())
+            .filter_map(|pos| self.chunks.get(pos))
+            .collect();
+        let centres: Vec<ChunkPos> = (centres.iter())
+            .map(|&(x, z)| ChunkPos { x, z })
+            .collect();
+        let step = plan().steps().iter().copied().find(|s| s.writes);
+        let step = step.ok_or("no step writes its neighbours")?;
+        let made = self
+            .generator()
+            .generate_tile(self.world, &region, &centres, step)?;
+        for chunk in made {
+            self.chunks.insert((chunk.pos.x, chunk.pos.z), chunk);
+        }
+        Ok(())
+    }
+
+    fn finish(&mut self, (cx, cz): (i32, i32)) -> Result<(), String> {
         let chunk = self.ensure((cx, cz))?.clone();
         let mut near = Vec::new();
         for (dx, dz) in (-1..=1).flat_map(|dx| (-1..=1).map(move |dz| (dx, dz))) {
@@ -114,10 +161,8 @@ impl<'a> Served<'a> {
             .collect();
         let made = self
             .generator()
-            .generate_around(self.world, chunk, status, &near)?;
-        for chunk in made {
-            self.chunks.insert((chunk.pos.x, chunk.pos.z), chunk);
-        }
+            .generate(self.world, chunk, Status::Full, &near)?;
+        self.chunks.insert((cx, cz), made);
         Ok(())
     }
 }

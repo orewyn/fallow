@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::behaviour::{BlockView, Built};
 use orewyn::chunks::provider::{Found, NeighbourRef, OldChunks, Sought, WorldCtx, WorldGenerator};
-use orewyn::chunks::{Chunk, ChunkPos, Preset, Status, StatusPlan};
+use orewyn::chunks::{Chunk, ChunkPos, Preset, Status, StatusPlan, Step};
 
 use super::{LOCAL, VanillaGenerator, spawn, steps};
 use crate::stem::Stem;
@@ -38,9 +38,10 @@ impl WorldGenerator for VanillaGenerator {
         status: Status,
         neighbours: &[NeighbourRef<'_>],
     ) -> Result<Chunk, String> {
+        let pos = chunk.pos;
         let made = self.generate_around(world, chunk, status, neighbours)?;
         made.into_iter()
-            .next()
+            .find(|made| made.pos == pos)
             .ok_or_else(|| String::from("no chunk"))
     }
 
@@ -55,18 +56,37 @@ impl WorldGenerator for VanillaGenerator {
             return other.generate_around(world, chunk, status, neighbours);
         }
         let (seed, structures) = (world.seed, world.structures);
-        let mut made = self.with_local(seed, structures, |local| match status {
-            Status::Features => self.decorate_step(local, chunk, neighbours),
-            Status::Full => Ok(vec![self.finish_step(local, chunk, neighbours)?]),
-            _ => {
-                self.terrain_into(local, &mut chunk)?;
-                Ok(vec![chunk])
-            }
-        })??;
-        if let Some(first) = made.first_mut() {
-            first.status = status;
+        self.with_local(seed, structures, |local| {
+            let mut made = match status {
+                Status::Features => {
+                    let near = neighbours.iter().map(|n| n.chunk);
+                    let region: Vec<&Chunk> = core::iter::once(&chunk).chain(near).collect();
+                    return self.decorate_tile(local, &region, &[chunk.pos]);
+                }
+                Status::Full => self.finish_step(local, chunk, neighbours)?,
+                _ => {
+                    self.terrain_into(local, &mut chunk)?;
+                    chunk
+                }
+            };
+            made.status = status;
+            Ok(vec![made])
+        })?
+    }
+
+    fn generate_tile(
+        &self,
+        world: &WorldCtx,
+        region: &[&Chunk],
+        centres: &[ChunkPos],
+        step: Step,
+    ) -> Result<Vec<Chunk>, String> {
+        if let Some(other) = self.of(world) {
+            return other.generate_tile(world, region, centres, step);
         }
-        Ok(made)
+        self.with_local(world.seed, world.structures, |local| {
+            self.decorate_tile(local, region, centres)
+        })?
     }
 
     fn find(

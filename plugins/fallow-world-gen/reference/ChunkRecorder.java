@@ -13,12 +13,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.SortedSet;
-import java.util.TreeSet;
-import java.util.Comparator;
+import java.util.Set;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -32,7 +32,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /**
  * A Java agent that records chunks of the vanilla server, decorated in the order in which an
- * instance decorates for one request: x then z (src/provider/serve.rs). Run it with
+ * instance decorates for one request: in tiles of 2 by 2 (src/provider/serve.rs). Run it with
  * record-chunks.sh.
  *
  * <p>Argument: {@code output,dimension,seed,x,z,side}. On the first server tick it takes each
@@ -145,17 +145,29 @@ final class Recording {
         }
     }
 
-    /** The 3 by 3 chunks around each wanted one, x then z. */
-    private static SortedSet<ChunkPos> order(List<ChunkPos> wanted) {
-        SortedSet<ChunkPos> out = new TreeSet<>(
-                Comparator.<ChunkPos>comparingInt(ChunkPos::x).thenComparingInt(ChunkPos::z));
+    /**
+     * The 3 by 3 chunks around each wanted one, in tiles of 2 by 2 from their north-west corner:
+     * first the tiles of even columns and rows, then those of odd rows, of odd columns, and of
+     * both. In a tile the chunks go x then z.
+     */
+    private static List<ChunkPos> order(List<ChunkPos> wanted) {
+        Set<ChunkPos> around = new HashSet<>();
         for (ChunkPos pos : wanted) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    out.add(new ChunkPos(pos.x() + dx, pos.z() + dz));
+                    around.add(new ChunkPos(pos.x() + dx, pos.z() + dz));
                 }
             }
         }
+        int west = around.stream().mapToInt(ChunkPos::x).min().orElseThrow();
+        int north = around.stream().mapToInt(ChunkPos::z).min().orElseThrow();
+        List<ChunkPos> out = new ArrayList<>(around);
+        out.sort(Comparator.<ChunkPos>comparingInt(pos -> (pos.x() - west) / 2 % 2)
+                .thenComparingInt(pos -> (pos.z() - north) / 2 % 2)
+                .thenComparingInt(pos -> (pos.x() - west) / 2)
+                .thenComparingInt(pos -> (pos.z() - north) / 2)
+                .thenComparingInt(ChunkPos::x)
+                .thenComparingInt(ChunkPos::z));
         return out;
     }
 

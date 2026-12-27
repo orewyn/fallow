@@ -6,7 +6,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use orewyn::chunks::provider::NeighbourRef;
-use orewyn::chunks::{Chunk, Status, StatusPlan, Step};
+use orewyn::chunks::{Chunk, ChunkPos, Status, StatusPlan, Step};
 
 use super::carried::{carried, keep};
 use super::half_made::half_made;
@@ -95,37 +95,50 @@ impl VanillaGenerator {
         keep(chunk, &data)
     }
 
-    /// Decorates `chunk`, and gives it back with each of its `neighbours` that the decoration
-    /// changed. A neighbour that is finished is not given back.
-    pub(super) fn decorate_step(
+    /// Decorates each of `centres`, in this order, over the chunks of `region`, which are the
+    /// centres and the chunks around them. Gives back the centres and each other chunk that a
+    /// decoration changed, but none that is finished.
+    pub(super) fn decorate_tile(
         &self,
         local: &Local,
-        chunk: Chunk,
-        neighbours: &[NeighbourRef<'_>],
+        region: &[&Chunk],
+        centres: &[ChunkPos],
     ) -> Result<Vec<Chunk>, String> {
-        let (cx, cz) = (chunk.pos.x, chunk.pos.z);
         let mut world = local.world.borrow_mut();
         world.clear();
-        for near in core::iter::once(&chunk).chain(neighbours.iter().map(|n| n.chunk)) {
-            let data = stored(&mut world, near)?;
-            world.load((near.pos.x, near.pos.z), data);
+        for chunk in region {
+            let data = stored(&mut world, chunk)?;
+            world.load((chunk.pos.x, chunk.pos.z), data);
         }
-        let done = world
-            .record(cx, cz)
-            .map_err(|e| format!("{} chunk {cx} {cz}: {e}", self.stem.id))?;
-        let changed = neighbours.iter().filter_map(|n| {
-            let offset = (i32::from(n.dx), i32::from(n.dz));
-            let of = done.of(offset).filter(|changes| !changes.is_empty());
-            (of.is_some() && n.chunk.status < Status::Full).then(|| n.chunk.clone())
-        });
-        let mut out: Vec<Chunk> = core::iter::once(chunk).chain(changed).collect();
-        for made in &mut out {
-            let pos = (made.pos.x, made.pos.z);
-            if let Some(changes) = done.of((pos.0 - cx, pos.1 - cz)) {
-                write_blocks(made, changes);
+        let mut done = Vec::new();
+        for centre in centres {
+            let made = world
+                .record(centre.x, centre.z)
+                .map_err(|e| format!("{} chunk {} {}: {e}", self.stem.id, centre.x, centre.z))?;
+            done.push((*centre, made));
+        }
+        let mut out = Vec::new();
+        for before in region {
+            let pos = before.pos;
+            let changes: Vec<&ChunkChanges> = done
+                .iter()
+                .filter_map(|(from, made)| made.of((pos.x - from.x, pos.z - from.z)))
+                .filter(|changes| !changes.is_empty())
+                .collect();
+            let centre = centres.contains(&pos);
+            if !centre && (changes.is_empty() || before.status >= Status::Full) {
+                continue;
             }
-            let data = world.region().chunk(pos).ok_or("a chunk was not loaded")?;
-            keep(made, data)?;
+            let mut made = (*before).clone();
+            for changes in changes {
+                write_blocks(&mut made, changes);
+            }
+            if centre {
+                made.status = Status::Features;
+            }
+            let data = world.region().chunk((pos.x, pos.z));
+            keep(&mut made, data.ok_or("a chunk was not loaded")?)?;
+            out.push(made);
         }
         Ok(out)
     }

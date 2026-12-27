@@ -23,8 +23,8 @@ fn world(structures: bool) -> WorldCtx {
     }
 }
 
-/// A chunk asked for alone takes the decorations of the 9 chunks around it, x then z, as a
-/// world that decorates them in memory does.
+/// A chunk asked for alone takes the decorations of the 9 chunks around it, in tiles, as a
+/// world that decorates them one at a time in memory does.
 #[test]
 fn a_lone_chunk_is_that_of_one_world_decorated_in_order() {
     let (g, ..) = setup();

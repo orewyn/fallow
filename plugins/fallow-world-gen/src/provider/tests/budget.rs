@@ -74,7 +74,7 @@ fn generated_chunks_are_those_of_the_fingerprint() {
     assert_eq!(
         got,
         [
-            "fcd21f158ca9bae26ec56eba47f0067b137731b2ae4ea27d7f0383e80ff8110a",
+            "e72b5db6e0ccf005d7042e48be696f4d6a2e5551583d978b1f100750d0eaa584",
             "d2c432edc41bfa65cb6a93ee9fd5535074937022ec86d68a36556e7c498869d7",
             "d565cc7c2df858924e8e71ee006e80e669189160fe5c654e363df95ac7009270",
         ]

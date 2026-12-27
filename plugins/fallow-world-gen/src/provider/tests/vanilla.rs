@@ -1,5 +1,6 @@
 //! Every block of the served chunks is that of the vanilla server, when vanilla decorates its
-//! chunks in x then z order, as the instance does for chunks asked for together. `reference/record-chunks.sh` records them.
+//! chunks in the order in which an instance decorates chunks asked for together.
+//! `reference/record-chunks.sh` records them.
 
 use alloc::vec::Vec;
 

@@ -7,7 +7,8 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use orewyn::chunks::codec::{
-    decode_chunk, decode_neighbours, decode_world, encode_chunk, encode_chunks,
+    decode_chunk, decode_chunks, decode_neighbours, decode_positions, decode_world, encode_chunk,
+    encode_chunks,
 };
 use orewyn::chunks::provider::{NeighbourRef, WorldCtx, WorldGenerator as _};
 use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Status};
@@ -85,6 +86,33 @@ impl Generators {
             Some(first) if status != Status::Features => encode_chunk(first),
             _ => encode_chunks(made.iter()),
         })
+    }
+
+    /// Takes each of `centres` through its writing step, `status`, as
+    /// [`WorldGenerator::generate_tile`](orewyn::chunks::provider::WorldGenerator::generate_tile)
+    /// does.
+    ///
+    /// # Errors
+    /// As for [`Self::generate`].
+    pub fn generate_tile(
+        &mut self,
+        about: &[u8],
+        region: &[u8],
+        status: u8,
+        centres: &[u8],
+    ) -> Result<Vec<u8>, String> {
+        let step = crate::provider::plan()
+            .steps()
+            .iter()
+            .copied()
+            .find(|step| step.writes && step.status as u8 == status)
+            .ok_or("this step does not come as a tile")?;
+        let region = decode_chunks(region).map_err(|e| e.to_string())?;
+        let region: Vec<&Chunk> = region.iter().collect();
+        let centres = decode_positions(centres).map_err(|e| e.to_string())?;
+        let (world, made) = self.asked(about)?;
+        let made = made.generate_tile(&world, &region, &centres, step)?;
+        Ok(encode_chunks(made.iter()))
     }
 
     /// The world that `about` names, and the generator of its dimension, made on first use.

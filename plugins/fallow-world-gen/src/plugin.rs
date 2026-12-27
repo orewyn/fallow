@@ -38,6 +38,17 @@ pub(crate) struct WorldGen {
 #[orewyn::handlers(id = "fallow:world-gen")]
 impl WorldGen {}
 
+impl WorldGen {
+    /// Gives the generators the old chunks of `world`, on its first call.
+    fn blend(&mut self, world: WorldHandle, about: &[u8]) -> Result<(), String> {
+        if self.blended.insert((world.slot, world.generation)) {
+            self.generators
+                .use_storage(about, Arc::new(Stored(world)))?;
+        }
+        Ok(())
+    }
+}
+
 /// The old chunks of a world, which the host reads from its storage.
 struct Stored(WorldHandle);
 
@@ -78,10 +89,7 @@ impl WorldGen {
         status: u8,
         neighbours: Vec<u8>,
     ) -> Result<Vec<u8>, String> {
-        if self.blended.insert((world.slot, world.generation)) {
-            self.generators
-                .use_storage(&about, Arc::new(Stored(world)))?;
-        }
+        self.blend(world, &about)?;
         self.generators
             .generate(&about, &chunk, status, &neighbours)
     }
@@ -92,6 +100,26 @@ impl WorldGen {
 
     fn spawn(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<Vec<u8>, String> {
         self.generators.spawn(&about)
+    }
+}
+
+#[orewyn::provides("orewyn:world-gen/tiles@0.2")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "the contract gives the signatures, and the macro calls them"
+)]
+impl WorldGen {
+    fn generate_tile(
+        &mut self,
+        world: WorldHandle,
+        about: Vec<u8>,
+        region: Vec<u8>,
+        status: u8,
+        centres: Vec<u8>,
+    ) -> Result<Vec<u8>, String> {
+        self.blend(world, &about)?;
+        self.generators
+            .generate_tile(&about, &region, status, &centres)
     }
 }
 
