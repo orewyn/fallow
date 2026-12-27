@@ -70,6 +70,7 @@ orewyn::export!(
     commands::TimeCommand,
     commands::StopSoundCommand,
     commands::TeleportCommand,
+    commands::TickCommand,
     commands::TellRawCommand,
     commands::GameRuleCommand,
     commands::SetWorldSpawnCommand,
