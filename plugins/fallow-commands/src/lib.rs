@@ -26,6 +26,7 @@ orewyn::export!(
     plugin::DefaultGameModeCommand,
     plugin::DifficultyCommand,
     plugin::EffectCommand,
+    plugin::ExperienceCommand,
     plugin::FillCommand,
     plugin::GameModeCommand,
     plugin::GiveCommand,
@@ -50,6 +51,7 @@ mod blocks;
 mod clear;
 mod difficulty;
 mod effect;
+mod experience;
 mod gamemode;
 mod gamerule;
 mod give;
@@ -66,6 +68,7 @@ pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use clear::{clear_items, clear_said};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
+pub use experience::{ExperienceUnit, add_experience, ask_experience, set_experience};
 pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;

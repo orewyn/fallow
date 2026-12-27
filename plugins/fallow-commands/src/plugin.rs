@@ -4,6 +4,8 @@
 // Paths, as `plugins/fallow` includes this file by one too.
 #[path = "plugin/blocks.rs"]
 mod blocks;
+#[path = "plugin/experience.rs"]
+mod experience;
 #[path = "plugin/harm.rs"]
 mod harm;
 #[path = "plugin/messages.rs"]
@@ -166,6 +168,7 @@ fn floored(at: f64) -> i32 {
 }
 
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
+pub(crate) use experience::ExperienceCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{

@@ -19,6 +19,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/defaultgamemode` | `/defaultgamemode <mode>`, until the instance stops |
 | `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
 | `fallow:commands/effect` | `/effect give\|clear` |
+| `fallow:commands/experience` | `/experience`, `/xp` `add\|set\|query`, in points or levels |
 | `fallow:commands/fill` | `/fill <from> <to> <block> [mode\|replace [filter]]` |
 | `fallow:commands/setblock` | `/setblock <pos> <block> [mode]` |
 | `fallow:commands/gamemode` | `/gamemode <mode> [players]` |
@@ -63,4 +64,8 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 - `/playsound` has no `min-volume`, and does not say when a player is too far to hear.
 
 - `/give` takes an item without components.
+- Taking points or levels with `/experience` leaves the total of points, which the death screen shows as the score, as it was ([orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
+
+- `/experience` reads the bar as the last tick left it, so of two changes of levels or two takes in the same tick only the last counts ([orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
+
 - `/effect` and `/gamemode` act on players only, not on mobs ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).
