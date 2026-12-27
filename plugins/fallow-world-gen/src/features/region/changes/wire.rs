@@ -77,18 +77,44 @@ fn read_entity(from: &mut Reader<'_>) -> Option<StructureEntity> {
     })
 }
 
+/// The written states as runs: the blocks of a vein or a patch are next to each other and of
+/// one state. A run is the gap after the one before, the place of its state in the palette
+/// with a bit that says whether it is longer than one block, and then its length.
+fn write_states(to: &mut Writer, states: &[(u32, State)]) {
+    let follows = |a: &(u32, State), b: &(u32, State)| b.0 == a.0.wrapping_add(1) && b.1 == a.1;
+    to.len(states.len());
+    let palette = to.palette(states.iter().map(|&(_, state)| state));
+    let mut next = 0;
+    for run in states.chunk_by(follows) {
+        let (at, state) = run[0];
+        let long = u32::from(run.len() > 1);
+        to.var(at.wrapping_sub(next));
+        to.var(place(&palette, state) << 1 | long);
+        if long == 1 {
+            to.var(u32::try_from(run.len()).unwrap_or(u32::MAX));
+        }
+        next = at.wrapping_add(u32::try_from(run.len()).unwrap_or(u32::MAX));
+    }
+}
+
 fn read_states(from: &mut Reader<'_>) -> Option<Vec<(u32, State)>> {
     let len = from.len()?;
     let palette = from.palette()?;
+    let mut states = Vec::new();
     let mut next = 0_u32;
-    (0..len)
-        .map(|_| {
-            let at = next.wrapping_add(from.var()?);
-            next = at.wrapping_add(1);
-            let state = *palette.get(usize::try_from(from.var()?).ok()?)?;
-            Some((at, state))
-        })
-        .collect()
+    while states.len() < len {
+        let at = next.wrapping_add(from.var()?);
+        let kind = from.var()?;
+        let state = *palette.get(usize::try_from(kind >> 1).ok()?)?;
+        let run = if kind & 1 == 1 { from.var()? } else { 1 };
+        // Bytes that do not read must not fill the memory.
+        if usize::try_from(run).ok()? > len - states.len() {
+            return None;
+        }
+        states.extend((0..run).map(|i| (at.wrapping_add(i), state)));
+        next = at.wrapping_add(run);
+    }
+    Some(states)
 }
 
 impl ChunkChanges {
@@ -101,16 +127,7 @@ impl ChunkChanges {
             notes,
             entities,
         } = self;
-        // Most writes are next to the one before, of one of few states: a gap and a place
-        // in the palette take 2 bytes.
-        to.len(states.len());
-        let palette = to.palette(states.iter().map(|&(_, state)| state));
-        let mut next = 0;
-        for &(at, state) in states {
-            to.var(at.wrapping_sub(next));
-            to.var(place(&palette, state));
-            next = at.wrapping_add(1);
-        }
+        write_states(to, states);
         to.list(post_process.iter(), |to, pos| to.pos(*pos));
         to.list(block_entities.iter(), |to, (pos, data)| {
             to.pos(*pos);
@@ -152,7 +169,7 @@ mod tests {
 
     use orewyn::chunks::{Compound, Tag};
 
-    use super::{StructureEntity, read_entity, write_entity};
+    use super::{StructureEntity, read_entity, read_states, write_entity, write_states};
     use crate::wire::{Reader, Writer};
 
     #[test]
@@ -184,5 +201,15 @@ mod tests {
             assert_eq!(read_entity(&mut Reader(&bytes)), Some(entity));
             assert_eq!(read_entity(&mut Reader(&bytes[..bytes.len() - 1])), None);
         }
+    }
+
+    #[test]
+    fn written_states_read_back_and_cut_bytes_do_not() {
+        // A run, a gap, one state after another, and a run of one state across a gap.
+        let states = vec![(3, 7), (4, 7), (5, 7), (9, 7), (10, 8), (400, 8), (401, 8)];
+        let mut to = Writer::default();
+        write_states(&mut to, &states);
+        assert_eq!(read_states(&mut Reader(&to.0)), Some(states));
+        assert_eq!(read_states(&mut Reader(&to.0[..to.0.len() - 1])), None);
     }
 }
