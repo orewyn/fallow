@@ -2,7 +2,6 @@
 //! section at a time.
 
 use alloc::string::String;
-use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use orewyn::chunks::{
@@ -55,30 +54,11 @@ impl States<'_> {
     }
 }
 
-/// The registry ID of each noise biome around the chunk, [`UNKNOWN`] for a name that the
+/// The registry ID of each biome around the chunk, [`UNKNOWN`] for a name that the
 /// registry does not have.
 fn biome_ids(biomes: &ChunkBiomes, registry: &BiomeRegistry) -> Vec<u32> {
-    let mut known: Vec<(&Arc<str>, u32)> = Vec::new();
-    let mut last: Option<(&Arc<str>, u32)> = None;
-    biomes
-        .noise_biomes()
-        .iter()
-        .map(|name| {
-            if let Some((_, id)) = last.filter(|(n, _)| Arc::ptr_eq(n, name)) {
-                return id;
-            }
-            let found = known
-                .iter()
-                .find(|(n, _)| ***n == **name)
-                .map(|(_, id)| *id);
-            let id = found.unwrap_or_else(|| {
-                let id = registry.id(name).unwrap_or(UNKNOWN);
-                known.push((name, id));
-                id
-            });
-            last = Some((name, id));
-            id
-        })
+    (biomes.distinct_biomes().iter())
+        .map(|name| registry.id(name).unwrap_or(UNKNOWN))
         .collect()
 }
 
@@ -166,13 +146,7 @@ pub(super) fn biomes(
     registry: &BiomeRegistry,
 ) -> Result<(), String> {
     // Most chunks lie inside one biome: then no block needs the search for its nearest.
-    let noise = biomes.noise_biomes();
-    let uniform = noise.first().filter(|first| {
-        noise
-            .iter()
-            .all(|name| Arc::ptr_eq(name, first) || **name == ***first)
-    });
-    if let Some(name) = uniform {
+    if let [name] = biomes.distinct_biomes() {
         let id = registry
             .id(name)
             .ok_or_else(|| unknown_biome(biomes, registry))?;
@@ -231,7 +205,7 @@ fn each_biome(
 
 fn unknown_biome(biomes: &ChunkBiomes, registry: &BiomeRegistry) -> String {
     let name = biomes
-        .noise_biomes()
+        .distinct_biomes()
         .iter()
         .find(|name| registry.id(name).is_none());
     format!("unknown biome {}", name.map_or("", |n| &**n))

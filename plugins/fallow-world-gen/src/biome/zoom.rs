@@ -6,21 +6,15 @@ use alloc::vec::Vec;
 mod fill;
 #[cfg(test)]
 mod fill_tests;
+mod jitter;
 mod wire;
+
+use self::jitter::Jitters;
 
 use crate::math::java;
 use alloc::sync::Arc;
 
 use sha2::{Digest, Sha256};
-
-/// The next state of the linear congruential generator.
-fn lcg(rval: i64, c: i64) -> i64 {
-    rval.wrapping_mul(
-        rval.wrapping_mul(6_364_136_223_846_793_005)
-            .wrapping_add(1_442_695_040_888_963_407),
-    )
-    .wrapping_add(c)
-}
 
 /// The first eight bytes, little endian, of the SHA-256 of
 /// the seed as a little endian long (the hash of a long).
@@ -32,85 +26,44 @@ pub fn obfuscate_seed(seed: i64) -> i64 {
     i64::from_le_bytes(first)
 }
 
-/// The offset of a biome cell's corner, from the seed.
-fn fiddle(rval: i64) -> f64 {
-    let uniform = f64::from(java::l2i((rval >> 24).rem_euclid(1024))) / 1024.0;
-    (uniform - 0.5) * 0.9
-}
-
-/// The three jitters of a quart cell.
-fn fiddles(seed: i64, qx: i32, qy: i32, qz: i32) -> [f64; 3] {
-    let (x, y, z) = (i64::from(qx), i64::from(qy), i64::from(qz));
-    let mut s = lcg(seed, x);
-    s = lcg(s, y);
-    s = lcg(s, z);
-    s = lcg(s, x);
-    s = lcg(s, y);
-    s = lcg(s, z);
-    let mut out = [0.0; 3];
-    for slot in &mut out {
-        *slot = fiddle(s);
-        s = lcg(s, seed);
-    }
-    out
-}
-
 /// For each quart of `noise`, whether it and the seven quarts after it, one step along
 /// each axis, have the same biome. `false` for the last quart of an axis.
-fn uniform_cells(noise: &[Arc<str>], y_size: usize) -> Vec<bool> {
-    let same = |i: usize, j: usize| Arc::ptr_eq(&noise[i], &noise[j]) || noise[i] == noise[j];
+fn uniform_cells(noise: &[u16], y_size: usize) -> Vec<bool> {
     let (step_x, step_z) = (6 * y_size, y_size);
     // One axis at a time: a pair along Y, then two pairs along Z, then two squares along X.
     // Each pass reads only itself and later quarts, so it can write in place.
     let mut uniform: Vec<bool> = (0..noise.len())
-        .map(|i| i % y_size + 1 < y_size && same(i, i + 1))
+        .map(|i| i % y_size + 1 < y_size && noise[i] == noise[i + 1])
         .collect();
     for i in 0..noise.len() {
-        uniform[i] = i / step_z % 6 < 5 && uniform[i] && uniform[i + step_z] && same(i, i + step_z);
+        uniform[i] = i / step_z % 6 < 5
+            && uniform[i]
+            && uniform[i + step_z]
+            && noise[i] == noise[i + step_z];
     }
     for i in 0..noise.len() {
-        uniform[i] = i / step_x < 5 && uniform[i] && uniform[i + step_x] && same(i, i + step_x);
+        uniform[i] =
+            i / step_x < 5 && uniform[i] && uniform[i + step_x] && noise[i] == noise[i + step_x];
     }
     uniform
 }
 
-/// The jitters of the quarts that a block can choose between: the corners of each parent
-/// quart that is not `uniform`. The others are never read and stay NaN.
-fn corner_fiddles(
-    seed: i64,
-    [min_x, min_y, min_z]: [i32; 3],
-    y_size: usize,
-    uniform: &[bool],
-) -> Vec<[f64; 3]> {
-    let (step_x, step_z) = (6 * y_size, y_size);
-    let mut out = vec![[f64::NAN; 3]; uniform.len()];
-    for (x, z) in (0..5).flat_map(|x| (0..5).map(move |z| (x, z))) {
-        for y in 0..y_size - 1 {
-            let parent = java::index(x * 6 + z) * y_size + y;
-            if uniform[parent] {
-                continue;
-            }
-            for corner in 0..8 {
-                let (dx, dy, dz) = (corner >> 2, corner >> 1 & 1, corner & 1);
-                let at =
-                    parent + java::index(dx) * step_x + java::index(dz) * step_z + java::index(dy);
-                if out[at][0].is_nan() {
-                    let qy = min_y + java::count(y) + dy;
-                    out[at] = fiddles(seed, min_x + x + dx, qy, min_z + z + dz);
-                }
-            }
-        }
-    }
-    out
+/// The place of `name` in `seen`, added when it is new. The names of one generator are
+/// shared, so the text is compared only where no pointer matches.
+fn place_of(seen: &mut Vec<Arc<str>>, name: &Arc<str>) -> usize {
+    let found = (seen.iter().position(|s| Arc::ptr_eq(s, name)))
+        .or_else(|| seen.iter().position(|s| **s == **name));
+    found.unwrap_or_else(|| {
+        seen.push(Arc::clone(name));
+        seen.len() - 1
+    })
 }
 
 /// Appends to `seen` the biomes that it does not have yet. The names of one generator are
 /// shared, so the text is compared only where no pointer matches.
 pub(crate) fn add_distinct(seen: &mut Vec<Arc<str>>, biomes: &[Arc<str>]) {
     for b in biomes {
-        if !seen.iter().any(|s| Arc::ptr_eq(s, b)) && !seen.iter().any(|s| **s == **b) {
-            seen.push(Arc::clone(b));
-        }
+        place_of(seen, b);
     }
 }
 
@@ -118,10 +71,11 @@ pub(crate) fn add_distinct(seen: &mut Vec<Arc<str>>, biomes: &[Arc<str>]) {
 pub struct ChunkBiomes {
     min_quart: [i32; 3],
     y_size: usize,
-    noise: Vec<Arc<str>>,
-    /// The biomes of `noise`, each once, in order of first appearance.
+    /// The biome of each quart, as its place in `distinct`.
+    noise: Vec<u16>,
+    /// The biomes of the quarts, each once, in order of first appearance.
     distinct: Vec<Arc<str>>,
-    fiddle: Vec<[f64; 3]>,
+    jitters: Jitters,
     /// For each parent quart, whether the eight around a block there have one biome.
     uniform: Vec<bool>,
     zoom_seed: i64,
@@ -137,6 +91,12 @@ impl ChunkBiomes {
         self.distinct.clone()
     }
 
+    /// [`Self::distinct`] in place, which [`Self::fill_section`] takes a value for each of.
+    #[must_use]
+    pub fn distinct_biomes(&self) -> &[Arc<str>] {
+        &self.distinct
+    }
+
     /// Builds the table of chunk `(cx, cz)` of `height` blocks from `min_y`. `noise_biome`
     /// answers a quart position; `zoom_seed` is [`obfuscate_seed`] of the world seed.
     pub fn new(
@@ -148,18 +108,31 @@ impl ChunkBiomes {
         let min_quart = [cx * 4 - 1, (min_y >> 2) - 1, cz * 4 - 1];
         let y_size = java::index(height / 16 * 4 + 2);
         let mut noise = Vec::with_capacity(6 * y_size * 6);
+        let mut distinct = Vec::new();
+        let mut last: Option<(Arc<str>, u16)> = None;
         for x in 0..6 {
             for z in 0..6 {
                 for y in 0..java::count(y_size) {
                     let (qx, qy, qz) = (min_quart[0] + x, min_quart[1] + y, min_quart[2] + z);
-                    noise.push(noise_biome(qx, qy, qz));
+                    let name = noise_biome(qx, qy, qz);
+                    // Biomes come in long runs: try the last one first.
+                    let at = match &last {
+                        Some((held, at)) if Arc::ptr_eq(held, &name) => *at,
+                        _ => {
+                            let at = place_of(&mut distinct, &name);
+                            let at = u16::try_from(at).unwrap_or_default();
+                            last = Some((name, at));
+                            at
+                        }
+                    };
+                    noise.push(at);
                 }
             }
         }
         Self::of(
             min_quart,
             y_size,
-            noise,
+            (noise, distinct),
             zoom_seed,
             (min_y, min_y + height - 1),
         )
@@ -169,17 +142,15 @@ impl ChunkBiomes {
     fn of(
         min_quart: [i32; 3],
         y_size: usize,
-        noise: Vec<Arc<str>>,
+        (noise, distinct): (Vec<u16>, Vec<Arc<str>>),
         zoom_seed: i64,
         (min_y, max_y): (i32, i32),
     ) -> Self {
         let uniform = uniform_cells(&noise, y_size);
-        let mut distinct = Vec::new();
-        add_distinct(&mut distinct, &noise);
         Self {
             min_quart,
             y_size,
-            fiddle: corner_fiddles(zoom_seed, min_quart, y_size, &uniform),
+            jitters: Jitters::new(zoom_seed, min_quart, y_size, &uniform),
             uniform,
             noise,
             zoom_seed,
@@ -191,6 +162,11 @@ impl ChunkBiomes {
 
     fn index(&self, qx: i32, qy: i32, qz: i32) -> usize {
         java::index(qx * 6 + qz) * self.y_size + java::index(qy)
+    }
+
+    /// The biome of a quart of the table.
+    fn named(&self, quart: usize) -> Arc<str> {
+        Arc::clone(&self.distinct[usize::from(self.noise[quart])])
     }
 
     /// The biome of the block, with Y clamped to the chunk.
@@ -206,7 +182,7 @@ impl ChunkBiomes {
         // Most blocks have one biome all around, whichever quart the jitter picks.
         let own = self.index(parent[0], parent[1], parent[2]);
         if self.uniform[own] {
-            return Arc::clone(&self.noise[own]);
+            return self.named(own);
         }
         let fract = [
             f64::from(abs_x & 3) / 4.0,
@@ -218,7 +194,7 @@ impl ChunkBiomes {
             let even = [i & 4 == 0, i & 2 == 0, i & 1 == 0];
             let corner = |a: usize| if even[a] { parent[a] } else { parent[a] + 1 };
             let distance = |a: usize| if even[a] { fract[a] } else { fract[a] - 1.0 };
-            let j = self.fiddle[self.index(corner(0), corner(1), corner(2))];
+            let j = self.jitters.at(self.index(corner(0), corner(1), corner(2)));
             let (dx, dy, dz) = (distance(0) + j[0], distance(1) + j[1], distance(2) + j[2]);
             let next = dx * dx + dy * dy + dz * dz;
             if min_distance > next {
@@ -233,6 +209,6 @@ impl ChunkBiomes {
                 parent[a] + 1
             }
         };
-        Arc::clone(&self.noise[self.index(pick(4, 0), pick(2, 1), pick(1, 2))])
+        self.named(self.index(pick(4, 0), pick(2, 1), pick(1, 2)))
     }
 }
