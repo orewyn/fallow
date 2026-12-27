@@ -9,7 +9,7 @@ use orewyn::chunks::behaviour::{BlockView, Built};
 use orewyn::chunks::provider::{Found, NeighbourRef, OldChunks, Sought, WorldCtx, WorldGenerator};
 use orewyn::chunks::{Chunk, ChunkPos, Preset, Status, StatusPlan};
 
-use super::{LOCAL, VanillaGenerator, spawn};
+use super::{LOCAL, VanillaGenerator, spawn, steps};
 use crate::stem::Stem;
 
 impl WorldGenerator for VanillaGenerator {
@@ -23,10 +23,7 @@ impl WorldGenerator for VanillaGenerator {
     }
 
     fn plan(&self, _: &WorldCtx) -> StatusPlan {
-        // ponytail: one step with no neighbours: the generator recomputes what it reads of the
-        // chunks around. Upgrade path: a `carvers` step, then a `features` step with radius 2,
-        // when recomputing terrain across workers costs too much.
-        StatusPlan::single(Status::Features)
+        steps::plan()
     }
 
     fn animals(&self, world: &WorldCtx) -> bool {
@@ -37,20 +34,39 @@ impl WorldGenerator for VanillaGenerator {
     fn generate(
         &self,
         world: &WorldCtx,
+        chunk: Chunk,
+        status: Status,
+        neighbours: &[NeighbourRef<'_>],
+    ) -> Result<Chunk, String> {
+        let made = self.generate_around(world, chunk, status, neighbours)?;
+        made.into_iter()
+            .next()
+            .ok_or_else(|| String::from("no chunk"))
+    }
+
+    fn generate_around(
+        &self,
+        world: &WorldCtx,
         mut chunk: Chunk,
         status: Status,
-        _: &[NeighbourRef<'_>],
-    ) -> Result<Chunk, String> {
+        neighbours: &[NeighbourRef<'_>],
+    ) -> Result<Vec<Chunk>, String> {
         if let Some(other) = self.of(world) {
-            return other.generate(world, chunk, status, &[]);
+            return other.generate_around(world, chunk, status, neighbours);
         }
-        if status >= Status::Features {
-            self.decorated_into(world.seed, world.structures, &mut chunk)?;
-        } else {
-            self.terrain_into(world.seed, world.structures, &mut chunk)?;
+        let (seed, structures) = (world.seed, world.structures);
+        let mut made = self.with_local(seed, structures, |local| match status {
+            Status::Features => self.decorate_step(local, chunk, neighbours),
+            Status::Full => Ok(vec![self.finish_step(local, chunk, neighbours)?]),
+            _ => {
+                self.terrain_into(local, &mut chunk)?;
+                Ok(vec![chunk])
+            }
+        })??;
+        if let Some(first) = made.first_mut() {
+            first.status = status;
         }
-        chunk.status = status;
-        Ok(chunk)
+        Ok(made)
     }
 
     fn find(
@@ -120,7 +136,7 @@ impl WorldGenerator for VanillaGenerator {
             preset,
             world.seed,
             world.structures,
-            self.addresses(),
+            self.address(),
         );
         LOCAL.lock().remove(&key);
         match found {

@@ -3,10 +3,9 @@
 use crate::fs::Path;
 use alloc::collections::BTreeMap;
 
-use orewyn::chunks::Status;
-use orewyn::chunks::provider::{WorldCtx, WorldGenerator};
+use orewyn::chunks::provider::WorldCtx;
 
-use super::super::{empty, setup};
+use super::super::{Served, setup};
 use crate::features::FeatureWorld;
 
 /// Chunks along each side of the area, in a forest.
@@ -16,7 +15,7 @@ const LOW: (i32, i32) = (3, -5);
 #[test]
 // complexity: 24, from before the limit (#1446)
 fn no_leaf_of_a_served_area_has_lost_its_tree() {
-    let (g, blocks, biomes) = setup();
+    let (g, ..) = setup();
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
     let names = FeatureWorld::new(&dir, 12345).unwrap();
     let world = WorldCtx {
@@ -26,17 +25,15 @@ fn no_leaf_of_a_served_area_has_lost_its_tree() {
         dimension: "minecraft:overworld".into(),
         preset: orewyn::chunks::Preset::Normal,
     };
+    let mut served = Served::new(&g, &world);
+    let wanted: Vec<(i32, i32)> = (LOW.0..LOW.0 + SIDE)
+        .flat_map(|x| (LOW.1..LOW.1 + SIDE).map(move |z| (x, z)))
+        .collect();
+    served.serve(&wanted).unwrap();
     let mut area = BTreeMap::new();
     for cx in LOW.0..LOW.0 + SIDE {
         for cz in LOW.1..LOW.1 + SIDE {
-            let chunk = g
-                .generate(
-                    &world,
-                    empty(&blocks, &biomes, cx, cz),
-                    Status::Features,
-                    &[],
-                )
-                .unwrap();
+            let chunk = served.ensure((cx, cz)).unwrap();
             for y in 60..160 {
                 for i in 0..256 {
                     let (x, z) = (cx * 16 + i % 16, cz * 16 + i / 16);

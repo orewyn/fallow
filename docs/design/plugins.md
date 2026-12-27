@@ -78,7 +78,7 @@ generator = "fallow:world-gen"
 spawn = [0.5, 80.0, 0.5]
 ```
 
-One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. Its copies, one for each generation thread, share undecorated chunks and decorations in orewyn's cache, so that one of them computes each ([ADR-0014](../adr/ADR-0014-the-copies-of-the-generator-share-their-chunks.md)).
+One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. The plugin follows the world's `structures` setting and preset, finds the spawn point, answers `/locate` and `/place structure`, and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. It makes a chunk in three steps, `carvers`, `features` and `full`: decoration writes into the chunks around, in the order in which chunks are asked for ([ADR-0024](../adr/ADR-0024-served-chunks-are-decorated-in-the-order-they-are-asked-for.md)).
 
 For now, give it one generation thread:
 

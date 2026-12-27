@@ -1,84 +1,38 @@
-//! The served world decorates each chunk once, in one order, on any number of workers.
+//! What a served chunk depends on: the order of the decorations around it, and nothing else.
 
 #![allow(clippy::disallowed_types, reason = "a test measures time")]
 
-use crate::math::java;
-use alloc::collections::BTreeSet;
+use orewyn::chunks::codec::encode_chunk;
+use orewyn::chunks::provider::WorldCtx;
 
-use orewyn::chunks::provider::{WorldCtx, WorldGenerator};
-use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Status};
-
-use super::super::VanillaGenerator;
-use super::super::order::{before, writers};
-use super::{empty, setup};
+use super::super::Served;
+use super::{serve_one, setup};
 use crate::features::FeatureWorld;
 
 /// A forest, with trees that reach across chunk borders.
 const SEED: i64 = 12345;
-const SERVED: [(i32, i32); 4] = [(5, -3), (6, -3), (5, -2), (6, -2)];
+const CHUNKS: [(i32, i32); 3] = [(5, -3), (6, -3), (5, -2)];
 
-fn world() -> WorldCtx {
+fn world(structures: bool) -> WorldCtx {
     WorldCtx {
         world: "minecraft:overworld".into(),
         seed: SEED,
-        structures: false,
+        structures,
         dimension: "minecraft:overworld".into(),
         preset: orewyn::chunks::Preset::Normal,
     }
 }
 
-fn serve(
-    g: &VanillaGenerator,
-    blocks: &BlockRegistry,
-    biomes: &BiomeRegistry,
-    (x, z): (i32, i32),
-) -> Chunk {
-    g.generate(&world(), empty(blocks, biomes, x, z), Status::Features, &[])
-        .unwrap()
-}
-
-/// Every chunk whose decoration the served chunks depend on.
-fn needed() -> BTreeSet<(i32, i32)> {
-    let mut seen = BTreeSet::new();
-    let mut open: Vec<(i32, i32)> = SERVED.into_iter().flat_map(writers).collect();
-    while let Some(next) = open.pop() {
-        if seen.insert(next) {
-            open.extend(before(next));
-        }
-    }
-    seen
-}
-
-/// Sorts `chunks` into the served order: a chunk after every chunk in `before` of it.
-fn in_order(mut chunks: BTreeSet<(i32, i32)>) -> Vec<(i32, i32)> {
-    let mut out = Vec::new();
-    while !chunks.is_empty() {
-        let ready: Vec<(i32, i32)> = chunks
-            .iter()
-            .filter(|c| before(**c).iter().all(|b| !chunks.contains(b)))
-            .copied()
-            .collect();
-        assert!(!ready.is_empty(), "the order has a cycle");
-        for c in ready {
-            chunks.remove(&c);
-            out.push(c);
-        }
-    }
-    out
-}
-
-/// The served chunks are those of one world that decorates each chunk once, in order, so both
-/// sides of every chunk border agree.
+/// A chunk asked for alone takes the decorations of the 9 chunks around it, x then z, as a
+/// world that decorates them in memory does.
 #[test]
-fn a_served_chunk_is_that_of_one_world_decorated_in_order() {
-    let (g, blocks, biomes) = setup();
+fn a_lone_chunk_is_that_of_one_world_decorated_in_order() {
+    let (g, ..) = setup();
     let dir = crate::fs::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    let mut whole = FeatureWorld::new(&dir, SEED).unwrap();
-    for (x, z) in in_order(needed()) {
-        whole.decorate_chunk(x, z).unwrap();
-    }
-    for (cx, cz) in SERVED {
-        let chunk = serve(&g, &blocks, &biomes, (cx, cz));
+    for (cx, cz) in CHUNKS {
+        let mut whole = FeatureWorld::new(&dir, SEED).unwrap();
+        whole.generate(cx, cz).unwrap();
+        let chunk = serve_one(&g, &world(false), (cx, cz));
         let differ = (-64..320)
             .flat_map(|y| (0..256).map(move |i| (cx * 16 + i % 16, y, cz * 16 + i / 16)))
             .filter(|(x, y, z)| chunk.block(*x, *y, *z) != Some(whole.state(*x, *y, *z)))
@@ -88,31 +42,16 @@ fn a_served_chunk_is_that_of_one_world_decorated_in_order() {
 }
 
 #[test]
-fn workers_get_the_same_chunks_and_decorate_each_once() {
-    let (g, blocks, biomes) = setup();
-    let (alone, ..) = setup();
-    let serial: Vec<Chunk> = SERVED
-        .iter()
-        .map(|pos| serve(&alone, &blocks, &biomes, *pos))
-        .collect();
-    let together: Vec<Chunk> = std::thread::scope(|scope| {
-        // Two workers for each chunk, last chunk first.
-        let workers: Vec<_> = (0..8)
-            .map(|i| {
-                let (g, blocks, biomes) = (&g, &blocks, &biomes);
-                scope.spawn(move || serve(g, blocks, biomes, SERVED[3 - i % 4]))
-            })
-            .collect();
-        workers.into_iter().map(|w| w.join().unwrap()).collect()
-    });
-    for (i, chunk) in together.iter().enumerate() {
-        let expected = &serial[3 - i % 4];
-        assert_eq!(chunk.sections, expected.sections);
-        assert_eq!(chunk.heightmaps, expected.heightmaps);
-    }
-    let once = u64::try_from(needed().len()).unwrap();
-    assert_eq!(g.decorations_made(), once);
-    assert_eq!(alone.decorations_made(), once);
+fn the_same_request_gives_the_same_chunks_on_any_generator() {
+    let (first, ..) = setup();
+    let (second, ..) = setup();
+    let serve = |g| -> Vec<Vec<u8>> {
+        let world = world(true);
+        let chunks = Served::new(g, &world).serve(&CHUNKS).unwrap();
+        chunks.iter().map(encode_chunk).collect()
+    };
+    serve_one(&second, &world(true), (100, 100));
+    assert_eq!(serve(&first), serve(&second));
 }
 
 /// What an area of decorated chunks costs for each chunk, on one worker and on all cores:
@@ -123,31 +62,28 @@ fn features_cost() {
     const SIDE: i32 = 16;
     let cores = std::thread::available_parallelism().map_or(1, usize::from);
     for workers in [1, cores] {
-        let (g, blocks, biomes) = setup();
+        let (g, ..) = setup();
         // The first chunk builds the worker's generator, and needs the most decorations.
         let started = std::time::Instant::now();
-        serve(&g, &blocks, &biomes, (0, 0));
-        let first = (started.elapsed(), g.decorations_made());
+        serve_one(&g, &world(false), (0, 0));
+        let first = started.elapsed();
         let started = std::time::Instant::now();
         std::thread::scope(|scope| {
             for w in 0..workers {
-                let (g, blocks, biomes) = (&g, &blocks, &biomes);
+                let g = &g;
                 scope.spawn(move || {
                     let all = (0..SIDE).flat_map(|x| (0..SIDE).map(move |z| (x, z)));
                     for pos in all.skip(w).step_by(workers) {
-                        serve(g, blocks, biomes, pos);
+                        serve_one(g, &world(false), pos);
                     }
                 });
             }
         });
         let chunks = u32::try_from(SIDE * SIDE).unwrap();
         eprintln!(
-            "{workers} workers: first chunk {:?} with {} decorations; {SIDE} by {SIDE} chunks: \
-             {:?} of wall time and {:.2} decorations for each",
-            first.0,
-            first.1,
+            "{workers} workers: first chunk {first:?}; {SIDE} by {SIDE} chunks asked alone: \
+             {:?} of wall time for each",
             started.elapsed() / chunks,
-            java::l2d((g.decorations_made() - first.1).cast_signed()) / f64::from(chunks),
         );
     }
 }

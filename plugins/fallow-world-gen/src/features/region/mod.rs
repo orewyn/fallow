@@ -7,23 +7,21 @@ use alloc::{sync::Arc, vec::Vec};
 use orewyn::chunks::Compound;
 
 mod block_entity;
+mod carried;
 mod changes;
 mod chunks;
 mod entities;
 mod height;
 mod journal;
 mod notes;
-mod packed;
 mod query;
 mod random;
-mod section;
 mod shared;
 
 pub use changes::ChunkChanges;
 use chunks::Chunks;
 pub use entities::StructureEntity;
 use journal::Journal;
-pub use packed::PackedChunk;
 pub use random::LEVEL_RANDOM;
 pub use shared::Shared;
 

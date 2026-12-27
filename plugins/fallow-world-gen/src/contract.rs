@@ -6,11 +6,12 @@ use alloc::string::{String, ToString as _};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use orewyn::chunks::codec::{decode_chunk, decode_neighbours, decode_world, encode_chunk};
+use orewyn::chunks::codec::{
+    decode_chunk, decode_neighbours, decode_world, encode_chunk, encode_chunks,
+};
 use orewyn::chunks::provider::{NeighbourRef, WorldCtx, WorldGenerator as _};
-use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Status, StatusPlan};
+use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Status};
 
-use crate::cache::Cache;
 use crate::features::block_report;
 use crate::fs::{PathBuf, read_to_string};
 use crate::provider::VanillaGenerator;
@@ -33,25 +34,14 @@ pub struct Generators {
     registries: Option<(Arc<BlockRegistry>, BiomeRegistry)>,
     /// The generator of each stem, by its ID.
     made: BTreeMap<&'static str, VanillaGenerator>,
-    /// The cache that the copies of the plugin share.
-    cache: Option<Arc<dyn Cache>>,
 }
 
 impl Generators {
-    /// Generators that share what they make with the other copies through `cache`.
-    #[must_use]
-    pub fn sharing(cache: Arc<dyn Cache>) -> Self {
-        Self {
-            cache: Some(cache),
-            ..Self::default()
-        }
-    }
-
     /// The plan of the steps, as `StatusPlan::encode` writes it. It is the one of every
     /// stem, and reads no data: the kernel asks for it under the deadline of a tick.
     #[must_use]
     pub fn statuses() -> Vec<u8> {
-        StatusPlan::single(Status::Features).encode()
+        crate::provider::plan().encode()
     }
 
     /// Takes `chunk`, at the status before, to `status`, as
@@ -89,8 +79,12 @@ impl Generators {
             })
             .collect();
         let (world, made) = self.asked(about)?;
-        let made = made.generate(&world, chunk, status, &near)?;
-        Ok(encode_chunk(&made))
+        let made = made.generate_around(&world, chunk, status, &near)?;
+        Ok(match made.first() {
+            // A step that writes its neighbours answers with a list.
+            Some(first) if status != Status::Features => encode_chunk(first),
+            _ => encode_chunks(made.iter()),
+        })
     }
 
     /// The world that `about` names, and the generator of its dimension, made on first use.
@@ -105,14 +99,8 @@ impl Generators {
             None => self.registries.insert(registries(&self.root)?),
         };
         let root = &self.root;
-        let cache = &self.cache;
         let made = self.made.entry(stem.id).or_insert_with(|| {
-            let made =
-                VanillaGenerator::for_stem(stem, root.clone(), Arc::clone(blocks), biomes.clone());
-            match cache {
-                Some(cache) => made.sharing(Arc::clone(cache)),
-                None => made,
-            }
+            VanillaGenerator::for_stem(stem, root.clone(), Arc::clone(blocks), biomes.clone())
         });
         Ok((world, made))
     }
@@ -185,7 +173,7 @@ mod tests {
                 .generate(
                     &about,
                     &encode_chunk(&empty),
-                    Status::Features as u8,
+                    Status::Carvers as u8,
                     &[0; 4],
                 )
                 .unwrap();

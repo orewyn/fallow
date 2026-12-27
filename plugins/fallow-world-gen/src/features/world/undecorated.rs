@@ -34,11 +34,11 @@ impl FeatureWorld {
         chunk
     }
 
-    /// The chunk at `pos` as storage holds it, an old chunk that new ones decorate around.
+    /// The chunk at `pos` as the instance holds it: its blocks, and what it carries from the
+    /// steps before. A chunk that carries nothing is one of another generator or version,
+    /// whose terrain this generator decorates around.
     #[must_use]
-    pub fn stored(&self, chunk: &Chunk) -> ChunkData {
-        let pos = (chunk.pos.x, chunk.pos.z);
-        let biomes = Arc::new(self.terrain.chunk_biomes(pos.0, pos.1));
+    pub fn stored(&mut self, chunk: &Chunk, carried: Option<&[u8]>) -> Option<ChunkData> {
         let air = self
             .region
             .shared
@@ -46,7 +46,9 @@ impl FeatureWorld {
             .default_state("minecraft:air")
             .unwrap_or(0);
         let (min_y, max_y) = (self.region.min_y(), self.region.max_y());
-        let mut states = Vec::with_capacity(java::index(max_y - min_y + 1) * SECTION);
+        let mut states = self.spare_states();
+        states.clear();
+        states.reserve(java::index(max_y - min_y + 1) * SECTION);
         // A chunk section is indexed as the chunk is: take it whole.
         for y in (min_y..=max_y).step_by(16) {
             let index = usize::try_from((y - chunk.dimension.min_y) >> 4).ok();
@@ -59,6 +61,10 @@ impl FeatureWorld {
                 Some(section) => states.extend((0..SECTION).map(|i| section.blocks.get(i))),
             }
         }
-        ChunkData::new(states, biomes)
+        if let Some(bytes) = carried {
+            return ChunkData::from_carried(states, bytes);
+        }
+        let biomes = self.terrain.chunk_biomes(chunk.pos.x, chunk.pos.z);
+        Some(ChunkData::new(states, Arc::new(biomes)))
     }
 }

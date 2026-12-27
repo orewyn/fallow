@@ -31,7 +31,7 @@ impl VanillaGenerator {
         Some(Arc::clone(made))
     }
 
-    /// A generator like this one for `preset`, with caches of its own.
+    /// A generator like this one for `preset`.
     fn copy_for(&self, preset: Preset) -> Self {
         let mut made = Self::for_stem(
             self.stem,
@@ -40,9 +40,6 @@ impl VanillaGenerator {
             self.biomes.clone(),
         );
         made.preset = preset;
-        if let Some(cache) = &self.cache {
-            made = made.sharing(Arc::clone(cache));
-        }
         made
     }
 

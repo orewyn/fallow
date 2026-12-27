@@ -6,15 +6,13 @@
 use alloc::sync::Arc;
 use core::fmt::Write as _;
 
-use orewyn::chunks::provider::{WorldCtx, WorldGenerator};
-use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Dimension, Preset, Status};
+use orewyn::chunks::provider::WorldCtx;
+use orewyn::chunks::{Chunk, Preset};
 use sha2::{Digest, Sha256};
 
-use super::super::VanillaGenerator;
-use super::{empty_in, setup_stem};
+use super::super::{Served, VanillaGenerator};
+use super::{serve_one, setup_stem};
 use crate::stem::Stem;
-
-type Setup = (VanillaGenerator, Arc<BlockRegistry>, BiomeRegistry);
 
 fn world(seed: i64) -> WorldCtx {
     WorldCtx {
@@ -24,12 +22,6 @@ fn world(seed: i64) -> WorldCtx {
         dimension: "minecraft:overworld".into(),
         preset: Preset::Normal,
     }
-}
-
-fn serve((g, blocks, biomes): &Setup, dimension: Dimension, seed: i64, at: (i32, i32)) -> Chunk {
-    let chunk = empty_in(dimension, blocks, biomes, at.0, at.1);
-    g.generate(&world(seed), chunk, Status::Features, &[])
-        .unwrap()
 }
 
 /// Every block, biome, heightmap and block entity of a chunk, whatever way they are stored.
@@ -48,11 +40,11 @@ fn hash_into(hash: &mut Sha256, chunk: &Chunk) {
     hash.update(format!("{:?}", chunk.entities));
 }
 
-fn fingerprint(stem: Stem, dimension: Dimension, chunks: &[(i64, i32, i32)]) -> String {
-    let setup = setup_stem(stem);
+fn fingerprint(stem: Stem, chunks: &[(i64, i32, i32)]) -> String {
+    let (g, ..) = setup_stem(stem);
     let mut hash = Sha256::new();
     for &(seed, x, z) in chunks {
-        hash_into(&mut hash, &serve(&setup, dimension, seed, (x, z)));
+        hash_into(&mut hash, &serve_one(&g, &world(seed), (x, z)));
     }
     let mut hex = String::new();
     for byte in hash.finalize() {
@@ -68,7 +60,6 @@ fn generated_chunks_are_those_of_the_fingerprint() {
     let got = [
         fingerprint(
             Stem::OVERWORLD,
-            Dimension::OVERWORLD,
             &[
                 (1, 0, 0),
                 (1, 3, -2),
@@ -77,14 +68,14 @@ fn generated_chunks_are_those_of_the_fingerprint() {
                 (12345, 5, -3),
             ],
         ),
-        fingerprint(Stem::NETHER, Dimension::NETHER, &[(1, 0, 0), (1, -9, 31)]),
-        fingerprint(Stem::END, Dimension::END, &[(1, 0, 0), (1, 80, -75)]),
+        fingerprint(Stem::NETHER, &[(1, 0, 0), (1, -9, 31)]),
+        fingerprint(Stem::END, &[(1, 0, 0), (1, 80, -75)]),
     ];
     assert_eq!(
         got,
         [
-            "e36b7080618459e70670982e5a1f65965b42ab324fbd435af11738c4e3dd6c3a",
-            "4ca323a38fb497deb3b6226b60fa7750f56be5be83b3d8b3f1973e290b924cd6",
+            "fcd21f158ca9bae26ec56eba47f0067b137731b2ae4ea27d7f0383e80ff8110a",
+            "d2c432edc41bfa65cb6a93ee9fd5535074937022ec86d68a36556e7c498869d7",
             "d565cc7c2df858924e8e71ee006e80e669189160fe5c654e363df95ac7009270",
         ]
     );
@@ -95,29 +86,23 @@ fn square(at: i32, side: i32) -> impl Iterator<Item = (i32, i32)> {
     (at..at + side).flat_map(move |x| (at..at + side).map(move |z| (x, z)))
 }
 
-/// What serving a square cost: allocations, bytes and decorations, each for one chunk.
+/// What serving a square cost, for each chunk.
 #[derive(Debug)]
 struct Cost {
     allocations: u64,
     bytes: u64,
-    decorations: u64,
-    terrains: u64,
 }
 
-fn cost(setup: &Setup, at: i32, side: i32) -> Cost {
-    let made = || (setup.0.decorations.made(), setup.0.terrain.made());
-    let before = made();
+fn cost(g: &VanillaGenerator, at: i32, side: i32) -> Cost {
+    let wanted: Vec<(i32, i32)> = square(at, side).collect();
+    let world = world(SEED);
     let counted = allocation_counter::measure(|| {
-        for pos in square(at, side) {
-            serve(setup, Dimension::OVERWORLD, SEED, pos);
-        }
+        Served::new(g, &world).serve(&wanted).unwrap();
     });
     let chunks = u64::try_from(side * side).unwrap();
     Cost {
         allocations: counted.count_total / chunks,
         bytes: counted.bytes_total / chunks,
-        decorations: made().0 - before.0,
-        terrains: made().1 - before.1,
     }
 }
 
@@ -125,28 +110,18 @@ const SEED: i64 = 7;
 /// Allocations and bytes for each chunk of a fresh area of 6 by 6 chunks.
 const ALLOCATIONS: u64 = 35_200;
 const BYTES: u64 = 29_300_000;
-/// Allocations for a chunk whose terrain and decorations are kept.
-const KEPT_ALLOCATIONS: u64 = 260;
 
-/// Work grows with the number of chunks and no faster, nothing is made twice, and a chunk
-/// stays within its budget of allocations. The first chunk builds the worker's generator.
+/// Work grows with the number of chunks and no faster, and a chunk stays within its budget of
+/// allocations. The first chunk builds the worker's generator.
 #[test]
 fn the_work_of_a_chunk_stays_within_budget_and_grows_linearly() {
-    let setup = setup_stem(Stem::OVERWORLD);
-    serve(&setup, Dimension::OVERWORLD, SEED, (1000, 1000));
-    let small = cost(&setup, 0, 3);
-    let large = cost(&setup, 100, 6);
-    let again = cost(&setup, 100, 6);
-    let report = format!("small {small:?}\nlarge {large:?}\nagain {again:?}");
+    let (g, ..) = setup_stem(Stem::OVERWORLD);
+    serve_one(&g, &world(SEED), (1000, 1000));
+    let small = cost(&g, 0, 3);
+    let large = cost(&g, 100, 6);
+    let report = format!("small {small:?}\nlarge {large:?}");
     assert!(large.allocations <= ALLOCATIONS, "allocations\n{report}");
     assert!(large.bytes <= BYTES, "bytes\n{report}");
-    assert!(again.allocations <= KEPT_ALLOCATIONS, "kept\n{report}");
-    assert_eq!((again.decorations, again.terrains), (0, 0), "{report}");
     // Four times the area: each chunk costs no more, since the border is a smaller part.
     assert!(large.allocations <= small.allocations, "growth\n{report}");
-    assert!(
-        large.decorations <= 4 * small.decorations,
-        "growth\n{report}"
-    );
-    assert!(large.terrains <= 4 * small.terrains, "growth\n{report}");
 }

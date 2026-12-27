@@ -20,51 +20,19 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use fallow_world_gen::cache::Cache;
 use fallow_world_gen::contract::Generators;
 use orewyn::chunks::ChunkPos;
 use orewyn::chunks::provider::{OldChunk, OldChunks};
+use orewyn::old_chunks;
 use orewyn::world::host::types::handles::WorldHandle;
-use orewyn::{cache, old_chunks};
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:world-gen")]
 #[derive(Default)]
 pub(crate) struct WorldGen {
-    generators: Sharing,
+    generators: Generators,
     /// The worlds that blend with their old chunks already.
     blended: BTreeSet<(u32, u32)>,
-}
-
-/// The generators of a copy, which share what they make with the other copies.
-struct Sharing(Generators);
-
-impl Default for Sharing {
-    fn default() -> Self {
-        Self(Generators::sharing(Arc::new(Copies)))
-    }
-}
-
-/// The cache of the copies of this plugin. Its calls fail only for a key that is too long,
-/// which no key of the generator is; a value that is not kept is computed again.
-struct Copies;
-
-impl Cache for Copies {
-    fn get(&self, key: &[u8]) -> Option<Vec<u8>> {
-        cache::get(key).ok().flatten()
-    }
-
-    fn claim(&self, key: &[u8]) -> bool {
-        cache::claim(key).unwrap_or(true)
-    }
-
-    fn wait(&self, key: &[u8]) -> Option<Vec<u8>> {
-        cache::wait(key).ok().flatten()
-    }
-
-    fn put(&self, key: &[u8], value: &[u8]) {
-        drop(cache::put(key, value));
-    }
 }
 
 #[orewyn::handlers(id = "fallow:world-gen")]
@@ -112,20 +80,18 @@ impl WorldGen {
     ) -> Result<Vec<u8>, String> {
         if self.blended.insert((world.slot, world.generation)) {
             self.generators
-                .0
                 .use_storage(&about, Arc::new(Stored(world)))?;
         }
         self.generators
-            .0
             .generate(&about, &chunk, status, &neighbours)
     }
 
     fn dimension_types(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<String, String> {
-        self.generators.0.dimension_types(&about)
+        self.generators.dimension_types(&about)
     }
 
     fn spawn(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<Vec<u8>, String> {
-        self.generators.0.spawn(&about)
+        self.generators.spawn(&about)
     }
 }
 
@@ -146,7 +112,7 @@ impl WorldGen {
         y: i32,
         z: i32,
     ) -> Result<Vec<u8>, String> {
-        self.generators.0.find(&about, biome, &sought, [x, y, z])
+        self.generators.find(&about, biome, &sought, [x, y, z])
     }
 
     fn locate(
@@ -160,7 +126,6 @@ impl WorldGen {
         radius: i32,
     ) -> Result<Vec<u8>, String> {
         self.generators
-            .0
             .locate(&about, &structure, [x, y, z], radius)
     }
 
@@ -173,7 +138,7 @@ impl WorldGen {
         y: i32,
         z: i32,
     ) -> Result<Vec<u8>, String> {
-        self.generators.0.place_area(&about, &structure, [x, y, z])
+        self.generators.place_area(&about, &structure, [x, y, z])
     }
 
     fn place(
@@ -187,11 +152,10 @@ impl WorldGen {
         around: Vec<u8>,
     ) -> Result<Vec<u8>, String> {
         self.generators
-            .0
             .place(&about, &structure, [x, y, z], &around)
     }
 
     fn animals(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<bool, String> {
-        self.generators.0.animals(&about)
+        self.generators.animals(&about)
     }
 }

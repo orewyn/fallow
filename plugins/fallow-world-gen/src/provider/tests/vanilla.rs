@@ -1,15 +1,32 @@
 //! Every block of the served chunks is that of the vanilla server, when vanilla decorates its
-//! chunks in the order in which the plugin serves them. `reference/record-chunks.sh` records them.
+//! chunks in x then z order, as the instance does for chunks asked for together. `reference/record-chunks.sh` records them.
 
 use alloc::vec::Vec;
 
-use orewyn::chunks::provider::{WorldCtx, WorldGenerator};
-use orewyn::chunks::{BlockRegistry, Chunk, Dimension, Preset, Status};
+use orewyn::chunks::provider::WorldCtx;
+use orewyn::chunks::{BlockRegistry, Chunk, Preset};
 
-use super::super::order::TURNS;
-use super::reference::state_id;
-use super::{empty_in, setup_stem};
+use super::super::Served;
+use super::setup_stem;
 use crate::stem::Stem;
+
+fn state_id(blocks: &BlockRegistry, text: &str) -> u32 {
+    let (name, props) = text
+        .split_once('[')
+        .map_or((text, ""), |(n, p)| (n, p.trim_end_matches(']')));
+    let default = blocks.state_id(name, &[]).unwrap();
+    let mut wanted: Vec<(&str, &str)> =
+        props.split(',').filter_map(|p| p.split_once('=')).collect();
+    if wanted.is_empty() {
+        return default;
+    }
+    for (k, v) in blocks.state(default).unwrap().pairs() {
+        if !wanted.iter().any(|(wk, _)| *wk == k) {
+            wanted.push((k, v));
+        }
+    }
+    blocks.state_id(name, &wanted).unwrap()
+}
 
 /// One chunk of a recording: its position, lowest block and blocks in y, z, x order.
 struct Recorded {
@@ -33,13 +50,6 @@ fn parse(text: &str, registry: &BlockRegistry) -> (i64, Vec<Recorded>) {
         let (kind, rest) = line.split_once(' ').expect("a kind");
         match kind {
             "seed" => seed = number(Some(rest)),
-            "turns" => {
-                let turns: Vec<u8> = rest.split(',').map(|t| number(Some(t))).collect();
-                assert_eq!(
-                    turns, TURNS,
-                    "the order changed: run reference/record-chunks.sh"
-                );
-            }
             "chunk" => {
                 let mut words = rest.split(' ');
                 pos = (
@@ -85,9 +95,10 @@ fn differences(chunk: &Chunk, recorded: &Recorded, registry: &BlockRegistry) -> 
         .collect()
 }
 
-/// Serves every chunk of `text` from the generator of `stem` and compares all of its blocks.
-fn check(stem: Stem, dimension: Dimension, text: &str) {
-    let (g, blocks, biomes) = setup_stem(stem);
+/// Serves the chunks of `text` from the generator of `stem`, as one request for all of them,
+/// and compares all of their blocks.
+fn check(stem: Stem, text: &str) {
+    let (g, blocks, _) = setup_stem(stem);
     let (seed, chunks) = parse(text, &blocks);
     assert!(!chunks.is_empty(), "an empty recording");
     let world = WorldCtx {
@@ -97,16 +108,13 @@ fn check(stem: Stem, dimension: Dimension, text: &str) {
         dimension: "minecraft:overworld".into(),
         preset: Preset::Normal,
     };
-    let height = usize::try_from(dimension.height).expect("height");
+    let height = usize::try_from(stem.dimension.height).expect("height");
+    let wanted: Vec<(i32, i32)> = chunks.iter().map(|c| c.pos).collect();
+    let served = Served::new(&g, &world).serve(&wanted).expect("chunks");
     let mut differ = Vec::new();
-    for recorded in chunks {
+    for (chunk, recorded) in served.iter().zip(&chunks) {
         assert_eq!(recorded.blocks.len(), height * 256, "a whole chunk");
-        let (x, z) = recorded.pos;
-        let empty = empty_in(dimension, &blocks, &biomes, x, z);
-        let chunk = g
-            .generate(&world, empty, Status::Features, &[])
-            .expect("chunk");
-        differ.extend(differences(&chunk, &recorded, &blocks));
+        differ.extend(differences(chunk, recorded, &blocks));
     }
     assert!(
         differ.is_empty(),
@@ -119,23 +127,23 @@ fn check(stem: Stem, dimension: Dimension, text: &str) {
 #[test]
 fn overworld_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_overworld.txt");
-    check(Stem::OVERWORLD, Dimension::OVERWORLD, text);
+    check(Stem::OVERWORLD, text);
 }
 
 #[test]
 fn chunks_with_trees_across_borders_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_forest.txt");
-    check(Stem::OVERWORLD, Dimension::OVERWORLD, text);
+    check(Stem::OVERWORLD, text);
 }
 
 #[test]
 fn nether_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_nether.txt");
-    check(Stem::NETHER, Dimension::NETHER, text);
+    check(Stem::NETHER, text);
 }
 
 #[test]
 fn end_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_end.txt");
-    check(Stem::END, Dimension::END, text);
+    check(Stem::END, text);
 }
