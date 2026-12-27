@@ -22,12 +22,14 @@ mod plugin;
 #[cfg(not(feature = "library"))]
 orewyn::export!(
     plugin::ClearCommand,
+    plugin::DamageCommand,
     plugin::DefaultGameModeCommand,
     plugin::DifficultyCommand,
     plugin::EffectCommand,
     plugin::FillCommand,
     plugin::GameModeCommand,
     plugin::GiveCommand,
+    plugin::KillCommand,
     plugin::MeCommand,
     plugin::MsgCommand,
     plugin::PlaySoundCommand,
@@ -51,6 +53,7 @@ mod effect;
 mod gamemode;
 mod gamerule;
 mod give;
+mod harm;
 mod sound;
 mod spawn;
 mod talk;
@@ -66,6 +69,7 @@ pub use effect::{NewEffect, give_effect, take_effects};
 pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
+pub use harm::{DamageFrom, damage, kill};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::set_world_spawn;
 pub use talk::{sender_name, tell_everyone, whisper};
