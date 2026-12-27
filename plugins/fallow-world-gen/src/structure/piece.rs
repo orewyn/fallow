@@ -47,7 +47,7 @@ pub trait StructurePiece: Send + Sync + fmt::Debug {
     }
 
     /// Puts back what placing settled, such as the height of the piece, as `chunk` keeps it,
-    /// before the piece is saved.
+    /// before the piece is placed in it or saved with it.
     fn restore(&self, _: Option<&ChunkData>) {}
 
     /// The piece as a chunk saves it, or `None` while its saved form is not supported; a start

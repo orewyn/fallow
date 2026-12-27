@@ -10,7 +10,7 @@ use super::geom::{BBox, Pos};
 use super::piece::{Site, StructurePiece};
 use crate::data::DataError;
 use crate::features::feature::Ctx;
-use crate::features::{Heightmap, State, flag};
+use crate::features::{ChunkData, Heightmap, State, flag};
 
 /// The blocks under which the chest is buried.
 const ROCKS: [&str; 5] = [
@@ -76,14 +76,18 @@ impl StructurePiece for Treasure {
         self.frame.bbox()
     }
 
+    fn restore(&self, chunk: Option<&ChunkData>) {
+        self.frame.restore(chunk);
+    }
+
     fn post_process(&self, ctx: &mut Ctx<'_>, site: &Site) -> Result<(), DataError> {
-        let [x, top, z] = self.frame.bbox().min;
+        let [x, _, z] = self.frame.bbox().min;
         let mut y = ctx.region.height(Heightmap::OceanFloorWg, x, z);
         while y > ctx.region.min_y() {
             let below = ctx.region.get(x, y - 1, z);
             if ROCKS.contains(&ctx.region.shared.registry.name(below)) {
                 cover(ctx, [x, y, z], below);
-                self.frame.move_by([0, y - top, 0]);
+                self.frame.keep_at(ctx, y);
                 // The frame has no orientation, so its local positions are world positions.
                 let table = "minecraft:chests/buried_treasure";
                 self.frame.create_chest(ctx, site, [x, y, z], table);

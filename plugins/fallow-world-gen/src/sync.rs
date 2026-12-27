@@ -55,10 +55,6 @@ impl<T: Copy> Cell<T> {
     pub(crate) fn set(&self, value: T) {
         *self.0.lock() = value;
     }
-
-    pub(crate) fn replace(&self, value: T) -> T {
-        core::mem::replace(&mut self.0.lock(), value)
-    }
 }
 
 /// A value that is made once.

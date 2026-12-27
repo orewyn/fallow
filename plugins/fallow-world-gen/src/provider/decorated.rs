@@ -117,10 +117,11 @@ impl VanillaGenerator {
             let earlier = self.decorations(local, structures, order::before(pos))?;
             // Before the chunks are unpacked, so that they take the buffers of the last ones.
             local.world.borrow_mut().clear();
-            // Before the chunks are unpacked, so that they take the buffers of the last ones.
-            local.world.borrow_mut().clear();
             let around = self.terrains(local, structures, order::writers(pos))?;
             let mut world = local.world.borrow_mut();
+            // Again under the lock that loads and records: the generators of one world and
+            // thread share this state, and may have decorated in it since.
+            world.clear();
             for (at, terrain) in around {
                 world.load(at, terrain, changes(&earlier, at));
             }
@@ -145,6 +146,8 @@ impl VanillaGenerator {
         let terrain = self.undecorated(local, structures, pos)?;
         let beside = self.terrains(local, structures, beside(changes(&writers, pos), pos))?;
         let mut world = local.world.borrow_mut();
+        // As in [`Self::decoration`].
+        world.clear();
         world.load(pos, terrain, changes(&writers, pos));
         // ponytail: a chunk beside this one gets the decorations that also write into this one,
         // not its other writers, so a support that only those place is missed. Upgrade path:
