@@ -3,6 +3,7 @@
 mod bossbar;
 mod clone;
 mod commands;
+mod experience;
 mod harm;
 mod rotate;
 mod spawn;

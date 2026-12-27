@@ -8,6 +8,8 @@ mod blocks;
 mod bossbar;
 #[path = "plugin/clone.rs"]
 mod clone;
+#[path = "plugin/experience.rs"]
+mod experience;
 #[path = "plugin/harm.rs"]
 mod harm;
 #[path = "plugin/messages.rs"]
@@ -140,6 +142,7 @@ impl GameRuleCommand {
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
+pub(crate) use experience::ExperienceCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{
