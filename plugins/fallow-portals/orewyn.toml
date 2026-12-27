@@ -9,6 +9,7 @@ version = "0.1.0"
 request = [
     "host:blocks/behaviour",
     "host:blocks/read",
+    "host:blocks/write",
     "host:clients/read",
     "host:display/write",
     "host:entities/read",
@@ -19,8 +20,10 @@ request = [
     "host:players/read",
     "host:progress/write",
     "host:rays/read",
+    "host:registry/read",
     "host:schedule/timers",
     "host:structures/read",
+    "host:worlds/manage",
     "host:worlds/read",
 ]
 
@@ -38,3 +41,7 @@ react = true
 "minecraft:soul_fire" = ["placing"]
 "minecraft:nether_portal" = ["shape"]
 "minecraft:end_portal_frame" = ["use"]
+
+# Something waits at an end gateway with no exit.
+[plugin.events."orewyn:world/gateway"]
+react = true

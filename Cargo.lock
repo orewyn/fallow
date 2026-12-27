@@ -969,6 +969,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-end"
+version = "0.0.1"
+
+[[package]]
 name = "fallow-example-crafting"
 version = "0.0.1"
 dependencies = [
@@ -1095,6 +1099,8 @@ dependencies = [
 name = "fallow-portals"
 version = "0.0.1"
 dependencies = [
+ "fallow-end",
+ "fallow-random",
  "libm",
  "orewyn-sdk",
 ]
@@ -1161,6 +1167,7 @@ name = "fallow-world-gen"
 version = "0.0.1"
 dependencies = [
  "allocation-counter",
+ "fallow-end",
  "fallow-random",
  "libm",
  "orewyn-sdk",

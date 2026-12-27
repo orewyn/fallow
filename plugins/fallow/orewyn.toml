@@ -1583,6 +1583,9 @@ react = true
 "minecraft:nether_portal" = ["shape"]
 "minecraft:end_portal_frame" = ["use"]
 
+[plugin.events."orewyn:world/gateway"]
+react = true
+
 [[plugin]]
 id = "fallow:loot"
 version = "0.1.0"

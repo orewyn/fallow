@@ -8,6 +8,7 @@ use orewyn::chunks::portal::{Cell, Shape, find, find_empty};
 use orewyn::prelude::*;
 
 use crate::throw::Throws;
+use crate::gateway::Search;
 
 /// Vanilla's rules of portals.
 #[derive(Default)]
@@ -16,6 +17,8 @@ pub struct Portals {
     names: BTreeMap<BlockState, String>,
     /// The thrown eyes of ender.
     pub(crate) throws: Throws,
+    /// The end gateways whose exit is being looked for.
+    pub(crate) searches: Vec<Search>,
 }
 
 impl Portals {

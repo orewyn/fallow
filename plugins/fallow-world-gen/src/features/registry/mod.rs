@@ -115,6 +115,11 @@ impl StateRegistry {
         self.states[state as usize].0
     }
 
+    /// The name of every block, in the order of [`Self::block_index`].
+    pub fn block_names(&self) -> impl ExactSizeIterator<Item = &str> {
+        self.blocks.iter().map(|block| block.name.as_str())
+    }
+
     /// The default state of a block, or `None` for an unknown name.
     #[must_use]
     pub fn default_state(&self, name: &str) -> Option<State> {

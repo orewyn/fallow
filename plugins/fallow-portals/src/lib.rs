@@ -1,6 +1,6 @@
 //! The part `fallow-portals`: the plugin `fallow:portals` and vanilla's rules of lighting a
 //! Nether portal, keeping it in its frame, filling an end portal frame with eyes of ender and
-//! throwing one towards a stronghold.
+//! throwing one towards a stronghold, and finding the exit of a new end gateway.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it. Such a plugin
 //! claims the hooks in its own manifest and passes them on:
@@ -30,6 +30,7 @@ mod eye;
 mod flight;
 mod look;
 mod nearby;
+mod gateway;
 mod rules;
 mod throw;
 

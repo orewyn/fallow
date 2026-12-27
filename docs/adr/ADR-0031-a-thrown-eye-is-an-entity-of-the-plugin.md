@@ -1,4 +1,4 @@
-# ADR-0030. A thrown eye of ender is an entity of the plugin
+# ADR-0031. A thrown eye of ender is an entity of the plugin
 
 ## Context
 
