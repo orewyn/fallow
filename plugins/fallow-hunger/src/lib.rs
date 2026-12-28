@@ -1,7 +1,7 @@
 //! The part `fallow-hunger`: the plugin `fallow:hunger` and vanilla's rules of hunger.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it: [`Hunger`]
-//! keeps the players of one plugin, and [`FoodData`] is the rules alone. orewyn runs
+//! keeps the players of one plugin, and [`FoodData`] is the rules alone. Orewyn runs
 //! hunger itself, so an instance that uses this turns that off with
 //! `[plugins] "vanilla:hunger" = false`.
 #![no_std]

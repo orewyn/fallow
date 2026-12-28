@@ -96,7 +96,7 @@ fn show(ctx: &mut Ctx, used: &Used, merchant: &Merchant) -> Result<bool, Error> 
 /// Grants vanilla's two advancements of trading.
 fn advance(ctx: &mut Ctx, player: PlayerHandle) {
     // `ponytail:` an advancement of a data pack with a `villager_trade` trigger is not
-    // given. Upgrade path: orewyn#2408.
+    // given. Upgrade path: Orewyn#2408.
     let high = feet(ctx, player).is_some_and(|p| p.y >= 319.0);
     // Advancements are off with their part, which is no fault of the trade.
     let _ = ctx.grant_criterion(player, "minecraft:adventure/trade", "traded");

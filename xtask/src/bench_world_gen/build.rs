@@ -1,4 +1,4 @@
-//! What a run of fallow needs: the release instance of an orewyn checkout, the release
+//! What a run of Fallow needs: the release instance of an Orewyn checkout, the release
 //! package of the generator and the vanilla data.
 
 use std::fs;
@@ -25,7 +25,7 @@ const CARGO_OREWYN: [&str; 5] = [
     "cargo-orewyn",
 ];
 
-/// Builds the instance of the orewyn checkout `orewyn`, and the package with the
+/// Builds the instance of the Orewyn checkout `orewyn`, and the package with the
 /// `cargo orewyn` of `sdk`, the checkout that the generator is compiled against.
 pub(super) fn build(root: &Path, sdk: &Path, orewyn: &Path) -> Result<Built> {
     let pinned = root.join("target/bench-instance");
@@ -61,7 +61,7 @@ fn release(checkout: &Path, target: &Path, what: &str, bins: &[&str]) -> Result<
             clean.push(&package);
             cargo(
                 checkout,
-                "removing the build of another orewyn commit",
+                "removing the build of another Orewyn commit",
                 &clean,
             )?;
         }
@@ -74,7 +74,7 @@ fn release(checkout: &Path, target: &Path, what: &str, bins: &[&str]) -> Result<
     Ok(())
 }
 
-/// The names of the crates of an orewyn checkout, which are those of their folders.
+/// The names of the crates of an Orewyn checkout, which are those of their folders.
 fn workspace_crates(checkout: &Path) -> Result<Vec<String>> {
     let folder = checkout.join("crates");
     fs::read_dir(&folder)

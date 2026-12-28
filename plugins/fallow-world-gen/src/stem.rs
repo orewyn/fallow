@@ -10,7 +10,7 @@ use crate::data::DataError;
 /// One dimension as the generator sees it.
 #[derive(Clone, Copy)]
 pub struct Stem {
-    /// The key of the dimension, the ID that orewyn gave its own generator of it.
+    /// The key of the dimension, the ID that Orewyn gave its own generator of it.
     pub id: &'static str,
     /// The dimension type that the generator fills.
     pub dimension_type: &'static str,

@@ -38,7 +38,7 @@ const BEE_FOOD: &[&str] = &[
 /// A bee. It flies, gathers nectar at flowers and lives in a hive, which the core keeps.
 ///
 /// `ponytail:` it does not sting back, grows no crops, and a wither rose that it is fed does
-/// not wither it. Upgrade path: fallow#276.
+/// not wither it. Upgrade path: Fallow#276.
 pub const BEE: Animal = Animal {
     hostile: None,
     health: Some(10.0),
