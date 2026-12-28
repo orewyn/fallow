@@ -77,18 +77,18 @@ fn a_player_who_kills_what_an_axolotl_fought_gets_regeneration() {
         .console(3, "summon minecraft:squid 8.5 64 0.5")
         .operator("alice", 2)
         .at(
-            60,
+            10,
             "alice",
             Action::Command(
                 "damage @e[type=squid,limit=1] 20 minecraft:player_attack by @s".into(),
             ),
         )
         .at(
-            90,
+            40,
             "alice",
             Action::Command("effect clear alice minecraft:regeneration".into()),
         )
-        .steps(100)
+        .steps(50)
         .assert(|view| {
             let said = view.messages("alice");
             let squid = view.entities("alice");
