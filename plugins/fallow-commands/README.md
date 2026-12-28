@@ -136,7 +136,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/place` puts into a copy of the chunks that holds plains as its biome, and places no feature or jigsaw pool of a data pack.
 - `/place structure` lays a structure out on the terrain of the default preset, also in a world with another one.
-- `/place template` reads the templates of vanilla and of data packs, not those that a structure block saved ([orewyn#NNNN](https://github.com/orewyn/orewyn/issues/NNNN)).
+- `/place template` reads the templates of vanilla and of data packs, not those that a structure block saved ([orewyn#2461](https://github.com/orewyn/orewyn/issues/2461)).
 - `/place` sets blocks without telling their neighbours, and a large placement takes several ticks.
 
 - The instance does not save teams, so they are gone after it stops ([orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).
