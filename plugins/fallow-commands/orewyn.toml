@@ -564,6 +564,7 @@ request = [
     "host:log/write",
     "host:loot/write",
     "host:nbt/read",
+    "host:nbt/write",
     "host:players/change",
     "host:players/read",
     "host:players/state",
