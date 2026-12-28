@@ -7,6 +7,7 @@ mod experience;
 mod harm;
 mod item;
 mod loot;
+mod place;
 mod random;
 mod rotate;
 mod spawn;

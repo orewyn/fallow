@@ -37,6 +37,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/seed` | `/seed` |
 | `fallow:commands/tick` | `/tick query\|rate\|freeze\|unfreeze`, `/tick step [time\|stop]`, `/tick sprint <time\|stop>` |
 | `fallow:commands/time` | `/time set\|add\|query` |
+| `fallow:commands/place` | `/place feature <feature> [pos]`, `/place jigsaw <pool> <target> <max_depth> [pos]`, `/place structure <structure> [pos]`, `/place template <template> [<pos> [<rotation> [<mirror> [<integrity> [<seed> [strict]]]]]]` |
 | `fallow:commands/random` | `/random value\|roll <range> [sequence]`, `/random reset <sequence\|*> [seed] [includeWorldSeed] [includeSequenceId]` |
 | `fallow:commands/playsound` | `/playsound <sound> [source] [players] [position] [volume] [pitch]` |
 | `fallow:commands/stopsound` | `/stopsound <players> [source] [sound]` |
@@ -56,6 +57,15 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 ```toml
 [plugins]
 "fallow:commands/weather" = false
+```
+
+## Place
+
+`/place` reads the vanilla data and lays out structures on the tick, which takes more memory and time than a plugin gets by itself. Allow it in the instance's config, else the command traps:
+
+```toml
+[plugins."fallow:commands/place"]
+raise-limits = true
 ```
 
 ## Boss bars
@@ -123,6 +133,11 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/loot` names a mob or block in its errors by its ID, and drops at the feet what a player given loot has no room for.
 
 - `/msg` reaches players of this instance only.
+
+- `/place` puts into a copy of the chunks that holds plains as its biome, and places no feature or jigsaw pool of a data pack.
+- `/place structure` lays a structure out on the terrain of the default preset, also in a world with another one.
+- `/place template` reads the templates of vanilla and of data packs, not those that a structure block saved ([orewyn#NNNN](https://github.com/orewyn/orewyn/issues/NNNN)).
+- `/place` sets blocks without telling their neighbours, and a large placement takes several ticks.
 
 - The instance does not save teams, so they are gone after it stops ([orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).
 - `/team join` and `/team leave` take players who are online and entities, not other names.

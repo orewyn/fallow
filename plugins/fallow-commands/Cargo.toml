@@ -22,6 +22,7 @@ library = []
 [dependencies]
 fallow-random.workspace = true
 fallow-tags.workspace = true
+fallow-world-gen.workspace = true
 libm = { workspace = true }
 orewyn = { workspace = true, features = ["world-plugin"] }
 

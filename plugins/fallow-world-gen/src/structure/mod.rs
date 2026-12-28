@@ -23,6 +23,7 @@ mod mineshaft;
 mod monument;
 mod ocean;
 pub mod piece;
+mod placed;
 mod placement;
 mod placing;
 mod pool;
