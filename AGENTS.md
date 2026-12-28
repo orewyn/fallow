@@ -69,7 +69,7 @@ One thread watches main; every other thread checks only what it changed.
 
 ## Template
 
-This repository was made from [orewyn/template](https://github.com/orewyn/template) with [copier](https://copier.readthedocs.io/). A change that every orewyn Rust repository should have goes into the template, then comes here with `copier update`.
+This repository was made with [copier](https://copier.readthedocs.io/). A change that every orewyn Rust repository should have goes into the copier template, then comes here with `copier update`.
 
 ## Where documents go
 
