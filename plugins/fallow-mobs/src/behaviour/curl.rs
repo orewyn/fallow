@@ -143,6 +143,7 @@ impl Mind {
             gathered: false,
             graze: None,
             door: None,
+            baby: None,
             target: MobTarget::Keep,
             attack: None,
             jet: None,

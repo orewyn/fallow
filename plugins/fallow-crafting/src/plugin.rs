@@ -1,11 +1,11 @@
 //! The plugin `fallow:crafting`, which this package and `plugins/fallow` compile.
 //! It holds no rule: those are in the library. It runs brewing stands, furnaces, campfires,
-//! enchanting tables, smithing tables, anvils, grindstones, beacons and conduits, and it turns on vanilla's
-//! grid and stonecutter recipes.
+//! enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and
+//! conduits, and it turns on vanilla's grid and stonecutter recipes.
 
 use fallow_crafting::{Brewing, Enchanting, Furnace, Smelting, Smithing};
 use orewyn::blocks::{
-    Beacon, Brewed, EnchantOffer, Forged, Forging, Gift, Ground, Level, Nearby, Smelted,
+    Beacon, Brewed, Charted, EnchantOffer, Forged, Forging, Gift, Ground, Level, Nearby, Smelted,
 };
 use orewyn::prelude::*;
 
@@ -122,6 +122,31 @@ impl Crafting {
             load::learn(ctx, &mut self.enchanting, item.id());
         }
         self.enchanting.grind(items, &mut level.random(at))
+    }
+
+    #[orewyn::weave]
+    #[allow(clippy::unused_self, reason = "the SDK calls a handler on the plugin")]
+    fn weave(
+        &mut self,
+        _: &mut Ctx,
+        _: &mut Level<'_>,
+        _: BlockPos,
+        items: &[Option<Item>; 3],
+        pattern: &str,
+    ) -> Option<Item> {
+        fallow_crafting::weave(items, pattern)
+    }
+
+    #[orewyn::chart]
+    #[allow(clippy::unused_self, reason = "the SDK calls a handler on the plugin")]
+    fn chart(
+        &mut self,
+        _: &mut Ctx,
+        _: &mut Level<'_>,
+        _: BlockPos,
+        items: &[Option<Item>; 2],
+    ) -> Option<Charted> {
+        fallow_crafting::chart(items[1].as_ref()?)
     }
 
     #[orewyn::enchant_offers]

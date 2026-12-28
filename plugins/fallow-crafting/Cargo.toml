@@ -1,6 +1,6 @@
 [package]
 name = "fallow-crafting"
-description = "The plugin fallow:crafting and vanilla's rules of brewing, smelting, enchanting, smithing, anvils, grindstones, beacons and conduits."
+description = "The plugin fallow:crafting and vanilla's rules of brewing, smelting, enchanting, smithing, anvils, grindstones, looms, cartography tables, beacons and conduits."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -65,6 +65,7 @@ fn a_cub_goes_for_nobody_and_runs_when_hit() {
 #[test]
 fn a_bear_hunts_a_fox() {
     let fox = [MobNear {
+        in_love: false,
         id: 9,
         kind: "fox".into(),
         feet: [5.5, 63.0, 0.5],
