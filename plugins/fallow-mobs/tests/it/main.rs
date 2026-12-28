@@ -3,6 +3,7 @@
 mod cats;
 mod hives;
 mod instance;
+mod monsters;
 mod mounts;
 mod rules;
 mod strays;

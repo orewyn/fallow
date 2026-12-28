@@ -10,7 +10,8 @@ use crate::animals::{
     ARMADILLO, BEE, CAT, CHICKEN, COW, DONKEY, GOAT, HORSE, MOOSHROOM, MULE, OCELOT, PIG,
     POLAR_BEAR, RABBIT, SHEEP, WOLF,
 };
-use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind, Steed, steed_mind};
+use crate::behaviour::{Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind, Steed, steed_mind};
+use crate::monsters::{CREEPER, CUBE, ZOMBIE};
 use crate::rules::{self, SHEARED};
 
 /// The item that saddles a mount, and what a mount of no values of its own moves and jumps at.
@@ -21,11 +22,15 @@ const MOUNT_PACE: (f64, f64) = (0.225, 0.7);
 const FISH_HEALTH: f32 = 3.0;
 const SQUID_HEALTH: f32 = 10.0;
 const BAT_HEALTH: f32 = 6.0;
+/// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
+/// works out those of the larger ones.
+const CUBE_HEALTH: f32 = 1.0;
+const CUBE_DAMAGE: f32 = 1.0;
 
 /// What moves a type of mob.
 #[derive(Debug, Clone, Copy)]
 pub enum Kind {
-    /// An animal that walks and chooses by goals.
+    /// A mob that walks and chooses by goals: an animal, a zombie or a creeper.
     Walks(Animal),
     /// A cod, salmon, tropical fish or pufferfish.
     ///
@@ -39,11 +44,16 @@ pub enum Kind {
     Flits,
     /// A horse, donkey or mule: an animal that is tamed by riding.
     Rides(Steed),
+    /// A slime, or a magma cube when `magma`.
+    Cube {
+        /// It is a magma cube.
+        magma: bool,
+    },
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 23] = [
+pub const KINDS: [(&str, Kind); 27] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
@@ -51,10 +61,12 @@ pub const KINDS: [(&str, Kind); 23] = [
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish),
     ("cow", Kind::Walks(COW)),
+    ("creeper", Kind::Walks(CREEPER)),
     ("donkey", Kind::Rides(DONKEY)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
     ("horse", Kind::Rides(HORSE)),
+    ("magma_cube", Kind::Cube { magma: true }),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
     ("mule", Kind::Rides(MULE)),
     ("ocelot", Kind::Walks(OCELOT)),
@@ -64,9 +76,11 @@ pub const KINDS: [(&str, Kind); 23] = [
     ("rabbit", Kind::Walks(RABBIT)),
     ("salmon", Kind::Fish),
     ("sheep", Kind::Walks(SHEEP)),
+    ("slime", Kind::Cube { magma: false }),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish),
     ("wolf", Kind::Walks(WOLF)),
+    ("zombie", Kind::Walks(ZOMBIE)),
 ];
 
 impl Kind {
@@ -88,6 +102,7 @@ impl Kind {
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Rides(mount) => steed_mind(mount, seed),
+            Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
         }
     }
 
@@ -98,6 +113,15 @@ impl Kind {
         let kind = name.to_string();
         if let Self::Rides(mount) = self {
             return mount_type(mount, name);
+        }
+        if let Self::Cube { .. } = self {
+            return MobType {
+                kind,
+                health: Some((CUBE_HEALTH, CUBE_HEALTH)),
+                bite: Some(CUBE_DAMAGE),
+                monster: Some(CUBE),
+                ..MobType::default()
+            };
         }
         let Self::Walks(animal) = self else {
             let health = match self {
@@ -111,6 +135,16 @@ impl Kind {
                 ..MobType::default()
             };
         };
+        if let Some(hostile) = animal.hostile {
+            return MobType {
+                kind,
+                health: animal.health.map(|health| (health, health)),
+                bite: animal.fights.map(|f| f.damage),
+                monster: Some(hostile.monster),
+                swells: hostile.swells.is_some(),
+                ..MobType::default()
+            };
+        }
         let mut forages = Vec::new();
         if animal.hive {
             forages.extend(animal.food.iter().map(ToString::to_string));

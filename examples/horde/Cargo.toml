@@ -1,0 +1,23 @@
+[package]
+name = "fallow-example-horde"
+description = "An example plugin that runs monsters of its own wishes with the library of fallow-mobs."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# A plugin is a WebAssembly component (cdylib); the rlib lets `cargo test` link it.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fallow-mobs.workspace = true
+orewyn = { workspace = true, features = ["world-plugin"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
+
+[lints]
+workspace = true
