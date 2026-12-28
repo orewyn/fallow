@@ -102,7 +102,6 @@ fn alone() -> MobSenses<'static> {
         attributes: None,
         variant: None,
         parents: None,
-        variant: None,
         sitting: false,
         tamed: false,
         owner: None,
