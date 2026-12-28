@@ -7,13 +7,13 @@
 
 by orewyn
 
-The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, smelting, enchanting table, anvil, smithing table, grindstone, beacons and conduits. With the feature `library` it exports no plugin, so any plugin can link it.
+The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, smelting, enchanting table, anvil, smithing table, grindstone, loom, cartography table, beacons and conduits. With the feature `library` it exports no plugin, so any plugin can link it.
 
 ## The plugin
 
 `fallow:crafting` turns on vanilla's recipes of the crafting grid (dyeing and repairing included) and of the stonecutter, so they work with `vanilla:crafting` off. They stay vanilla's recipes, which another plugin can remove or replace. It needs `host:recipes/write` for that.
 
-It also claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the grindstone, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, and a beacon's pyramid, beam and screen and a conduit's water and frame.
+It also claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the grindstone, the loom, the cartography table, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, the patterns of a loom, the maps that a table scales, copies or locks, and a beacon's pyramid, beam and screen and a conduit's water and frame.
 
 Furnaces and campfires ask the instance for its recipes first, so those that other plugins add with `host:recipes` cook too and win over vanilla's ([ADR-0026](../../docs/adr/ADR-0026-claimed-furnaces-ask-the-instance-first.md)). [`examples/crafting`](../../examples/crafting) adds one.
 
@@ -56,6 +56,8 @@ let bottles = brewing.brew(ingredient, bottles);
 | `#[orewyn::smith]` | `Smithing::smith` |
 | `#[orewyn::forge]` | `Enchanting::forge` |
 | `#[orewyn::grind]` | `Enchanting::grind` with `level.random(at)`, which draws the experience |
+| `#[orewyn::weave]` | `weave` |
+| `#[orewyn::chart]` | `chart` of the second slot |
 | `#[orewyn::beacon]` | `beacon_gifts`; `beacon_powers` and `beacon_reaches` are its halves |
 | `#[orewyn::conduit]` | `conduit_gifts`; `conduit_reaches` says how far |
 | `#[orewyn::enchant_offers]` | `Enchanting::offers` with the seed as an `i32`; `Enchanting::bookshelves` counts the shelves around the table |
