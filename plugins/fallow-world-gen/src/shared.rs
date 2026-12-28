@@ -33,6 +33,11 @@ impl<K: Ord + Clone, V> Shared<K, V> {
         map.insert(key.clone(), Arc::downgrade(&value));
         Ok(value)
     }
+
+    /// Makes `value` the one of `key`, in place of any other.
+    pub(crate) fn put(&self, key: K, value: &Arc<V>) {
+        self.0.lock().insert(key, Arc::downgrade(value));
+    }
 }
 
 #[cfg(test)]

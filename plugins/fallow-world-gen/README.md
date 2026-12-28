@@ -9,7 +9,7 @@ by orewyn
 
 The part `fallow-world-gen`, with the plugin `fallow:world-gen`: Terrain, caves, biomes, ores, trees, structures.
 
-It holds the vanilla world generator. It is `no_std` on the orewyn SDK. A plugin of yours links the generator alone with the feature `library`, which leaves `fallow:world-gen` out.
+It holds the vanilla world generator. Where vanilla goes by a block tag, such as `#minecraft:replaceable_by_trees`, generation follows the tags of the data packs, as they are when the plugin first makes a chunk. It is `no_std` on the orewyn SDK. A plugin of yours links the generator alone with the feature `library`, which leaves `fallow:world-gen` out.
 
 ## Run it
 
@@ -17,7 +17,7 @@ Each generation thread takes its share of the work ([numbers](../../docs/design/
 
 ## Use it from another plugin
 
-`contract::Generators` is the whole generator behind `orewyn:world-gen/api`; hand the four functions of the contract on to it, and `generate_tile` of `orewyn:world-gen/tiles`, as [the plugin](src/plugin.rs) does. Its parts are public too: `terrain::TerrainGenerator`, `provider::VanillaGenerator` and `features::FeatureWorld`. The plugin needs the permission `host:vanilla-data/read`. [`examples/mushroom-world`](../../examples/mushroom-world) is such a plugin: it changes the preset of the world before it hands the call on.
+`contract::Generators` is the whole generator behind `orewyn:world-gen/api`; hand the four functions of the contract on to it, and `generate_tile` of `orewyn:world-gen/tiles`, as [the plugin](src/plugin.rs) does. Its parts are public too: `terrain::TerrainGenerator`, `provider::VanillaGenerator` and `features::FeatureWorld`. Give `Generators::follow_tags` the tags of the instance (`Ctx::block_tag`) before the other calls, or the generator goes by vanilla's own tags. The plugin needs the permissions `host:vanilla-data/read` and `host:registry/read`. [`examples/mushroom-world`](../../examples/mushroom-world) is such a plugin: it changes the preset of the world before it hands the call on.
 
 [`examples/grove`](../../examples/grove) grows a tree and buries ore from another plugin. It places the features of this library with `place` of [`fallow-commands`](../fallow-commands).
 

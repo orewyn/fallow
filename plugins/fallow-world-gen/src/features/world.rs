@@ -3,6 +3,7 @@
 
 use crate::fs::{Path, PathBuf};
 use alloc::collections::{BTreeMap, BTreeSet};
+use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
@@ -44,9 +45,30 @@ static LIBRARIES: crate::shared::Shared<PathBuf, Library> = crate::shared::Share
 /// When the data is missing or malformed.
 pub fn library_of(vanilla_dir: &Path) -> Result<Arc<Library>, DataError> {
     LIBRARIES.get(&vanilla_dir.to_path_buf(), || {
-        let shared = Arc::new(Shared::load(vanilla_dir)?);
-        Ok::<_, DataError>(Library::new(shared, WorldgenData::new(vanilla_dir)))
+        read_library(vanilla_dir, |_| None)
     })
+}
+
+/// A library of its own, with the block tags as [`Tags::follow`](super::Tags::follow) takes
+/// them from `merged`.
+///
+/// # Errors
+/// When the data is missing or malformed.
+pub(crate) fn read_library(
+    vanilla_dir: &Path,
+    merged: impl FnMut(&str) -> Option<Vec<String>>,
+) -> Result<Library, DataError> {
+    let mut shared = Shared::load(vanilla_dir)?;
+    shared.follow(merged);
+    Ok(Library::new(
+        Arc::new(shared),
+        WorldgenData::new(vanilla_dir),
+    ))
+}
+
+/// Makes `library` the one that [`library_of`] answers with for as long as it is held.
+pub(crate) fn keep_library(vanilla_dir: &Path, library: &Arc<Library>) {
+    LIBRARIES.put(vanilla_dir.to_path_buf(), library);
 }
 
 /// Terrain chunks and the decoration written into them.

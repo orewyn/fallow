@@ -14,8 +14,8 @@ use core::ops::Deref;
 use orewyn::prelude::BiomeClimate;
 
 use crate::biome::BiomeTemperature;
-use crate::data::{DataError, WorldgenData};
-use crate::features::{Library, Shared, flag};
+use crate::data::DataError;
+use crate::features::{Library, Shared, flag, read_library};
 use crate::fs::{PathBuf, read_dir, read_to_string};
 
 /// The block states and tags, the features of trees, the biomes and fire.
@@ -42,11 +42,8 @@ impl Data {
     /// # Errors
     /// When the data is missing or malformed.
     pub fn load(merged: impl FnMut(&str) -> Option<Vec<String>>) -> Result<Self, DataError> {
-        // A library of its own: the generator's, which `library_of` keeps, has the file tags.
-        let dir = PathBuf::from("");
-        let mut shared = Shared::load(&dir)?;
-        shared.follow(merged);
-        let lib = Arc::new(Library::new(Arc::new(shared), WorldgenData::new(&dir)));
+        // A library of its own: the one that `library_of` keeps may have other tags.
+        let lib = Arc::new(read_library(&PathBuf::from(""), merged)?);
         let air = lib
             .shared
             .registry

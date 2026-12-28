@@ -48,3 +48,4 @@ pub use survive::{Level, can_survive};
 pub use tags::Tags;
 pub use world::alone::Decoration;
 pub use world::{FeatureWorld, library_of};
+pub(crate) use world::{keep_library, read_library};
