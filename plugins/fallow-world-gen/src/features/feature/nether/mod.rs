@@ -15,7 +15,6 @@ use crate::data::DataError;
 use crate::features::blockset::parse_state;
 use crate::features::library::Library;
 use crate::features::predicate::BlockPredicate;
-use crate::features::provider::{IntProvider, bad};
 use crate::features::registry::State;
 
 /// A feature type of the Nether biomes.
@@ -64,11 +63,6 @@ impl Nether {
             Self::Fungus(f) => f.place(ctx, origin),
         }
     }
-}
-
-/// The int provider of a key of a config.
-fn int(v: &Value, key: &str) -> Result<IntProvider, DataError> {
-    IntProvider::parse(v.get(key).ok_or_else(|| bad(key))?)
 }
 
 /// The block state of a key of a config.

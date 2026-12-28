@@ -10,7 +10,7 @@ use super::Ctx;
 use crate::data::DataError;
 use crate::features::library::Library;
 use crate::features::predicate::{BlockPredicate, Dir};
-use crate::features::provider::{IntProvider, bad};
+use crate::features::provider::{IntProvider, bad, float};
 use crate::features::registry::{State, flag};
 use crate::features::state_provider::StateProvider;
 use crate::random::RandomSource;
@@ -37,7 +37,6 @@ pub struct Crevasse {
 impl Crevasse {
     pub(super) fn parse(lib: &Library, v: &Value) -> Result<Self, DataError> {
         let int = |key: &str| v[key].as_i64().map(java::l2i).ok_or_else(|| bad(key));
-        let float = |key: &str| v[key].as_f64().map(java::d2f).ok_or_else(|| bad(key));
         let predicate = |key: &str| BlockPredicate::parse(&lib.shared.registry, &v[key]);
         Ok(Self {
             max_width: int("max_width")?,
@@ -46,9 +45,9 @@ impl Crevasse {
                 .map_err(|_| bad("min_footprint"))?,
             cursor_search: int("cursor_surface_search_range")?,
             column_search: int("column_surface_search_range")?,
-            twistiness: float("twistiness")?,
-            tapering: float("tapering")?,
-            turn_factor: float("turn_factor")?,
+            twistiness: float(v, "twistiness")?,
+            tapering: float(v, "tapering")?,
+            turn_factor: float(v, "turn_factor")?,
             carve_depth: IntProvider::parse(&v["carve_depth"])?,
             fill_depth: IntProvider::parse(&v["fill_depth"])?,
             surface_block: StateProvider::parse(lib, &v["surface_block"])?,

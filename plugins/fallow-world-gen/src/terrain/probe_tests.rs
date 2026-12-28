@@ -1,13 +1,12 @@
 //! The probe against single lookups.
 
-use crate::fs::Path;
+use crate::density::vanilla_dir;
 use alloc::collections::BTreeSet;
 
 use super::TerrainGenerator;
 
 fn terrain(seed: i64) -> TerrainGenerator {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    TerrainGenerator::new(&dir, seed).expect("run `cargo xtask extract-data`")
+    TerrainGenerator::new(&vanilla_dir(), seed).expect("run `cargo xtask extract-data`")
 }
 
 /// Quart columns spread over many biomes.

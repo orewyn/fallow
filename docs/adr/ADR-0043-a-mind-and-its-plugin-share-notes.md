@@ -1,4 +1,4 @@
-# ADR-0042. A mind and its plugin share notes
+# ADR-0043. A mind and its plugin share notes
 
 Status: accepted
 

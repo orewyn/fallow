@@ -14,6 +14,7 @@ use crate::data::DataError;
 use crate::features::Heightmap;
 use crate::features::feature::Ctx;
 use crate::features::region::ChunkData;
+use crate::features::template::Placement;
 use crate::random::RandomSource;
 use crate::structure::piece::{Site, StructurePiece};
 use crate::structure::{BBox, Mirror, Pos, Rotation};
@@ -97,11 +98,12 @@ pub(crate) fn pieces(
 
 /// The world position of the template position `local`.
 fn at(piece: &TemplatePiece, pivot: Pos, position: Pos, local: Pos) -> Pos {
-    let [x, y, z] = pivoted_box(position, [1; 3], Mirror::None, Rotation::None, [0; 3]).min;
-    let [dx, _, dz] = piece
-        .rotation
-        .apply([local[0] - pivot[0], 0, local[2] - pivot[2]]);
-    [x + dx + pivot[0], y + local[1], z + dz + pivot[2]]
+    let placement = Placement {
+        pivot,
+        ..Placement::new(piece.rotation, &[])
+    };
+    let turned = placement.transform(local);
+    [0, 1, 2].map(|i| position[i] + turned[i])
 }
 
 impl TemplateType for Igloo {

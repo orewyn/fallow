@@ -8,6 +8,7 @@ mod world_spawn;
 mod tests;
 
 pub use finder::{SpawnTargetPoint, find_spawn_position, parse_spawn_targets};
+pub(crate) use world_spawn::spiral;
 pub use world_spawn::{
     HeightmapKind, SpawnColumns, level_respawn_pos, spawn_pos_in_chunk, spiral_chunk_offsets,
 };

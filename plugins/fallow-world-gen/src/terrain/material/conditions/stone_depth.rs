@@ -5,6 +5,7 @@ use crate::terrain::material::{ConditionEvaluator, MaterialCondition, MaterialCo
 use alloc::boxed::Box;
 
 /// `stone_depth`.
+#[derive(Clone, Copy)]
 pub struct StoneDepth {
     /// Added to the allowed depth.
     pub offset: i32,
@@ -18,23 +19,11 @@ pub struct StoneDepth {
 
 impl MaterialCondition for StoneDepth {
     fn compile(&self, _ctx: &mut MaterialContext) -> Box<dyn ConditionEvaluator> {
-        Box::new(Eval {
-            offset: self.offset,
-            add_surface_depth: self.add_surface_depth,
-            range: self.secondary_depth_range,
-            ceiling: self.ceiling,
-        })
+        Box::new(*self)
     }
 }
 
-struct Eval {
-    offset: i32,
-    add_surface_depth: bool,
-    range: i32,
-    ceiling: bool,
-}
-
-impl ConditionEvaluator for Eval {
+impl ConditionEvaluator for StoneDepth {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
         // Cheaper than a cache, and no evaluator is shared between rules.
         let stone = if self.ceiling {
@@ -47,12 +36,12 @@ impl ConditionEvaluator for Eval {
         } else {
             0
         };
-        let secondary = if self.range == 0 {
+        let secondary = if self.secondary_depth_range == 0 {
             0
         } else {
-            // `secondary` mapped from -1..1 to 0..`range`, truncated.
+            // `secondary` mapped from -1..1 to 0..`secondary_depth_range`, truncated.
             let alpha = (ctx.surface_secondary() - -1.0) / (1.0 - -1.0);
-            java::d2i(0.0 + alpha * (f64::from(self.range) - 0.0))
+            java::d2i(0.0 + alpha * (f64::from(self.secondary_depth_range) - 0.0))
         };
         stone <= 1 + self.offset + surface + secondary
     }

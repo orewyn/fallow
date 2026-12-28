@@ -5,7 +5,6 @@ use super::Ctx;
 use crate::features::predicate::Dir;
 use crate::features::region::Region;
 use crate::features::registry::{State, flag};
-use crate::math::java;
 use crate::random::RandomSource;
 
 /// How far the plant may spread sideways.
@@ -67,7 +66,7 @@ impl Plant {
                 stems += 1;
             }
             for _ in 0..stems {
-                let dir = Dir::HORIZONTAL[java::index(ctx.random.next_int_bounded(4))];
+                let dir = Dir::random_horizontal(ctx.random);
                 let target = dir.from(top);
                 if target[0].abs_diff(self.start[0]) < SPREAD
                     && target[2].abs_diff(self.start[2]) < SPREAD

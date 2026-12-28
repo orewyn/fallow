@@ -28,7 +28,8 @@ pub struct EndSpike {
     fire: State,
 }
 
-fn block(lib: &Library, name: &str) -> Result<State, DataError> {
+/// The default state of a block that the game has.
+pub(super) fn block(lib: &Library, name: &str) -> Result<State, DataError> {
     lib.shared
         .registry
         .default_state(name)
