@@ -14,14 +14,17 @@ refuse() {
 # One line for each command of the shell line.
 commands=$(printf '%s\n' "$command" | sed 's/&&/\n/g; s/[;|&]/\n/g' | grep -v 'OREWYN_FULL_CHECK=')
 
+# The start of a cargo command, behind a timeout and variables.
+cargo='^[[:space:]]*(timeout +[^ ]+ +)?([A-Za-z_]+=[^ ]* +)*cargo +'
+
 # `cargo xtask check` without `--fast` runs tests.
 printf '%s\n' "$commands" |
-    grep -E '^[[:space:]]*(timeout +[^ ]+ +)?([A-Za-z_]+=[^ ]* +)*cargo +xtask +check([[:space:]]|$)' |
+    grep -E "${cargo}xtask +check([[:space:]]|\$)" |
     grep -qvE -e '--fast([[:space:]]|$)' && refuse
 
 # Then only the test runs.
 runs=$(printf '%s\n' "$commands" |
-    grep -E '^[[:space:]]*(timeout +[^ ]+ +)?([A-Za-z_]+=[^ ]* +)*cargo +(\+[^ ]+ +)?(test|nextest +run)([[:space:]]|$)')
+    grep -E "${cargo}(\+[^ ]+ +)?(test|nextest +run)([[:space:]]|\$)")
 [ -n "$runs" ] || exit 0
 
 printf '%s\n' "$runs" | while read -r run; do
@@ -40,6 +43,4 @@ printf '%s\n' "$runs" | while read -r run; do
         esac
     done
     [ -n "$named" ] || exit 1
-done && exit 0
-
-refuse
+done || refuse
