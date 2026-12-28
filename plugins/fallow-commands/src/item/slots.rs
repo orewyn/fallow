@@ -4,6 +4,33 @@ use alloc::format;
 
 use orewyn::prelude::*;
 
+/// How the items of a command go over the slots that it names, at each target anew.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ItemSpread {
+    /// `replace`: each item once, and the slots that are left keep what they hold.
+    Replace,
+    /// `fill`: the items again and again, until every slot has one.
+    Fill,
+    /// `override`: each item once, and the slots that are left are emptied.
+    Override,
+}
+
+impl ItemSpread {
+    /// What each of the `slots` gets. `items` has at least one, which can be empty.
+    pub(super) fn over(
+        self,
+        slots: impl Iterator<Item = u16>,
+        items: &[Option<Item>],
+    ) -> Vec<(u16, Option<Item>)> {
+        let items = items.iter().cloned();
+        match self {
+            Self::Replace => slots.zip(items).collect(),
+            Self::Fill => slots.zip(items.cycle()).collect(),
+            Self::Override => slots.zip(items.chain(core::iter::repeat(None))).collect(),
+        }
+    }
+}
+
 /// The number of the slot that a mob or a player holds in the main hand.
 pub(super) const MAIN_HAND: u16 = 98;
 /// The off hand.

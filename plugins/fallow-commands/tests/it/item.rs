@@ -112,3 +112,40 @@ fn item_answers_a_wrong_place_slot_or_modifier_with_vanillas_words() {
         },
     );
 }
+
+#[test]
+fn fill_repeats_the_items_and_override_empties_the_slots_that_are_left() {
+    run(
+        &[
+            "item override entity bob hotbar.* from entity bob hotbar.0",
+            "clear bob stick 0",
+            "clear bob diamond 0",
+            "item fill entity bob hotbar.* from entity bob hotbar.0",
+            "clear bob diamond 0",
+            "item override entity bob hotbar.* with stick 3",
+            "clear bob stick 0",
+            "item fill entity bob hotbar.* with stick 4",
+            "clear bob stick 0",
+        ],
+        &[
+            "item replace entity bob hotbar.0 with diamond 2",
+            "item replace entity bob hotbar.1 with stick 5",
+        ],
+        |alice, _| {
+            assert_said(
+                alice,
+                &[
+                    "Replaced 9 slot(s) on bob",
+                    // `override` emptied the slot with the sticks and kept one copy.
+                    "No items were found on player bob",
+                    "Found 2 matching item(s) on player bob",
+                    // `fill` put a copy in all nine.
+                    "Found 18 matching item(s) on player bob",
+                    "Replaced 9 slot(s) on bob with [",
+                    "Found 3 matching item(s) on player bob",
+                    "Found 36 matching item(s) on player bob",
+                ],
+            );
+        },
+    );
+}
