@@ -65,6 +65,7 @@ orewyn::export!(
     commands::GiveCommand,
     commands::ItemCommand,
     commands::KillCommand,
+    commands::LootCommand,
     commands::MeCommand,
     commands::MsgCommand,
     commands::PlaySoundCommand,

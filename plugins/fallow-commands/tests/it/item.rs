@@ -5,7 +5,7 @@ use orewyn::test::prelude::*;
 use crate::commands::said;
 
 /// Runs each line as alice, ten steps apart, and looks at what alice and bob read.
-fn run(lines: &[&str], console: &[&str], check: impl FnOnce(&str, &str)) {
+pub(crate) fn run(lines: &[&str], console: &[&str], check: impl FnOnce(&str, &str)) {
     let mut scenario = Scenario::new()
         .plugin_under_test()
         .arena()
@@ -26,7 +26,7 @@ fn run(lines: &[&str], console: &[&str], check: impl FnOnce(&str, &str)) {
         .assert(|view| check(&said(view, "alice"), &said(view, "bob")));
 }
 
-fn assert_said(said: &str, messages: &[&str]) {
+pub(crate) fn assert_said(said: &str, messages: &[&str]) {
     for message in messages {
         assert!(said.contains(message), "{message}: {said}");
     }

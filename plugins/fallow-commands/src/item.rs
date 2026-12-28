@@ -1,9 +1,9 @@
 //! `/item replace`, `fill`, `override` and `modify`, with vanilla's slot names and messages.
 
-mod holder;
+pub(crate) mod holder;
 mod nbt;
-mod said;
-mod slots;
+pub(crate) mod said;
+pub(crate) mod slots;
 
 use alloc::format;
 
