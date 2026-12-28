@@ -39,4 +39,4 @@ FALLOW_RECORDINGS=/tmp/structures cargo nextest run -p fallow-world-gen --featur
     --run-ignored only recorded_structures
 ```
 
-The test names each file whose blocks differ. It compares blocks, not block entities or entities, and passes over what vanilla's fluid ticks do after generation: flows into air and bubble columns.
+The test names each file whose blocks differ. It compares blocks, not block entities or entities, and passes over what vanilla's fluid ticks do after generation: water and lava that flowed, obsidian where lava was, and bubble columns.
