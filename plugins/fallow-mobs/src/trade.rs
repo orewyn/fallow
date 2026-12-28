@@ -7,6 +7,8 @@
 
 mod book;
 mod merchant;
+#[cfg(test)]
+mod tests;
 
 pub use book::draw;
 pub use merchant::{Merchant, Offer, Taken};
