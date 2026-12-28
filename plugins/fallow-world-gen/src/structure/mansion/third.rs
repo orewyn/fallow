@@ -2,8 +2,8 @@
 
 use super::super::geom::Direction;
 use super::grid::{
-    BLOCKED, CORRIDOR_FLAG, DOOR_FLAG, HORIZONTAL, ID_MASK, Plan, ROOM_1X2, SIZE, STAIRS_FLAG,
-    START_ROOM, TYPE_MASK, clean_edges, recursive_corridor, step,
+    BLOCKED, CORRIDOR_FLAG, DOOR_FLAG, ID_MASK, Plan, ROOM_1X2, SIZE, STAIRS_FLAG, START_ROOM,
+    TYPE_MASK, clean_edges, recursive_corridor, step,
 };
 use crate::math::java;
 use crate::random::{LegacyRandom, RandomSource};
@@ -45,7 +45,7 @@ impl Plan {
                 }
             }
         }
-        let ways: Vec<Direction> = HORIZONTAL
+        let ways: Vec<Direction> = Direction::HORIZONTAL
             .into_iter()
             .filter(|&d| {
                 let (x, y) = step(end, d, 1);

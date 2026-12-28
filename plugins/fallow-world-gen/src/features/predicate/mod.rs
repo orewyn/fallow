@@ -12,7 +12,7 @@ use super::heightmap::Heightmap;
 use super::provider::{bad, type_of};
 use super::region::Region;
 use super::registry::{State, StateRegistry, flag};
-use super::survive::can_survive;
+use super::survive::{Level as _, can_survive};
 
 mod dir;
 mod rule_test;
@@ -149,24 +149,10 @@ impl BlockPredicate {
         let at = |o: &[i32; 3]| [pos[0] + o[0], pos[1] + o[1], pos[2] + o[2]];
         match self {
             Self::True | Self::Unobstructed => true,
-            Self::Blocks(o, set) => {
-                let p = at(o);
-                set.contains(&region.shared, region.get(p[0], p[1], p[2]))
-            }
-            Self::Tag(o, tag) => {
-                let p = at(o);
-                let state = region.get(p[0], p[1], p[2]);
-                tag.contains(&region.shared, state)
-            }
-            Self::Fluids(o, names) => {
-                let p = at(o);
-                let state = region.get(p[0], p[1], p[2]);
-                fluid_in(region, state, names)
-            }
-            Self::WouldSurvive(o, state) => {
-                let p = at(o);
-                can_survive(region, *state, p)
-            }
+            Self::Blocks(o, set) => set.contains(&region.shared, region.at(at(o))),
+            Self::Tag(o, tag) => tag.contains(&region.shared, region.at(at(o))),
+            Self::Fluids(o, names) => fluid_in(region, region.at(at(o)), names),
+            Self::WouldSurvive(o, state) => can_survive(region, *state, at(o)),
             Self::Solid(o) => {
                 let p = at(o);
                 region.has(p[0], p[1], p[2], flag::SOLID)

@@ -17,21 +17,7 @@ pub(crate) use start::start;
 use alloc::sync::Arc;
 
 use super::geom::{BBox, Pos, Rotation};
-use super::heights::Surface;
-use super::library::Library;
 use super::pool::Element;
-
-/// What assembly reads of the world that it grows in.
-pub(crate) trait Ground {
-    /// The pools and templates.
-    fn library(&self) -> &Library;
-
-    /// The lowest free height of a column.
-    fn first_free(&self, x: i32, z: i32, surface: Surface) -> i32;
-
-    /// The lowest and the highest block of the level.
-    fn level(&self) -> (i32, i32);
-}
 
 /// Where two pieces meet, which the beardifier smooths.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

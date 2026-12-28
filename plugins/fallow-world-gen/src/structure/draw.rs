@@ -119,15 +119,8 @@ impl WorldStructures {
             filter: &terrain.biome_filter(&biomes),
             detail: Detail::Pieces,
         };
-        Ok(generate(&ctx, def, chunk)?.map(|made| Start {
-            // A placed start belongs to no set.
-            set: usize::MAX,
-            structure,
-            chunk,
-            pieces: made.pieces,
-            after_place: made.after_place,
-            bounds: crate::sync::OnceLock::new(),
-        }))
+        // A placed start belongs to no set.
+        Ok(generate(&ctx, def, chunk)?.map(|made| made.start(usize::MAX, structure, chunk)))
     }
 
     /// The start of set `set` in `chunk`, with its pieces.
@@ -159,14 +152,7 @@ impl WorldStructures {
         }
         for structure in self.order(terrain, set, chunk) {
             if let Some(made) = self.try_start(terrain, structure, chunk, Detail::Pieces)? {
-                return Ok(Some(Start {
-                    set,
-                    structure,
-                    chunk,
-                    pieces: made.pieces,
-                    after_place: made.after_place,
-                    bounds: crate::sync::OnceLock::new(),
-                }));
+                return Ok(Some(made.start(set, structure, chunk)));
             }
         }
         Ok(None)

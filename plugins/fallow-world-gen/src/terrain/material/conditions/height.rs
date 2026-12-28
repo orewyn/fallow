@@ -7,6 +7,7 @@ use crate::terrain::material::{ConditionEvaluator, MaterialCondition, MaterialCo
 
 /// `y_above`: the block, plus the stone depth when asked, is at or above an anchor plus a
 /// multiple of the surface depth.
+#[derive(Clone, Copy)]
 pub struct YAbove {
     /// The anchor, resolved to a Y.
     pub anchor_y: i32,
@@ -18,35 +19,25 @@ pub struct YAbove {
 
 impl MaterialCondition for YAbove {
     fn compile(&self, _ctx: &mut MaterialContext) -> Box<dyn ConditionEvaluator> {
-        Box::new(YEval {
-            anchor_y: self.anchor_y,
-            multiplier: self.surface_depth_multiplier,
-            add_stone_depth: self.add_stone_depth,
-        })
+        Box::new(*self)
     }
 }
 
-struct YEval {
-    anchor_y: i32,
-    multiplier: i32,
-    add_stone_depth: bool,
-}
-
-impl YEval {
+impl YAbove {
     fn depends_on_y_alone(&self) -> bool {
-        !self.add_stone_depth && self.multiplier == 0
+        !self.add_stone_depth && self.surface_depth_multiplier == 0
     }
 }
 
 // Cheap and deterministic, and no evaluator is shared between rules: nothing is cached.
-impl ConditionEvaluator for YEval {
+impl ConditionEvaluator for YAbove {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
         let stone = if self.add_stone_depth {
             ctx.stone_depth_above()
         } else {
             0
         };
-        ctx.block_y() + stone >= self.anchor_y + ctx.surface_depth() * self.multiplier
+        ctx.block_y() + stone >= self.anchor_y + ctx.surface_depth() * self.surface_depth_multiplier
     }
 
     fn deep(&self, (lo, hi): (i32, i32)) -> Option<bool> {
@@ -65,6 +56,7 @@ impl ConditionEvaluator for YEval {
 }
 
 /// `water`: the block is not under water deeper than the offset allows.
+#[derive(Clone, Copy)]
 pub struct Water {
     /// Blocks added to the water height.
     pub offset: i32,
@@ -76,21 +68,11 @@ pub struct Water {
 
 impl MaterialCondition for Water {
     fn compile(&self, _ctx: &mut MaterialContext) -> Box<dyn ConditionEvaluator> {
-        Box::new(WaterEval {
-            offset: self.offset,
-            multiplier: self.surface_depth_multiplier,
-            add_stone_depth: self.add_stone_depth,
-        })
+        Box::new(*self)
     }
 }
 
-struct WaterEval {
-    offset: i32,
-    multiplier: i32,
-    add_stone_depth: bool,
-}
-
-impl ConditionEvaluator for WaterEval {
+impl ConditionEvaluator for Water {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
         let stone = if self.add_stone_depth {
             ctx.stone_depth_above()
@@ -99,6 +81,8 @@ impl ConditionEvaluator for WaterEval {
         };
         ctx.water_height() == i32::MIN
             || ctx.block_y() + stone
-                >= ctx.water_height() + self.offset + ctx.surface_depth() * self.multiplier
+                >= ctx.water_height()
+                    + self.offset
+                    + ctx.surface_depth() * self.surface_depth_multiplier
     }
 }

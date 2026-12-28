@@ -48,11 +48,8 @@ impl Piece {
 }
 
 fn windows(brush: &mut Brush<'_, '_, '_>) {
-    let along_z = brush.state(
-        "minecraft:iron_bars",
-        &[("north", "true"), ("south", "true")],
-    );
-    let along_x = brush.state("minecraft:iron_bars", &[("west", "true"), ("east", "true")]);
+    let along_z = brush.joined("minecraft:iron_bars", &["north", "south"]);
+    let along_x = brush.joined("minecraft:iron_bars", &["west", "east"]);
     for z in (3..14).step_by(2) {
         brush.fill(along_z, [0, 3, z], [0, 4, z]);
         brush.fill(along_z, [10, 3, z], [10, 4, z]);

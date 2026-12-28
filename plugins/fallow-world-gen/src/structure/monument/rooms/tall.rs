@@ -2,6 +2,7 @@
 
 use super::super::grid::{EAST, NORTH, Node, SOUTH, UP, WEST};
 use super::super::painter::{GRAY, LAMP, LIGHT, Op, Painter};
+use super::double::x_doors;
 use super::upper_floor;
 
 const DOUBLE_Y_ROOM_1: &[Op] = &[
@@ -59,7 +60,7 @@ fn wall(p: &mut Painter<'_, '_>, open: bool, y: i32, wall: impl Fn(i32, i32) -> 
 }
 
 pub(super) fn y(p: &mut Painter<'_, '_>, cell: Node<'_>) {
-    upper_floor(p, cell, (0, 0));
+    upper_floor(p, cell);
     let above = cell.to(UP);
     if !above.has(UP) {
         p.on_water(GRAY, [1, 8, 1], [6, 8, 6]);
@@ -79,7 +80,7 @@ pub(super) fn xy(p: &mut Painter<'_, '_>, west: Node<'_>) {
     if west.id >= 25 {
         p.floor((8, 0), east);
     }
-    upper_floor(p, west, (0, 0));
+    upper_floor(p, west);
     if !west_up.has(UP) {
         p.on_water(GRAY, [1, 8, 1], [7, 8, 6]);
     }
@@ -95,21 +96,6 @@ pub(super) fn xy(p: &mut Painter<'_, '_>, west: Node<'_>) {
     }
     p.boxes(DOUBLE_X_Y_ROOM_1);
     for (y, west, east) in [(1, west, east), (5, west_up, east_up)] {
-        p.doors(
-            west,
-            &[
-                (SOUTH, [3, y, 0], [4, y + 1, 0]),
-                (NORTH, [3, y, 7], [4, y + 1, 7]),
-                (WEST, [0, y, 3], [0, y + 1, 4]),
-            ],
-        );
-        p.doors(
-            east,
-            &[
-                (SOUTH, [11, y, 0], [12, y + 1, 0]),
-                (NORTH, [11, y, 7], [12, y + 1, 7]),
-                (EAST, [15, y, 3], [15, y + 1, 4]),
-            ],
-        );
+        x_doors(p, west, east, y);
     }
 }

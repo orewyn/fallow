@@ -86,9 +86,9 @@ pub(super) fn row(f: &Foliage, p: &mut Placer, origin: Pos, cr: i32, y: i32, dt:
 
 pub(super) fn create(f: &Foliage, p: &mut Placer, a: &Args) {
     let att = &a.att;
-    let dt = att.double_trunk();
+    let dt = att.double_trunk;
     let pos = att.pos;
-    let h = a.foliage_height + att.height_offset;
+    let h = a.foliage_height;
     let (lr, ro, offset) = (a.leaf_radius, att.radius_offset, a.offset);
     match &f.shape {
         Shape::Blob(_) => {
@@ -122,7 +122,7 @@ pub(super) fn create(f: &Foliage, p: &mut Placer, a: &Args) {
                 a.foliage_height
             } else {
                 1 + p.random.next_int_bounded(2)
-            } + att.height_offset;
+            };
             for yo in (offset - leaf_height..=offset).rev() {
                 row(f, p, pos, lr + ro + 1 - yo, yo, dt);
             }
@@ -144,7 +144,7 @@ pub(super) fn create(f: &Foliage, p: &mut Placer, a: &Args) {
 fn pine(f: &Foliage, p: &mut Placer, a: &Args, h: i32) {
     let mut cr = 0;
     for yo in (a.offset - h..=a.offset).rev() {
-        row(f, p, a.att.pos, cr, yo, a.att.double_trunk());
+        row(f, p, a.att.pos, cr, yo, a.att.double_trunk);
         if cr >= 1 && yo == a.offset - h + 1 {
             cr -= 1;
         } else if cr < a.leaf_radius + a.att.radius_offset {
@@ -157,7 +157,7 @@ fn spruce(f: &Foliage, p: &mut Placer, a: &Args, h: i32) {
     let mut cr = p.random.next_int_bounded(2);
     let (mut max, mut min) = (1, 0);
     for yo in (-h..=a.offset).rev() {
-        row(f, p, a.att.pos, cr, yo, a.att.double_trunk());
+        row(f, p, a.att.pos, cr, yo, a.att.double_trunk);
         if cr >= max {
             cr = min;
             min = 1;
@@ -181,7 +181,7 @@ fn mega_pine(f: &Foliage, p: &mut Placer, a: &Args, h: i32) {
         } else {
             smooth
         };
-        row(f, p, [pos[0], yy, pos[2]], jagged, 0, a.att.double_trunk());
+        row(f, p, [pos[0], yy, pos[2]], jagged, 0, a.att.double_trunk);
         prev = smooth;
     }
 }
