@@ -136,6 +136,7 @@ impl MobMind for SquidMind {
             gathered: false,
             graze: None,
             door: None,
+            baby: None,
             jet,
             hop: None,
             curl: None,

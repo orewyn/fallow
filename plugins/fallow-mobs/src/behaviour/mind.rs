@@ -146,6 +146,7 @@ impl MobMind for Mind {
         let looks = self.rear();
         MobAction {
             door: None,
+            baby: None,
             target,
             attack: bites.then_some(MobAttack::Bite),
             yaw,
