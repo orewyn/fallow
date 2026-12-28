@@ -8,7 +8,7 @@ use super::holder::Holder;
 use super::{ItemChange, ItemPlace, ItemRequest};
 
 /// `[Diamond]`, as vanilla names an item in a message.
-fn named(ctx: &mut Ctx, item: &Item) -> Text {
+pub(crate) fn named(ctx: &mut Ctx, item: &Item) -> Text {
     let id = item
         .id()
         .strip_prefix("minecraft:")

@@ -5,9 +5,9 @@ use alloc::format;
 use orewyn::prelude::*;
 
 /// The number of the slot that a mob or a player holds in the main hand.
-pub(super) const MAIN_HAND: u16 = 98;
+pub(crate) const MAIN_HAND: u16 = 98;
 /// The off hand.
-pub(super) const OFF_HAND: u16 = 99;
+pub(crate) const OFF_HAND: u16 = 99;
 /// The boots; the leggings, chestplate and helmet follow.
 pub(super) const FEET: u16 = 100;
 /// The helmet.
@@ -47,7 +47,7 @@ const RANGES: [(&str, u16, u16); 7] = [
 /// # Errors
 ///
 /// When vanilla has no slot of this name.
-pub(super) fn parse(name: &str) -> Result<Vec<u16>, Error> {
+pub(crate) fn parse(name: &str) -> Result<Vec<u16>, Error> {
     if let Some(&(_, slot)) = SINGLE.iter().find(|s| s.0 == name) {
         return Ok(Vec::from([slot]));
     }
