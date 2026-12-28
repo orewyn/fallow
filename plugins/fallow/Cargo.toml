@@ -12,6 +12,10 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+# The `plugin/villager.rs` of fallow-mobs, which this package compiles, names it.
+[package.metadata.standards]
+unnamed-dependencies = { fallow-nearby = "named by the plugin.rs of fallow-mobs" }
+
 [dependencies]
 fallow-commands.workspace = true
 fallow-copper.workspace = true
@@ -23,6 +27,7 @@ fallow-growth.workspace = true
 fallow-hunger.workspace = true
 fallow-loot.workspace = true
 fallow-mobs.workspace = true
+fallow-nearby.workspace = true
 fallow-portals.workspace = true
 fallow-redstone.workspace = true
 fallow-statistics.workspace = true

@@ -196,6 +196,7 @@ impl MobMind for FishMind {
             target: MobTarget::Keep,
             attack: None,
             mate: None,
+            baby: None,
             lays: false,
             teleport: None,
             enter: None,

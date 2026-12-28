@@ -152,6 +152,7 @@ impl MobMind for Mind {
             head,
             drive,
             mate,
+            baby: None,
             lays,
             hop,
             teleport,

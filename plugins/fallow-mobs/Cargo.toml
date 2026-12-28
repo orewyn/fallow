@@ -20,12 +20,15 @@ public-api = true
 library = []
 
 [dependencies]
+fallow-nbt.workspace = true
+fallow-nearby.workspace = true
+fallow-tags.workspace = true
 libm.workspace = true
 orewyn = { workspace = true, features = ["world-plugin"] }
+serde_json = { workspace = true, features = ["alloc"] }
 
 [dev-dependencies]
 orewyn = { workspace = true, features = ["test"] }
-serde_json.workspace = true
 
 [lints]
 workspace = true

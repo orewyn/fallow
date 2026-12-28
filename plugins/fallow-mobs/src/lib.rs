@@ -1,5 +1,5 @@
 //! The part `fallow-mobs`: the plugin `fallow:mobs` and what vanilla's animals, bats, bees,
-//! fish and squid want, and where the animals appear.
+//! fish and squid want, where the animals appear and how villagers trade.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it. The behaviours
 //! name no mob: an [`Animal`] is numbers and food, so a plugin gives the mind of a cow to a mob
@@ -38,6 +38,7 @@ orewyn::export!(
     plugin::Sheep,
     plugin::Squid,
     plugin::TropicalFish,
+    plugin::Villager,
     plugin::Wolf,
 );
 
@@ -46,6 +47,7 @@ mod behaviour;
 mod kinds;
 mod rules;
 mod spawns;
+mod trade;
 
 pub use animals::{
     ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF,
@@ -54,3 +56,4 @@ pub use behaviour::{Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, Squid
 pub use kinds::{KINDS, Kind, mob_types};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
+pub use trade::{Merchant, Offer, Taken, draw};

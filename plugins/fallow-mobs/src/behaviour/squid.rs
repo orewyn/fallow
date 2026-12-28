@@ -130,6 +130,7 @@ impl MobMind for SquidMind {
             head: [yaw, 0.0],
             drive: Drive::default(),
             mate: None,
+            baby: None,
             lays: false,
             teleport: None,
             enter: None,

@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want. They stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps. A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps. A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -22,6 +22,27 @@ mobs = "fallow:mobs"
 ```
 
 A world that uses it cannot turn it off while it runs.
+
+## Villagers trade
+
+The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Turn orewyn's trade off, or both answer a use:
+
+```toml
+[plugins]
+"vanilla:trading" = false
+```
+
+A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, gives the advancements `adventure/trade` and `adventure/trade_at_world_height` and levels the villager up. `"fallow:mobs/villager" = false` turns the trade off.
+
+As in orewyn:
+
+- No offer is restocked, demand is not worked out again, and gossip and the hero effect move no price.
+- A trade that runs a loot function, such as an enchanted book or a map, is left out.
+
+Not as in orewyn:
+
+- The offers come from the vanilla data, not from a data pack.
+- An advancement of a data pack with a `villager_trade` trigger is not given ([orewyn#2408](https://github.com/orewyn/orewyn/issues/2408)).
 
 ## Which mobs appear
 
@@ -62,11 +83,13 @@ let quick = MobType { rules: MobRules { breeding, ..pig.rules }, ..pig };
 
 A type that your plugin does not list in `types` has no rules in your world: shears take nothing from it.
 
+`Merchant` reads the trade in the data of any entity, `draw` gives the offers of a job and level, `Merchant::menu` makes the trade screen and `Merchant::take` counts a trade. [`examples/trading`](../../examples/trading/src/lib.rs) runs a shop with them.
+
 ## What is missing
 
 - A polar bear sees its targets through walls.
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.
 - Monsters do not appear by themselves, and monsters and villagers stand still, in a world that names `fallow:mobs`. Keep `vanilla:mobs` if you need them ([#10](https://github.com/orewyn/fallow/issues/10), [#11](https://github.com/orewyn/fallow/issues/11)).
-- Bees do not sting and grow no crops ([#276](https://github.com/orewyn/fallow/issues/276)). orewyn runs the hives and villagers' trade ([#385](https://github.com/orewyn/fallow/issues/385), [#386](https://github.com/orewyn/fallow/issues/386)).
+- Bees do not sting and grow no crops ([#276](https://github.com/orewyn/fallow/issues/276)). orewyn runs the hives ([#385](https://github.com/orewyn/fallow/issues/385)).
 - An angry wolf does not look angry, and a sitting wolf that is hurt stays sitting. Both need orewyn ([orewyn#2111](https://github.com/orewyn/orewyn/issues/2111), [orewyn#2291](https://github.com/orewyn/orewyn/issues/2291)).
 - The anger is in the plugin's memory: a restart or a reload of the plugin calms every wolf.
