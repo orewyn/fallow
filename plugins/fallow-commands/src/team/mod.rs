@@ -152,16 +152,7 @@ impl TeamStore {
 
 /// The team that the instance lists, with its name.
 fn read(info: TeamInfo) -> (String, Team) {
-    let team = Team {
-        title: Some(Text::plain(info.title)),
-        prefix: Text::plain(info.prefix),
-        suffix: Text::plain(info.suffix),
-        color: info.color,
-        friendly_fire: info.friendly_fire,
-        see_invisible: info.see_invisible,
-        name_tags: info.name_tags,
-        collision: info.collision,
-    };
+    let team = info.team();
     (info.name, team)
 }
 
