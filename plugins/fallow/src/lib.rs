@@ -63,6 +63,7 @@ orewyn::export!(
     commands::FillBiomeCommand,
     commands::GameModeCommand,
     commands::GiveCommand,
+    commands::ItemCommand,
     commands::KillCommand,
     commands::MeCommand,
     commands::MsgCommand,
