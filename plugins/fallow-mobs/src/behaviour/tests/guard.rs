@@ -68,6 +68,7 @@ fn a_bear_hunts_a_fox() {
         id: 9,
         kind: "fox".into(),
         feet: [5.5, 63.0, 0.5],
+        in_love: false,
     }];
     let senses = MobSenses {
         near: &fox,

@@ -9,7 +9,7 @@ use fallow_nearby::{feet, hear};
 use orewyn::data::EntityName;
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
-use orewyn::{Answer, Ticket, vanilla_data};
+use orewyn::vanilla_data;
 
 const ID: &str = "fallow:mobs/villager";
 /// The number of the trade screen: a player sees one at a time.
@@ -52,7 +52,7 @@ const REACH: f64 = 6.0;
 /// opens the screen too. Upgrade path: note it when the use is decided, which holds every
 /// use of an entity back a tick.
 fn holds_other_use(ctx: &mut Ctx, player: PlayerHandle) -> Result<bool, Error> {
-    let held = orewyn::items::slot::hotbar(ctx.held_slot(player)?);
+    let held = slot::hotbar(ctx.held_slot(player)?);
     Ok(ctx.inventory(player)?.iter().any(|(slot, item)| {
         *slot == held
             && (item.is("villager_spawn_egg")
@@ -218,7 +218,7 @@ impl Villager {
         if r.event.plugin != ID || r.event.menu != MENU {
             return Ok(());
         }
-        self.trade(ctx, &r.event)
+        self.trade(ctx, r.event)
     }
 
     #[orewyn::react("orewyn:player/menu-closed")]
