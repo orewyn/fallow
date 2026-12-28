@@ -10,7 +10,8 @@ use crate::animals::{
     ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
     WOLF,
 };
-use crate::behaviour::{Animal, FishMind, FlitMind, Mind, PorterMind, SquidMind};
+use crate::behaviour::{Animal, CubeMind, FishMind, FlitMind, Mind, PorterMind, SquidMind};
+use crate::monsters::{CREEPER, CUBE, ZOMBIE};
 use crate::rules::{self, SHEARED};
 
 /// The `max_health` of a fish, a squid and a bat.
@@ -30,11 +31,15 @@ const GOLEM_CLICKS: [&str; 8] = [
     "minecraft:diamond_axe",
     "minecraft:netherite_axe",
 ];
+/// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
+/// works out those of the larger ones.
+const CUBE_HEALTH: f32 = 1.0;
+const CUBE_DAMAGE: f32 = 1.0;
 
 /// What moves a type of mob.
 #[derive(Debug, Clone, Copy)]
 pub enum Kind {
-    /// An animal that walks and chooses by goals.
+    /// A mob that walks and chooses by goals: an animal, a zombie or a creeper.
     Walks(Animal),
     /// A cod, salmon, tropical fish or pufferfish.
     ///
@@ -48,11 +53,16 @@ pub enum Kind {
     Flits,
     /// A copper golem, whose errands [`Porters`](crate::Porters) runs.
     Carries,
+    /// A slime, or a magma cube when `magma`.
+    Cube {
+        /// It is a magma cube.
+        magma: bool,
+    },
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 21] = [
+pub const KINDS: [(&str, Kind); 25] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
@@ -61,8 +71,10 @@ pub const KINDS: [(&str, Kind); 21] = [
     ("cod", Kind::Fish),
     ("copper_golem", Kind::Carries),
     ("cow", Kind::Walks(COW)),
+    ("creeper", Kind::Walks(CREEPER)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
+    ("magma_cube", Kind::Cube { magma: true }),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
     ("ocelot", Kind::Walks(OCELOT)),
     ("pig", Kind::Walks(PIG)),
@@ -71,9 +83,11 @@ pub const KINDS: [(&str, Kind); 21] = [
     ("rabbit", Kind::Walks(RABBIT)),
     ("salmon", Kind::Fish),
     ("sheep", Kind::Walks(SHEEP)),
+    ("slime", Kind::Cube { magma: false }),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish),
     ("wolf", Kind::Walks(WOLF)),
+    ("zombie", Kind::Walks(ZOMBIE)),
 ];
 
 impl Kind {
@@ -95,6 +109,7 @@ impl Kind {
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Carries => Box::new(PorterMind::new(seed)),
+            Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
         }
     }
 
@@ -103,6 +118,15 @@ impl Kind {
     #[must_use]
     pub fn mob_type(self, name: &str) -> MobType {
         let kind = name.to_string();
+        if let Self::Cube { .. } = self {
+            return MobType {
+                kind,
+                health: Some((CUBE_HEALTH, CUBE_HEALTH)),
+                bite: Some(CUBE_DAMAGE),
+                monster: Some(CUBE),
+                ..MobType::default()
+            };
+        }
         let Self::Walks(animal) = self else {
             let health = match self {
                 Self::Fish => FISH_HEALTH,
@@ -121,6 +145,16 @@ impl Kind {
                 ..MobType::default()
             };
         };
+        if let Some(hostile) = animal.hostile {
+            return MobType {
+                kind,
+                health: animal.health.map(|health| (health, health)),
+                bite: animal.fights.map(|f| f.damage),
+                monster: Some(hostile.monster),
+                swells: hostile.swells.is_some(),
+                ..MobType::default()
+            };
+        }
         let mut forages = Vec::new();
         if animal.hive {
             forages.extend(animal.food.iter().map(ToString::to_string));

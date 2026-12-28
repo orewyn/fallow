@@ -15,6 +15,7 @@ A public repository can require GitHub's merge queue for `main` (step 7 below). 
 | Gate | Refuses a pull request from a fork or a draft, and decides whether the change needs tests: a change to documents that no test reads does not |
 | Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
 | Tests of the change | `cargo xtask check --changed --tests`: the whole test suite of each changed crate and plugin. On main it only builds, for pull requests to start from |
+| End replaced queue runs | In the merge queue and on main: cancels every `merge_group` run whose queue branch is gone. GitHub leaves such a run going when the queue replaces its group, and it holds runners that pull requests wait for ([ADR-0041](../adr/ADR-0041-the-check-ends-replaced-queue-runs.md)) |
 | Result | Passes when Lint and Tests of the change passed, or Lint alone in a pull request when main has a merge queue. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
 | Full suite | Every test, in the nightly run |
 
@@ -32,7 +33,7 @@ Lint and Tests of the change start from the build of main, which main keeps in a
 
 [`toolchain.sh`](../../.github/scripts/toolchain.sh) names the toolchain of `rust-toolchain.toml` in `RUSTUP_TOOLCHAIN`. A dependency can carry a toolchain file of its own, which would otherwise pick the compiler for that crate.
 
-GitHub keeps 10 GB of caches for a repository and deletes the others by last use. So main keeps only its newest build: `Delete older builds` deletes the rest. It is the only job of the check that may write, and it runs no code of the repository.
+GitHub keeps 10 GB of caches for a repository and deletes the others by last use. So main keeps only its newest build: `Delete older builds` deletes the rest. It and `End replaced queue runs` are the only jobs of the check that may write, and neither runs code of the repository.
 
 ## Before the repository is public
 

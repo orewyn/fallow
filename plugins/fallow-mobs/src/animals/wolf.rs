@@ -4,6 +4,7 @@ use crate::behaviour::{Animal, Fights, Tames};
 
 /// A wolf. A bone tames it, and a tamed one sits or follows its owner. It turns on whoever hurts it.
 pub const WOLF: Animal = Animal {
+    hostile: None,
     health: Some(8.0),
     fights: Some(Fights {
         damage: 4.0,
