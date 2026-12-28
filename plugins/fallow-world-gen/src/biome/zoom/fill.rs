@@ -83,6 +83,22 @@ impl ChunkBiomes {
         }
     }
 
+    /// The value that every block of the chunk section at `y0` gets from
+    /// [`Self::fill_section`], when all the quarts around it have one biome. `None` when
+    /// they differ, or the table does not cover the section.
+    #[must_use]
+    pub fn section_value<T: Copy>(&self, y0: i32, values: &[T]) -> Option<T> {
+        if !self.covers(y0) {
+            return None;
+        }
+        // The parent quarts of a section are five along Y, and each has the one above.
+        let low = java::index(((y0 - 2) >> 2) - self.min_quart[1]);
+        let first = *self.noise.get(low)?;
+        let one = (self.noise.chunks_exact(self.y_size))
+            .all(|column| column[low..low + 6].iter().all(|&at| at == first));
+        one.then(|| values[usize::from(first)])
+    }
+
     /// Whether the table holds the whole chunk section whose lowest block is at `y0`, which
     /// [`Self::fill_section`] needs.
     #[must_use]
