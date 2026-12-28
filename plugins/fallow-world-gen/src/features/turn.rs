@@ -19,26 +19,8 @@ impl StateRegistry {
         if rotation == Rotation::None {
             return state;
         }
-        let quarters = match rotation {
-            Rotation::None => 0,
-            Rotation::Clockwise90 => 1,
-            Rotation::Clockwise180 => 2,
-            Rotation::Counterclockwise90 => 3,
-        };
-        let mut out = state;
-        if let Some(facing) = self.get(state, "facing") {
-            out = self.with(out, "facing", turned(rotation, facing));
-        }
-        if let Some((front, top)) = self
-            .get(state, "orientation")
-            .and_then(|v| v.split_once('_'))
-        {
-            out = self.with(
-                out,
-                "orientation",
-                &format!("{}_{}", turned(rotation, front), turned(rotation, top)),
-            );
-        }
+        let quarters = rotation as u32;
+        let mut out = self.redirect(state, |d| rotation.turn(d));
         if quarters % 2 == 1 {
             match self.get(state, "axis") {
                 Some("x") => out = self.with(out, "axis", "z"),
@@ -56,19 +38,6 @@ impl StateRegistry {
                 &((step + quarters * QUARTER) % 16).to_string(),
             );
         }
-        for (i, side) in SIDES.iter().enumerate() {
-            if let Some(value) = self.get(state, side) {
-                out = self.with(out, SIDES[(i + quarters as usize) % 4], value);
-            }
-        }
-        if let Some(shape) = self.get(state, "shape").and_then(rail) {
-            let [a, b] = shape.map(|d| rotation.turn(d));
-            out = self.with(
-                out,
-                "shape",
-                &rail_name(shape_is_slope(self.get(state, "shape")), a, b),
-            );
-        }
         out
     }
 
@@ -82,23 +51,10 @@ impl StateRegistry {
         if let (Some(facing), Some(shape)) = (self.get(state, "facing"), self.get(state, "shape")) {
             return self.mirror_stairs(state, mirror, facing, shape);
         }
-        let mut out = state;
-        if let Some(facing) = self.get(state, "facing") {
-            out = self.with(out, "facing", flipped(mirror, facing));
-        }
+        let mut out = self.redirect(state, |d| mirror.turn(d));
         if let Some(hinge) = self.get(state, "hinge") {
             let other = if hinge == "left" { "right" } else { "left" };
             out = self.with(out, "hinge", other);
-        }
-        if let Some((front, top)) = self
-            .get(state, "orientation")
-            .and_then(|v| v.split_once('_'))
-        {
-            out = self.with(
-                out,
-                "orientation",
-                &format!("{}_{}", flipped(mirror, front), flipped(mirror, top)),
-            );
         }
         if let Some(step) = self
             .get(state, "rotation")
@@ -106,18 +62,34 @@ impl StateRegistry {
         {
             out = self.with(out, "rotation", &mirror_step(mirror, step).to_string());
         }
+        out
+    }
+
+    /// `state` with every direction that it names turned by `turn`: its facing, its
+    /// orientation, its connected sides and the ends of its rail.
+    fn redirect(&self, state: State, turn: impl Fn(Direction) -> Direction) -> State {
+        let mut out = state;
+        if let Some(facing) = self.get(state, "facing") {
+            out = self.with(out, "facing", turned(&turn, facing));
+        }
+        if let Some((front, top)) = self
+            .get(state, "orientation")
+            .and_then(|v| v.split_once('_'))
+        {
+            let (front, top) = (turned(&turn, front), turned(&turn, top));
+            out = self.with(out, "orientation", &format!("{front}_{top}"));
+        }
         for side in SIDES {
             if let Some(value) = self.get(state, side) {
-                out = self.with(out, flipped(mirror, side), value);
+                out = self.with(out, turned(&turn, side), value);
             }
         }
-        if let Some(shape) = self.get(state, "shape").and_then(rail) {
-            let [a, b] = shape.map(|d| mirror.turn(d));
-            out = self.with(
-                out,
-                "shape",
-                &rail_name(shape_is_slope(self.get(state, "shape")), a, b),
-            );
+        if let Some(shape) = self.get(state, "shape")
+            && let Some(ends) = rail(shape)
+        {
+            let [a, b] = ends.map(&turn);
+            let slope = shape.starts_with("ascending");
+            out = self.with(out, "shape", &rail_name(slope, a, b));
         }
         out
     }
@@ -141,13 +113,8 @@ impl StateRegistry {
 }
 
 /// The direction named `value`, turned; any other value as it is.
-fn turned(rotation: Rotation, value: &str) -> &str {
-    Direction::parse(value).map_or(value, |d| rotation.turn(d).name())
-}
-
-/// The direction named `value`, flipped; any other value as it is.
-fn flipped(mirror: Mirror, value: &str) -> &str {
-    Direction::parse(value).map_or(value, |d| mirror.turn(d).name())
+fn turned<'a>(turn: &impl Fn(Direction) -> Direction, value: &'a str) -> &'a str {
+    Direction::parse(value).map_or(value, |d| turn(d).name())
 }
 
 /// A rotation of 16 steps, mirrored.
@@ -168,10 +135,6 @@ fn rail(shape: &str) -> Option<[Direction; 2]> {
         return Some([second, second]);
     }
     Some([Direction::parse(first)?, second])
-}
-
-fn shape_is_slope(shape: Option<&str>) -> bool {
-    shape.is_some_and(|s| s.starts_with("ascending"))
 }
 
 /// The name of the rail with ends `a` and `b`: straight rails are `north_south` and

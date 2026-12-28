@@ -136,48 +136,31 @@ impl MaterialContext {
 }
 
 /// A value cached per column, as vanilla does.
-#[derive(Debug, Default)]
-pub struct LazyXz<T: Copy> {
-    last: Option<(u64, T)>,
-}
-
-impl<T: Copy> LazyXz<T> {
-    /// A cache with no value.
-    #[must_use]
-    pub fn new() -> Self {
-        Self { last: None }
-    }
-
-    /// The value for this column, computed once.
-    pub fn get(&mut self, ctx: &MaterialContext, compute: impl FnOnce() -> T) -> T {
-        let now = ctx.xz_counter;
-        match self.last {
-            Some((at, v)) if at == now => v,
-            _ => {
-                let v = compute();
-                self.last = Some((now, v));
-                v
-            }
-        }
-    }
-}
+pub type LazyXz<T> = Lazy<T, false>;
 
 /// A value cached per block, as vanilla does.
+pub type LazyY<T> = Lazy<T, true>;
+
+/// A value that is computed once for each column, or for each block when `PER_BLOCK`.
 #[derive(Debug, Default)]
-pub struct LazyY<T: Copy> {
+pub struct Lazy<T: Copy, const PER_BLOCK: bool> {
     last: Option<(u64, T)>,
 }
 
-impl<T: Copy> LazyY<T> {
+impl<T: Copy, const PER_BLOCK: bool> Lazy<T, PER_BLOCK> {
     /// A cache with no value.
     #[must_use]
     pub fn new() -> Self {
         Self { last: None }
     }
 
-    /// The value for this block, computed once.
+    /// The value for this column or block, computed once.
     pub fn get(&mut self, ctx: &MaterialContext, compute: impl FnOnce() -> T) -> T {
-        let now = ctx.y_counter;
+        let now = if PER_BLOCK {
+            ctx.y_counter
+        } else {
+            ctx.xz_counter
+        };
         match self.last {
             Some((at, v)) if at == now => v,
             _ => {

@@ -10,6 +10,7 @@ use alloc::vec::Vec;
 use serde::Deserialize;
 use serde_json::Value;
 
+use super::data::read_json;
 use super::geom::{Direction, Pos};
 use super::json::full_id;
 use crate::data::{DataError, vanilla_name};
@@ -120,13 +121,7 @@ impl Template {
         if !file.exists() {
             return Ok(Self::default());
         }
-        let text = crate::fs::read_to_string(&file).map_err(|cause| DataError::Read {
-            path: file.clone(),
-            cause,
-        })?;
-        let template = serde_json::from_str(&text)
-            .map_err(|source| DataError::Parse { path: file, source })?;
-        Self::of(template, id)
+        Self::of(read_json(&file)?, id)
     }
 
     /// Reads the size and jigsaws of the JSON of the template `id`.

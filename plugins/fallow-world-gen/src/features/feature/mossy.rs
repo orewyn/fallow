@@ -5,7 +5,6 @@ use crate::features::predicate::Dir;
 use crate::features::region::Region;
 use crate::features::registry::{State, flag};
 use crate::random::RandomSource;
-use alloc::borrow::ToOwned as _;
 
 const CARPET: &str = "minecraft:pale_moss_carpet";
 
@@ -62,8 +61,7 @@ pub fn updated(region: &Region, mut state: State, pos: [i32; 3], create_sides: b
                 }
             }
         }
-        let value = value.to_owned();
-        state = region.shared.registry.with(state, property, &value);
+        state = region.shared.registry.with(state, property, value);
     }
     state
 }

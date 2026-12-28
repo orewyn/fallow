@@ -77,7 +77,7 @@ impl SurfaceExtensions {
             }
         }
         let mut y = start;
-        while y >= column.min_block_y && is_plain_air(&cell_at(column, y)) {
+        while y >= column.min_block_y && cell_at(column, y).is_plain_air() {
             let index = java::index(y - column.min_block_y);
             column.cells[index] = Cell::Solid;
             column.top_index_y = column.top_index_y.max(java::count(index));
@@ -151,9 +151,4 @@ fn cell_at(column: &NoiseColumn, y: i32) -> Cell {
     } else {
         Cell::Block(Block::air())
     }
-}
-
-/// `block == AIR`: the plain air block, not cave air.
-fn is_plain_air(cell: &Cell) -> bool {
-    matches!(cell, Cell::Block(b) if b.as_str() == "minecraft:air")
 }

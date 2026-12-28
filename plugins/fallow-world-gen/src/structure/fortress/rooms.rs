@@ -85,17 +85,16 @@ pub(super) fn monster_throne(d: &mut Draw<'_, '_>) {
 /// The railing of the blaze spawner's platform.
 fn throne_fences(d: &mut Draw<'_, '_>) {
     let (we, ns) = (d.p.we, d.p.ns);
-    let single = |d: &Draw<'_, '_>, side| d.p.joined(d.ctx, [side, side]);
-    let (west, east) = (single(d, "west"), single(d, "east"));
-    let corner = |d: &Draw<'_, '_>, sides| d.p.joined(d.ctx, sides);
+    let west = d.p.joined(d.ctx, &["west"]);
+    let east = d.p.joined(d.ctx, &["east"]);
     d.set([1, 6, 3], west);
     d.set([5, 6, 3], east);
-    d.set([0, 6, 3], corner(d, ["east", "north"]));
-    d.set([6, 6, 3], corner(d, ["west", "north"]));
+    d.set([0, 6, 3], d.p.joined(d.ctx, &["east", "north"]));
+    d.set([6, 6, 3], d.p.joined(d.ctx, &["west", "north"]));
     d.boxed([0, 6, 4, 0, 6, 7], ns);
     d.boxed([6, 6, 4, 6, 6, 7], ns);
-    d.set([0, 6, 8], corner(d, ["east", "south"]));
-    d.set([6, 6, 8], corner(d, ["west", "south"]));
+    d.set([0, 6, 8], d.p.joined(d.ctx, &["east", "south"]));
+    d.set([6, 6, 8], d.p.joined(d.ctx, &["west", "south"]));
     d.boxed([1, 6, 8, 5, 6, 8], we);
     d.set([1, 7, 8], east);
     d.boxed([2, 7, 8, 4, 7, 8], we);

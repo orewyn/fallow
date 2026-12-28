@@ -6,27 +6,19 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use super::super::coded::Frame;
+use super::super::foot::{Foot, Side, foot};
 use super::super::geom::{BBox, Direction};
 use super::super::piece::StructurePiece;
-use super::foot::{Foot, Side, foot, orient_box};
 use super::weights::{BRIDGE, CASTLE, Weight};
 use super::{Kind, Piece};
 use crate::random::{LegacyRandom, RandomSource};
-
-/// The four horizontal directions.
-const HORIZONTAL: [Direction; 4] = [
-    Direction::North,
-    Direction::East,
-    Direction::South,
-    Direction::West,
-];
 
 struct Builder {
     random: LegacyRandom,
     pieces: Vec<Piece>,
     pending: Vec<usize>,
-    bridge: Vec<Weight>,
-    castle: Vec<Weight>,
+    /// The weights of the bridges, then of the castle.
+    lists: [Vec<Weight>; 2],
     previous: Option<Kind>,
 }
 
@@ -34,7 +26,7 @@ impl Builder {
     /// The piece at `foot`, if it is high enough and meets no other.
     fn create(&mut self, kind: Kind, foot: &Foot, depth: i32) -> Option<Piece> {
         let (offset, size) = kind.shape();
-        let bbox = orient_box(foot, offset, size);
+        let bbox = BBox::oriented(foot.at, offset, size, foot.facing);
         let free =
             bbox.min[1] > 10 && !self.pieces.iter().any(|p| p.frame.bbox().intersects(&bbox));
         if !free {
@@ -58,7 +50,7 @@ impl Builder {
 
     /// Five draws by weight, then a broken end.
     fn draw_piece(&mut self, castle: bool, foot: &Foot, depth: i32) -> Option<Piece> {
-        let list = if castle { &self.castle } else { &self.bridge };
+        let list = &self.lists[usize::from(castle)];
         let limited = list.iter().any(|w| w.max > 0 && w.placed < w.max);
         let total: i32 = list.iter().map(|w| w.chance).sum();
         if limited && total > 0 && depth <= 30 {
@@ -71,20 +63,11 @@ impl Builder {
         self.create(Kind::EndFiller { seed: 0 }, foot, depth)
     }
 
-    // complexity: 23, from before the limit (#1446)
     fn try_draw(&mut self, castle: bool, total: i32, foot: &Foot, depth: i32) -> Option<Piece> {
         let mut pick = self.random.next_int_bounded(total);
-        let count = if castle {
-            self.castle.len()
-        } else {
-            self.bridge.len()
-        };
-        for i in 0..count {
-            let w = if castle {
-                self.castle[i]
-            } else {
-                self.bridge[i]
-            };
+        let at = usize::from(castle);
+        for i in 0..self.lists[at].len() {
+            let w = self.lists[at][i];
             pick -= w.chance;
             if pick >= 0 {
                 continue;
@@ -95,11 +78,7 @@ impl Builder {
             }
             if let Some(piece) = self.create(w.kind, foot, depth) {
                 self.previous = Some(w.kind);
-                let list = if castle {
-                    &mut self.castle
-                } else {
-                    &mut self.bridge
-                };
+                let list = &mut self.lists[at];
                 list[i].placed += 1;
                 if list[i].max != 0 && list[i].placed >= list[i].max {
                     list.remove(i);
@@ -182,7 +161,7 @@ pub(crate) fn layout(
     mut random: LegacyRandom,
     (cx, cz): (i32, i32),
 ) -> Vec<Arc<dyn StructurePiece>> {
-    let facing = HORIZONTAL[java::index(random.next_int_bounded(4))];
+    let facing = Direction::random_horizontal(&mut random);
     let corner = [cx * 16 + 2, 64, cz * 16 + 2];
     let start = Piece {
         kind: Kind::Start,
@@ -196,8 +175,7 @@ pub(crate) fn layout(
         random,
         pieces: vec![start],
         pending: Vec::new(),
-        bridge: BRIDGE.to_vec(),
-        castle: CASTLE.to_vec(),
+        lists: [BRIDGE.to_vec(), CASTLE.to_vec()],
         previous: None,
     };
     builder.grow(0);

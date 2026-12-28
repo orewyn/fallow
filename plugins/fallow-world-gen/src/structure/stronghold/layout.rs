@@ -43,13 +43,7 @@ fn attempt(random: LegacyRandom, (cx, cz): (i32, i32)) -> Builder {
         previous: None,
         random,
     };
-    // A random horizontal direction.
-    let facing = [
-        Direction::North,
-        Direction::East,
-        Direction::South,
-        Direction::West,
-    ][java::index(builder.random.next_int_bounded(4))];
+    let facing = Direction::random_horizontal(&mut builder.random);
     let corner = [cx * 16 + 2, 64, cz * 16 + 2];
     let bbox = Frame::oriented_box(corner, facing, [5, 11, 5]);
     builder.pieces.push(Piece {

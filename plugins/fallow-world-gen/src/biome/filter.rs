@@ -9,11 +9,9 @@
 use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 
+use super::column::DEPTH;
 use super::parameters::{Parameter, TargetPoint};
 use super::tree::{BiomeSource, Node};
-
-/// The index of the depth among the dimensions of the search tree.
-const DEPTH: usize = 4;
 
 /// The wanted entries of one depth interval, and the entries that can rule them out. Each
 /// list has one flag for each node of the tree: for an entry whether it is one of them, and
