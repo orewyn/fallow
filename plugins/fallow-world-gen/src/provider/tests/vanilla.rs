@@ -199,7 +199,7 @@ fn amplified_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_amplified.txt");
     // This land holds water over magma, which vanilla has turned into bubble columns since.
     let mut differ = compare(Stem::OVERWORLD, Preset::Amplified, text);
-    differ.retain(|difference| !difference.from_fluid_ticks());
+    differ.retain(|difference| !difference.by_fluid_ticks());
     assert_none(&differ);
 }
 
@@ -226,7 +226,7 @@ fn recorded_structures_are_those_of_vanilla() {
         };
         let text = crate::fs::read_to_string(folder.join(&name)).expect("a recording");
         let mut found = compare(stem, Preset::Normal, &text);
-        found.retain(|difference| !difference.from_fluid_ticks());
+        found.retain(|difference| !difference.by_fluid_ticks());
         std::println!("{name}: {} blocks differ {:#?}", found.len(), &*found);
         differ.extend((!found.is_empty()).then(|| name.clone()));
     }

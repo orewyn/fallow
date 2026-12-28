@@ -22,7 +22,7 @@ impl Difference {
     /// and lava have flowed (into air, or over plants), lava that water reached has hardened
     /// into obsidian, water over magma or soul sand has become a bubble column, and water
     /// between two sources has filled a block that holds water.
-    pub(super) fn from_fluid_ticks(&self) -> bool {
+    pub(super) fn by_fluid_ticks(&self) -> bool {
         let (got, want) = (self.got.as_str(), self.want.as_str());
         let air = got.starts_with("minecraft:air[") || got.starts_with("minecraft:cave_air[");
         let fluid = want.starts_with("minecraft:water[") || want.starts_with("minecraft:lava[");
@@ -73,8 +73,8 @@ fn only_a_block_between_two_sources_is_filled_by_a_fluid_tick() {
         want: format!("minecraft:pointed_dripstone[waterlogged={waterlogged}]"),
         between_sources,
     };
-    assert!(dripstone(true, true).from_fluid_ticks());
-    assert!(!dripstone(true, false).from_fluid_ticks());
+    assert!(dripstone(true, true).by_fluid_ticks());
+    assert!(!dripstone(true, false).by_fluid_ticks());
     // A tick never drains a block.
-    assert!(!dripstone(false, true).from_fluid_ticks());
+    assert!(!dripstone(false, true).by_fluid_ticks());
 }
