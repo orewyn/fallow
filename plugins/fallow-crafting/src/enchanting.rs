@@ -38,6 +38,18 @@ pub enum Registry {
     Item,
 }
 
+impl Registry {
+    /// The folder of the registry's tags in vanilla's data.
+    #[must_use]
+    pub const fn folder(self) -> &'static str {
+        match self {
+            Self::Block => "block",
+            Self::Enchantment => "enchantment",
+            Self::Item => "item",
+        }
+    }
+}
+
 /// The level window of an enchantment: `base` for level 1, more for each level above.
 #[derive(Debug, Clone, Copy, Deserialize)]
 struct Cost {

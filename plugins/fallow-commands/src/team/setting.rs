@@ -6,27 +6,7 @@ use orewyn::prelude::*;
 use orewyn::scoreboard::{Team, Who};
 
 use super::{TeamAnswer, TeamStore, shown};
-use crate::common::set_or_refuse;
-
-/// The colours of `color`, apart from `reset`.
-const COLORS: [&str; 16] = [
-    "black",
-    "dark_blue",
-    "dark_green",
-    "dark_aqua",
-    "dark_red",
-    "dark_purple",
-    "gold",
-    "gray",
-    "dark_gray",
-    "blue",
-    "green",
-    "aqua",
-    "red",
-    "light_purple",
-    "yellow",
-    "white",
-];
+use crate::common::{COLORS, set_or_refuse};
 
 /// One option of `/team modify`.
 #[derive(Debug, Clone, Copy)]

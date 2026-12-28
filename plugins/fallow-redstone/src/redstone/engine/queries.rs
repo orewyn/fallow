@@ -20,8 +20,8 @@ impl Redstone {
         )
     }
 
-    /// Whether the state is a comparator, which reads the signals of the blocks next to it.
-    pub(crate) fn is_comparator(&self, state: u32) -> bool {
-        self.table.info(state).kind == Kind::Comparator
+    /// What the engine does with the block of a state.
+    pub(crate) fn kind(&self, state: u32) -> Kind {
+        self.table.info(state).kind
     }
 }

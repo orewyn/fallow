@@ -11,6 +11,8 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::ops::Deref;
 
+use orewyn::prelude::BiomeClimate;
+
 use crate::biome::BiomeTemperature;
 use crate::data::{DataError, WorldgenData};
 use crate::features::{Library, Shared, flag};
@@ -86,6 +88,22 @@ impl Data {
     #[must_use]
     pub fn lava_lights(&self, state: u32) -> bool {
         self.lava_lights.get(state as usize) == Some(&true)
+    }
+
+    /// Reads rain and humidity by the host's biome IDs, and keeps what the data files gave
+    /// where it names none.
+    pub fn set_climates(&mut self, rows: &[BiomeClimate]) {
+        if rows.is_empty() {
+            return;
+        }
+        self.climates = rows
+            .iter()
+            .map(|c| {
+                c.precipitation
+                    .then(|| BiomeTemperature::new(c.temperature, c.frozen))
+            })
+            .collect();
+        self.humid = rows.iter().map(|c| c.increased_fire_burnout).collect();
     }
 }
 
