@@ -13,24 +13,13 @@ use orewyn::scoreboard::{Team, TeamInfo};
 pub use members::leave_team;
 pub use setting::TeamSetting;
 
+use crate::common::Said;
+
 /// The most teams that the instance holds.
 const MOST: usize = 256;
 
-/// What a command says and its number, which `execute store` reads.
-#[derive(Debug, Clone)]
-pub struct TeamAnswer {
-    /// The message.
-    pub said: Text,
-    /// The number.
-    pub result: i32,
-}
-
-impl TeamAnswer {
-    pub(crate) fn new(said: Text, count: usize) -> Self {
-        let result = i32::try_from(count).unwrap_or(i32::MAX);
-        Self { said, result }
-    }
-}
+/// What `/team` says and its number.
+pub type TeamAnswer = Said;
 
 /// A team as this plugin last wrote it.
 #[derive(Debug)]

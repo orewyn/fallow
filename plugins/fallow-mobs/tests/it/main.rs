@@ -5,4 +5,5 @@ mod hives;
 mod instance;
 mod mounts;
 mod rules;
+mod strays;
 mod trading;

@@ -54,6 +54,31 @@ fn the_same_request_gives_the_same_chunks_on_any_generator() {
     assert_eq!(serve(&first), serve(&second));
 }
 
+/// A restart, or a world that another generator of the same blocks made, leaves no seam: what
+/// an unfinished chunk carries is saved with it.
+#[test]
+fn a_saved_world_goes_on_as_if_it_never_stopped() {
+    let world = world(true);
+    let (first, ..) = setup();
+    let (second, ..) = setup();
+    let next = [(7, -3), (7, -2), (8, -3)];
+    let mut whole = Served::new(&first, &world);
+    whole.serve(&CHUNKS).unwrap();
+    let saved = whole.save();
+    let want = whole.serve(&next).unwrap();
+    let mut resumed = Served::new(&second, &world);
+    resumed.load(&saved);
+    let got = resumed.serve(&next).unwrap();
+    for (got, want) in got.iter().zip(&want) {
+        assert_eq!(
+            encode_chunk(got),
+            encode_chunk(want),
+            "chunk {:?}",
+            want.pos
+        );
+    }
+}
+
 /// What an area of decorated chunks costs for each chunk, on one worker and on all cores:
 /// `cargo test --release -p orewyn-vanilla features_cost -- --ignored --nocapture`.
 #[test]

@@ -40,16 +40,30 @@ fn near(ctx: &mut Ctx, world: WorldHandle, at: Vec3, range: f64) -> Vec<PlayerHa
         .collect()
 }
 
+/// Where the feet of each player are.
+#[must_use]
+pub fn positions(ctx: &Ctx) -> Vec<(PlayerHandle, [f64; 3])> {
+    let Some(query) = ctx.query("players") else {
+        return Vec::new();
+    };
+    let rows = query.column::<[u8; 40]>("host:player/position");
+    query.players().zip(rows.iter().map(place)).collect()
+}
+
 /// Where the feet of `player` are.
 #[must_use]
 pub fn feet(ctx: &Ctx, player: PlayerHandle) -> Option<Vec3> {
     let query = ctx.query("players")?;
-    // A position row is the world, then x, y and z from byte 8, then yaw and pitch.
     let rows = query.column::<[u8; 40]>("host:player/position");
     let (_, row) = query
         .players()
         .zip(rows.iter())
         .find(|(p, _)| *p == player)?;
-    let axis = |i: usize| f64::from_le_bytes(core::array::from_fn(|b| row[8 + 8 * i + b]));
-    Some(Vec3::new(axis(0), axis(1), axis(2)))
+    let [x, y, z] = place(row);
+    Some(Vec3::new(x, y, z))
+}
+
+/// x, y and z of a position row: the world, then the three from byte 8, then yaw and pitch.
+fn place(row: [u8; 40]) -> [f64; 3] {
+    [0, 1, 2].map(|i| f64::from_le_bytes(core::array::from_fn(|b| row[8 + 8 * i + b])))
 }
