@@ -106,9 +106,9 @@ fn differences(chunk: &Chunk, recorded: &Recorded, registry: &BlockRegistry) -> 
         .collect()
 }
 
-/// Serves the chunks of `text` from the generator of `stem`, as one request for all of them,
-/// and gives the blocks that differ.
-fn compare(stem: Stem, text: &str) -> Vec<String> {
+/// Serves the chunks of `text` from the generator of `stem` for a world of `preset`, as one
+/// request for all of them, and gives the blocks that differ.
+fn compare(stem: Stem, preset: Preset, text: &str) -> Vec<String> {
     let (g, blocks, _) = setup_stem(stem);
     let (seed, chunks) = parse(text, &blocks);
     assert!(!chunks.is_empty(), "an empty recording");
@@ -117,7 +117,7 @@ fn compare(stem: Stem, text: &str) -> Vec<String> {
         seed,
         structures: true,
         dimension: "minecraft:overworld".into(),
-        preset: Preset::Normal,
+        preset,
     };
     let height = usize::try_from(stem.dimension.height).expect("height");
     let wanted: Vec<(i32, i32)> = chunks.iter().map(|c| c.pos).collect();
@@ -130,8 +130,11 @@ fn compare(stem: Stem, text: &str) -> Vec<String> {
     differ
 }
 
-fn check(stem: Stem, text: &str) {
-    let differ = compare(stem, text);
+fn check(stem: Stem, preset: Preset, text: &str) {
+    assert_none(&compare(stem, preset, text));
+}
+
+fn assert_none(differ: &[String]) {
     assert!(
         differ.is_empty(),
         "{} blocks differ from vanilla, the first: {:#?}",
@@ -143,29 +146,58 @@ fn check(stem: Stem, text: &str) {
 #[test]
 fn overworld_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_overworld.txt");
-    check(Stem::OVERWORLD, text);
+    check(Stem::OVERWORLD, Preset::Normal, text);
 }
 
 #[test]
 fn chunks_with_trees_across_borders_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_forest.txt");
-    check(Stem::OVERWORLD, text);
+    check(Stem::OVERWORLD, Preset::Normal, text);
 }
 
 #[test]
 fn nether_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_nether.txt");
-    check(Stem::NETHER, text);
+    check(Stem::NETHER, Preset::Normal, text);
 }
 
 #[test]
 fn end_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_end.txt");
-    check(Stem::END, text);
+    check(Stem::END, Preset::Normal, text);
+}
+
+#[test]
+fn chunks_of_the_end_s_main_island_are_those_of_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_end_island.txt");
+    check(Stem::END, Preset::Normal, text);
+}
+
+#[test]
+fn large_biomes_chunks_are_those_of_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_large_biomes.txt");
+    check(Stem::OVERWORLD, Preset::LargeBiomes, text);
+}
+
+#[test]
+fn amplified_chunks_are_those_of_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_amplified.txt");
+    // This land holds water over magma, which vanilla has turned into bubble columns since.
+    let mut differ = compare(Stem::OVERWORLD, Preset::Amplified, text);
+    differ.retain(|difference| !from_fluid_ticks(difference));
+    assert_none(&differ);
+}
+
+#[test]
+fn single_biome_surface_chunks_are_those_of_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_single_biome_surface.txt");
+    let preset = Preset::SingleBiome("minecraft:plains".into());
+    check(Stem::OVERWORLD, preset, text);
 }
 
 /// Whether vanilla's fluid ticks made the difference: they run after generation, so water
-/// and lava have flowed into air, and water over magma or soul sand has become a bubble column.
+/// and lava have flowed (into air, or over plants), lava that water reached has hardened into
+/// obsidian, and water over magma or soul sand has become a bubble column.
 fn from_fluid_ticks(difference: &str) -> bool {
     let Some((got, want)) = difference.split_once(", vanilla has ") else {
         return false;
@@ -175,7 +207,10 @@ fn from_fluid_ticks(difference: &str) -> bool {
     let fluid = want.starts_with("minecraft:water[") || want.starts_with("minecraft:lava[");
     let bubbled =
         want.starts_with("minecraft:bubble_column[") && got.starts_with("minecraft:water[");
-    air && fluid || bubbled
+    // Generation places sources only, so a fluid at another level has flowed.
+    let flowed = fluid && !want.contains("[level=0]");
+    let hardened = got.starts_with("minecraft:lava[") && want.starts_with("minecraft:obsidian[");
+    air && fluid || flowed || hardened || bubbled
 }
 
 #[test]
@@ -193,7 +228,7 @@ fn recorded_structures_are_those_of_vanilla() {
             _ => continue,
         };
         let text = crate::fs::read_to_string(folder.join(&name)).expect("a recording");
-        let mut found = compare(stem, &text);
+        let mut found = compare(stem, Preset::Normal, &text);
         found.retain(|difference| !from_fluid_ticks(difference));
         std::println!("{name}: {} blocks differ {:#?}", found.len(), &*found);
         differ.extend((!found.is_empty()).then(|| name.clone()));
