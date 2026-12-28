@@ -29,6 +29,8 @@ mod mind;
 mod pack;
 mod panic;
 mod pollinate;
+mod puff;
+mod school;
 mod sit;
 mod squid;
 mod stroll;
@@ -43,6 +45,7 @@ pub use gift::morning_gifts;
 pub use guard::Guard;
 pub use mind::Mind;
 pub use pack::call_packs;
+pub use school::Schools;
 pub use squid::SquidMind;
 
 use body::{Body, SEEN};

@@ -17,6 +17,8 @@ mod family;
 mod graze;
 mod guard;
 mod hare;
+mod puff;
+mod schools;
 
 const ANIMAL: Animal = Animal {
     health: Some(10.0),
@@ -107,6 +109,7 @@ fn alone() -> MobSenses<'static> {
         forage: None,
         breaks_doors: false,
         near: &[],
+        variant: None,
         riders: &[],
         clicked: None,
         held: None,

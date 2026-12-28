@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). Cod and tropical fish swim in schools of up to 8 and salmon in schools of up to 5: a fish with no school gathers the fish near it, and they follow it while it is within 11 blocks. A pufferfish puffs up in two steps when a player or a mob that is no water animal comes within 2 blocks, stings and poisons whom it touches while puffed up, and calms down once it is alone. A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -103,12 +103,15 @@ let quick = MobType { rules: MobRules { breeding, ..pig.rules }, ..pig };
 
 A type that your plugin does not list in `types` has no rules in your world: shears take nothing from it.
 
+`Schools` keeps the schools of fish. A plugin with cod or salmon passes each batch through `Schools::lead` before the minds choose, or no fish follows another. A pufferfish makes no sound of itself: play them from the `puff_state` and the `attack` of its answers.
+
 The module `hives` holds the rules of hives. `Hives` runs them for the plugin that calls it, `harvest` takes the honey of a full hive, and `Hive`, `bees`, `advance`, `stays_in`, `door` and `honey_after` ask the instance nothing. [`examples/apiary`](../../examples/apiary) reads a hive with them.
 
 `Merchant` reads the trade in the data of any entity, `draw` gives the offers of a job and level, `Merchant::menu` makes the trade screen and `Merchant::take` counts a trade. [`examples/trading`](../../examples/trading/src/lib.rs) runs a shop with them.
 
 ## What is missing
 
+- A pufferfish takes every player and mob to be 0.6 blocks wide and 1.8 high, stings one at a time, and does not scare at players in a peaceful world.
 - A polar bear sees its targets through walls.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - Stray cats of villages and wild ocelots do not appear by themselves.

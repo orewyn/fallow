@@ -57,7 +57,7 @@ pub use animals::{
     WOLF,
 };
 pub use behaviour::{
-    Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, Tames, call_packs,
+    Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, Schools, SquidMind, Tames, call_packs,
     morning_gifts,
 };
 pub use kinds::{KINDS, Kind, mob_types};

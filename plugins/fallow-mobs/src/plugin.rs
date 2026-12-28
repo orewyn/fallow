@@ -9,7 +9,7 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{Kind, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{Kind, Schools, call_packs, mob_types, morning_gifts, spawn_lists};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
@@ -18,6 +18,9 @@ use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
+/// What pufferfish sound like.
+#[path = "plugin/pufferfish.rs"]
+mod pufferfish;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -40,6 +43,8 @@ pub(crate) struct Mobs {
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
+    schools: Schools,
+    puffs: pufferfish::Puffs,
 }
 
 /// The most beds that wait for a batch of their world.
@@ -62,13 +67,18 @@ impl Mobs {
         if self.keeps_hives {
             ctx.every("hives", 1)?;
         }
+        ctx.every("pufferfish", 1)?;
         Ok(())
     }
 
     #[orewyn::timer]
-    fn tick_hives(&mut self, ctx: &mut Ctx, _name: &str) {
-        if let Err(e) = self.hives.tick(ctx) {
-            ctx.warn(format!("could not run the hives: {e}"));
+    fn tick(&mut self, ctx: &mut Ctx, name: &str) {
+        let done = match name {
+            "hives" => self.hives.tick(ctx),
+            _ => self.puffs.play(ctx),
+        };
+        if let Err(e) = done {
+            ctx.warn(format!("could not run the {name}: {e}"));
         }
     }
 
@@ -139,12 +149,14 @@ impl Mobs {
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
+        self.schools.lead(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             Kind::of(name).map(|kind| kind.mind(seed))
         })?;
-        if givers.is_empty() && !self.keeps_hives {
+        let puffs = batch.mobs.iter().any(|m| m.kind == "pufferfish");
+        if givers.is_empty() && !self.keeps_hives && !puffs {
             return Ok(answers);
         }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
@@ -154,6 +166,7 @@ impl Mobs {
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
+        self.puffs.note(world, &batch, &chosen);
         Ok(encode(&chosen))
     }
 }

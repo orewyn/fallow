@@ -23,10 +23,14 @@ const BAT_HEALTH: f32 = 6.0;
 pub enum Kind {
     /// An animal that walks and chooses by goals.
     Walks(Animal),
-    /// A cod, salmon, tropical fish or pufferfish.
-    ///
-    /// `ponytail:` no schools and no puffing up. Upgrade path: both need the others near it.
-    Fish,
+    /// A cod, salmon or tropical fish, which swims in schools. [`Schools`](crate::Schools)
+    /// keeps them.
+    Fish {
+        /// The most fish of one school, the leader among them.
+        school: usize,
+    },
+    /// A pufferfish, which puffs up and stings.
+    Puffs,
     /// A squid or glow squid.
     ///
     /// `ponytail:` no baby squids and no lead. Upgrade path: a pull of the lead in the mind.
@@ -43,7 +47,7 @@ pub const KINDS: [(&str, Kind); 20] = [
     ("bee", Kind::Walks(BEE)),
     ("cat", Kind::Walks(CAT)),
     ("chicken", Kind::Walks(CHICKEN)),
-    ("cod", Kind::Fish),
+    ("cod", Kind::Fish { school: 8 }),
     ("cow", Kind::Walks(COW)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
@@ -51,12 +55,12 @@ pub const KINDS: [(&str, Kind); 20] = [
     ("ocelot", Kind::Walks(OCELOT)),
     ("pig", Kind::Walks(PIG)),
     ("polar_bear", Kind::Walks(POLAR_BEAR)),
-    ("pufferfish", Kind::Fish),
+    ("pufferfish", Kind::Puffs),
     ("rabbit", Kind::Walks(RABBIT)),
-    ("salmon", Kind::Fish),
+    ("salmon", Kind::Fish { school: 5 }),
     ("sheep", Kind::Walks(SHEEP)),
     ("squid", Kind::Squid),
-    ("tropical_fish", Kind::Fish),
+    ("tropical_fish", Kind::Fish { school: 8 }),
     ("wolf", Kind::Walks(WOLF)),
 ];
 
@@ -75,7 +79,8 @@ impl Kind {
     pub fn mind(self, seed: u64) -> Box<dyn MobMind> {
         match self {
             Self::Walks(animal) => Box::new(Mind::new(animal, seed)),
-            Self::Fish => Box::new(FishMind::new(seed)),
+            Self::Fish { .. } => Box::new(FishMind::new(seed)),
+            Self::Puffs => Box::new(FishMind::puffing(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
         }
@@ -88,7 +93,7 @@ impl Kind {
         let kind = name.to_string();
         let Self::Walks(animal) = self else {
             let health = match self {
-                Self::Fish => FISH_HEALTH,
+                Self::Fish { .. } | Self::Puffs => FISH_HEALTH,
                 Self::Flits => BAT_HEALTH,
                 _ => SQUID_HEALTH,
             };
