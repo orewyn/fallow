@@ -6,6 +6,7 @@
     clippy::unused_self,
     clippy::unnecessary_wraps,
     clippy::needless_pass_by_value,
+    clippy::used_underscore_binding,
     reason = "the contracts give the signatures, and the macros call them"
 )]
 
@@ -17,7 +18,6 @@ use alloc::vec::Vec;
 use fallow_world_gen::contract::Generators;
 use orewyn::chunks::Preset;
 use orewyn::chunks::codec::{decode_world, encode_world};
-use orewyn::prelude::*;
 use orewyn::world::host::types::handles::WorldHandle;
 
 /// The plugin of the example.
@@ -40,13 +40,13 @@ fn mushrooms(about: &[u8]) -> Result<Vec<u8>, String> {
 
 #[orewyn::provides("orewyn:world-gen/api@0.2")]
 impl MushroomWorld {
-    fn statuses(&mut self, _: WorldHandle, _: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn statuses(&mut self, _world: WorldHandle, _about: Vec<u8>) -> Result<Vec<u8>, String> {
         Ok(Generators::statuses())
     }
 
     fn generate(
         &mut self,
-        _: WorldHandle,
+        _world: WorldHandle,
         about: Vec<u8>,
         chunk: Vec<u8>,
         status: u8,
@@ -57,11 +57,11 @@ impl MushroomWorld {
             .generate(&about, &chunk, status, &neighbours)
     }
 
-    fn dimension_types(&mut self, _: WorldHandle, about: Vec<u8>) -> Result<String, String> {
+    fn dimension_types(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<String, String> {
         self.generators.dimension_types(&mushrooms(&about)?)
     }
 
-    fn spawn(&mut self, _: WorldHandle, about: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn spawn(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<Vec<u8>, String> {
         self.generators.spawn(&mushrooms(&about)?)
     }
 }
@@ -70,7 +70,7 @@ impl MushroomWorld {
 impl MushroomWorld {
     fn generate_tile(
         &mut self,
-        _: WorldHandle,
+        _world: WorldHandle,
         about: Vec<u8>,
         region: Vec<u8>,
         status: u8,
