@@ -7,8 +7,8 @@ use alloc::vec::Vec;
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{
-    ARMADILLO, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT,
-    SHEEP, WOLF,
+    ARMADILLO, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PANDA, PIG, POLAR_BEAR,
+    RABBIT, SHEEP, WOLF,
 };
 use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
 use crate::rules::{self, SHEARED};
@@ -37,7 +37,7 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 21] = [
+pub const KINDS: [(&str, Kind); 22] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
@@ -50,6 +50,7 @@ pub const KINDS: [(&str, Kind); 21] = [
     ("goat", Kind::Walks(GOAT)),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
     ("ocelot", Kind::Walks(OCELOT)),
+    ("panda", Kind::Walks(PANDA)),
     ("pig", Kind::Walks(PIG)),
     ("polar_bear", Kind::Walks(POLAR_BEAR)),
     ("pufferfish", Kind::Fish),
@@ -108,6 +109,8 @@ impl Kind {
             forages.extend(wild.bushes.iter().map(ToString::to_string));
             wants.extend(wild.finds.iter().map(ToString::to_string));
         }
+        let meals = animal.idles.unwrap_or_default();
+        wants.extend(meals.iter().map(ToString::to_string));
         let tamed = |wild| animal.fights.map_or(wild, |f| f.tamed_health);
         MobType {
             kind,

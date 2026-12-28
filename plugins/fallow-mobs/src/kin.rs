@@ -30,6 +30,63 @@ fn room<T>(list: &mut Vec<T>) {
     }
 }
 
+/// The babies of the couples that the minds made, as the batches first show them.
+#[derive(Debug, Default)]
+pub struct Births {
+    /// The couples that had a baby that has not been seen yet.
+    couples: Vec<(u128, u128)>,
+    /// The babies that have been seen.
+    young: BTreeSet<u128>,
+}
+
+impl Births {
+    /// Notes the couples of `answers`, and returns each baby among `cares` of `batch` that
+    /// is new beside one of them, with its parents.
+    pub fn born(
+        &mut self,
+        batch: &MobBatch,
+        answers: &[MobAnswer],
+        cares: impl Fn(&MobSense) -> bool,
+    ) -> Vec<(u128, [u128; 2])> {
+        let mut born = Vec::new();
+        for baby in batch.mobs.iter().filter(|m| m.baby && cares(m)) {
+            if self.young.len() >= MOST {
+                self.young.pop_first();
+            }
+            if !self.young.insert(baby.id) {
+                continue;
+            }
+            let beside = |id: u128| {
+                let found = batch.mobs.iter().find(|m| m.id == id);
+                found.is_some_and(|m| distance_sq(m.feet, baby.feet) <= BY_PARENT * BY_PARENT)
+            };
+            let at = self
+                .couples
+                .iter()
+                .position(|&(a, b)| beside(a) || beside(b));
+            if let Some(at) = at {
+                let (a, b) = self.couples.remove(at);
+                born.push((baby.id, [a, b]));
+            }
+        }
+        for answer in answers {
+            let Some(mate) = answer.action.mate else {
+                continue;
+            };
+            let parent = batch.mobs.iter().find(|m| m.number == answer.number);
+            let Some(parent) = parent.filter(|m| cares(m)) else {
+                continue;
+            };
+            let same = |&(a, b): &(u128, u128)| a == parent.id || b == parent.id;
+            if !self.couples.iter().any(same) {
+                room(&mut self.couples);
+                self.couples.push((parent.id, mate));
+            }
+        }
+        born
+    }
+}
+
 /// What the wild mobs remember of players: who they trust, which a baby has from whoever fed
 /// its parents.
 ///
@@ -39,10 +96,7 @@ fn room<T>(list: &mut Vec<T>) {
 pub struct Kin {
     /// The mobs that a player clicked, with that player.
     clicked: Vec<(u128, u128)>,
-    /// The couples that had a baby that has not been seen yet.
-    couples: Vec<(u128, u128)>,
-    /// The babies that have been seen.
-    young: BTreeSet<u128>,
+    births: Births,
     trusted: BTreeMap<u128, Vec<u128>>,
 }
 
@@ -84,50 +138,17 @@ impl Kin {
         }
     }
 
-    /// Notes the couples of `answers`, and gives each wild baby of `batch` that is new beside
-    /// one of them the trust in whoever fed its parents. Returns those babies, each with whom
-    /// it trusts now.
+    /// Gives each wild baby of `batch` that is new beside a couple of `answers` the trust
+    /// in whoever fed its parents. Returns those babies, each with whom it trusts now.
     pub fn born(&mut self, batch: &MobBatch, answers: &[MobAnswer]) -> Vec<(u128, Vec<u128>)> {
         let mut born = Vec::new();
-        for baby in batch.mobs.iter().filter(|m| m.baby && is_wild(m)) {
-            if self.young.len() >= MOST {
-                self.young.pop_first();
-            }
-            if !self.young.insert(baby.id) {
-                continue;
-            }
-            let beside = |id: u128| {
-                let found = batch.mobs.iter().find(|m| m.id == id);
-                found.is_some_and(|m| distance_sq(m.feet, baby.feet) <= BY_PARENT * BY_PARENT)
-            };
-            let Some(at) = self
-                .couples
-                .iter()
-                .position(|&(a, b)| beside(a) || beside(b))
-            else {
-                continue;
-            };
-            let (a, b) = self.couples.remove(at);
+        for (baby, [a, b]) in self.births.born(batch, answers, is_wild) {
             let fed = |mob| self.clicked.iter().find(|c| c.0 == mob).map(|c| c.1);
             let mut players: Vec<u128> = [a, b].into_iter().filter_map(fed).collect();
             players.dedup();
             if !players.is_empty() {
-                self.trust(baby.id, players.clone());
-                born.push((baby.id, players));
-            }
-        }
-        for answer in answers {
-            let Some(mate) = answer.action.mate else {
-                continue;
-            };
-            let parent = batch.mobs.iter().find(|m| m.number == answer.number);
-            let Some(parent) = parent.filter(|m| is_wild(m)) else {
-                continue;
-            };
-            let same = |&(a, b): &(u128, u128)| a == parent.id || b == parent.id;
-            if !self.couples.iter().any(same) {
-                room(&mut self.couples);
-                self.couples.push((parent.id, mate));
+                self.trust(baby, players.clone());
+                born.push((baby, players));
             }
         }
         born

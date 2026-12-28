@@ -706,6 +706,54 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:mobs/panda"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:maps/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:mobs/pig"
 version = "0.1.0"
 

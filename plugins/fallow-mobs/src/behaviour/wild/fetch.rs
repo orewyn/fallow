@@ -33,7 +33,7 @@ impl Fetch {
 }
 
 /// The point ahead of a mob that faces `yaw`.
-fn ahead([x, y, z]: [f64; 3], yaw: f32) -> [f64; 3] {
+pub(in crate::behaviour) fn ahead([x, y, z]: [f64; 3], yaw: f32) -> [f64; 3] {
     let turned = f64::from(yaw).to_radians();
     let (sin, cos) = (libm::sin(turned), libm::cos(turned));
     [x - sin * THROW, y, z + cos * THROW]

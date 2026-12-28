@@ -4,6 +4,7 @@
 use alloc::vec::Vec;
 
 mod anger;
+mod antics;
 mod body;
 mod breed;
 mod curl;
@@ -96,6 +97,9 @@ pub struct Animal {
     pub guards: Option<Guard>,
     /// What one that hunts and forages for itself does.
     pub wild: Option<&'static Wild>,
+    /// The items that one with a mind of its own sits down to eat. Such a mob also rolls,
+    /// sneezes and lies about as its genes say.
+    pub idles: Option<&'static [&'static str]>,
 }
 
 /// A rabbit hops, runs from players and follows no grown one.

@@ -59,4 +59,5 @@ pub const BEE: Animal = Animal {
     hare: None,
     guards: None,
     wild: None,
+    idles: None,
 };

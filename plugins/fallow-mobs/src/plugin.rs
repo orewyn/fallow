@@ -28,6 +28,14 @@ pub(crate) use villager::Villager;
 mod foxes;
 use foxes::Foxes;
 
+#[path = "plugin/pandas.rs"]
+mod pandas;
+use pandas::Pandas;
+
+/// What the parts of the plugin that look after one kind of mob share.
+#[path = "plugin/shared.rs"]
+mod shared;
+
 // The type that `provides` implements the contract on: `export!` defines it at the root of
 // the crate.
 use crate::__OrewynExports;
@@ -46,6 +54,7 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     foxes: Foxes,
+    pandas: Pandas,
 }
 
 /// The most beds that wait for a batch of their world.
@@ -69,6 +78,7 @@ impl Mobs {
             ctx.every("hives", 1)?;
         }
         ctx.every("foxes", 1)?;
+        ctx.every("pandas", 1)?;
         Ok(())
     }
 
@@ -76,6 +86,7 @@ impl Mobs {
     fn tick(&mut self, ctx: &mut Ctx, name: &str) {
         let done = match name {
             "hives" => self.hives.tick(ctx),
+            "pandas" => self.pandas.tick(ctx),
             _ => self.foxes.tick(ctx),
         };
         if let Err(e) = done {
@@ -96,6 +107,7 @@ impl Mobs {
     #[orewyn::data_read]
     fn read(&mut self, _: &mut Ctx, reply: &Answer<Vec<Tag>>) {
         self.foxes.read(reply);
+        self.pandas.read(reply);
     }
 
     #[orewyn::on_world("orewyn:world/chunk-loaded")]
@@ -166,6 +178,7 @@ impl Mobs {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
         self.foxes.before(world, &mut batch);
+        self.pandas.before(world, &mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
@@ -179,6 +192,7 @@ impl Mobs {
             self.hives.arrive(&batch, &chosen);
         }
         self.foxes.after(&batch, &chosen);
+        self.pandas.after(world, &batch, &chosen);
         Ok(encode(&chosen))
     }
 }
@@ -209,6 +223,7 @@ switches!(
     Goat = "fallow:mobs/goat",
     Mooshroom = "fallow:mobs/mooshroom",
     Ocelot = "fallow:mobs/ocelot",
+    Panda = "fallow:mobs/panda",
     Pig = "fallow:mobs/pig",
     PolarBear = "fallow:mobs/polar_bear",
     Pufferfish = "fallow:mobs/pufferfish",

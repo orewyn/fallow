@@ -77,7 +77,8 @@ impl Woods {
         senses: &MobSenses<'_>,
         world: &dyn MobWorld,
     ) {
-        (self.take, self.throw, self.bite, self.leap) = (None, None, None, false);
+        self.carry(senses);
+        (self.bite, self.leap) = (None, false);
         let feet = senses.feet;
         let near = |at: [f64; 3]| {
             let far: f64 = (0..3).map(|i| (at[i] - feet[i]) * (at[i] - feet[i])).sum();
@@ -89,8 +90,6 @@ impl Woods {
         // The mobs near come nearest first, as the items do.
         let prey = |m: &&MobNear| wild.hunts.contains(&m.kind.as_str());
         self.prey = senses.near.iter().find(prey).cloned();
-        self.item = senses.items.first().cloned();
-        self.held = senses.held.map(|stack| stack.item.clone());
         if let Some(forage) = senses.forage {
             self.day = !forage.homeward;
             if let Some(found) = forage.found {
@@ -99,6 +98,14 @@ impl Woods {
         }
         let [x, y, z] = block_of(feet);
         self.sheltered = (1..=ROOF).any(|up: i32| world.solid([x, y + up, z]));
-        (self.on_ground, self.yaw) = (senses.on_ground, senses.yaw);
+        self.on_ground = senses.on_ground;
+    }
+
+    /// Takes in only what a mob that picks up items needs, and forgets what it asked to do
+    /// with them.
+    pub(in crate::behaviour) fn carry(&mut self, senses: &MobSenses<'_>) {
+        (self.take, self.throw, self.yaw) = (None, None, senses.yaw);
+        self.item = senses.items.first().cloned();
+        self.held = senses.held.map(|stack| stack.item.clone());
     }
 }

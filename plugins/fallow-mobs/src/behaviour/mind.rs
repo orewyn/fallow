@@ -6,6 +6,7 @@ use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
 
 use super::anger::Jaws;
+use super::antics::Antics;
 use super::curl::Curling;
 use super::goal_set::Goals;
 use super::grudge::Grudge;
@@ -28,6 +29,8 @@ const LEAP: f32 = 0.5;
 pub struct Mind {
     grazes: bool,
     pub(super) speed: f32,
+    /// The `max_health` of its kind.
+    pub(super) health: f32,
     pub(super) flight: Option<f32>,
     goals: Goals,
     pub(super) body: Body,
@@ -48,6 +51,8 @@ pub struct Mind {
     standing: Option<bool>,
     /// What one that hunts and forages does.
     wild: Option<&'static Wild>,
+    /// The sitting, rolling and sneezing of one that idles.
+    pub(super) antics: Option<Antics>,
     /// Whether one that sleeps last said that it does.
     dozing: bool,
     age: u32,
@@ -91,6 +96,9 @@ impl Mind {
             self.body.peers.extend(others.filter(|p| near(p.feet)));
         }
         self.remember(senses);
+        if self.antics.is_some() {
+            self.body.woods.carry(senses);
+        }
         if let Some(wild) = self.wild {
             self.body.woods.observe(wild, senses, world);
         }
@@ -126,6 +134,9 @@ impl MobMind for Mind {
         let curl = self.curl(&senses, world);
         if self.curling.as_ref().is_some_and(Curling::curled) {
             return self.lie(&senses, curl);
+        }
+        if let Some(action) = self.antic(&senses, world) {
+            return action;
         }
         self.choose(&senses, world);
         if let Some(holder) = senses.leash {
@@ -180,7 +191,7 @@ impl MobMind for Mind {
             take: self.body.woods.take,
             throw_item: self.body.woods.throw,
             answer: None,
-            attributes: None,
+            attributes: self.grow(&senses),
             tames: false,
         }
     }

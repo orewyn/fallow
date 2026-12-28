@@ -59,6 +59,9 @@ pub(super) fn of(animal: &Animal) -> Goals {
         goals.add_boxed(5, Box::new(Pounce::new(wild.damage)));
         goals.add_boxed(6, Box::new(Browse::default()));
     }
+    if let Some(eats) = animal.idles {
+        goals.add_boxed(4, Box::new(Fetch::new(eats, 1.0)));
+    }
     if animal.hive {
         goals.add_boxed(5, Box::new(Pollinate::default()));
         goals.add_boxed(5, Box::new(Home));

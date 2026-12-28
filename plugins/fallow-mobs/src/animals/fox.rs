@@ -56,4 +56,5 @@ pub const FOX: Animal = Animal {
             ("minecraft:feather", 10),
         ],
     }),
+    idles: None,
 };

@@ -2,13 +2,14 @@
 //! berries of the bush that one stands at, and whom each trusts, kept in its saved data.
 
 use alloc::collections::BTreeSet;
-use alloc::format;
 
 use fallow_mobs::{Kin, Kind};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
 use orewyn::world::host::types::handles::WorldHandle as Handle;
+
+use super::shared::{People, people, target};
 
 /// The most mobs and bushes that wait for the next tick.
 const MOST: usize = 1024;
@@ -37,24 +38,6 @@ pub(crate) struct Foxes {
     /// The babies whose trust to save.
     born: Vec<(u128, Vec<u128>)>,
     bushes: Vec<Bush>,
-}
-
-fn target(uuid: u128) -> String {
-    format!("{uuid:032x}")
-}
-
-/// Every player with their UUID, from the query `players` of the manifest.
-fn people(ctx: &Ctx) -> Vec<(PlayerHandle, u128)> {
-    let Some(query) = ctx.query("players") else {
-        return Vec::new();
-    };
-    query
-        .players()
-        .zip(query.column::<[u8; 32]>("host:player/profile").iter())
-        .filter_map(|(handle, profile)| {
-            Some((handle, u128::from_be_bytes(*profile.first_chunk()?)))
-        })
-        .collect()
 }
 
 /// The UUIDs of `Trusted`, each as four numbers.
@@ -172,16 +155,9 @@ impl Foxes {
         if bushes.is_empty() {
             return Ok(());
         }
-        let mut worlds = Vec::new();
-        for &(player, _) in people {
-            worlds.push(ctx.world_of(player)?);
-        }
+        let worlds = People::worlds(ctx, people)?;
         for bush in bushes {
-            let of_bush = |w: &&WorldHandle| {
-                let w = w.to_wit();
-                (w.slot, w.generation) == (bush.world.slot, bush.world.generation)
-            };
-            let Some(&world) = worlds.iter().find(of_bush) else {
+            let Some(world) = worlds.of(bush.world) else {
                 continue;
             };
             let Some(state) = ctx.block(world, bush.at)? else {
