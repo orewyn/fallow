@@ -76,3 +76,28 @@ fn a_nitwit_opens_no_screen() {
             assert!(screens.is_empty(), "{screens:?}");
         });
 }
+
+/// Uses the last item of the held stack on a farmer: the item is used up and no screen opens.
+fn takes_without_a_screen(item: &str) {
+    beside(FARMER)
+        .console(3, "clear alice")
+        .console(4, &format!("give alice {item}"))
+        .steps(30)
+        .assert(|view| {
+            let inventory = view.log().of_kind("inventory");
+            let used = inventory.last().is_some_and(|o| o.value.ends_with(" []"));
+            assert!(used, "{inventory:?}");
+            let screens = view.log().of_kind("screen");
+            assert!(screens.is_empty(), "{screens:?}");
+        });
+}
+
+#[test]
+fn the_last_name_tag_opens_no_screen() {
+    takes_without_a_screen("minecraft:name_tag[custom_name='\"Bob\"']");
+}
+
+#[test]
+fn the_last_villager_spawn_egg_opens_no_screen() {
+    takes_without_a_screen("minecraft:villager_spawn_egg");
+}

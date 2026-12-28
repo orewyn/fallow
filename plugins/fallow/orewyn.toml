@@ -1133,6 +1133,7 @@ read = ["host:player/position"]
 
 [plugin.events."orewyn:player/interact-entity"]
 react = true
+sets = ["cancel"]
 
 [plugin.events."orewyn:player/menu-trade"]
 react = true
