@@ -4510,4 +4510,5 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
+    "host:progress/read",
 ]
