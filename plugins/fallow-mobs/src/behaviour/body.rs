@@ -55,6 +55,8 @@ pub(super) struct Body {
     pub(super) grazeable: bool,
     /// The step of eating that it takes in this tick.
     pub(super) graze: Option<Graze>,
+    /// It dug up what it looked for in this tick.
+    pub(super) found: bool,
     /// What it knows of flowers and hives, when it lives in one.
     pub(super) hive: HiveLife,
 }
@@ -98,6 +100,7 @@ impl Body {
             attacking: false,
             grazeable: false,
             graze: None,
+            found: false,
             hive: HiveLife::default(),
         }
     }

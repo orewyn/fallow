@@ -8,6 +8,8 @@ use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone};
 
 const HEN: Animal = Animal {
     lays: true,
+    digs: false,
+    egg: None,
     ..ANIMAL
 };
 

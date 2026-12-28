@@ -6,6 +6,7 @@ use orewyn::mobs::goals::{Goal, GoalSelector};
 
 use super::anger::Attack;
 use super::breed::Breed;
+use super::dig::Dig;
 use super::flee::Flee;
 use super::follow_owner::FollowOwner;
 use super::follow_parent::FollowParent;
@@ -45,6 +46,9 @@ pub(super) fn of(animal: &Animal) -> Goals {
         goals.add_boxed(5, Box::new(Flee::new(HARE_RANGE, [hare.flee; 2])));
     } else {
         goals.add_boxed(6, Box::new(FollowParent::new(animal.follow_parent)));
+    }
+    if animal.digs {
+        goals.add_boxed(6, Box::new(Dig::default()));
     }
     if animal.hive {
         goals.add_boxed(5, Box::new(Pollinate::default()));

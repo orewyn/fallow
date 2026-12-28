@@ -24,6 +24,8 @@ pub const WOLF: Animal = Animal {
     curls: false,
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
 };

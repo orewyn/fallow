@@ -138,7 +138,7 @@ impl MobMind for Mind {
         let (look, eye_y) = (self.body.look, self.body.eye_y);
         let (yaw, head) = self.head.turn(&senses, look, eye_y, yaw, walks);
         let mate = self.body.mate.take();
-        let lays = self.shed(&senses);
+        let lays = self.shed(&senses) | core::mem::take(&mut self.body.found);
         let bites = self.jaws.tick(&self.body, senses.size);
         let target = self.target(&senses);
         let looks = self.rear();

@@ -38,6 +38,7 @@ orewyn::export!(
     plugin::Rabbit,
     plugin::Salmon,
     plugin::Sheep,
+    plugin::Sniffer,
     plugin::Squid,
     plugin::TropicalFish,
     plugin::Villager,
@@ -46,6 +47,7 @@ orewyn::export!(
 
 mod animals;
 mod behaviour;
+mod burrow;
 pub mod hives;
 mod kinds;
 mod rules;
@@ -54,12 +56,13 @@ mod trade;
 
 pub use animals::{
     ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
-    WOLF,
+    SNIFFER, WOLF,
 };
 pub use behaviour::{
     Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, Tames, call_packs,
     morning_gifts,
 };
+pub use burrow::{Egg, Eggs, scent};
 pub use kinds::{KINDS, Kind, mob_types};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;

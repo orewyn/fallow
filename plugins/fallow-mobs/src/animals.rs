@@ -8,10 +8,12 @@ use crate::behaviour::{Animal, Fights, Guard, Hare};
 
 mod bee;
 mod cat;
+mod sniffer;
 mod wolf;
 
 pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
+pub use sniffer::SNIFFER;
 pub use wolf::WOLF;
 
 /// An armadillo. It rolls up when scared and sheds a scute now and then.
@@ -31,6 +33,8 @@ pub const ARMADILLO: Animal = Animal {
     food: &["minecraft:spider_eye"],
     grazes: false,
     lays: true,
+    digs: false,
+    egg: None,
     curls: true,
     hare: None,
     guards: None,
@@ -60,6 +64,8 @@ pub const CHICKEN: Animal = Animal {
     feeds: SEEDS,
     food: SEEDS,
     lays: true,
+    digs: false,
+    egg: None,
     grazes: false,
     hare: None,
     guards: None,
@@ -86,6 +92,8 @@ pub const COW: Animal = Animal {
     food: &["minecraft:wheat"],
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
 };
@@ -107,6 +115,8 @@ pub const GOAT: Animal = Animal {
     food: &["minecraft:wheat"],
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
     curls: false,
@@ -138,6 +148,8 @@ pub const PIG: Animal = Animal {
     ],
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
 };
@@ -166,6 +178,8 @@ pub const POLAR_BEAR: Animal = Animal {
     curls: false,
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     flight: None,
     hive: false,
@@ -189,6 +203,8 @@ pub const RABBIT: Animal = Animal {
     feeds: FOOD,
     food: FOOD,
     lays: false,
+    digs: false,
+    egg: None,
     grazes: false,
     fights: None,
     flight: None,
@@ -222,6 +238,8 @@ pub const SHEEP: Animal = Animal {
     food: &["minecraft:wheat"],
     grazes: true,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
 };

@@ -9,7 +9,7 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{Kind, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{Egg, Eggs, Kind, call_packs, mob_types, morning_gifts, scent, spawn_lists};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
@@ -18,6 +18,9 @@ use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
+/// What a mob that digs does with the blocks, and the drop of an egg.
+#[path = "plugin/burrow.rs"]
+mod burrow;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -37,6 +40,7 @@ pub(crate) struct Mobs {
     /// Counts the mornings' gifts apart.
     calls: u64,
     hives: Hives,
+    eggs: Eggs,
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
@@ -136,20 +140,31 @@ impl Mobs {
         Ok(spawns(&spawn_lists()))
     }
 
-    fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
         self.calls = self.calls.wrapping_add(1);
+        let found = burrow::world(ctx, world);
+        if let Ok(at) = found {
+            scent(&mut batch, self.calls, |places| {
+                burrow::diggable(ctx, at, places)
+            });
+        }
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             Kind::of(name).map(|kind| kind.mind(seed))
         })?;
-        if givers.is_empty() && !self.keeps_hives {
+        let mates = batch.mobs.iter().any(|m| m.in_love);
+        if givers.is_empty() && !self.keeps_hives && !mates {
             return Ok(answers);
         }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
+        }
+        let eggs: Vec<Egg> = self.eggs.take(&batch, &mut chosen, self.calls);
+        if let Err(e) = found.and_then(|at| burrow::drop_eggs(ctx, at, &eggs)) {
+            ctx.warn(format!("could not drop an egg: {e}"));
         }
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
@@ -189,6 +204,7 @@ switches!(
     Rabbit = "fallow:mobs/rabbit",
     Salmon = "fallow:mobs/salmon",
     Sheep = "fallow:mobs/sheep",
+    Sniffer = "fallow:mobs/sniffer",
     Squid = "fallow:mobs/squid",
     TropicalFish = "fallow:mobs/tropical_fish",
     Wolf = "fallow:mobs/wolf",

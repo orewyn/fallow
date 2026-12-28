@@ -9,6 +9,8 @@ use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone, holding};
 const ARMADILLO: Animal = Animal {
     curls: true,
     lays: true,
+    digs: false,
+    egg: None,
     ..ANIMAL
 };
 
