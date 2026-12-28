@@ -90,7 +90,7 @@ mod tests {
     use super::{ChunkData, Chunks};
     use crate::biome::ChunkBiomes;
 
-    fn chunk(state: u32) -> ChunkData {
+    fn chunk(state: u16) -> ChunkData {
         let plains: Arc<str> = Arc::from("minecraft:plains");
         let biomes = ChunkBiomes::new((0, 0), (0, 16), 0, |_, _, _| Arc::clone(&plains));
         ChunkData::new(vec![state], Arc::new(biomes))
