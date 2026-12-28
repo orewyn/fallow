@@ -4,6 +4,7 @@ mod bossbar;
 mod clone;
 mod commands;
 mod experience;
+mod grove;
 mod harm;
 mod item;
 mod loot;
