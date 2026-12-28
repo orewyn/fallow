@@ -1,33 +1,20 @@
 //! What a player sees of `/tick`.
 
-use orewyn::test::prelude::*;
-
-use crate::commands::said;
+use crate::commands::{alice, assert_said, said, typed};
 
 /// Runs `lines` as an operator, one every five steps, and checks what the
 /// player hears.
 fn answered_with(lines: &[&str], check: impl Fn(&str) + 'static) {
-    let mut scenario = Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .player("alice")
-        .operator("alice", 4);
-    let mut at = 10;
-    for line in lines {
-        scenario = scenario.at(at, "alice", Action::Command((*line).into()));
-        at += 5;
-    }
-    scenario
-        .steps(at + 20)
+    let count = u64::try_from(lines.len()).unwrap_or(0);
+    typed(alice(), 5, lines)
+        .steps(30 + count * 5)
         .assert(move |view| check(&said(view, "alice")));
 }
 
 /// Runs `lines` and asserts that the player hears each message.
 fn answered(lines: &[&str], messages: &'static [&str]) {
     answered_with(lines, move |said| {
-        for message in messages {
-            assert!(said.contains(message), "{message}: {said}");
-        }
+        assert_said(said, messages);
     });
 }
 

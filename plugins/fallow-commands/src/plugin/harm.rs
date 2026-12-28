@@ -4,6 +4,8 @@ use fallow_commands::{DamageFrom, damage, kill};
 use orewyn::cmd::Entity;
 use orewyn::prelude::*;
 
+use super::players::executor;
+
 /// `/kill`.
 #[orewyn::plugin(id = "fallow:commands/kill")]
 pub(crate) struct KillCommand;
@@ -21,10 +23,7 @@ impl KillCommand {
     ) -> Result<(), Error> {
         let targets = match targets {
             Some(targets) => targets,
-            None => Vec::from([cmd
-                .executor()
-                .cloned()
-                .ok_or_else(|| Error::new("An entity is required to run this command here"))?]),
+            None => Vec::from([executor(cmd)?]),
         };
         let said = kill(ctx, &targets)?;
         cmd.set_result(ctx, i32::try_from(targets.len()).unwrap_or(i32::MAX));

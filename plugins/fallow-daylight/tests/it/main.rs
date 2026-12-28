@@ -3,3 +3,4 @@
 mod beds;
 mod common;
 mod day;
+mod weather;

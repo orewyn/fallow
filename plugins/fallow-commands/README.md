@@ -61,6 +61,8 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 
 ## Place
 
+As vanilla, `/place template` takes a structure that a structure block saved first, then one of a data pack, then one of vanilla.
+
 `/place` reads the vanilla data and lays out structures on the tick, which takes more memory and time than a plugin gets by itself. Allow it in the instance's config, else the command traps:
 
 ```toml
@@ -94,7 +96,7 @@ A plugin that links the library keeps sequences of its own with `Sequences::load
 
 ## Teams
 
-The teams are those of the instance, so `@a[team=red]` selects their members and members without friendly fire cannot hurt each other. The plugin keeps no second board. It remembers only what it last wrote: commands of one function see each other, and a team keeps the colours of its prefix, suffix and display name when you change another option.
+The teams are those of the instance, so `@a[team=red]` selects their members and members without friendly fire cannot hurt each other. The plugin keeps no second board. It remembers only what it last wrote: commands of one function see each other, and a change keeps the colours and styles of the team's other texts, also of a team that another plugin styled.
 
 ## Differences
 
@@ -116,8 +118,6 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/fillbiome` changes at most 32768 biomes in one command, also when `max_block_modifications` is higher. Its `#` filter reads the tags of vanilla's data, not those of a data pack. A position outside the world answers "That position is not loaded".
 
-- `/spawnpoint` keeps the yaw and drops the pitch, so it answers with a pitch of 0 ([orewyn#2125](https://github.com/orewyn/orewyn/issues/2125)).
-
 - `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
 
 - `/clone` takes the IDs of orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
@@ -136,14 +136,12 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/place` puts into a copy of the chunks that holds plains as its biome, and places no feature or jigsaw pool of a data pack.
 - `/place structure` lays a structure out on the terrain of the default preset, also in a world with another one.
-- `/place template` reads the templates of vanilla and of data packs, not those that a structure block saved ([orewyn#2461](https://github.com/orewyn/orewyn/issues/2461)).
 - `/place` sets blocks without telling their neighbours, and a large placement takes several ticks.
 
 - The instance does not save teams, so they are gone after it stops ([orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).
 - `/team join` and `/team leave` take players who are online and entities, not other names.
 - `/team modify` has no `deathMessageVisibility`, and the client does not complete its options and values ([orewyn#2397](https://github.com/orewyn/orewyn/issues/2397)).
 - `/team list` and `/team empty` see a `join` or `leave` only from the next tick.
-- After a change from another plugin or a restart of this one, a change with `/team modify` drops the colours of the other texts of that team ([orewyn#2395](https://github.com/orewyn/orewyn/issues/2395)).
 
 - `/tick query` has no percentiles of the tick time.
 

@@ -33,12 +33,9 @@ pub(crate) fn members(root: &Path) -> Result<Vec<Member>> {
         "cargo metadata failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
-    parse(&serde_json::from_slice(&output.stdout)?)
-}
-
-fn parse(metadata: &Value) -> Result<Vec<Member>> {
-    let root = text(metadata, "workspace_root")?;
-    list(metadata, "packages")
+    let metadata: Value = serde_json::from_slice(&output.stdout)?;
+    let root = text(&metadata, "workspace_root")?;
+    list(&metadata, "packages")
         .iter()
         .map(|package| member(package, root))
         .collect()

@@ -11,6 +11,8 @@ use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
 use orewyn::mobs::block_of;
 
+use super::body::distance_sq;
+
 /// A player this near wakes it.
 const WAKES: f64 = 4.0;
 /// One chance in this many ticks of another spot, and of hanging from a block above.
@@ -43,7 +45,7 @@ fn under(feet: [f64; 3], height: f32) -> Option<([f64; 3], [i32; 3])> {
 }
 
 fn far(from: [f64; 3], to: [f64; 3]) -> f64 {
-    libm::sqrt((0..3).map(|i| (to[i] - from[i]) * (to[i] - from[i])).sum())
+    libm::sqrt(distance_sq(from, to))
 }
 
 impl FlitMind {

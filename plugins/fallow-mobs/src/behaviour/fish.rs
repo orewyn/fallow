@@ -8,7 +8,7 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobAction, MobLooks, MobMind, MobSenses, MobTarget, MobWorld};
+use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::paths::{PathMode, PathQuery};
 use orewyn::chunks::physics::{BUOYANCY, Drive};
 use orewyn::chunks::ticks::TickRandom;
@@ -51,18 +51,14 @@ impl Goal<Body> for Avoid {
         let Some(from) = body.nearest(AVOIDS, |_| true).map(|p| p.feet) else {
             return false;
         };
-        let [x, y, z] = block_of(body.feet);
-        let [side, height] = FLEE;
         let speed = AWAY[usize::from(body.distance_sq(from) < NEAR * NEAR)];
+        let feet = body.feet;
         let targets: Vec<[i32; 3]> = (0..TRIES)
-            .map(|_| {
-                let mut near = |r: i32| body.random.next_between(-r, r);
-                [x + near(side), y + near(height), z + near(side)]
-            })
+            .map(|_| body.block_near(FLEE))
             // Only farther from the player than it is now.
             .filter(|&[x, _, z]| {
                 let far = |at: [f64; 3]| libm::hypot(at[0] - from[0], at[2] - from[2]);
-                far([f64::from(x) + 0.5, 0.0, f64::from(z) + 0.5]) > far(body.feet)
+                far([f64::from(x) + 0.5, 0.0, f64::from(z) + 0.5]) > far(feet)
             })
             .collect();
         self.flight = (targets, speed);
@@ -189,30 +185,9 @@ impl MobMind for FishMind {
         let eye_y = y + f64::from(senses.size[2]);
         let (yaw, head) = self.head.turn(&senses, None, eye_y, yaw, walks);
         MobAction {
-            hop: None,
-            yaw,
             head,
             drive,
-            target: MobTarget::Keep,
-            attack: None,
-            mate: None,
-            lays: false,
-            teleport: None,
-            enter: None,
-            gathered: false,
-            graze: None,
-            door: None,
-            baby: None,
-            jet: None,
-            curl: None,
-            fuse: None,
-            looks: MobLooks::default(),
-            throws: false,
-            take: None,
-            throw_item: None,
-            answer: None,
-            attributes: None,
-            tames: false,
+            ..MobAction::facing(yaw)
         }
     }
 }

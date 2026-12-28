@@ -48,13 +48,15 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather, and beds, respawn anchors and the skipped night, each when its config says so, with `[plugins]` `"vanilla:daylight" = false` and `"vanilla:sleep" = false` to stop orewyn's; orewyn keeps the respawn and the phantoms. [`examples/daylight`](../../examples/daylight) links its day without its plugin.
 
-[`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/bossbar`, `/clear`, `/clone`, `/damage`, `/defaultgamemode`, `/difficulty`, `/effect`, `/experience` (also `/xp`), `/fill`, `/fillbiome`, `/gamemode`, `/gamerule`, `/give`, `/item`, `/kill`, `/loot`, `/me`, `/msg`, `/place`, `/playsound`, `/random`, `/rotate`, `/say`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/spawnpoint`, `/stopsound`, `/team`, `/teammsg` (also `/tm`), `/teleport`, `/tellraw`, `/tick`, `/weather` and `/worldborder` so far.
+[`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/bossbar`, `/clear`, `/clone`, `/damage`, `/defaultgamemode`, `/difficulty`, `/effect`, `/experience` (also `/xp`), `/fill`, `/fillbiome`, `/gamemode`, `/gamerule`, `/give`, `/item`, `/kill`, `/loot`, `/me`, `/msg`, `/place`, `/playsound`, `/random`, `/rotate`, `/say`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/spawnpoint`, `/stopsound`, `/team`, `/teammsg` (also `/tm`), `/teleport`, `/tellraw`, `/tick`, `/weather` and `/worldborder` so far. `/place template` also places what a structure block saved; [`examples/structure-block`](../../examples/structure-block) puts one down.
 
 [`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which orewyn reads and matches. Its claims of beacons and conduits wait for orewyn to keep them ([README](../../plugins/fallow-crafting/README.md#the-plugin)).
 
 [`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
 
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin replaces orewyn's fish that bite, which `[plugins] "vanilla:fishing" = false` turns off, and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
+
+[`fallow-maps`](../../plugins/fallow-maps) gives a player a new map for a used empty map, which orewyn does not do. The land on it is not drawn yet ([#317](https://github.com/orewyn/fallow/issues/317)).
 
 ## Keys
 

@@ -4,6 +4,8 @@ use fallow_commands::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 use orewyn::cmd::Entity;
 use orewyn::prelude::*;
 
+use super::players::executor;
+
 /// `/team`.
 #[orewyn::plugin(id = "fallow:commands/team")]
 #[derive(Default)]
@@ -20,12 +22,6 @@ fn answered(ctx: &mut Ctx, cmd: &Command, answer: TeamAnswer) {
 fn told(ctx: &mut Ctx, cmd: &Command, answer: TeamAnswer) {
     cmd.set_result(ctx, answer.result);
     cmd.reply(ctx, answer.said);
-}
-
-fn executor(cmd: &Command) -> Result<Entity, Error> {
-    cmd.executor()
-        .cloned()
-        .ok_or_else(|| Error::new("An entity is required to run this command here"))
 }
 
 #[allow(

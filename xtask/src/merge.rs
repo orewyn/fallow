@@ -1,5 +1,8 @@
 //! Merging pull requests, and the pause while main is failing.
 //!
+//! A main with a merge queue takes a pull request through it, and the queue's
+//! run of the checks holds it to them. Another main takes a squash merge.
+//!
 //! An open issue with the label [`BROKEN`] means the full check fails on main.
 //! `cargo xtask merge` refuses then, except for a pull request labelled
 //! [`FIX`]. The thread that watches main opens and closes the issue.
@@ -9,13 +12,15 @@ use std::process::Command;
 use anyhow::{Context, Result, bail, ensure};
 
 mod adr;
+mod queue;
 
 /// The label of the issue that says main is failing.
 const BROKEN: &str = "main-broken";
 /// The label of a pull request that repairs main.
 const FIX: &str = "fixes-main";
 
-/// `cargo xtask merge <number>`: squash merge, unless merges are paused.
+/// `cargo xtask merge <number>`: squash merge, or the merge queue when main has
+/// one, unless merges are paused.
 pub(crate) fn run(args: &[String]) -> Result<()> {
     let number: u64 = args
         .first()
@@ -31,6 +36,9 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
          that fixes main takes the label {FIX:?}",
         broken.trim()
     );
+    if queue::required() {
+        return queue::add(number);
+    }
     let added = adr::added(number)?;
     adr::free_numbers(&added, "main")?;
     let path = format!("repos/{{owner}}/{{repo}}/pulls/{number}/merge");

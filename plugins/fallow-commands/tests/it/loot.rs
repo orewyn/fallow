@@ -1,6 +1,7 @@
 //! What a player sees of `/loot`.
 
-use crate::item::{assert_said, run};
+use crate::commands::assert_said;
+use crate::item::run;
 
 #[test]
 fn tables_and_blocks_give_their_loot_to_players_and_containers() {

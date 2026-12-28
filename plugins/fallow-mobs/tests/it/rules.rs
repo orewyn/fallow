@@ -3,15 +3,12 @@
 
 use orewyn::test::prelude::*;
 
+use crate::instance::watched;
+
 /// A dispenser with shears that faces the block in which a `mob` stands, and is powered. A
 /// fence keeps the mob there.
 fn sheared(mob: &str) -> Scenario {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
-        .player("alice")
-        .watch_entities("alice")
+    watched()
         .console(1, "fill 3 64 -1 5 64 1 minecraft:oak_fence")
         .console(
             2,

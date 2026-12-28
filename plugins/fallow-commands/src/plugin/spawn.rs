@@ -49,8 +49,8 @@ impl SpawnPointCommand {
     ) -> Result<(), Error> {
         let who = targets(cmd, who)?;
         let at = location.map_or_else(|| standing(cmd), <[i32; 3]>::from);
-        let yaw = rotation.map_or(0.0, |look| look.yaw);
-        let said = set_spawn_point(ctx, &who, cmd.world(), at, yaw)?;
+        let look = rotation.unwrap_or_default();
+        let said = set_spawn_point(ctx, &who, cmd.world(), at, look)?;
         cmd.succeed(ctx, said);
         Ok(())
     }
