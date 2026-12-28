@@ -30,7 +30,11 @@ fn walks(tamed: bool, frightening: bool) -> (bool, bool) {
         mind.tick(senses, &mut floor);
     }
     let towards = floor.asked.contains(&[4, 63, 0]);
-    let away = floor.asked.iter().any(|&[x, _, _]| x < 0);
+    // Farther from the block of the player than the 4 blocks that it starts at.
+    let away = floor
+        .asked
+        .iter()
+        .any(|&[x, _, z]| (x - 4).pow(2) + z * z > 16);
     (towards, away)
 }
 
