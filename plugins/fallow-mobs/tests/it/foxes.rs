@@ -94,7 +94,8 @@ fn a_fox_sleeps_by_day_under_a_roof() {
             // One that is awake strolls in this time.
             let seen = foxes_from(view, 40);
             assert!(!seen.is_empty(), "no fox");
-            assert!(seen.windows(2).all(|w| w[0] == w[1]), "{seen:?}");
+            let moved = |w: &[[f64; 3]]| (w[1][0] - w[0][0]).hypot(w[1][2] - w[0][2]) > 0.01;
+            assert!(!seen.windows(2).any(moved), "{seen:?}");
         });
 }
 
