@@ -9,6 +9,7 @@ use orewyn::chunks::{BlockRegistry, Chunk, Preset};
 
 use super::super::Served;
 use super::setup_stem;
+use crate::fs::PathBuf;
 use crate::stem::Stem;
 
 fn state_id(blocks: &BlockRegistry, text: &str) -> u32 {
@@ -88,8 +89,17 @@ fn differences(chunk: &Chunk, recorded: &Recorded, registry: &BlockRegistry) -> 
             let (x, z) = (x0 + x, z0 + z);
             let got = chunk.block(x, y, z);
             (got != Some(*want)).then(|| {
-                let name = |id| registry.block_name(id).unwrap_or("?");
-                let got = got.map_or("nothing", name);
+                let name = |id| {
+                    let name = registry.block_name(id).unwrap_or("?");
+                    let pairs = registry.state(id).map(|state| {
+                        state
+                            .pairs()
+                            .map(|(k, v)| format!("{k}={v}"))
+                            .collect::<Vec<_>>()
+                    });
+                    format!("{name}[{}]", pairs.unwrap_or_default().join(","))
+                };
+                let got = got.map_or_else(|| String::from("nothing"), name);
                 format!("{x} {y} {z}: {got}, vanilla has {}", name(*want))
             })
         })
@@ -97,8 +107,8 @@ fn differences(chunk: &Chunk, recorded: &Recorded, registry: &BlockRegistry) -> 
 }
 
 /// Serves the chunks of `text` from the generator of `stem`, as one request for all of them,
-/// and compares all of their blocks.
-fn check(stem: Stem, text: &str) {
+/// and gives the blocks that differ.
+fn compare(stem: Stem, text: &str) -> Vec<String> {
     let (g, blocks, _) = setup_stem(stem);
     let (seed, chunks) = parse(text, &blocks);
     assert!(!chunks.is_empty(), "an empty recording");
@@ -117,6 +127,11 @@ fn check(stem: Stem, text: &str) {
         assert_eq!(recorded.blocks.len(), height * 256, "a whole chunk");
         differ.extend(differences(chunk, recorded, &blocks));
     }
+    differ
+}
+
+fn check(stem: Stem, text: &str) {
+    let differ = compare(stem, text);
     assert!(
         differ.is_empty(),
         "{} blocks differ from vanilla, the first: {:#?}",
@@ -147,4 +162,41 @@ fn nether_chunks_are_those_of_vanilla() {
 fn end_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_end.txt");
     check(Stem::END, text);
+}
+
+/// Whether vanilla's fluid ticks made the difference: they run after generation, so water
+/// and lava have flowed into air, and water over magma or soul sand has become a bubble column.
+fn from_fluid_ticks(difference: &str) -> bool {
+    let Some((got, want)) = difference.split_once(", vanilla has ") else {
+        return false;
+    };
+    let got = got.rsplit_once(": ").map_or(got, |(_, got)| got);
+    let air = got.starts_with("minecraft:air[") || got.starts_with("minecraft:cave_air[");
+    let fluid = want.starts_with("minecraft:water[") || want.starts_with("minecraft:lava[");
+    let bubbled =
+        want.starts_with("minecraft:bubble_column[") && got.starts_with("minecraft:water[");
+    air && fluid || bubbled
+}
+
+#[test]
+#[ignore = "reads what `reference/record-chunks.sh structures` wrote to $FALLOW_RECORDINGS"]
+fn recorded_structures_are_those_of_vanilla() {
+    let folder = std::env::var("FALLOW_RECORDINGS").expect("FALLOW_RECORDINGS");
+    let folder = PathBuf::from(folder);
+    let mut differ = Vec::new();
+    for file in crate::fs::read_dir(&folder).expect("the folder") {
+        let name = String::from(file.name());
+        let stem = match name.split('_').nth(1) {
+            Some("overworld") => Stem::OVERWORLD,
+            Some("nether") => Stem::NETHER,
+            Some("end") => Stem::END,
+            _ => continue,
+        };
+        let text = crate::fs::read_to_string(folder.join(&name)).expect("a recording");
+        let mut found = compare(stem, &text);
+        found.retain(|difference| !from_fluid_ticks(difference));
+        std::println!("{name}: {} blocks differ {:#?}", found.len(), &*found);
+        differ.extend((!found.is_empty()).then(|| name.clone()));
+    }
+    assert!(differ.is_empty(), "differ from vanilla: {differ:?}");
 }

@@ -16,13 +16,7 @@ pub(super) fn crops(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
         "minecraft:beetroots" => stages(dice) / 3,
         _ => stages(dice),
     };
-    let next = (age + step).min(max);
-    let flower = cx.w.name(cx.state) == "minecraft:torchflower_crop" && next == 2;
-    let state = if flower {
-        cx.default_of("minecraft:torchflower")
-    } else {
-        cx.set_number(cx.state, "age", next)
-    };
+    let state = crop::at_age(cx, (age + step).min(max));
     Some(cx.grow(vec![(cx.pos, state)]))
 }
 
@@ -57,16 +51,5 @@ pub(super) fn pitcher(cx: Cx<'_>) -> Option<Reaction> {
     if !cx.w.same_block(lower.state, cx.state) || cx.w.prop(lower.state, "half") != "lower" {
         return None;
     }
-    let age = lower.number(lower.state, "age") + 1;
-    let above = Side::Up.from(pos);
-    let room = age < 3 || cx.empty(above) || cx.w.same_block(cx.at(above), lower.state);
-    if age > 4 || cx.brightness(pos) < 8 || !room {
-        return None;
-    }
-    let next = cx.set_number(lower.state, "age", age);
-    let mut blocks = vec![(pos, next)];
-    if age >= 3 {
-        blocks.push((above, cx.w.with(next, "half", "upper")));
-    }
-    Some(cx.grow(blocks))
+    crop::older_pitcher(lower).map(|blocks| cx.grow(blocks))
 }

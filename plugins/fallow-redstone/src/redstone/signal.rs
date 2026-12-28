@@ -15,6 +15,18 @@ pub enum Wires {
     Silent,
 }
 
+/// The strongest of what `read` answers for the six directions, which ends at a full signal.
+fn strongest(read: impl Fn(Direction) -> u8) -> u8 {
+    let mut best = 0;
+    for dir in Direction::ALL {
+        best = best.max(read(dir));
+        if best >= 15 {
+            break;
+        }
+    }
+    best
+}
+
 impl Redstone {
     /// The weak signal that the block at `pos` gives by itself.
     fn emitted<H: Host>(
@@ -102,15 +114,7 @@ impl Redstone {
     /// The strongest strong signal into `pos`.
     #[must_use]
     pub fn direct_signal_to<H: Host>(&self, h: &H, pos: BlockPos, wires: Wires) -> u8 {
-        use Direction::{Down, East, North, South, Up, West};
-        let mut best = 0;
-        for dir in [Down, Up, North, South, West, East] {
-            best = best.max(self.direct_signal(h, offset(pos, dir), dir, wires));
-            if best >= 15 {
-                break;
-            }
-        }
-        best
+        strongest(|dir| self.direct_signal(h, offset(pos, dir), dir, wires))
     }
 
     /// The signal that the block at `pos` gives towards `dir`, its own or conducted
@@ -129,14 +133,7 @@ impl Redstone {
     /// The strongest signal from the six neighbours.
     #[must_use]
     pub fn best_neighbor_signal<H: Host>(&self, h: &H, pos: BlockPos, wires: Wires) -> u8 {
-        let mut best = 0;
-        for dir in Direction::ALL {
-            best = best.max(self.signal(h, offset(pos, dir), dir, wires));
-            if best >= 15 {
-                return 15;
-            }
-        }
-        best
+        strongest(|dir| self.signal(h, offset(pos, dir), dir, wires)).min(15)
     }
 
     /// Whether any neighbour powers `pos`.

@@ -3,7 +3,7 @@
 use orewyn::chunks::behaviour::{Effect, Sound, Vary};
 
 use super::RedstoneLive;
-use crate::redstone::{BlockId, Noise};
+use crate::redstone::{BlockId, Kind, Noise};
 
 /// A sound at a fixed pitch.
 fn sound(id: u32, volume: f32, pitch: f32) -> Sound {
@@ -51,11 +51,10 @@ impl RedstoneLive {
     /// The ID in the block registry of the block of a block event.
     pub(super) fn sent_block(&self, state: u32, block: BlockId) -> Option<u32> {
         if let Some(signals) = &self.signals {
-            if self.engine.is_note_block(state) {
-                return Some(signals.note_block);
-            }
-            if self.engine.is_bell(state) {
-                return Some(signals.bell_block);
+            match self.engine.kind(state) {
+                Kind::NoteBlock => return Some(signals.note_block),
+                Kind::Bell => return Some(signals.bell_block),
+                _ => {}
             }
         }
         let [plain, sticky] = self.pistons?.blocks;

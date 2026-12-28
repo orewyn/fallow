@@ -1,0 +1,23 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:grove"
+version = "0.1.0"
+
+# It reads the vanilla data and lays out features, on the tick.
+[plugin.limits]
+memory-mib = 512
+hard-deadline-ms = 1000
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:data-packs/read",
+    "host:display/write",
+    "host:entities/write",
+    "host:registry/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]

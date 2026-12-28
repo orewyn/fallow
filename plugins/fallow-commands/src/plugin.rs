@@ -10,6 +10,8 @@ mod blocks;
 mod bossbar;
 #[path = "plugin/clone.rs"]
 mod clone;
+#[path = "plugin/enchant.rs"]
+mod enchant;
 #[path = "plugin/experience.rs"]
 mod experience;
 #[path = "plugin/harm.rs"]
@@ -40,6 +42,8 @@ mod teleport;
 mod tick;
 #[path = "plugin/time.rs"]
 mod time;
+#[path = "plugin/waiting.rs"]
+mod waiting;
 #[path = "plugin/worldborder.rs"]
 mod worldborder;
 
@@ -155,6 +159,7 @@ pub(crate) use biomes::FillBiomeCommand;
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
+pub(crate) use enchant::EnchantCommand;
 pub(crate) use experience::ExperienceCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use item::ItemCommand;

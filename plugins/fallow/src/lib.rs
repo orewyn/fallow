@@ -58,6 +58,7 @@ orewyn::export!(
     commands::DefaultGameModeCommand,
     commands::DifficultyCommand,
     commands::EffectCommand,
+    commands::EnchantCommand,
     commands::ExperienceCommand,
     commands::FillCommand,
     commands::FillBiomeCommand,
