@@ -11,9 +11,9 @@ use orewyn::chunks::behaviour::{BlockView, Built, JigsawStart};
 use orewyn::chunks::provider::WorldCtx;
 use orewyn::chunks::tag::binary;
 use orewyn::chunks::{Compound, Tag};
-use orewyn::{data_packs, structures};
 use orewyn::prelude::*;
 use orewyn::schematic::Entity;
+use orewyn::{data_packs, structures};
 
 use crate::blocks::namespaced;
 use crate::loaded::not_loaded;
