@@ -15,7 +15,7 @@ use crate::features::registry::flag;
 use crate::features::survive::can_survive;
 use crate::state::Anchors;
 
-fn shared() -> Arc<Shared> {
+pub(crate) fn shared() -> Arc<Shared> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
     assert!(
         dir.exists(),
@@ -25,7 +25,7 @@ fn shared() -> Arc<Shared> {
 }
 
 /// A region of one chunk of air.
-fn air_region(shared: Arc<Shared>) -> Region {
+pub(crate) fn air_region(shared: Arc<Shared>) -> Region {
     let extent = Dimension::OVERWORLD;
     let biomes = ChunkBiomes::new((0, 0), (extent.min_y, extent.height), 0, |_, _, _| {
         Arc::from("minecraft:plains")
