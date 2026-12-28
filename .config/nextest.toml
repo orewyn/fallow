@@ -4,3 +4,8 @@
 [profile.default]
 # A hung test fails after ten minutes instead of holding the push.
 slow-timeout = { period = "60s", terminate-after = 10 }
+
+# It waits 5,000 ticks for an ocelot, which takes about 13 minutes on a runner.
+[[profile.default.overrides]]
+filter = "package(=fallow-mobs) & test(=strays::an_ocelot_appears_in_a_jungle)"
+slow-timeout = { period = "60s", terminate-after = 20 }
