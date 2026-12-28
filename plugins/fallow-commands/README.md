@@ -62,6 +62,8 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 
 ## Place
 
+As vanilla, `/place template` takes a structure that a structure block saved first, then one of a data pack, then one of vanilla.
+
 `/place` reads the vanilla data and lays out structures on the tick, which takes more memory and time than a plugin gets by itself. Allow it in the instance's config, else the command traps:
 
 ```toml
@@ -143,7 +145,6 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/place` puts into a copy of the chunks that holds plains as its biome, and places no feature or jigsaw pool of a data pack.
 - `/place structure` lays a structure out on the terrain of the default preset, also in a world with another one.
-- `/place template` reads the templates of vanilla and of data packs, not those that a structure block saved ([orewyn#2461](https://github.com/orewyn/orewyn/issues/2461)).
 - `/place` sets blocks without telling their neighbours, and a large placement takes several ticks.
 
 - The instance does not save teams, so they are gone after it stops ([orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).

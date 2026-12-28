@@ -11,9 +11,9 @@ use orewyn::chunks::behaviour::{BlockView, Built, JigsawStart};
 use orewyn::chunks::provider::WorldCtx;
 use orewyn::chunks::tag::binary;
 use orewyn::chunks::{Compound, Tag};
-use orewyn::data_packs;
 use orewyn::prelude::*;
 use orewyn::schematic::Entity;
+use orewyn::{data_packs, structures};
 
 use crate::blocks::namespaced;
 use crate::loaded::not_loaded;
@@ -139,7 +139,8 @@ pub fn place(
     }
 }
 
-/// `/place template`, with a data pack's structure file in place of vanilla's template.
+/// `/place template`. As vanilla, a structure that a structure block saved wins over a data
+/// pack's, and both win over vanilla's template.
 fn template(
     ctx: &mut Ctx,
     generators: &mut Generators,
@@ -149,7 +150,10 @@ fn template(
     order: TemplateOrder<'_>,
 ) -> Result<Done, Error> {
     let id = namespaced(order.template);
-    let file = pack_template(&id)?;
+    let file = match structures::saved(&id)? {
+        Some(file) => Some(file),
+        None => pack_template(&id)?,
+    };
     let order = TemplateOrder {
         template: &id,
         at,

@@ -1047,6 +1047,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-structure-block"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-trading"
 version = "0.0.1"
 dependencies = [

@@ -92,8 +92,8 @@ impl Generators {
         placing::feature(&library, extent, view, feature, (at, seed)).map_err(|e| e.to_string())
     }
 
-    /// A structure template: `file` is the gzipped NBT of a data pack, else the template
-    /// is the vanilla data's.
+    /// A structure template: `file` is the gzipped NBT of a structure file, saved or of a
+    /// data pack, else the template is the vanilla data's.
     ///
     /// # Errors
     /// When the data or the file is malformed.
