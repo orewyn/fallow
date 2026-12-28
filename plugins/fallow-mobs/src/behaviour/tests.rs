@@ -113,7 +113,6 @@ fn alone() -> MobSenses<'static> {
         held: None,
         items: &[],
         hurt_by: None,
-        variant: None,
     }
 }
 

@@ -4,7 +4,6 @@ use alloc::format;
 
 use fallow_nearby::hear;
 use orewyn::chunks::mobs::{ClickAnswer, MobLooks, MobSense};
-use orewyn::entities::StandSlot;
 use orewyn::nbt_data::{Compound, DataTarget, Tag};
 use orewyn::prelude::*;
 
@@ -118,7 +117,7 @@ impl Golem {
     }
 
     pub(super) fn hold(ctx: &mut Ctx, id: u128, item: Option<Item>) -> Result<(), Error> {
-        ctx.equip_any(&uuid(id), &[(StandSlot::MainHand, item)])
+        ctx.equip_any(&uuid(id), &[(EquipmentSlot::MainHand, item)])
     }
 
     /// Writes its age where vanilla saves it.
