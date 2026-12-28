@@ -37,7 +37,8 @@ pub fn set_spawn_point(
     let yaw = wrapped(yaw);
     let handle = ctx.world(world)?;
     for &player in players {
-        ctx.set_respawn_point(player, handle, BlockPos { x, y, z }, yaw, true)?;
+        let facing = Rotation { yaw, pitch: 0.0 };
+        ctx.set_respawn_point(player, handle, BlockPos { x, y, z }, facing, true)?;
     }
     let who = match *players {
         [player] => ctx.player_name(player)?,

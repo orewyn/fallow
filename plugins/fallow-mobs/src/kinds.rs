@@ -1,17 +1,17 @@
 //! The mobs that the part runs, by their type names, and what each is.
 
 use alloc::boxed::Box;
-use alloc::string::ToString;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{
-    ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
-    WOLF,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT,
+    SHEEP, WOLF,
 };
-use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
-use crate::rules::{self, SHEARED};
+use crate::behaviour::{Amphibian, AmphibianMind, Animal, FishMind, FlitMind, Mind, SquidMind};
+use crate::rules::{self, BREEDING, SHEARED};
 
 /// The `max_health` of a fish, a squid and a bat.
 const FISH_HEALTH: f32 = 3.0;
@@ -33,12 +33,15 @@ pub enum Kind {
     Squid,
     /// A bat.
     Flits,
+    /// One that swims and walks, such as an axolotl.
+    Amphibious(Amphibian),
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 20] = [
+pub const KINDS: [(&str, Kind); 21] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
+    ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
     ("cat", Kind::Walks(CAT)),
@@ -78,6 +81,7 @@ impl Kind {
             Self::Fish => Box::new(FishMind::new(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
+            Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
         }
     }
 
@@ -86,6 +90,9 @@ impl Kind {
     #[must_use]
     pub fn mob_type(self, name: &str) -> MobType {
         let kind = name.to_string();
+        if let Self::Amphibious(amphibian) = self {
+            return swimmer(amphibian, kind);
+        }
         let Self::Walks(animal) = self else {
             let health = match self {
                 Self::Fish => FISH_HEALTH,
@@ -113,6 +120,22 @@ impl Kind {
             forages,
             ..MobType::default()
         }
+    }
+}
+
+/// The [`MobType`] of an amphibian: it bites, breeds and is led.
+fn swimmer(amphibian: Amphibian, kind: String) -> MobType {
+    MobType {
+        kind,
+        eats: amphibian.food.iter().map(ToString::to_string).collect(),
+        health: Some((amphibian.health, amphibian.health)),
+        bite: Some(amphibian.damage),
+        rules: MobRules {
+            breeding: Some(BREEDING),
+            ..MobRules::default()
+        },
+        leashes: true,
+        ..MobType::default()
     }
 }
 

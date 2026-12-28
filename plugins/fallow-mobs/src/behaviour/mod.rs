@@ -3,6 +3,7 @@
 
 use alloc::vec::Vec;
 
+mod amphibian;
 mod anger;
 mod body;
 mod breed;
@@ -37,6 +38,7 @@ mod tempt;
 mod tests;
 mod way;
 
+pub use amphibian::{Amphibian, AmphibianMind, Notes};
 pub use fish::FishMind;
 pub use flit::FlitMind;
 pub use gift::morning_gifts;

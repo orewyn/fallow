@@ -9,6 +9,7 @@ use orewyn::chunks::paths::{FoundPath, PathQuery};
 
 use super::{Animal, Mind};
 
+mod amphibian;
 mod anger;
 mod cats;
 mod curl;
@@ -99,6 +100,7 @@ fn alone() -> MobSenses<'static> {
         undead: &[],
         attributes: None,
         parents: None,
+        variant: None,
         sitting: false,
         tamed: false,
         owner: None,
