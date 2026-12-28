@@ -104,6 +104,7 @@ orewyn::export!(
     mobs::Chicken,
     mobs::Cod,
     mobs::Cow,
+    mobs::Fox,
     mobs::GlowSquid,
     mobs::Goat,
     mobs::Mooshroom,

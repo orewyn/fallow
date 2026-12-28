@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and stays by them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -77,7 +77,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `glow_squid`, `goat`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
+The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `fox`, `glow_squid`, `goat`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
 
 ## Use the behaviours in your plugin
 
@@ -110,6 +110,9 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 ## What is missing
 
 - A polar bear sees its targets through walls.
+- A fox does not crouch, show its pounce or stick its face in the snow, and it does not eat what it carries. All need orewyn.
+- A fox sleeps only under a block, not in any shade, wakes in rain, and picks berries only in a world with a player.
+- Whoever clicked a fox last counts as the one who fed it.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - Stray cats of villages and wild ocelots do not appear by themselves.
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.

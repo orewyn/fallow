@@ -27,6 +27,7 @@ impl Mind {
             guard: animal.guards.map(Watch::new),
             jaws: Jaws::new(animal.guards.is_some_and(|g| g.rears)),
             lay,
+            wild: animal.wild,
             curling: animal.curls.then(Curling::default),
             hop: animal.hare.map(|_| Hop::default()),
             ..spawned
@@ -49,6 +50,8 @@ impl Mind {
             grudge: None,
             guard: None,
             standing: None,
+            wild: None,
+            dozing: false,
             age: 0,
             spread: u32::from(spread_by.is_multiple_of(2)),
         }

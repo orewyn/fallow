@@ -14,6 +14,7 @@ use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::mob_provider::{Minds, spawns, types};
+use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
@@ -22,6 +23,10 @@ use orewyn::world::host::types::handles::WorldHandle as Handle;
 #[path = "plugin/villager.rs"]
 mod villager;
 pub(crate) use villager::Villager;
+
+#[path = "plugin/foxes.rs"]
+mod foxes;
+use foxes::Foxes;
 
 // The type that `provides` implements the contract on: `export!` defines it at the root of
 // the crate.
@@ -40,6 +45,7 @@ pub(crate) struct Mobs {
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
+    foxes: Foxes,
 }
 
 /// The most beds that wait for a batch of their world.
@@ -62,14 +68,34 @@ impl Mobs {
         if self.keeps_hives {
             ctx.every("hives", 1)?;
         }
+        ctx.every("foxes", 1)?;
         Ok(())
     }
 
     #[orewyn::timer]
-    fn tick_hives(&mut self, ctx: &mut Ctx, _name: &str) {
-        if let Err(e) = self.hives.tick(ctx) {
-            ctx.warn(format!("could not run the hives: {e}"));
+    fn tick(&mut self, ctx: &mut Ctx, name: &str) {
+        let done = match name {
+            "hives" => self.hives.tick(ctx),
+            _ => self.foxes.tick(ctx),
+        };
+        if let Err(e) = done {
+            ctx.warn(format!("could not run the {name}: {e}"));
         }
+    }
+
+    #[orewyn::react("orewyn:player/interact-entity")]
+    fn clicked(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerInteractEntity>) {
+        if let HitTarget::Entity(mob) = &r.event.target
+            && mob.plugin.is_empty()
+            && mob.kind == "fox"
+        {
+            self.foxes.clicked(ctx, mob.uuid, r.event.player);
+        }
+    }
+
+    #[orewyn::data_read]
+    fn read(&mut self, _: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        self.foxes.read(reply);
     }
 
     #[orewyn::on_world("orewyn:world/chunk-loaded")]
@@ -139,14 +165,12 @@ impl Mobs {
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
+        self.foxes.before(world, &mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             Kind::of(name).map(|kind| kind.mind(seed))
         })?;
-        if givers.is_empty() && !self.keeps_hives {
-            return Ok(answers);
-        }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
@@ -154,6 +178,7 @@ impl Mobs {
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
+        self.foxes.after(&batch, &chosen);
         Ok(encode(&chosen))
     }
 }
@@ -179,6 +204,7 @@ switches!(
     Chicken = "fallow:mobs/chicken",
     Cod = "fallow:mobs/cod",
     Cow = "fallow:mobs/cow",
+    Fox = "fallow:mobs/fox",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
     Mooshroom = "fallow:mobs/mooshroom",

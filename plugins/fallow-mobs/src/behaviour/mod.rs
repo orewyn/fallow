@@ -36,6 +36,7 @@ mod tempt;
 #[cfg(test)]
 mod tests;
 mod way;
+mod wild;
 
 pub use fish::FishMind;
 pub use flit::FlitMind;
@@ -44,6 +45,7 @@ pub use guard::Guard;
 pub use mind::Mind;
 pub use pack::call_packs;
 pub use squid::SquidMind;
+pub use wild::Wild;
 
 use body::{Body, SEEN};
 
@@ -92,6 +94,8 @@ pub struct Animal {
     /// What one that guards its young does. It only panics at whoever hurts it while it is a
     /// baby, and a grown one does not call others unless a baby is hurt.
     pub guards: Option<Guard>,
+    /// What one that hunts and forages for itself does.
+    pub wild: Option<&'static Wild>,
 }
 
 /// A rabbit hops, runs from players and follows no grown one.

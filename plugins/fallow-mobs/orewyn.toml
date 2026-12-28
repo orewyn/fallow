@@ -35,9 +35,15 @@ request = [
     "host:worlds/read",
 ]
 
-# What it needs only to run the hives, when its config says `hives = true`.
+# The players, by whose UUID a fox knows whom it trusts.
 [plugin.queries.players]
-read = ["host:player/position"]
+read = ["host:player/profile", "host:player/position"]
+
+# Whoever fed the parents of a fox cub.
+[plugin.events."orewyn:player/interact-entity"]
+react = true
+
+# What it needs only to run the hives, when its config says `hives = true`.
 
 [plugin.events."orewyn:world/chunk-loaded"]
 
@@ -231,6 +237,36 @@ request = [
 
 [[plugin]]
 id = "fallow:mobs/cow"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/fox"
 version = "0.1.0"
 
 [plugin.permissions]

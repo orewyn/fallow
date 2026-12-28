@@ -25,6 +25,8 @@ pub(super) struct Flee {
     /// The speed modifiers with a player farther than [`CLOSE`] and nearer.
     speeds: [f32; 2],
     from: [f64; 3],
+    /// It runs from the danger that a wild one senses, and not from any player.
+    wild: bool,
 }
 
 impl Flee {
@@ -33,6 +35,15 @@ impl Flee {
             range,
             speeds,
             from: [0.0; 3],
+            wild: false,
+        }
+    }
+
+    /// Runs from what its [`Woods`](super::wild::Woods) say is a danger.
+    pub(super) const fn from_danger(speeds: [f32; 2]) -> Self {
+        Self {
+            wild: true,
+            ..Self::new(0.0, speeds)
         }
     }
 }
@@ -43,6 +54,10 @@ impl Goal<Body> for Flee {
     }
 
     fn can_use(&mut self, body: &mut Body) -> bool {
+        if self.wild {
+            let danger = body.woods.danger;
+            return danger.map(|at| self.from = at).is_some();
+        }
         let y = body.feet[1];
         let level = |at: [f64; 3]| (at[1] - y).abs() <= HEIGHT;
         let near = body

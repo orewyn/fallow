@@ -1,6 +1,6 @@
 //! One animal from tick to tick: its goals, the path that it walks and where its head points.
 
-use orewyn::chunks::mobs::{MobAction, MobAttack, MobMind, MobSenses, MobWorld};
+use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
@@ -15,10 +15,14 @@ use super::hop::Hop;
 use super::lay::Lay;
 use super::leash;
 use super::way::Path;
+use super::wild::Wild;
 use super::{Body, SEEN};
 
 mod fight;
 mod spawn;
+
+/// The jump strength of a leap at prey.
+const LEAP: f32 = 0.5;
 
 /// The mind of one animal.
 pub struct Mind {
@@ -42,6 +46,10 @@ pub struct Mind {
     guard: Option<Watch>,
     /// Whether one that rears up last said that it stands.
     standing: Option<bool>,
+    /// What one that hunts and forages does.
+    wild: Option<&'static Wild>,
+    /// Whether one that sleeps last said that it does.
+    dozing: bool,
     age: u32,
     /// Spreads the mobs over the two kinds of ticks.
     spread: u32,
@@ -83,6 +91,9 @@ impl Mind {
             self.body.peers.extend(others.filter(|p| near(p.feet)));
         }
         self.remember(senses);
+        if let Some(wild) = self.wild {
+            self.body.woods.observe(wild, senses, world);
+        }
         self.age = self.age.saturating_add(1);
         if is_full_tick(self.age, self.spread) {
             self.goals.tick(&mut self.body);
@@ -145,17 +156,18 @@ impl MobMind for Mind {
         let bites = self.jaws.tick(&self.body, senses.size);
         let target = self.target(&senses);
         let looks = self.rear();
+        let looks = self.doze(looks);
         MobAction {
             door: None,
             baby: None,
             target,
-            attack: bites.then_some(MobAttack::Bite),
+            attack: self.attack(bites),
             yaw,
             head,
             drive,
             mate,
             lays,
-            hop,
+            hop: hop.or_else(|| self.body.woods.leap.then_some(LEAP)),
             teleport,
             enter: self.body.hive.enter.take(),
             gathered: core::mem::take(&mut self.body.hive.gathered),
@@ -165,8 +177,8 @@ impl MobMind for Mind {
             fuse: None,
             looks,
             throws: false,
-            take: None,
-            throw_item: None,
+            take: self.body.woods.take,
+            throw_item: self.body.woods.throw,
             answer: None,
             attributes: None,
             tames: false,
