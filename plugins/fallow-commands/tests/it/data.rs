@@ -1,6 +1,7 @@
 //! What a player sees of `/data`.
 
-use crate::item::{assert_said, run};
+use crate::commands::assert_said;
+use crate::item::run;
 
 #[test]
 fn a_storage_is_merged_changed_read_and_cleared() {

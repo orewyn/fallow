@@ -114,7 +114,9 @@ impl DataJob {
             }
         };
         if count == 0 {
-            return Err(unchanged("The specified properties already have these values"));
+            return Err(unchanged(
+                "The specified properties already have these values",
+            ));
         }
         let block = match &self.target {
             DataSpot::Block(world, at) => {
