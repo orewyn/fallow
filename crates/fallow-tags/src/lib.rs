@@ -84,3 +84,31 @@ impl Tags {
         }
     }
 }
+
+/// One name or tag, or a list of them, as vanilla's data names what a rule applies to.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub enum Names {
+    /// A single name or tag.
+    One(String),
+    /// A list of them.
+    Any(Vec<String>),
+}
+
+impl Default for Names {
+    fn default() -> Self {
+        Self::Any(Vec::new())
+    }
+}
+
+impl Names {
+    /// Each name or tag.
+    pub fn iter(&self) -> impl Iterator<Item = &str> {
+        match self {
+            Self::One(one) => core::slice::from_ref(one),
+            Self::Any(any) => any,
+        }
+        .iter()
+        .map(String::as_str)
+    }
+}

@@ -21,6 +21,7 @@ public-api = true
 library = []
 
 [dependencies]
+fallow-enchantments.workspace = true
 fallow-random.workspace = true
 libm.workspace = true
 orewyn = { workspace = true, features = ["block-plugin"] }

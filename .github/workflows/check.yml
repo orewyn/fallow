@@ -1,5 +1,6 @@
 # The checks of a pull request, of the merge queue, and of main after each merge.
-# Lint and Tests of the change decide whether a pull request can merge. Every test runs once a
+# Lint and Tests of the change decide whether a pull request can merge. With a
+# merge queue the tests run there only. Every test runs once a
 # night, and when someone starts the workflow by hand.
 # Who can start a run, and why the workflow is built as it is:
 # docs/guides/github-actions.md.
@@ -64,6 +65,7 @@ jobs:
       contents: read
     outputs:
       tests: ${{ steps.paths.outputs.tests }}
+      queue: ${{ steps.queue.outputs.queue }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -82,6 +84,17 @@ jobs:
             ;;
           esac
           echo "tests=$tests" | tee -a "$GITHUB_OUTPUT"
+      # With a merge queue, pull requests leave the tests to it. An answer that
+      # is not there counts as no queue, so the tests run.
+      - name: Ask whether main has a merge queue
+        id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" --jq '.[].type') || rules=
+          queue=false
+          if grep -qx merge_queue <<< "$rules"; then queue=true; fi
+          echo "queue=$queue" | tee -a "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
@@ -175,7 +188,9 @@ jobs:
   changed:
     name: Tests of the change
     needs: gate
-    if: needs.gate.outputs.tests == 'true' && github.event_name != 'schedule'
+    if: >-
+      needs.gate.outputs.tests == 'true' && github.event_name != 'schedule' &&
+      (github.event_name != 'pull_request' || needs.gate.outputs.queue != 'true')
     concurrency: changed-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -318,9 +333,10 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
-          jq -e '
+          jq -e --arg event "$GITHUB_EVENT_NAME" '
             .gate.outputs.tests as $tests
+            | ($event == "pull_request" and .gate.outputs.queue == "true") as $queued
             | with_entries(.value |= .result)
             | .gate == "success" and .lint == "success"
-              and (.changed == "success" or $tests == "false")
+              and (.changed == "success" or $tests == "false" or $queued)
           ' <<< "$NEEDS" || { echo "::error::A job failed, or the gate refused the run (docs/guides/github-actions.md)"; exit 1; }
