@@ -1,6 +1,7 @@
 //! The plugin `fallow:statistics`, which this package and `plugins/fallow` compile.
 //! It holds no rule: those belong in the library.
 
+use fallow_nearby::positions;
 use fallow_statistics::Counter;
 use orewyn::prelude::*;
 
@@ -17,20 +18,7 @@ pub(crate) struct Statistics(Counter);
 impl Statistics {
     #[orewyn::tick]
     fn time(&mut self, ctx: &mut Ctx) {
-        let Some(query) = ctx.query("players") else {
-            return;
-        };
-        // A position row is 40 bytes, with x, y and z from byte 8.
-        let rows = query.column::<[u8; 40]>("host:player/position");
-        let players: Vec<_> = query
-            .players()
-            .zip(rows.iter())
-            .map(|(player, row)| {
-                let at =
-                    |i: usize| f64::from_le_bytes(core::array::from_fn(|b| row[8 + 8 * i + b]));
-                (player, [at(0), at(1), at(2)])
-            })
-            .collect();
+        let players = positions(ctx);
         let _ = self.0.tick(ctx, &players);
     }
 
