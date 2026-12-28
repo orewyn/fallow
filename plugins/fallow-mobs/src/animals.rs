@@ -6,40 +6,17 @@
 
 use crate::behaviour::{Animal, Fights, Guard, Hare};
 
+mod armadillo;
 mod bee;
 mod cat;
 mod sniffer;
 mod wolf;
 
+pub use armadillo::ARMADILLO;
 pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
 pub use sniffer::SNIFFER;
 pub use wolf::WOLF;
-
-/// An armadillo. It rolls up when scared and sheds a scute now and then.
-pub const ARMADILLO: Animal = Animal {
-    hostile: None,
-    health: Some(12.0),
-    fights: None,
-    flight: None,
-    hive: false,
-    panic: 2.0,
-    speed: 0.14,
-    stroll: 1.0,
-    tempt: 1.25,
-    tamed_by: None,
-    shy: false,
-    follow_parent: 1.25,
-    feeds: &["minecraft:spider_eye"],
-    food: &["minecraft:spider_eye"],
-    grazes: false,
-    lays: true,
-    digs: false,
-    egg: None,
-    curls: true,
-    hare: None,
-    guards: None,
-};
 
 /// The items of the `chicken_food` tag.
 const SEEDS: &[&str] = &[
