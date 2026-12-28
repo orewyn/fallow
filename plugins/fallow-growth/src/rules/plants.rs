@@ -3,7 +3,8 @@
 use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
-use super::{Cx, Dice, Growth, destroyed};
+use super::column::{breaks, unsupported};
+use super::{Cx, Dice, Growth};
 use fallow_world_gen::features::State;
 use fallow_world_gen::running::World;
 
@@ -15,11 +16,6 @@ pub(super) fn takes(cx: Cx<'_>, place: Pos) -> bool {
     } else {
         cx.empty(place)
     }
-}
-
-/// A tick later when the part no longer holds on: the placement rules of the family know how.
-fn unheld(cx: Cx<'_>) -> Option<u32> {
-    (!cx.survives(cx.pos, cx.state)).then_some(1)
 }
 
 /// The head and the body block of each growing plant, and the side that it grows to.
@@ -53,15 +49,11 @@ impl Growth for Body {
     }
 
     fn wants_tick(&self, cx: Cx<'_>) -> Option<u32> {
-        unheld(cx)
+        unsupported(cx)
     }
 
     fn scheduled(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {
-        if unheld(cx).is_some() {
-            destroyed(cx)
-        } else {
-            Reaction::default()
-        }
+        breaks(cx)
     }
 }
 
@@ -86,21 +78,16 @@ impl Growth for Head {
         }
         let mut head = cx.set_number(cx.state, "age", age + 1);
         if name == "minecraft:cave_vines" {
-            let berries = if dice.chance(0.11) { "true" } else { "false" };
-            head = cx.w.with(head, "berries", berries);
+            head = cx.set_flag(head, "berries", dice.chance(0.11));
         }
         cx.grow(vec![(place, head)])
     }
 
     fn wants_tick(&self, cx: Cx<'_>) -> Option<u32> {
-        unheld(cx)
+        unsupported(cx)
     }
 
     fn scheduled(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {
-        if unheld(cx).is_some() {
-            destroyed(cx)
-        } else {
-            Reaction::default()
-        }
+        breaks(cx)
     }
 }

@@ -4,8 +4,7 @@ use orewyn::chunks::BlockPos;
 use orewyn::chunks::behaviour::BlockLevel;
 
 use super::RedstoneLive;
-use super::host::side_of;
-use crate::redstone::{BlockId, Direction, offset};
+use crate::redstone::{BlockId, Direction, Kind, offset};
 
 impl RedstoneLive {
     /// Tells the comparators that read `pos`.
@@ -17,14 +16,14 @@ impl RedstoneLive {
     ) {
         for dir in Direction::HORIZONTAL {
             let mut near = offset(pos, dir);
-            let state = level.state(side_of(near)).unwrap_or(self.engine.air);
+            let state = level.state(near.into()).unwrap_or(self.engine.air);
             if self.shape(state).conductor {
                 near = offset(near, dir);
             }
-            let at = side_of(near);
+            let at = near.into();
             if level
                 .state(at)
-                .is_some_and(|s| self.engine.is_comparator(s))
+                .is_some_and(|s| self.engine.kind(s) == Kind::Comparator)
             {
                 level.notify(at, source.0);
             }

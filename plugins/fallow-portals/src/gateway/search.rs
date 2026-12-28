@@ -25,13 +25,19 @@ const ISLAND: i32 = 75;
 const ABOVE: i32 = 10;
 
 /// What the search has to know of a block.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Cell {
     pub(super) air: bool,
     /// Whether its collision box is a whole block.
     pub(super) full: bool,
     pub(super) end_stone: bool,
 }
+
+const AIR: Cell = Cell {
+    air: true,
+    full: false,
+    end_stone: false,
+};
 
 /// A copy of the blocks of one chunk.
 pub(super) struct Chunk {
@@ -43,12 +49,8 @@ pub(super) struct Chunk {
 
 impl Chunk {
     pub(super) fn new() -> Self {
-        let air = Cell {
-            air: true,
-            ..Cell::default()
-        };
         Self {
-            cells: vec![air; (16 * 16 * HEIGHT).unsigned_abs() as usize],
+            cells: vec![AIR; (16 * 16 * HEIGHT).unsigned_abs() as usize],
             tops: [0; 256],
             empty: true,
         }
@@ -73,14 +75,10 @@ impl Chunk {
     }
 
     fn get(&self, x: i32, y: i32, z: i32) -> Cell {
-        let out = Cell {
-            air: true,
-            ..Cell::default()
-        };
         if !(0..HEIGHT).contains(&y) {
-            return out;
+            return AIR;
         }
-        self.cells.get(index(x, y, z)).copied().unwrap_or(out)
+        self.cells.get(index(x, y, z)).copied().unwrap_or(AIR)
     }
 }
 
