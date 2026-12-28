@@ -4288,6 +4288,7 @@ request = [
     "host:blocks/write",
     "host:clients/manage",
     "host:clients/read",
+    "host:commands/run",
     "host:data-packs/read",
     "host:data/read",
     "host:data/write",
