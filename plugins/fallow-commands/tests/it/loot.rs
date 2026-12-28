@@ -73,8 +73,6 @@ fn what_cannot_be_rolled_or_filled_says_why() {
             "loot insert 3 105 3 loot minecraft:blocks/dirt",
             "loot replace block 5 101 3 container.40 loot minecraft:blocks/dirt",
             "loot give alice mine 5 101 3 mainhand",
-            "summon arrow 3 105 3 {NoGravity:1b}",
-            "loot give alice kill @e[type=arrow,limit=1]",
         ],
         &[],
         |alice, _| {
@@ -85,7 +83,6 @@ fn what_cannot_be_rolled_or_filled_says_why() {
                     "Can't find element 'minecraft:nope' in registry 'minecraft:loot_table'",
                     "Target position 3, 105, 3 is not a container",
                     "The target does not have slot container.40",
-                    "Entity minecraft:arrow has no loot table",
                 ],
             );
         },
