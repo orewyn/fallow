@@ -48,11 +48,12 @@ fn tames_with(fish: &str) {
         .console(430, "tp alice 24.5 64 0.5")
         .console(560, "tp alice @e[type=cat,limit=1]")
         .at(600, "alice", Action::UseEntity("cat".into()))
-        .console(620, "tp alice 24.5 64 20.5")
+        .console(620, "tp alice 24.5 64 36.5")
         .steps(760)
         .assert(|view| {
             let first = cat_at(view, 550)[0] > 12.0;
-            let second = cat_at(view, 750)[2] > 10.0;
+            // Farther than a cat strolls from where it sat.
+            let second = cat_at(view, 750)[2] > 25.0;
             assert!(first != second, "{:?}", view.entities("alice"));
         });
 }
