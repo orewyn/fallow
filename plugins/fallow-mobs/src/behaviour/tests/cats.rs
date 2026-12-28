@@ -9,17 +9,15 @@ const SHY: Animal = Animal {
     ..ANIMAL
 };
 
-/// Whether it walked towards the player at `x = 4`, and whether away, in 400 ticks in which it
-/// could not stroll far enough to matter.
+/// Whether the first block that it walked to was the player's at `x = 4`, and whether it was
+/// farther from there than the 4 blocks that it starts at.
 fn walks(tamed: bool, frightening: bool) -> (bool, bool) {
     let player = [MobPlayer {
         frightening,
         ..holding("minecraft:wheat", 4.5)
     }];
-    let mut floor = Floor {
-        flooded: true,
-        ..Floor::default()
-    };
+    // Dry, as one that runs takes no block of water.
+    let mut floor = Floor::default();
     let mut mind = Mind::new(SHY, 7);
     for _ in 0..400 {
         let senses = MobSenses {
@@ -29,12 +27,9 @@ fn walks(tamed: bool, frightening: bool) -> (bool, bool) {
         };
         mind.tick(senses, &mut floor);
     }
-    let towards = floor.asked.contains(&[4, 63, 0]);
-    // Farther from the block of the player than the 4 blocks that it starts at.
-    let away = floor
-        .asked
-        .iter()
-        .any(|&[x, _, z]| (x - 4).pow(2) + z * z > 16);
+    let first = floor.asked.first().copied();
+    let towards = first == Some([4, 63, 0]);
+    let away = first.is_some_and(|[x, _, z]| (x - 4).pow(2) + z * z > 16);
     (towards, away)
 }
 
