@@ -6,6 +6,7 @@ use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
 
 use super::anger::Jaws;
+use super::body::distance_sq;
 use super::curl::Curling;
 use super::goal_set::Goals;
 use super::grudge::Grudge;
@@ -73,14 +74,10 @@ impl Mind {
         self.body.tamed = senses.tamed;
         self.body.mate = None;
         self.body.peers.clear();
-        let feet = senses.feet;
-        let near = |at: [f64; 3]| {
-            let far: f64 = (0..3).map(|i| (at[i] - feet[i]) * (at[i] - feet[i])).sum();
-            far <= SEEN * SEEN
-        };
         if senses.baby || senses.in_love || self.guard.is_some() {
             let others = senses.peers.iter().filter(|p| p.id != senses.id);
-            self.body.peers.extend(others.filter(|p| near(p.feet)));
+            let near = others.filter(|p| distance_sq(senses.feet, p.feet) <= SEEN * SEEN);
+            self.body.peers.extend(near);
         }
         self.remember(senses);
         self.age = self.age.saturating_add(1);
@@ -146,11 +143,8 @@ impl MobMind for Mind {
         let target = self.target(&senses);
         let looks = self.rear();
         MobAction {
-            door: None,
-            baby: None,
             target,
             attack: bites.then_some(MobAttack::Bite),
-            yaw,
             head,
             drive,
             mate,
@@ -160,16 +154,9 @@ impl MobMind for Mind {
             enter: self.body.hive.enter.take(),
             gathered: core::mem::take(&mut self.body.hive.gathered),
             graze: self.body.graze.take(),
-            jet: None,
             curl,
-            fuse: None,
             looks,
-            throws: false,
-            take: None,
-            throw_item: None,
-            answer: None,
-            attributes: None,
-            tames: false,
+            ..MobAction::facing(yaw)
         }
     }
 }

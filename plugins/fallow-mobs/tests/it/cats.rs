@@ -2,18 +2,14 @@
 
 use orewyn::test::prelude::*;
 
+use crate::instance::watched;
+
 /// The UUID of `alice`, who joins without an account, as the `Owner` of a tamed animal.
 const ALICE: &str = "1089854291,-1535495186,-1309222130,551476948";
 
 /// `alice` in survival on the arena.
 fn arena() -> Scenario {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
-        .player("alice")
-        .watch_entities("alice")
-        .console(1, "gamemode survival alice")
+    watched().console(1, "gamemode survival alice")
 }
 
 /// Summons a standing cat of `alice` at `x y z`, with `more` in its data.

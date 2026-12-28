@@ -6,8 +6,7 @@
 
 use core::f32::consts::{PI, TAU};
 
-use orewyn::chunks::mobs::{Jet, MobAction, MobLooks, MobMind, MobSenses, MobTarget, MobWorld};
-use orewyn::chunks::physics::Drive;
+use orewyn::chunks::mobs::{Jet, MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::ticks::TickRandom;
 use orewyn::mobs::block_of;
 
@@ -126,30 +125,8 @@ impl MobMind for SquidMind {
             senses.yaw
         };
         MobAction {
-            yaw,
-            head: [yaw, 0.0],
-            drive: Drive::default(),
-            mate: None,
-            lays: false,
-            teleport: None,
-            enter: None,
-            gathered: false,
-            graze: None,
-            door: None,
-            baby: None,
             jet,
-            hop: None,
-            curl: None,
-            fuse: None,
-            target: MobTarget::Keep,
-            attack: None,
-            looks: MobLooks::default(),
-            throws: false,
-            take: None,
-            throw_item: None,
-            answer: None,
-            attributes: None,
-            tames: false,
+            ..MobAction::facing(yaw)
         }
     }
 }
