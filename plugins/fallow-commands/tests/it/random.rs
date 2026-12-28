@@ -2,15 +2,10 @@
 
 use orewyn::test::prelude::*;
 
-use crate::commands::said;
+use crate::commands::{said, two_players};
 
 fn script(lines: &[(u64, &str)]) -> Scenario {
-    let scenario = Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .player("alice")
-        .operator("alice", 4)
-        .player("bob");
+    let scenario = two_players();
     lines.iter().fold(scenario, |scenario, (step, line)| {
         scenario.at(*step, "alice", Action::Command((*line).into()))
     })

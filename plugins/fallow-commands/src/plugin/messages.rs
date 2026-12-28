@@ -3,6 +3,8 @@
 use fallow_commands::{PlayedSound, play_to, stop_for};
 use orewyn::prelude::*;
 
+use super::players::targets;
+
 /// `/tellraw`.
 #[orewyn::plugin(id = "fallow:commands/tellraw")]
 pub(crate) struct TellRawCommand;
@@ -56,10 +58,7 @@ impl PlaySoundCommand {
         volume: Option<f64>,
         pitch: Option<f64>,
     ) -> Result<(), Error> {
-        let who = match who {
-            Some(players) => players,
-            None => Vec::from([cmd.player()?]),
-        };
+        let who = targets(cmd, who)?;
         let played = PlayedSound {
             sound,
             source,

@@ -1,17 +1,9 @@
 //! What a player sees of `/kill` and `/damage`.
 
-use orewyn::test::prelude::*;
-
-use crate::commands::said;
+use crate::commands::{assert_said, said, two_players, typed};
 
 #[test]
 fn damage_and_kill_hurt_with_vanillas_words() {
-    let mut scenario = Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .player("alice")
-        .operator("alice", 4)
-        .player("bob");
     let lines = [
         "damage bob 2",
         "damage bob 1 minecraft:nonsense",
@@ -25,25 +17,21 @@ fn damage_and_kill_hurt_with_vanillas_words() {
         "kill @e[type=pig]",
         "kill",
     ];
-    for (i, line) in (0..).zip(lines) {
-        scenario = scenario.at(10 + i * 20, "alice", Action::Command(line.into()));
-    }
-    scenario.steps(220).assert(|view| {
-        eprintln!("DBG {:?}", view.statuses());
-        let said = said(view, "alice");
-        for message in [
-            "Applied 2.0 damage to bob",
-            "Applied 1.0 damage to bob",
-            "Can't find element 'minecraft:nonsense'",
-            "Target is invulnerable to the given damage type",
-            "Applied 5000.0 damage to bob",
-            // The death messages, which the client translates.
-            "death.attack.player(bob,alice)",
-            "Killed minecraft:pig",
-            "Killed alice",
-            "death.attack.genericKill(alice)",
-        ] {
-            assert!(said.contains(message), "{message}: {said}");
-        }
+    typed(two_players(), 20, &lines).steps(220).assert(|view| {
+        assert_said(
+            &said(view, "alice"),
+            &[
+                "Applied 2.0 damage to bob",
+                "Applied 1.0 damage to bob",
+                "Can't find element 'minecraft:nonsense'",
+                "Target is invulnerable to the given damage type",
+                "Applied 5000.0 damage to bob",
+                // The death messages, which the client translates.
+                "death.attack.player(bob,alice)",
+                "Killed minecraft:pig",
+                "Killed alice",
+                "death.attack.genericKill(alice)",
+            ],
+        );
     });
 }

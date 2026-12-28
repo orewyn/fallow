@@ -1,17 +1,9 @@
 //! What a player sees of `/rotate`.
 
-use orewyn::test::prelude::*;
-
-use crate::commands::said;
+use crate::commands::{assert_said, said, two_players, typed};
 
 #[test]
 fn rotate_turns_entities_with_vanillas_words() {
-    let mut scenario = Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .player("alice")
-        .operator("alice", 4)
-        .player("bob");
     // Everyone stands at 0.5 64 0.5, so the positions give the angles.
     let lines = [
         "rotate bob 90 10",
@@ -23,18 +15,16 @@ fn rotate_turns_entities_with_vanillas_words() {
         // Only finds it when it turned west, towards bob, and up to the eyes.
         "kill @e[type=armor_stand,y_rotation=89..91,x_rotation=-10..-8]",
     ];
-    for (i, line) in (0..).zip(lines) {
-        scenario = scenario.at(10 + i * 20, "alice", Action::Command(line.into()));
-    }
-    scenario.steps(160).assert(|view| {
+    typed(two_players(), 20, &lines).steps(160).assert(|view| {
         let said = said(view, "alice");
-        for message in [
-            "Rotated bob",
-            "Rotated minecraft:armor_stand",
-            "Killed minecraft:armor_stand",
-        ] {
-            assert!(said.contains(message), "{message}: {said}");
-        }
+        assert_said(
+            &said,
+            &[
+                "Rotated bob",
+                "Rotated minecraft:armor_stand",
+                "Killed minecraft:armor_stand",
+            ],
+        );
         let turns: Vec<&str> = view
             .log()
             .of_kind("teleport")
