@@ -89,6 +89,11 @@ impl Cx<'_> {
         self.w.with(state, key, &value.to_string())
     }
 
+    /// `state` with the boolean property `key` set to `on`.
+    pub fn set_flag(&self, state: State, key: &str, on: bool) -> State {
+        self.w.with(state, key, if on { "true" } else { "false" })
+    }
+
     pub fn default_of(&self, block: &str) -> State {
         self.w
             .data
@@ -128,6 +133,15 @@ impl Cx<'_> {
         Reaction {
             changes: vec![self.change(Cause::Grow, blocks)],
             ..Reaction::default()
+        }
+    }
+
+    /// [`Cx::grow`], or nothing where there are no blocks.
+    pub fn grow_any(&self, blocks: Vec<(Pos, State)>) -> Reaction {
+        if blocks.is_empty() {
+            Reaction::default()
+        } else {
+            self.grow(blocks)
         }
     }
 

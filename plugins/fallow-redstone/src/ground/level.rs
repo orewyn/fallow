@@ -7,18 +7,18 @@ use orewyn::chunks::behaviour::{
 use orewyn::chunks::ticks::TickPriority;
 use orewyn::prelude::*;
 
-use super::{DEPTH, Ground, place};
+use super::{DEPTH, Ground};
 
 impl BlockView for Ground<'_, '_> {
     fn state(&self, pos: Pos) -> Option<u32> {
-        self.level.borrow_mut().get(place(pos)).map(|s| s.0)
+        self.level.borrow_mut().get(pos.into()).map(|s| s.0)
     }
 }
 
 impl BlockLevel for Ground<'_, '_> {
     fn set(&mut self, pos: Pos, state: u32, _flags: Flags) {
         // The SDK always sets with the neighbours and the clients told.
-        let done = self.level.get_mut().set(place(pos), BlockState(state));
+        let done = self.level.get_mut().set(pos.into(), BlockState(state));
         self.report(done);
     }
 
@@ -56,24 +56,24 @@ impl BlockLevel for Ground<'_, '_> {
         let done = self
             .level
             .get_mut()
-            .schedule(place(pos), delay, priority as i32 - 3);
+            .schedule(pos.into(), delay, priority as i32 - 3);
         self.report(done);
         self.memory.scheduled.insert(pos);
     }
 
     fn block_event(&mut self, pos: Pos, _block: u32, id: u8, param: u8) {
-        let done = self.level.get_mut().event(place(pos), id, param);
+        let done = self.level.get_mut().event(pos.into(), id, param);
         self.report(done);
     }
 
     fn destroy(&mut self, pos: Pos) {
-        let done = self.level.get_mut().destroy(place(pos));
+        let done = self.level.get_mut().destroy(pos.into());
         self.report(done);
     }
 
     fn play(&mut self, pos: Pos, effect: Effect) {
         if let Effect::Level { event, data } = effect {
-            let done = self.level.get_mut().effect(place(pos), event, data);
+            let done = self.level.get_mut().effect(pos.into(), event, data);
             self.report(done);
         }
     }
