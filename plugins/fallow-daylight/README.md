@@ -35,7 +35,6 @@ The respawn itself and the charge it takes, getting up when a sleeper asks, is h
 ## Differences
 
 - Monsters near a bed do not keep a player awake: the SDK shows a plugin only its own mobs.
-- A bed is in reach as far as a player can click, and a respawn point looks south.
-- A restart or `/weather` draws a new length for the weather.
+- A bed is in reach as far as a player can click.
 - Only players who entered a world since the plugin started hear an anchor.
 - Each tick raises `orewyn:world/settings-changed`.
