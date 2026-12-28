@@ -10,6 +10,7 @@ mod corner;
 mod data;
 mod draw;
 mod end_city;
+mod foot;
 mod fortress;
 mod generate;
 mod geom;

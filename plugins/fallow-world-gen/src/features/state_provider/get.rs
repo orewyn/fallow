@@ -47,15 +47,7 @@ impl StateProvider {
                 noise,
                 scale,
                 states,
-            } => {
-                let s = f64::from(*scale);
-                let value = noise.get(
-                    f64::from(pos[0]) * s,
-                    f64::from(pos[1]) * s,
-                    f64::from(pos[2]) * s,
-                );
-                random_state(states, value)
-            }
+            } => random_state(states, noise.at(pos, *scale)),
             Self::NoiseThreshold {
                 noise,
                 scale,
@@ -65,13 +57,7 @@ impl StateProvider {
                 low,
                 high,
             } => {
-                let s = f64::from(*scale);
-                let value = noise.get(
-                    f64::from(pos[0]) * s,
-                    f64::from(pos[1]) * s,
-                    f64::from(pos[2]) * s,
-                );
-                if value < *threshold {
+                if noise.at(pos, *scale) < *threshold {
                     low[java::index(random.next_int_bounded(java::count(low.len())))]
                 } else if random.next_float() < *high_chance {
                     high[java::index(random.next_int_bounded(java::count(high.len())))]
@@ -120,14 +106,7 @@ impl StateProvider {
         else {
             return 0;
         };
-        let slow_at = |p: [i32; 3]| {
-            let s = f64::from(*slow_scale);
-            slow.get(
-                f64::from(p[0]) * s,
-                f64::from(p[1]) * s,
-                f64::from(p[2]) * s,
-            )
-        };
+        let slow_at = |p| slow.at(p, *slow_scale);
         let t = (f64::from(slow_at(pos)).clamp(-1.0, 1.0) + 1.0) / 2.0;
         let (lo, hi) = (f64::from(variety.0), f64::from(variety.1 + 1));
         let count = java::d2i(lo + t * (hi - lo));
@@ -136,13 +115,7 @@ impl StateProvider {
             let p = [pos[0] + i * 54545, pos[1], pos[2] + i * 34234];
             possible.push(random_state(states, slow_at(p)));
         }
-        let s = f64::from(*scale);
-        let value = noise.get(
-            f64::from(pos[0]) * s,
-            f64::from(pos[1]) * s,
-            f64::from(pos[2]) * s,
-        );
-        random_state(&possible, value)
+        random_state(&possible, noise.at(pos, *scale))
     }
 }
 

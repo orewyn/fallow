@@ -52,20 +52,19 @@ pub(super) fn place_named(p: &mut Placer, name: &str, origin: Pos) {
     feature.place(&mut ctx, origin);
 }
 
+/// A required state provider field.
+fn provider(lib: &Library, v: &Value, key: &str) -> Result<StateProvider, DataError> {
+    StateProvider::parse(lib, v.get(key).ok_or_else(|| bad(key))?)
+}
+
 impl Tree {
     pub(super) fn parse(lib: &Library, v: &Value) -> Result<Self, DataError> {
-        let provider = |key: &str| StateProvider::parse(lib, v.get(key).ok_or_else(|| bad(key))?);
-        let decorators = v["decorators"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .map(|d| Decorator::parse(lib, d))
-            .collect::<Result<_, _>>()?;
+        let decorators = Decorator::list(lib, v, "decorators")?;
         Ok(Self {
             providers: Providers {
-                trunk: provider("trunk_provider")?,
-                foliage: Some(provider("foliage_provider")?),
-                below_trunk: Some(provider("below_trunk_provider")?),
+                trunk: provider(lib, v, "trunk_provider")?,
+                foliage: Some(provider(lib, v, "foliage_provider")?),
+                below_trunk: Some(provider(lib, v, "below_trunk_provider")?),
             },
             trunk: Trunk::parse(&v["trunk_placer"])?,
             foliage: Foliage::parse(&v["foliage_placer"])?,

@@ -8,6 +8,7 @@ use crate::features::pos::Pos;
 use crate::features::region::Region;
 use crate::features::registry::{State, flag};
 use crate::features::state_provider::StateProvider;
+use crate::features::survive::water_source;
 use crate::random::WorldgenRandom;
 
 /// Which of the tree's sets a write goes to.
@@ -78,6 +79,16 @@ impl<'a> Placer<'a> {
         self.region.set(pos[0], pos[1], pos[2], state);
     }
 
+    /// Puts a log of the trunk provider, with the axis changed when `axis` is given.
+    pub fn put_log(&mut self, pos: Pos, axis: Option<&str>) {
+        let providers = self.providers;
+        let mut state = providers.trunk.get(self.region, self.random, pos);
+        if let Some(a) = axis {
+            state = self.with(state, "axis", a);
+        }
+        self.put(Kind::Trunk, pos, state);
+    }
+
     /// The state at a position.
     #[must_use]
     pub fn get(&self, pos: Pos) -> State {
@@ -117,22 +128,6 @@ impl<'a> Placer<'a> {
         self.is_air(pos) || self.in_tag(pos, "leaves")
     }
 
-    /// Whether the position holds a water source.
-    #[must_use]
-    pub fn is_water_source(&self, pos: Pos) -> bool {
-        let reg = &self.region.shared.registry;
-        let s = self.get(pos);
-        reg.has(s, flag::FLUID) && !reg.has(s, flag::LAVA) && reg.has(s, flag::FLUID_SOURCE)
-    }
-
-    /// Whether the position holds water of any kind.
-    #[must_use]
-    pub fn is_water(&self, pos: Pos) -> bool {
-        let reg = &self.region.shared.registry;
-        let s = self.get(pos);
-        reg.has(s, flag::FLUID) && !reg.has(s, flag::LAVA)
-    }
-
     /// The state with a property changed; unchanged when the block lacks it.
     #[must_use]
     pub fn with(&self, state: State, property: &str, value: &str) -> State {
@@ -142,18 +137,12 @@ impl<'a> Placer<'a> {
     /// The state with `waterlogged` set from the fluid at a position, if the block has it.
     #[must_use]
     pub fn waterlogged(&self, state: State, pos: Pos, source_only: bool) -> State {
-        if !self
-            .region
-            .shared
-            .registry
-            .has_property(state, "waterlogged")
-        {
-            return state;
-        }
+        let reg = &self.region.shared.registry;
+        let s = self.get(pos);
         let water = if source_only {
-            self.is_water_source(pos)
+            water_source(self.region, s)
         } else {
-            self.is_water(pos)
+            reg.has(s, flag::FLUID) && !reg.has(s, flag::LAVA)
         };
         self.with(state, "waterlogged", if water { "true" } else { "false" })
     }

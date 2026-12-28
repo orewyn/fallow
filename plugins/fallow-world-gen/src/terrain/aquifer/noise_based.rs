@@ -13,7 +13,7 @@ use crate::random::{PositionalFactory, RandomSource, WorldFactory};
 use crate::terrain::{Block, Cell};
 use crate::volume::Volume;
 
-const FLOWING_UPDATE_SIMILARITY: f64 = -0.76; // similarity(10 * 10, 12 * 12)
+pub(super) const FLOWING_UPDATE_SIMILARITY: f64 = -0.76; // similarity(10 * 10, 12 * 12)
 
 /// The six density functions of the aquifer config.
 #[derive(Clone)]
@@ -39,10 +39,10 @@ pub struct NoiseBasedAquifer {
     pub(super) cache: Vec<Option<FluidStatus>>,
     locations: Vec<Option<[i32; 3]>>,
     pub(super) picker: Box<dyn FluidPicker>,
-    schedule: bool,
-    skip_sampling_above_y: i32,
+    pub(super) schedule: bool,
+    pub(super) skip_sampling_above_y: i32,
     /// From this Y up a gap is air, with nothing to look up: most of a chunk is sky.
-    air_from_y: i32,
+    pub(super) air_from_y: i32,
     min_grid: [i32; 3],
     grid_size_x: i32,
     grid_size_z: i32,
@@ -132,14 +132,6 @@ impl NoiseBasedAquifer {
         java::index((y * self.grid_size_z + z) * self.grid_size_x + x)
     }
 
-    pub(super) fn air_from_y(&self) -> i32 {
-        self.air_from_y
-    }
-
-    pub(super) fn skip_sampling_above_y(&self) -> i32 {
-        self.skip_sampling_above_y
-    }
-
     /// Whether the last block needs a fluid update.
     #[must_use]
     pub fn should_schedule_fluid_update(&self) -> bool {
@@ -207,13 +199,5 @@ impl NoiseBasedAquifer {
         let s = self.compute_fluid(l[0], l[1], l[2]);
         self.cache[index] = Some(s.clone());
         s
-    }
-
-    pub(super) fn set_schedule(&mut self, v: bool) {
-        self.schedule = v;
-    }
-
-    pub(super) fn flowing() -> f64 {
-        FLOWING_UPDATE_SIMILARITY
     }
 }

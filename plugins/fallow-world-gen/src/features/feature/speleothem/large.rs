@@ -13,7 +13,7 @@ use crate::features::column_scan::scan_end;
 use crate::features::feature::Ctx;
 use crate::features::library::Library;
 use crate::features::predicate::Dir;
-use crate::features::provider::{FloatProvider, IntProvider, bad, random_between};
+use crate::features::provider::{FloatProvider, IntProvider, bad, float, random_between};
 use crate::features::region::Region;
 use crate::features::registry::State;
 
@@ -34,7 +34,6 @@ pub struct Large {
 
 impl Large {
     pub(in crate::features::feature) fn parse(lib: &Library, v: &Value) -> Result<Self, DataError> {
-        let float = |k: &str| v[k].as_f64().map(java::d2f).ok_or_else(|| bad(k));
         let int = |k: &str| v[k].as_i64().map(java::l2i).ok_or_else(|| bad(k));
         let provider = |k: &str| FloatProvider::parse(&v[k]);
         Ok(Self {
@@ -43,12 +42,12 @@ impl Large {
             search_range: java::l2i(v["floor_to_ceiling_search_range"].as_i64().unwrap_or(30)),
             radius: IntProvider::parse(&v["column_radius"])?,
             height_scale: provider("height_scale")?,
-            ratio: float("max_column_radius_to_cave_height_ratio")?,
+            ratio: float(v, "max_column_radius_to_cave_height_ratio")?,
             stalactite_bluntness: provider("stalactite_bluntness")?,
             stalagmite_bluntness: provider("stalagmite_bluntness")?,
             wind_speed: provider("wind_speed")?,
             min_wind_radius: int("min_radius_for_wind")?,
-            min_wind_bluntness: float("min_bluntness_for_wind")?,
+            min_wind_bluntness: float(v, "min_bluntness_for_wind")?,
         })
     }
 
@@ -70,9 +69,6 @@ impl Large {
     }
 
     pub(in crate::features::feature) fn place(&self, ctx: &mut Ctx, origin: [i32; 3]) -> bool {
-        if !open_at(ctx.region, origin) {
-            return false;
-        }
         let Some((floor, ceiling)) = self.range(ctx.region, origin) else {
             return false;
         };

@@ -86,6 +86,13 @@ fn states(lib: &Library, v: &Value) -> Result<Vec<State>, DataError> {
         .collect()
 }
 
+/// One end of the variety of a dual noise: a field of an object, or a place in a list.
+fn variety(v: &Value, key: &str, at: usize) -> i32 {
+    let range = &v["variety"];
+    let value = range[key].as_i64().or_else(|| range[at].as_i64());
+    java::l2i(value.unwrap_or(1))
+}
+
 /// The default states of a set of blocks: a tag, one name or a list of names.
 fn block_states(lib: &Library, v: &Value) -> Result<Vec<State>, DataError> {
     let names: Vec<&str> = match v {
@@ -166,18 +173,8 @@ impl StateProvider {
                 slow: SeededNoise::new(seed()?, &v["slow_noise"])?,
                 slow_scale: float(v, "slow_scale")?,
                 variety: (
-                    java::l2i(
-                        v["variety"]["min_inclusive"]
-                            .as_i64()
-                            .or_else(|| v["variety"][0].as_i64())
-                            .unwrap_or(1),
-                    ),
-                    java::l2i(
-                        v["variety"]["max_inclusive"]
-                            .as_i64()
-                            .or_else(|| v["variety"][1].as_i64())
-                            .unwrap_or(1),
-                    ),
+                    variety(v, "min_inclusive", 0),
+                    variety(v, "max_inclusive", 1),
                 ),
                 states: states(lib, &v["states"])?,
             },

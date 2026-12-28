@@ -9,6 +9,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::provider::{Found, WorldCtx};
 
 use super::VanillaGenerator;
+use crate::spawn::spiral;
 use crate::structure::{biome_tag, registry_tag};
 use crate::terrain::TerrainGenerator;
 
@@ -117,21 +118,6 @@ fn out_from(origin: i32, low: i32, high: i32, step: i32) -> Vec<i32> {
         out.extend([up, down].into_iter().filter(|v| (low..=high).contains(v)));
     }
     out
-}
-
-/// The columns of a square, from the
-/// middle outwards.
-fn spiral(radius: i32) -> impl Iterator<Item = (i32, i32)> {
-    // East, south, west, north; a leg grows by one after every second turn.
-    const TURNS: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
-    let mut at = (0, 0);
-    let legs = (0..).flat_map(|leg: usize| core::iter::repeat_n(TURNS[leg % 4], leg / 2 + 1));
-    core::iter::once((0, 0))
-        .chain(legs.map(move |(dx, dz)| {
-            at = (at.0 + dx, at.1 + dz);
-            at
-        }))
-        .take_while(move |(x, z)| x.abs() <= radius && z.abs() <= radius)
 }
 
 #[cfg(test)]

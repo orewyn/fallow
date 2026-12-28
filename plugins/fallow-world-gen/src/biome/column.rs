@@ -11,7 +11,7 @@ use super::tree::{BiomeSource, Node};
 use alloc::vec::Vec;
 
 /// The place of the depth in the search space.
-const DEPTH: usize = 4;
+pub(super) const DEPTH: usize = 4;
 
 /// Depth ranges that a source may have for its columns to be searched this way. The
 /// overworld has four.

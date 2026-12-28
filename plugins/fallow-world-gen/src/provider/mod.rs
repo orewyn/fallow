@@ -120,9 +120,18 @@ impl VanillaGenerator {
         self.with_local(seed, false, |local| Ok(f(local.world.borrow().terrain())))?
     }
 
-    /// What [`Key`] tells the old chunks of this generator by.
-    fn address(&self) -> Option<usize> {
-        self.old.as_ref().map(|old| Arc::as_ptr(old).addr())
+    /// The key of this worker's state for `seed`.
+    fn key(&self, seed: i64, structures: bool) -> Key {
+        let old = self.old.as_ref().map(|old| Arc::as_ptr(old).addr());
+        let preset = self.preset.clone();
+        (
+            self.dir.clone(),
+            self.stem.id,
+            preset,
+            seed,
+            structures,
+            old,
+        )
     }
 
     /// Runs `f` with this worker's state for `seed`, making it on first use.
@@ -133,14 +142,7 @@ impl VanillaGenerator {
         f: impl FnOnce(&Local) -> T,
     ) -> Result<T, String> {
         let id = self.stem.id;
-        let key = (
-            self.dir.clone(),
-            id,
-            self.preset.clone(),
-            seed,
-            structures,
-            self.address(),
-        );
+        let key = self.key(seed, structures);
         let known = LOCAL.lock().get(&key).map(Arc::clone);
         let found = if let Some(found) = known {
             found

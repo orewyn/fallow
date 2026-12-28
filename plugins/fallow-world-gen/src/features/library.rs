@@ -1,7 +1,7 @@
 //! The registry of placed and configured features, read from the worldgen data on demand.
 
 use crate::sync::Mutex;
-use alloc::borrow::ToOwned as _;
+use alloc::borrow::{Borrow, ToOwned};
 use alloc::boxed::Box;
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::String;
@@ -32,6 +32,25 @@ pub struct PlacedFeature {
 
 /// The settings of pool elements, by their data and projection.
 type PoolElements = BTreeMap<(Box<str>, bool), Arc<PoolElement>>;
+
+/// The value of `key`, made on the first use. The lock is not held while `make` runs, which
+/// reads other entries.
+fn cached<K, Q, V>(
+    cache: &Mutex<BTreeMap<K, Arc<V>>>,
+    key: &Q,
+    make: impl FnOnce() -> Result<Arc<V>, DataError>,
+) -> Result<Arc<V>, DataError>
+where
+    K: Ord + Borrow<Q>,
+    Q: Ord + ToOwned<Owned = K> + ?Sized,
+{
+    if let Some(found) = cache.lock().get(key) {
+        return Ok(Arc::clone(found));
+    }
+    let value = make()?;
+    cache.lock().insert(key.to_owned(), Arc::clone(&value));
+    Ok(value)
+}
 
 /// Everything features read from the data.
 pub struct Library {
@@ -73,13 +92,9 @@ impl Library {
 
     /// The structure template `id`, read once.
     pub(super) fn template(&self, id: &str) -> Result<Arc<Template>, DataError> {
-        let lock = || self.templates.lock();
-        if let Some(found) = lock().get(id) {
-            return Ok(Arc::clone(found));
-        }
-        let made = Arc::new(Template::load(self, id)?);
-        lock().insert(id.to_owned(), Arc::clone(&made));
-        Ok(made)
+        cached(&self.templates, id, || {
+            Ok(Arc::new(Template::load(self, id)?))
+        })
     }
 
     /// The settings of a single pool element, read once.
@@ -88,14 +103,10 @@ impl Library {
         element: &Element,
         legacy: bool,
     ) -> Result<Arc<PoolElement>, DataError> {
-        let lock = || self.pool_elements.lock();
         let key = (element.source.clone(), element.rigid);
-        if let Some(found) = lock().get(&key) {
-            return Ok(Arc::clone(found));
-        }
-        let made = Arc::new(PoolElement::load(self, element, legacy)?);
-        lock().insert(key, Arc::clone(&made));
-        Ok(made)
+        cached(&self.pool_elements, &key, || {
+            Ok(Arc::new(PoolElement::load(self, element, legacy)?))
+        })
     }
 
     /// A placed feature from a name or an inline object.
@@ -114,15 +125,10 @@ impl Library {
     /// # Errors
     /// When the data is missing or malformed.
     pub fn placed(&self, name: &str) -> Result<Arc<PlacedFeature>, DataError> {
-        if let Some(hit) = self.placed.lock().get(name) {
-            return Ok(Arc::clone(hit));
-        }
-        let json = self.data.read("placed_feature", name)?;
-        let parsed = self.parse_placed(Some(name.to_owned()), &json)?;
-        self.placed
-            .lock()
-            .insert(name.to_owned(), Arc::clone(&parsed));
-        Ok(parsed)
+        cached(&self.placed, name, || {
+            let json = self.data.read("placed_feature", name)?;
+            self.parse_placed(Some(name.to_owned()), &json)
+        })
     }
 
     fn parse_placed(
@@ -150,17 +156,10 @@ impl Library {
     /// When the data is missing or malformed.
     pub fn configured_from(&self, v: &Value) -> Result<Arc<Feature>, DataError> {
         match v {
-            Value::String(name) => {
-                if let Some(hit) = self.configured.lock().get(name) {
-                    return Ok(Arc::clone(hit));
-                }
+            Value::String(name) => cached(&self.configured, name.as_str(), || {
                 let json = self.data.read("feature", name)?;
-                let parsed = Arc::new(Feature::parse(self, &json)?);
-                self.configured
-                    .lock()
-                    .insert(name.clone(), Arc::clone(&parsed));
-                Ok(parsed)
-            }
+                Ok(Arc::new(Feature::parse(self, &json)?))
+            }),
             Value::Object(_) => Ok(Arc::new(Feature::parse(self, v)?)),
             _ => Err(bad("feature reference")),
         }
@@ -178,9 +177,7 @@ impl Library {
     pub fn note_unsupported(&self, ty: &str) {
         self.unsupported.lock().insert(ty.to_owned());
     }
-}
 
-impl Library {
     /// The placed features of a biome, by step.
     ///
     /// # Errors

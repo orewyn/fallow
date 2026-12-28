@@ -1,7 +1,7 @@
 //! Walls, which are low or tall on each side by what is above and raise a post where they do
 //! not run straight, and the fence gates that sit lower between them.
 
-use super::{Dir, Region, State, gate_across, index, never_joins};
+use super::{Dir, Region, State, gate_across, never_joins};
 use crate::features::registry::flag;
 
 /// The wall after its neighbour `towards` changed.
@@ -61,7 +61,7 @@ fn shaped(region: &Region, mut state: State, pos: [i32; 3], connected: [bool; 4]
             at[0],
             at[1],
             at[2],
-            1 << (flag::CENTER_SHIFT + index(Dir::Down)),
+            1 << (flag::CENTER_SHIFT + Dir::Down as u32),
         );
     let post = (wall_above && reg.get(above, "up") == Some("true"))
         || !straight

@@ -35,11 +35,7 @@ pub(super) fn place(
             t.place_log(p, above(pos, y), None);
         }
     }
-    vec![Attachment::sized(above(corner_nw, tree_height), 0, w, w)]
-}
-
-fn place_with_offset(t: &Trunk, p: &mut Placer, origin: Pos, x: i32, y: i32, z: i32) {
-    t.place_log_if_free(p, off(origin, x, y, z));
+    vec![Attachment::new(above(corner_nw, tree_height), 0, w == 2)]
 }
 
 pub(super) fn giant(t: &Trunk, p: &mut Placer, tree_height: i32, origin: Pos) -> Vec<Attachment> {
@@ -48,11 +44,11 @@ pub(super) fn giant(t: &Trunk, p: &mut Placer, tree_height: i32, origin: Pos) ->
         Trunk::place_below(p, off(b, dx, 0, dz));
     }
     for hh in 0..tree_height {
-        place_with_offset(t, p, origin, 0, hh, 0);
+        t.place_log_if_free(p, off(origin, 0, hh, 0));
         if hh < tree_height - 1 {
-            place_with_offset(t, p, origin, 1, hh, 0);
-            place_with_offset(t, p, origin, 1, hh, 1);
-            place_with_offset(t, p, origin, 0, hh, 1);
+            t.place_log_if_free(p, off(origin, 1, hh, 0));
+            t.place_log_if_free(p, off(origin, 1, hh, 1));
+            t.place_log_if_free(p, off(origin, 0, hh, 1));
         }
     }
     vec![Attachment::new(above(origin, tree_height), 0, true)]

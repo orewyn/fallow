@@ -61,23 +61,24 @@ pub fn spawn_pos_in_chunk(
     })
 }
 
-/// The chunk offsets that the spawn search tries around the origin chunk, in order: a square
-/// spiral of 121 steps, of which the 11 by 11 offsets from -5 to 5 count.
+/// The chunk offsets that the spawn search tries around the origin chunk, in order: the
+/// square spiral of the 121 offsets from -5 to 5.
 #[must_use]
 pub fn spiral_chunk_offsets() -> Vec<(i32, i32)> {
-    let (mut x, mut z, mut dx, mut dz) = (0_i32, 0_i32, 0_i32, -1_i32);
-    let mut offsets = Vec::new();
-    for _ in 0..121 {
-        if (-5..=5).contains(&x) && (-5..=5).contains(&z) {
-            offsets.push((x, z));
-        }
-        if x == z || (x < 0 && x == -z) || (x > 0 && x == 1 - z) {
-            let old = dx;
-            dx = -dz;
-            dz = old;
-        }
-        x += dx;
-        z += dz;
-    }
-    offsets
+    spiral(5).collect()
+}
+
+/// The columns of a square, from the
+/// middle outwards.
+pub(crate) fn spiral(radius: i32) -> impl Iterator<Item = (i32, i32)> {
+    // East, south, west, north; a leg grows by one after every second turn.
+    const TURNS: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+    let mut at = (0, 0);
+    let legs = (0..).flat_map(|leg: usize| core::iter::repeat_n(TURNS[leg % 4], leg / 2 + 1));
+    core::iter::once((0, 0))
+        .chain(legs.map(move |(dx, dz)| {
+            at = (at.0 + dx, at.1 + dz);
+            at
+        }))
+        .take_while(move |(x, z)| x.abs() <= radius && z.abs() <= radius)
 }

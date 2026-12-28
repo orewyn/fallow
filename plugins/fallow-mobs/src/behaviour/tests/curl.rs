@@ -7,6 +7,7 @@ use orewyn::chunks::mobs::{Curl, MobAction, MobPlayer, MobSenses};
 use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone, holding};
 
 const ARMADILLO: Animal = Animal {
+    hostile: None,
     curls: true,
     lays: true,
     digs: false,
