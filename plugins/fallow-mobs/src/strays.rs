@@ -16,7 +16,7 @@ use orewyn::prelude::*;
 use orewyn::world::host::worlds::read;
 
 /// The ticks between two tries.
-pub const EVERY: u64 = 1_200;
+pub const EVERY: u32 = 1_200;
 /// The nearest and farthest that a try is from the player, on x and on z.
 const NEAR: u64 = 8;
 const SPREAD: u64 = 24;
