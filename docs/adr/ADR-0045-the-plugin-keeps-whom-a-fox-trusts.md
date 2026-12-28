@@ -1,4 +1,4 @@
-# ADR-0043. The plugin keeps whom a fox trusts
+# ADR-0045. The plugin keeps whom a fox trusts
 
 ## Context
 
