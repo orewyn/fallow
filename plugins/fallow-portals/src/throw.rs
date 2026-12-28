@@ -5,8 +5,8 @@ use orewyn::prelude::*;
 use crate::eye::EYE;
 use crate::flight::{Flight, survives};
 use crate::look::looks_at_frame;
-use crate::nearby::{feet, hear};
 use crate::rules::Portals;
+use fallow_nearby::{feet, hear};
 
 /// The timer that moves the eyes, every tick while one flies.
 const TIMER: &str = "eyes";

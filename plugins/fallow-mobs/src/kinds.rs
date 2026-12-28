@@ -148,7 +148,7 @@ mod tests {
         let taming = found(&types, "wolf").rules.taming.as_ref().expect("taming");
         assert_eq!(
             (&*taming.items, taming.one_in),
-            (&["minecraft:bone".to_string()][..], 3)
+            (&["minecraft:bone".into()][..], 3)
         );
         let sheep = &found(&types, "sheep").rules;
         assert!(sheep.shearing.is_some() && sheep.breeding.is_none());
