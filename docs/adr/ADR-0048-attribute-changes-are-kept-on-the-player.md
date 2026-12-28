@@ -1,4 +1,4 @@
-# ADR-0042. Attribute changes are kept on the player
+# ADR-0048. Attribute changes are kept on the player
 
 ## Context
 

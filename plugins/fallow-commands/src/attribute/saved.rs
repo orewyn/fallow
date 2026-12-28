@@ -1,5 +1,5 @@
 //! What `/attribute` changed of each player, kept in the player data, as the instance
-//! forgets it when the player leaves (ADR-0042).
+//! forgets it when the player leaves (ADR-0048).
 
 use alloc::collections::BTreeMap;
 

@@ -76,7 +76,7 @@ raise-limits = true
 
 ## Attributes
 
-What `/attribute` changes of a player is kept in their player data and given to them again when they join ([ADR-0042](../../docs/adr/ADR-0042-attribute-changes-are-kept-on-the-player.md)).
+What `/attribute` changes of a player is kept in their player data and given to them again when they join ([ADR-0048](../../docs/adr/ADR-0048-attribute-changes-are-kept-on-the-player.md)).
 
 ## Boss bars
 
