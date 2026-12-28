@@ -9,10 +9,11 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{Kind, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
+use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
@@ -46,6 +47,7 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     foxes: Foxes,
+    strays: Strays,
 }
 
 /// The most beds that wait for a batch of their world.
@@ -69,12 +71,14 @@ impl Mobs {
             ctx.every("hives", 1)?;
         }
         ctx.every("foxes", 1)?;
+        ctx.every("strays", EVERY)?;
         Ok(())
     }
 
     #[orewyn::timer]
     fn tick(&mut self, ctx: &mut Ctx, name: &str) {
         let done = match name {
+            "strays" => self.strays.try_one(ctx),
             "hives" => self.hives.tick(ctx),
             _ => self.foxes.tick(ctx),
         };
@@ -86,6 +90,20 @@ impl Mobs {
     #[orewyn::data_read]
     fn read(&mut self, _: &mut Ctx, reply: &Answer<Vec<Tag>>) {
         self.foxes.read(reply);
+    }
+
+    #[orewyn::points_found]
+    fn beds(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<BlockPos>>) {
+        if let Err(e) = self.strays.beds(ctx, reply) {
+            ctx.warn(format!("could not count the cats: {e}"));
+        }
+    }
+
+    #[orewyn::command_ran]
+    fn cats_counted(&mut self, ctx: &mut Ctx, ran: &Ran) {
+        if let Err(e) = self.strays.counted(ctx, ran) {
+            ctx.warn(format!("could not summon a stray cat: {e}"));
+        }
     }
 
     #[orewyn::on_world("orewyn:world/chunk-loaded")]
@@ -139,7 +157,8 @@ impl Mobs {
     reason = "the contract gives the signatures, and the macro calls them"
 )]
 impl Mobs {
-    fn types(&mut self, ctx: &mut Ctx, _world: Handle) -> Result<Vec<u8>, String> {
+    fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
+        self.strays.runs(world.slot, world.generation);
         let on = ctx.running_plugins();
         let is_on = |name: &str| {
             on.iter()
