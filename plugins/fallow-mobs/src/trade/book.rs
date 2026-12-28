@@ -25,8 +25,8 @@ fn path(folder: &str, name: &str) -> String {
     format!("{DATA}/{folder}/{name}.json")
 }
 
-fn json(read: &impl Fn(&str) -> Result<Vec<u8>, Error>, path: &str) -> Result<Value, Error> {
-    serde_json::from_slice(&read(path)?).map_err(|e| Error::new(format!("{path}: {e}")))
+fn parse(path: &str, bytes: &[u8]) -> Result<Value, Error> {
+    serde_json::from_slice(bytes).map_err(|e| Error::new(format!("{path}: {e}")))
 }
 
 /// The offers that a villager of this job and type draws for `level`: as many as its set
@@ -35,7 +35,8 @@ fn json(read: &impl Fn(&str) -> Result<Vec<u8>, Error>, path: &str) -> Result<Va
 ///
 /// # Errors
 ///
-/// When the set of the job and level, or one of its tags, does not read.
+/// When the set of the job and level, one of its tags or one of its trades does not parse,
+/// or a tag does not read. A job and level with no set draws nothing.
 pub fn draw(
     merchant: &Merchant,
     level: u32,
@@ -43,7 +44,12 @@ pub fn draw(
     random: &mut Random,
 ) -> Result<Vec<Offer>, Error> {
     let set = format!("{}/level_{level}", merchant.job());
-    let set = json(&read, &path("trade_set", &set))?;
+    let set = path("trade_set", &set);
+    // A job of a pack or a mod has no set in the vanilla data, so it draws nothing.
+    let Ok(bytes) = read(&set) else {
+        return Ok(Vec::new());
+    };
+    let set = parse(&set, &bytes)?;
     let amount = set.get("amount").and_then(Value::as_u64).unwrap_or(0);
     let mut tags = Tags::default();
     let named: Vec<&str> = match set.get("trades") {
@@ -65,8 +71,9 @@ pub fn draw(
         };
         for trade in members {
             // A tag of a pack can name a trade that there is not.
-            if let Ok(trade) = json(&read, &path("villager_trade", trade)) {
-                left.extend(offer(&trade, &merchant.villager_type));
+            let file = path("villager_trade", trade);
+            if let Ok(bytes) = read(&file) {
+                left.extend(offer(&parse(&file, &bytes)?, &merchant.villager_type));
             }
         }
     }

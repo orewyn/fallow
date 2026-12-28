@@ -41,8 +41,16 @@ fn target(uuid: u128) -> String {
     format!("{uuid:032x}")
 }
 
+/// How far from a villager a player can stand and still use it. A use out of reach is
+/// raised too.
+const REACH: f64 = 6.0;
+
 /// Whether the player holds what a villager takes before it trades: a name tag with a
 /// name, or a villager's spawn egg.
+///
+/// `ponytail:` the last one of a stack is used up before the plugins hear of the use, so it
+/// opens the screen too. Upgrade path: note it when the use is decided, which holds every
+/// use of an entity back a tick.
 fn holds_other_use(ctx: &mut Ctx, player: PlayerHandle) -> Result<bool, Error> {
     let held = orewyn::items::slot::hotbar(ctx.held_slot(player)?);
     Ok(ctx.inventory(player)?.iter().any(|(slot, item)| {
@@ -170,6 +178,10 @@ impl Villager {
             || villager.kind != "villager"
             || r.event.hand != Hand::Main
             || ctx.game_mode(player)? == GameMode::Spectator
+            || feet(ctx, player).is_some_and(|p| {
+                let off = p - villager.position;
+                off.x * off.x + off.y * off.y + off.z * off.z > REACH * REACH
+            })
             || holds_other_use(ctx, player)?
         {
             return Ok(());
@@ -210,8 +222,12 @@ impl Villager {
     }
 
     #[orewyn::react("orewyn:player/menu-closed")]
-    fn closed(&mut self, _ctx: &mut Ctx, r: &Reaction<PlayerMenuClosed>) {
+    fn closed(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerMenuClosed>) {
         if r.event.plugin == ID {
+            // A trade of the same tick showed the screen again: close it.
+            if let Err(why) = ctx.close_menu(r.event.player, MENU) {
+                ctx.warn(why.message());
+            }
             self.open.retain(|(used, _)| used.player != r.event.player);
         }
     }

@@ -13,7 +13,7 @@ The plugin chooses what each mob does, which animals appear where and the rules 
 
 ## Run the plugin
 
-The plugin provides `orewyn:mobs/api`. A world names it in place of `vanilla:mobs`, and it takes the permissions `host:mobs/ground` and `host:instance/read`.
+The plugin provides `orewyn:mobs/api`. A world names it in place of `vanilla:mobs`, and it takes the permissions `host:mobs/ground` and `host:instance/read`. The package is one component with the villager trade, so each of its plugins also requests what the trade needs: `host:menus/write`, `host:nbt/read`, `host:nbt/write`, `host:vanilla-data/read` and the others in [`orewyn.toml`](orewyn.toml).
 
 ```toml
 [worlds."orewyn:world"]
@@ -41,6 +41,8 @@ As in orewyn:
 
 Not as in orewyn:
 
+- The last name tag or villager spawn egg of a stack also opens the screen.
+- The level badge of a villager changes for a player who already sees it only when it comes into view again ([orewyn#2415](https://github.com/orewyn/orewyn/issues/2415)).
 - The offers come from the vanilla data, not from a data pack.
 - An advancement of a data pack with a `villager_trade` trigger is not given ([orewyn#2408](https://github.com/orewyn/orewyn/issues/2408)).
 
