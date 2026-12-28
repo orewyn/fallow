@@ -1,0 +1,15 @@
+[package]
+name = "fallow-nearby"
+description = "Who stands near a place, which the parts that play a sound there share."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+orewyn = { workspace = true, features = ["world-plugin"] }
+
+[lints]
+workspace = true

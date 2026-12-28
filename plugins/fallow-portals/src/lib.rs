@@ -30,7 +30,6 @@ mod eye;
 mod flight;
 mod gateway;
 mod look;
-mod nearby;
 mod rules;
 mod throw;
 
