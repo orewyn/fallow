@@ -2,16 +2,7 @@
 
 use orewyn::test::prelude::*;
 
-use crate::commands::said;
-
-fn two_players() -> Scenario {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .player("alice")
-        .player("bob")
-        .operator("alice", 4)
-}
+use crate::commands::{assert_said, said, two_players};
 
 /// Types the lines of `who`, a few ticks apart.
 fn typed(mut scenario: Scenario, lines: &[(&str, &str)]) -> Scenario {
@@ -28,12 +19,6 @@ fn heard(view: &View, player: &str) -> String {
         .fold(said(view, player), |heard, colour| {
             heard.replace(colour, "")
         })
-}
-
-fn assert_all(said: &str, messages: &[&str]) {
-    for message in messages {
-        assert!(said.contains(message), "{message}: {said}");
-    }
 }
 
 #[test]
@@ -64,7 +49,7 @@ fn a_team_is_made_changed_and_removed_with_vanillas_words() {
     ];
     let lines: Vec<_> = lines.iter().map(|line| ("alice", *line)).collect();
     typed(two_players(), &lines).steps(90).assert(|view| {
-        assert_all(
+        assert_said(
             &heard(view, "alice"),
             &[
                 "There are no teams",
@@ -99,7 +84,7 @@ fn a_team_is_made_changed_and_removed_with_vanillas_words() {
             .map(|o| format!("{} {}", o.kind, o.value))
             .collect();
         let seen = format!("{seen:?}");
-        assert_all(
+        assert_said(
             &seen,
             &[
                 "R ",
@@ -125,7 +110,7 @@ fn commands_of_one_tick_see_each_other() {
         scenario = scenario.at(10, "alice", Action::Command(line.into()));
     }
     scenario.steps(20).assert(|view| {
-        assert_all(
+        assert_said(
             &heard(view, "alice"),
             &[
                 "Updated the color for team [ops] to red",
@@ -154,7 +139,7 @@ fn a_team_message_reaches_the_team_and_spares_it() {
         .steps(50)
         .assert(|view| {
             let bob = heard(view, "bob");
-            assert_all(
+            assert_said(
                 &bob,
                 &[
                     "You must be on a team to message your team",
@@ -174,7 +159,7 @@ fn the_console_makes_a_team() {
         .at(15, "alice", Action::Command("team list".into()))
         .steps(25)
         .assert(|view| {
-            assert_all(&heard(view, "alice"), &["There are 1 team(s): [Blues]"]);
+            assert_said(&heard(view, "alice"), &["There are 1 team(s): [Blues]"]);
         });
 }
 

@@ -4,6 +4,7 @@ use fallow_commands::{
     NewEffect, clear_items, clear_said, give, give_effect, set_default_mode, set_game_mode_of,
     take_effects,
 };
+use orewyn::cmd::Entity;
 use orewyn::prelude::*;
 
 /// The players that a command names, or else the one that runs it.
@@ -15,6 +16,13 @@ pub(super) fn targets(
         Some(players) => Ok(players),
         None => Ok(Vec::from([cmd.player()?])),
     }
+}
+
+/// The entity that runs the command.
+pub(super) fn executor(cmd: &Command) -> Result<Entity, Error> {
+    cmd.executor()
+        .cloned()
+        .ok_or_else(|| Error::new("An entity is required to run this command here"))
 }
 
 /// `/defaultgamemode`.

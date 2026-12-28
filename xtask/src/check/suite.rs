@@ -15,8 +15,11 @@ use crate::workspace::Member;
 
 /// Fails before any building, with the fix, when a tool is missing.
 pub(super) fn tools_installed(root: &Path) -> Result<()> {
+    let nextest = Command::new(env!("CARGO"))
+        .args(["nextest", "--version"])
+        .output();
     ensure!(
-        has_subcommand(&["nextest", "--version"]),
+        nextest.is_ok_and(|o| o.status.success()),
         "the tests need cargo-nextest: run `cargo install cargo-nextest --locked` once, or \
          unpack https://get.nexte.st/latest/linux (or /mac) into ~/.cargo/bin"
     );
@@ -48,13 +51,6 @@ fn pinned_commit(lock: &str) -> Option<&str> {
             .1
             .strip_suffix('"')
     })
-}
-
-fn has_subcommand(args: &[&str]) -> bool {
-    Command::new(env!("CARGO"))
-        .args(args)
-        .output()
-        .is_ok_and(|o| o.status.success())
 }
 
 /// Runs the whole test suite of each selected plugin and crate.

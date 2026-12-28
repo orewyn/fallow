@@ -6,6 +6,7 @@ use orewyn::prelude::*;
 use orewyn::scoreboard::{Team, Who};
 
 use super::{TeamAnswer, TeamStore, shown};
+use crate::common::set_or_refuse;
 
 /// The colours of `color`, apart from `reset`.
 const COLORS: [&str; 16] = [
@@ -85,19 +86,6 @@ impl<'a> TeamSetting<'a> {
     }
 }
 
-fn unchanged(why: &str) -> Error {
-    Error::from(format!("Nothing changed. {why}"))
-}
-
-/// Sets `field` to `to`, or fails as vanilla does when it is that already.
-fn change<T: PartialEq>(field: &mut T, to: T, why: &str) -> Result<(), Error> {
-    if *field == to {
-        return Err(unchanged(why));
-    }
-    *field = to;
-    Ok(())
-}
-
 /// Vanilla's name of a value of `nametagVisibility`.
 fn name_tags(who: Who) -> &'static str {
     match who {
@@ -120,7 +108,7 @@ fn collision(who: Who) -> &'static str {
 
 fn color(team: &mut Team, name: &str, value: &str) -> Result<Text, Error> {
     let to = if value == "reset" { "" } else { value };
-    change(
+    set_or_refuse(
         &mut team.color,
         to.into(),
         "That team already has that color",
@@ -144,7 +132,7 @@ fn apply(team: &mut Team, name: &str, setting: TeamSetting<'_>, text: Text) -> R
     Ok(match setting {
         TeamSetting::Title(_) => {
             let why = "That team already has that name";
-            change(&mut team.title, Some(text), why)?;
+            set_or_refuse(&mut team.title, Some(text), why)?;
             of(team, "Updated the name of team ", "")
         }
         TeamSetting::Prefix(_) => {
@@ -163,7 +151,7 @@ fn apply(team: &mut Team, name: &str, setting: TeamSetting<'_>, text: Text) -> R
                 ("disabled", "Disabled friendly fire for team ")
             };
             let why = format!("Friendly fire is already {is} for that team");
-            change(&mut team.friendly_fire, on, &why)?;
+            set_or_refuse(&mut team.friendly_fire, on, &why)?;
             of(team, done, "")
         }
         TeamSetting::SeeInvisible(on) => {
@@ -173,20 +161,20 @@ fn apply(team: &mut Team, name: &str, setting: TeamSetting<'_>, text: Text) -> R
                 ("already can't", " can no longer see invisible teammates")
             };
             let why = format!("That team {can} see invisible teammates");
-            change(&mut team.see_invisible, on, &why)?;
+            set_or_refuse(&mut team.see_invisible, on, &why)?;
             of(team, "Team ", after)
         }
         TeamSetting::NameTags(who) => {
             let said = name_tags(who);
             let why = "Nametag visibility is already that value";
-            change(&mut team.name_tags, who, why)?;
+            set_or_refuse(&mut team.name_tags, who, why)?;
             let after = format!(" is now \"{said}\"");
             of(team, "Nametag visibility for team ", &after)
         }
         TeamSetting::Collision(who) => {
             let said = collision(who);
             let why = "Collision rule is already that value";
-            change(&mut team.collision, who, why)?;
+            set_or_refuse(&mut team.collision, who, why)?;
             let after = format!(" is now \"{said}\"");
             of(team, "Collision rule for team ", &after)
         }

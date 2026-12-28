@@ -3,6 +3,7 @@
 use orewyn::chunks::mobs::{MobSenses, MobTarget, MobWorld};
 use orewyn::mobs::block_of;
 
+use super::super::body::distance_sq;
 use super::Amphibian;
 
 /// The blocks within which it starts a hunt.
@@ -24,10 +25,6 @@ pub(super) struct Hunt {
     short: u32,
     rest: u32,
     wait: u32,
-}
-
-fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
-    (0..3).map(|i| (a[i] - b[i]) * (a[i] - b[i])).sum()
 }
 
 impl Hunt {

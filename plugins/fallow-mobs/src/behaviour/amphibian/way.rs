@@ -2,16 +2,16 @@
 
 use orewyn::chunks::mobs::{MobAction, MobSenses, MobWorld};
 use orewyn::chunks::paths::{PathMode, PathQuery};
-use orewyn::chunks::ticks::TickRandom;
 use orewyn::mobs::block_of;
 
 use super::super::way::{FOLLOW_RANGE, Path, STUCK};
-use super::super::{Wanted, ground};
+use super::super::{Body, Wanted, ground};
 
 /// The `movement_speed` on land: the attribute of 1 at vanilla's modifier.
 const LAND: f32 = 0.15;
-/// The blocks to each side within which one on land looks for water, and how often.
-const SHORE: i32 = 6;
+/// The blocks to each side and up or down within which one on land looks for water, and how
+/// often.
+const SHORE: [i32; 2] = [6, 2];
 const LOOKS_EVERY: u32 = 20;
 const TRIES: u32 = 40;
 /// The ticks between two paths to something that moves.
@@ -21,16 +21,6 @@ const REPATH: u32 = 10;
 pub(super) struct Way {
     path: Option<Path>,
     dry: u32,
-}
-
-/// A few blocks around `feet`, of which some may hold water.
-fn shore(feet: [f64; 3], random: &mut TickRandom) -> impl Iterator<Item = [i32; 3]> {
-    let [x, y, z] = block_of(feet);
-    (0..TRIES).map(move |_| {
-        let side = random.next_between(-SHORE, SHORE);
-        let across = random.next_between(-SHORE, SHORE);
-        [x + side, y - 1 - random.next_between(-1, 1), z + across]
-    })
 }
 
 impl Way {
@@ -48,7 +38,7 @@ impl Way {
         wanted: Option<Wanted>,
         senses: &MobSenses<'_>,
         world: &mut dyn MobWorld,
-        random: &mut TickRandom,
+        body: &mut Body,
     ) {
         let wet = world.water(block_of(senses.feet));
         if !wet && !senses.on_ground {
@@ -74,7 +64,8 @@ impl Way {
             }
             Some(_) => return self.stop(),
             None if self.path.is_none() && self.dry % LOOKS_EVERY == 1 => {
-                (shore(senses.feet, random).find(|&b| world.water(b)), 1.0)
+                let mut near = (0..TRIES).map(|_| body.block_near(SHORE));
+                (near.find(|&b| world.water(b)), 1.0)
             }
             None => return,
         };

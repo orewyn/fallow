@@ -1,5 +1,7 @@
 //! The score of a function: its cognitive complexity.
 
+use std::mem::discriminant;
+
 use syn::visit::{self, Visit};
 use syn::{BinOp, Block, Expr, ImplItemFn, ItemFn, Signature, TraitItemFn};
 
@@ -134,16 +136,10 @@ impl<'ast> Visit<'ast> for Score {
 
     fn visit_expr_binary(&mut self, e: &'ast syn::ExprBinary) {
         // `a && b && c` is `(a && b) && c`: only the start of the run counts.
-        let continues = matches!(&*e.left, Expr::Binary(left) if same_logic(&left.op, &e.op));
         let logic = matches!(e.op, BinOp::And(_) | BinOp::Or(_));
+        let op = discriminant(&e.op);
+        let continues = matches!(&*e.left, Expr::Binary(left) if discriminant(&left.op) == op);
         self.total += usize::from(logic && !continues);
         visit::visit_expr_binary(self, e);
     }
-}
-
-fn same_logic(a: &BinOp, b: &BinOp) -> bool {
-    matches!(
-        (a, b),
-        (BinOp::And(_), BinOp::And(_)) | (BinOp::Or(_), BinOp::Or(_))
-    )
 }

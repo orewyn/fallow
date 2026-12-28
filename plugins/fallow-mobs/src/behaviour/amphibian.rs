@@ -226,7 +226,7 @@ impl MobMind for AmphibianMind {
         action.attack = bites.then_some(MobAttack::Bite);
         action.mate = self.body.mate.take();
         let wanted = self.body.wanted.take();
-        self.way.plan(wanted, &senses, world, &mut self.body.random);
+        self.way.plan(wanted, &senses, world, &mut self.body);
         let walks = self.way.steer(&senses, wet, &mut action);
         let eye_y = senses.feet[1] + f64::from(senses.size[2]);
         let (yaw, head) = self

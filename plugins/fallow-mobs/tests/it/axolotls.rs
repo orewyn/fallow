@@ -2,19 +2,11 @@
 
 use orewyn::test::prelude::*;
 
-/// `alice` on the arena.
-fn arena() -> Scenario {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
-        .player("alice")
-        .watch_entities("alice")
-}
+use crate::instance::watched;
 
 /// A stone tank east of the player with water from x 5 to 9, and an axolotl in it.
 fn tank() -> Scenario {
-    arena()
+    watched()
         .console(1, "fill 4 64 -2 10 66 2 minecraft:stone")
         .console(1, "fill 5 64 -1 9 66 1 minecraft:water")
         .console(3, "summon minecraft:axolotl 5.5 64 0.5")
@@ -58,7 +50,7 @@ fn a_hurt_axolotl_plays_dead_and_heals() {
     let hit =
         |damage| format!("execute as @e[type=axolotl] run damage @s {damage} minecraft:mob_attack");
     // orewyn has no `/damage`: fallow's does it.
-    let mut scenario = arena()
+    let mut scenario = watched()
         .sibling("fallow-commands")
         .console(1, "fill 4 64 -3 15 64 3 minecraft:stone")
         .console(1, "fill 5 64 -2 14 64 2 minecraft:water");
@@ -111,7 +103,7 @@ fn a_player_who_kills_what_an_axolotl_fought_gets_regeneration() {
 
 #[test]
 fn an_axolotl_that_is_fed_has_a_baby_with_one_in_love() {
-    arena()
+    watched()
         .console(1, "gamemode survival alice")
         .console(2, "give alice minecraft:tropical_fish_bucket")
         .console(3, "summon minecraft:axolotl 4.5 64 0.5 {InLove:600}")

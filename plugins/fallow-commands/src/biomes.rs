@@ -7,6 +7,7 @@ use orewyn::prelude::*;
 use orewyn::vanilla_data;
 
 use crate::blocks::{Area, check_size, namespaced};
+use crate::loaded::not_loaded;
 
 /// Where vanilla's biome tags are.
 const TAGS: &str = "data/minecraft/tags/worldgen/biome";
@@ -77,7 +78,7 @@ pub fn fill_biome(ctx: &mut Ctx, world: &str, what: BiomeFill<'_>) -> Result<(us
     let mut changes = Vec::new();
     for (at, old) in positions.into_iter().zip(old) {
         let Some(old) = old else {
-            return Err(Error::from(String::from("That position is not loaded")));
+            return Err(not_loaded());
         };
         if old != biome && only.as_ref().is_none_or(|only| only.contains(&old)) {
             changes.push((at, biome));

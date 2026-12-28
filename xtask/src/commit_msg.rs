@@ -23,12 +23,12 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     if subject.starts_with("Merge ") {
         return Ok(());
     }
-    let kind = kind(subject);
-    ensure!(
-        kind.is_some(),
-        "the subject {subject:?} is not a conventional commit, such as `feat(api): add paging`"
-    );
-    if kind == Some("fix") {
+    let kind = kind(subject).with_context(|| {
+        format!(
+            "the subject {subject:?} is not a conventional commit, such as `feat(api): add paging`"
+        )
+    })?;
+    if kind == "fix" {
         ensure!(
             changes_a_test(&staged_diff()?),
             "a fix commit carries a regression test that fails without the fix"

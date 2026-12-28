@@ -168,9 +168,9 @@ impl Sleep {
         if old.is_some_and(|p| p.block == block && Some(&p.world) == here) {
             return Ok(());
         }
-        // ponytail: looks south and level after the respawn. Upgrade path: keep the look of
-        // the player who clicked, as vanilla does.
-        ctx.set_respawn_point(player, world, block, Rotation::default(), false)?;
+        // The player wakes up facing as they did here, level, as with orewyn's beds.
+        let facing = Rotation::new(ctx.rotation(player)?.yaw, 0.0);
+        ctx.set_respawn_point(player, world, block, facing, false)?;
         if ctx.dimension(world)? == "minecraft:the_nether" {
             // Only an anchor sets a point there.
             self.anchor_sound(ctx, player, block, "set_spawn")?;
