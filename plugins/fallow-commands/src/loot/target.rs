@@ -123,7 +123,7 @@ fn replace(
         return Ok(None);
     };
     let count = count.map_or(items.len(), |c| c as usize);
-    let changes: Vec<(u16, Option<Item>)> = (first..)
+    let changes: Vec<(u16, Option<Item>)> = (first..u16::MAX)
         .take(count)
         .enumerate()
         .filter(|&(_, number)| holder.has(number))

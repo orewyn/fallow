@@ -148,19 +148,19 @@ loot_commands! {
         (to: BlockPos, slot: &str, table: &str, pos: BlockPos, tool: Option<&str>)
         => LootTarget::ReplaceBlock { at: to, slot: slot.into(), count: None },
         LootSource::Fish { table: table.into(), at: pos, tool: tool.map(Into::into) };
-    block_count_table "loot replace block <to:block_pos> <slot:slot> <count:int(0..99)> loot <table:id>"
+    block_count_table "loot replace block <to:block_pos> <slot:slot> <count:int(0..2147483647)> loot <table:id>"
         (to: BlockPos, slot: &str, number: i64, table: &str)
         => LootTarget::ReplaceBlock { at: to, slot: slot.into(), count: count(number) },
         LootSource::Table(table.into());
-    block_count_kill "loot replace block <to:block_pos> <slot:slot> <count:int(0..99)> kill <target:entity>"
+    block_count_kill "loot replace block <to:block_pos> <slot:slot> <count:int(0..2147483647)> kill <target:entity>"
         (to: BlockPos, slot: &str, number: i64, target: Entity)
         => LootTarget::ReplaceBlock { at: to, slot: slot.into(), count: count(number) },
         LootSource::Kill(target);
-    block_count_mine "loot replace block <to:block_pos> <slot:slot> <count:int(0..99)> mine <pos:block_pos> [tool:text]"
+    block_count_mine "loot replace block <to:block_pos> <slot:slot> <count:int(0..2147483647)> mine <pos:block_pos> [tool:text]"
         (to: BlockPos, slot: &str, number: i64, pos: BlockPos, tool: Option<&str>)
         => LootTarget::ReplaceBlock { at: to, slot: slot.into(), count: count(number) },
         LootSource::Mine { at: pos, tool: tool.map(Into::into) };
-    block_count_fish "loot replace block <to:block_pos> <slot:slot> <count:int(0..99)> fish <table:id> <pos:block_pos> [tool:text]"
+    block_count_fish "loot replace block <to:block_pos> <slot:slot> <count:int(0..2147483647)> fish <table:id> <pos:block_pos> [tool:text]"
         (to: BlockPos, slot: &str, number: i64, table: &str, pos: BlockPos, tool: Option<&str>)
         => LootTarget::ReplaceBlock { at: to, slot: slot.into(), count: count(number) },
         LootSource::Fish { table: table.into(), at: pos, tool: tool.map(Into::into) };
@@ -180,19 +180,19 @@ loot_commands! {
         (targets: Vec<Entity>, slot: &str, table: &str, pos: BlockPos, tool: Option<&str>)
         => LootTarget::ReplaceEntity { targets, slot: slot.into(), count: None },
         LootSource::Fish { table: table.into(), at: pos, tool: tool.map(Into::into) };
-    entity_count_table "loot replace entity <targets:entities> <slot:slot> <count:int(0..99)> loot <table:id>"
+    entity_count_table "loot replace entity <targets:entities> <slot:slot> <count:int(0..2147483647)> loot <table:id>"
         (targets: Vec<Entity>, slot: &str, number: i64, table: &str)
         => LootTarget::ReplaceEntity { targets, slot: slot.into(), count: count(number) },
         LootSource::Table(table.into());
-    entity_count_kill "loot replace entity <targets:entities> <slot:slot> <count:int(0..99)> kill <target:entity>"
+    entity_count_kill "loot replace entity <targets:entities> <slot:slot> <count:int(0..2147483647)> kill <target:entity>"
         (targets: Vec<Entity>, slot: &str, number: i64, target: Entity)
         => LootTarget::ReplaceEntity { targets, slot: slot.into(), count: count(number) },
         LootSource::Kill(target);
-    entity_count_mine "loot replace entity <targets:entities> <slot:slot> <count:int(0..99)> mine <pos:block_pos> [tool:text]"
+    entity_count_mine "loot replace entity <targets:entities> <slot:slot> <count:int(0..2147483647)> mine <pos:block_pos> [tool:text]"
         (targets: Vec<Entity>, slot: &str, number: i64, pos: BlockPos, tool: Option<&str>)
         => LootTarget::ReplaceEntity { targets, slot: slot.into(), count: count(number) },
         LootSource::Mine { at: pos, tool: tool.map(Into::into) };
-    entity_count_fish "loot replace entity <targets:entities> <slot:slot> <count:int(0..99)> fish <table:id> <pos:block_pos> [tool:text]"
+    entity_count_fish "loot replace entity <targets:entities> <slot:slot> <count:int(0..2147483647)> fish <table:id> <pos:block_pos> [tool:text]"
         (targets: Vec<Entity>, slot: &str, number: i64, table: &str, pos: BlockPos, tool: Option<&str>)
         => LootTarget::ReplaceEntity { targets, slot: slot.into(), count: count(number) },
         LootSource::Fish { table: table.into(), at: pos, tool: tool.map(Into::into) };
