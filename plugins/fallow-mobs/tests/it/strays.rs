@@ -37,8 +37,8 @@ fn an_ocelot_appears_in_a_jungle() {
         // `/fillbiome` is a command of the part `fallow-commands`.
         .sibling("fallow-commands")
         .console(2, "tp alice 200.5 100 200.5")
-        .console(100, "gamerule max_block_modifications 1000000")
-        .console(100, "fillbiome 160 60 160 239 67 239 minecraft:jungle")
+        // Few enough layers for the most blocks that one command changes.
+        .console(100, "fillbiome 160 60 160 239 64 239 minecraft:jungle")
         .console(100, "fill 160 63 160 239 63 239 minecraft:grass_block")
         .steps(5_000)
         .assert(|view| {
