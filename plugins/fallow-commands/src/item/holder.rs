@@ -90,19 +90,19 @@ fn window(number: u16, held: u8) -> Option<u8> {
 }
 
 /// Whether the entity is a mob with one of the slots, whose equipment can be read.
-pub(super) fn wears(entity: &Entity, wanted: &[u16]) -> bool {
+pub(crate) fn wears(entity: &Entity, wanted: &[u16]) -> bool {
     entity.player.is_none() && !bare(&entity.kind) && wanted.iter().any(|&n| worn_at(n).is_some())
 }
 
 /// Which side of the command a place is on, which its errors say.
 #[derive(Clone, Copy)]
-pub(super) enum Side {
+pub(crate) enum Side {
     Source,
     Target,
 }
 
 /// One thing with slots, and what they held when the command ran.
-pub(super) enum Holder {
+pub(crate) enum Holder {
     Block {
         world: WorldHandle,
         at: BlockPos,
@@ -125,7 +125,7 @@ pub(super) enum Holder {
 
 impl Holder {
     /// The holders at a place. `read` is the equipment of mobs, by UUID.
-    pub(super) fn of(
+    pub(crate) fn of(
         ctx: &mut Ctx,
         world: WorldHandle,
         place: &ItemPlace,
@@ -177,7 +177,7 @@ impl Holder {
     }
 
     /// Whether it has the slot with the number `number`.
-    pub(super) fn has(&self, number: u16) -> bool {
+    pub(crate) fn has(&self, number: u16) -> bool {
         match self {
             Self::Block { size, .. } => number < u16::from(*size),
             Self::Player { selected, .. } => window(number, *selected).is_some(),
@@ -186,7 +186,7 @@ impl Holder {
     }
 
     /// What the slot holds.
-    pub(super) fn get(&self, number: u16) -> Option<Item> {
+    pub(crate) fn get(&self, number: u16) -> Option<Item> {
         let at =
             |held: &[(u8, Item)], slot: u8| held.iter().find(|h| h.0 == slot).map(|h| h.1.clone());
         match self {
@@ -200,7 +200,7 @@ impl Holder {
     }
 
     /// Changes slots that it has; `None` empties one.
-    pub(super) fn put(&self, ctx: &mut Ctx, changes: &[(u16, Option<Item>)]) -> Result<(), Error> {
+    pub(crate) fn put(&self, ctx: &mut Ctx, changes: &[(u16, Option<Item>)]) -> Result<(), Error> {
         match self {
             Self::Block { world, at, .. } => {
                 let slots: Vec<_> = changes

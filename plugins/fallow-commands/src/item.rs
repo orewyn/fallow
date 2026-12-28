@@ -1,15 +1,17 @@
-//! `/item replace` and `/item modify`, with vanilla's slot names and messages.
+//! `/item replace`, `fill`, `override` and `modify`, with vanilla's slot names and messages.
 
-mod holder;
+pub(crate) mod holder;
 mod nbt;
-mod said;
-mod slots;
+pub(crate) mod said;
+pub(crate) mod slots;
 
 use alloc::format;
 
 use orewyn::cmd::Entity;
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
+
+pub use slots::ItemSpread;
 
 use holder::{Holder, Side};
 
@@ -34,10 +36,12 @@ pub struct ItemSlots {
 /// What happens to the slots.
 #[derive(Debug, Clone)]
 pub enum ItemChange {
-    /// `replace ... with`: the first slot takes the item.
-    With(Item),
-    /// `replace ... from`: the slots take what the source slots hold, one after the other.
+    /// `... with`: the slots take the one item.
+    With(Item, ItemSpread),
+    /// `... from`: the slots take what the source slots hold, one after the other.
     From {
+        /// How the copies go over the slots.
+        spread: ItemSpread,
         /// The slots that are copied.
         source: ItemSlots,
         /// The ID of an item modifier that changes each copy.
@@ -80,8 +84,10 @@ impl ItemJob {
     pub fn new(ctx: &mut Ctx, request: ItemRequest) -> Result<Self, Error> {
         let wanted = slots::parse(&request.target.name)?;
         let read_from = match &request.change {
-            ItemChange::With(_) => None,
-            ItemChange::From { source, modifier } => {
+            ItemChange::With(..) => None,
+            ItemChange::From {
+                source, modifier, ..
+            } => {
                 if let Some(modifier) = modifier {
                     check_modifier(ctx, &request.world, modifier)?;
                 }
@@ -134,10 +140,10 @@ impl ItemJob {
         let request = &self.request;
         let world = ctx.world(&request.world)?;
         let copies = match &request.change {
-            ItemChange::With(item) => Vec::from([Some(item.clone())]),
-            ItemChange::From { source, modifier } => {
-                self.copies(ctx, world, source, modifier.as_deref())?
-            }
+            ItemChange::With(item, _) => Vec::from([Some(item.clone())]),
+            ItemChange::From {
+                source, modifier, ..
+            } => self.copies(ctx, world, source, modifier.as_deref())?,
             ItemChange::Modify(_) => Vec::new(),
         };
         let wanted = slots::parse(&request.target.name)?;
@@ -155,7 +161,9 @@ impl ItemJob {
                     }
                     changes
                 }
-                _ => found.zip(copies.iter().cloned()).collect(),
+                ItemChange::With(_, spread) | ItemChange::From { spread, .. } => {
+                    spread.over(found, &copies)
+                }
             };
             target.put(ctx, &changes)?;
             counts.push(changes.len());

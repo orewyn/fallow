@@ -18,6 +18,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/clone` | `/clone [from <dimension>] <begin> <end> [to <dimension>] <destination> [strict] [replace\|masked\|filtered <filter>] [force\|move\|normal]` |
 | `fallow:commands/damage` | `/damage <target> <amount> [type [at <pos>\|by <entity> [from <cause>]]]` |
 | `fallow:commands/kill` | `/kill [targets]` |
+| `fallow:commands/loot` | `/loot give <players>\|insert <pos>\|spawn <pos>\|replace block <pos> <slot> [count]\|replace entity <targets> <slot> [count]`, then `loot <table>\|kill <target>\|mine <pos> [tool\|mainhand\|offhand]\|fish <table> <pos> [tool\|mainhand\|offhand]` |
 | `fallow:commands/defaultgamemode` | `/defaultgamemode <mode>`, until the instance stops |
 | `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
 | `fallow:commands/effect` | `/effect give\|clear` |
@@ -28,7 +29,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/gamemode` | `/gamemode <mode> [players]` |
 | `fallow:commands/give` | `/give <players> <item> [count]` |
 | `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
-| `fallow:commands/item` | `/item replace block <pos>\|entity <targets> <slot> with <item> [count]`, `/item replace ... from block <pos>\|entity <sources> <slot> [modifier]`, `/item modify block <pos>\|entity <targets> <slot> <modifier>` |
+| `fallow:commands/item` | `/item replace\|fill\|override block <pos>\|entity <targets> <slot> with <item> [count]`, `/item replace\|fill\|override ... from block <pos>\|entity <sources> <slot> [modifier]`, `/item modify block <pos>\|entity <targets> <slot> <modifier>` |
 | `fallow:commands/me` | `/me <action>` |
 | `fallow:commands/msg` | `/msg`, `/tell`, `/w <players> <message>` |
 | `fallow:commands/rotate` | `/rotate <target> <yaw> <pitch>\|facing <pos>\|facing entity <entity> [feet\|eyes]` |
@@ -112,9 +113,14 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/clone` takes the IDs of orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
 - `/clone` does not copy the block ticks that still wait, such as that of a repeater on its way ([orewyn#2086](https://github.com/orewyn/orewyn/issues/2086)). It writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
 
-- `/item` has no `fill` or `override`, and takes a slot name of vanilla, not a slot source of a data pack, and the ID of an item modifier, not one written out.
+- `/item` takes a slot name of vanilla, not a slot source of a data pack, and the ID of an item modifier, not one written out.
 - `/item` reaches the hotbar, inventory, hands and armor of a player, the hands and armor of a mob or armor stand, and the slots of a container block. It says that the target does not have the others: the ender chest, cursor and crafting grid, `armor.body`, `saddle`, the inventory of a villager or horse, and the slots of an item frame or a minecart ([orewyn#2425](https://github.com/orewyn/orewyn/issues/2425)).
 - `/item` reads the items of a mob a tick later, so the answer of a command that copies from a mob or changes one with `modify` goes to the player who typed it, and to the log instead of the console or RCON ([orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
+
+- `/loot loot` and `/loot fish` take the ID of a table, not one written out, and the client does not complete the tool of `mine` and `fish`.
+- `/loot` does not know whether a mob burns, so a burning one drops raw meat. It reads a sheep, slime or magma cube a tick later, so the answer of `/loot ... kill` for one of them goes to the player who typed it, and to the log instead of the console or RCON ([orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)). The same holds for `mainhand` and `offhand` of a mob.
+- `/loot ... mine` leaves out what a block entity holds, such as the contents of a shulker box.
+- `/loot` names a mob or block in its errors by its ID, and drops at the feet what a player given loot has no room for.
 
 - `/msg` reaches players of this instance only.
 

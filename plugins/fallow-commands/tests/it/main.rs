@@ -6,6 +6,7 @@ mod commands;
 mod experience;
 mod harm;
 mod item;
+mod loot;
 mod random;
 mod rotate;
 mod spawn;

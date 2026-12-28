@@ -4,10 +4,37 @@ use alloc::format;
 
 use orewyn::prelude::*;
 
+/// How the items of a command go over the slots that it names, at each target anew.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ItemSpread {
+    /// `replace`: each item once, and the slots that are left keep what they hold.
+    Replace,
+    /// `fill`: the items again and again, until every slot has one.
+    Fill,
+    /// `override`: each item once, and the slots that are left are emptied.
+    Override,
+}
+
+impl ItemSpread {
+    /// What each of the `slots` gets. `items` has at least one, which can be empty.
+    pub(super) fn over(
+        self,
+        slots: impl Iterator<Item = u16>,
+        items: &[Option<Item>],
+    ) -> Vec<(u16, Option<Item>)> {
+        let items = items.iter().cloned();
+        match self {
+            Self::Replace => slots.zip(items).collect(),
+            Self::Fill => slots.zip(items.cycle()).collect(),
+            Self::Override => slots.zip(items.chain(core::iter::repeat(None))).collect(),
+        }
+    }
+}
+
 /// The number of the slot that a mob or a player holds in the main hand.
-pub(super) const MAIN_HAND: u16 = 98;
+pub(crate) const MAIN_HAND: u16 = 98;
 /// The off hand.
-pub(super) const OFF_HAND: u16 = 99;
+pub(crate) const OFF_HAND: u16 = 99;
 /// The boots; the leggings, chestplate and helmet follow.
 pub(super) const FEET: u16 = 100;
 /// The helmet.
@@ -47,7 +74,7 @@ const RANGES: [(&str, u16, u16); 7] = [
 /// # Errors
 ///
 /// When vanilla has no slot of this name.
-pub(super) fn parse(name: &str) -> Result<Vec<u16>, Error> {
+pub(crate) fn parse(name: &str) -> Result<Vec<u16>, Error> {
     if let Some(&(_, slot)) = SINGLE.iter().find(|s| s.0 == name) {
         return Ok(Vec::from([slot]));
     }
