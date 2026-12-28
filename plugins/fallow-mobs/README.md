@@ -7,9 +7,17 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A horse, donkey or mule is [tamed by riding](#horses-donkeys-and-mules). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
+
+## Horses, donkeys and mules
+
+- A wild one throws its rider off and runs about until it gives in. Each throw makes it likelier to give in the next time, and it always does by the twentieth.
+- A tamed one takes a saddle, and the rider who steers moves it at its own speed and jump. orewyn sets a move that is faster back.
+- A new horse has a speed, jump and health of its own. Every donkey and mule has one speed and jump.
+- A horse wears horse armor. A donkey or mule takes a chest of 15 slots.
+- Golden apples and golden carrots put a tamed one in love. Two horses have a foal, two donkeys have a foal, and a horse and a donkey have a mule. A mule has none. A foal is wild, and its speed, jump and health are about the mean of its parents'.
 
 ## Run the plugin
 
@@ -66,7 +74,7 @@ Not as in orewyn:
 
 ## Which mobs appear
 
-A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal, in the spawn cycle and in new chunks. An animal that the plugin does not run, such as a horse, appears and stands still. No monster appears by itself ([#10](https://github.com/orewyn/fallow/issues/10)). The lists name vanilla's biomes, so a biome of a data pack gets no animals.
+A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal, in the spawn cycle and in new chunks. An animal that the plugin does not run, such as a llama, appears and stands still. No monster appears by itself ([#10](https://github.com/orewyn/fallow/issues/10)). The lists name vanilla's biomes, so a biome of a data pack gets no animals.
 
 ## Turn one mob off
 
@@ -77,7 +85,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `glow_squid`, `goat`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
+The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `donkey`, `glow_squid`, `goat`, `horse`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
 
 ## Use the behaviours in your plugin
 
@@ -91,7 +99,7 @@ const GOLD_PIG: Kind = Kind::Walks(Animal {
 });
 ```
 
-`mob_types` or `Kind::mob_type` answers `types`, `spawn_lists` answers `spawns` and `Kind::mind` gives each mob its mind. A plugin with wolves also passes each batch through `call_packs` before the minds choose, or a hurt wolf calls no other. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin. Its pigs appear where vanilla's do, as it keeps only them in the lists.
+`mob_types` or `Kind::mob_type` answers `types`, `spawn_lists` answers `spawns` and `Kind::mind` gives each mob its mind. A plugin with horses or their kin passes each batch through `settle_mounts` before the minds choose, or a tamed one can have a foal with a wild one. A plugin with wolves also passes each batch through `call_packs` before the minds choose, or a hurt wolf calls no other. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin. Its pigs appear where vanilla's do, as it keeps only them in the lists.
 
 Each `MobType` carries its `MobRules`. `BREEDING`, `GRAZING`, `shearing` and `laying` are the rules of vanilla, so you can change one and keep the rest. These pigs have babies that are grown after one minute:
 
@@ -109,6 +117,10 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 
 ## What is missing
 
+- Food raises no temper of a wild horse, heals no mount and speeds no foal but golden apples and carrots. A restart or a reload of the plugin forgets the temper.
+- A wild horse fed a golden apple shows hearts, and has no foal.
+- A wild one does not rear, and no mount stands up on its hind legs.
+- Llamas, camels, skeleton and zombie horses stand still.
 - A polar bear sees its targets through walls.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - Stray cats of villages and wild ocelots do not appear by themselves.

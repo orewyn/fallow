@@ -17,6 +17,7 @@ mod family;
 mod graze;
 mod guard;
 mod hare;
+mod steed;
 
 const ANIMAL: Animal = Animal {
     health: Some(10.0),

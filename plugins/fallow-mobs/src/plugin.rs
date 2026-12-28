@@ -9,7 +9,7 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{Kind, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{Kind, call_packs, mob_types, morning_gifts, settle_mounts, spawn_lists};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
@@ -139,6 +139,7 @@ impl Mobs {
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
+        settle_mounts(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
@@ -179,9 +180,12 @@ switches!(
     Chicken = "fallow:mobs/chicken",
     Cod = "fallow:mobs/cod",
     Cow = "fallow:mobs/cow",
+    Donkey = "fallow:mobs/donkey",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
+    Horse = "fallow:mobs/horse",
     Mooshroom = "fallow:mobs/mooshroom",
+    Mule = "fallow:mobs/mule",
     Ocelot = "fallow:mobs/ocelot",
     Pig = "fallow:mobs/pig",
     PolarBear = "fallow:mobs/polar_bear",

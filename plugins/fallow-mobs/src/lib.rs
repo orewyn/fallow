@@ -28,9 +28,12 @@ orewyn::export!(
     plugin::Chicken,
     plugin::Cod,
     plugin::Cow,
+    plugin::Donkey,
     plugin::GlowSquid,
     plugin::Goat,
+    plugin::Horse,
     plugin::Mooshroom,
+    plugin::Mule,
     plugin::Ocelot,
     plugin::Pig,
     plugin::PolarBear,
@@ -53,12 +56,12 @@ mod spawns;
 mod trade;
 
 pub use animals::{
-    ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
-    WOLF,
+    ARMADILLO, BEE, CAT, CHICKEN, COW, DONKEY, GOAT, HORSE, MOOSHROOM, MULE, OCELOT, PIG,
+    POLAR_BEAR, RABBIT, SHEEP, WOLF,
 };
 pub use behaviour::{
-    Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, Tames, call_packs,
-    morning_gifts,
+    Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, Steed, Tames, call_packs,
+    morning_gifts, settle_mounts,
 };
 pub use kinds::{KINDS, Kind, mob_types};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};

@@ -8,10 +8,12 @@ use crate::behaviour::{Animal, Fights, Guard, Hare};
 
 mod bee;
 mod cat;
+mod equine;
 mod wolf;
 
 pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
+pub use equine::{DONKEY, HORSE, MULE};
 pub use wolf::WOLF;
 
 /// An armadillo. It rolls up when scared and sheds a scute now and then.

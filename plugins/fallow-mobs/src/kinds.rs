@@ -4,14 +4,18 @@ use alloc::boxed::Box;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
+use orewyn::chunks::mobs::{MobMind, MobRules, MobType, Mount};
 
 use crate::animals::{
-    ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
-    WOLF,
+    ARMADILLO, BEE, CAT, CHICKEN, COW, DONKEY, GOAT, HORSE, MOOSHROOM, MULE, OCELOT, PIG,
+    POLAR_BEAR, RABBIT, SHEEP, WOLF,
 };
-use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
+use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind, Steed, steed_mind};
 use crate::rules::{self, SHEARED};
+
+/// The item that saddles a mount, and what a mount of no values of its own moves and jumps at.
+const SADDLE: &str = "minecraft:saddle";
+const MOUNT_PACE: (f64, f64) = (0.225, 0.7);
 
 /// The `max_health` of a fish, a squid and a bat.
 const FISH_HEALTH: f32 = 3.0;
@@ -33,11 +37,13 @@ pub enum Kind {
     Squid,
     /// A bat.
     Flits,
+    /// A horse, donkey or mule: an animal that is tamed by riding.
+    Rides(Steed),
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 20] = [
+pub const KINDS: [(&str, Kind); 23] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
@@ -45,9 +51,12 @@ pub const KINDS: [(&str, Kind); 20] = [
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish),
     ("cow", Kind::Walks(COW)),
+    ("donkey", Kind::Rides(DONKEY)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
+    ("horse", Kind::Rides(HORSE)),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
+    ("mule", Kind::Rides(MULE)),
     ("ocelot", Kind::Walks(OCELOT)),
     ("pig", Kind::Walks(PIG)),
     ("polar_bear", Kind::Walks(POLAR_BEAR)),
@@ -78,6 +87,7 @@ impl Kind {
             Self::Fish => Box::new(FishMind::new(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
+            Self::Rides(mount) => steed_mind(mount, seed),
         }
     }
 
@@ -86,6 +96,9 @@ impl Kind {
     #[must_use]
     pub fn mob_type(self, name: &str) -> MobType {
         let kind = name.to_string();
+        if let Self::Rides(mount) = self {
+            return mount_type(mount, name);
+        }
         let Self::Walks(animal) = self else {
             let health = match self {
                 Self::Fish => FISH_HEALTH,
@@ -113,6 +126,35 @@ impl Kind {
             forages,
             ..MobType::default()
         }
+    }
+}
+
+/// What a mob provider answers for the type `name` of a mount.
+fn mount_type(of: Steed, name: &str) -> MobType {
+    let (speed, jump) = of.pace.unwrap_or(MOUNT_PACE);
+    let strings = |items: &[&str]| items.iter().map(ToString::to_string).collect();
+    MobType {
+        kind: name.to_string(),
+        eats: strings(of.animal.feeds),
+        health: of.animal.health.map(|most| (most, most)),
+        rules: MobRules {
+            breeding: (!of.crosses.is_empty()).then_some(rules::BREEDING),
+            // A foal has no owner until a rider tames it.
+            wild_young: true,
+            ..MobRules::default()
+        },
+        leashes: true,
+        mount: Some(Mount {
+            seats: 1,
+            saddle: Some(SADDLE.to_string()),
+            speed,
+            jump,
+            breaks_in: true,
+            wears: strings(of.wears),
+            chest: of.chest,
+            ..Mount::default()
+        }),
+        ..MobType::default()
     }
 }
 

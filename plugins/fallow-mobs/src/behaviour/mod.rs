@@ -31,6 +31,7 @@ mod panic;
 mod pollinate;
 mod sit;
 mod squid;
+mod steed;
 mod stroll;
 mod tempt;
 #[cfg(test)]
@@ -44,6 +45,8 @@ pub use guard::Guard;
 pub use mind::Mind;
 pub use pack::call_packs;
 pub use squid::SquidMind;
+pub(crate) use steed::mind as steed_mind;
+pub use steed::{Steed, settle_mounts};
 
 use body::{Body, SEEN};
 
