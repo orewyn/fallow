@@ -2,23 +2,14 @@
 
 use orewyn::test::prelude::*;
 
-use crate::commands::said;
+use crate::commands::{alice, assert_said, said, typed};
 
 /// Runs each line as alice, five steps apart, and gives the scenario and the next step.
 fn run(lines: &[&str]) -> (Scenario, u64) {
-    let mut scenario = Scenario::new()
-        .plugin_under_test()
-        .arena()
-        // `orewyn:overworld` and `orewyn:nether`; nobody is in the second.
-        .worlds(["overworld", "nether"])
-        .player("alice")
-        .operator("alice", 4);
-    let mut step = 10;
-    for line in lines {
-        scenario = scenario.at(step, "alice", Action::Command((*line).into()));
-        step += 5;
-    }
-    (scenario, step)
+    // `orewyn:overworld` and `orewyn:nether`; nobody is in the second.
+    let scenario = alice().worlds(["overworld", "nether"]);
+    let count = u64::try_from(lines.len()).unwrap_or(0);
+    (typed(scenario, 5, lines), 10 + count * 5)
 }
 
 /// Looks at each position after the lines ran.
@@ -69,34 +60,32 @@ fn a_move_takes_the_source_away_and_a_filter_picks_the_blocks() {
             [8, 101, 1],
         ],
         |said, blocks| {
-            for message in [
-                "Successfully cloned 4 block(s)",
-                "Successfully cloned 1 block(s)",
-            ] {
-                assert!(said.contains(message), "{message}: {said}");
-            }
+            assert_said(
+                said,
+                &[
+                    "Successfully cloned 4 block(s)",
+                    "Successfully cloned 1 block(s)",
+                ],
+            );
             let blocks = blocks.join(";");
-            for seen in [
-                "1,101,1 minecraft:air",
-                "1,102,1 minecraft:air",
-                "4,101,1 minecraft:stone",
-                "4,102,1 minecraft:torch",
-                "7,101,1 minecraft:air",
-                "8,101,1 minecraft:oak_planks",
-            ] {
-                assert!(blocks.contains(seen), "{seen}: {blocks}");
-            }
+            assert_said(
+                &blocks,
+                &[
+                    "1,101,1 minecraft:air",
+                    "1,102,1 minecraft:air",
+                    "4,101,1 minecraft:stone",
+                    "4,102,1 minecraft:torch",
+                    "7,101,1 minecraft:air",
+                    "8,101,1 minecraft:oak_planks",
+                ],
+            );
         },
     );
 }
 
 #[test]
 fn a_chest_keeps_its_items_when_it_is_moved_from_the_console() {
-    let scenario = Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .player("alice")
-        .operator("alice", 4)
+    let scenario = alice()
         .at(
             10,
             "alice",
@@ -135,27 +124,23 @@ fn a_clone_that_cannot_be_done_says_why() {
         "clone 1 101 1 2 101 1 1 103 1",
     ]);
     scenario.steps(step + 10).assert(|view| {
-        let said = said(view, "alice");
-        for message in [
-            "The source and destination areas cannot overlap",
-            "No blocks were cloned",
-            "Incorrect argument for command",
-            "That position is not loaded",
-            "Unknown dimension 'nowhere'",
-            "Too many blocks in the specified area (maximum 1, but specified 2)",
-        ] {
-            assert!(said.contains(message), "{message}: {said}");
-        }
+        assert_said(
+            &said(view, "alice"),
+            &[
+                "The source and destination areas cannot overlap",
+                "No blocks were cloned",
+                "Incorrect argument for command",
+                "That position is not loaded",
+                "Unknown dimension 'nowhere'",
+                "Too many blocks in the specified area (maximum 1, but specified 2)",
+            ],
+        );
     });
 }
 
 #[test]
 fn two_large_clones_in_one_tick_lose_nothing() {
-    let mut scenario = Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .player("alice")
-        .operator("alice", 4)
+    let mut scenario = alice()
         .console(10, "fill 0 101 0 39 110 24 stone")
         // Slabs are no full cube, so a move clears them before it writes.
         .console(15, "fill 0 121 0 39 130 29 oak_slab")
@@ -167,8 +152,9 @@ fn two_large_clones_in_one_tick_lose_nothing() {
         .observe_block(45, "alice", 39, 170, 29);
     scenario.steps(55).assert(|view| {
         let blocks = view.blocks("alice").join(";");
-        for seen in ["0,121,0 minecraft:air", "39,170,29 minecraft:oak_slab"] {
-            assert!(blocks.contains(seen), "{seen}: {blocks}");
-        }
+        assert_said(
+            &blocks,
+            &["0,121,0 minecraft:air", "39,170,29 minecraft:oak_slab"],
+        );
     });
 }

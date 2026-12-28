@@ -7,6 +7,7 @@ use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
 use super::{LootRequest, LootSource};
+use crate::common::full_id;
 use crate::item::holder::{self, Holder, Side};
 use crate::item::{ItemPlace, slots};
 use crate::loaded::not_loaded;
@@ -83,15 +84,6 @@ fn held(
     Ok(holder.get(slot))
 }
 
-/// `id` with its namespace.
-fn full(id: &str) -> String {
-    if id.contains(':') {
-        id.into()
-    } else {
-        format!("minecraft:{id}")
-    }
-}
-
 /// The table of a block state. A block on a wall drops as the one on the ground does.
 fn block_table(state: &str) -> String {
     let block = state.split('[').next().unwrap_or(state);
@@ -121,7 +113,7 @@ pub(super) fn roll(
     let executor = request.executor.as_ref();
     match &request.source {
         LootSource::Table(table) => {
-            let table = full(table);
+            let table = full_id(table);
             let context = LootContext {
                 at: Some(request.at),
                 ..LootContext::default()
@@ -157,7 +149,7 @@ pub(super) fn roll(
         }
         LootSource::Fish { table, at, tool } => {
             let tool = held(ctx, world, executor, tool.as_deref(), data)?;
-            let table = full(table);
+            let table = full_id(table);
             let items = ctx
                 .roll_fishing(world, &table, tool.as_ref(), 0, false, center(*at))
                 .map_err(|why| missing(why, unknown(&table)))?;

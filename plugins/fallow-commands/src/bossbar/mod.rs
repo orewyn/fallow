@@ -12,6 +12,7 @@ use orewyn::prelude::*;
 
 pub use set::BarSetting;
 
+use crate::common::full_id;
 use crate::kept::kept_world;
 
 /// The key of the bars of `fallow:commands/bossbar`.
@@ -104,14 +105,6 @@ impl Bars {
         let id = full_id(id);
         let found = self.bars.iter().position(|bar| bar.id == id);
         found.ok_or_else(|| Error::from(format!("No bossbar exists with the ID '{id}'")))
-    }
-}
-
-fn full_id(id: &str) -> String {
-    if id.contains(':') {
-        String::from(id)
-    } else {
-        format!("minecraft:{id}")
     }
 }
 
