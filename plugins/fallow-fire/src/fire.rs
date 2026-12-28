@@ -1,7 +1,6 @@
 //! The hooks of fire and lava.
 
 use fallow_blocks::{View, apply};
-use fallow_world_gen::biome::BiomeTemperature;
 use fallow_world_gen::running::{Data, World};
 use orewyn::blocks::Level;
 use orewyn::chunks::ticks::{Reaction, TickRandom};
@@ -65,7 +64,7 @@ impl Fire {
         if self.data.is_none() {
             match Data::load() {
                 Ok(mut data) => {
-                    climates(ctx, &mut data);
+                    data.set_climates(&fallow_blocks::climates(ctx));
                     self.data = Some(data);
                 }
                 Err(e) => ctx.warn(format!("could not read the vanilla data: {e}")),
@@ -91,21 +90,4 @@ impl Fire {
         let reaction = rule(&w, [at.x, at.y, at.z], state.0, &mut random);
         apply(ctx, level, reaction);
     }
-}
-
-/// Reads rain and humidity by the host's biome IDs, and keeps what the data files gave where it
-/// names none.
-fn climates(ctx: &mut Ctx, data: &mut Data) {
-    let rows = fallow_blocks::climates(ctx);
-    if rows.is_empty() {
-        return;
-    }
-    data.climates = rows
-        .iter()
-        .map(|c| {
-            c.precipitation
-                .then(|| BiomeTemperature::new(c.temperature, c.frozen))
-        })
-        .collect();
-    data.humid = rows.iter().map(|c| c.increased_fire_burnout).collect();
 }
