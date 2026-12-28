@@ -8,6 +8,7 @@ use orewyn::cmd::Entity;
 use orewyn::nbt_data::{Compound, DataTarget, Tag};
 use orewyn::prelude::*;
 
+use crate::common::full_id;
 use crate::loaded::check_loaded;
 
 /// One source or target of `/data`.
@@ -24,11 +25,7 @@ pub enum DataSpot {
 /// The ID of a command storage as vanilla writes it, with its namespace.
 #[must_use]
 pub fn storage_id(id: &str) -> String {
-    if id.contains(':') {
-        id.into()
-    } else {
-        format!("minecraft:{id}")
-    }
+    full_id(id)
 }
 
 impl DataSpot {

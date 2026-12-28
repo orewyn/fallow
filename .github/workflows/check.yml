@@ -1,5 +1,6 @@
-# The checks of a pull request, and of main after each merge. Lint and Tests of
-# the change decide whether a pull request can merge. Every test runs once a
+# The checks of a pull request, of the merge queue, and of main after each merge.
+# Lint and Tests of the change decide whether a pull request can merge. With a
+# merge queue the tests run there only. Every test runs once a
 # night, and when someone starts the workflow by hand.
 # Who can start a run, and why the workflow is built as it is:
 # docs/guides/github-actions.md.
@@ -10,6 +11,9 @@ on:
     branches: [main]
     # `closed` runs no job, but it ends the run that goes on: see concurrency.
     types: [opened, synchronize, reopened, closed]
+  # A merge queue waits for Result on each group that it builds.
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
   # Every test, once a night.
@@ -61,6 +65,7 @@ jobs:
       contents: read
     outputs:
       tests: ${{ steps.paths.outputs.tests }}
+      queue: ${{ steps.queue.outputs.queue }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -72,20 +77,33 @@ jobs:
         run: |
           tests=true
           case "$GITHUB_EVENT_NAME" in
-          pull_request | push)
-            # The checked out commit is the pull request merged into main, or
-            # the one commit of a squash merge.
+          pull_request | merge_group | push)
+            # The checked out commit is the pull request merged into main, its
+            # squash commit in the merge queue, or the one on main.
             tests=$(git diff --name-only --no-renames HEAD^1 HEAD | .github/scripts/needs-tests.sh)
             ;;
           esac
           echo "tests=$tests" | tee -a "$GITHUB_OUTPUT"
+      # With a merge queue, pull requests leave the tests to it. An answer that
+      # is not there counts as no queue, so the tests run.
+      - name: Ask whether main has a merge queue
+        id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" --jq '.[].type') || rules=
+          queue=false
+          if grep -qx merge_queue <<< "$rules"; then queue=true; fi
+          echo "queue=$queue" | tee -a "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
     needs: gate
-    # Every pull request, for its title and documents. Otherwise only for a
-    # change that needs tests.
-    if: needs.gate.outputs.tests == 'true' || github.event_name == 'pull_request'
+    # Every pull request and merge group, for titles and documents. Otherwise only
+    # for a change that needs tests.
+    if: >-
+      needs.gate.outputs.tests == 'true' || github.event_name == 'pull_request' ||
+      github.event_name == 'merge_group'
     concurrency: lint-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -120,8 +138,8 @@ jobs:
       # nothing to do with it. advisories.yml looks for them each day.
       - name: Dependencies
         run: |
-          # The checked out commit is the pull request merged into main.
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+          # The checked out commit is the change merged into main.
+          if [ "$GITHUB_EVENT_NAME" != push ] && [ "$GITHUB_EVENT_NAME" != schedule ] && git diff --quiet HEAD^1 HEAD -- \
             deny.toml Cargo.lock Cargo.toml '**/Cargo.toml'; then
             echo "No dependency changed."
             exit
@@ -143,7 +161,7 @@ jobs:
       - name: Format, lints and standards
         run: |
           scope=()
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then scope=(--changed); fi
+          case "$GITHUB_EVENT_NAME" in pull_request | merge_group) scope=(--changed) ;; esac
           cargo xtask check "${scope[@]}" --fast
       - name: Title of the pull request
         if: github.event_name == 'pull_request'
@@ -170,7 +188,9 @@ jobs:
   changed:
     name: Tests of the change
     needs: gate
-    if: needs.gate.outputs.tests == 'true' && github.event_name != 'schedule'
+    if: >-
+      needs.gate.outputs.tests == 'true' && github.event_name != 'schedule' &&
+      (github.event_name != 'pull_request' || needs.gate.outputs.queue != 'true')
     concurrency: changed-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -208,10 +228,10 @@ jobs:
           path: .cache/sdk
       - name: Vanilla data and the plugin tool
         run: .github/sdk.sh
-      - if: github.event_name == 'pull_request'
+      - if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         run: cargo xtask check --changed --tests
       - name: Build what the tests of a change need
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
         env:
           OREWYN_FULL_CHECK: "1"
         run: |
@@ -313,9 +333,10 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
-          jq -e '
+          jq -e --arg event "$GITHUB_EVENT_NAME" '
             .gate.outputs.tests as $tests
+            | ($event == "pull_request" and .gate.outputs.queue == "true") as $queued
             | with_entries(.value |= .result)
             | .gate == "success" and .lint == "success"
-              and (.changed == "success" or $tests == "false")
+              and (.changed == "success" or $tests == "false" or $queued)
           ' <<< "$NEEDS" || { echo "::error::A job failed, or the gate refused the run (docs/guides/github-actions.md)"; exit 1; }

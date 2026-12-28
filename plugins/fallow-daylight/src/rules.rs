@@ -3,37 +3,23 @@
 use alloc::collections::BTreeMap;
 
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::chunks::weather::Weather as Timers;
 use orewyn::prelude::*;
 
 /// Keeps the draws of the weather apart from other draws.
 const SALT: u64 = 0x5EA7;
 
-/// The weather of one world.
-struct World {
-    timers: Timers,
-    /// The weather that was last asked for, to see one that somebody else set.
-    told: Option<Weather>,
-    /// The part of a tick of day time that a slow or fast clock has collected.
-    partial: f32,
-}
-
 /// The day and the weather of the worlds that were added.
 #[derive(Default)]
 pub struct Daylight {
-    worlds: BTreeMap<String, World>,
+    /// Each with the part of a tick of day time that a slow or fast clock has collected.
+    worlds: BTreeMap<String, f32>,
 }
 
 impl Daylight {
     /// Runs the day and the weather of a world from the next tick. A world of the Nether or
     /// the End has neither, so nothing runs for it.
     pub fn add(&mut self, world: &str) {
-        let new = World {
-            timers: Timers::default(),
-            told: None,
-            partial: 0.0,
-        };
-        self.worlds.insert(world.to_string(), new);
+        self.worlds.insert(world.to_string(), 0.0);
     }
 
     /// Stops running a world.
@@ -45,12 +31,12 @@ impl Daylight {
     /// `advance_weather` hold. The day runs at the rate of the world's clock, and stands
     /// while the clock is paused.
     pub fn tick(&mut self, ctx: &mut Ctx) {
-        for (index, (name, world)) in (0_u64..).zip(&mut self.worlds) {
+        for (index, (name, partial)) in (0_u64..).zip(&mut self.worlds) {
             let Ok(handle) = ctx.world(name) else {
                 continue;
             };
             let mut random = TickRandom::new(&[SALT, index, ctx.tick()]);
-            let done = run(ctx, handle, world, &mut random);
+            let done = run(ctx, handle, partial, &mut random);
             if let Err(e) = done {
                 ctx.warn(format!("could not run the day of {name}: {e}"));
             }
@@ -61,15 +47,15 @@ impl Daylight {
 fn run(
     ctx: &mut Ctx,
     handle: WorldHandle,
-    world: &mut World,
+    partial: &mut f32,
     random: &mut TickRandom,
 ) -> Result<(), Error> {
     let dimension = ctx.dimension(handle)?;
     if dimension == "minecraft:the_nether" || dimension == "minecraft:the_end" {
         return Ok(());
     }
-    day(ctx, handle, &mut world.partial)?;
-    weather(ctx, handle, world, random)
+    day(ctx, handle, partial)?;
+    weather(ctx, handle, random)
 }
 
 fn day(ctx: &mut Ctx, world: WorldHandle, partial: &mut f32) -> Result<(), Error> {
@@ -105,35 +91,17 @@ fn advance(partial: &mut f32, clock: WorldClock) -> u64 {
     full
 }
 
-fn weather(
-    ctx: &mut Ctx,
-    handle: WorldHandle,
-    world: &mut World,
-    random: &mut TickRandom,
-) -> Result<(), Error> {
+/// One tick of the weather timers, which are saved with the world, so a restart and
+/// `/weather` keep their lengths.
+fn weather(ctx: &mut Ctx, handle: WorldHandle, random: &mut TickRandom) -> Result<(), Error> {
     if ctx.game_rule(handle, "advance_weather")? != "true" {
         return Ok(());
     }
-    let now = ctx.weather(handle)?;
-    if world.told != Some(now) {
-        // ponytail: the timers are not saved and `/weather` gives no duration, so a new one is
-        // drawn.
-        world.timers = Timers {
-            raining: now != Weather::Clear,
-            thundering: now == Weather::Thunder,
-            ..Timers::default()
-        };
-        world.told = Some(now);
-    }
-    world.timers.advance(random);
-    let next = match (world.timers.raining, world.timers.thundering) {
-        (true, true) => Weather::Thunder,
-        (true, false) => Weather::Rain,
-        (false, _) => Weather::Clear,
-    };
-    if next != now {
-        ctx.set_world_weather(handle, next, 0)?;
-        world.told = Some(next);
+    let before = ctx.weather_timers(handle)?;
+    let mut timers = before;
+    timers.advance(random);
+    if timers != before {
+        ctx.set_world_weather_timers(handle, timers)?;
     }
     Ok(())
 }

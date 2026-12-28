@@ -22,7 +22,7 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | Set up hooks | Nothing to do: any `cargo xtask check` installs them (`cargo xtask install-hooks` by hand) |
 | Lint what you changed | `cargo xtask check --changed --fast`: lints and static checks, no tests; the pre-commit hook runs it |
 | All checks | `OREWYN_FULL_CHECK=1 cargo xtask check`, run on the latest main by one thread and by no other ([below](#merging-and-main)) |
-| Merge a pull request | `cargo xtask merge <number>` |
+| Merge a pull request | `cargo xtask merge <number>`. With a merge queue, run it right after you open every pull request that is ready, without waiting for CI: it turns on merge when ready |
 | Check the workflows | `gh actions-lock --verify`, `actionlint` and `zizmor --persona pedantic .github` ([guide](docs/guides/github-actions.md#change-a-workflow)) |
 | Build | `cargo build --workspace` |
 | Build the plugins | `cargo orewyn build` (in the root: every package, in `target/orewyn/`; `fallow.wasm` holds every plugin) |
@@ -48,7 +48,7 @@ Most rules are enforced by `cargo xtask check` and the git hooks: formatting, cl
 - The code of one plugin lives in `plugins/`. It moves to `crates/` when a second plugin needs it, not before ([ADR-0012](docs/adr/ADR-0012-one-package-for-each-part.md)). `cargo xtask check` enforces it.
 - A new crate needs a reason that a module cannot meet: another compile target, a proc-macro, a binary, or a user that must not link the rest.
 - Fix a bug only after a regression test that fails because of it.
-- Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. No hook runs tests. GitHub Actions runs the lints and the tests of the change on each pull request, and the merge is refused until its `Result` check passed ([ADR-0033](docs/adr/ADR-0033-a-merge-waits-for-the-result-check.md), [guide](docs/guides/github-actions.md#a-merge-that-github-refuses)). The thread that watches main runs the full check. Run only the tests you wrote in this change, by name: never the tests of the files you changed, the full check, the workspace or a whole crate. A change to documentation or templates alone needs no local checks. The one exception: in a plugin's folder `cargo orewyn test` takes no name yet ([orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)), so it runs that plugin's tests. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
+- Conventional commits on a branch, then a pull request, squash merged with `cargo xtask merge`. Each commit passes `cargo xtask check --changed --fast`, which the pre-commit hook runs. No hook runs tests. GitHub Actions runs the lints and the test suites of the changed crates and plugins on each pull request and on each group of a merge queue, and every test once a night on main. Nothing merges until the `Result` check passed ([ADR-0033](docs/adr/ADR-0033-a-merge-waits-for-the-result-check.md), [guide](docs/guides/github-actions.md#a-merge-that-github-refuses), [merge queue](docs/guides/github-actions.md#the-merge-queue)). The thread that watches main runs the full check. Run only the tests you wrote in this change, by name: never the tests of the files you changed, the full check, the workspace or a whole crate. A change to documentation or templates alone needs no local checks. The one exception: in a plugin's folder `cargo orewyn test` takes no name yet ([orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)), so it runs that plugin's tests. A hook of agent sessions (`.claude/test-guard.sh`) refuses a wider run. Never use `--no-verify`.
 - fallow and orewyn do not overlap. Survival and vanilla gameplay behaviour belongs here. [orewyn](https://github.com/orewyn/orewyn) gives plugins the capabilities (SDK, hooks, protocol) to provide it and does not implement it itself, also when the client fixes what it does. Never add to orewyn a behaviour that fallow provides or could provide: open an orewyn issue for the capability that is missing, and build the behaviour here. If it is unclear which side something is on, open a Decision issue first.
 - Ask the owner before you change scope, acceptance criteria or the workspace layout.
 - Fail fast: if an approach does not work, stop, report the evidence and propose options.
@@ -69,7 +69,7 @@ One thread watches main; every other thread checks only what it changed.
 
 ## Template
 
-This repository was made from [orewyn/template](https://github.com/orewyn/template) with [copier](https://copier.readthedocs.io/). A change that every orewyn Rust repository should have goes into the template, then comes here with `copier update`.
+This repository was made with [copier](https://copier.readthedocs.io/). A change that every orewyn Rust repository should have goes into the copier template, then comes here with `copier update`.
 
 ## Where documents go
 

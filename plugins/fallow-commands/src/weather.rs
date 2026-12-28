@@ -5,6 +5,8 @@ use core::time::Duration;
 use orewyn::chunks::ticks::TickRandom;
 use orewyn::prelude::*;
 
+use crate::tick::ticks_of;
+
 /// Keeps the draws of the length apart from other draws.
 const SALT: u64 = 0x57EA;
 
@@ -14,11 +16,6 @@ const CLEAR: (i32, i32) = (12_000, 180_000);
 const RAIN: (i32, i32) = (12_000, 24_000);
 /// Ticks of thunder: how long it lasts.
 const THUNDER: (i32, i32) = (3_600, 15_600);
-
-/// The ticks of a duration that a player typed; a tick is 50 ms.
-fn ticks(duration: Duration) -> u32 {
-    u32::try_from(duration.as_millis() / 50).unwrap_or(u32::MAX)
-}
 
 /// The length that vanilla draws when a player names none.
 fn drawn(ctx: &Ctx, weather: Weather) -> u32 {
@@ -42,12 +39,8 @@ pub fn set_weather(
     to: Weather,
     duration: Option<Duration>,
 ) -> Result<Text, Error> {
-    let length = match duration.map(ticks) {
-        Some(0) => {
-            let why = String::from("The tick count must not be less than 1");
-            return Err(Error::from(why));
-        }
-        Some(length) => length,
+    let length = match duration {
+        Some(time) => ticks_of(time)?,
         None => drawn(ctx, to),
     };
     let handle = ctx.world(world)?;

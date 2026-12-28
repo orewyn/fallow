@@ -6,6 +6,8 @@ use core::time::Duration;
 use orewyn::chunks::border::{MAX_CENTER, MAX_SIZE};
 use orewyn::prelude::*;
 
+use crate::common::{set_or_refuse, unchanged};
+
 /// One change of the border of a world.
 #[derive(Debug, Clone, Copy)]
 pub enum BorderChange {
@@ -30,10 +32,6 @@ fn ticks(time: Duration) -> u64 {
     u64::try_from(time.as_millis() / 50).unwrap_or(u64::MAX)
 }
 
-fn refused<T>(why: &str) -> Result<T, Error> {
-    Err(Error::from(format!("Nothing changed. {why}")))
-}
-
 /// The answer of `/worldborder get` in the world `world`.
 ///
 /// # Errors
@@ -51,7 +49,7 @@ pub fn ask_world_border(ctx: &mut Ctx, world: &str) -> Result<Text, Error> {
 fn resize(ctx: &mut Ctx, world: WorldHandle, size: f64, ticks: u64) -> Result<Text, Error> {
     let now = ctx.world_border(world)?.size;
     if size == now {
-        return refused("The world border is already that size");
+        return Err(unchanged("The world border is already that size"));
     }
     if size < 1.0 {
         let why = String::from("World border cannot be smaller than 1 block wide");
@@ -77,7 +75,7 @@ fn resize(ctx: &mut Ctx, world: WorldHandle, size: f64, ticks: u64) -> Result<Te
 fn center(ctx: &mut Ctx, world: WorldHandle, [x, z]: [f64; 2]) -> Result<Text, Error> {
     let at = Vec3::new(x, 0.0, z);
     if ctx.world_border(world)?.center == at {
-        return refused("The world border is already centered there");
+        return Err(unchanged("The world border is already centered there"));
     }
     if x.abs() > MAX_CENTER || z.abs() > MAX_CENTER {
         return Err(Error::from(format!(
@@ -91,26 +89,13 @@ fn center(ctx: &mut Ctx, world: WorldHandle, [x, z]: [f64; 2]) -> Result<Text, E
 }
 
 /// A setting of `damage`, which cannot be negative.
-#[allow(clippy::float_cmp, reason = "vanilla compares the values exactly")]
 fn harm(field: &mut f64, value: f64, same: &str) -> Result<(), Error> {
     if value < 0.0 {
         return Err(Error::from(format!(
             "Float must not be less than 0.0, found {value}"
         )));
     }
-    if *field == value {
-        return refused(same);
-    }
-    *field = value;
-    Ok(())
-}
-
-fn warning(field: &mut u32, value: u32, same: &str) -> Result<(), Error> {
-    if *field == value {
-        return refused(same);
-    }
-    *field = value;
-    Ok(())
+    set_or_refuse(field, value, same)
 }
 
 /// The changes of `damage` and `warning`.
@@ -129,13 +114,13 @@ fn settings(ctx: &mut Ctx, world: WorldHandle, change: BorderChange) -> Result<T
         }
         BorderChange::WarningBlocks(v) => {
             let same = "The world border warning is already that distance";
-            warning(&mut border.warning_blocks, v, same)?;
+            set_or_refuse(&mut border.warning_blocks, v, same)?;
             text!("Set the world border warning distance to {v} block(s)")
         }
         BorderChange::WarningTime(time) => {
             let same = "The world border warning is already that amount of time";
             let v = u32::try_from(ticks(time)).unwrap_or(u32::MAX);
-            warning(&mut border.warning_ticks, v, same)?;
+            set_or_refuse(&mut border.warning_ticks, v, same)?;
             let seconds = v / 20;
             text!("Set the world border warning time to {seconds} second(s)")
         }

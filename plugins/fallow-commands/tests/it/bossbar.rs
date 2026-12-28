@@ -2,7 +2,7 @@
 
 use orewyn::test::prelude::*;
 
-use crate::commands;
+use crate::commands::{self, assert_said, two_players, typed};
 
 /// What `player` saw, without the colours and hovers of the words.
 fn said(view: &View, player: &str) -> String {
@@ -29,22 +29,6 @@ fn bars(view: &View, player: &str) -> Vec<String> {
     .collect()
 }
 
-fn typed(mut scenario: Scenario, lines: &[&str]) -> Scenario {
-    for (i, line) in (0..).zip(lines) {
-        scenario = scenario.at(10 + i * 3, "alice", Action::Command((*line).into()));
-    }
-    scenario
-}
-
-fn two_players() -> Scenario {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .player("alice")
-        .player("bob")
-        .operator("alice", 4)
-}
-
 #[test]
 fn a_boss_bar_is_shown_changed_and_removed_with_vanillas_words() {
     let lines = [
@@ -69,32 +53,33 @@ fn a_boss_bar_is_shown_changed_and_removed_with_vanillas_words() {
         "bossbar remove raid",
         "bossbar get raid max",
     ];
-    typed(two_players(), &lines).steps(75).assert(|view| {
+    typed(two_players(), 3, &lines).steps(75).assert(|view| {
         let said = said(view, "alice");
-        for message in [
-            "There are no custom bossbars active",
-            "Created custom bossbar [Raid]",
-            "A bossbar already exists with the ID 'minecraft:raid'",
-            "now has 2 player(s): ",
-            "Those players are already on the bossbar",
-            "Custom bossbar [Raid] has changed value to 25",
-            "That's already the value of this bossbar",
-            "has changed color",
-            "has changed style",
-            "has changed maximum to 50",
-            "Custom bossbar [Siege] has been renamed",
-            "Custom bossbar [Siege] has a value of 25",
-            "has 2 player(s) currently online: ",
-            "is now hidden",
-            "is currently hidden",
-            "is now visible",
-            "now has 1 player(s): bob",
-            "There are 1 custom bossbar(s) active: [Siege]",
-            "Removed custom bossbar [Siege]",
-            "No bossbar exists with the ID 'minecraft:raid'",
-        ] {
-            assert!(said.contains(message), "{message}: {said}");
-        }
+        assert_said(
+            &said,
+            &[
+                "There are no custom bossbars active",
+                "Created custom bossbar [Raid]",
+                "A bossbar already exists with the ID 'minecraft:raid'",
+                "now has 2 player(s): ",
+                "Those players are already on the bossbar",
+                "Custom bossbar [Raid] has changed value to 25",
+                "That's already the value of this bossbar",
+                "has changed color",
+                "has changed style",
+                "has changed maximum to 50",
+                "Custom bossbar [Siege] has been renamed",
+                "Custom bossbar [Siege] has a value of 25",
+                "has 2 player(s) currently online: ",
+                "is now hidden",
+                "is currently hidden",
+                "is now visible",
+                "now has 1 player(s): bob",
+                "There are 1 custom bossbar(s) active: [Siege]",
+                "Removed custom bossbar [Siege]",
+                "No bossbar exists with the ID 'minecraft:raid'",
+            ],
+        );
         let alice = bars(view, "alice");
         let bob = bars(view, "bob");
         assert!(alice.iter().any(|b| b.contains("Raid 0.00 ")), "{alice:?}");
@@ -112,7 +97,7 @@ fn a_bar_that_the_console_made_reaches_the_players() {
     let scenario = two_players()
         .console(2, "bossbar add fallow:wave \"Wave\"")
         .console(3, "bossbar set fallow:wave players @a");
-    typed(scenario, &["bossbar set fallow:wave value 10"])
+    typed(scenario, 3, &["bossbar set fallow:wave value 10"])
         .steps(15)
         .assert(|view| {
             let said = said(view, "alice");

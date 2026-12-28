@@ -1,5 +1,6 @@
 //! One `/data` command, from the reads that it waits for to its answer.
 
+use crate::common::unchanged;
 use orewyn::nbt_data::{Compound, DataTarget, Tag, TagEdit};
 use orewyn::prelude::*;
 
@@ -113,9 +114,7 @@ impl DataJob {
             }
         };
         if count == 0 {
-            return Err(Error::new(
-                "Nothing changed. The specified properties already have these values",
-            ));
+            return Err(unchanged("The specified properties already have these values"));
         }
         let block = match &self.target {
             DataSpot::Block(world, at) => {

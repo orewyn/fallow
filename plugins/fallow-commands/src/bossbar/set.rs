@@ -5,6 +5,7 @@ use alloc::format;
 use orewyn::prelude::*;
 
 use super::{Bar, BarAnswer, BarViewer, BossBarStore, said};
+use crate::common::{set_or_refuse, unchanged};
 
 /// One `/bossbar set <id> ...`.
 #[derive(Debug, Clone, Copy)]
@@ -25,39 +26,14 @@ pub enum BarSetting<'a> {
     Players(&'a [BarViewer]),
 }
 
-fn same<T: PartialEq>(old: &mut T, new: T, what: &str) -> Result<(), Error> {
-    if *old == new {
-        return Err(Error::from(format!("Nothing changed. {what}")));
-    }
-    *old = new;
-    Ok(())
-}
-
-fn color_or_look(bar: &mut Bar, setting: BarSetting<'_>) -> Result<&'static str, Error> {
-    match setting {
-        BarSetting::Color(color) => {
-            let what = "That's already the color of this bossbar";
-            same(&mut bar.color, color, what)?;
-            Ok(" has changed color")
-        }
-        BarSetting::Notches(notches) => {
-            let what = "That's already the style of this bossbar";
-            same(&mut bar.notches, notches, what)?;
-            Ok(" has changed style")
-        }
-        _ => Err(Error::from(String::from("not a look"))),
-    }
-}
-
 fn players(ctx: &mut Ctx, bar: &mut Bar, targets: &[BarViewer]) -> Result<BarAnswer, Error> {
     let new: Vec<[u8; 16]> = targets.iter().map(|v| v.uuid).collect();
-    let unchanged =
+    let same =
         new.iter().all(|u| bar.players.contains(u)) && bar.players.iter().all(|u| new.contains(u));
-    if unchanged {
-        return Err(Error::from(String::from(
-            "Nothing changed. Those players are already on the bossbar with nobody to add or \
-             remove",
-        )));
+    if same {
+        return Err(unchanged(
+            "Those players are already on the bossbar with nobody to add or remove",
+        ));
     }
     bar.players = new;
     let result = said::number(targets.len());
@@ -77,28 +53,36 @@ fn change(ctx: &mut Ctx, bar: &mut Bar, setting: BarSetting<'_>) -> Result<BarAn
     let after = match setting {
         BarSetting::Name(name) => {
             if ctx.parse_text(name)? == ctx.parse_text(&bar.name)? {
-                let why = "Nothing changed. That's already the name of this bossbar";
-                return Err(Error::from(String::from(why)));
+                return Err(unchanged("That's already the name of this bossbar"));
             }
             bar.name = String::from(name);
             String::from(" has been renamed")
         }
-        BarSetting::Color(_) | BarSetting::Notches(_) => String::from(color_or_look(bar, setting)?),
+        BarSetting::Color(color) => {
+            let what = "That's already the color of this bossbar";
+            set_or_refuse(&mut bar.color, color, what)?;
+            String::from(" has changed color")
+        }
+        BarSetting::Notches(notches) => {
+            let what = "That's already the style of this bossbar";
+            set_or_refuse(&mut bar.notches, notches, what)?;
+            String::from(" has changed style")
+        }
         BarSetting::Value(value) => {
             let what = "That's already the value of this bossbar";
-            same(&mut bar.value, value, what)?;
+            set_or_refuse(&mut bar.value, value, what)?;
             result = value;
             format!(" has changed value to {value}")
         }
         BarSetting::Max(max) => {
-            same(&mut bar.max, max, "That's already the max of this bossbar")?;
+            set_or_refuse(&mut bar.max, max, "That's already the max of this bossbar")?;
             result = max;
             format!(" has changed maximum to {max}")
         }
         BarSetting::Visible(visible) => {
             let now = if visible { "visible" } else { "hidden" };
             let what = format!("The bossbar is already {now}");
-            same(&mut bar.visible, visible, &what)?;
+            set_or_refuse(&mut bar.visible, visible, &what)?;
             format!(" is now {now}")
         }
         BarSetting::Players(targets) => return players(ctx, bar, targets),
