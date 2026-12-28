@@ -18,7 +18,6 @@ use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
-use orewyn::world::host::worlds::read;
 
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
@@ -146,7 +145,7 @@ impl Mobs {
 )]
 impl Mobs {
     fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
-        self.strays.runs(read::id(world)?);
+        self.strays.runs(world.slot, world.generation);
         let on = ctx.running_plugins();
         let is_on = |name: &str| {
             on.iter()

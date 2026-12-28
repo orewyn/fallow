@@ -36,8 +36,8 @@ const DONE: u32 = 0;
 /// [`EVERY`] ticks, and passes its answers to [`Strays::beds`] and [`Strays::counted`].
 #[derive(Debug, Default)]
 pub struct Strays {
-    /// The IDs of the worlds whose mobs the plugin runs.
-    run: BTreeSet<String>,
+    /// The worlds whose mobs the plugin runs, by the slot and generation of their handles.
+    run: BTreeSet<(u32, u32)>,
     /// The place of the try that waits for its beds.
     searching: Option<(Ticket, String, BlockPos)>,
     /// The place of the try that waits for its count of cats.
@@ -45,9 +45,10 @@ pub struct Strays {
 }
 
 impl Strays {
-    /// Takes note that the plugin runs the mobs of the world `id`.
-    pub fn runs(&mut self, id: String) {
-        self.run.insert(id);
+    /// Takes note that the plugin runs the mobs of the world of a handle of the contract.
+    /// The world need not be live yet.
+    pub fn runs(&mut self, slot: u32, generation: u32) {
+        self.run.insert((slot, generation));
     }
 
     /// Tries a place near one player.
@@ -59,9 +60,12 @@ impl Strays {
         let mut here = Vec::new();
         for player in ctx.online_players()? {
             let world = ctx.world_of(player)?;
-            let id = read::id(world.to_wit()).map_err(Error::from)?;
-            if let Some(at) = feet(ctx, player).filter(|_| self.run.contains(&id)) {
-                here.push((world, id, at));
+            let handle = world.to_wit();
+            if !self.run.contains(&(handle.slot, handle.generation)) {
+                continue;
+            }
+            if let Some(at) = feet(ctx, player) {
+                here.push((world, read::id(handle).map_err(Error::from)?, at));
             }
         }
         let mut random = ctx.random(0);
