@@ -1,6 +1,6 @@
 # The checks of a pull request, of the merge queue, and of main after each merge.
-# Lint and the tests of the change decide whether a pull request can merge. With
-# a merge queue the tests run there only. Every test runs once a
+# Lint and the tests of the change decide whether a pull request can merge, and
+# run again on each group of a merge queue. Every test runs once a
 # night, and when someone starts the workflow by hand.
 # Who can start a run, and why the workflow is built as it is:
 # docs/guides/github-actions.md.
@@ -69,7 +69,6 @@ jobs:
       pull-requests: read # Asks whether the pull request conflicts with main.
     outputs:
       tests: ${{ steps.paths.outputs.tests }}
-      queue: ${{ steps.queue.outputs.queue }}
     steps:
       # GitHub starts no run for a pull request with a conflict, but main can move
       # while the run waits for a runner. GitHub answers null until it knows.
@@ -100,17 +99,6 @@ jobs:
             ;;
           esac
           echo "tests=$tests" | tee -a "$GITHUB_OUTPUT"
-      # With a merge queue, pull requests leave the tests to it. An answer that
-      # is not there counts as no queue, so the tests run.
-      - name: Ask whether main has a merge queue
-        id: queue
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" --jq '.[].type') || rules=
-          queue=false
-          if grep -qx merge_queue <<< "$rules"; then queue=true; fi
-          echo "queue=$queue" | tee -a "$GITHUB_OUTPUT"
 
   # GitHub leaves the runs of a merge group going when the queue replaces it, and
   # they hold runners that pull requests wait for. This ends them. It needs no
@@ -237,9 +225,7 @@ jobs:
   build:
     name: Build the tests
     needs: gate
-    if: >-
-      needs.gate.outputs.tests == 'true' &&
-      (github.event_name != 'pull_request' || needs.gate.outputs.queue != 'true')
+    if: needs.gate.outputs.tests == 'true'
     concurrency: build-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 100
@@ -322,13 +308,13 @@ jobs:
           key: ${{ steps.built.outputs.cache-primary-key }}
           path: ${{ env.BUILT_PATHS }}
 
-  # A group whose Lint failed cannot merge, so its tests end at once. Result
-  # still runs in a cancelled run, and fails: the queue then goes on without
-  # waiting for the tests.
+  # A pull request or group whose Lint failed cannot merge, so its tests end at
+  # once. Result still runs in a cancelled run, and fails: the queue then goes on
+  # without waiting for the tests.
   stop:
     name: Stop a run that cannot merge
     needs: lint
-    if: ${{ failure() && github.event_name == 'merge_group' }}
+    if: ${{ failure() && (github.event_name == 'merge_group' || github.event_name == 'pull_request') }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -428,11 +414,10 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
-          jq -e --arg event "$GITHUB_EVENT_NAME" '
+          jq -e '
             .gate.outputs.tests as $tests | .build.outputs.shards as $shards
-            | ($event == "pull_request" and .gate.outputs.queue == "true") as $queued
             | with_entries(.value |= .result)
             | .gate == "success" and .lint == "success"
-              and ($tests == "false" or $queued
+              and ($tests == "false"
                 or (.build == "success" and (.test == "success" or $shards == "[]")))
           ' <<< "$NEEDS" || { echo "::error::A job failed, or the gate refused the run, as it does for a draft (docs/guides/github-actions.md)"; exit 1; }

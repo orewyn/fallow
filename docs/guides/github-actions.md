@@ -4,7 +4,7 @@ Pull requests, a merge queue and main are checked by [`check.yml`](../../.github
 
 ## The merge queue
 
-A public repository can require GitHub's merge queue for `main` (step 7 below). The queue puts each pull request on top of main and of those ahead of it, runs `check.yml` again for the event `merge_group`, and merges when `Result` passes there. With a queue, pull requests run the lints only and the tests run in the queue, so a failing test shows there. The first failure in the queue ends the run, so it shows that failure and may show no other. `Gate` reads the rules of main to tell. Otherwise it takes the pull request out. `gh api repos/{owner}/{repo}/issues/<number>/timeline` then lists the event `removed_from_merge_queue`.
+A public repository can require GitHub's merge queue for `main` (step 7 below). The queue puts each pull request on top of main and of those ahead of it, runs `check.yml` again for the event `merge_group`, and merges when `Result` passes there. A pull request runs the lints and [the tests of its change](#which-tests-run), and its group in the queue runs them again, on what will merge. The first failure in the queue ends the run, so it shows that failure and may show no other. A failing `Result` takes the pull request out of the queue. `gh api repos/{owner}/{repo}/issues/<number>/timeline` then lists the event `removed_from_merge_queue`.
 
 `cargo xtask merge` sees the queue in the rules of main. It adds the pull request to the queue, or turns on auto-merge while the checks still run. Without a queue it squash merges at once.
 
@@ -16,9 +16,9 @@ A public repository can require GitHub's merge queue for `main` (step 7 below). 
 | Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
 | Build the tests | `cargo xtask shards --changed`: builds the plugins and [the tests of the change](#which-tests-run), and splits them into [shards](#the-shards). At night it takes every test. On main it only builds, for the queue to start from |
 | Tests (n of m) | One shard |
-| Stop a run that cannot merge | In the merge queue, when Lint failed: cancels the run |
+| Stop a run that cannot merge | In a pull request and in the merge queue, when Lint failed: cancels the run |
 | End replaced queue runs | In the merge queue and on main: cancels every `merge_group` run whose queue branch is gone. GitHub leaves such a run going when the queue replaces its group, and it holds runners that pull requests wait for ([ADR-0041](../adr/ADR-0041-the-check-ends-replaced-queue-runs.md)) |
-| Result | Passes when Lint and the tests of the change passed, or Lint alone in a pull request when main has a merge queue. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
+| Result | Passes when Lint and the tests of the change passed. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
 
 A merge of documents that no test reads starts no job on main but Gate.
 
