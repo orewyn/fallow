@@ -22,6 +22,10 @@ import java.util.Set;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -35,7 +39,9 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
  * instance decorates for one request: in tiles of 2 by 2 (src/provider/serve.rs). Run it with
  * record-chunks.sh.
  *
- * <p>Argument: {@code output,dimension,seed,x,z,side}. On the first server tick it takes each
+ * <p>Argument: {@code output,dimension,seed,x,z,side}. In place of {@code x} there may be the ID of
+ * a structure; the wanted chunks are then around the one of it nearest to the origin, and {@code z}
+ * does not count. On the first server tick it takes each
  * chunk of the 3 by 3 around the wanted ones to the status {@code features}, one at a time, then
  * post-processes the wanted chunks as vanilla does before a player sees them, writes every block
  * of them and stops the server.
@@ -109,9 +115,12 @@ final class Recording {
             case "end" -> Level.END;
             default -> Level.OVERWORLD;
         });
-        int x = Integer.parseInt(asked[3]);
-        int z = Integer.parseInt(asked[4]);
         int side = Integer.parseInt(asked[5]);
+        ChunkPos corner = asked[3].contains(":")
+                ? around(level, asked[3], side)
+                : new ChunkPos(Integer.parseInt(asked[3]), Integer.parseInt(asked[4]));
+        int x = corner.x();
+        int z = corner.z();
         List<ChunkPos> wanted = new ArrayList<>();
         for (int dx = 0; dx < side; dx++) {
             for (int dz = 0; dz < side; dz++) {
@@ -143,6 +152,19 @@ final class Recording {
                 write(out, level.getChunk(pos.x(), pos.z()), level.getMinY(), level.getHeight());
             }
         }
+    }
+
+    /** The north-west corner of the square of chunks around the nearest {@code id}. */
+    private static ChunkPos around(ServerLevel level, String id, int side) {
+        var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.parse(id)));
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(
+                level, HolderSet.direct(structure), BlockPos.ZERO, 100, false);
+        if (found == null) {
+            throw new IllegalStateException("no " + id + " near the origin");
+        }
+        BlockPos at = found.getFirst();
+        return new ChunkPos((at.getX() >> 4) - side / 2, (at.getZ() >> 4) - side / 2);
     }
 
     /**

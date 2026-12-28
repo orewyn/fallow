@@ -1,11 +1,10 @@
 //! The cell path must give the values of the volume path.
 
-use crate::fs::Path;
 use crate::math::java;
 
 use serde_json::json;
 
-use super::{CellDensity, Density, Sampler, compile};
+use super::{CellDensity, Density, Sampler, compile, vanilla_dir};
 use crate::data::WorldgenData;
 use crate::state::{Anchors, RandomState};
 use crate::volume::Volume;
@@ -38,12 +37,7 @@ fn check(sampler: &Sampler, volume: &Volume, sign_only_above_y: i32) -> usize {
 }
 
 fn state() -> RandomState {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    assert!(
-        dir.exists(),
-        "no vanilla data: run `cargo xtask extract-data`"
-    );
-    RandomState::new(WorldgenData::new(&dir), 1, Anchors::OVERWORLD)
+    RandomState::new(WorldgenData::new(&vanilla_dir()), 1, Anchors::OVERWORLD)
 }
 
 #[test]

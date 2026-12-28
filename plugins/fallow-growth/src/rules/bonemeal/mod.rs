@@ -93,10 +93,5 @@ fn featured(
     cleared: &[Pos],
 ) -> Reaction {
     let seed = dice.0.next_u64().cast_signed();
-    let blocks = plot::feature(cx, &cx.trees.0, name, origin, cleared, seed);
-    if blocks.is_empty() {
-        Reaction::default()
-    } else {
-        cx.grow(blocks)
-    }
+    cx.grow_any(plot::feature(cx, &cx.trees.0, name, origin, cleared, seed))
 }

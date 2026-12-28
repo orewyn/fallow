@@ -7,47 +7,32 @@ use serde_json::Value;
 use crate::data::DataError;
 use crate::features::provider::{bad, type_of};
 
-/// The size of a tree, in two or three layers.
+/// The size of a tree, in two or three layers. Two layers are three whose middle is the upper.
 pub struct Size {
-    kind: Kind,
+    limit: i32,
+    upper_limit: i32,
+    lower: i32,
+    middle: i32,
+    upper: i32,
     /// `min_clipped_height`.
     pub min_clipped_height: Option<i32>,
 }
 
-enum Kind {
-    Two {
-        limit: i32,
-        lower: i32,
-        upper: i32,
-    },
-    Three {
-        limit: i32,
-        upper_limit: i32,
-        lower: i32,
-        middle: i32,
-        upper: i32,
-    },
-}
-
 impl Size {
     pub(super) fn parse(v: &Value) -> Result<Self, DataError> {
-        let kind = match type_of(v) {
-            "two_layers_feature_size" => Kind::Two {
-                limit: int_or(v, "limit", 1),
-                lower: int_or(v, "lower_size", 0),
-                upper: int_or(v, "upper_size", 1),
-            },
-            "three_layers_feature_size" => Kind::Three {
-                limit: int_or(v, "limit", 1),
-                upper_limit: int_or(v, "upper_limit", 1),
-                lower: int_or(v, "lower_size", 0),
-                middle: int_or(v, "middle_size", 1),
-                upper: int_or(v, "upper_size", 1),
-            },
+        let (upper_limit, middle) = match type_of(v) {
+            "two_layers_feature_size" => (0, int_or(v, "upper_size", 1)),
+            "three_layers_feature_size" => {
+                (int_or(v, "upper_limit", 1), int_or(v, "middle_size", 1))
+            }
             other => return Err(bad(format!("feature size {other}"))),
         };
         Ok(Self {
-            kind,
+            limit: int_or(v, "limit", 1),
+            upper_limit,
+            lower: int_or(v, "lower_size", 0),
+            middle,
+            upper: int_or(v, "upper_size", 1),
             min_clipped_height: v
                 .get("min_clipped_height")
                 .and_then(Value::as_i64)
@@ -58,33 +43,12 @@ impl Size {
     /// The radius of the tree at a height.
     #[must_use]
     pub fn at_height(&self, tree_height: i32, yo: i32) -> i32 {
-        match self.kind {
-            Kind::Two {
-                limit,
-                lower,
-                upper,
-            } => {
-                if yo < limit {
-                    lower
-                } else {
-                    upper
-                }
-            }
-            Kind::Three {
-                limit,
-                upper_limit,
-                lower,
-                middle,
-                upper,
-            } => {
-                if yo < limit {
-                    lower
-                } else if yo >= tree_height - upper_limit {
-                    upper
-                } else {
-                    middle
-                }
-            }
+        if yo < self.limit {
+            self.lower
+        } else if yo >= tree_height - self.upper_limit {
+            self.upper
+        } else {
+            self.middle
         }
     }
 }

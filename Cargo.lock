@@ -1034,6 +1034,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-grove"
+version = "0.0.1"
+dependencies = [
+ "fallow-commands",
+ "fallow-world-gen",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-herd"
 version = "0.0.1"
 dependencies = [
@@ -1046,6 +1055,14 @@ name = "fallow-example-loot"
 version = "0.0.1"
 dependencies = [
  "fallow-loot",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-mushroom-world"
+version = "0.0.1"
+dependencies = [
+ "fallow-world-gen",
  "orewyn-sdk",
 ]
 
@@ -1122,6 +1139,7 @@ dependencies = [
 name = "fallow-maps"
 version = "0.0.1"
 dependencies = [
+ "fallow-nearby",
  "orewyn-sdk",
 ]
 
@@ -1206,6 +1224,7 @@ dependencies = [
 name = "fallow-statistics"
 version = "0.0.1"
 dependencies = [
+ "fallow-nearby",
  "libm",
  "orewyn-sdk",
 ]

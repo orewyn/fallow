@@ -119,8 +119,8 @@ pub(super) fn balcony(d: &mut Draw<'_, '_>) {
     d.bricks(&[[0, 2, 4, 8, 2, 8]]);
     d.air(&[[1, 1, 4, 2, 2, 4], [6, 1, 4, 7, 2, 4]]);
     d.boxed([1, 3, 8, 7, 3, 8], we);
-    d.set([0, 3, 8], d.p.joined(d.ctx, ["east", "south"]));
-    d.set([8, 3, 8], d.p.joined(d.ctx, ["west", "south"]));
+    d.set([0, 3, 8], d.p.joined(d.ctx, &["east", "south"]));
+    d.set([8, 3, 8], d.p.joined(d.ctx, &["west", "south"]));
     d.boxed([0, 3, 6, 0, 3, 7], ns);
     d.boxed([8, 3, 6, 8, 3, 7], ns);
     d.bricks(&[

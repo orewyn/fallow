@@ -10,7 +10,7 @@ use super::data::StructureDef;
 use super::fortress;
 use super::geom::Pos;
 use super::heights::Surface;
-use super::jigsaw;
+use super::jigsaw::{self, Piece};
 use super::json::full_id;
 use super::mineshaft;
 use super::ocean;
@@ -19,9 +19,11 @@ use super::placement::large_feature_random;
 use super::scattered;
 use super::stronghold;
 use super::templated;
+use super::world::Start;
 use crate::data::DataError;
 use crate::features::jigsaw::JigsawStructurePiece;
 use crate::random::{LegacyRandom, RandomSource};
+use crate::sync::OnceLock;
 use crate::terrain::Cell;
 
 /// The sea level of the overworld.
@@ -44,6 +46,33 @@ impl Made {
             ..Self::default()
         }
     }
+
+    /// The pieces of a jigsaw start.
+    pub(super) fn jigsaw(pieces: Vec<Piece>, waterlogging: bool, keep_jigsaws: bool) -> Self {
+        let wrap = |piece| -> Arc<dyn StructurePiece> {
+            Arc::new(JigsawStructurePiece {
+                piece,
+                waterlogging,
+                keep_jigsaws,
+            })
+        };
+        Self {
+            pieces: pieces.into_iter().map(wrap).collect(),
+            ..Self::default()
+        }
+    }
+
+    /// The start that these pieces make.
+    pub(super) fn start(self, set: usize, structure: usize, chunk: (i32, i32)) -> Start {
+        Start {
+            set,
+            structure,
+            chunk,
+            pieces: self.pieces,
+            after_place: self.after_place,
+            bounds: OnceLock::new(),
+        }
+    }
 }
 
 /// Tries to start `def` in chunk `(cx, cz)`.
@@ -58,19 +87,7 @@ pub(super) fn generate(
         "jigsaw" => {
             let pieces = jigsaw::start(ctx, &def.json, random, (cx, cz))?;
             let waterlogging = def.json["liquid_settings"].as_str() != Some("ignore_waterlogging");
-            Ok(pieces.map(|pieces| Made {
-                pieces: pieces
-                    .into_iter()
-                    .map(|piece| -> Arc<dyn StructurePiece> {
-                        Arc::new(JigsawStructurePiece {
-                            piece,
-                            waterlogging,
-                            keep_jigsaws: false,
-                        })
-                    })
-                    .collect(),
-                ..Made::default()
-            }))
+            Ok(pieces.map(|pieces| Made::jigsaw(pieces, waterlogging, false)))
         }
         "mineshaft" => {
             let mesa = def.json["mineshaft_type"].as_str() == Some("mesa");
@@ -103,18 +120,15 @@ pub(super) fn generate(
         }
         "buried_treasure" => {
             let top = on_top(ctx, (cx, cz), Surface::OceanFloor);
-            let made = top.filter(|&p| ctx.biome_allows(p)).map(|_| Made {
-                pieces: vec![super::buried_treasure::piece((cx, cz))],
-                after_place: None,
-            });
+            let made = top
+                .filter(|&p| ctx.biome_allows(p))
+                .map(|_| Made::of(super::buried_treasure::piece((cx, cz))));
             Ok(made)
         }
         "ocean_ruin" | "shipwreck" => ocean::start(ctx, def, (cx, cz), &mut random),
         "ocean_monument" => {
-            let made = monument(ctx, (cx, cz))?.map(|_| Made {
-                pieces: vec![super::monument::building(&mut random, (cx, cz))],
-                after_place: None,
-            });
+            let made = monument(ctx, (cx, cz))?
+                .map(|_| Made::of(super::monument::building(&mut random, (cx, cz))));
             Ok(made)
         }
         // An end city has the point of a mansion, in the End.

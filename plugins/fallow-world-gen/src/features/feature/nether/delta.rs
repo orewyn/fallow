@@ -2,12 +2,12 @@
 
 use serde_json::Value;
 
-use super::{Ctx, int, state};
+use super::{Ctx, state};
 use crate::data::DataError;
 use crate::features::library::Library;
 use crate::features::positions::{manhattan, within_box_by_manhattan};
 use crate::features::predicate::Dir;
-use crate::features::provider::IntProvider;
+use crate::features::provider::{IntProvider, int_provider};
 use crate::features::registry::{State, flag};
 use crate::random::RandomSource;
 
@@ -35,8 +35,8 @@ impl Delta {
         Ok(Self {
             contents: state(lib, v, "contents")?,
             rim: state(lib, v, "rim")?,
-            size: int(v, "size")?,
-            rim_size: int(v, "rim_size")?,
+            size: int_provider(v, "size")?,
+            rim_size: int_provider(v, "rim_size")?,
         })
     }
 

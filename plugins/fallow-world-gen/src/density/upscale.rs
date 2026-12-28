@@ -18,10 +18,6 @@ pub(super) struct Axis {
 }
 
 impl Axis {
-    fn samples_after(self) -> i32 {
-        i32::from(self.linear)
-    }
-
     fn sample_count(self) -> usize {
         1 + usize::from(self.linear)
     }
@@ -53,7 +49,7 @@ impl Axis {
         }
         let (min_cell, max_cell) = (out_min.div_euclid(cell), out_max.div_euclid(cell));
         let min_sample = min_cell;
-        let max_sample = max_cell + (self.samples_after() - i32::from(max_aligned)).max(0);
+        let max_sample = max_cell + (i32::from(self.linear) - i32::from(max_aligned)).max(0);
         let min_cell_block_relative = min_cell * cell - out_min;
         let (min_cell_output, cell_size_output);
         if out_step != 1 && size != 1 {
@@ -121,7 +117,14 @@ pub(super) struct Upscale {
 }
 
 /// The weighted sum of one or two samples.
-fn multiply(c: [f32; 2], linear: bool, samples: &[f32], start: usize, stride: usize) -> f32 {
+#[inline]
+pub(super) fn multiply(
+    c: [f32; 2],
+    linear: bool,
+    samples: &[f32],
+    start: usize,
+    stride: usize,
+) -> f32 {
     if linear {
         c[0] * samples[start] + c[1] * samples[start + stride]
     } else {

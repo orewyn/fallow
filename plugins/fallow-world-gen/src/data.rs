@@ -121,10 +121,7 @@ impl WorldgenData {
     #[must_use]
     pub fn new(vanilla_dir: &Path) -> Self {
         let root = vanilla_dir.join("data/minecraft/worldgen");
-        let read = match OPEN.get(&root, || Ok::<_, Infallible>(Files::default())) {
-            Ok(files) => files,
-            Err(never) => match never {},
-        };
+        let Ok(read) = OPEN.get(&root, || Ok::<_, Infallible>(Files::default()));
         Self {
             root,
             read,

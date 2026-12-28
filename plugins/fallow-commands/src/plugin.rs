@@ -18,6 +18,8 @@ mod enchant;
 mod experience;
 #[path = "plugin/harm.rs"]
 mod harm;
+#[path = "plugin/holders.rs"]
+mod holders;
 #[path = "plugin/item.rs"]
 mod item;
 #[path = "plugin/loot.rs"]
@@ -32,6 +34,8 @@ mod players;
 mod random;
 #[path = "plugin/rotate.rs"]
 mod rotate;
+#[path = "plugin/scoreboard.rs"]
+mod scoreboard;
 #[path = "plugin/spawn.rs"]
 mod spawn;
 #[path = "plugin/talk.rs"]
@@ -44,6 +48,8 @@ mod teleport;
 mod tick;
 #[path = "plugin/time.rs"]
 mod time;
+#[path = "plugin/trigger.rs"]
+mod trigger;
 #[path = "plugin/waiting.rs"]
 mod waiting;
 #[path = "plugin/worldborder.rs"]
@@ -174,10 +180,12 @@ pub(crate) use players::{
 };
 pub(crate) use random::RandomCommand;
 pub(crate) use rotate::RotateCommand;
+pub(crate) use scoreboard::ScoreboardCommand;
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use team::{TeamCommand, TeamMsgCommand};
 pub(crate) use teleport::TeleportCommand;
 pub(crate) use tick::TickCommand;
 pub(crate) use time::{SeedCommand, TimeCommand};
+pub(crate) use trigger::TriggerCommand;
 pub(crate) use worldborder::WorldBorderCommand;

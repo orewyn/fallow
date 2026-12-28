@@ -132,15 +132,9 @@ impl Piece {
 
 /// The bars of the prison's cells.
 fn cells(brush: &mut Brush<'_, '_, '_>) {
-    let along_z = brush.state(
-        "minecraft:iron_bars",
-        &[("north", "true"), ("south", "true")],
-    );
-    let corner = brush.state(
-        "minecraft:iron_bars",
-        &[("north", "true"), ("south", "true"), ("east", "true")],
-    );
-    let along_x = brush.state("minecraft:iron_bars", &[("west", "true"), ("east", "true")]);
+    let along_z = brush.joined("minecraft:iron_bars", &["north", "south"]);
+    let corner = brush.joined("minecraft:iron_bars", &["north", "south", "east"]);
+    let along_x = brush.joined("minecraft:iron_bars", &["west", "east"]);
     for y in 1..=3 {
         brush.set(along_z, [4, y, 4]);
         brush.set(corner, [4, y, 5]);

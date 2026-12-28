@@ -97,13 +97,10 @@ impl Piece {
             let low = BoxSpec([0, 0, 0], [2, 1, length]);
             frame.maybe_box(brush.ctx, site, (0.6, true), low, (web, air), false);
         }
+        // Vanilla remembers on the piece that it has its spawner. Here the chunks keep that,
+        // so that the chunks placed after it draw as vanilla does then.
         let key = self.frame.bbox().min;
-        // Vanilla remembers that the spawner is placed; a served chunk cannot, so one chunk
-        // is chosen for it.
-        let (mut spider_due, holder) = match brush.ctx.region.placed_once() {
-            Some(done) => (spiders && !done.contains(&key), true),
-            None => (spiders, self.holds_spawner(brush)),
-        };
+        let mut spider_due = spiders && brush.ctx.region.note(key).is_none();
         for section in 0..sections {
             let z = 2 + section * 5;
             self.support(brush, z);
@@ -113,11 +110,9 @@ impl Piece {
                     chest_cart(brush, at);
                 }
             }
-            if spider_due && spawner(brush, z, holder) {
+            if spider_due && spawner(brush, z) {
                 spider_due = false;
-                if let Some(done) = brush.ctx.region.placed_once() {
-                    done.insert(key);
-                }
+                self.keep_spawner(brush, key);
             }
         }
         let planks = brush.state(self.planks(), &[]);
@@ -135,27 +130,19 @@ impl Piece {
         }
     }
 
-    /// Whether this chunk is the one that may place the spider spawner: the one that holds
-    /// the middle of the first section.
-    // ponytail: vanilla gives the spawner to whichever chunk of the corridor is decorated
-    // first, which would differ between worker counts. Upgrade path: a note that says which
-    // chunk has placed it (ADR-0032).
-    fn holds_spawner(&self, brush: &Brush<'_, '_, '_>) -> bool {
-        let [x, _, z] = self.frame.world([1, 0, 2]);
-        let [_, y, _] = brush.site.chunk_box.min;
-        brush.site.chunk_box.contains([x, y, z])
+    /// Notes in the chunks that the corridor meets that its spawner is placed.
+    fn keep_spawner(&self, brush: &mut Brush<'_, '_, '_>, key: [i32; 3]) {
+        let BBox { min, max } = self.frame.bbox();
+        let chunks = ((min[0] >> 4, min[2] >> 4), (max[0] >> 4, max[2] >> 4));
+        brush.ctx.region.keep_note(key, [1, 1], chunks);
     }
 }
 
-/// A cave spider spawner near `z`; false when this section has no room for it here. A chunk
-/// that may not place it draws as vanilla does before the spawner exists.
-fn spawner(brush: &mut Brush<'_, '_, '_>, z: i32, holder: bool) -> bool {
+/// A cave spider spawner near `z`; false when this section has no room for it here.
+fn spawner(brush: &mut Brush<'_, '_, '_>, z: i32) -> bool {
     let at = [1, 0, z - 1 + brush.ctx.random.next_int_bounded(3)];
     let pos = brush.frame.world(at);
-    if !holder
-        || !brush.site.chunk_box.contains(pos)
-        || !brush.frame.is_interior(brush.ctx, brush.site, at)
-    {
+    if !brush.site.chunk_box.contains(pos) || !brush.frame.is_interior(brush.ctx, brush.site, at) {
         return false;
     }
     let state = brush.state("minecraft:spawner", &[]);

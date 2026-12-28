@@ -1,33 +1,20 @@
 //! The ore vein rule, read from a `material_rule` JSON file.
 
 use crate::math::java;
-use alloc::string::String;
-use alloc::vec::Vec;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
-use super::OreVeinRule;
+use super::{OreVeinRule, block};
 use crate::data::DataError;
 use crate::density::compile;
 use crate::state::RandomState;
 use crate::terrain::Block;
 
-/// A block state JSON: a name, or an object with `Name` and `Properties`.
+/// [`block`], but that empty `Properties` add no `[]` to a name.
 fn block_state(v: &Value) -> Option<Block> {
-    if let Some(name) = v.as_str() {
-        return Some(Block::new(name));
+    if v["Properties"].as_object().is_some_and(Map::is_empty) {
+        return v["Name"].as_str().map(Block::new);
     }
-    let name = v.get("Name")?.as_str()?;
-    let props = v.get("Properties").and_then(Value::as_object);
-    match props {
-        Some(p) if !p.is_empty() => {
-            let list: Vec<String> = p
-                .iter()
-                .map(|(k, v)| format!("{k}={}", v.as_str().unwrap_or("")))
-                .collect();
-            Some(Block::new(&format!("{name}[{}]", list.join(","))))
-        }
-        _ => Some(Block::new(name)),
-    }
+    block(v).ok()
 }
 
 impl OreVeinRule {

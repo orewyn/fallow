@@ -1,24 +1,13 @@
 //! Interpolates a grid of cell samples into the output volume.
 
-use super::upscale::Axis;
+use super::upscale::{Axis, Plan, multiply};
 use crate::math::java;
 use crate::volume::Volume;
 use alloc::vec::Vec;
 
-use super::upscale::Plan;
-
 struct Tables {
     x: Vec<[f32; 2]>,
     z: Vec<[f32; 2]>,
-}
-
-/// Multiplies the coefficients into the cell.
-fn mul(c: [f32; 2], linear: bool, s: &[f32], start: usize, stride: usize) -> f32 {
-    if linear {
-        c[0] * s[start] + c[1] * s[start + stride]
-    } else {
-        s[start]
-    }
 }
 
 /// Fills `out` (laid out by `volume`) from the `cells` samples, following the plans.
@@ -44,7 +33,13 @@ pub(super) fn upscale(
     let mut samples = vec![0.0_f32; counts[0] * counts[1] * counts[2]];
     let mut scratch_x = vec![0.0_f32; stride_x];
     let mut scratch_z = vec![0.0_f32; stride_z];
-    let cell_index = |sx: usize, sy: usize, sz: usize| cells.index(sx, sy, sz);
+    let mut fill = Fill {
+        plans,
+        tables: &tables,
+        strides: [stride_x, stride_y, stride_z],
+        volume,
+        out,
+    };
     for cz in 0..z.cell_output_count {
         let out_z = z.min_cell_output + java::count(cz) * z.cell_size;
         for cx in 0..x.cell_output_count {
@@ -56,18 +51,11 @@ pub(super) fn upscale(
                     for oy in 0..counts[1] {
                         let sy = oy.min(cells.size_y - 1);
                         samples[ox * stride_x + oy * stride_y + oz * stride_z] =
-                            cell_buffer[cell_index(sx, sy, sz)];
+                            cell_buffer[cells.index(sx, sy, sz)];
                     }
                 }
             }
-            let mut ctx = Fill {
-                plans: [x, y, z],
-                tables: &tables,
-                strides: [stride_x, stride_y, stride_z],
-                volume,
-                out: &mut *out,
-            };
-            ctx.cell(
+            fill.cell(
                 out_x,
                 y.min_cell_output,
                 out_z,
@@ -89,17 +77,10 @@ pub(super) fn upscale(
                             samples[i - stride_y] = samples[i];
                         }
                         samples[column + last_oy * stride_y] =
-                            cell_buffer[cell_index(sx, next_sy, sz)];
+                            cell_buffer[cells.index(sx, next_sy, sz)];
                     }
                 }
-                let mut ctx = Fill {
-                    plans: [x, y, z],
-                    tables: &tables,
-                    strides: [stride_x, stride_y, stride_z],
-                    volume,
-                    out: &mut *out,
-                };
-                ctx.cell(
+                fill.cell(
                     out_x,
                     out_y,
                     out_z,
@@ -149,7 +130,7 @@ impl Fill<'_> {
         for x in x0..=x1 {
             let c = self.tables.x[java::index(x)];
             for (i, slot) in sx.iter_mut().enumerate().take(self.strides[0]) {
-                *slot = mul(c, px.linear, samples, i, self.strides[0]);
+                *slot = multiply(c, px.linear, samples, i, self.strides[0]);
             }
             self.zy(sx, sz, (z0, z1, y0, y1), index, vol_stride_z);
             index += vol_stride_x;
@@ -179,7 +160,7 @@ impl Fill<'_> {
             for z in z0..=z1 {
                 let c = self.tables.z[java::index(z)];
                 for (i, slot) in sz.iter_mut().enumerate().take(self.strides[2]) {
-                    *slot = mul(c, pz.linear, samples, i, self.strides[2]);
+                    *slot = multiply(c, pz.linear, samples, i, self.strides[2]);
                 }
                 self.y(sz, (y0, y1), index);
                 index += stride_z;

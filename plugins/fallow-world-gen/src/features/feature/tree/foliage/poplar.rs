@@ -89,11 +89,11 @@ fn try_place_log(p: &mut Placer, pos: Pos, axis: &str) {
 }
 
 pub(super) fn create(p: &mut Placer, a: &Args, hole_chance: f32) {
-    let dt = a.att.double_trunk();
+    let dt = a.att.double_trunk;
     let fp = above(a.att.pos, a.offset);
     let cr = a.leaf_radius + a.att.radius_offset - 1;
     let flip = p.random.next_boolean();
-    let h = a.foliage_height + a.att.height_offset;
+    let h = a.foliage_height;
     let w = Row {
         foliage_height: h,
         flip,

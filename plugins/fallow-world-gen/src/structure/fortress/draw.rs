@@ -59,7 +59,7 @@ impl Palette {
     }
 
     /// The fence joined to `sides`.
-    pub(super) fn joined(&self, ctx: &Ctx<'_>, sides: [&str; 2]) -> State {
+    pub(super) fn joined(&self, ctx: &Ctx<'_>, sides: &[&str]) -> State {
         let registry = &ctx.region.shared.registry;
         sides
             .iter()

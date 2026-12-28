@@ -30,8 +30,8 @@ pub(super) fn place(p: &mut Painter<'_, '_>, grid: &Grid, room: &Room) {
 }
 
 /// The floor of a room above the ground floor.
-fn upper_floor(p: &mut Painter<'_, '_>, cell: Node<'_>, offset: (i32, i32)) {
+fn upper_floor(p: &mut Painter<'_, '_>, cell: Node<'_>) {
     if cell.id >= 25 {
-        p.floor(offset, cell);
+        p.floor((0, 0), cell);
     }
 }

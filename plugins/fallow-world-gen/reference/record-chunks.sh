@@ -4,6 +4,13 @@
 # chunks are decorated. It accepts the Minecraft EULA (https://aka.ms/MinecraftEULA) for the
 # local, throwaway server that it starts. It needs Java 25 (`$JAVA_HOME`) and the jars that
 # `cargo xtask extract-data` leaves in the SDK's checkout.
+#
+# `record-chunks.sh structures <seed> <folder>` records instead, into <folder>, the chunks
+# around the nearest one of every structure of vanilla. Nothing of it is committed; compare
+# fallow:world-gen with them with
+#   FALLOW_RECORDINGS=<folder> cargo nextest run -p fallow-world-gen --features library \
+#       --lib --run-ignored only recorded_structures
+# It takes about half a minute for each structure.
 set -eu
 
 reference=$(cd "$(dirname "$0")" && pwd)
@@ -19,27 +26,65 @@ classpath="$cache/versions/26.4.1/server-26.4.1.jar:$(find "$cache/libraries" -n
 printf 'Premain-Class: ChunkRecorder\n' > "$work/manifest"
 "${java_bin}jar" cfm "$work/recorder.jar" "$work/manifest" -C "$work/classes" .
 
-# record <name> <dimension> <seed> <first chunk x> <first chunk z> <side in chunks>
-record() {
-    mkdir "$work/$1"
-    cd "$work/$1"
-    echo eula=true > eula.txt
-    printf 'level-seed=%s\nonline-mode=false\nserver-port=25588\npause-when-empty-seconds=-1\nmax-tick-time=-1\n' \
-        "$3" > server.properties
-    server() {
-        "${java_bin}java" -Xmx4G -cp "$work/recorder.jar:$classpath" "-javaagent:$work/recorder.jar=$1" \
-            net.minecraft.server.Main nogui > server.log 2>&1
-    }
-    # The first run makes the world and picks its spawn; its chunks were decorated in vanilla's
-    # own order, so they are removed.
-    server none
-    find world -name '*.mca' -delete
-    server "$reference/../tests/recordings/chunks_$1.txt,$2,$3,$4,$5,$6"
-    grep -q 'CHUNKS RECORDED' server.log || { tail -40 server.log >&2; exit 1; }
-    echo "recorded chunks_$1.txt"
+server() {
+    "${java_bin}java" -Xmx4G -cp "$work/recorder.jar:$classpath" "-javaagent:$work/recorder.jar=$1" \
+        net.minecraft.server.Main nogui > server.log 2>&1
 }
 
-record overworld overworld 4242 -2 -2 4
-record forest overworld 12345 5 -3 2
-record nether nether 4242 -1 -1 2
-record end end 4242 80 -76 2
+# record <output> <dimension> <seed> <first chunk x or structure> <first chunk z> <side in chunks>
+# [world preset]
+record() {
+    preset=${7:-minecraft:normal}
+    world=$work/seed$3-${preset#*:}
+    # The first run of a seed makes the world and picks its spawn; its chunks were decorated
+    # in vanilla's own order, so they are removed.
+    if [ ! -d "$world" ]; then
+        mkdir "$world"
+        cd "$world"
+        echo eula=true > eula.txt
+        printf 'level-seed=%s\nonline-mode=false\nserver-port=25588\npause-when-empty-seconds=-1\nmax-tick-time=-1\n' \
+            "$3" > server.properties
+        printf 'level-type=%s\n' "$preset" >> server.properties
+        server none
+        find world -name '*.mca' -delete
+    fi
+    rm -rf "$work/run"
+    cp -r "$world" "$work/run"
+    cd "$work/run"
+    server "$1,$2,$3,$4,$5,$6"
+    if ! grep -q 'CHUNKS RECORDED' server.log; then
+        tail -40 server.log >&2
+        return 1
+    fi
+    echo "recorded $1"
+}
+
+if [ "${1:-}" = structures ]; then
+    seed=$2
+    mkdir -p "$3"
+    out=$(cd "$3" && pwd)
+    for file in "$cache"/../data/vanilla/26.4.1/data/minecraft/worldgen/structure/*.json; do
+        structure=$(basename "$file" .json)
+        case $structure in
+            bastion_remnant | fortress | nether_fossil | ruined_portal_nether) dimension=nether ;;
+            end_city) dimension=end ;;
+            *) dimension=overworld ;;
+        esac
+        # A structure that the seed lacks is reported and passed over.
+        record "$out/chunks_${dimension}_$structure.txt" "$dimension" "$seed" \
+            "minecraft:$structure" 0 6 || echo "NOT recorded: $structure" >&2
+    done
+    exit
+fi
+
+recorded=$reference/../tests/recordings
+record "$recorded/chunks_overworld.txt" overworld 4242 -2 -2 4
+record "$recorded/chunks_forest.txt" overworld 12345 5 -3 2
+record "$recorded/chunks_nether.txt" nether 4242 -1 -1 2
+record "$recorded/chunks_end.txt" end 4242 80 -76 2
+# The End's main island, with one of its obsidian pillars.
+record "$recorded/chunks_end_island.txt" end 4242 1 -1 2
+# The presets. A single biome world of a dedicated server is all plains.
+for preset in large_biomes amplified single_biome_surface; do
+    record "$recorded/chunks_$preset.txt" overworld 4242 -1 -1 2 "minecraft:$preset"
+done

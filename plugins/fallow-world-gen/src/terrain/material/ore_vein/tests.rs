@@ -1,6 +1,5 @@
 use crate::data::WorldgenData;
-use crate::density::noise_log;
-use crate::fs::Path;
+use crate::density::{noise_log, vanilla_dir};
 use crate::state::{Anchors, RandomState};
 use crate::terrain::Block;
 use crate::terrain::material::{MaterialContext, MaterialRule, OreVeinRule, RuleEvaluator};
@@ -9,12 +8,7 @@ use crate::volume::Volume;
 const VEINS: [&str; 2] = ["overworld/copper_ore_vein", "overworld/iron_ore_vein"];
 
 fn overworld() -> (WorldgenData, RandomState) {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    assert!(
-        dir.exists(),
-        "no vanilla data: run `cargo xtask extract-data`"
-    );
-    let data = WorldgenData::new(&dir);
+    let data = WorldgenData::new(&vanilla_dir());
     let state = RandomState::new(data.clone(), 1, Anchors::OVERWORLD);
     (data, state)
 }

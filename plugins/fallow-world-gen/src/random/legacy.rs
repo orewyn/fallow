@@ -25,7 +25,7 @@ impl LegacyRandom {
     }
 
     /// `next(bits)`: the top `bits` of the next 48-bit state.
-    fn next(&mut self, bits: u32) -> i32 {
+    pub(super) fn next(&mut self, bits: u32) -> i32 {
         self.bits.next(bits)
     }
 }

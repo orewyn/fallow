@@ -63,6 +63,22 @@ impl Ore {
         })
     }
 
+    /// What the first target that matches the block at `pos` puts there, if the ore may stay.
+    fn replacement(
+        &self,
+        region: &Region,
+        random: &mut WorldgenRandom,
+        pos: [i32; 3],
+    ) -> Option<State> {
+        let state = region.get(pos[0], pos[1], pos[2]);
+        let (_, replace) = self
+            .targets
+            .iter()
+            .find(|(test, _)| test.test(region, state, pos[1], random))?;
+        self.check_air_exposure(region, random, pos)
+            .then_some(*replace)
+    }
+
     /// Places a scattered ore.
     pub(super) fn place_scattered(&self, ctx: &mut Ctx, origin: [i32; 3]) -> bool {
         let tries = ctx.random.next_int_bounded(self.size + 1);
@@ -74,14 +90,8 @@ impl Ore {
             };
             let (dx, dy, dz) = (axis(ctx.random), axis(ctx.random), axis(ctx.random));
             let pos = [origin[0] + dx, origin[1] + dy, origin[2] + dz];
-            let state = ctx.region.get(pos[0], pos[1], pos[2]);
-            for (test, replace) in &self.targets {
-                if test.test(ctx.region, state, pos[1], ctx.random) {
-                    if self.check_air_exposure(ctx.region, ctx.random, pos) {
-                        ctx.region.set(pos[0], pos[1], pos[2], *replace);
-                    }
-                    break;
-                }
+            if let Some(replace) = self.replacement(ctx.region, ctx.random, pos) {
+                ctx.region.set(pos[0], pos[1], pos[2], replace);
             }
         }
         true
@@ -108,14 +118,7 @@ impl Ore {
         let y_start = origin[1] - 2 - max_radius;
         let z_start = origin[2] - ceil_spread - max_radius;
         let size_xz = 2 * (ceil_spread + max_radius);
-        if !any_height_matches(
-            ctx.region,
-            x_start,
-            z_start,
-            x_start + size_xz - 1,
-            z_start + size_xz - 1,
-            y_start,
-        ) {
+        if !any_height_matches(ctx.region, [x_start, z_start], size_xz, y_start) {
             return false;
         }
         self.do_place(ctx, [x0, x1, z0, z1, y0, y1], (x_start, z_start, size_xz))
@@ -131,20 +134,7 @@ impl Ore {
 }
 
 /// Whether any height of the box reaches the required lowest Y.
-fn any_height_matches(
-    region: &mut Region,
-    min_x: i32,
-    min_z: i32,
-    max_x: i32,
-    max_z: i32,
-    min_y: i32,
-) -> bool {
-    for z in min_z..=max_z {
-        for x in min_x..=max_x {
-            if region.height(Heightmap::OceanFloorWg, x, z) >= min_y {
-                return true;
-            }
-        }
-    }
-    false
+fn any_height_matches(region: &mut Region, [x0, z0]: [i32; 2], size: i32, min_y: i32) -> bool {
+    (z0..z0 + size)
+        .any(|z| (x0..x0 + size).any(|x| region.height(Heightmap::OceanFloorWg, x, z) >= min_y))
 }

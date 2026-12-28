@@ -6,6 +6,7 @@ use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use super::json::{full_id, int, list, path, text};
@@ -69,7 +70,7 @@ pub struct Catalog {
 }
 
 /// Reads and parses a JSON file.
-pub(super) fn read_json(file: &Path) -> Result<Value, DataError> {
+pub(super) fn read_json<T: DeserializeOwned>(file: &Path) -> Result<T, DataError> {
     let text = crate::fs::read_to_string(file).map_err(|cause| DataError::Read {
         path: file.to_owned(),
         cause,
@@ -121,7 +122,7 @@ pub(super) fn biome_set(root: &Path, v: &Value) -> Result<BTreeSet<String>, Data
 }
 
 fn structure(root: &Path, id: &str) -> Result<StructureDef, DataError> {
-    let json = read_json(&root.join(format!("worldgen/structure/{}.json", path(id))))?;
+    let json: Value = read_json(&root.join(format!("worldgen/structure/{}.json", path(id))))?;
     let adaptation = match json["terrain_adaptation"].as_str() {
         None | Some("none") => Adaptation::None,
         Some("bury") => Adaptation::Bury,
