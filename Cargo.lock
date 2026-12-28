@@ -1131,6 +1131,7 @@ dependencies = [
 name = "fallow-maps"
 version = "0.0.1"
 dependencies = [
+ "fallow-nearby",
  "orewyn-sdk",
 ]
 
@@ -1215,6 +1216,7 @@ dependencies = [
 name = "fallow-statistics"
 version = "0.0.1"
 dependencies = [
+ "fallow-nearby",
  "libm",
  "orewyn-sdk",
 ]
