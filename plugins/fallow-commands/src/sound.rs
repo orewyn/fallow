@@ -4,6 +4,8 @@ use alloc::format;
 
 use orewyn::prelude::*;
 
+use crate::common::full_id;
+
 /// The slider that the command names, `master` when it names none.
 fn category(name: &str) -> Option<SoundCategory> {
     use SoundCategory::{
@@ -14,14 +16,6 @@ fn category(name: &str) -> Option<SoundCategory> {
     ]
     .into_iter()
     .find(|c| c.name() == name)
-}
-
-fn full_name(sound: &str) -> String {
-    if sound.contains(':') {
-        String::from(sound)
-    } else {
-        format!("minecraft:{sound}")
-    }
 }
 
 /// A sound as the command takes it.
@@ -49,7 +43,7 @@ pub fn play_to(
     who: &[PlayerHandle],
     played: PlayedSound<'_>,
 ) -> Result<Text, Error> {
-    let name = full_name(played.sound);
+    let name = full_id(played.sound);
     let slider = played.source.and_then(category).unwrap_or_default();
     let seed = ctx.tick().cast_signed();
     let sound = Sound::new(&name)
@@ -85,7 +79,7 @@ pub fn stop_for(
         ),
         None => None,
     };
-    let name = sound.map(full_name);
+    let name = sound.map(full_id);
     for &player in who {
         ctx.stop_sound(player, name.as_deref(), slider)?;
     }

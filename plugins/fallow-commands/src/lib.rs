@@ -65,6 +65,7 @@ mod blocks;
 mod bossbar;
 mod clear;
 mod clone;
+mod common;
 mod difficulty;
 mod effect;
 mod enchant;

@@ -4,7 +4,8 @@ use alloc::format;
 
 use orewyn::prelude::*;
 
-use super::{Bar, BarAnswer, BarQuestion, BarViewer, BossBarStore, full_id, said};
+use super::{Bar, BarAnswer, BarQuestion, BarViewer, BossBarStore, said};
+use crate::common::full_id;
 
 impl BossBarStore {
     /// `/bossbar add <id> <name>`.

@@ -1,6 +1,8 @@
 //! `/random`.
 
-use fallow_commands::{RandomRange, Seeding, Sequences, Xoroshiro128, kept_world, tell_everyone};
+use fallow_commands::{
+    RandomRange, Seeding, Sequences, Xoroshiro128, kept_world, sender_name, tell_everyone,
+};
 use orewyn::cmd::Range;
 use orewyn::prelude::*;
 
@@ -85,10 +87,7 @@ impl RandomCommand {
         let range = RandomRange::new(range)?;
         let value = self.draw(ctx, cmd, range, id)?;
         let (min, max) = range.ends();
-        let name = match cmd.player() {
-            Ok(player) => ctx.player_name(player)?,
-            Err(_) => String::from("Server"),
-        };
+        let name = sender_name(ctx, cmd.player().ok())?;
         let line = format!("{name} rolled {value} (from {min} to {max})");
         cmd.set_result(ctx, value);
         // The console and RCON are not among the players.
