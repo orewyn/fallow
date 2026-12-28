@@ -12,8 +12,8 @@ use alloc::vec::Vec;
 use core::ops::Deref;
 
 use crate::biome::BiomeTemperature;
-use crate::data::DataError;
-use crate::features::{Library, Shared, flag, library_of};
+use crate::data::{DataError, WorldgenData};
+use crate::features::{Library, Shared, flag};
 use crate::fs::{PathBuf, read_dir, read_to_string};
 
 /// The block states and tags, the features of trees, the biomes and fire.
@@ -33,12 +33,18 @@ pub struct Data {
 }
 
 impl Data {
-    /// Reads the data that the host gives the plugin.
+    /// Reads the data that the host gives the plugin, with the block tags as `merged` names
+    /// them, which the world's data packs may extend (see
+    /// [`Tags::follow`](crate::features::Tags::follow)).
     ///
     /// # Errors
     /// When the data is missing or malformed.
-    pub fn load() -> Result<Self, DataError> {
-        let lib = library_of(&PathBuf::from(""))?;
+    pub fn load(merged: impl FnMut(&str) -> Option<Vec<String>>) -> Result<Self, DataError> {
+        // A library of its own: the generator's, which `library_of` keeps, has the file tags.
+        let dir = PathBuf::from("");
+        let mut shared = Shared::load(&dir)?;
+        shared.follow(merged);
+        let lib = Arc::new(Library::new(Arc::new(shared), WorldgenData::new(&dir)));
         let air = lib
             .shared
             .registry

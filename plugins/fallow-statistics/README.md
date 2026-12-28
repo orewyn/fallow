@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-statistics`: counting what vanilla counts. With the feature `library` it is `no_std` rules on the orewyn SDK with no plugin, so any plugin can link it. orewyn stores and shows the statistics; plugins add to them.
+The part `fallow-statistics`: counting what vanilla counts. With the feature `library` it is `no_std` rules on the orewyn SDK with no plugin, so any plugin can link it. orewyn stores and shows the statistics; plugins add to them. What a player can climb is what the merged block tag `#minecraft:climbable` holds. `Surface::of` takes that answer, as `Ctx::block_tagged` gives it.
 
 ## Run the plugin
 

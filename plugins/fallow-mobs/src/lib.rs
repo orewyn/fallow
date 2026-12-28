@@ -46,6 +46,7 @@ orewyn::export!(
 
 mod animals;
 mod behaviour;
+mod foods;
 pub mod hives;
 mod kinds;
 mod rules;
@@ -60,6 +61,7 @@ pub use behaviour::{
     Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, Tames, call_packs,
     morning_gifts,
 };
+pub use foods::Foods;
 pub use kinds::{KINDS, Kind, mob_types};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;

@@ -109,16 +109,20 @@ impl Portals {
         let Some(name) = self.name(ctx, level, BlockPos::new(x, y, z)) else {
             return Cell::Other;
         };
-        match name.split('[').next().unwrap_or_default() {
-            "minecraft:nether_portal" => Cell::Portal,
-            "minecraft:obsidian" => Cell::Frame,
-            "minecraft:air"
-            | "minecraft:cave_air"
-            | "minecraft:void_air"
-            | "minecraft:fire"
-            | "minecraft:soul_fire" => Cell::Open,
-            _ => Cell::Other,
-        }
+        let block = name.split('[').next().unwrap_or_default();
+        cell_of(block, |tag| ctx.block_tagged(block, tag).unwrap_or(false))
+    }
+}
+
+/// What the block `name` is to a portal, as vanilla's `PortalShape`; `tagged` says whether
+/// it is in a block tag.
+fn cell_of(name: &str, mut tagged: impl FnMut(&str) -> bool) -> Cell {
+    match name {
+        "minecraft:nether_portal" => Cell::Portal,
+        "minecraft:air" | "minecraft:cave_air" | "minecraft:void_air" => Cell::Open,
+        _ if tagged("minecraft:nether_portal_frame") => Cell::Frame,
+        _ if tagged("minecraft:fire") => Cell::Open,
+        _ => Cell::Other,
     }
 }
 
@@ -127,5 +131,25 @@ pub(crate) fn set(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, name: &str
     let done = ctx.block_state(name).and_then(|state| level.set(at, state));
     if let Err(e) = done {
         ctx.warn(format!("could not set {name}: {e}"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_block_that_a_pack_tags_as_frame_or_fire_counts_for_a_portal() {
+        let packs = |name: &'static str| {
+            move |tag: &str| match tag {
+                "minecraft:nether_portal_frame" => name == "minecraft:crying_obsidian",
+                "minecraft:fire" => name == "minecraft:campfire",
+                _ => false,
+            }
+        };
+        let frame = "minecraft:crying_obsidian";
+        assert!(matches!(cell_of(frame, packs(frame)), Cell::Frame));
+        let fire = "minecraft:campfire";
+        assert!(matches!(cell_of(fire, packs(fire)), Cell::Open));
     }
 }

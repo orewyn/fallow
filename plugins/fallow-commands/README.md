@@ -157,6 +157,6 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/experience` reads the bar as the last tick left it, so of two changes of levels or two takes in the same tick only the last counts ([orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
 
-- `/enchant` knows the enchantments, levels and tags of vanilla's data, not those of a data pack. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
+- `/enchant` knows the enchantments, levels and enchantment tags of vanilla's data, not those of a data pack. The items that an enchantment supports follow the item tags of the data packs. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
 
 - `/effect` and `/gamemode` act on players only, not on mobs ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).

@@ -32,6 +32,18 @@ impl Tags {
         Self { sets, raw }
     }
 
+    /// Takes the members of each tag from `merged`, which is asked for it as
+    /// `minecraft:<name>` and answers with the tags of the world's packs, nested tags in
+    /// place. A tag that it does not know stays as the file has it.
+    pub fn follow(&mut self, mut merged: impl FnMut(&str) -> Option<Vec<String>>) {
+        for (name, set) in &mut self.sets {
+            if let Some(members) = merged(&format!("minecraft:{name}")) {
+                *set = members.iter().cloned().collect();
+                self.raw.insert(name.clone(), members);
+            }
+        }
+    }
+
     /// Every tag with its members, by name without a namespace.
     pub fn all(&self) -> impl Iterator<Item = (&str, &BTreeSet<String>)> {
         self.sets.iter().map(|(name, set)| (name.as_str(), set))
@@ -130,5 +142,25 @@ fn ordered<'a>(
         } else if seen.insert(entry) {
             out.push(entry);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tag_that_a_pack_extends_holds_the_new_block() {
+        let file = BTreeSet::from(["minecraft:sand".to_owned()]);
+        let mut tags = Tags {
+            sets: BTreeMap::from([("sand".to_owned(), file)]),
+            raw: BTreeMap::new(),
+        };
+        tags.follow(|tag| {
+            let merged = ["minecraft:sand", "minecraft:clay"];
+            (tag == "minecraft:sand").then(|| merged.map(str::to_owned).into())
+        });
+        assert!(tags.contains("minecraft:sand", "minecraft:clay"));
+        assert_eq!(tags.ordered("sand"), ["minecraft:sand", "minecraft:clay"]);
     }
 }

@@ -1,5 +1,6 @@
 //! A rabbit: it hops with a rest between, and runs from players who are not in creative mode.
 
+use crate::Foods;
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobAction, MobPlayer, MobSenses};
@@ -18,7 +19,7 @@ const RABBIT: Animal = Animal {
 
 /// The actions of `count` ticks on the ground with `players` near.
 fn run(floor: &mut Floor, players: &[MobPlayer], count: usize) -> Vec<MobAction> {
-    let mut mind = Mind::new(RABBIT, 7);
+    let mut mind = Mind::new(RABBIT, 7, &Foods::default());
     (0..count)
         .map(|_| {
             let senses = MobSenses { players, ..alone() };
@@ -30,7 +31,7 @@ fn run(floor: &mut Floor, players: &[MobPlayer], count: usize) -> Vec<MobAction>
 #[test]
 fn it_rests_between_hops() {
     let mut floor = Floor::default();
-    let mut mind = Mind::new(RABBIT, 7);
+    let mut mind = Mind::new(RABBIT, 7, &Foods::default());
     let mut hops = Vec::new();
     let mut walking = [holding("minecraft:wheat", 6.5)];
     walking[0].harmless = true;

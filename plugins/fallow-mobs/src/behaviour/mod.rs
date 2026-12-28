@@ -71,11 +71,11 @@ pub struct Animal {
     pub stroll: f32,
     /// The speed modifier of following food.
     pub tempt: f32,
-    /// The items that it follows.
+    /// The items and `#` item tags that it follows.
     pub food: &'static [&'static str],
     /// The speed modifier of a baby that follows a grown one.
     pub follow_parent: f32,
-    /// The items that it breeds and grows by.
+    /// The items and `#` item tags that it breeds and grows by.
     pub feeds: &'static [&'static str],
     /// What tames it.
     pub tamed_by: Option<Tames>,
@@ -108,7 +108,7 @@ pub struct Hare {
 /// What tames a mob, and what a tamed one does.
 #[derive(Debug, Clone, Copy)]
 pub struct Tames {
-    /// The items, any of which tames it.
+    /// The items and `#` item tags, any of which tames it.
     pub items: &'static [&'static str],
     /// It only comes to trust players: it has no owner and does not sit.
     pub trusts: bool,

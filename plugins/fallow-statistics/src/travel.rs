@@ -15,19 +15,6 @@ pub enum Surface {
     Other,
 }
 
-/// The blocks of vanilla's `climbable` tag.
-const CLIMBABLE: [&str; 9] = [
-    "ladder",
-    "vine",
-    "scaffolding",
-    "weeping_vines",
-    "weeping_vines_plant",
-    "twisting_vines",
-    "twisting_vines_plant",
-    "cave_vines",
-    "cave_vines_plant",
-];
-
 /// The blocks that always stand in water.
 const WET: [&str; 6] = [
     "water",
@@ -40,22 +27,24 @@ const WET: [&str; 6] = [
 
 impl Surface {
     /// The surface of a block state by its name, such as
-    /// `minecraft:ladder[facing=north,waterlogged=false]`.
+    /// `minecraft:ladder[facing=north,waterlogged=false]`. `climbable` says whether the block
+    /// is in the block tag `minecraft:climbable`, as `Ctx::block_tagged` does with the tags
+    /// of the data packs.
     ///
     /// ```
     /// use fallow_statistics::Surface;
     ///
-    /// assert_eq!(Surface::of("minecraft:water[level=0]"), Surface::Water);
-    /// assert_eq!(Surface::of("minecraft:ladder[waterlogged=false]"), Surface::Climbable);
-    /// assert_eq!(Surface::of("minecraft:stone"), Surface::Other);
+    /// assert_eq!(Surface::of("minecraft:water[level=0]", false), Surface::Water);
+    /// assert_eq!(Surface::of("minecraft:ladder[waterlogged=false]", true), Surface::Climbable);
+    /// assert_eq!(Surface::of("minecraft:stone", false), Surface::Other);
     /// ```
     #[must_use]
-    pub fn of(state: &str) -> Self {
+    pub fn of(state: &str, climbable: bool) -> Self {
         let (block, properties) = state.split_once('[').unwrap_or((state, ""));
         let block = block.strip_prefix("minecraft:").unwrap_or(block);
         if WET.contains(&block) || properties.contains("waterlogged=true") {
             Self::Water
-        } else if CLIMBABLE.contains(&block) {
+        } else if climbable {
             Self::Climbable
         } else {
             Self::Other

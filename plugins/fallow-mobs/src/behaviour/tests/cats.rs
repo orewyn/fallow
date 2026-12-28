@@ -1,5 +1,6 @@
 //! A shy animal: a player who moves fast scares it off its fish until it is tamed.
 
+use crate::Foods;
 use orewyn::chunks::mobs::{MobPlayer, MobSenses};
 
 use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone, holding};
@@ -18,7 +19,7 @@ fn walks(tamed: bool, frightening: bool) -> (bool, bool) {
     }];
     // Dry, as one that runs takes no block of water.
     let mut floor = Floor::default();
-    let mut mind = Mind::new(SHY, 7);
+    let mut mind = Mind::new(SHY, 7, &Foods::default());
     for _ in 0..400 {
         let senses = MobSenses {
             tamed,

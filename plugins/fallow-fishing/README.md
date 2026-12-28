@@ -19,7 +19,7 @@ fallow-fishing = { git = "https://github.com/orewyn/fallow", features = ["librar
 |---|---|
 | `Line::tick` | The wait, the fish that comes, the bite and the escape, with Lure, rain and a covered sky |
 | `is_open_water`, `Spot::of` | The open water that treasure needs |
-| `experience`, `counts_as_fish`, `velocity` | What reeling in a bite brings |
+| `experience`, `counts_as_fish`, `velocity` | What reeling in a bite brings. A fish is what the merged item tag `minecraft:fishes` holds |
 | `toward`, `block_of` | Where a fish shows around the bobber |
 
 It makes no host call. The caller says what surrounds its line and shows what the `Sign`s say:

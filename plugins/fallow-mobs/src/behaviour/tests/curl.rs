@@ -1,5 +1,6 @@
 //! An armadillo's shell: what rolls it up, when it unrolls, and what it does meanwhile.
 
+use crate::Foods;
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{Curl, MobAction, MobPlayer, MobSenses};
@@ -35,7 +36,7 @@ fn runner(x: f64, frightening: bool) -> [MobPlayer; 1] {
 #[test]
 fn it_rolls_up_near_a_sprinting_player_and_unrolls_when_that_one_is_gone() {
     let players = runner(5.5, true);
-    let mut mind = Mind::new(ARMADILLO, 7);
+    let mut mind = Mind::new(ARMADILLO, 7, &Foods::default());
     let mut floor = Floor::default();
 
     let steps = steps(&mut mind, &mut floor, 200, |t| {
@@ -56,7 +57,7 @@ fn it_rolls_up_near_a_sprinting_player_and_unrolls_when_that_one_is_gone() {
 #[test]
 fn a_walking_player_and_a_runner_far_off_leave_it_open() {
     for players in [runner(3.5, false), runner(20.5, true)] {
-        let mut mind = Mind::new(ARMADILLO, 7);
+        let mut mind = Mind::new(ARMADILLO, 7, &Foods::default());
         let steps = steps(&mut mind, &mut Floor::default(), 100, |_| MobSenses {
             players: &players,
             ..alone()
@@ -77,7 +78,7 @@ fn an_undead_mob_and_a_hit_roll_it_up_and_water_and_a_lead_open_it() {
         ..alone()
     };
     for senses in [near, hit] {
-        let mut mind = Mind::new(ARMADILLO, 7);
+        let mut mind = Mind::new(ARMADILLO, 7, &Foods::default());
         let mut ground = Floor::default();
         assert_eq!(mind.tick(senses, &mut ground).curl, Some(Curl::Rolls));
         let held = MobSenses {
@@ -90,14 +91,14 @@ fn an_undead_mob_and_a_hit_roll_it_up_and_water_and_a_lead_open_it() {
         flooded: true,
         ..Floor::default()
     };
-    let mut mind = Mind::new(ARMADILLO, 7);
+    let mut mind = Mind::new(ARMADILLO, 7, &Foods::default());
     assert_eq!(mind.tick(hit, &mut wet).curl, None);
 }
 
 #[test]
 fn a_rolled_up_one_stays_put_and_peeks_but_still_sheds() {
     let players = runner(3.5, true);
-    let mut mind = Mind::new(ARMADILLO, 7);
+    let mut mind = Mind::new(ARMADILLO, 7, &Foods::default());
     let mut floor = Floor::default();
     let actions: Vec<MobAction> = (0..40_000)
         .map(|_| {
@@ -116,7 +117,7 @@ fn a_rolled_up_one_stays_put_and_peeks_but_still_sheds() {
 
 #[test]
 fn one_that_was_loaded_rolled_up_stands() {
-    let mut mind = Mind::new(ARMADILLO, 7);
+    let mut mind = Mind::new(ARMADILLO, 7, &Foods::default());
     let senses = MobSenses {
         curled: true,
         ..alone()

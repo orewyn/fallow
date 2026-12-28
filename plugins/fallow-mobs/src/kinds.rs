@@ -11,6 +11,7 @@ use crate::animals::{
     WOLF,
 };
 use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
+use crate::foods::Foods;
 use crate::rules::{self, SHEARED};
 
 /// The `max_health` of a fish, a squid and a bat.
@@ -71,10 +72,11 @@ impl Kind {
     }
 
     /// The mind of a new mob of this kind. Mobs with other seeds choose otherwise.
+    /// `foods` says what the tags of the food hold.
     #[must_use]
-    pub fn mind(self, seed: u64) -> Box<dyn MobMind> {
+    pub fn mind(self, seed: u64, foods: &Foods) -> Box<dyn MobMind> {
         match self {
-            Self::Walks(animal) => Box::new(Mind::new(animal, seed)),
+            Self::Walks(animal) => Box::new(Mind::new(animal, seed, foods)),
             Self::Fish => Box::new(FishMind::new(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
@@ -84,7 +86,7 @@ impl Kind {
     /// What a mob provider answers for the type `name` of this kind: what feeds, hurts and
     /// leads it, and the rules of its body.
     #[must_use]
-    pub fn mob_type(self, name: &str) -> MobType {
+    pub fn mob_type(self, name: &str, foods: &Foods) -> MobType {
         let kind = name.to_string();
         let Self::Walks(animal) = self else {
             let health = match self {
@@ -98,17 +100,18 @@ impl Kind {
                 ..MobType::default()
             };
         };
-        let mut forages = Vec::new();
-        if animal.hive {
-            forages.extend(animal.food.iter().map(ToString::to_string));
-        }
+        let forages = if animal.hive {
+            foods.items(animal.food)
+        } else {
+            Vec::new()
+        };
         let tamed = |wild| animal.fights.map_or(wild, |f| f.tamed_health);
         MobType {
             kind,
-            eats: animal.feeds.iter().map(ToString::to_string).collect(),
+            eats: foods.items(animal.feeds),
             health: animal.health.map(|wild| (wild, tamed(wild))),
             bite: animal.fights.map(|f| f.damage),
-            rules: rules::of(animal, name),
+            rules: rules::of(animal, name, foods),
             leashes: true,
             forages,
             ..MobType::default()
@@ -119,10 +122,10 @@ impl Kind {
 /// What a mob provider answers for `types`: each mob of [`KINDS`] that `is_on`, and the rule
 /// of what shears take from each other type that has one, whether or not its mind is on.
 #[must_use]
-pub fn mob_types(is_on: impl Fn(&str) -> bool) -> Vec<MobType> {
+pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
     let run = KINDS.iter().filter(|(name, _)| is_on(name));
     let bodies = SHEARED.iter().filter(|name| !is_on(name));
-    run.map(|(name, kind)| kind.mob_type(name))
+    run.map(|(name, kind)| kind.mob_type(name, foods))
         .chain(bodies.map(|&name| MobType {
             kind: name.to_string(),
             rules: MobRules {
@@ -144,7 +147,7 @@ mod tests {
 
     #[test]
     fn a_bone_tames_a_wolf_once_in_three_and_a_mob_that_is_off_keeps_its_wool() {
-        let types = mob_types(|name| name == "wolf");
+        let types = mob_types(|name| name == "wolf", &Foods::default());
         let taming = found(&types, "wolf").rules.taming.as_ref().expect("taming");
         assert_eq!(
             (&*taming.items, taming.one_in),
@@ -153,5 +156,24 @@ mod tests {
         let sheep = &found(&types, "sheep").rules;
         assert!(sheep.shearing.is_some() && sheep.breeding.is_none());
         assert!(types.iter().all(|t| t.rules.is_valid()));
+    }
+
+    #[test]
+    fn a_cow_eats_and_follows_what_a_pack_adds_to_its_food() {
+        let foods = Foods::read(|tag| {
+            let added = ["minecraft:wheat".into(), "pack:clover".into()];
+            Ok::<_, ()>(if tag == "minecraft:cow_food" {
+                added.into()
+            } else {
+                Vec::new()
+            })
+        })
+        .expect("the tags");
+        let types = mob_types(|name| name == "cow", &foods);
+        assert_eq!(
+            found(&types, "cow").eats,
+            ["minecraft:wheat", "pack:clover"]
+        );
+        assert_eq!(foods.items(COW.food), ["minecraft:wheat", "pack:clover"]);
     }
 }

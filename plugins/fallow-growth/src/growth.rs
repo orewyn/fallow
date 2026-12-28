@@ -44,7 +44,7 @@ impl Growth {
 
     fn run(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, hook: Hook) -> bool {
         if self.data.is_none() {
-            match Data::load() {
+            match Data::load(|tag| ctx.block_tag(tag).ok()) {
                 Ok(mut data) => {
                     climates(ctx, &mut data);
                     let trees = Trees(Arc::clone(&data.lib));

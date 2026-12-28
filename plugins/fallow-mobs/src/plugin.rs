@@ -9,7 +9,7 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{Kind, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{Foods, Kind, call_packs, mob_types, morning_gifts, spawn_lists};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
@@ -32,6 +32,8 @@ use crate::__OrewynExports;
 #[derive(Default)]
 pub(crate) struct Mobs {
     minds: Minds,
+    /// What the tags of the food hold.
+    foods: Foods,
     /// The beds that players got up from in the morning, until a batch has them.
     woken: Vec<[i32; 3]>,
     /// Counts the mornings' gifts apart.
@@ -56,6 +58,8 @@ impl Mobs {
 
     #[orewyn::start]
     fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
+        // Here too: after a reload the minds can choose before anyone asks for the types.
+        self.foods = Foods::read(|tag| ctx.item_tag(tag))?;
         // Only on request: orewyn runs the hives unless `vanilla:hives` is off, and both
         // at once would count the time of each bee twice.
         self.keeps_hives = ctx.setting_as("hives") == Some(true);
@@ -129,7 +133,10 @@ impl Mobs {
             on.iter()
                 .any(|id| id.strip_prefix("fallow:mobs/") == Some(name))
         };
-        Ok(types(&mob_types(is_on)))
+        let foods = Foods::read(|tag| ctx.item_tag(tag)).map_err(|e| e.to_string())?;
+        let answer = types(&mob_types(is_on, &foods));
+        self.foods = foods;
+        Ok(answer)
     }
 
     fn spawns(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
@@ -142,7 +149,7 @@ impl Mobs {
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
-            Kind::of(name).map(|kind| kind.mind(seed))
+            Kind::of(name).map(|kind| kind.mind(seed, &self.foods))
         })?;
         if givers.is_empty() && !self.keeps_hives {
             return Ok(answers);
