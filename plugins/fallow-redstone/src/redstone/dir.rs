@@ -83,6 +83,32 @@ impl Direction {
         self == other || self == other.opposite()
     }
 
+    /// The direction of a side of the level.
+    pub(crate) fn from_side(side: Side) -> Self {
+        match side {
+            Side::Down => Self::Down,
+            Side::Up => Self::Up,
+            Side::North => Self::North,
+            Side::South => Self::South,
+            Side::West => Self::West,
+            Side::East => Self::East,
+        }
+    }
+
+    /// The horizontal direction that a player with `yaw` degrees looks in.
+    pub(crate) fn from_yaw(yaw: f32) -> Self {
+        let yaw = libm::fmodf(libm::fmodf(yaw, 360.0) + 360.0, 360.0);
+        if (45.0..135.0).contains(&yaw) {
+            Self::West
+        } else if (135.0..225.0).contains(&yaw) {
+            Self::North
+        } else if (225.0..315.0).contains(&yaw) {
+            Self::East
+        } else {
+            Self::South
+        }
+    }
+
     /// The side that faces this way.
     pub(crate) fn side(self) -> Side {
         match self {

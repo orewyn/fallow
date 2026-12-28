@@ -1,0 +1,21 @@
+[package]
+name = "fallow-example-grove"
+description = "An example plugin that grows trees and buries ore with what /place links."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# A plugin is a WebAssembly component (cdylib); the rlib lets `cargo test` link it.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fallow-commands.workspace = true
+fallow-world-gen.workspace = true
+orewyn = { workspace = true, features = ["world-plugin"] }
+
+[lints]
+workspace = true

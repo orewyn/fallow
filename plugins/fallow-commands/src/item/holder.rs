@@ -176,6 +176,15 @@ impl Holder {
         })
     }
 
+    /// How a message names it: a player by name, a mob by type, a block as a block.
+    pub(crate) fn name(&self) -> String {
+        match self {
+            Self::Block { .. } => String::from("block"),
+            Self::Player { name, .. } => name.clone(),
+            Self::Mob { kind, .. } => kind.clone(),
+        }
+    }
+
     /// Whether it has the slot with the number `number`.
     pub(crate) fn has(&self, number: u16) -> bool {
         match self {

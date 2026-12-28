@@ -5,8 +5,8 @@ use alloc::vec::Vec;
 use orewyn::chunks::{BlockRegistry, StateInfo};
 
 use super::names::kind_of;
-use super::props::{chain_code, tilt_code};
-use super::{BlockId, Face, INSTRUMENTS, Info, Kind, Prop, Props, Side};
+use super::props::index_of;
+use super::{BlockId, CHAIN, Face, INSTRUMENTS, Info, Kind, Prop, Props, Side, TILT};
 use crate::redstone::Direction;
 use crate::redstone::rail::RailShape;
 
@@ -211,16 +211,13 @@ fn decode(kind: Kind, block: BlockId, state: &StateInfo) -> Info {
             "power" => i.power = value.parse().unwrap_or(0),
             "delay" => i.delay = value.parse().unwrap_or(1),
             "note" => i.note = value.parse().unwrap_or(0),
-            "instrument" => {
-                let at = INSTRUMENTS.iter().position(|n| *n == value);
-                i.instrument = at.and_then(|at| u8::try_from(at).ok()).unwrap_or(0);
-            }
+            "instrument" => i.instrument = index_of(&INSTRUMENTS, value),
             "powered" => i.powered = on,
             "enabled" => i.enabled = on,
             "triggered" => i.triggered = on,
             "crafting" => i.crafting = on,
-            "side_chain" => i.chain = chain_code(value),
-            "tilt" => i.tilt = tilt_code(value),
+            "side_chain" => i.chain = index_of(&CHAIN, value),
+            "tilt" => i.tilt = index_of(&TILT, value),
             "lit" => i.lit = on,
             "open" => i.open = on,
             "locked" => i.locked = on,

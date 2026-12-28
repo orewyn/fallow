@@ -95,9 +95,5 @@ fn meadow(cx: Cx<'_>, dice: &mut Dice<'_>) -> Reaction {
         }
         true
     });
-    if blocks.is_empty() {
-        Reaction::default()
-    } else {
-        cx.grow(blocks)
-    }
+    cx.grow_any(blocks)
 }

@@ -6,16 +6,15 @@ mod comparators;
 mod host;
 mod noise;
 mod shape;
-mod sides;
 
 use alloc::vec::Vec;
 use orewyn::chunks::BlockRegistry;
 use orewyn::chunks::behaviour::{BlockLevel, Click, LiveBlocks, Pistons, Pos, Side, Signals};
 
 use crate::redstone::signal::Wires;
-use crate::redstone::{BlockId, Redstone};
+use crate::redstone::{BlockId, Direction, Kind, Redstone};
 use analog::Analog;
-use host::{LevelHost, block_pos};
+use host::LevelHost;
 pub use shape::Shape;
 
 /// `vanilla:redstone` in a running world.
@@ -67,13 +66,12 @@ impl RedstoneLive {
     /// The strongest signal that a neighbour gives `pos`.
     pub fn best_neighbor_signal(&self, level: &mut dyn BlockLevel, pos: Pos) -> u8 {
         self.engine
-            .best_neighbor_signal(&self.host(level), block_pos(pos), Wires::Signal)
+            .best_neighbor_signal(&self.host(level), pos.into(), Wires::Signal)
     }
 
     /// Whether `pos` is quasi-powered: it or the block above it has a signal.
     pub fn has_quasi_signal(&self, level: &mut dyn BlockLevel, pos: Pos) -> bool {
-        self.engine
-            .has_quasi_signal(&self.host(level), block_pos(pos))
+        self.engine.has_quasi_signal(&self.host(level), pos.into())
     }
 
     fn host<'a>(&'a self, level: &'a mut dyn BlockLevel) -> LevelHost<'a> {
@@ -102,7 +100,7 @@ impl LiveBlocks for RedstoneLive {
 
     fn placement_state(&self, level: &mut dyn BlockLevel, pos: Pos, state: u32) -> u32 {
         self.engine
-            .placement_state(&self.host(level), block_pos(pos), state)
+            .placement_state(&self.host(level), pos.into(), state)
     }
 
     fn conducts(&self, state: u32) -> bool {
@@ -110,80 +108,80 @@ impl LiveBlocks for RedstoneLive {
     }
 
     fn placed_by(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine.placed_by(&mut self.host(level), block_pos(pos));
+        self.engine.placed_by(&mut self.host(level), pos.into());
     }
 
     fn placed(&self, level: &mut dyn BlockLevel, pos: Pos, old: u32) {
-        self.engine
-            .placed(&mut self.host(level), block_pos(pos), old);
+        self.engine.placed(&mut self.host(level), pos.into(), old);
     }
 
     fn removed(&self, level: &mut dyn BlockLevel, pos: Pos, old: u32, moved: bool) {
         self.engine
-            .removed(&mut self.host(level), block_pos(pos), old, moved);
+            .removed(&mut self.host(level), pos.into(), old, moved);
     }
 
     fn neighbour_changed(&self, level: &mut dyn BlockLevel, pos: Pos, block: u32) {
         self.engine
-            .neighbor_changed(&mut self.host(level), block_pos(pos), BlockId(block));
+            .neighbor_changed(&mut self.host(level), pos.into(), BlockId(block));
     }
 
     fn update_shape(&self, level: &mut dyn BlockLevel, pos: Pos, state: u32, side: Side) -> u32 {
-        let dir = sides::direction(side);
+        let dir = Direction::from_side(side);
         self.engine
-            .update_shape(&mut self.host(level), block_pos(pos), state, dir)
+            .update_shape(&mut self.host(level), pos.into(), state, dir)
     }
 
     fn indirect_shapes(&self, level: &mut dyn BlockLevel, pos: Pos, state: u32) {
         self.engine
-            .indirect_shape_updates(&mut self.host(level), block_pos(pos), state);
+            .indirect_shape_updates(&mut self.host(level), pos.into(), state);
     }
 
     fn lightning(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine
-            .strike_rod(&mut self.host(level), block_pos(pos));
+        self.engine.strike_rod(&mut self.host(level), pos.into());
     }
 
     fn page_turned(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine.turn_page(&mut self.host(level), block_pos(pos));
+        self.engine.turn_page(&mut self.host(level), pos.into());
     }
 
     fn tick(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine.tick(&mut self.host(level), block_pos(pos));
+        self.engine.tick(&mut self.host(level), pos.into());
     }
 
     fn use_block(&self, level: &mut dyn BlockLevel, pos: Pos, click: Click) -> bool {
         let state = level.state(pos).unwrap_or(self.engine.air);
         // A head goes on top of a note block instead of tuning it.
-        if click.head && click.face == Side::Up && self.engine.is_note_block(state) {
+        let kind = self.engine.kind(state);
+        if click.head && click.face == Side::Up && kind == Kind::NoteBlock {
             return false;
         }
-        let (host, at) = (&mut self.host(level), block_pos(pos));
-        if self.engine.is_bell(state) {
-            let face = sides::direction(click.face);
+        let (host, at) = (&mut self.host(level), pos.into());
+        if kind == Kind::Bell {
+            let face = Direction::from_side(click.face);
             return self.engine.hit_bell(host, at, face, click.height);
         }
-        self.engine.use_block(host, at, sides::facing(click.yaw))
+        self.engine
+            .use_block(host, at, Direction::from_yaw(click.yaw))
     }
 
     fn blown(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine.blown(&mut self.host(level), block_pos(pos));
+        self.engine.blown(&mut self.host(level), pos.into());
     }
 
     fn attack(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine.attack(&mut self.host(level), block_pos(pos));
+        self.engine.attack(&mut self.host(level), pos.into());
     }
 
     fn openers_changed(&self, level: &mut dyn BlockLevel, pos: Pos) {
         self.engine
-            .openers_changed(&mut self.host(level), block_pos(pos));
+            .openers_changed(&mut self.host(level), pos.into());
     }
 
     fn block_event(&self, level: &mut dyn BlockLevel, pos: Pos, id: u8, param: u8) -> Option<u32> {
         let block = self.block_at(level, pos);
-        let played =
-            self.engine
-                .block_event(&mut self.host(level), block_pos(pos), block, id, param);
+        let played = self
+            .engine
+            .block_event(&mut self.host(level), pos.into(), block, id, param);
         let sent = self.sent_block(level.state(pos)?, block)?;
         played.then_some(sent)
     }
@@ -193,8 +191,7 @@ impl LiveBlocks for RedstoneLive {
     }
 
     fn tick_moving(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine
-            .tick_moving(&mut self.host(level), block_pos(pos));
+        self.engine.tick_moving(&mut self.host(level), pos.into());
     }
 
     fn touches(&self, state: u32) -> bool {
@@ -202,12 +199,11 @@ impl LiveBlocks for RedstoneLive {
     }
 
     fn entity_inside(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine
-            .entity_inside(&mut self.host(level), block_pos(pos));
+        self.engine.entity_inside(&mut self.host(level), pos.into());
     }
 
     fn step_on(&self, level: &mut dyn BlockLevel, pos: Pos) {
-        self.engine.step_on(&mut self.host(level), block_pos(pos));
+        self.engine.step_on(&mut self.host(level), pos.into());
     }
 
     fn projectile_hit(
@@ -218,13 +214,12 @@ impl LiveBlocks for RedstoneLive {
         arrow: bool,
     ) -> bool {
         self.engine
-            .projectile_hit(&mut self.host(level), block_pos(pos), point, arrow)
+            .projectile_hit(&mut self.host(level), pos.into(), point, arrow)
     }
 
     fn will_destroy(&self, level: &mut dyn BlockLevel, pos: Pos, shears: bool, drops: bool) {
         let host = &mut self.host(level);
-        self.engine
-            .will_destroy(host, block_pos(pos), shears, drops);
+        self.engine.will_destroy(host, pos.into(), shears, drops);
     }
 
     fn gives_output(&self, state: u32) -> bool {
@@ -233,6 +228,6 @@ impl LiveBlocks for RedstoneLive {
 
     fn output_changed(&self, level: &mut dyn BlockLevel, pos: Pos) {
         let source = self.block_at(level, pos);
-        self.tell_comparators(level, block_pos(pos), source);
+        self.tell_comparators(level, pos.into(), source);
     }
 }

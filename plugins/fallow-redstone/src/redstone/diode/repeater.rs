@@ -33,22 +33,14 @@ impl Redstone {
             return;
         }
         let on = self.should_turn_on(h, pos, &i);
-        if i.powered && !on {
-            h.set_state(
-                pos,
-                self.table.with_bool(state, Prop::Powered, false),
-                Flags::SHAPES,
-            );
-        } else if !i.powered {
-            // A pulse shorter than the delay still comes out, one delay long.
-            h.set_state(
-                pos,
-                self.table.with_bool(state, Prop::Powered, true),
-                Flags::SHAPES,
-            );
-            if !on {
-                h.schedule_tick(pos, i.block, delay(&i), TickPriority::VeryHigh);
-            }
+        if i.powered && on {
+            return;
+        }
+        let next = self.table.with_bool(state, Prop::Powered, !i.powered);
+        h.set_state(pos, next, Flags::SHAPES);
+        // A pulse shorter than the delay still comes out, one delay long.
+        if !i.powered && !on {
+            h.schedule_tick(pos, i.block, delay(&i), TickPriority::VeryHigh);
         }
     }
 

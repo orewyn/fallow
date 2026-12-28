@@ -34,7 +34,7 @@ impl<'a> Around<'a> {
         people: &'a [Person],
         mobs: &'a mut Mobs,
     ) -> Self {
-        let [x, y, z] = at.map(|v| u64::from(u32::from_le_bytes(v.to_le_bytes())));
+        let [x, y, z] = at.map(|v| u64::from(v.cast_unsigned()));
         let random = ctx.random(x.rotate_left(42) ^ y.rotate_left(21) ^ z);
         Self {
             ctx,
