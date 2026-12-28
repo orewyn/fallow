@@ -1,0 +1,16 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:mushroom-world"
+version = "0.1.0"
+
+[plugin.provides]
+"orewyn:world-gen/api" = "0.2"
+"orewyn:world-gen/tiles" = "0.2"
+
+# The generator reads the vanilla data.
+[plugin.permissions]
+request = ["host:vanilla-data/read"]
+
+[plugin.limits]
+memory-mib = 512

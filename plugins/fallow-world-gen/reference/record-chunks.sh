@@ -19,13 +19,14 @@ classpath="$cache/versions/26.4.1/server-26.4.1.jar:$(find "$cache/libraries" -n
 printf 'Premain-Class: ChunkRecorder\n' > "$work/manifest"
 "${java_bin}jar" cfm "$work/recorder.jar" "$work/manifest" -C "$work/classes" .
 
-# record <name> <dimension> <seed> <first chunk x> <first chunk z> <side in chunks>
+# record <name> <dimension> <seed> <first chunk x> <first chunk z> <side in chunks> [world preset]
 record() {
     mkdir "$work/$1"
     cd "$work/$1"
     echo eula=true > eula.txt
     printf 'level-seed=%s\nonline-mode=false\nserver-port=25588\npause-when-empty-seconds=-1\nmax-tick-time=-1\n' \
         "$3" > server.properties
+    printf 'level-type=%s\n' "${7:-minecraft:normal}" >> server.properties
     server() {
         "${java_bin}java" -Xmx4G -cp "$work/recorder.jar:$classpath" "-javaagent:$work/recorder.jar=$1" \
             net.minecraft.server.Main nogui > server.log 2>&1
@@ -43,3 +44,9 @@ record overworld overworld 4242 -2 -2 4
 record forest overworld 12345 5 -3 2
 record nether nether 4242 -1 -1 2
 record end end 4242 80 -76 2
+# The End's main island, with one of its obsidian pillars.
+record end_island end 4242 1 -1 2
+# The presets. A single biome world of a dedicated server is all plains.
+record large_biomes overworld 4242 -1 -1 2 minecraft:large_biomes
+record amplified overworld 4242 -1 -1 2 minecraft:amplified
+record single_biome_surface overworld 4242 -1 -1 2 minecraft:single_biome_surface

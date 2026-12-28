@@ -96,9 +96,9 @@ fn differences(chunk: &Chunk, recorded: &Recorded, registry: &BlockRegistry) -> 
         .collect()
 }
 
-/// Serves the chunks of `text` from the generator of `stem`, as one request for all of them,
-/// and compares all of their blocks.
-fn check(stem: Stem, text: &str) {
+/// Serves the chunks of `text` from the generator of `stem` for a world of `preset`, as one
+/// request for all of them, and compares all of their blocks.
+fn check(stem: Stem, preset: Preset, text: &str) {
     let (g, blocks, _) = setup_stem(stem);
     let (seed, chunks) = parse(text, &blocks);
     assert!(!chunks.is_empty(), "an empty recording");
@@ -107,7 +107,7 @@ fn check(stem: Stem, text: &str) {
         seed,
         structures: true,
         dimension: "minecraft:overworld".into(),
-        preset: Preset::Normal,
+        preset,
     };
     let height = usize::try_from(stem.dimension.height).expect("height");
     let wanted: Vec<(i32, i32)> = chunks.iter().map(|c| c.pos).collect();
@@ -128,23 +128,48 @@ fn check(stem: Stem, text: &str) {
 #[test]
 fn overworld_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_overworld.txt");
-    check(Stem::OVERWORLD, text);
+    check(Stem::OVERWORLD, Preset::Normal, text);
 }
 
 #[test]
 fn chunks_with_trees_across_borders_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_forest.txt");
-    check(Stem::OVERWORLD, text);
+    check(Stem::OVERWORLD, Preset::Normal, text);
 }
 
 #[test]
 fn nether_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_nether.txt");
-    check(Stem::NETHER, text);
+    check(Stem::NETHER, Preset::Normal, text);
 }
 
 #[test]
 fn end_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_end.txt");
-    check(Stem::END, text);
+    check(Stem::END, Preset::Normal, text);
+}
+
+#[test]
+fn chunks_of_the_end_s_main_island_are_those_of_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_end_island.txt");
+    check(Stem::END, Preset::Normal, text);
+}
+
+#[test]
+fn large_biomes_chunks_are_those_of_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_large_biomes.txt");
+    check(Stem::OVERWORLD, Preset::LargeBiomes, text);
+}
+
+#[test]
+fn amplified_chunks_are_those_of_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_amplified.txt");
+    check(Stem::OVERWORLD, Preset::Amplified, text);
+}
+
+#[test]
+fn single_biome_surface_chunks_are_those_of_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_single_biome_surface.txt");
+    let preset = Preset::SingleBiome("minecraft:plains".into());
+    check(Stem::OVERWORLD, preset, text);
 }
