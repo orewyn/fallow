@@ -1,0 +1,16 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:apiary"
+version = "0.1.0"
+
+# Read the hive, the time and the weather, and answer.
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:display/write",
+    "host:log/write",
+    "host:players/message",
+    "host:registry/read",
+    "host:worlds/read",
+]

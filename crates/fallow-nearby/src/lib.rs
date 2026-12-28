@@ -1,14 +1,21 @@
 //! Where players are, from the query `players`.
+//!
+//! A plugin that uses it declares `[plugin.queries.players]` with
+//! `read = ["host:player/position"]`, and takes `host:players/read`, `host:worlds/read`
+//! and `host:display/write`.
+#![no_std]
+#![forbid(unsafe_code)]
+
+extern crate alloc;
 
 use orewyn::prelude::*;
 
 /// Plays `sound` to the players who are near enough to hear it.
-pub(crate) fn hear(
-    ctx: &mut Ctx,
-    world: WorldHandle,
-    at: Vec3,
-    sound: &Sound,
-) -> Result<(), Error> {
+///
+/// # Errors
+///
+/// When the host refuses the sound.
+pub fn hear(ctx: &mut Ctx, world: WorldHandle, at: Vec3, sound: &Sound) -> Result<(), Error> {
     for player in near(ctx, world, at, 16.0) {
         ctx.play_sound(player, sound, at)?;
     }
@@ -34,7 +41,8 @@ fn near(ctx: &mut Ctx, world: WorldHandle, at: Vec3, range: f64) -> Vec<PlayerHa
 }
 
 /// Where the feet of `player` are.
-pub(crate) fn feet(ctx: &Ctx, player: PlayerHandle) -> Option<Vec3> {
+#[must_use]
+pub fn feet(ctx: &Ctx, player: PlayerHandle) -> Option<Vec3> {
     let query = ctx.query("players")?;
     // A position row is the world, then x, y and z from byte 8, then yaw and pitch.
     let rows = query.column::<[u8; 40]>("host:player/position");

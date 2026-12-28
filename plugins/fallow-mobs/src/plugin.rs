@@ -7,9 +7,11 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
+use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{Kind, call_packs, mob_types, spawn_lists};
+use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
-use orewyn::chunks::mobs::MobBatch;
+use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
@@ -24,10 +26,74 @@ use crate::__OrewynExports;
 #[derive(Default)]
 pub(crate) struct Mobs {
     minds: Minds,
+    hives: Hives,
+    /// The config says `hives = true`: the plugin runs the hives, in place of
+    /// `vanilla:hives`.
+    keeps_hives: bool,
 }
 
 #[orewyn::handlers(id = "fallow:mobs")]
-impl Mobs {}
+impl Mobs {
+    #[orewyn::start]
+    fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
+        // Only on request: orewyn runs the hives unless `vanilla:hives` is off, and both
+        // at once would count the time of each bee twice.
+        self.keeps_hives = ctx.setting_as("hives") == Some(true);
+        if self.keeps_hives {
+            ctx.every("hives", 1)?;
+        }
+        Ok(())
+    }
+
+    #[orewyn::timer]
+    fn tick_hives(&mut self, ctx: &mut Ctx, _name: &str) {
+        if let Err(e) = self.hives.tick(ctx) {
+            ctx.warn(format!("could not run the hives: {e}"));
+        }
+    }
+
+    #[orewyn::on_world("orewyn:world/chunk-loaded")]
+    fn chunk_loaded(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
+        let Some(chunk) = event.chunk.filter(|_| self.keeps_hives) else {
+            return;
+        };
+        let done = ctx
+            .world(&event.world)
+            .and_then(|world| self.hives.loaded(ctx, world, chunk));
+        if let Err(e) = done {
+            ctx.warn(format!("could not look for hives: {e}"));
+        }
+    }
+
+    #[orewyn::placed]
+    fn placed(&mut self, _ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _old: BlockState) {
+        self.hives.found(level.world(), at);
+    }
+
+    /// Finds a hive again after a reload.
+    #[orewyn::random_tick]
+    fn seen(&mut self, _ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.hives.found(level.world(), at);
+    }
+
+    #[orewyn::use_block]
+    fn take_honey(
+        &mut self,
+        ctx: &mut Ctx,
+        _level: &mut Level<'_>,
+        at: BlockPos,
+        used: BlockUse,
+        item: &str,
+    ) -> bool {
+        if !self.keeps_hives {
+            return false;
+        }
+        harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
+            ctx.warn(format!("could not take the honey: {e}"));
+            false
+        })
+    }
+}
 
 #[orewyn::provides("orewyn:mobs/api@0.1")]
 #[allow(
@@ -53,9 +119,14 @@ impl Mobs {
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
-        self.minds.think(world, &encode(&batch), |name, seed| {
+        let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             Kind::of(name).map(|kind| kind.mind(seed))
-        })
+        })?;
+        if self.keeps_hives {
+            let chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
+            self.hives.arrive(&batch, &chosen);
+        }
+        Ok(answers)
     }
 }
 
