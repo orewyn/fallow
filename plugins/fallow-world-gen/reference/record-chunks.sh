@@ -32,20 +32,24 @@ server() {
 }
 
 # record <output> <dimension> <seed> <first chunk x or structure> <first chunk z> <side in chunks>
+# [world preset]
 record() {
+    preset=${7:-minecraft:normal}
+    world=$work/seed$3-${preset#*:}
     # The first run of a seed makes the world and picks its spawn; its chunks were decorated
     # in vanilla's own order, so they are removed.
-    if [ ! -d "$work/seed$3" ]; then
-        mkdir "$work/seed$3"
-        cd "$work/seed$3"
+    if [ ! -d "$world" ]; then
+        mkdir "$world"
+        cd "$world"
         echo eula=true > eula.txt
         printf 'level-seed=%s\nonline-mode=false\nserver-port=25588\npause-when-empty-seconds=-1\nmax-tick-time=-1\n' \
             "$3" > server.properties
+        printf 'level-type=%s\n' "$preset" >> server.properties
         server none
         find world -name '*.mca' -delete
     fi
     rm -rf "$work/run"
-    cp -r "$work/seed$3" "$work/run"
+    cp -r "$world" "$work/run"
     cd "$work/run"
     server "$1,$2,$3,$4,$5,$6"
     if ! grep -q 'CHUNKS RECORDED' server.log; then
@@ -78,3 +82,9 @@ record "$recorded/chunks_overworld.txt" overworld 4242 -2 -2 4
 record "$recorded/chunks_forest.txt" overworld 12345 5 -3 2
 record "$recorded/chunks_nether.txt" nether 4242 -1 -1 2
 record "$recorded/chunks_end.txt" end 4242 80 -76 2
+# The End's main island, with one of its obsidian pillars.
+record "$recorded/chunks_end_island.txt" end 4242 1 -1 2
+# The presets. A single biome world of a dedicated server is all plains.
+for preset in large_biomes amplified single_biome_surface; do
+    record "$recorded/chunks_$preset.txt" overworld 4242 -1 -1 2 "minecraft:$preset"
+done
