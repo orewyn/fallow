@@ -84,9 +84,12 @@ fn a_player_who_kills_what_an_axolotl_fought_gets_regeneration() {
         .sibling("fallow-commands")
         .console(3, "summon minecraft:squid 8.5 64 0.5")
         .operator("alice", 2)
-        .console(
+        .at(
             60,
-            "damage @e[type=squid,limit=1] 20 minecraft:player_attack by alice",
+            "alice",
+            Action::Command(
+                "damage @e[type=squid,limit=1] 20 minecraft:player_attack by @s".into(),
+            ),
         )
         .at(
             90,
@@ -96,9 +99,12 @@ fn a_player_who_kills_what_an_axolotl_fought_gets_regeneration() {
         .steps(100)
         .assert(|view| {
             let said = view.messages("alice");
+            let squid = view.entities("alice");
+            let squid = squid.iter().filter(|s| s.kind == "squid").map(|s| s.step);
             assert!(
                 said.iter().any(|m| m.starts_with("Removed effect")),
-                "{said:?}"
+                "{said:?}, a squid until step {:?}",
+                squid.max()
             );
         });
 }
