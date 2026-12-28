@@ -78,6 +78,46 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:commands/attribute"
+version = "0.1.0"
+
+[plugin.events."orewyn:player/join"]
+react = true
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:nbt/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:commands/bossbar"
 version = "0.1.0"
 
