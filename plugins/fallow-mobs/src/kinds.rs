@@ -10,13 +10,26 @@ use crate::animals::{
     ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
     WOLF,
 };
-use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
+use crate::behaviour::{Animal, FishMind, FlitMind, Mind, PorterMind, SquidMind};
 use crate::rules::{self, SHEARED};
 
 /// The `max_health` of a fish, a squid and a bat.
 const FISH_HEALTH: f32 = 3.0;
 const SQUID_HEALTH: f32 = 10.0;
 const BAT_HEALTH: f32 = 6.0;
+/// The `max_health` of a copper golem.
+const GOLEM_HEALTH: f32 = 12.0;
+/// What a click waxes or scrapes a copper golem with.
+const GOLEM_CLICKS: [&str; 8] = [
+    "minecraft:honeycomb",
+    "minecraft:wooden_axe",
+    "minecraft:stone_axe",
+    "minecraft:copper_axe",
+    "minecraft:iron_axe",
+    "minecraft:golden_axe",
+    "minecraft:diamond_axe",
+    "minecraft:netherite_axe",
+];
 
 /// What moves a type of mob.
 #[derive(Debug, Clone, Copy)]
@@ -33,17 +46,20 @@ pub enum Kind {
     Squid,
     /// A bat.
     Flits,
+    /// A copper golem, whose errands [`Porters`](crate::Porters) runs.
+    Carries,
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 20] = [
+pub const KINDS: [(&str, Kind); 21] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
     ("cat", Kind::Walks(CAT)),
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish),
+    ("copper_golem", Kind::Carries),
     ("cow", Kind::Walks(COW)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
@@ -78,6 +94,7 @@ impl Kind {
             Self::Fish => Box::new(FishMind::new(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
+            Self::Carries => Box::new(PorterMind::new(seed)),
         }
     }
 
@@ -90,11 +107,17 @@ impl Kind {
             let health = match self {
                 Self::Fish => FISH_HEALTH,
                 Self::Flits => BAT_HEALTH,
+                Self::Carries => GOLEM_HEALTH,
                 _ => SQUID_HEALTH,
             };
             return MobType {
                 kind,
                 health: Some((health, health)),
+                leashes: matches!(self, Self::Carries),
+                clicks: match self {
+                    Self::Carries => GOLEM_CLICKS.map(ToString::to_string).to_vec(),
+                    _ => Vec::new(),
+                },
                 ..MobType::default()
             };
         };

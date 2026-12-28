@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish, squid and copper golems want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -22,6 +22,16 @@ mobs = "fallow:mobs"
 ```
 
 A world that uses it cannot turn it off while it runs.
+
+## Copper golems
+
+A copper golem carries items from copper chests to chests and trapped chests, as in vanilla:
+
+- It takes up to 16 items of one kind from the nearest copper chest, within 32 blocks to each side and 8 up or down.
+- It puts them into a chest that is empty or holds the same item. It tries up to 10 chests, then rests.
+- It weathers, a honeycomb waxes it and an axe scrapes it. An oxidized golem can turn into a statue, which keeps its name.
+
+It does not find a new chest that nothing was ever put in: orewyn gives it no block entity yet ([orewyn#2610](https://github.com/orewyn/orewyn/issues/2610)).
 
 ## Hives
 
@@ -77,7 +87,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `glow_squid`, `goat`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
+The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `glow_squid`, `goat`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
 
 ## Use the behaviours in your plugin
 
@@ -109,6 +119,8 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 
 ## What is missing
 
+- A copper golem does not open the lid of a chest, and golems do not wait for each other at one.
+- Lightning takes no weathering off a copper golem, an empty hand takes nothing from it, and an axe that scrapes it takes no damage.
 - A polar bear sees its targets through walls.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - Stray cats of villages and wild ocelots do not appear by themselves.

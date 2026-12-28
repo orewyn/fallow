@@ -29,6 +29,7 @@ mod mind;
 mod pack;
 mod panic;
 mod pollinate;
+mod porter;
 mod sit;
 mod squid;
 mod stroll;
@@ -43,6 +44,7 @@ pub use gift::morning_gifts;
 pub use guard::Guard;
 pub use mind::Mind;
 pub use pack::call_packs;
+pub(crate) use porter::{PorterMind, reaches};
 pub use squid::SquidMind;
 
 use body::{Body, SEEN};

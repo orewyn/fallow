@@ -27,6 +27,7 @@ orewyn::export!(
     plugin::Cat,
     plugin::Chicken,
     plugin::Cod,
+    plugin::CopperGolem,
     plugin::Cow,
     plugin::GlowSquid,
     plugin::Goat,
@@ -48,6 +49,7 @@ mod animals;
 mod behaviour;
 pub mod hives;
 mod kinds;
+mod porters;
 mod rules;
 mod spawns;
 mod trade;
@@ -61,6 +63,7 @@ pub use behaviour::{
     morning_gifts,
 };
 pub use kinds::{KINDS, Kind, mob_types};
+pub use porters::{Order, Porters};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
 pub use trade::{Merchant, Offer, Taken, draw};

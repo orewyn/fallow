@@ -9,11 +9,12 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{Kind, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{Kind, Porters, call_packs, mob_types, morning_gifts, spawn_lists};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::mob_provider::{Minds, spawns, types};
+use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
@@ -37,6 +38,7 @@ pub(crate) struct Mobs {
     /// Counts the mornings' gifts apart.
     calls: u64,
     hives: Hives,
+    golems: Porters,
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
@@ -74,6 +76,7 @@ impl Mobs {
 
     #[orewyn::on_world("orewyn:world/chunk-loaded")]
     fn chunk_loaded(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
+        self.golems.world(&event.world);
         let Some(chunk) = event.chunk.filter(|_| self.keeps_hives) else {
             return;
         };
@@ -83,6 +86,11 @@ impl Mobs {
         if let Err(e) = done {
             ctx.warn(format!("could not look for hives: {e}"));
         }
+    }
+
+    #[orewyn::data_read]
+    fn read(&mut self, _ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        self.golems.read(reply);
     }
 
     #[orewyn::placed]
@@ -136,21 +144,27 @@ impl Mobs {
         Ok(spawns(&spawn_lists()))
     }
 
-    fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
+        let orders = self.golems.think(ctx, world, &mut batch);
+        let orders = orders.unwrap_or_else(|e| {
+            ctx.warn(format!("could not run the golems: {e}"));
+            Vec::new()
+        });
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             Kind::of(name).map(|kind| kind.mind(seed))
         })?;
-        if givers.is_empty() && !self.keeps_hives {
+        if givers.is_empty() && orders.is_empty() && !self.keeps_hives {
             return Ok(answers);
         }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
         }
+        Porters::apply(orders, &mut chosen);
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
@@ -178,6 +192,7 @@ switches!(
     Cat = "fallow:mobs/cat",
     Chicken = "fallow:mobs/chicken",
     Cod = "fallow:mobs/cod",
+    CopperGolem = "fallow:mobs/copper_golem",
     Cow = "fallow:mobs/cow",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
