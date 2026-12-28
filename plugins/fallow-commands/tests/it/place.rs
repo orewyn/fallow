@@ -91,3 +91,33 @@ fn what_is_not_there_is_refused_as_in_vanilla() {
         },
     );
 }
+
+#[test]
+fn a_structure_that_a_structure_block_saved_wins_over_vanillas() {
+    let lines = [
+        "setblock 1 102 1 gold_block",
+        "savingblock minecraft:igloo/top 1 101 1",
+        "setblock 2 101 1 redstone_block",
+        "place template minecraft:igloo/top 6 101 6",
+    ];
+    let mut scenario = Scenario::new()
+        .plugin_under_test()
+        .sibling("fallow-example-structure-block")
+        .arena()
+        .player("alice")
+        .operator("alice", 4);
+    let mut step = 10;
+    for line in lines {
+        scenario = scenario.at(step, "alice", Action::Command(line.into()));
+        step += 20;
+    }
+    scenario = scenario.observe_block(step, "alice", 6, 101, 6);
+    scenario.steps(step + 20).assert(|view| {
+        let blocks = view.blocks("alice").join(";");
+        assert!(
+            blocks.contains("6,101,6 minecraft:gold_block"),
+            "{blocks}: {}",
+            told(view)
+        );
+    });
+}
