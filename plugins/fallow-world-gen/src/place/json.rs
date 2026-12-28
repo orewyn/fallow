@@ -66,8 +66,9 @@ fn typed(tag: &Tag) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use alloc::boxed::Box;
     use alloc::vec;
+
+    use serde_json::json;
 
     use super::{Tag, template};
 
@@ -82,10 +83,11 @@ mod tests {
             entry("size", Tag::List(vec![Tag::Int(1); 3])),
             entry("blocks", Tag::List(vec![block])),
         ]);
-        let json = Box::new(template(&root));
-        assert_eq!(
-            json.to_string(),
-            r#"{"blocks":[{"nbt":{"compound":{"Count":{"byte":2}}},"state":0}],"size":[1,1,1]}"#
-        );
+        // Compared as values: the order of the keys depends on the features of `serde_json`.
+        let expected = json!({
+            "size": [1, 1, 1],
+            "blocks": [{"state": 0, "nbt": {"compound": {"Count": {"byte": 2}}}}],
+        });
+        assert_eq!(template(&root), expected);
     }
 }
