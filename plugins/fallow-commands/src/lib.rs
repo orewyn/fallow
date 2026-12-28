@@ -44,6 +44,7 @@ orewyn::export!(
     plugin::RandomCommand,
     plugin::RotateCommand,
     plugin::SayCommand,
+    plugin::ScoreboardCommand,
     plugin::SeedCommand,
     plugin::SetBlockCommand,
     plugin::TimeCommand,
@@ -52,6 +53,7 @@ orewyn::export!(
     plugin::TeamMsgCommand,
     plugin::TeleportCommand,
     plugin::TickCommand,
+    plugin::TriggerCommand,
     plugin::TellRawCommand,
     plugin::GameRuleCommand,
     plugin::SetWorldSpawnCommand,
@@ -81,6 +83,7 @@ mod loot;
 mod place;
 mod random;
 mod rotate;
+mod score;
 mod sound;
 mod spawn;
 mod sprint;
@@ -97,6 +100,7 @@ pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
 pub use clear::{clear_items, clear_said};
 pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
+pub use common::Said;
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use enchant::{EnchantJob, EnchantRequest};
@@ -112,6 +116,7 @@ pub use loot::{LootJob, LootRequest, LootSource, LootTarget};
 pub use place::{Placing, place};
 pub use random::{RandomRange, Seeding, Sequences};
 pub use rotate::{Turn, rotate};
+pub use score::{Counted, Modify, Operation, Picked, ScoreOp, ScoreStore, slot};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::{set_spawn_point, set_world_spawn};
 pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};

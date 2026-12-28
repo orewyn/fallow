@@ -2,6 +2,7 @@
 //! It gives a player a new map for the empty map that they use. orewyn keeps and shows
 //! maps, and makes none by itself. The land is not drawn yet (#317).
 
+use fallow_nearby::positions;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
@@ -39,22 +40,6 @@ impl Maps {
         // Fails only for a player who is gone, or in an instance that keeps no maps.
         let _ = fill(ctx, event.player, event.hand);
     }
-}
-
-/// Where each player is.
-fn positions(ctx: &Ctx) -> Vec<(PlayerHandle, [f64; 3])> {
-    let Some(query) = ctx.query("players") else {
-        return Vec::new();
-    };
-    query
-        .players()
-        .zip(query.column::<[u8; 40]>("host:player/position").iter())
-        .filter_map(|(player, row)| {
-            let number = |at: usize| row.get(at..)?.first_chunk().copied();
-            let [x, y, z] = [8, 16, 24].map(|at| number(at).map(f64::from_le_bytes));
-            Some((player, [x?, y?, z?]))
-        })
-        .collect()
 }
 
 /// The block that holds a coordinate.
