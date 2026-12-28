@@ -1,4 +1,4 @@
-//! Running from a player near by, as vanilla does: to a block farther from them. Nobody in
+//! Running from a player or a shunned mob near by, as vanilla does: to a block farther from them. Nobody in
 //! creative mode or in a peaceful world frightens, and nobody frightens a tamed one.
 //!
 //! `ponytail:` it takes its speed as it sets off, and it sees through walls, where vanilla needs a line of sight. Upgrade path: the
@@ -13,6 +13,8 @@ use super::{Body, Wanted};
 
 /// The blocks within which a player is near, so that a shy one runs faster.
 const CLOSE: f64 = 7.0;
+/// The blocks within which a mob that it shuns frightens.
+const SHUNNED: f64 = 6.0;
 /// The blocks above and below within which they do.
 const HEIGHT: f64 = 3.0;
 /// The blocks to each side, and up and down.
@@ -25,6 +27,8 @@ pub(super) struct Flee {
     /// The speed modifiers with a player farther than [`CLOSE`] and nearer.
     speeds: [f32; 2],
     from: [f64; 3],
+    /// It runs from the mobs that its kind shuns, and not from players.
+    shuns: bool,
 }
 
 impl Flee {
@@ -33,7 +37,15 @@ impl Flee {
             range,
             speeds,
             from: [0.0; 3],
+            shuns: false,
         }
+    }
+
+    /// Running at `speed` from the mobs that its kind shuns.
+    pub(super) const fn feared(speed: f32) -> Self {
+        let mut flee = Self::new(SHUNNED, [speed; 2]);
+        flee.shuns = true;
+        flee
     }
 }
 
@@ -45,9 +57,15 @@ impl Goal<Body> for Flee {
     fn can_use(&mut self, body: &mut Body) -> bool {
         let y = body.feet[1];
         let level = |at: [f64; 3]| (at[1] - y).abs() <= HEIGHT;
-        let near = body
-            .nearest(self.range, |p| !body.tamed && !p.harmless && level(p.feet))
-            .map(|p| p.feet);
+        let near = if self.shuns {
+            let close = |at: [f64; 3]| body.distance_sq(at) <= self.range * self.range;
+            let shunned = body.feared.iter().copied();
+            let shunned = shunned.filter(|&at| close(at) && level(at));
+            shunned.min_by(|&a, &b| body.distance_sq(a).total_cmp(&body.distance_sq(b)))
+        } else {
+            body.nearest(self.range, |p| !body.tamed && !p.harmless && level(p.feet))
+                .map(|p| p.feet)
+        };
         near.map(|at| self.from = at).is_some()
     }
 

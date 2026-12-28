@@ -10,7 +10,6 @@ use alloc::vec::Vec;
 use std::path::PathBuf;
 
 use orewyn::chunks::mobs::{SpawnList, SpawnPlace};
-use orewyn::chunks::spawning::Category;
 use serde_json::Value;
 
 use super::{EVERY_CATEGORY, spawn_lists};
@@ -71,15 +70,14 @@ fn files(folder: &str) -> Vec<(String, Value)> {
     entries.filter_map(|e| read(e.path())).collect()
 }
 
-/// The lists of the data: every one of a biome but the monsters, and of a structure every
-/// category, its monsters emptied.
+/// The lists of the data: every one of a biome, and of a structure every category.
 fn vanilla() -> Lists {
     let mut lists = Lists::new();
     for (biome, json) in files("biome") {
         let spawns = &json["attributes"]["minecraft:gameplay/natural_mob_spawns"]["argument"];
         for category in EVERY_CATEGORY {
             let mobs = spawns["spawns_by_category"][category.name()].as_array();
-            if let Some(mobs) = mobs.filter(|m| !m.is_empty() && category != Category::Monster) {
+            if let Some(mobs) = mobs.filter(|m| !m.is_empty()) {
                 let key = (format!("biome minecraft:{biome}"), category.name(), false);
                 lists.insert(key, mobs.iter().map(entry).collect());
             }
@@ -93,15 +91,14 @@ fn vanilla() -> Lists {
             };
             let within = over["bounding_box"] == "piece";
             let key = (format!("minecraft:{structure}"), category.name(), within);
-            let kept = mobs.iter().filter(|_| category != Category::Monster);
-            lists.insert(key, kept.map(entry).collect());
+            lists.insert(key, mobs.iter().map(entry).collect());
         }
     }
     lists
 }
 
 #[test]
-fn the_lists_are_those_of_vanilla_without_the_monsters() {
+fn the_lists_are_those_of_vanilla() {
     let vanilla = vanilla();
     assert!(!vanilla.is_empty(), "there is no data/vanilla");
     let ours = ours(&spawn_lists());

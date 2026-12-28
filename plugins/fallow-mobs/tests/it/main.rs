@@ -3,5 +3,6 @@
 mod cats;
 mod hives;
 mod instance;
+mod monsters;
 mod rules;
 mod trading;
