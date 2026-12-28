@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{BlockView, Built, Pos};
 use orewyn::chunks::{ChunkPos, Compound, Dimension};
 
-use super::{ChunkData, Library, Region, State, StateRegistry, StructureEntity, flag};
+use super::{ChunkData, Library, Region, State, StateRegistry, StructureEntity, flag, narrow};
 use crate::biome::ChunkBiomes;
 use crate::state::Anchors;
 
@@ -68,7 +68,10 @@ impl Plot {
             });
             region.insert(
                 (at.x, at.z),
-                ChunkData::new(states.clone(), Arc::new(biomes)),
+                ChunkData::new(
+                    states.iter().map(|&s| narrow(s)).collect(),
+                    Arc::new(biomes),
+                ),
             );
             chunks.push((at, states));
         }

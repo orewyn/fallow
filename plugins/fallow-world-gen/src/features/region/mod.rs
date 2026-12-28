@@ -26,7 +26,7 @@ pub use random::LEVEL_RANDOM;
 pub use shared::Shared;
 
 use self::height::{WORLDGEN, prime_missing, update_final_heights};
-use super::registry::State;
+use super::registry::{Narrow, State};
 use crate::biome::ChunkBiomes;
 use crate::state::Anchors;
 use orewyn::chunks::Dimension;
@@ -34,7 +34,7 @@ use orewyn::chunks::Dimension;
 /// One chunk's blocks, biomes and heightmaps.
 #[derive(Clone)]
 pub struct ChunkData {
-    states: Vec<State>,
+    states: Vec<Narrow>,
     biomes: Arc<ChunkBiomes>,
     heightmaps: [Option<Vec<i16>>; 6],
     /// Positions of blocks that vanilla marks for post processing, as block coordinates.
@@ -55,19 +55,19 @@ impl ChunkData {
     }
 
     /// The states, indexed as [`Self::new`] takes them.
-    pub(crate) fn states(&self) -> &[State] {
+    pub(crate) fn states(&self) -> &[Narrow] {
         &self.states
     }
 
     /// The buffer of the states, for another chunk to be unpacked into.
-    pub(crate) fn into_states(self) -> Vec<State> {
+    pub(crate) fn into_states(self) -> Vec<Narrow> {
         self.states
     }
 
     /// A chunk from its states, indexed `((y - min_y) * 16 + z) * 16 + x`, over the whole height
     /// of the dimension.
     #[must_use]
-    pub fn new(states: Vec<State>, biomes: Arc<ChunkBiomes>) -> Self {
+    pub fn new(states: Vec<Narrow>, biomes: Arc<ChunkBiomes>) -> Self {
         Self {
             states,
             biomes,
@@ -187,7 +187,9 @@ impl Region {
         }
         self.chunks
             .get((x >> 4, z >> 4))
-            .map_or(self.void_air, |c| c.states[index(self.min_y(), x, y, z)])
+            .map_or(self.void_air, |c| {
+                State::from(c.states[index(self.min_y(), x, y, z)])
+            })
     }
 
     /// Whether a position is in the 3 by 3 chunks around the centre.

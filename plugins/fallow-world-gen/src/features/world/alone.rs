@@ -5,7 +5,7 @@ use super::FeatureWorld;
 use crate::data::DataError;
 use crate::features::promote::promote;
 use crate::features::region::{ChunkChanges, ChunkData, Region};
-use crate::features::registry::State;
+use crate::features::registry::Narrow;
 use alloc::vec::Vec;
 
 /// The most buffers that are kept: one for each chunk that a tile of 2 by 2 decorations reads.
@@ -43,7 +43,7 @@ impl FeatureWorld {
 
     /// A buffer for the states of a chunk, that of a forgotten one when there is one. What it
     /// holds is of no use: write all of it.
-    pub(crate) fn spare_states(&mut self) -> Vec<State> {
+    pub(crate) fn spare_states(&mut self) -> Vec<Narrow> {
         self.spare.pop().unwrap_or_default()
     }
 

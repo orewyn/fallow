@@ -31,7 +31,7 @@ fn air_region(shared: Arc<Shared>) -> Region {
         Arc::from("minecraft:plains")
     });
     let air = shared.registry.default_state("minecraft:air").unwrap();
-    let states = vec![air; java::index(extent.height) * 256];
+    let states = vec![u16::try_from(air).unwrap(); java::index(extent.height) * 256];
     let mut region = Region::new(shared, 0, extent, Anchors::OVERWORLD);
     region.insert((0, 0), ChunkData::new(states, Arc::new(biomes)));
     region

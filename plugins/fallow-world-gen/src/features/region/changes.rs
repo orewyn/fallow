@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::Compound;
 
 use super::{ChunkData, Journal, StructureEntity};
-use crate::features::registry::State;
+use crate::features::registry::{State, narrow};
 
 mod wire;
 
@@ -84,7 +84,7 @@ impl ChunkData {
     /// Writes the state at index `at` and returns the one it replaces. Every write into a
     /// loaded chunk goes through here, or [`Self::finish`] misses it.
     pub(super) fn write(&mut self, at: usize, state: State) -> State {
-        let old = core::mem::replace(&mut self.states[at], state);
+        let old = State::from(core::mem::replace(&mut self.states[at], narrow(state)));
         if let Some(journal) = &mut self.journal
             && old != state
         {
@@ -101,7 +101,7 @@ impl ChunkData {
             .into_sorted()
             .into_iter()
             .filter_map(|(at, old)| {
-                let new = *self.states.get(usize::try_from(at).ok()?)?;
+                let new = State::from(*self.states.get(usize::try_from(at).ok()?)?);
                 (new != old).then_some((at, new))
             })
             .collect();
@@ -151,7 +151,7 @@ impl ChunkData {
     pub(crate) fn apply(&mut self, changes: &ChunkChanges) {
         for (i, state) in &changes.states {
             if let Some(slot) = self.states.get_mut(*i as usize) {
-                *slot = *state;
+                *slot = narrow(*state);
             }
         }
         self.post_process.extend_from_slice(&changes.post_process);
@@ -217,7 +217,7 @@ mod tests {
         let compared: Vec<_> = (0_u32..)
             .zip(after.states.iter().zip(&before.states))
             .filter(|(_, (new, old))| new != old)
-            .map(|(at, (new, _))| (at, *new))
+            .map(|(at, (new, _))| (at, u32::from(*new)))
             .collect();
         assert!(!compared.is_empty());
         let written = after.written();
