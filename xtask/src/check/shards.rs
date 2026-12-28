@@ -14,6 +14,7 @@ use super::{hooks, suite};
 use crate::{workspace, workspace_root};
 use package::Package;
 
+mod orewyn_build;
 mod package;
 mod plan;
 pub(crate) mod times;
@@ -38,7 +39,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
         0
     } else {
         suite::tools_installed(&root)?;
-        let packages = package::build(&root, &scope.tests)?;
+        let packages = package::build(&root, &members, &scope.tests)?;
         doc_tests(&root, &packages)?;
         split(&root, &packages, &out)?
     };
@@ -81,8 +82,9 @@ fn split(root: &Path, packages: &[Package], out: &Path) -> Result<usize> {
 
 /// The doc tests, which nextest does not run.
 fn doc_tests(root: &Path, packages: &[Package]) -> Result<()> {
-    for package in packages.iter().filter(|p| p.doc_tests) {
-        let mut args = vec!["test", "--doc", "-p", package.name.as_str()];
+    for package in packages.iter().filter(|p| !p.doc_tests.is_empty()) {
+        let mut args = vec!["test", "--doc"];
+        args.extend(package.doc_tests.iter().flat_map(|p| ["-p", p.as_str()]));
         args.extend(package.features());
         package.cargo_env(root, "doc tests", &args)?;
     }

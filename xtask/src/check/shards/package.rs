@@ -1,7 +1,8 @@
-//! One selected package, and the environment that its tests are built and run
-//! with: the one that `cargo orewyn test` gives a plugin.
+//! What is built and run as one: a selected plugin, with the environment that
+//! `cargo orewyn test` gives it, or every crate that is no plugin. Those are
+//! built together, as the full check does, because a crate alone can lack a
+//! feature of the SDK that another one turns on.
 
-use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -10,55 +11,85 @@ use serde_json::Value;
 
 use super::super::impact::Tested;
 use super::super::suite::is_plugin;
+use super::orewyn_build::{self, Env};
 use super::plan::Test;
 use super::times::Times;
 use crate::sdk;
+use crate::workspace::Member;
 
-/// The environment of one command, by name.
-type Env = Vec<(String, String)>;
+/// The name of the crates that are no plugin, in the shards and the archives.
+const CRATES: &str = "crates";
 
 pub(super) struct Package {
     pub(super) name: String,
-    /// Whether its doc tests run: it has a library and every test of it runs.
-    pub(super) doc_tests: bool,
+    /// The libraries whose doc tests run.
+    pub(super) doc_tests: Vec<String>,
+    /// The packages that are built.
+    packages: Vec<String>,
     plugin: bool,
-    /// The nextest filter of its selected tests.
+    /// The nextest filter of the selected tests.
     filter: String,
     env: Env,
 }
 
 /// Builds every plugin package when a plugin is tested, and says how to build
-/// and run the tests of each selected package.
-pub(super) fn build(root: &Path, tested: &[Tested]) -> Result<Vec<Package>> {
-    let plugins = tested.iter().any(|t| is_plugin(root, t.member));
-    let (built, data) = if plugins {
+/// and run the selected tests.
+pub(super) fn build(root: &Path, members: &[Member], tested: &[Tested]) -> Result<Vec<Package>> {
+    let (plugins, others): (Vec<&Tested>, Vec<&Tested>) =
+        tested.iter().partition(|t| is_plugin(root, t.member));
+    let mut packages = Vec::new();
+    if !plugins.is_empty() {
         sdk::vanilla_data(root)?;
         let data = sdk::sdk_checkout(root)?.join("data/vanilla");
-        (orewyn_build(root)?, Some(data.display().to_string()))
-    } else {
-        (Vec::new(), None)
-    };
-    let dir = root.join("target/orewyn");
-    let package = |t: &Tested| {
-        let name = t.member.name.clone();
-        let plugin = is_plugin(root, t.member);
-        let built = built.iter().find(|(package, _)| *package == name);
-        let mut env = built.map(|(_, env)| env.clone()).unwrap_or_default();
-        if let Some(data) = data.as_ref().filter(|_| plugin) {
-            let wasm = dir.join(format!("{name}.wasm")).display().to_string();
-            env.push(("OREWYN_PACKAGE".to_owned(), wasm));
-            env.push(("OREWYN_PACKAGE_DIR".to_owned(), dir.display().to_string()));
-            env.push(("OREWYN_DATA_DIR".to_owned(), data.clone()));
-        }
-        Package {
-            doc_tests: t.member.lib && t.modules.is_none(),
-            filter: filter(t),
-            name,
-            plugin,
-            env,
-        }
-    };
-    Ok(tested.iter().map(package).collect())
+        let built = orewyn_build::run(root)?;
+        let dir = root.join("target/orewyn");
+        packages.extend(plugins.iter().map(|t| plugin(t, &built, &dir, &data)));
+    }
+    if !others.is_empty() {
+        let all = members.iter().filter(|m| !is_plugin(root, m));
+        packages.push(crates(all, &others));
+    }
+    Ok(packages)
+}
+
+fn plugin(tested: &Tested, built: &[(String, Env)], dir: &Path, data: &Path) -> Package {
+    let name = tested.member.name.clone();
+    let built = built.iter().find(|(package, _)| *package == name);
+    let mut env = built.map(|(_, env)| env.clone()).unwrap_or_default();
+    let wasm = dir.join(format!("{name}.wasm"));
+    let runtime = [
+        ("OREWYN_PACKAGE", wasm.as_path()),
+        ("OREWYN_PACKAGE_DIR", dir),
+        ("OREWYN_DATA_DIR", data),
+    ];
+    env.extend(runtime.map(|(name, path)| (name.to_owned(), path.display().to_string())));
+    let doc_tests = tested.member.lib && tested.modules.is_none();
+    Package {
+        doc_tests: doc_tests.then(|| name.clone()).into_iter().collect(),
+        packages: vec![name.clone()],
+        filter: filter(tested),
+        name,
+        plugin: true,
+        env,
+    }
+}
+
+/// Every crate that is no plugin, running the tests of the `selected` ones.
+fn crates<'a>(all: impl Iterator<Item = &'a Member>, selected: &[&Tested]) -> Package {
+    let all: Vec<&Member> = all.collect();
+    let filters: Vec<String> = selected
+        .iter()
+        .map(|t| format!("(package(={}) & ({}))", t.member.name, filter(t)))
+        .collect();
+    let libraries = all.iter().filter(|m| m.lib);
+    Package {
+        name: CRATES.to_owned(),
+        doc_tests: libraries.map(|m| m.name.clone()).collect(),
+        packages: all.iter().map(|m| m.name.clone()).collect(),
+        plugin: false,
+        filter: filters.join(" | "),
+        env: Vec::new(),
+    }
 }
 
 fn filter(tested: &Tested) -> String {
@@ -69,42 +100,6 @@ fn filter(tested: &Tested) -> String {
     format!("kind(test) & ({})", modules.join(" | "))
 }
 
-/// Runs `cargo orewyn build` and gives, for each package, the environment that
-/// it names for the cargo build of that package. The tests need the same one.
-fn orewyn_build(root: &Path) -> Result<Vec<(String, Env)>> {
-    eprintln!("check: every plugin package");
-    let mut child = Command::new(env!("CARGO"))
-        .current_dir(root)
-        .args(["orewyn", "build"])
-        .stderr(Stdio::piped())
-        .spawn()
-        .context("running cargo orewyn build")?;
-    let log = child.stderr.take().context("the log of the build")?;
-    let mut built = Vec::new();
-    for line in BufReader::new(log).lines() {
-        let line = line?;
-        eprintln!("{line}");
-        built.extend(build_line(&line));
-    }
-    ensure!(child.wait()?.success(), "cargo orewyn build failed");
-    ensure!(!built.is_empty(), "cargo orewyn build named no cargo build");
-    Ok(built)
-}
-
-/// The package and environment of a line such as
-/// `+ OREWYN_BASE_WORLD=world-plugin cargo build --target t -p name`.
-fn build_line(line: &str) -> Option<(String, Env)> {
-    let (env, args) = line.strip_prefix("+ ")?.split_once("cargo build ")?;
-    let mut words = args.split_whitespace();
-    words.find(|w| *w == "-p")?;
-    let env = env
-        .split_whitespace()
-        .filter_map(|pair| pair.split_once('='))
-        .map(|(name, value)| (name.to_owned(), value.to_owned()))
-        .collect();
-    Some((words.next()?.to_owned(), env))
-}
-
 impl Package {
     /// A plugin is built as `cargo orewyn test` builds it, the rest with every feature.
     pub(super) fn features(&self) -> Option<&'static str> {
@@ -112,7 +107,8 @@ impl Package {
     }
 
     fn nextest<'a>(&'a self, command: &'a str, rest: &[&'a str]) -> Vec<&'a str> {
-        let mut args = vec!["nextest", command, "-p", self.name.as_str()];
+        let mut args = vec!["nextest", command];
+        args.extend(self.packages.iter().flat_map(|p| ["-p", p.as_str()]));
         args.extend(self.features());
         args.extend(rest);
         args
@@ -190,26 +186,6 @@ fn listed(package: &str, list: &Value, times: &Times) -> Result<Vec<Test>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_line_of_the_build_gives_the_environment_of_its_package() {
-        let line = "+ OREWYN_BINDINGS=/t/b OREWYN_BASE_WORLD=block-plugin cargo build \
-                    --target wasm32-wasip2 -p fallow-mobs --target-dir /t";
-        let env = [
-            ("OREWYN_BINDINGS", "/t/b"),
-            ("OREWYN_BASE_WORLD", "block-plugin"),
-        ]
-        .map(|(name, value)| (name.to_owned(), value.to_owned()));
-        assert_eq!(
-            build_line(line),
-            Some(("fallow-mobs".to_owned(), env.into()))
-        );
-        assert_eq!(
-            build_line("+  cargo build -p a"),
-            Some(("a".to_owned(), Vec::new()))
-        );
-        assert_eq!(build_line("   Compiling a"), None);
-    }
 
     #[test]
     fn only_tests_that_match_and_are_not_ignored_are_planned() {
