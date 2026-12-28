@@ -70,6 +70,7 @@ request = [
     "host:blocks/write",
     "host:clients/manage",
     "host:clients/read",
+    "host:commands/run",
     "host:data/read",
     "host:data/write",
     "host:display/write",

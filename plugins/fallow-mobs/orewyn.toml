@@ -15,6 +15,7 @@ request = [
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
+    "host:commands/run",
     "host:display/write",
     "host:entities/write",
     "host:instance/read",
