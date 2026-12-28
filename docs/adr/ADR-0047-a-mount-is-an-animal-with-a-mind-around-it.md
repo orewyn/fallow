@@ -1,4 +1,4 @@
-# ADR-0043. A mount is an animal with a mind around it
+# ADR-0047. A mount is an animal with a mind around it
 
 ## Context
 
