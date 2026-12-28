@@ -8,10 +8,11 @@ use orewyn::items::Item;
 /// a glass pane locks it. The instance refuses a map that cannot change.
 #[must_use]
 pub fn chart(beside: &Item) -> Option<Charted> {
-    match beside.id() {
-        "minecraft:paper" => Some(Charted::Scale),
-        "minecraft:map" => Some(Charted::Copy),
-        "minecraft:glass_pane" => Some(Charted::Lock),
-        _ => None,
-    }
+    [
+        ("paper", Charted::Scale),
+        ("map", Charted::Copy),
+        ("glass_pane", Charted::Lock),
+    ]
+    .into_iter()
+    .find_map(|(id, charted)| beside.is(id).then_some(charted))
 }

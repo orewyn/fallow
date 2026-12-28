@@ -25,7 +25,12 @@ pub fn weave(items: &[Option<Item>; 3], pattern: &str) -> Option<Item> {
     let [Some(banner), Some(dye), _] = items else {
         return None;
     };
-    let colour = dye.id().strip_prefix("minecraft:")?.strip_suffix("_dye")?;
+    // A plugin can name an item without `minecraft:`.
+    let name = dye
+        .id()
+        .strip_prefix("minecraft:")
+        .unwrap_or_else(|| dye.id());
+    let colour = name.strip_suffix("_dye")?;
     let mut layers = match banner.get(PATTERNS) {
         Some(Tag::List(layers)) => layers.clone(),
         _ => Vec::new(),
