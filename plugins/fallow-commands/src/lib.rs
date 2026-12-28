@@ -56,6 +56,7 @@ orewyn::export!(
     plugin::GameRuleCommand,
     plugin::SetWorldSpawnCommand,
     plugin::SpawnPointCommand,
+    plugin::SpreadPlayersCommand,
     plugin::WeatherCommand,
     plugin::WorldBorderCommand,
 );
@@ -83,6 +84,7 @@ mod random;
 mod rotate;
 mod sound;
 mod spawn;
+mod spread;
 mod sprint;
 mod talk;
 mod team;
@@ -114,6 +116,7 @@ pub use random::{RandomRange, Seeding, Sequences};
 pub use rotate::{Turn, rotate};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::{set_spawn_point, set_world_spawn};
+pub use spread::{SpreadJob, SpreadRequest};
 pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
 pub use talk::{sender_name, tell_everyone, whisper};
 pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};

@@ -13,6 +13,7 @@ mod place;
 mod random;
 mod rotate;
 mod spawn;
+mod spread;
 mod team;
 mod tick;
 mod world;
