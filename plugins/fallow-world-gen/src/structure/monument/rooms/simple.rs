@@ -128,9 +128,6 @@ const SIMPLE_ROOM_12: &[Op] = &[
     (LIGHT, [3, 3, 3, 4, 3, 4]),
 ];
 
-/// Vanilla draws the walls of the last design again.
-const SIMPLE_TOP_ROOM_1: &[Op] = SIMPLE_ROOM_11;
-
 /// The first design: four lamps in the corners, with a wall where there is no door.
 fn corners(p: &mut Painter<'_, '_>, cell: Node<'_>) {
     p.boxes(SIMPLE_ROOM_1);
@@ -166,7 +163,7 @@ fn pillars(p: &mut Painter<'_, '_>, cell: Node<'_>) {
 }
 
 pub(super) fn room(p: &mut Painter<'_, '_>, cell: Node<'_>, design: i32) {
-    upper_floor(p, cell, (0, 0));
+    upper_floor(p, cell);
     if !cell.has(UP) {
         p.on_water(GRAY, [1, 4, 1], [6, 4, 6]);
     }
@@ -198,7 +195,7 @@ pub(super) fn room(p: &mut Painter<'_, '_>, cell: Node<'_>, design: i32) {
 
 /// The room with wet sponges hanging from its ceiling.
 pub(super) fn top(p: &mut Painter<'_, '_>, cell: Node<'_>) {
-    upper_floor(p, cell, (0, 0));
+    upper_floor(p, cell);
     if !cell.has(UP) {
         p.on_water(GRAY, [1, 4, 1], [6, 4, 6]);
     }
@@ -210,6 +207,7 @@ pub(super) fn top(p: &mut Painter<'_, '_>, cell: Node<'_>) {
             }
         }
     }
-    p.boxes(SIMPLE_TOP_ROOM_1);
+    // Vanilla draws the walls of the last design again.
+    p.boxes(SIMPLE_ROOM_11);
     p.doors(cell, &[(SOUTH, [3, 1, 0], [4, 2, 0])]);
 }

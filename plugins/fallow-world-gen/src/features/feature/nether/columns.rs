@@ -2,13 +2,13 @@
 
 use serde_json::Value;
 
-use super::{Ctx, int, predicate};
+use super::{Ctx, predicate};
 use crate::data::DataError;
 use crate::features::blockset::BlockSet;
 use crate::features::library::Library;
 use crate::features::positions::{manhattan, square};
 use crate::features::predicate::{BlockPredicate, Dir};
-use crate::features::provider::{IntProvider, random_between};
+use crate::features::provider::{IntProvider, int_provider, random_between};
 use crate::features::registry::flag;
 use crate::features::state_provider::StateProvider;
 
@@ -31,10 +31,10 @@ impl Columns {
             continue_through: predicate(lib, v, "continue_through")?,
             can_replace: predicate(lib, v, "can_replace")?,
             cannot_place_on: BlockSet::parse(&v["cannot_place_on"])?,
-            cluster_reach: int(v, "cluster_reach")?,
-            column_count: int(v, "column_count")?,
-            column_reach: int(v, "column_reach")?,
-            height: int(v, "height")?,
+            cluster_reach: int_provider(v, "cluster_reach")?,
+            column_count: int_provider(v, "column_count")?,
+            column_reach: int_provider(v, "column_reach")?,
+            height: int_provider(v, "height")?,
         })
     }
 

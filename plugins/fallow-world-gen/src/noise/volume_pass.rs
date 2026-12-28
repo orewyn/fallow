@@ -5,16 +5,15 @@
 //! from the single point path. This code keeps that order.
 //!
 //! The Y part is the same for every column of the volume, so it is computed once
-//! (`rows`). Then only the corners and the blend are left, which [`scalar`] does point by
-//! point.
+//! (`rows`). Then only the corners and the blend are left, which are done point by point.
+//! A plugin detects no CPU and is built without `simd128`, so there is only the scalar code.
 
 mod rows;
-mod scalar;
 
 use crate::math::java;
 
 use super::gradient::GradientNoise;
-use crate::math::{floor, smoothstep};
+use crate::math::{floor, lerp3, smoothstep};
 use crate::volume::Volume;
 use rows::Rows;
 
@@ -130,17 +129,49 @@ pub(super) fn sample_volume(
         y_scale,
         amplitude,
     };
-    sample_at(&pass, buffer);
+    for start in (0..volume.size_y).step_by(rows::ROWS) {
+        sample_rows(&pass, &Rows::new(&pass, start), buffer);
+    }
 }
 
-/// Runs `pass`, [`rows::ROWS`] rows at a time.
-///
-/// A plugin detects no CPU and is built without `simd128`, so there is only the scalar code.
-fn sample_at(pass: &Pass, buffer: &mut [f32]) {
-    let columns = pass.volume.size_x * pass.volume.size_z;
-    let mut start = 0;
-    while start < pass.volume.size_y {
-        scalar::sample(pass, &Rows::new(pass, start), 0..columns, buffer);
-        start += rows::ROWS;
+/// Adds `rows` of every column of the volume to `buffer`.
+fn sample_rows(pass: &Pass, rows: &Rows, buffer: &mut [f32]) {
+    let size_y = pass.volume.size_y;
+    for index in 0..pass.volume.size_x * pass.volume.size_z {
+        let column = pass.column(index);
+        let base = index * size_y + rows.start;
+        let Some(out) = buffer.get_mut(base..base + rows.len) else {
+            continue;
+        };
+        let (mut low, mut high) = (Face::default(), Face::default());
+        let mut last_floor_y = None;
+        let points = rows.floor_y.iter().zip(&rows.y).zip(&rows.alpha);
+        for (slot, ((&floor_y, &y), &alpha_y)) in out.iter_mut().zip(points) {
+            if last_floor_y != Some(floor_y) {
+                // A step of one cell up keeps the face that the two cells share.
+                low = if last_floor_y == Some(floor_y.wrapping_sub(1)) {
+                    high
+                } else {
+                    pass.face(&column, floor_y)
+                };
+                high = pass.face(&column, floor_y.wrapping_add(1));
+                last_floor_y = Some(floor_y);
+            }
+            let (l, h) = (low.dots(y), high.dots(y - 1.0));
+            let value = lerp3(
+                column.alpha_x,
+                alpha_y,
+                column.alpha_z,
+                l[0],
+                l[1],
+                h[0],
+                h[1],
+                l[2],
+                l[3],
+                h[2],
+                h[3],
+            );
+            *slot += pass.amplitude * value;
+        }
     }
 }

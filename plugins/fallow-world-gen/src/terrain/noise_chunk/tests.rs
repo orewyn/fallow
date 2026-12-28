@@ -1,7 +1,6 @@
 use super::NoiseChunk;
 use crate::data::WorldgenData;
-use crate::density::{compile, noise_log};
-use crate::fs::Path;
+use crate::density::{compile, noise_log, vanilla_dir};
 use crate::state::{Anchors, RandomState};
 use crate::terrain::Block;
 use crate::terrain::aquifer::{Aquifer, SeaFluidPicker};
@@ -10,12 +9,7 @@ use crate::volume::Volume;
 /// The bounds that find the height and the cells under it share what they sample.
 #[test]
 fn a_chunk_samples_no_noise_volume_twice() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    assert!(
-        dir.exists(),
-        "no vanilla data: run `cargo xtask extract-data`"
-    );
-    let data = WorldgenData::new(&dir);
+    let data = WorldgenData::new(&vanilla_dir());
     let settings = data
         .read("noise_settings", "overworld")
         .expect("noise settings");

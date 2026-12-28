@@ -36,15 +36,7 @@ impl Dir {
     /// Reads a name such as `down`.
     #[must_use]
     pub fn parse(s: &str) -> Option<Self> {
-        Some(match s {
-            "down" => Self::Down,
-            "up" => Self::Up,
-            "north" => Self::North,
-            "south" => Self::South,
-            "west" => Self::West,
-            "east" => Self::East,
-            _ => return None,
-        })
+        Self::ALL.into_iter().find(|d| d.name() == s)
     }
 
     /// The unit step.
@@ -58,6 +50,12 @@ impl Dir {
             Self::West => [-1, 0, 0],
             Self::East => [1, 0, 0],
         }
+    }
+
+    /// Whether the direction is along X or Z.
+    #[must_use]
+    pub fn is_horizontal(self) -> bool {
+        !matches!(self, Self::Down | Self::Up)
     }
 
     /// A random horizontal direction.

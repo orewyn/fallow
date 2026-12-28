@@ -1,10 +1,10 @@
 //! The fluid of an aquifer centre, and the pressure between two of them.
 
 use super::FluidStatus;
-use super::maths::{clamped_map, floor, map};
-use super::noise_based::{NoiseBasedAquifer, similarity};
+use super::maths::{clamped_map, map};
+use super::noise_based::{FLOWING_UPDATE_SIMILARITY, NoiseBasedAquifer, similarity};
 use crate::math::Float as _;
-use crate::math::java;
+use crate::math::{floor, java};
 use crate::terrain::column::WAY_BELOW_MIN_Y;
 use crate::terrain::{Block, Bound, Cell};
 use crate::volume::Volume;
@@ -32,10 +32,10 @@ impl NoiseBasedAquifer {
             return *v;
         }
         let level = &self.c.surface_level;
-        let v = floor(match &self.kept {
+        let v = floor(f64::from(match &self.kept {
             Some(kept) => kept.value(level, qx, qz),
             None => level.sample_value(qx, 0, qz),
-        });
+        }));
         self.surface_cache.insert((qx, qz), v);
         v
     }
@@ -64,7 +64,7 @@ impl NoiseBasedAquifer {
         let mut max_y = i32::MIN;
         for x in 0..volume.size_x {
             for z in 0..volume.size_z {
-                let level = floor(buffer[volume.index(x, 0, z)]);
+                let level = floor(f64::from(buffer[volume.index(x, 0, z)]));
                 self.surface_cache
                     .insert((volume.block_x(x), volume.block_z(z)), level);
                 max_y = max_y.max(level);
@@ -190,16 +190,16 @@ impl NoiseBasedAquifer {
         let sim12 = similarity(d[0], d[1]);
         let fluid = s1.at(by);
         if sim12 <= 0.0 {
-            if sim12 >= Self::flowing() {
+            if sim12 >= FLOWING_UPDATE_SIMILARITY {
                 let s2 = self.status(idx[1]);
-                self.set_schedule(s1 != s2);
+                self.schedule = s1 != s2;
             } else {
-                self.set_schedule(false);
+                self.schedule = false;
             }
             return Cell::Block(fluid);
         }
         if fluid.is_water() && self.lies_on_lava(bx, by, bz) {
-            self.set_schedule(true);
+            self.schedule = true;
             return Cell::Block(fluid);
         }
         let pos = [bx, by, bz];
@@ -207,7 +207,7 @@ impl NoiseBasedAquifer {
         let s2 = self.status(idx[1]);
         let b12 = sim12 * self.pressure(pos, &mut barrier, &s1, &s2);
         if density + b12 > 0.0 {
-            self.set_schedule(false);
+            self.schedule = false;
             return Cell::Solid;
         }
         let s3 = self.status(idx[2]);
@@ -215,7 +215,7 @@ impl NoiseBasedAquifer {
         if sim13 > 0.0 {
             let b13 = sim12 * sim13 * self.pressure(pos, &mut barrier, &s1, &s3);
             if density + b13 > 0.0 {
-                self.set_schedule(false);
+                self.schedule = false;
                 return Cell::Solid;
             }
         }
@@ -223,19 +223,19 @@ impl NoiseBasedAquifer {
         if sim23 > 0.0 {
             let b23 = sim12 * sim23 * self.pressure(pos, &mut barrier, &s2, &s3);
             if density + b23 > 0.0 {
-                self.set_schedule(false);
+                self.schedule = false;
                 return Cell::Solid;
             }
         }
-        let flow = Self::flowing();
+        let flow = FLOWING_UPDATE_SIMILARITY;
         let may12 = s1 != s2;
         let may23 = sim23 >= flow && s2 != s3;
         let may13 = sim13 >= flow && s1 != s3;
         if may12 || may23 || may13 {
-            self.set_schedule(true);
+            self.schedule = true;
         } else {
             let v = sim13 >= flow && similarity(d[0], d[3]) >= flow && s1 != self.status(idx[3]);
-            self.set_schedule(v);
+            self.schedule = v;
         }
         Cell::Block(fluid)
     }

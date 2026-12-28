@@ -4,15 +4,9 @@ use crate::math::java;
 use alloc::collections::BTreeSet;
 
 use super::parameters::{Parameter, ParameterPoint};
+use super::tests::source;
 use super::{BiomeSource, SearchMemory, TargetPoint};
 use crate::random::{LegacyRandom, RandomSource};
-
-fn overworld() -> BiomeSource {
-    let path = crate::fs::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../data/vanilla/26.4.1/reports/biome_parameters/overworld.json");
-    let text = crate::fs::read_to_string(path).expect("run `cargo xtask extract-data`");
-    BiomeSource::from_report(&serde_json::from_str(&text).expect("json")).expect("source")
-}
 
 /// The biomes that some depth from `depths` finds for the other five values of `flat`.
 fn found(source: &BiomeSource, flat: [i64; 5], depths: &[i64]) -> BTreeSet<String> {
@@ -52,7 +46,7 @@ fn ruled_out(source: &BiomeSource, wanted: &[&str], columns: usize, depths: &[i6
 
 #[test]
 fn a_column_ruled_out_has_no_wanted_biome_at_any_depth() {
-    let source = overworld();
+    let source = source();
     // Every depth that an entry's interval ends at, its neighbours, and a sweep between.
     let mut depths: Vec<i64> = (-25_000..=25_000).step_by(211).collect();
     for end in [0, 2000, 9000, 10_000, 11_000] {

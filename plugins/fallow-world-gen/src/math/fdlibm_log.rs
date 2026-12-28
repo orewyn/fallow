@@ -19,11 +19,13 @@ const LG5: f64 = 1.818_357_216_161_805_012e-01;
 const LG6: f64 = 1.531_383_769_920_937_332e-01;
 const LG7: f64 = 1.479_819_860_511_658_591e-01;
 
-fn high(x: f64) -> i32 {
+/// The high word of a double.
+pub(super) fn high(x: f64) -> i32 {
     (x.to_bits() >> 32) as i32
 }
 
-fn with_high(x: f64, hi: i32) -> f64 {
+/// `x` with `hi` as its high word.
+pub(super) fn with_high(x: f64, hi: i32) -> f64 {
     f64::from_bits((u64::from(hi.cast_unsigned()) << 32) | (x.to_bits() & 0xFFFF_FFFF))
 }
 

@@ -7,7 +7,7 @@ pub(crate) mod ruined_portal;
 
 use alloc::fmt;
 
-use orewyn::chunks::structures::{CodedPiece, SavedPiece};
+use orewyn::chunks::structures::SavedPiece;
 use orewyn::chunks::{Compound, Tag};
 use serde_json::Value;
 
@@ -15,8 +15,9 @@ use super::feature::Ctx;
 use super::region::ChunkData;
 use super::template::{PlaceRandom, Placement, Processor, parse_processors, place};
 use crate::data::DataError;
+use crate::structure::coded::Frame;
 use crate::structure::piece::{Site, StructurePiece};
-use crate::structure::{BBox, Mirror, Pos, Rotation};
+use crate::structure::{BBox, Direction, Mirror, Pos, Rotation};
 
 /// What sets one type of template piece apart.
 pub(crate) trait TemplateType: Send + Sync + fmt::Debug {
@@ -82,13 +83,8 @@ pub(crate) struct TemplatePiece {
 }
 
 /// The bounding box of a template of `size`.
-#[allow(
-    dead_code,
-    reason = "end cities and mansions build their boxes with it"
-)]
 pub(crate) fn template_box(position: Pos, size: Pos, mirror: Mirror, rotation: Rotation) -> BBox {
-    let far = rotation.apply(mirror.apply([size[0] - 1, size[1] - 1, size[2] - 1]));
-    BBox::from_corners([0, 0, 0], far).moved(position)
+    pivoted_box(position, size, mirror, rotation, [0; 3])
 }
 
 /// The box of a template of `size` at `position`, turned about `pivot`.
@@ -99,12 +95,13 @@ pub(crate) fn pivoted_box(
     rotation: Rotation,
     pivot: Pos,
 ) -> BBox {
-    let turned = |at: Pos| {
-        let [x, y, z] = mirror.apply(at);
-        let [dx, _, dz] = rotation.apply([x - pivot[0], 0, z - pivot[2]]);
-        [dx + pivot[0], y, dz + pivot[2]]
+    let turned = Placement {
+        mirror,
+        pivot,
+        ..Placement::new(rotation, &[])
     };
-    BBox::from_corners(turned([0; 3]), turned(size.map(|v| v - 1))).moved(position)
+    let far = turned.transform(size.map(|v| v - 1));
+    BBox::from_corners(turned.transform([0; 3]), far).moved(position)
 }
 
 impl StructurePiece for TemplatePiece {
@@ -158,15 +155,8 @@ impl StructurePiece for TemplatePiece {
             .collect();
         data.insert("Template".to_owned(), Tag::String(self.name.clone()));
         self.kind.save(self, &mut data);
-        let bbox = self.kind.bbox(self);
-        let ([x0, y0, z0], [x1, y1, z1]) = (bbox.min, bbox.max);
-        Some(SavedPiece::Coded(CodedPiece {
-            id: self.kind.id(),
-            bounding_box: [x0, y0, z0, x1, y1, z1],
-            // A template piece has the orientation north.
-            orientation: 2,
-            depth: self.depth,
-            data,
-        }))
+        // A template piece has the orientation north.
+        let frame = Frame::new(self.kind.bbox(self), Some(Direction::North), self.depth);
+        Some(SavedPiece::Coded(frame.saved(self.kind.id(), data)))
     }
 }

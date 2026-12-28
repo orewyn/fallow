@@ -20,8 +20,12 @@ impl WorldgenRandom {
     /// `new WorldgenRandom(new XoroshiroRandomSource(seed))`.
     #[must_use]
     pub fn new(seed: i64) -> Self {
+        Self::over(XoroshiroRandom::new(seed))
+    }
+
+    fn over(source: XoroshiroRandom) -> Self {
         Self {
-            source: XoroshiroRandom::new(seed),
+            source,
             gaussian: None,
         }
     }
@@ -64,24 +68,15 @@ impl PositionalFactory for WorldgenFactory {
     type Source = WorldgenRandom;
 
     fn at(&self, x: i32, y: i32, z: i32) -> WorldgenRandom {
-        WorldgenRandom {
-            source: self.0.at(x, y, z),
-            gaussian: None,
-        }
+        WorldgenRandom::over(self.0.at(x, y, z))
     }
 
     fn with_hash_of(&self, name: &str) -> WorldgenRandom {
-        WorldgenRandom {
-            source: self.0.with_hash_of(name),
-            gaussian: None,
-        }
+        WorldgenRandom::over(self.0.with_hash_of(name))
     }
 
     fn with_seed(&self, seed: i64) -> WorldgenRandom {
-        WorldgenRandom {
-            source: self.0.with_seed(seed),
-            gaussian: None,
-        }
+        WorldgenRandom::over(self.0.with_seed(seed))
     }
 }
 
@@ -95,10 +90,7 @@ impl RandomSource for WorldgenRandom {
     }
 
     fn fork(&mut self) -> Self {
-        Self {
-            source: self.source.fork(),
-            gaussian: None,
-        }
+        Self::over(self.source.fork())
     }
 
     fn fork_positional(&mut self) -> WorldgenFactory {
