@@ -36,6 +36,12 @@ pub(super) fn ellipse_distance(dx: i32, dz: i32, a: i32, c: i32, angle: f64) -> 
     along * along + across * across - 1.0
 }
 
+/// Whether a distance is inside a shape. An axis of length 0 makes the distance NaN at the
+/// centre, which vanilla counts as outside.
+pub(super) fn inside(distance: f64) -> bool {
+    distance < 0.0
+}
+
 pub(super) fn is_iceberg(name: &str) -> bool {
     matches!(
         name,
@@ -110,7 +116,7 @@ impl Iceberg {
             let off = 10.0 * ctx.random.next_float().clamp(0.2, 0.8) / java::i2f(radius);
             f64::from(off) + f64::from(dx * dx) + f64::from(dz * dz) - f64::from(radius * radius)
         };
-        if distance >= 0.0 {
+        if !inside(distance) {
             return;
         }
         let limit = if berg.ellipse {

@@ -1,7 +1,7 @@
 //! The bite that some bergs have taken out of them.
 
 use super::Berg;
-use super::blocks::{ellipse_distance, is_iceberg, name, radius_round, radius_steep, set};
+use super::blocks::{ellipse_distance, inside, is_iceberg, name, radius_round, radius_steep, set};
 use crate::features::feature::Ctx;
 use crate::random::RandomSource;
 
@@ -51,7 +51,7 @@ fn carve(ctx: &mut Ctx, berg: &Berg, level: (i32, i32, bool), angle: f64, local:
     let c = (radius - 3).min(3) + berg.c / 2 - 1;
     for dx in -a..a {
         for dz in -a..a {
-            if ellipse_distance(dx - local.0, dz - local.1, a, c, angle) >= 0.0 {
+            if !inside(ellipse_distance(dx - local.0, dz - local.1, a, c, angle)) {
                 continue;
             }
             let pos = [

@@ -1,0 +1,80 @@
+//! A block that is not vanilla's, and whether vanilla's fluid ticks alone explain it.
+
+use alloc::format;
+use alloc::string::String;
+use core::fmt;
+
+use orewyn::chunks::BlockRegistry;
+
+/// One block of a served chunk that is not that of the recording.
+pub(super) struct Difference {
+    pub(super) at: (i32, i32, i32),
+    /// The served block and vanilla's, as `name[properties]`.
+    pub(super) got: String,
+    pub(super) want: String,
+    /// Whether vanilla has water sources on two or more sides of the block, which is when a
+    /// fluid tick makes a source in it.
+    pub(super) between_sources: bool,
+}
+
+impl Difference {
+    /// Whether vanilla's fluid ticks made the difference: they run after generation, so water
+    /// and lava have flowed (into air, or over plants), lava that water reached has hardened
+    /// into obsidian, water over magma or soul sand has become a bubble column, and water
+    /// between two sources has filled a block that holds water.
+    pub(super) fn from_fluid_ticks(&self) -> bool {
+        let (got, want) = (self.got.as_str(), self.want.as_str());
+        let air = got.starts_with("minecraft:air[") || got.starts_with("minecraft:cave_air[");
+        let fluid = want.starts_with("minecraft:water[") || want.starts_with("minecraft:lava[");
+        let bubbled =
+            want.starts_with("minecraft:bubble_column[") && got.starts_with("minecraft:water[");
+        // Generation places sources only, so a fluid at another level has flowed.
+        let flowed = fluid && !want.contains("[level=0]");
+        let hardened =
+            got.starts_with("minecraft:lava[") && want.starts_with("minecraft:obsidian[");
+        let filled = self.between_sources
+            && got.contains("waterlogged=false")
+            && got.replace("waterlogged=false", "waterlogged=true") == want;
+        air && fluid || flowed || hardened || bubbled || filled
+    }
+}
+
+impl fmt::Debug for Difference {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (x, y, z) = self.at;
+        let text = format!("{x} {y} {z}: {}, vanilla has {}", self.got, self.want);
+        fmt::Debug::fmt(&text, f)
+    }
+}
+
+/// Whether two or more of the four blocks beside `index` are water sources. A side outside
+/// the chunk does not count.
+pub(super) fn between_sources(blocks: &[u32], index: usize, registry: &BlockRegistry) -> bool {
+    let (x, z) = (index % 16, index / 16 % 16);
+    let sides = [
+        (x > 0).then(|| index - 1),
+        (x < 15).then(|| index + 1),
+        (z > 0).then(|| index - 16),
+        (z < 15).then(|| index + 16),
+    ];
+    let source = registry.state_id("minecraft:water", &[("level", "0")]);
+    let sources = sides.into_iter().flatten();
+    sources
+        .filter(|&side| blocks.get(side).copied() == source)
+        .count()
+        >= 2
+}
+
+#[test]
+fn only_a_block_between_two_sources_is_filled_by_a_fluid_tick() {
+    let dripstone = |waterlogged: bool, between_sources| Difference {
+        at: (0, 0, 0),
+        got: format!("minecraft:pointed_dripstone[waterlogged={}]", !waterlogged),
+        want: format!("minecraft:pointed_dripstone[waterlogged={waterlogged}]"),
+        between_sources,
+    };
+    assert!(dripstone(true, true).from_fluid_ticks());
+    assert!(!dripstone(true, false).from_fluid_ticks());
+    // A tick never drains a block.
+    assert!(!dripstone(false, true).from_fluid_ticks());
+}
