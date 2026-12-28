@@ -169,6 +169,23 @@ impl<'a> Served<'a> {
     }
 }
 
+#[cfg(test)]
+impl Served<'_> {
+    /// Every chunk so far, half made ones too, as the bytes that an instance saves.
+    pub(super) fn save(&self) -> Vec<Vec<u8>> {
+        let chunks = self.chunks.values();
+        chunks.map(orewyn::chunks::codec::encode_chunk).collect()
+    }
+
+    /// Goes on with the chunks that [`Self::save`] gave.
+    pub(super) fn load(&mut self, saved: &[Vec<u8>]) {
+        for bytes in saved {
+            let chunk = orewyn::chunks::codec::decode_chunk(bytes).expect("a saved chunk");
+            self.chunks.insert((chunk.pos.x, chunk.pos.z), chunk);
+        }
+    }
+}
+
 impl VanillaGenerator {
     /// The chunk at `pos` before its first step.
     fn empty(&self, (x, z): (i32, i32)) -> Result<Chunk, String> {

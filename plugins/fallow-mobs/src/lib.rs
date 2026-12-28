@@ -55,6 +55,7 @@ mod kinds;
 mod monsters;
 mod rules;
 mod spawns;
+mod strays;
 mod trade;
 
 pub use animals::{
@@ -69,4 +70,5 @@ pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, ZOMBIE};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
+pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};

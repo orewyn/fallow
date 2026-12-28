@@ -72,7 +72,7 @@ Not as in orewyn:
 
 ## Which mobs appear
 
-A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal and monster, in the spawn cycle and, for animals, in new chunks. A mob that the plugin does not run, such as a horse or a skeleton, appears and stands still. The lists name vanilla's biomes, so a biome of a data pack gets no mobs.
+A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal and monster, in the spawn cycle and, for animals, in new chunks. A mob that the plugin does not run, such as a horse or a skeleton, appears and stands still. Ocelots appear in jungles, where vanilla lists them with the monsters, as rarely as in vanilla. Once a minute a stray cat is tried 8 to 31 blocks from a player on x and z: it appears where more than 4 beds are within 48 blocks and fewer than 5 cats. The lists name vanilla's biomes, so a biome of a data pack gets no mobs.
 
 ## Turn one mob off
 
@@ -138,7 +138,7 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 
 - A polar bear sees its targets through walls.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
-- Stray cats of villages and wild ocelots do not appear by themselves.
+- A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.
 - Of the monsters, only zombies, creepers, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
 - A zombie goes for no villager, golem or turtle ([#243](https://github.com/orewyn/fallow/issues/243)). Monsters are born with no armour or weapon of their own, and the difficulty changes nothing of them ([#250](https://github.com/orewyn/fallow/issues/250)).
