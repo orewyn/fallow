@@ -4,16 +4,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
-use crate::rules::{Cx, Dice, side_name};
-
-const SIDES: [Side; 6] = [
-    Side::Down,
-    Side::Up,
-    Side::North,
-    Side::South,
-    Side::West,
-    Side::East,
-];
+use crate::rules::{Cx, Dice, SIDES, side_name};
 
 const fn axis(side: Side) -> u8 {
     match side {
@@ -65,12 +56,7 @@ pub(super) fn lichen(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
         old
     } else {
         let new = cx.default_of("minecraft:glow_lichen");
-        let wet = if cx.w.water_source(pos) {
-            "true"
-        } else {
-            "false"
-        };
-        cx.w.with(new, "waterlogged", wet)
+        cx.set_flag(new, "waterlogged", cx.w.water_source(pos))
     };
-    Some(cx.grow(vec![(pos, cx.w.with(base, side_name(face), "true"))]))
+    Some(cx.grow(vec![(pos, cx.set_flag(base, side_name(face), true))]))
 }

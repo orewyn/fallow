@@ -19,6 +19,8 @@ Each generation thread takes its share of the work ([numbers](../../docs/design/
 
 `contract::Generators` is the whole generator behind `orewyn:world-gen/api`; hand the four functions of the contract on to it, and `generate_tile` of `orewyn:world-gen/tiles`, as [the plugin](src/plugin.rs) does. Its parts are public too: `terrain::TerrainGenerator`, `provider::VanillaGenerator` and `features::FeatureWorld`. The plugin needs the permission `host:vanilla-data/read`.
 
+[`examples/grove`](../../examples/grove) grows a tree and buries ore from another plugin. It places the features of this library with `place` of [`fallow-commands`](../fallow-commands).
+
 A chunk takes three steps: `carvers`, `features`, which also writes into the chunks around, and `full`. The instance asks for the `features` step in tiles of up to 2 by 2 chunks, and one call decorates a tile. What an unfinished chunk carries from one step to the next is saved with it. [`Served`](src/provider/serve.rs) takes chunks through the steps in memory, as the instance does.
 
 ## Vanilla recordings
@@ -26,3 +28,15 @@ A chunk takes three steps: `carvers`, `features`, which also writes into the chu
 The tests compare the generator, block for block, with the chunks in [`tests/recordings/`](tests/recordings/), which record what a Minecraft 26.4.1 world holds when its chunks are decorated in the order in which an instance decorates chunks asked for together: tiles of 2 by 2 in four turns, and x then z in a tile. After a change to that order, or to record other chunks, run [`reference/record-chunks.sh`](reference/record-chunks.sh).
 
 Without `data/vanilla` the tests fail: `cargo xtask check` extracts it first.
+
+## Compare every structure
+
+The committed recordings hold only a few chunks. To compare 6 by 6 chunks around the nearest one of every structure of a seed, record them into a folder outside the repository, then run the test that reads it:
+
+```sh
+plugins/fallow-world-gen/reference/record-chunks.sh structures 4242 /tmp/structures
+FALLOW_RECORDINGS=/tmp/structures cargo nextest run -p fallow-world-gen --features library --lib \
+    --run-ignored only recorded_structures
+```
+
+The test names each file whose blocks differ. It compares blocks, not block entities or entities, and passes over what vanilla's fluid ticks do after generation: flows into air and bubble columns.

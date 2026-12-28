@@ -9,16 +9,16 @@ use orewyn::cmd::Entity;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
+use super::waiting::Waiting;
+
 /// `/item`.
 #[orewyn::plugin(id = "fallow:commands/item")]
 #[derive(Default)]
 pub(crate) struct ItemCommand {
-    /// The commands that wait for what mobs wear, each with the player who sent it.
-    waiting: Vec<(ItemJob, Option<PlayerHandle>)>,
+    waiting: Waiting<ItemJob>,
 }
 
 impl ItemCommand {
-    /// Runs the command, at once or when the data of its mobs arrives.
     fn run(
         &mut self,
         ctx: &mut Ctx,
@@ -33,14 +33,7 @@ impl ItemCommand {
             change,
         };
         let job = ItemJob::new(ctx, request)?;
-        if job.waits() {
-            self.waiting.push((job, cmd.sender));
-            return Ok(());
-        }
-        let (count, said) = job.finish(ctx)?;
-        cmd.set_result(ctx, i32::try_from(count).unwrap_or(i32::MAX));
-        cmd.succeed(ctx, said);
-        Ok(())
+        self.waiting.run(ctx, cmd, job)
     }
 }
 
@@ -201,25 +194,8 @@ impl ItemCommand {
         self.run(ctx, cmd, entities(targets, slot), change)
     }
 
-    /// Finishes the commands whose mobs have all been read. Their answer goes to the player
-    /// who sent them, and else to the log: the console's answer has gone out already.
     #[orewyn::data_read]
     fn read(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
-        let Some(at) = self.waiting.iter_mut().position(|w| w.0.answer(reply)) else {
-            return;
-        };
-        if self.waiting[at].0.waits() {
-            return;
-        }
-        let (job, sender) = self.waiting.remove(at);
-        let said = match job.finish(ctx) {
-            Ok((_, said)) => said,
-            Err(why) => Text::plain(why.to_string()).color("red"),
-        };
-        match sender {
-            // The player can have left since.
-            Some(player) => drop(ctx.tell_styled(player, &said)),
-            None => ctx.info(said.plain_text()),
-        }
+        self.waiting.read(ctx, reply);
     }
 }

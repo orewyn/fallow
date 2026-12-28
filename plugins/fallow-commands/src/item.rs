@@ -2,18 +2,20 @@
 
 pub(crate) mod holder;
 mod nbt;
+pub(crate) mod reads;
 pub(crate) mod said;
 pub(crate) mod slots;
 
 use alloc::format;
 
 use orewyn::cmd::Entity;
-use orewyn::nbt_data::{DataTarget, Tag};
+use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
 pub use slots::ItemSpread;
 
 use holder::{Holder, Side};
+use reads::MobReads;
 
 /// Where slots are: a block, or entities.
 #[derive(Debug, Clone)]
@@ -68,10 +70,7 @@ pub struct ItemRequest {
 #[derive(Debug)]
 pub struct ItemJob {
     request: ItemRequest,
-    /// The reads that are not answered, with the UUID each is for.
-    waiting: Vec<(Ticket, String)>,
-    /// The equipment of the mobs that were read, by UUID.
-    read: Vec<(String, Vec<Tag>)>,
+    reads: MobReads,
 }
 
 impl ItemJob {
@@ -98,36 +97,22 @@ impl ItemJob {
                 Some((&request.target.place, wanted))
             }
         };
-        let mut waiting = Vec::new();
-        if let Some((ItemPlace::Entities(entities), wanted)) = read_from {
-            for entity in entities.iter().filter(|e| holder::wears(e, &wanted)) {
-                let ticket = ctx.fetch_data(DataTarget::Entity(&entity.uuid), "equipment")?;
-                waiting.push((ticket, entity.uuid.clone()));
-            }
-        }
-        Ok(Self {
-            request,
-            waiting,
-            read: Vec::new(),
-        })
+        let reads = match read_from {
+            Some((ItemPlace::Entities(entities), wanted)) => MobReads::new(ctx, entities, &wanted)?,
+            _ => MobReads::default(),
+        };
+        Ok(Self { request, reads })
     }
 
     /// Whether the job still waits for `#[orewyn::data_read]`.
     #[must_use]
     pub fn waits(&self) -> bool {
-        !self.waiting.is_empty()
+        self.reads.waits()
     }
 
     /// Takes an answer, and says whether it was one of this job's.
     pub fn answer(&mut self, reply: &Answer<Vec<Tag>>) -> bool {
-        let Some(at) = self.waiting.iter().position(|w| w.0 == reply.ticket) else {
-            return false;
-        };
-        let (_, uuid) = self.waiting.swap_remove(at);
-        // A mob that is gone answers an error and holds nothing.
-        let tags = reply.result.clone().unwrap_or_default();
-        self.read.push((uuid, tags));
-        true
+        self.reads.answer(reply)
     }
 
     /// Changes the slots, and says how many it changed and vanilla's answer.
@@ -147,7 +132,13 @@ impl ItemJob {
             ItemChange::Modify(_) => Vec::new(),
         };
         let wanted = slots::parse(&request.target.name)?;
-        let mut targets = Holder::of(ctx, world, &request.target.place, Side::Target, &self.read)?;
+        let mut targets = Holder::of(
+            ctx,
+            world,
+            &request.target.place,
+            Side::Target,
+            &self.reads.read,
+        )?;
         let mut counts = Vec::new();
         for target in &mut targets {
             let found = wanted.iter().copied().filter(|&slot| target.has(slot));
@@ -180,7 +171,7 @@ impl ItemJob {
         modifier: Option<&str>,
     ) -> Result<Vec<Option<Item>>, Error> {
         let wanted = slots::parse(&source.name)?;
-        let holders = Holder::of(ctx, world, &source.place, Side::Source, &self.read)?;
+        let holders = Holder::of(ctx, world, &source.place, Side::Source, &self.reads.read)?;
         let mut copies = Vec::new();
         for holder in &holders {
             for &slot in wanted.iter().filter(|&&slot| holder.has(slot)) {

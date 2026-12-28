@@ -29,6 +29,7 @@ orewyn::export!(
     plugin::DefaultGameModeCommand,
     plugin::DifficultyCommand,
     plugin::EffectCommand,
+    plugin::EnchantCommand,
     plugin::ExperienceCommand,
     plugin::FillCommand,
     plugin::FillBiomeCommand,
@@ -69,6 +70,7 @@ mod common;
 mod data;
 mod difficulty;
 mod effect;
+mod enchant;
 mod experience;
 mod gamemode;
 mod gamerule;
@@ -102,6 +104,7 @@ pub use data::{
 };
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
+pub use enchant::{EnchantJob, EnchantRequest};
 pub use experience::{ExperienceUnit, add_experience, ask_experience, set_experience};
 pub use fallow_random::Xoroshiro128;
 pub use gamemode::{set_default_mode, set_game_mode_of};

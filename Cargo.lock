@@ -946,11 +946,13 @@ dependencies = [
 name = "fallow-commands"
 version = "0.0.1"
 dependencies = [
+ "fallow-enchantments",
  "fallow-random",
  "fallow-tags",
  "fallow-world-gen",
  "libm",
  "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]
@@ -964,6 +966,7 @@ dependencies = [
 name = "fallow-crafting"
 version = "0.0.1"
 dependencies = [
+ "fallow-enchantments",
  "fallow-random",
  "fallow-recorded",
  "fallow-tags",
@@ -978,6 +981,14 @@ name = "fallow-daylight"
 version = "0.0.1"
 dependencies = [
  "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-enchantments"
+version = "0.0.1"
+dependencies = [
+ "fallow-tags",
+ "serde",
 ]
 
 [[package]]
@@ -1019,6 +1030,15 @@ name = "fallow-example-fishing"
 version = "0.0.1"
 dependencies = [
  "fallow-fishing",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-grove"
+version = "0.0.1"
+dependencies = [
+ "fallow-commands",
+ "fallow-world-gen",
  "orewyn-sdk",
 ]
 

@@ -41,8 +41,8 @@ fn moss(cx: Cx<'_>) -> Option<Reaction> {
         tip = Side::Down.from(tip);
     }
     let below = Side::Down.from(tip);
-    let new = cx.w.with(cx.state, "tip", "true");
-    let old = cx.w.with(cx.state, "tip", "false");
+    let new = cx.set_flag(cx.state, "tip", true);
+    let old = cx.set_flag(cx.state, "tip", false);
     cx.empty(below)
         .then(|| cx.grow(vec![(below, new), (tip, old)]))
 }
@@ -59,7 +59,7 @@ fn room(cx: Cx<'_>, pos: Pos) -> bool {
 fn part(cx: Cx<'_>, block: &str, pos: Pos, facing: &str) -> State {
     let state = cx.w.with(cx.default_of(block), "facing", facing);
     let wet = cx.w.water_source(pos) || cx.w.prop(cx.at(pos), "waterlogged") == "true";
-    cx.w.with(state, "waterlogged", if wet { "true" } else { "false" })
+    cx.set_flag(state, "waterlogged", wet)
 }
 
 /// One more block of stem, with the leaf above.
