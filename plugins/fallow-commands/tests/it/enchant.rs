@@ -1,6 +1,7 @@
 //! What a player sees of `/enchant`.
 
-use crate::item::{assert_said, run};
+use crate::commands::assert_said;
+use crate::item::run;
 
 #[test]
 fn a_held_item_takes_the_enchantment_and_keeps_its_others() {

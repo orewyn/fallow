@@ -8,6 +8,7 @@ use orewyn::cmd::Entity;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
+use crate::common::full_id;
 use crate::item::ItemPlace;
 use crate::item::holder::{Holder, Side};
 use crate::item::reads::MobReads;
@@ -64,7 +65,7 @@ impl EnchantJob {
     ///
     /// When vanilla's data has no such enchantment or the level is above its highest.
     pub fn new(ctx: &mut Ctx, request: EnchantRequest) -> Result<Self, Error> {
-        let enchantment = Enchantment::load(&request.enchantment)?;
+        let enchantment = Enchantment::load(&full_id(&request.enchantment))?;
         let max = u32::try_from(enchantment.rules.max_level).unwrap_or(0);
         if request.level > max {
             let level = request.level;
