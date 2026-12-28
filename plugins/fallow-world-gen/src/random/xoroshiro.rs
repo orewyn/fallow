@@ -18,18 +18,17 @@ impl XoroshiroRandom {
     /// `new XoroshiroRandomSource(seed)`.
     #[must_use]
     pub fn new(seed: i64) -> Self {
-        Self::from_source(Xoroshiro128::new(seed))
+        Self {
+            source: Xoroshiro128::new(seed),
+            gaussian: None,
+        }
     }
 
     /// `new XoroshiroRandomSource(lo, hi)`: a zero state becomes vanilla's fixed state.
     #[must_use]
     pub fn from_halves(lo: i64, hi: i64) -> Self {
-        Self::from_source(Xoroshiro128::from_halves(lo, hi))
-    }
-
-    fn from_source(source: Xoroshiro128) -> Self {
         Self {
-            source,
+            source: Xoroshiro128::from_halves(lo, hi),
             gaussian: None,
         }
     }
@@ -88,12 +87,6 @@ impl RandomSource for XoroshiroRandom {
         let lo = self.source.next_long();
         let hi = self.source.next_long();
         XoroshiroFactory { lo, hi }
-    }
-
-    fn consume_count(&mut self, count: usize) {
-        for _ in 0..count {
-            self.source.next_long();
-        }
     }
 }
 

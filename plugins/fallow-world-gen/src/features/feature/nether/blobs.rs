@@ -2,11 +2,11 @@
 
 use serde_json::Value;
 
-use super::{Ctx, int, state};
+use super::{Ctx, state};
 use crate::data::DataError;
 use crate::features::library::Library;
 use crate::features::positions::{manhattan, within_box_by_manhattan};
-use crate::features::provider::IntProvider;
+use crate::features::provider::{IntProvider, int_provider};
 use crate::features::registry::State;
 
 /// The config of `netherrack_replace_blobs`.
@@ -21,7 +21,7 @@ impl Blobs {
         Ok(Self {
             target: state(lib, v, "target")?,
             state: state(lib, v, "state")?,
-            radius: int(v, "radius")?,
+            radius: int_provider(v, "radius")?,
         })
     }
 

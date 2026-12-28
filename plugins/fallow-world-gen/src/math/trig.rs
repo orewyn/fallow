@@ -25,24 +25,23 @@ fn table() -> &'static [f32] {
     })
 }
 
+/// The table entry at the scaled angle `at`.
+fn entry(at: f64) -> f32 {
+    table()[java::index(java::l2i(java::d2l(at) & 65535))]
+}
+
 /// The sine of the angle of table index `i`.
 #[must_use]
 pub fn sin(i: f64) -> f32 {
-    let t = table();
     if i >= 0.0 {
-        t[java::index(java::l2i(java::d2l(i * SCALE + 0.5) & 65535))]
+        entry(i * SCALE + 0.5)
     } else {
-        -t[java::index(java::l2i(java::d2l(-i * SCALE + 0.5) & 65535))]
+        -entry(-i * SCALE + 0.5)
     }
 }
 
 /// The cosine of the angle of table index `i`.
 #[must_use]
 pub fn cos(i: f64) -> f32 {
-    let t = table();
-    if i >= 0.0 {
-        t[java::index(java::l2i(java::d2l(i * SCALE + 16384.0 + 0.5) & 65535))]
-    } else {
-        t[java::index(java::l2i(java::d2l(-i * SCALE + 16384.0 + 0.5) & 65535))]
-    }
+    entry(i.abs() * SCALE + 16384.0 + 0.5)
 }

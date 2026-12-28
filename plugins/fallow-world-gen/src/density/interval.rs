@@ -26,7 +26,7 @@ impl Interval {
         }
     }
 
-    fn of(ends: [f32; 4]) -> Self {
+    fn of<const N: usize>(ends: [f32; N]) -> Self {
         if ends.iter().any(|v| v.is_nan()) {
             return Self::ALL;
         }
@@ -55,21 +55,11 @@ impl Interval {
     // `f32` addition, subtraction and multiplication round monotonically, so the rounded
     // ends bound the rounded results.
     pub(super) fn add(self, o: Self) -> Self {
-        Self::of([
-            self.lo + o.lo,
-            self.hi + o.hi,
-            self.lo + o.lo,
-            self.hi + o.hi,
-        ])
+        Self::of([self.lo + o.lo, self.hi + o.hi])
     }
 
     pub(super) fn sub(self, o: Self) -> Self {
-        Self::of([
-            self.lo - o.hi,
-            self.hi - o.lo,
-            self.lo - o.hi,
-            self.hi - o.lo,
-        ])
+        Self::of([self.lo - o.hi, self.hi - o.lo])
     }
 
     pub(super) fn mul(self, o: Self) -> Self {
@@ -97,7 +87,7 @@ impl Interval {
 
     /// Through `f`, which never decreases.
     pub(super) fn increasing(self, f: impl Fn(f32) -> f32) -> Self {
-        Self::of([f(self.lo), f(self.hi), f(self.lo), f(self.hi)]).widened()
+        Self::of([f(self.lo), f(self.hi)]).widened()
     }
 
     pub(super) fn abs(self) -> Self {

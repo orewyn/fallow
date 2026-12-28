@@ -1,9 +1,9 @@
 //! The roof over a floor, and the low walls where the floor above steps back.
 
-use super::super::geom::{Direction, Pos, Rotation, add};
+use super::super::geom::{Pos, Rotation, add};
 use super::grid::{self, Grid};
 use super::place::cell;
-use super::{Pieces, go};
+use super::{Pieces, moved};
 use crate::data::DataError;
 
 /// One cell of the floor under the roof.
@@ -27,8 +27,7 @@ impl Spot<'_> {
         (east, south): (i32, i32),
         turn: Rotation,
     ) -> Result<(), DataError> {
-        let at = go(self.pos, self.rotation, Direction::East, east);
-        let at = go(at, self.rotation, Direction::South, south);
+        let at = moved(self.pos, self.rotation, east, south);
         pieces.add(name, at, self.rotation.then(turn))
     }
 

@@ -6,23 +6,12 @@
 use alloc::sync::Arc;
 use core::fmt::Write as _;
 
-use orewyn::chunks::provider::WorldCtx;
-use orewyn::chunks::{Chunk, Preset};
+use orewyn::chunks::Chunk;
 use sha2::{Digest, Sha256};
 
 use super::super::{Served, VanillaGenerator};
-use super::{serve_one, setup_stem};
+use super::{serve_one, setup_stem, world};
 use crate::stem::Stem;
-
-fn world(seed: i64) -> WorldCtx {
-    WorldCtx {
-        world: "minecraft:overworld".into(),
-        seed,
-        structures: true,
-        dimension: "minecraft:overworld".into(),
-        preset: Preset::Normal,
-    }
-}
 
 /// Every block, biome, heightmap and block entity of a chunk, whatever way they are stored.
 fn hash_into(hash: &mut Sha256, chunk: &Chunk) {
@@ -44,7 +33,7 @@ fn fingerprint(stem: Stem, chunks: &[(i64, i32, i32)]) -> String {
     let (g, ..) = setup_stem(stem);
     let mut hash = Sha256::new();
     for &(seed, x, z) in chunks {
-        hash_into(&mut hash, &serve_one(&g, &world(seed), (x, z)));
+        hash_into(&mut hash, &serve_one(&g, &world(seed, true), (x, z)));
     }
     let mut hex = String::new();
     for byte in hash.finalize() {
@@ -95,7 +84,7 @@ struct Cost {
 
 fn cost(g: &VanillaGenerator, at: i32, side: i32) -> Cost {
     let wanted: Vec<(i32, i32)> = square(at, side).collect();
-    let world = world(SEED);
+    let world = world(SEED, true);
     let counted = allocation_counter::measure(|| {
         Served::new(g, &world).serve(&wanted).unwrap();
     });
@@ -116,7 +105,7 @@ const BYTES: u64 = 29_300_000;
 #[test]
 fn the_work_of_a_chunk_stays_within_budget_and_grows_linearly() {
     let (g, ..) = setup_stem(Stem::OVERWORLD);
-    serve_one(&g, &world(SEED), (1000, 1000));
+    serve_one(&g, &world(SEED, true), (1000, 1000));
     let small = cost(&g, 0, 3);
     let large = cost(&g, 100, 6);
     let report = format!("small {small:?}\nlarge {large:?}");

@@ -87,21 +87,10 @@ impl Select {
                 let pick = if ctx.random.next_boolean() { t } else { f };
                 place_placed(ctx, pick, origin, None)
             }
-            Self::Sequence(features) => {
-                for f in features {
-                    if !place_placed(ctx, f, origin, None) {
-                        return false;
-                    }
-                }
-                true
-            }
-            Self::Overlay(features) => {
-                let mut any = false;
-                for f in features {
-                    any |= place_placed(ctx, f, origin, None);
-                }
-                any
-            }
+            Self::Sequence(features) => features.iter().all(|f| place_placed(ctx, f, origin, None)),
+            Self::Overlay(features) => features
+                .iter()
+                .fold(false, |any, f| place_placed(ctx, f, origin, None) | any),
         }
     }
 }

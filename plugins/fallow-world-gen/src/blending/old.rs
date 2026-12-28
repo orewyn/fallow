@@ -1,7 +1,7 @@
 //! The old chunks of one world, read from its storage as generation asks, each once.
 
 use crate::fs::{Path, PathBuf};
-use crate::sync::{Mutex, MutexGuard, OnceLock};
+use crate::sync::{Mutex, OnceLock};
 use alloc::borrow::ToOwned as _;
 use alloc::string::String;
 use alloc::sync::Arc;
@@ -63,18 +63,13 @@ impl OldTerrain {
         &self.world
     }
 
-    fn known(&self) -> MutexGuard<'_, Known> {
-        // What a panic left is still what storage holds.
-        self.known.lock()
-    }
-
     /// The old chunk at `(x, z)`, or `None` if that position is new. A chunk that cannot
     /// be read is logged and counts as new, so that it fails alone and not the terrain
     /// around it.
     #[must_use]
     pub fn chunk(&self, (x, z): (i32, i32)) -> Option<Arc<OldChunk>> {
         {
-            let known = self.known();
+            let known = self.known.lock();
             if known.new.get((x, z)).is_some() {
                 return None;
             }
@@ -88,7 +83,7 @@ impl OldTerrain {
             None
         });
         let found = found.map(Arc::new);
-        let mut known = self.known();
+        let mut known = self.known.lock();
         match &found {
             Some(old) => known.old.insert((x, z), Arc::clone(old)),
             None => known.new.insert((x, z), ()),
@@ -111,7 +106,7 @@ impl OldTerrain {
     /// # Errors
     /// When the data of the server, not of the world, cannot be read.
     pub(super) fn data(&self, pos: (i32, i32)) -> Result<Option<Arc<BlendingData>>, String> {
-        let kept = self.known().data.get(pos);
+        let kept = self.known.lock().data.get(pos);
         if let Some(data) = kept {
             return Ok(data);
         }
@@ -140,7 +135,7 @@ impl OldTerrain {
             self.storage
                 .keep_blending_heights(&self.world, at, data.saved_heights());
         }
-        self.known().data.insert(pos, data.clone());
+        self.known.lock().data.insert(pos, data.clone());
         Ok(data)
     }
 }

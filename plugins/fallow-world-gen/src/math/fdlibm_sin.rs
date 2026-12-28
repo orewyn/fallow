@@ -9,6 +9,7 @@
 // Developed at SunPro, a Sun Microsystems, Inc. business. Permission to use,
 // copy, modify, and distribute this software is freely granted, provided that
 // this notice is preserved.
+use super::fdlibm_log::{high, with_high};
 use crate::math::java;
 
 // ponytail: only the medium-size argument reduction of `__ieee754_rem_pio2` (the first
@@ -48,14 +49,6 @@ const NPIO2_HW: [i32; 8] = [
     0x4029_21FB,
 ];
 
-fn high(x: f64) -> i32 {
-    (x.to_bits() >> 32) as i32
-}
-
-fn from_high(x: f64, high: i32) -> f64 {
-    f64::from_bits((u64::from(high.cast_unsigned()) << 32) | (x.to_bits() & 0xFFFF_FFFF))
-}
-
 fn k_sin(x: f64, y: f64, iy: i32) -> f64 {
     let ix = high(x) & 0x7FFF_FFFF;
     if ix < 0x3E40_0000 && java::d2i(x) == 0 {
@@ -84,7 +77,7 @@ fn k_cos(x: f64, y: f64) -> f64 {
         let qx = if ix > 0x3FE9_0000 {
             0.28125
         } else {
-            from_high(0.0, ix - 0x0020_0000)
+            with_high(0.0, ix - 0x0020_0000)
         };
         let hz = 0.5 * z - qx;
         let a = 1.0 - qx;

@@ -52,8 +52,6 @@ pub(super) fn fossil(
         return Ok(None);
     };
     let size = |name: &str| ctx.library.template(name).map(|t| t.size);
-    Ok(Some(Made {
-        pieces: vec![fossil_piece::nether_fossil(&mut random, point, size)?],
-        after_place: None,
-    }))
+    let piece = fossil_piece::nether_fossil(&mut random, point, size)?;
+    Ok(Some(Made::of(piece)))
 }

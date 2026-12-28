@@ -7,6 +7,7 @@ use orewyn::chunks::mobs::MobSenses;
 use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone};
 
 const HEN: Animal = Animal {
+    hostile: None,
     lays: true,
     ..ANIMAL
 };

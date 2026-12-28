@@ -19,6 +19,17 @@ mod features;
 mod order;
 mod vanilla;
 
+/// An overworld of the default preset.
+fn world(seed: i64, structures: bool) -> WorldCtx {
+    WorldCtx {
+        world: "minecraft:overworld".into(),
+        seed,
+        structures,
+        dimension: "minecraft:overworld".into(),
+        preset: orewyn::chunks::Preset::Normal,
+    }
+}
+
 /// The chunk at `pos` of `world`, served alone.
 fn serve_one(g: &VanillaGenerator, world: &WorldCtx, pos: (i32, i32)) -> Chunk {
     let mut served = Served::new(g, world);
@@ -73,13 +84,7 @@ fn empty_in(
 #[test]
 fn a_chunk_has_bedrock_stone_a_surface_and_heightmaps() {
     let (g, blocks, biomes) = setup();
-    let world = WorldCtx {
-        world: "minecraft:overworld".into(),
-        seed: 1,
-        structures: true,
-        dimension: "minecraft:overworld".into(),
-        preset: orewyn::chunks::Preset::Normal,
-    };
+    let world = world(1, true);
     let chunk = g
         .generate(&world, empty(&blocks, &biomes, 3, -2), Status::Carvers, &[])
         .unwrap();
@@ -123,13 +128,7 @@ fn name_at(c: &Chunk, blocks: &BlockRegistry, x: i32, y: i32, z: i32) -> String 
 #[test]
 fn the_spawn_stands_on_dry_ground() {
     let (g, blocks, _) = setup();
-    let world = WorldCtx {
-        world: "minecraft:overworld".into(),
-        seed: 1,
-        structures: true,
-        dimension: "minecraft:overworld".into(),
-        preset: orewyn::chunks::Preset::Normal,
-    };
+    let world = world(1, true);
     let (x, y, z) = g.spawn(&world).expect("a spawn");
     let chunk = serve_one(&g, &world, (x >> 4, z >> 4));
     assert_eq!(name_at(&chunk, &blocks, x, y, z), "minecraft:air");
@@ -141,11 +140,8 @@ fn the_spawn_stands_on_dry_ground() {
 fn a_nether_chunk_has_bedrock_twice_a_lava_sea_and_a_spawn_under_the_roof() {
     let (g, blocks, biomes) = setup_stem(Stem::NETHER);
     let world = WorldCtx {
-        structures: true,
-        dimension: "minecraft:overworld".into(),
-        preset: orewyn::chunks::Preset::Normal,
         world: "orewyn:nether".into(),
-        seed: 1,
+        ..world(1, true)
     };
     assert_eq!(
         g.dimension_types(&world),

@@ -127,13 +127,11 @@ pub struct AbovePreliminarySurface;
 
 impl MaterialCondition for AbovePreliminarySurface {
     fn compile(&self, _ctx: &mut MaterialContext) -> Box<dyn ConditionEvaluator> {
-        Box::new(AboveEval)
+        Box::new(Self)
     }
 }
 
-struct AboveEval;
-
-impl ConditionEvaluator for AboveEval {
+impl ConditionEvaluator for AbovePreliminarySurface {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
         ctx.block_y() >= ctx.min_surface_level()
     }
@@ -148,13 +146,11 @@ pub struct Temperature;
 
 impl MaterialCondition for Temperature {
     fn compile(&self, _ctx: &mut MaterialContext) -> Box<dyn ConditionEvaluator> {
-        Box::new(TemperatureEval)
+        Box::new(Self)
     }
 }
 
-struct TemperatureEval;
-
-impl ConditionEvaluator for TemperatureEval {
+impl ConditionEvaluator for Temperature {
     fn test(&mut self, ctx: &MaterialContext) -> bool {
         let Some(env) = ctx.env() else { return false };
         let biome: Arc<str> = ctx.biome();

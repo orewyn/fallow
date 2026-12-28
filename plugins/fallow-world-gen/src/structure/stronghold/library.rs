@@ -2,9 +2,9 @@
 
 use super::piece::Piece;
 use crate::structure::coded::{BoxSpec, Brush};
-use alloc::vec::Vec;
 
 const CHEST: &str = "minecraft:chests/stronghold_library";
+const FENCE: &str = "minecraft:oak_fence";
 
 impl Piece {
     pub(super) fn library(&self, brush: &mut Brush<'_, '_, '_>, tall: bool) {
@@ -79,9 +79,7 @@ fn gallery(brush: &mut Brush<'_, '_, '_>) {
     for at in [[9, 5, 11], [8, 5, 11], [9, 5, 10]] {
         brush.set(plank, at);
     }
-    let fence = |brush: &Brush<'_, '_, '_>, sides: [&str; 2]| {
-        brush.state("minecraft:oak_fence", &sides.map(|s| (s, "true")))
-    };
+    let fence = |brush: &Brush<'_, '_, '_>, sides: [&str; 2]| brush.joined(FENCE, &sides);
     let across = fence(brush, ["west", "east"]);
     let along = fence(brush, ["north", "south"]);
     brush.fill(along, [3, 6, 3], [3, 6, 11]);
@@ -107,10 +105,7 @@ fn gallery(brush: &mut Brush<'_, '_, '_>) {
 
 /// The fence that hangs from the ceiling with its torches.
 fn chandelier(brush: &mut Brush<'_, '_, '_>) {
-    let fence = |brush: &Brush<'_, '_, '_>, sides: &[&str]| {
-        let on: Vec<_> = sides.iter().map(|s| (*s, "true")).collect();
-        brush.state("minecraft:oak_fence", &on)
-    };
+    let fence = |brush: &Brush<'_, '_, '_>, sides: &[&str]| brush.joined(FENCE, sides);
     let east = fence(brush, &["east"]);
     let west = fence(brush, &["west"]);
     let all = fence(brush, &["north", "south", "west", "east"]);

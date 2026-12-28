@@ -144,12 +144,11 @@ fn build(
     mesa: bool,
     blocking: &Arc<BTreeSet<String>>,
 ) -> Vec<Arc<dyn StructurePiece>> {
-    let entrances: Vec<BBox> = builder
+    let entrances: Arc<[BBox]> = builder
         .entrances
         .iter()
         .map(|b| b.moved([0, dy, 0]))
         .collect();
-    let entrances: Arc<[BBox]> = entrances.into();
     builder
         .pieces
         .iter()
