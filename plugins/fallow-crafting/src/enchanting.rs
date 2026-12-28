@@ -9,14 +9,13 @@ mod offers;
 use alloc::collections::BTreeMap;
 use alloc::string::String;
 
+use fallow_enchantments::Rules;
 use serde::Deserialize;
 
 use crate::components::Components;
 
 use crate::report::Report;
-use fallow_tags::Tags;
-
-use crate::tags::Names;
+use fallow_tags::{Names, Tags};
 
 /// The enchantments that a table can give.
 const TABLE: &str = "#minecraft:in_enchanting_table";
@@ -48,16 +47,14 @@ struct Cost {
 #[derive(Debug, Deserialize)]
 struct Enchantment {
     weight: i32,
-    max_level: i32,
+    #[serde(flatten)]
+    rules: Rules,
     /// The levels that each of its levels costs at an anvil.
     #[serde(default)]
     anvil_cost: i32,
     min_cost: Cost,
     max_cost: Cost,
-    supported_items: Names,
     primary_items: Option<Names>,
-    #[serde(default)]
-    exclusive_set: Names,
 }
 
 /// The data of the enchanting table, the anvil and the grindstone: enchantments, items and
@@ -138,11 +135,11 @@ impl Enchanting {
         let all = || self.enchantments.values();
         let items = all().flat_map(|e| {
             let primary = e.primary_items.iter().flat_map(Names::iter);
-            e.supported_items.iter().chain(primary)
+            e.rules.supported_items.iter().chain(primary)
         });
         let materials = self.items.values().flat_map(|i| i.repairable.iter());
         let items = items.chain(materials);
-        let exclusive = all().flat_map(|e| e.exclusive_set.iter());
+        let exclusive = all().flat_map(|e| e.rules.exclusive_set.iter());
         let enchantments = [TABLE, CURSES].into_iter().chain(exclusive);
         let blocks = [PROVIDERS, TRANSMITTERS].into_iter();
         let item = self.item_tags.missing(items);

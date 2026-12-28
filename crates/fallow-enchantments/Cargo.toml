@@ -1,0 +1,16 @@
+[package]
+name = "fallow-enchantments"
+description = "What vanilla's data says of an enchantment's levels, items and conflicts."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+fallow-tags.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true
