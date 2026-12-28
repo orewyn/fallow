@@ -4,7 +4,7 @@ Pull requests, a merge queue and main are checked by [`check.yml`](../../.github
 
 ## The merge queue
 
-A public repository can require GitHub's merge queue for `main` (step 7 below). The queue puts each pull request on top of main and of those ahead of it, runs `check.yml` again for the event `merge_group`, and merges when `Result` passes there. Otherwise it takes the pull request out. `gh api repos/{owner}/{repo}/issues/<number>/timeline` then lists the event `removed_from_merge_queue`.
+A public repository can require GitHub's merge queue for `main` (step 7 below). The queue puts each pull request on top of main and of those ahead of it, runs `check.yml` again for the event `merge_group`, and merges when `Result` passes there. With a queue, pull requests run the lints only and the tests run in the queue, so a failing test shows there. `Gate` reads the rules of main to tell. Otherwise it takes the pull request out. `gh api repos/{owner}/{repo}/issues/<number>/timeline` then lists the event `removed_from_merge_queue`.
 
 `cargo xtask merge` sees the queue in the rules of main. It adds the pull request to the queue, or turns on auto-merge while the checks still run. Without a queue it squash merges at once.
 
@@ -15,7 +15,7 @@ A public repository can require GitHub's merge queue for `main` (step 7 below). 
 | Gate | Refuses a pull request from a fork, and decides whether the change needs tests: a change to documents that no test reads does not |
 | Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
 | Tests of the change | `cargo xtask check --changed --tests`: the whole test suite of each changed crate and plugin. On main it only builds, for pull requests to start from |
-| Result | Passes when Lint and Tests of the change passed. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
+| Result | Passes when Lint and Tests of the change passed, or Lint alone in a pull request when main has a merge queue. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
 | Full suite | Every test, in the nightly run |
 
 A merge of documents that no test reads starts no job on main but Gate.
