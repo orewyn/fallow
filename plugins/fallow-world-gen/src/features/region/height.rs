@@ -7,12 +7,12 @@ use orewyn::chunks::Dimension;
 
 use super::{ChunkData, Region, Shared, index};
 use crate::features::heightmap::Heightmap;
-use crate::features::registry::State;
+use crate::features::registry::{Narrow, State};
 
 /// For each of `maps`, the first Y above the top counting block.
 pub(super) fn prime<const N: usize>(
     shared: &Shared,
-    states: &[State],
+    states: &[Narrow],
     extent: Dimension,
     maps: [Heightmap; N],
 ) -> [Vec<i16>; N] {
@@ -34,7 +34,7 @@ pub(super) fn prime<const N: usize>(
         }
         let top = java::i2s(java::count(level + 1));
         for (slot, (&state, pending)) in layer.iter().zip(&mut pending).enumerate() {
-            let hit = shared.heights.mask(state) & *pending;
+            let hit = shared.heights.mask(State::from(state)) & *pending;
             if hit == 0 {
                 continue;
             }
@@ -105,7 +105,7 @@ pub(super) fn update_final_heights(
 fn update_height(
     heights: &mut [i16],
     shared: &Shared,
-    states: &[State],
+    states: &[Narrow],
     extent: Dimension,
     map: Heightmap,
     x: i32,
@@ -128,7 +128,7 @@ fn update_height(
         for below in (min_y..y).rev() {
             if shared
                 .heights
-                .opaque(map, states[index(min_y, x, below, z)])
+                .opaque(map, State::from(states[index(min_y, x, below, z)]))
             {
                 found = below + 1;
                 break;

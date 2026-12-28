@@ -23,7 +23,11 @@ pub(super) fn region_blocks(
             .ok()
             .and_then(|above| data.states().get(above * 256..above * 256 + ids.len()));
         match section {
-            Some(states) => ids.copy_from_slice(states),
+            Some(states) => {
+                for (id, state) in ids.iter_mut().zip(states) {
+                    *id = u32::from(*state);
+                }
+            }
             // Outside the height of the region: every block of it is the same.
             None => ids.fill(world.state(x0, y0, z0)),
         }
