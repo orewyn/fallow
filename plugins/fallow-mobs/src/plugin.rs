@@ -11,11 +11,12 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, Kind, call_packs, mob_types, morning_gifts, spawn_lists,
+    AXOLOTL, AmphibianMind, EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
+use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
@@ -46,6 +47,7 @@ pub(crate) struct Mobs {
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
+    strays: Strays,
     axolotls: Axolotls,
 }
 
@@ -79,13 +81,32 @@ impl Mobs {
         if self.keeps_hives {
             ctx.every("hives", 1)?;
         }
+        ctx.every("strays", EVERY)?;
         Ok(())
     }
 
     #[orewyn::timer]
-    fn tick_hives(&mut self, ctx: &mut Ctx, _name: &str) {
-        if let Err(e) = self.hives.tick(ctx) {
+    fn tick(&mut self, ctx: &mut Ctx, name: &str) {
+        if name == "strays" {
+            if let Err(e) = self.strays.try_one(ctx) {
+                ctx.warn(format!("could not try a stray cat: {e}"));
+            }
+        } else if let Err(e) = self.hives.tick(ctx) {
             ctx.warn(format!("could not run the hives: {e}"));
+        }
+    }
+
+    #[orewyn::points_found]
+    fn beds(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<BlockPos>>) {
+        if let Err(e) = self.strays.beds(ctx, reply) {
+            ctx.warn(format!("could not count the cats: {e}"));
+        }
+    }
+
+    #[orewyn::command_ran]
+    fn cats_counted(&mut self, ctx: &mut Ctx, ran: &Ran) {
+        if let Err(e) = self.strays.counted(ctx, ran) {
+            ctx.warn(format!("could not summon a stray cat: {e}"));
         }
     }
 
@@ -140,7 +161,8 @@ impl Mobs {
     reason = "the contract gives the signatures, and the macro calls them"
 )]
 impl Mobs {
-    fn types(&mut self, ctx: &mut Ctx, _world: Handle) -> Result<Vec<u8>, String> {
+    fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
+        self.strays.runs(world.slot, world.generation);
         let on = ctx.running_plugins();
         let is_on = |name: &str| {
             on.iter()
