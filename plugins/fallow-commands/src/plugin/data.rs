@@ -2,6 +2,15 @@
 
 #[path = "data/args.rs"]
 mod args;
+#[macro_use]
+#[path = "data/block.rs"]
+mod block;
+#[macro_use]
+#[path = "data/entity.rs"]
+mod entity;
+#[macro_use]
+#[path = "data/storage.rs"]
+mod storage;
 
 use args::{Args, edit, from, value};
 use fallow_commands::{DataDone, DataEdit, DataJob, DataJobs};
@@ -52,9 +61,10 @@ fn finish(ctx: &mut Ctx, done: Vec<(Later, Result<DataDone, Error>)>) {
 }
 
 /// The commands, one line of vanilla's syntax each: a handler takes one shape of arguments,
-/// and a target and a source each have their own.
+/// and a target and a source each have their own. The `modify` lines of each target come from
+/// their own file, chained into this list.
 macro_rules! data_commands {
-    ($($name:ident $pattern:tt ($ctx:ident $cmd:ident $($params:tt)*) => $job:expr;)*) => {
+    (; $($name:ident $pattern:tt ($ctx:ident $cmd:ident $($params:tt)*) => $job:expr;)*) => {
         #[orewyn::handlers(id = "fallow:commands/data")]
         impl DataCommand {
             $(
@@ -81,7 +91,7 @@ macro_rules! data_commands {
     };
 }
 
-data_commands! {
+block_modify! { entity_modify storage_modify data_commands ;
     get_block "data get block <pos:block_pos> [path:nbt_path] [scale:decimal]"
         (ctx cmd, pos: BlockPos, path: Option<&str>, scale: Option<f64>)
         => Args::block(ctx, cmd, pos)?.get(path, scale)?;
@@ -111,55 +121,4 @@ data_commands! {
     remove_storage "data remove storage <id:id> <path:nbt_path>"
         (ctx cmd, id: &str, path: &str)
         => Args::storage(id).remove(path)?;
-
-    block_value
-        "data modify block <pos:block_pos> <path:nbt_path> <op:append|prepend|set|merge> value <new:nbt_tag>"
-        (ctx cmd, pos: BlockPos, path: &str, op: &str, new: &str)
-        => Args::block(ctx, cmd, pos)?.modify(path, edit(op), value(ctx, new)?)?;
-    block_block
-        "data modify block <pos:block_pos> <path:nbt_path> <op:append|prepend|set|merge> <how:from|string> \
-         block <source:block_pos> [source_path:nbt_path] [start:int] [end:int]"
-        (ctx cmd, pos: BlockPos, path: &str, op: &str, how: &str, source: BlockPos,
-         source_path: Option<&str>, start: Option<i64>, end: Option<i64>)
-        => Args::block(ctx, cmd, pos)?.modify(path, edit(op),
-            from(how, Args::block(ctx, cmd, source)?, source_path, start, end)?)?;
-    block_entity
-        "data modify block <pos:block_pos> <path:nbt_path> <op:append|prepend|set|merge> <how:from|string> \
-         entity <source:entity> [source_path:nbt_path] [start:int] [end:int]"
-        (ctx cmd, pos: BlockPos, path: &str, op: &str, how: &str, source: Entity,
-         source_path: Option<&str>, start: Option<i64>, end: Option<i64>)
-        => Args::block(ctx, cmd, pos)?.modify(path, edit(op),
-            from(how, Args::entity(source), source_path, start, end)?)?;
-    block_storage
-        "data modify block <pos:block_pos> <path:nbt_path> <op:append|prepend|set|merge> <how:from|string> \
-         storage <source:id> [source_path:nbt_path] [start:int] [end:int]"
-        (ctx cmd, pos: BlockPos, path: &str, op: &str, how: &str, source: &str,
-         source_path: Option<&str>, start: Option<i64>, end: Option<i64>)
-        => Args::block(ctx, cmd, pos)?.modify(path, edit(op),
-            from(how, Args::storage(source), source_path, start, end)?)?;
-    block_insert_value
-        "data modify block <pos:block_pos> <path:nbt_path> insert <index:int> value <new:nbt_tag>"
-        (ctx cmd, pos: BlockPos, path: &str, index: i32, new: &str)
-        => Args::block(ctx, cmd, pos)?.modify(path, DataEdit::Insert(index), value(ctx, new)?)?;
-    block_insert_block
-        "data modify block <pos:block_pos> <path:nbt_path> insert <index:int> <how:from|string> \
-         block <source:block_pos> [source_path:nbt_path] [start:int] [end:int]"
-        (ctx cmd, pos: BlockPos, path: &str, index: i32, how: &str, source: BlockPos,
-         source_path: Option<&str>, start: Option<i64>, end: Option<i64>)
-        => Args::block(ctx, cmd, pos)?.modify(path, DataEdit::Insert(index),
-            from(how, Args::block(ctx, cmd, source)?, source_path, start, end)?)?;
-    block_insert_entity
-        "data modify block <pos:block_pos> <path:nbt_path> insert <index:int> <how:from|string> \
-         entity <source:entity> [source_path:nbt_path] [start:int] [end:int]"
-        (ctx cmd, pos: BlockPos, path: &str, index: i32, how: &str, source: Entity,
-         source_path: Option<&str>, start: Option<i64>, end: Option<i64>)
-        => Args::block(ctx, cmd, pos)?.modify(path, DataEdit::Insert(index),
-            from(how, Args::entity(source), source_path, start, end)?)?;
-    block_insert_storage
-        "data modify block <pos:block_pos> <path:nbt_path> insert <index:int> <how:from|string> \
-         storage <source:id> [source_path:nbt_path] [start:int] [end:int]"
-        (ctx cmd, pos: BlockPos, path: &str, index: i32, how: &str, source: &str,
-         source_path: Option<&str>, start: Option<i64>, end: Option<i64>)
-        => Args::block(ctx, cmd, pos)?.modify(path, DataEdit::Insert(index),
-            from(how, Args::storage(source), source_path, start, end)?)?;
 }

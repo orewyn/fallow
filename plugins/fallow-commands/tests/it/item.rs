@@ -9,6 +9,7 @@ pub(crate) fn run(lines: &[&str], console: &[&str], check: impl FnOnce(&str, &st
     let mut scenario = Scenario::new()
         .plugin_under_test()
         .arena()
+        .keep_players()
         .player("alice")
         .operator("alice", 4)
         .player("bob");

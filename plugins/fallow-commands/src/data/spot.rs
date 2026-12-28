@@ -122,15 +122,28 @@ pub(super) fn read_block(
 ) -> Result<Compound, Error> {
     check_loaded(ctx, world, &[at.into()])?;
     let found = ctx.block_entities(world, &[[at.x >> 4, at.z >> 4]])?;
-    let entity = found
-        .into_iter()
-        .find(|e| e.at == at)
-        .ok_or_else(|| Error::new("The target block is not a block entity"))?;
-    let mut data =
-        binary::read(&entity.nbt).map_err(|_| Error::new("The block entity does not read"))?;
+    let mut data = match found.into_iter().find(|e| e.at == at) {
+        Some(entity) => {
+            binary::read(&entity.nbt).map_err(|_| Error::new("The block entity does not read"))?
+        }
+        None => unwritten(ctx, world, at)?,
+    };
     for (key, value) in [("x", at.x), ("y", at.y), ("z", at.z)] {
         data.insert(key.into(), Tag::Int(value));
     }
+    Ok(data)
+}
+
+/// The data of a block entity that was never written: vanilla has one for every block of such
+/// a type, with nothing in it but its type.
+fn unwritten(ctx: &mut Ctx, world: WorldHandle, at: BlockPos) -> Result<Compound, Error> {
+    let kind = match ctx.block(world, at)? {
+        Some(state) => ctx.block_entity_type(state)?,
+        None => None,
+    };
+    let kind = kind.ok_or_else(|| Error::new("The target block is not a block entity"))?;
+    let mut data = Compound::default();
+    data.insert("id".into(), Tag::String(kind));
     Ok(data)
 }
 

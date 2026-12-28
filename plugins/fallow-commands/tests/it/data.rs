@@ -30,10 +30,10 @@ fn a_storage_is_merged_changed_read_and_cleared() {
                     "Modified storage minecraft:s",
                     "Nothing changed. The specified properties already have these values",
                     "Storage minecraft:s has the following contents: ",
-                    "[0, 1, 2, 3]",
+                    "[[gold]0, [gold]1, [gold]2, [gold]3]",
                     "list[-1] in storage minecraft:s after scale factor of 2.50 is 7",
-                    r#"contents: \"bcd\""#,
-                    "[0, 1, 2, 3, 0]",
+                    r#"contents: \"[green]bcd\""#,
+                    "[[gold]0, [gold]1, [gold]2, [gold]3, [gold]0]",
                     "Expected a list: got ",
                     "Found no elements matching cut",
                 ],
@@ -47,6 +47,7 @@ fn a_block_entity_is_read_and_changed() {
     run(
         &[
             "setblock 3 101 3 chest",
+            "data get block 3 101 3 id",
             "data merge block 3 101 3 {Items:[{Slot:0b,id:\"minecraft:stone\",count:3}]}",
             "data get block 3 101 3 Items[0].count",
             "data modify block 3 101 3 Items[0].count set value 5",
@@ -60,6 +61,7 @@ fn a_block_entity_is_read_and_changed() {
             assert_said(
                 alice,
                 &[
+                    r#"block data: \"[green]minecraft:chest\""#,
                     "Modified block data of 3, 101, 3",
                     "3, 101, 3 has the following block data: ",
                     "Items[0].count on block 3, 101, 3 after scale factor of 2.00 is 10",
