@@ -12,7 +12,7 @@ use alloc::vec::Vec;
 const SPARE: usize = 16;
 
 /// The 3 by 3 chunks around a chunk, as offsets from it.
-fn offsets() -> impl Iterator<Item = (i32, i32)> {
+pub(super) fn offsets() -> impl Iterator<Item = (i32, i32)> {
     (-1..=1).flat_map(|dz| (-1..=1).map(move |dx| (dx, dz)))
 }
 

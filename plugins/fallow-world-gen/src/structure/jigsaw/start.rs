@@ -7,10 +7,10 @@ use alloc::vec::Vec;
 
 use serde_json::Value;
 
+use super::Piece;
 use super::alias::Aliases;
 use super::child::{Assembly, State};
 use super::space::Free;
-use super::{Ground, Piece};
 use crate::data::DataError;
 use crate::random::{LegacyRandom, RandomSource};
 use crate::structure::context::{Context, Detail};
@@ -174,7 +174,7 @@ pub(super) struct Bounds {
 
 /// Grows the structure around its start piece, inside its allowed distance from `center`.
 pub(super) fn grow(
-    ground: &dyn Ground,
+    ctx: &Context<'_>,
     bounds: &Bounds,
     (piece, center): (Piece, Pos),
     aliases: Aliases,
@@ -185,7 +185,7 @@ pub(super) fn grow(
     }
     let (x, z) = (center[0], center[2]);
     let (across, up) = bounds.reach;
-    let (lowest, highest) = ground.level();
+    let (lowest, highest) = ctx.level();
     let space = BBox {
         min: [
             x - across,
@@ -199,7 +199,7 @@ pub(super) fn grow(
         ],
     };
     let mut assembly = Assembly {
-        ground,
+        ctx,
         aliases,
         random,
         max_depth: bounds.depth,

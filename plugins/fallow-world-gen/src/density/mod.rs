@@ -42,9 +42,13 @@ mod volume_eval;
 
 #[cfg(test)]
 mod graph_tests;
+#[cfg(test)]
+mod test_data;
 pub use bounds::Bounds;
 pub(crate) use cells::Addition;
 pub use cells::{CellDensity, Density};
 pub use compile::{compile, compile_all};
 pub(crate) use sampled::Sampled;
 pub use sampler::{Sampler, Session};
+#[cfg(test)]
+pub(crate) use test_data::vanilla_dir;

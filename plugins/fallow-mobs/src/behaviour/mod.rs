@@ -5,8 +5,10 @@ use alloc::vec::Vec;
 
 mod anger;
 mod body;
+mod breach;
 mod breed;
 mod collar;
+mod cube;
 mod curl;
 mod fish;
 mod flee;
@@ -22,7 +24,9 @@ mod guard;
 mod head;
 mod home;
 mod hop;
+mod hostile;
 mod hover;
+mod hunt;
 mod lay;
 mod leash;
 mod look;
@@ -34,16 +38,19 @@ mod side;
 mod sit;
 mod squid;
 mod stroll;
+mod swell;
 mod tempt;
 #[cfg(test)]
 mod tests;
 mod way;
 
 pub use collar::DYES;
+pub use cube::CubeMind;
 pub use fish::FishMind;
 pub use flit::FlitMind;
 pub use gift::morning_gifts;
 pub use guard::Guard;
+pub use hostile::Hostile;
 pub use mind::Mind;
 pub use pack::call_packs;
 pub use side::{Clash, Foe, take_sides};
@@ -96,6 +103,8 @@ pub struct Animal {
     /// What one that guards its young does. It only panics at whoever hurts it while it is a
     /// baby, and a grown one does not call others unless a baby is hurt.
     pub guards: Option<Guard>,
+    /// What one that goes for players on sight does.
+    pub hostile: Option<&'static Hostile>,
 }
 
 /// A rabbit hops, runs from players and follows no grown one.

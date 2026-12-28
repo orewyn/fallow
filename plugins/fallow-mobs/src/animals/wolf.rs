@@ -27,6 +27,7 @@ const MEAT: &[&str] = &[
 /// A wolf. A bone tames it, and a tamed one sits or follows its owner, fights for them, breeds
 /// by meat and takes a dyed collar. It turns on whoever hurts it.
 pub const WOLF: Animal = Animal {
+    hostile: None,
     health: Some(8.0),
     fights: Some(Fights {
         damage: 4.0,

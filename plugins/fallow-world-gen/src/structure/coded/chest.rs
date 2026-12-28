@@ -53,7 +53,7 @@ pub fn reorient(region: &Region, pos: Pos) -> State {
                 facing = facing.opposite();
             }
             if opaque(facing) {
-                facing = clockwise(facing);
+                facing = facing.clockwise();
             }
             if opaque(facing) {
                 facing = facing.opposite();
@@ -63,13 +63,4 @@ pub fn reorient(region: &Region, pos: Pos) -> State {
         Dir::opposite,
     );
     registry.with(chest, "facing", facing.name())
-}
-
-fn clockwise(dir: Dir) -> Dir {
-    match dir {
-        Dir::North => Dir::East,
-        Dir::East => Dir::South,
-        Dir::South => Dir::West,
-        _ => Dir::North,
-    }
 }

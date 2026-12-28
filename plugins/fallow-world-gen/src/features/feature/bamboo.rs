@@ -1,12 +1,11 @@
 //! `bamboo`.
 
-use crate::math::java;
 use serde_json::Value;
 
 use super::Ctx;
 use crate::data::DataError;
 use crate::features::heightmap::Heightmap;
-use crate::features::provider::bad;
+use crate::features::provider::float;
 use crate::features::registry::State;
 use crate::random::RandomSource;
 
@@ -17,11 +16,8 @@ pub struct Bamboo {
 
 impl Bamboo {
     pub(super) fn parse(v: &Value) -> Result<Self, DataError> {
-        let chance = v["probability"]
-            .as_f64()
-            .ok_or_else(|| bad("probability"))?;
         Ok(Self {
-            podzol_chance: java::d2f(chance),
+            podzol_chance: float(v, "probability")?,
         })
     }
 

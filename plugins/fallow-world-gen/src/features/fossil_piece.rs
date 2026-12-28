@@ -4,15 +4,16 @@ use crate::math::java;
 use alloc::string::String;
 use alloc::sync::Arc;
 
-use orewyn::chunks::structures::{CodedPiece, SavedPiece};
+use orewyn::chunks::structures::SavedPiece;
 use orewyn::chunks::{Compound, Tag};
 
 use super::feature::Ctx;
 use super::template::{PlaceRandom, Placement, Processor, place};
 use crate::data::DataError;
 use crate::random::{LegacyRandom, PositionalFactory, RandomSource};
+use crate::structure::coded::Frame;
 use crate::structure::piece::{Site, StructurePiece};
-use crate::structure::{BBox, Pos, Rotation};
+use crate::structure::{BBox, Direction, Pos, Rotation};
 
 /// How many templates there are, `nether_fossils/fossil_1` onwards.
 const FOSSILS: i32 = 14;
@@ -75,28 +76,16 @@ impl StructurePiece for NetherFossil {
 
     fn save(&self) -> Option<SavedPiece> {
         let [x, y, z] = self.position;
-        let rotation = match self.rotation {
-            Rotation::None => "NONE",
-            Rotation::Clockwise90 => "CLOCKWISE_90",
-            Rotation::Clockwise180 => "CLOCKWISE_180",
-            Rotation::Counterclockwise90 => "COUNTERCLOCKWISE_90",
-        };
         let data = Compound::from([
             ("TPX".into(), Tag::Int(x)),
             ("TPY".into(), Tag::Int(y)),
             ("TPZ".into(), Tag::Int(z)),
             ("Template".into(), Tag::String(self.template.clone())),
-            ("Rot".into(), Tag::String(rotation.into())),
+            ("Rot".into(), Tag::String(self.rotation.saved_name().into())),
         ]);
-        let ([x0, y0, z0], [x1, y1, z1]) = (self.bbox.min, self.bbox.max);
-        Some(SavedPiece::Coded(CodedPiece {
-            id: "minecraft:nefos",
-            bounding_box: [x0, y0, z0, x1, y1, z1],
-            // A template piece faces north.
-            orientation: 2,
-            depth: 0,
-            data,
-        }))
+        // A template piece faces north.
+        let frame = Frame::new(self.bbox, Some(Direction::North), 0);
+        Some(SavedPiece::Coded(frame.saved("minecraft:nefos", data)))
     }
 }
 

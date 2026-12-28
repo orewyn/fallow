@@ -12,11 +12,10 @@ use core::convert::Infallible;
 use orewyn::chunks::behaviour::DataPacks;
 
 use super::data::read_json;
-use super::geom::{BBox, Direction, Pos, Rotation};
+use super::geom::{BBox, Pos, Rotation};
 use super::pool::{Element, ElementKind, Pool, parse_pool};
-use super::template::{Jigsaw, Template};
+use super::template::Template;
 use crate::data::{DataError, packed, vanilla_name};
-use crate::random::{LegacyRandom, RandomSource};
 use crate::shared::Shared;
 
 /// What was read of the files of one data directory, never of a data pack.
@@ -152,57 +151,6 @@ impl Library {
                 all.ok_or_else(|| DataError::invalid("empty list element"))?
             }
             ElementKind::Feature(_) | ElementKind::Empty => BBox { min: pos, max: pos },
-        })
-    }
-
-    /// The jigsaws of an element at `pos`, shuffled, then ordered
-    /// by selection priority.
-    ///
-    /// # Errors
-    /// When a template cannot be read.
-    pub fn jigsaws(
-        &self,
-        element: &Element,
-        pos: Pos,
-        rotation: Rotation,
-        random: &mut LegacyRandom,
-    ) -> Result<Vec<Jigsaw>, DataError> {
-        Ok(match &element.kind {
-            ElementKind::Single { template, .. } => {
-                let template = self.template(template)?;
-                let mut out: Vec<Jigsaw> = template
-                    .jigsaws
-                    .iter()
-                    .map(|j| Jigsaw {
-                        pos: super::geom::add(rotation.apply(j.pos), pos),
-                        front: rotation.turn(j.front),
-                        top: rotation.turn(j.top),
-                        ..j.clone()
-                    })
-                    .collect();
-                random.shuffle(&mut out);
-                out.sort_by_key(|j| core::cmp::Reverse(j.selection_priority));
-                out
-            }
-            ElementKind::List(parts) => match parts.first() {
-                Some(first) => self.jigsaws(first, pos, rotation, random)?,
-                None => Vec::new(),
-            },
-            ElementKind::Feature(_) => {
-                let empty: Arc<str> = Arc::from("minecraft:empty");
-                vec![Jigsaw {
-                    pos,
-                    front: Direction::Down,
-                    top: Direction::South,
-                    rollable: true,
-                    name: None,
-                    pool: Arc::clone(&empty),
-                    target: empty,
-                    placement_priority: 0,
-                    selection_priority: 0,
-                }]
-            }
-            ElementKind::Empty => Vec::new(),
         })
     }
 

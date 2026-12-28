@@ -3,9 +3,7 @@
 use crate::fs::Path;
 use alloc::collections::BTreeMap;
 
-use orewyn::chunks::provider::WorldCtx;
-
-use super::super::{Served, setup};
+use super::super::{Served, setup, world};
 use crate::features::FeatureWorld;
 
 /// Chunks along each side of the area, in a forest.
@@ -18,13 +16,7 @@ fn no_leaf_of_a_served_area_has_lost_its_tree() {
     let (g, ..) = setup();
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
     let names = FeatureWorld::new(&dir, 12345).unwrap();
-    let world = WorldCtx {
-        world: "minecraft:overworld".into(),
-        seed: 12345,
-        structures: false,
-        dimension: "minecraft:overworld".into(),
-        preset: orewyn::chunks::Preset::Normal,
-    };
+    let world = world(12345, false);
     let mut served = Served::new(&g, &world);
     let wanted: Vec<(i32, i32)> = (LOW.0..LOW.0 + SIDE)
         .flat_map(|x| (LOW.1..LOW.1 + SIDE).map(move |z| (x, z)))

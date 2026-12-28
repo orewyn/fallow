@@ -69,12 +69,9 @@ fn grates(brush: &mut Brush<'_, '_, '_>, [x, y, z]: Pos) {
     let air = brush.state("minecraft:cave_air", &[]);
     brush.set(air, [x + 1, y, z]);
     brush.set(air, [x + 1, y + 1, z]);
-    let bars = |brush: &Brush<'_, '_, '_>, sides: &[(&str, &str)]| {
-        brush.state("minecraft:iron_bars", sides)
-    };
-    let west = bars(brush, &[("west", "true")]);
-    let east = bars(brush, &[("east", "true")]);
-    let both = bars(brush, &[("east", "true"), ("west", "true")]);
+    let west = brush.joined("minecraft:iron_bars", &["west"]);
+    let east = brush.joined("minecraft:iron_bars", &["east"]);
+    let both = brush.joined("minecraft:iron_bars", &["east", "west"]);
     for (state, dx, dy) in [
         (west, 0, 0),
         (west, 0, 1),

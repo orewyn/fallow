@@ -1,7 +1,5 @@
 //! Block queries and marks that several features share.
 
-use crate::math::java;
-
 use super::{ChunkData, Region, index};
 use crate::features::predicate::Dir;
 use crate::features::registry::{State, flag};
@@ -22,8 +20,8 @@ impl Region {
     /// Whether the face of the block is sturdy.
     #[must_use]
     pub fn is_sturdy(&self, pos: [i32; 3], face: Dir) -> bool {
-        let at = java::count(Dir::ALL.iter().position(|d| *d == face).unwrap_or(0)).cast_unsigned();
-        self.has(pos[0], pos[1], pos[2], 1 << (flag::STURDY_SHIFT + at))
+        let at = flag::STURDY_SHIFT + face as u32;
+        self.has(pos[0], pos[1], pos[2], 1 << at)
     }
 
     /// The block at `pos + towards` covers the face it shows us.

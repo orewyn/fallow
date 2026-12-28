@@ -8,20 +8,8 @@ use crate::data::WorldgenData;
 use crate::features::library::Library;
 use crate::features::region::Shared;
 
-/// Feature types not supported yet: the trees, which another track adds, and the types that only
-/// the Nether, the void and villages use (milestone 0.1.2 and later).
-const PENDING: [&str; 10] = [
-    "block_pile",
-    "delta_feature",
-    "fallen_tree",
-    "huge_fungus",
-    "netherrack_replace_blobs",
-    "random_neighbor_spread",
-    "single_block_pillar",
-    "stepped_column_cluster",
-    "tree",
-    "void_start_platform",
-];
+/// The one feature type of the data that is not supported yet.
+const PENDING: &str = "void_start_platform";
 
 #[test]
 fn every_placed_feature_parses() {
@@ -52,9 +40,6 @@ fn every_placed_feature_parses() {
     failed.sort();
     assert!(failed.is_empty(), "{}", failed.join("\n"));
     let unsupported = lib.unsupported.lock();
-    let unknown: Vec<_> = unsupported
-        .iter()
-        .filter(|t| !PENDING.contains(&t.as_str()))
-        .collect();
+    let unknown: Vec<_> = unsupported.iter().filter(|t| *t != PENDING).collect();
     assert!(unknown.is_empty(), "not supported: {unknown:?}");
 }

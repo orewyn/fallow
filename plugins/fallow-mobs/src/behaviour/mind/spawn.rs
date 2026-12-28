@@ -3,6 +3,7 @@
 use orewyn::chunks::ticks::TickRandom;
 
 use super::super::anger::Jaws;
+use super::super::breach::Breach;
 use super::super::collar::Collar;
 use super::super::curl::Curling;
 use super::super::goal_set;
@@ -10,7 +11,10 @@ use super::super::grudge::Grudge;
 use super::super::guard::Watch;
 use super::super::head::Head;
 use super::super::hop::Hop;
+use super::super::hunt::Hunt;
 use super::super::lay::Lay;
+use super::super::swell::Charge;
+use super::super::way::FOLLOW_RANGE;
 use super::super::{Animal, Body};
 use super::Mind;
 
@@ -20,6 +24,12 @@ impl Mind {
     pub fn new(animal: Animal, seed: u64) -> Self {
         let mut random = TickRandom::new(&[seed]);
         let lay = animal.lays.then(|| Lay::new(&mut random));
+        let hostile = animal.hostile;
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "a follow range is a few blocks"
+        )]
+        let follow_range = hostile.map_or(FOLLOW_RANGE, |h| h.monster.follow_range as f32);
         Self {
             grazes: animal.grazes,
             speed: animal.speed,
@@ -36,7 +46,13 @@ impl Mind {
                 .is_some_and(|t| t.collar)
                 .then(Collar::default),
             jaws: Jaws::new(animal.guards.is_some_and(|g| g.rears)),
-            grudge: animal.fights.map(|_| Grudge::default()),
+            // One that hunts forgets who it cannot see, and not after a while.
+            grudge: (animal.fights.filter(|_| hostile.is_none())).map(|_| Grudge::default()),
+            hunt: hostile.map(|h| Hunt::new(h.monster.follow_range, seed)),
+            charge: hostile.and_then(|h| h.swells).map(|_| Charge::default()),
+            breach: Breach::default(),
+            follow_range,
+            baby_speed: hostile.map_or(1.0, |h| h.baby_speed),
             guard: animal.guards.map(Watch::new),
             standing: None,
             age: 0,

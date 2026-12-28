@@ -28,9 +28,7 @@ impl EndGateway {
         let exact = v["exact"].as_bool().unwrap_or(false);
         Ok(Self { exit, exact })
     }
-}
 
-impl EndGateway {
     /// Places the feature.
     pub(super) fn place(&self, ctx: &mut Ctx, origin: [i32; 3]) -> bool {
         if !frame(ctx, origin) {
