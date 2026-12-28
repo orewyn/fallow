@@ -3,8 +3,9 @@
 //!
 //! The order of the mobs in a list is vanilla's, so that a seed picks the same mob.
 //!
-//! `ponytail:` no monsters, as the part runs none. Upgrade path: their lists come with their
-//! minds. A biome of a data pack has no list, as the tables name vanilla's biomes. Upgrade
+//! A monster that the part does not run, such as a skeleton, appears and stands still.
+//!
+//! `ponytail:` a biome of a data pack has no list, as the tables name vanilla's biomes. Upgrade
 //! path: read the lists from the data with `host:vanilla-data/read`.
 
 use alloc::format;
@@ -14,6 +15,8 @@ use orewyn::chunks::mobs::{ListedMob, SpawnList, SpawnPlace};
 use orewyn::chunks::spawning::Category;
 
 mod creatures;
+mod far;
+mod monsters;
 mod others;
 
 #[cfg(test)]
@@ -29,23 +32,15 @@ type Row = (
     &'static [&'static str],
 );
 
-/// The structures that replace the lists of their biomes: its name, whether that holds within
-/// its pieces only, and the categories that it empties. A monster category is emptied too, so
-/// that no monster of another plugin's spawn rule appears where vanilla keeps its own.
-const EMPTIED: [(&str, bool, &[Category]); 6] = [
+/// The structures that replace the lists of their biomes with none: its name, whether that
+/// holds within its pieces only, and the categories that it empties.
+const EMPTIED: [(&str, bool, &[Category]); 3] = [
     ("ancient_city", false, &EVERY_CATEGORY),
-    ("fortress", true, &[Category::Monster]),
     (
         "monument",
         false,
-        &[
-            Category::Monster,
-            Category::Axolotls,
-            Category::UndergroundWaterCreature,
-        ],
+        &[Category::Axolotls, Category::UndergroundWaterCreature],
     ),
-    ("pillager_outpost", false, &[Category::Monster]),
-    ("swamp_hut", true, &[Category::Monster]),
     ("trial_chambers", true, &EVERY_CATEGORY),
 ];
 
@@ -70,7 +65,11 @@ fn listed(&(kind, weight, least, most): &Listed) -> ListedMob {
 /// What `fallow:mobs` answers for `spawns`, for a plugin that wants to change it.
 #[must_use]
 pub fn spawn_lists() -> Vec<SpawnList> {
-    let rows = creatures::ROWS.iter().chain(others::ROWS);
+    let rows = creatures::ROWS
+        .iter()
+        .chain(others::ROWS)
+        .chain(monsters::ROWS)
+        .chain(far::ROWS);
     let of_biomes = rows.flat_map(|(category, parts, biomes)| {
         biomes.iter().map(|biome| SpawnList {
             place: SpawnPlace::Biome(format!("minecraft:{biome}")),
@@ -91,9 +90,14 @@ pub fn spawn_lists() -> Vec<SpawnList> {
             .iter()
             .map(move |&category| structure(name, within, category, Vec::new()))
     });
+    let monsters = far::STRUCTURES.iter().map(|&(name, within, mobs)| {
+        let mobs = mobs.iter().map(listed).collect();
+        structure(name, within, Category::Monster, mobs)
+    });
     let cats = [listed(&("cat", 1, 1, 1))].into();
     of_biomes
         .chain(emptied)
+        .chain(monsters)
         .chain([structure("swamp_hut", true, Category::Creature, cats)])
         .collect()
 }

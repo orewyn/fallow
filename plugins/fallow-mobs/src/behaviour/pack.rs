@@ -43,7 +43,13 @@ pub fn call_packs(batch: &mut MobBatch) {
         if guards && !victim.baby {
             continue;
         }
-        let call = if guards { GUARD_CALL } else { CALL };
+        // A monster calls as far as it sees, and a creeper calls none.
+        let call = match animal.hostile {
+            Some(hostile) if !hostile.monster.alerts => continue,
+            Some(hostile) => [hostile.monster.follow_range, CALL[1]],
+            None if guards => GUARD_CALL,
+            None => CALL,
+        };
         if may_go_for(&batch.senses(victim), by) {
             let called = batch.mobs.iter().enumerate();
             calls.extend(

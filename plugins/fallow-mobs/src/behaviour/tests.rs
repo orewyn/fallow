@@ -19,6 +19,7 @@ mod guard;
 mod hare;
 
 const ANIMAL: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -98,6 +99,7 @@ fn alone() -> MobSenses<'static> {
         curled: false,
         undead: &[],
         attributes: None,
+        variant: None,
         parents: None,
         sitting: false,
         tamed: false,
