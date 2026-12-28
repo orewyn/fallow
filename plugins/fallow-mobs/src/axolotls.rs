@@ -9,6 +9,7 @@ use orewyn::chunks::mobs::{MobAnswer, MobBatch, MobTarget};
 use orewyn::chunks::ticks::TickRandom;
 
 use crate::behaviour::Notes;
+use crate::dry::dries;
 
 /// The ticks out of water after which it is hurt, and between two hurts then.
 const AIR: u32 = 6_000;
@@ -45,20 +46,6 @@ pub struct Axolotls {
     calls: u64,
 }
 
-/// Counts a tick out of water. Returns whether it is hurt for it now.
-const fn dries(dry: &mut u32, wet: bool) -> bool {
-    if wet {
-        *dry = 0;
-        return false;
-    }
-    *dry += 1;
-    if *dry < AIR + PAST {
-        return false;
-    }
-    *dry = AIR;
-    true
-}
-
 impl Axolotls {
     /// Keeps the notes of the mind that was made with `seed`.
     pub fn watch(&mut self, seed: u64, notes: Arc<Notes>) {
@@ -88,7 +75,7 @@ impl Axolotls {
             if let Some(MobTarget::Entity(prey)) = answer.map(|a| a.action.target) {
                 one.fought = Some(prey);
             }
-            if dries(&mut one.dry, one.notes.wet()) {
+            if dries(&mut one.dry, one.notes.wet(), AIR, PAST) {
                 hurt.push(mob.id);
             }
         }
@@ -141,9 +128,11 @@ mod tests {
     #[test]
     fn it_is_hurt_after_five_minutes_out_of_water_and_every_second_then() {
         let mut dry = 0;
-        let hurt: Vec<u32> = (1..=6_060).filter(|_| dries(&mut dry, false)).collect();
+        let hurt: Vec<u32> = (1..=6_060)
+            .filter(|_| dries(&mut dry, false, AIR, PAST))
+            .collect();
         assert_eq!(hurt, [6_020, 6_040, 6_060]);
-        assert!(!dries(&mut dry, true));
+        assert!(!dries(&mut dry, true, AIR, PAST));
         assert_eq!(dry, 0);
     }
 }

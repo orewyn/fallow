@@ -8,6 +8,7 @@ mod anger;
 mod body;
 mod breed;
 mod curl;
+mod diver;
 mod fish;
 mod flee;
 mod flit;
@@ -36,9 +37,11 @@ mod stroll;
 mod tempt;
 #[cfg(test)]
 mod tests;
+mod water_way;
 mod way;
 
 pub use amphibian::{Amphibian, AmphibianMind, Notes};
+pub use diver::{Diver, DiverMind, DiverNotes};
 pub use fish::FishMind;
 pub use flit::FlitMind;
 pub use gift::morning_gifts;

@@ -29,6 +29,7 @@ orewyn::export!(
     plugin::Chicken,
     plugin::Cod,
     plugin::Cow,
+    plugin::Dolphin,
     plugin::GlowSquid,
     plugin::Goat,
     plugin::Mooshroom,
@@ -48,6 +49,8 @@ orewyn::export!(
 mod animals;
 pub mod axolotls;
 mod behaviour;
+pub mod divers;
+mod dry;
 pub mod hives;
 mod kinds;
 mod rules;
@@ -55,12 +58,12 @@ mod spawns;
 mod trade;
 
 pub use animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT,
-    SHEEP, WOLF,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DOLPHIN, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR,
+    RABBIT, SHEEP, WOLF,
 };
 pub use behaviour::{
-    Amphibian, AmphibianMind, Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, Notes,
-    SquidMind, Tames, call_packs, morning_gifts,
+    Amphibian, AmphibianMind, Animal, Diver, DiverMind, DiverNotes, Fights, FishMind, FlitMind,
+    Guard, Hare, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts,
 };
 pub use kinds::{KINDS, Kind, mob_types};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};

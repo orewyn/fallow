@@ -30,16 +30,17 @@ fn comes(victim: &MobSense, other: &MobSense, [side, height]: [f64; 2]) -> bool 
 /// Tells the calm mobs near a hurt one that fights back who hit it, as if it had hit them. Of
 /// those that guard their young, only a hurt baby calls, and only the grown ones come.
 pub fn call_packs(batch: &mut MobBatch) {
-    let animal = |kind: &str| match Kind::of(kind) {
-        Some(Kind::Walks(a)) if a.fights.is_some() => Some(a),
+    // Whether a type calls its kind, and then whether it guards its young.
+    let calls_kind = |kind: &str| match Kind::of(kind) {
+        Some(Kind::Walks(a)) if a.fights.is_some() => Some(a.guards.is_some()),
+        Some(Kind::Dives(_)) => Some(false),
         _ => None,
     };
     let mut calls: Vec<(usize, u128)> = Vec::new();
     for victim in &batch.mobs {
-        let Some((animal, by)) = animal(&victim.kind).zip(victim.hurt_by) else {
+        let Some((guards, by)) = calls_kind(&victim.kind).zip(victim.hurt_by) else {
             continue;
         };
-        let guards = animal.guards.is_some();
         if guards && !victim.baby {
             continue;
         }

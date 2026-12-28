@@ -21,13 +21,12 @@ use super::follow_parent::FollowParent;
 use super::head::Head;
 use super::stroll::Stroll;
 use super::tempt::Tempt;
+use super::water_way::Way;
 use super::{Body, Wanted};
 
 mod hunt;
-mod way;
 
 use hunt::Hunt;
-use way::Way;
 
 /// The speed modifiers of swimming about, of following and of a baby's following.
 const IDLE: f32 = 0.7;

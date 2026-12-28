@@ -7,13 +7,15 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, axolotls, dolphins, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
 ## Axolotls
 
 An axolotl swims, walks on land and goes back to water within 6 blocks. It hunts cod, salmon, pufferfish, tropical fish, squid, glow squid and tadpoles within 8 blocks, then rests for 2,400 ticks. Someone who hurts it in water can make it play dead: it lies still for 200 ticks with Regeneration I. Out of water for 6,000 ticks, it dries out. A bucket of tropical fish breeds it and leaves a water bucket. One baby in 1,200 is blue. A player who kills what an axolotl within 20 blocks fought gets Regeneration I, 100 ticks more each time and at most 2,400, and loses Mining Fatigue.
+
+A dolphin swims, comes up to breathe, leaps out of the water and plays with items. A player who swims within 10 blocks of it gets Dolphin's Grace. Feed it fish and it swims towards the nearest shipwreck or ocean ruin, from where you fed it. Hurt one and it and the dolphins near it bite you. On land it flops about, and dries out after 2 minutes.
 
 ## Run the plugin
 
@@ -81,7 +83,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `glow_squid`, `goat`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
+The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `dolphin`, `glow_squid`, `goat`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
 
 ## Use the behaviours in your plugin
 
@@ -113,6 +115,9 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 
 ## What is missing
 
+- A dolphin shows no sparkle when it is fed, rain does not wet it, and plays only with a few kinds of items: apples, bamboo, bones, bowls, eggs, feathers, ink sacs, kelp, leather, nautilus shells, rotten flesh, sticks and some fish.
+- A dolphin leads towards a find in a straight line, so land between them stops it.
+- A restart or a reload forgets where a dolphin led.
 - A polar bear and an axolotl see their targets through walls.
 - An axolotl hunts no drowned and no guardian, as neither has a body in orewyn. It swims after its prey faster than in vanilla.
 - Rain does not keep an axolotl wet. A restart or a reload forgets how long each was out of water and how much health it lost.

@@ -7,10 +7,12 @@ use alloc::vec::Vec;
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT,
-    SHEEP, WOLF,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DOLPHIN, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR,
+    RABBIT, SHEEP, WOLF,
 };
-use crate::behaviour::{Amphibian, AmphibianMind, Animal, FishMind, FlitMind, Mind, SquidMind};
+use crate::behaviour::{
+    Amphibian, AmphibianMind, Animal, Diver, DiverMind, FishMind, FlitMind, Mind, SquidMind,
+};
 use crate::rules::{self, BREEDING, SHEARED};
 
 /// The `max_health` of a fish, a squid and a bat.
@@ -35,11 +37,13 @@ pub enum Kind {
     Flits,
     /// One that swims and walks, such as an axolotl.
     Amphibious(Amphibian),
+    /// One that swims and breathes air, such as a dolphin.
+    Dives(Diver),
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 21] = [
+pub const KINDS: [(&str, Kind); 22] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
@@ -48,6 +52,7 @@ pub const KINDS: [(&str, Kind); 21] = [
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish),
     ("cow", Kind::Walks(COW)),
+    ("dolphin", Kind::Dives(DOLPHIN)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
@@ -82,6 +87,7 @@ impl Kind {
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
+            Self::Dives(kind) => Box::new(DiverMind::new(kind, seed)),
         }
     }
 
@@ -90,8 +96,10 @@ impl Kind {
     #[must_use]
     pub fn mob_type(self, name: &str) -> MobType {
         let kind = name.to_string();
-        if let Self::Amphibious(amphibian) = self {
-            return swimmer(amphibian, kind);
+        match self {
+            Self::Amphibious(amphibian) => return swimmer(amphibian, kind),
+            Self::Dives(diver) => return dives(diver, kind),
+            _ => {}
         }
         let Self::Walks(animal) = self else {
             let health = match self {
@@ -135,6 +143,19 @@ fn swimmer(amphibian: Amphibian, kind: String) -> MobType {
             ..MobRules::default()
         },
         leashes: true,
+        ..MobType::default()
+    }
+}
+
+/// The [`MobType`] of a diver: it bites, is led, eats from a hand and plays with items.
+fn dives(diver: Diver, kind: String) -> MobType {
+    MobType {
+        kind,
+        health: Some((diver.health, diver.health)),
+        bite: Some(diver.damage),
+        leashes: true,
+        wants: diver.toys.iter().map(ToString::to_string).collect(),
+        clicks: diver.food.iter().map(ToString::to_string).collect(),
         ..MobType::default()
     }
 }

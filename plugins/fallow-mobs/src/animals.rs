@@ -9,11 +9,13 @@ use crate::behaviour::{Animal, Fights, Guard, Hare};
 mod axolotl;
 mod bee;
 mod cat;
+mod dolphin;
 mod wolf;
 
 pub use axolotl::AXOLOTL;
 pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
+pub use dolphin::DOLPHIN;
 pub use wolf::WOLF;
 
 /// An armadillo. It rolls up when scared and sheds a scute now and then.

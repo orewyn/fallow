@@ -9,9 +9,11 @@
 )]
 
 use fallow_mobs::axolotls::Axolotls;
+use fallow_mobs::divers::Divers;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, Kind, call_packs, mob_types, morning_gifts, spawn_lists,
+    AXOLOTL, AmphibianMind, DOLPHIN, DiverMind, Kind, call_packs, mob_types, morning_gifts,
+    spawn_lists,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -24,6 +26,9 @@ use orewyn::world::host::types::handles::WorldHandle as Handle;
 /// What the axolotls ask of the instance.
 #[path = "plugin/axolotls.rs"]
 mod axolotls;
+/// What the dolphins ask of the instance.
+#[path = "plugin/dolphins.rs"]
+mod dolphins;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -47,6 +52,7 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     axolotls: Axolotls,
+    dolphins: Divers<WorldHandle>,
 }
 
 /// The most beds that wait for a batch of their world.
@@ -69,6 +75,16 @@ impl Mobs {
     #[orewyn::react("orewyn:world/entity-death")]
     fn died(&mut self, ctx: &mut Ctx, event: &Reaction<EntityDeath>) {
         axolotls::killed(ctx, &mut self.axolotls, event.event);
+    }
+
+    #[orewyn::react("orewyn:player/interact-entity")]
+    fn used(&mut self, ctx: &mut Ctx, event: &Reaction<PlayerInteractEntity>) {
+        dolphins::used(ctx, &mut self.dolphins, event.event);
+    }
+
+    #[orewyn::located]
+    fn located(&mut self, _: &mut Ctx, reply: &Answer<Option<BlockPos>>) {
+        dolphins::located(&mut self.dolphins, reply);
     }
 
     #[orewyn::start]
@@ -158,15 +174,23 @@ impl Mobs {
         call_packs(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
-        let swimmers = &mut self.axolotls;
-        let answers = self.minds.think(world, &encode(&batch), |name, seed| {
-            if name != "axolotl" {
-                return Kind::of(name).map(|kind| kind.mind(seed));
-            }
-            let mind = AmphibianMind::new(AXOLOTL, seed);
-            swimmers.watch(seed, mind.notes());
-            Some(Box::new(mind))
-        })?;
+        let (amphibians, divers) = (&mut self.axolotls, &mut self.dolphins);
+        let answers = self
+            .minds
+            .think(world, &encode(&batch), |name, seed| match name {
+                "axolotl" => {
+                    let mind = AmphibianMind::new(AXOLOTL, seed);
+                    amphibians.watch(seed, mind.notes());
+                    Some(Box::new(mind))
+                }
+                "dolphin" => {
+                    let mind = DiverMind::new(DOLPHIN, seed);
+                    divers.watch(seed, mind.notes());
+                    Some(Box::new(mind))
+                }
+                _ => Kind::of(name).map(|kind| kind.mind(seed)),
+            })?;
+        dolphins::tick(ctx, &mut self.dolphins, &batch);
         let swims = batch.mobs.iter().any(|m| m.kind == "axolotl");
         if givers.is_empty() && !self.keeps_hives && !swims {
             return Ok(answers);
@@ -205,6 +229,7 @@ switches!(
     Chicken = "fallow:mobs/chicken",
     Cod = "fallow:mobs/cod",
     Cow = "fallow:mobs/cow",
+    Dolphin = "fallow:mobs/dolphin",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
     Mooshroom = "fallow:mobs/mooshroom",
