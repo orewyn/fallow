@@ -116,7 +116,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 ## Differences
 
-- `/advancement` names one advancement by the title of vanilla's data, which the console shows as its translation key. One of a data pack or a plugin, and one without a title, it names by its ID.
+- `/advancement` names one advancement by the title of vanilla's data, which the console shows as its translation key. Its refusals, and every message about one of a data pack or a plugin or one without a title, name it by its ID.
 
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
 - `/random reset` takes its arguments as free text, so the client does not complete them.

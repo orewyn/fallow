@@ -3,10 +3,6 @@
 mod name;
 
 use alloc::format;
-use alloc::string::String;
-use alloc::vec::Vec;
-
-use orewyn::advancements::ListedAdvancement;
 use orewyn::prelude::*;
 
 use crate::common::{Said, full_id};
@@ -39,7 +35,7 @@ fn find<'a>(all: &'a [ListedAdvancement], id: &str) -> Result<&'a ListedAdvancem
     let id = full_id(id);
     all.iter()
         .find(|a| a.id == id)
-        .ok_or_else(|| Error::from(format!("Unknown advancement: {id}")))
+        .ok_or_else(|| Error::from(format!("Unknown advancement '{id}'")))
 }
 
 /// Adds everything above `node`, the top first.
@@ -116,27 +112,30 @@ fn named(ctx: &mut Ctx, who: &[PlayerHandle]) -> Result<String, Error> {
     })
 }
 
-/// The answer, whose success starts with vanilla's "Granted" or "Revoked".
-fn answer(
-    action: AdvancementAction,
-    changed: usize,
-    what: Text,
-    who: &str,
+/// What a message is about: a success names it with `shown`, and a refusal, which holds
+/// only plain words, with `plain`.
+struct What {
+    shown: Text,
+    plain: String,
+    /// Whether a refusal says "them" of it.
     many: bool,
-) -> Result<Said, Error> {
+}
+
+/// The answer, whose success starts with vanilla's "Granted" or "Revoked".
+fn answer(action: AdvancementAction, changed: usize, what: What, who: &str) -> Result<Said, Error> {
     let (did, verb, to, has) = match action {
         AdvancementAction::Grant => ("Granted", "grant", "to", "already have"),
         AdvancementAction::Revoke => ("Revoked", "revoke", "from", "don't have"),
     };
     if changed == 0 {
-        let they = if many { "them" } else { "it" };
-        let said = Text::plain(format!("Couldn't {verb} "))
-            .then(what)
-            .then(text!(" {to} {who} as they {has} {they}"));
-        return Err(Error::from(said));
+        let they = if what.many { "them" } else { "it" };
+        let plain = what.plain;
+        return Err(Error::from(format!(
+            "Couldn't {verb} {plain} {to} {who} as they {has} {they}"
+        )));
     }
     let said = Text::plain(format!("{did} "))
-        .then(what)
+        .then(what.shown)
         .then(text!(" {to} {who}"));
     Ok(Said::new(said, changed))
 }
@@ -163,11 +162,22 @@ pub fn change_advancements(
         }
     }
     let what = match ids.as_slice() {
-        [one] => Text::plain("the advancement ").then(name::of(one)),
-        many => text!("{} advancements", many.len()),
+        [one] => What {
+            shown: Text::plain("the advancement ").then(name::of(one)),
+            plain: format!("advancement {one}"),
+            many: false,
+        },
+        many => {
+            let count = format!("{} advancements", many.len());
+            What {
+                shown: Text::plain(count.clone()),
+                plain: count,
+                many: true,
+            }
+        }
     };
     let to = named(ctx, who)?;
-    answer(action, changed, what, &to, ids.len() != 1)
+    answer(action, changed, what, &to)
 }
 
 /// `/advancement grant|revoke ... only <advancement> <criterion>`.
@@ -186,12 +196,11 @@ pub fn change_criterion(
 ) -> Result<Said, Error> {
     let all = ctx.advancements()?;
     let node = find(&all, id)?;
-    let shown = name::of(&node.id);
     if !node.criteria.iter().any(|c| c == criterion) {
-        let said = Text::plain("The advancement ")
-            .then(shown)
-            .then(text!(" does not contain the criterion '{criterion}'"));
-        return Err(Error::from(said));
+        let id = &node.id;
+        return Err(Error::from(format!(
+            "The advancement {id} does not contain the criterion '{criterion}'"
+        )));
     }
     let mut changed = 0;
     for &player in who {
@@ -211,7 +220,12 @@ pub fn change_criterion(
         }
         changed += 1;
     }
-    let what = Text::plain(format!("criterion '{criterion}' of advancement ")).then(shown);
+    let start = format!("criterion '{criterion}' of advancement ");
+    let what = What {
+        plain: format!("{start}{}", node.id),
+        shown: Text::plain(start).then(name::of(&node.id)),
+        many: false,
+    };
     let to = named(ctx, who)?;
-    answer(action, changed, what, &to, false)
+    answer(action, changed, what, &to)
 }

@@ -113,6 +113,7 @@ impl AdvancementCommand {
         "advancement <action:grant|revoke> <targets:players> only <advancement:id> [criterion:text]",
         "advancement"
     )]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
     fn one(&mut self, ctx: &mut Ctx, _at: &PlayerCommandSuggest) -> Vec<String> {
         ids(ctx)
     }
@@ -122,6 +123,7 @@ impl AdvancementCommand {
          <advancement:id>",
         "advancement"
     )]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
     fn top(&mut self, ctx: &mut Ctx, _at: &PlayerCommandSuggest) -> Vec<String> {
         ids(ctx)
     }
@@ -130,6 +132,7 @@ impl AdvancementCommand {
         "advancement <action:grant|revoke> <targets:players> only <advancement:id> [criterion:text]",
         "criterion"
     )]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
     fn criterion(&mut self, ctx: &mut Ctx, at: &PlayerCommandSuggest) -> Vec<String> {
         criteria_of(ctx, &at.line)
     }

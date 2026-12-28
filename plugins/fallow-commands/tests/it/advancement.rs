@@ -1,7 +1,5 @@
 //! What a player sees of `/advancement`.
 
-use orewyn::test::prelude::*;
-
 use crate::commands::{assert_said, said, two_players, typed};
 
 #[test]
@@ -42,7 +40,7 @@ fn advancement_grants_and_revokes_with_vanillas_words() {
                 "Revoked criterion 'crafting_table' of advancement ",
                 "Couldn't revoke criterion 'crafting_table' of advancement ",
                 "does not contain the criterion 'nothing'",
-                "Unknown advancement: minecraft:story/nothing",
+                "Unknown advancement 'minecraft:story/nothing'",
             ],
         );
         let seen: Vec<String> = view
