@@ -45,6 +45,7 @@ pub fn shearing(name: &str) -> Option<Shearing> {
 pub fn laying(name: &str) -> Option<Laying> {
     let (table, sound) = match name {
         "armadillo" => ("armadillo_shed", "entity.armadillo.scute_drop"),
+        "cat" => ("cat_morning_gift", ""),
         "chicken" => ("chicken_lay", "entity.chicken.egg"),
         _ => return None,
     };
@@ -58,13 +59,18 @@ pub fn laying(name: &str) -> Option<Laying> {
 pub(crate) fn of(animal: Animal, name: &str) -> MobRules {
     MobRules {
         breeding: Some(BREEDING),
-        taming: animal.tamed_by.map(|item| Taming {
-            item: item.to_string(),
+        taming: animal.tamed_by.map(|tames| Taming {
+            items: tames.items.iter().map(ToString::to_string).collect(),
             one_in: TAMES_ONE_IN,
+            trusts: tames.trusts,
         }),
+        // A kitten belongs to the owner of its parents.
+        wild_young: false,
         shearing: shearing(name),
         grazing: animal.grazes.then_some(GRAZING),
-        laying: animal.lays.then(|| laying(name)).flatten(),
+        laying: (animal.lays || animal.tamed_by.is_some_and(|t| t.gifts))
+            .then(|| laying(name))
+            .flatten(),
         gear: Vec::new(),
     }
 }

@@ -12,6 +12,9 @@ version = "0.1.0"
 [plugin.permissions]
 request = ["host:instance/read", "host:mobs/ground"]
 
+[plugin.events."orewyn:player/wake"]
+react = true
+
 [[plugin]]
 id = "fallow:mobs/armadillo"
 version = "0.1.0"
@@ -28,6 +31,13 @@ request = ["host:instance/read", "host:mobs/ground"]
 
 [[plugin]]
 id = "fallow:mobs/bee"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/cat"
 version = "0.1.0"
 
 [plugin.permissions]
@@ -70,6 +80,13 @@ request = ["host:instance/read", "host:mobs/ground"]
 
 [[plugin]]
 id = "fallow:mobs/mooshroom"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:instance/read", "host:mobs/ground"]
+
+[[plugin]]
+id = "fallow:mobs/ocelot"
 version = "0.1.0"
 
 [plugin.permissions]
