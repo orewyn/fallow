@@ -79,7 +79,7 @@ fn vanilla() -> Lists {
             let mobs = spawns["spawns_by_category"][category.name()].as_array();
             if let Some(mobs) = mobs.filter(|m| !m.is_empty()) {
                 let key = (format!("biome minecraft:{biome}"), category.name(), false);
-                lists.insert(key, listed);
+                lists.insert(key, mobs.iter().map(entry).collect());
             }
         }
     }
