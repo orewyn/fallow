@@ -3,7 +3,6 @@
 use alloc::format;
 
 use orewyn::cmd::Entity;
-use orewyn::entities::StandSlot;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
@@ -62,14 +61,14 @@ fn bare(kind: &str) -> bool {
 }
 
 /// The equipment slot of a mob that has the number `number`.
-fn worn_at(number: u16) -> Option<StandSlot> {
+fn worn_at(number: u16) -> Option<EquipmentSlot> {
     Some(match number {
-        slots::MAIN_HAND => StandSlot::MainHand,
-        slots::OFF_HAND => StandSlot::OffHand,
-        100 => StandSlot::Feet,
-        101 => StandSlot::Legs,
-        102 => StandSlot::Chest,
-        slots::HEAD => StandSlot::Head,
+        slots::MAIN_HAND => EquipmentSlot::MainHand,
+        slots::OFF_HAND => EquipmentSlot::OffHand,
+        100 => EquipmentSlot::Feet,
+        101 => EquipmentSlot::Legs,
+        102 => EquipmentSlot::Chest,
+        slots::HEAD => EquipmentSlot::Head,
         _ => return None,
     })
 }
@@ -119,7 +118,7 @@ pub(crate) enum Holder {
         uuid: String,
         kind: String,
         /// Empty when the command did not read them.
-        worn: Vec<(StandSlot, Item)>,
+        worn: Vec<(EquipmentSlot, Item)>,
     },
 }
 

@@ -1,21 +1,20 @@
 //! Items as the NBT of a mob holds them.
 
-use orewyn::entities::StandSlot;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
 /// The keys of the compound `equipment`.
-const SLOTS: [(&str, StandSlot); 6] = [
-    ("mainhand", StandSlot::MainHand),
-    ("offhand", StandSlot::OffHand),
-    ("feet", StandSlot::Feet),
-    ("legs", StandSlot::Legs),
-    ("chest", StandSlot::Chest),
-    ("head", StandSlot::Head),
+const SLOTS: [(&str, EquipmentSlot); 6] = [
+    ("mainhand", EquipmentSlot::MainHand),
+    ("offhand", EquipmentSlot::OffHand),
+    ("feet", EquipmentSlot::Feet),
+    ("legs", EquipmentSlot::Legs),
+    ("chest", EquipmentSlot::Chest),
+    ("head", EquipmentSlot::Head),
 ];
 
 /// What the answer to a read of `equipment` holds.
-pub(super) fn equipment(answer: &[Tag]) -> Vec<(StandSlot, Item)> {
+pub(super) fn equipment(answer: &[Tag]) -> Vec<(EquipmentSlot, Item)> {
     let Some(Tag::Compound(worn)) = answer.first() else {
         return Vec::new();
     };

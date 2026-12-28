@@ -19,7 +19,7 @@ fn chat_color(color: BarColor) -> &'static str {
         BarColor::Green => "green",
         BarColor::Yellow => "yellow",
         BarColor::Purple => "dark_blue",
-        BarColor::White => "white",
+        _ => "white",
     }
 }
 

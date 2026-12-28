@@ -32,7 +32,7 @@ pub(super) fn dark(ctx: &Ctx, world: WorldHandle) -> Result<bool, Error> {
     Ok(match ctx.weather(world)? {
         Weather::Thunder => true,
         Weather::Rain => (12_010..=23_991).contains(&time),
-        Weather::Clear => (12_542..=23_459).contains(&time),
+        _ => (12_542..=23_459).contains(&time),
     })
 }
 

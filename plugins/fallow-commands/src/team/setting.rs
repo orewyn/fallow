@@ -72,7 +72,7 @@ fn name_tags(who: Who) -> &'static str {
         Who::Everyone => "Always",
         Who::Nobody => "Never",
         Who::OwnTeam => "Hide for other teams",
-        Who::OtherTeams => "Hide for own team",
+        _ => "Hide for own team",
     }
 }
 
@@ -82,7 +82,7 @@ fn collision(who: Who) -> &'static str {
         Who::Everyone => "Always",
         Who::Nobody => "Never",
         Who::OtherTeams => "Push other teams",
-        Who::OwnTeam => "Push own team",
+        _ => "Push own team",
     }
 }
 

@@ -99,6 +99,7 @@ fn alone() -> MobSenses<'static> {
         curled: false,
         undead: &[],
         attributes: None,
+        variant: None,
         parents: None,
         sitting: false,
         tamed: false,
