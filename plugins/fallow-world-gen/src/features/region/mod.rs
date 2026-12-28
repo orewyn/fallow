@@ -95,8 +95,6 @@ pub struct Region {
     extent: Dimension,
     anchors: Anchors,
     level_random: random::LevelRandom,
-    /// What structure pieces have placed once, for a world that is decorated in one order.
-    placed_once: Option<BTreeSet<[i32; 3]>>,
     writes_anywhere: bool,
 }
 
@@ -122,7 +120,6 @@ impl Region {
             extent,
             anchors,
             level_random: random::LevelRandom::default(),
-            placed_once: None,
             writes_anywhere: false,
         }
     }
@@ -242,4 +239,4 @@ impl Region {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

@@ -35,7 +35,9 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/msg` | `/msg`, `/tell`, `/w <players> <message>` |
 | `fallow:commands/rotate` | `/rotate <target> <yaw> <pitch>\|facing <pos>\|facing entity <entity> [feet\|eyes]` |
 | `fallow:commands/say` | `/say <message>` |
+| `fallow:commands/scoreboard` | `/scoreboard objectives add\|remove\|list\|modify\|setdisplay`, `/scoreboard players list\|get\|set\|add\|remove\|reset\|enable\|operation` |
 | `fallow:commands/seed` | `/seed` |
+| `fallow:commands/trigger` | `/trigger <objective> [add\|set <value>]` |
 | `fallow:commands/tick` | `/tick query\|rate\|freeze\|unfreeze`, `/tick step [time\|stop]`, `/tick sprint <time\|stop>` |
 | `fallow:commands/time` | `/time set\|add\|query` |
 | `fallow:commands/place` | `/place feature <feature> [pos]`, `/place jigsaw <pool> <target> <max_depth> [pos]`, `/place structure <structure> [pos]`, `/place template <template> [<pos> [<rotation> [<mirror> [<integrity> [<seed> [strict]]]]]]` |
@@ -83,6 +85,18 @@ world = "example:lobby"
 The world must be an Anvil world that is not read-only, else the bars go when the instance stops ([ADR-0025](../../docs/adr/ADR-0025-boss-bars-are-kept-on-a-world-named-by-a-setting.md)).
 
 A plugin that links the library keeps bars of its own with `BossBarStore::new("acme:plugin/bars")`. It cannot change the bars of the command.
+
+## Scoreboard
+
+The objectives and scores are those of the instance, so `@a[scores={kills=1..}]` selects by them and they are there after a restart. A criterion is `dummy`, `trigger`, `deathCount`, `health` or a statistic such as `minecraft.mined:minecraft.stone`. The plugin counts them, so they stand still while it is off.
+
+The instance does not count criteria, so the plugin keeps what each objective counts on the world `orewyn:world` ([ADR-0040](../../docs/adr/ADR-0040-the-world-keeps-what-an-objective-counts.md)). If your default world has another name, name it in `plugins/fallow.commands.scoreboard/config.toml`:
+
+```toml
+world = "example:lobby"
+```
+
+The world must be an Anvil world that is not read-only, else the criteria go when the instance stops.
 
 ## Random sequences
 
@@ -135,6 +149,13 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/loot` does not know whether a mob burns, so a burning one drops raw meat. It reads a sheep, slime or magma cube a tick later, so the answer of `/loot ... kill` for one of them goes to the player who typed it, and to the log instead of the console or RCON ([orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)). The same holds for `mainhand` and `offhand` of a mob.
 - `/loot ... mine` leaves out what a block entity holds, such as the contents of a shulker box.
 - `/loot` names a mob or block in its errors by its ID, and drops at the feet what a player given loot has no room for.
+
+- `/scoreboard` has no `playerKillCount`, `totalKillCount`, `food`, `air`, `armor`, `xp`, `level`, `teamkill` or `killedByTeam` criteria.
+- `/scoreboard` has no `numberformat`, `displayautoupdate` or `players display`: the instance has no call for them ([orewyn#2574](https://github.com/orewyn/orewyn/issues/2574)).
+- An objective that a vanilla world brought does not count until it is added again.
+- A holder of `/scoreboard players` that is a selector has no spaces. With a selector other than `@s` and `@a`, the other operators do not hear of the command, and `execute store` and functions do not get its number ([orewyn#2575](https://github.com/orewyn/orewyn/issues/2575)).
+- `/scoreboard` does not suggest objectives or holders. `/trigger` suggests the triggers that you can use.
+- `/scoreboard` reads scores as the last tick left them, plus what the same command plugin wrote in this tick. A `/trigger` in the same tick is not seen.
 
 - `/msg` reaches players of this instance only.
 
