@@ -83,16 +83,6 @@ impl Mobs {
         }
     }
 
-    #[orewyn::react("orewyn:player/interact-entity")]
-    fn clicked(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerInteractEntity>) {
-        if let HitTarget::Entity(mob) = &r.event.target
-            && mob.plugin.is_empty()
-            && mob.kind == "fox"
-        {
-            self.foxes.clicked(ctx, mob.uuid, r.event.player);
-        }
-    }
-
     #[orewyn::data_read]
     fn read(&mut self, _: &mut Ctx, reply: &Answer<Vec<Tag>>) {
         self.foxes.read(reply);

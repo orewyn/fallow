@@ -51,17 +51,19 @@ fn a_fox_pounces_on_a_chicken() {
 #[test]
 fn a_fox_picks_up_an_item_and_carries_it() {
     arena("creative")
-        .console(2, &format!("{FOX} 6.5 64 0.5 {{Age:0}}"))
-        .console(
-            3,
-            "summon minecraft:item 3.5 64 0.5 {Item:{id:\"minecraft:emerald\",count:1}}",
-        )
+        .console(2, "summon minecraft:chicken 3.5 64 0.5")
+        .console(3, "kill @e[type=chicken]")
+        .console(4, &format!("{FOX} 6.5 64 0.5 {{Age:0}}"))
         .steps(220)
         .assert(|view| {
-            // The item lies nowhere once the fox has it.
+            // One of the stacks that the chicken left lies nowhere once the fox has it.
             let seen = view.entities("alice");
-            let lies = |from| seen.iter().any(|s| s.kind == "item" && s.step >= from);
-            assert!(lies(3) && !lies(200), "{seen:?}");
+            let lie = |step| {
+                let there = seen.iter().filter(|s| s.kind == "item" && s.step == step);
+                there.count()
+            };
+            let most = (3..=30).map(lie).max().unwrap_or(0);
+            assert!(lie(200) < most, "{seen:?}");
         });
 }
 

@@ -112,7 +112,7 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 - A polar bear sees its targets through walls.
 - A fox does not crouch, show its pounce or stick its face in the snow, and it does not eat what it carries. All need orewyn.
 - A fox sleeps only under a block, not in any shade, wakes in rain, and picks berries only in a world with a player.
-- Whoever clicked a fox last counts as the one who fed it.
+- The nearest player with something in hand counts as the one who fed a fox.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - Stray cats of villages and wild ocelots do not appear by themselves.
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.

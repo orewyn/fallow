@@ -1,7 +1,7 @@
 //! What the foxes of `fallow:mobs` need of the instance beyond their minds: who sneaks, the
 //! berries of the bush that one stands at, and whom each trusts, kept in its saved data.
 
-use alloc::collections::BTreeSet;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 
 use fallow_mobs::{Kin, Kind};
@@ -36,6 +36,8 @@ pub(crate) struct Foxes {
     asked: Vec<(Ticket, u128)>,
     /// The babies whose trust to save.
     born: Vec<(u128, Vec<u128>)>,
+    /// The bush that each mob last found. It looks only now and then.
+    found: BTreeMap<u128, [i32; 3]>,
     bushes: Vec<Bush>,
 }
 
@@ -99,12 +101,22 @@ impl Foxes {
             if self.unknown.len() < MOST && !self.known.contains(&mob.id) {
                 self.unknown.push(mob.id);
             }
-            let found = mob.forage.and_then(|f| f.found).and_then(|f| f.flower);
+            if let Some(looked) = mob.forage.and_then(|f| f.found) {
+                if self.found.len() >= MOST {
+                    self.found.pop_first();
+                }
+                match looked.flower {
+                    Some(at) => self.found.insert(mob.id, at),
+                    None => self.found.remove(&mob.id),
+                };
+            }
+            let found = self.found.get(&mob.id).copied();
             let Some(at) = found.filter(|_| self.bushes.len() < MOST) else {
                 continue;
             };
             let off = |i: usize| (f64::from(at[i]) + 0.5 - mob.feet[i]).abs();
-            if off(0) <= AT && off(2) <= AT {
+            let queued = self.bushes.iter().any(|b| b.at == at);
+            if off(0) <= AT && off(2) <= AT && !queued {
                 let by = mob.feet;
                 self.bushes.push(Bush { world, at, by });
             }
@@ -116,12 +128,6 @@ impl Foxes {
         let born = self.kin.born(batch, chosen);
         self.known.extend(born.iter().map(|(baby, _)| *baby));
         self.born.extend(born);
-    }
-
-    pub(crate) fn clicked(&mut self, ctx: &Ctx, mob: u128, player: PlayerHandle) {
-        if let Some((_, uuid)) = people(ctx).into_iter().find(|p| p.0 == player) {
-            self.kin.clicked(mob, uuid);
-        }
     }
 
     pub(crate) fn read(&mut self, reply: &Answer<Vec<Tag>>) {
@@ -177,6 +183,8 @@ impl Foxes {
             worlds.push(ctx.world_of(player)?);
         }
         for bush in bushes {
+            // Its next look says what is there then.
+            self.found.retain(|_, at| *at != bush.at);
             let of_bush = |w: &&WorldHandle| {
                 let w = w.to_wit();
                 (w.slot, w.generation) == (bush.world.slot, bush.world.generation)

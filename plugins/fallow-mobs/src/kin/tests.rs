@@ -1,6 +1,6 @@
 use alloc::vec;
 
-use orewyn::chunks::mobs::{MobAction, MobPlayer};
+use orewyn::chunks::mobs::MobAction;
 
 use super::*;
 
@@ -44,9 +44,12 @@ fn a_fox_is_frightened_by_a_player_who_does_not_sneak() {
 #[test]
 fn a_cub_trusts_whoever_fed_its_parents() {
     let mut kin = Kin::default();
-    kin.clicked(1, ALICE);
-    kin.clicked(2, ALICE);
-    let parents = batch(vec![fox(1, 3.5, false), fox(2, 4.5, false)]);
+    let love = |number, x| MobSense {
+        in_love: true,
+        ..fox(number, x, false)
+    };
+    let mut parents = batch(vec![love(1, 3.5), love(2, 4.5)]);
+    kin.alarm(&mut parents, &[]);
     let answers = [MobAnswer {
         number: 1,
         action: MobAction {
