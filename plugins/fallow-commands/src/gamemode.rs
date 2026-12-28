@@ -29,7 +29,7 @@ pub fn set_default_mode(ctx: &mut Ctx, mode: GameMode) -> Result<Text, Error> {
         GameMode::Survival => "Survival",
         GameMode::Creative => "Creative",
         GameMode::Adventure => "Adventure",
-        GameMode::Spectator => "Spectator",
+        _ => "Spectator",
     };
     Ok(text!("The default game mode is now {title} Mode"))
 }
