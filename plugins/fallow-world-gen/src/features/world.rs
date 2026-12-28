@@ -10,7 +10,7 @@ use super::decorate::Decorator;
 use super::library::Library;
 use super::promote::promote;
 use super::region::{ChunkData, Region, Shared};
-use super::registry::{State, StateRegistry};
+use super::registry::{Narrow, State, StateRegistry};
 use crate::biome::{ChunkBiomes, add_distinct};
 use crate::data::{DataError, WorldgenData};
 use crate::structure::{Beardifier, WorldStructures};
@@ -60,7 +60,7 @@ pub struct FeatureWorld {
     /// The structures of the seed, in a world that has them.
     structures: Option<Arc<WorldStructures>>,
     /// The state buffers of forgotten chunks, for the next ones ([`Self::spare_states`]).
-    spare: Vec<Vec<State>>,
+    spare: Vec<Vec<Narrow>>,
 }
 
 impl FeatureWorld {

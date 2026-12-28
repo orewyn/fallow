@@ -167,6 +167,8 @@ impl MobMind for Mind {
             take: None,
             throw_item: None,
             answer: None,
+            attributes: None,
+            tames: false,
         }
     }
 }

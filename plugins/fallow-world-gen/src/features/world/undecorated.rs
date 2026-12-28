@@ -6,6 +6,7 @@ use orewyn::chunks::{Chunk, PaletteKind};
 use super::FeatureWorld;
 use crate::biome::ChunkBiomes;
 use crate::features::region::ChunkData;
+use crate::features::registry::narrow;
 use crate::math::java;
 use crate::terrain::ChunkBuffer;
 
@@ -26,7 +27,7 @@ impl FeatureWorld {
         // Terrain has few different blocks: parse each once for the chunk, then copy.
         let (min_y, max_y) = (self.region.min_y(), self.region.max_y());
         let states = buffer.mapped(min_y, max_y, |block| {
-            registry.parse(block.as_str()).unwrap_or(air)
+            narrow(registry.parse(block.as_str()).unwrap_or(air))
         });
         let mut chunk = ChunkData::new(states, biomes);
         self.region.prime_worldgen(&mut chunk);
@@ -53,11 +54,13 @@ impl FeatureWorld {
             let index = usize::try_from((y - chunk.dimension.min_y) >> 4).ok();
             let end = states.len() + SECTION;
             match index.and_then(|at| chunk.sections.get(at)) {
-                None => states.resize(end, air),
+                None => states.resize(end, narrow(air)),
                 Some(section) if section.blocks.kind() == PaletteKind::Single => {
-                    states.resize(end, section.blocks.get(0));
+                    states.resize(end, narrow(section.blocks.get(0)));
                 }
-                Some(section) => states.extend_from_slice(&section.blocks.values()),
+                Some(section) => {
+                    states.extend(section.blocks.values().iter().map(|&s| narrow(s)));
+                }
             }
         }
         if let Some(bytes) = carried {

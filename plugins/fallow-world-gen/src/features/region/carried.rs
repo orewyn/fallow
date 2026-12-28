@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 use super::height::WORLDGEN;
 use super::{ChunkChanges, ChunkData};
 use crate::biome::ChunkBiomes;
-use crate::features::registry::State;
+use crate::features::registry::Narrow;
 use crate::wire::{Reader, Writer};
 
 impl ChunkData {
@@ -25,7 +25,7 @@ impl ChunkData {
     }
 
     /// The chunk again, from its blocks and what [`Self::carried`] wrote.
-    pub(crate) fn from_carried(states: Vec<State>, bytes: &[u8]) -> Option<Self> {
+    pub(crate) fn from_carried(states: Vec<Narrow>, bytes: &[u8]) -> Option<Self> {
         let mut from = Reader(bytes);
         let biomes = Arc::new(ChunkBiomes::read(&mut from)?);
         let mut chunk = Self::new(states, biomes);

@@ -143,7 +143,8 @@ mod tests {
     fn a_bone_tames_a_wolf_once_in_three_and_a_mob_that_is_off_keeps_its_wool() {
         let types = mob_types(|name| name == "wolf");
         let taming = found(&types, "wolf").rules.taming.as_ref().expect("taming");
-        assert_eq!((&*taming.item, taming.one_in), ("minecraft:bone", 3));
+        assert_eq!(taming.items, ["minecraft:bone"]);
+        assert_eq!(taming.one_in, 3);
         let sheep = &found(&types, "sheep").rules;
         assert!(sheep.shearing.is_some() && sheep.breeding.is_none());
         assert!(types.iter().all(|t| t.rules.is_valid()));
