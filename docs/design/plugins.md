@@ -56,6 +56,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin replaces orewyn's fish that bite, which `[plugins] "vanilla:fishing" = false` turns off, and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
 
+[`fallow-maps`](../../plugins/fallow-maps) gives a player a new map for a used empty map, which orewyn does not do. The land on it is not drawn yet ([#317](https://github.com/orewyn/fallow/issues/317)).
+
 ## Keys
 
 - Everything that a fallow plugin registers has the namespace `fallow`: plugin IDs, generators, commands, permissions, components, stored data, events, contracts, metrics and config tables. None is `vanilla:`.
