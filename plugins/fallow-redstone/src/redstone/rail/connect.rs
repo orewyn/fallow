@@ -19,6 +19,25 @@ struct Sides {
 }
 
 impl Sides {
+    /// Asks `has` for each side.
+    fn of(has: impl Fn(Direction) -> bool) -> Self {
+        Self {
+            north: has(Direction::North),
+            south: has(Direction::South),
+            west: has(Direction::West),
+            east: has(Direction::East),
+        }
+    }
+
+    /// The straight shape of the one axis that is taken; none where both or neither are.
+    fn one_axis(self) -> Option<RailShape> {
+        match (self.north_south(), self.east_west()) {
+            (true, false) => Some(RailShape::NorthSouth),
+            (false, true) => Some(RailShape::EastWest),
+            _ => None,
+        }
+    }
+
     /// The straight shape that fits, if only one axis is taken or both are.
     fn north_south(self) -> bool {
         self.north || self.south
@@ -167,29 +186,17 @@ impl Redstone {
     ) -> u32 {
         let mut rail = self.rail(h, pos);
         let old = self.table.info(rail.state).shape;
-        let sides = Sides {
-            north: self.has_neighbor_rail(h, pos, Direction::North),
-            south: self.has_neighbor_rail(h, pos, Direction::South),
-            west: self.has_neighbor_rail(h, pos, Direction::West),
-            east: self.has_neighbor_rail(h, pos, Direction::East),
-        };
+        let sides = Sides::of(|d| self.has_neighbor_rail(h, pos, d));
         let shape = if rail.straight {
-            match (sides.north_south(), sides.east_west()) {
-                (true, false) => RailShape::NorthSouth,
-                (false, true) => RailShape::EastWest,
-                _ => old,
-            }
+            sides.one_axis()
         } else {
-            sides.only_corner().unwrap_or_else(|| {
-                match (sides.north_south(), sides.east_west()) {
-                    (true, false) => RailShape::NorthSouth,
-                    (false, true) => RailShape::EastWest,
-                    // Both axes or none: the old shape, unless the signal picks a curve.
-                    _ => sides.switched(powered).unwrap_or(old),
-                }
-            })
+            // Both axes or none: the old shape, unless the signal picks a curve.
+            sides
+                .only_corner()
+                .or_else(|| sides.one_axis())
+                .or_else(|| sides.switched(powered))
         };
-        let shape = self.climbing(h, pos, shape);
+        let shape = self.climbing(h, pos, shape.unwrap_or(old));
         rail.connections = shape.connections(pos).to_vec();
         rail.state = self.table.with_shape(rail.state, shape);
         if first || h.state(pos) != rail.state {
@@ -216,16 +223,10 @@ impl Redstone {
     /// Gives `rail` the shape that joins what it leads to and `to`.
     fn connect<H: Host>(&self, h: &mut H, mut rail: Rail, to: BlockPos) {
         rail.connections.push(to);
-        let has = |d| {
+        let sides = Sides::of(|d| {
             let side = offset(rail.pos, d);
             rail.connections.iter().any(|c| same_column(*c, side))
-        };
-        let sides = Sides {
-            north: has(Direction::North),
-            south: has(Direction::South),
-            west: has(Direction::West),
-            east: has(Direction::East),
-        };
+        });
         let straight = if sides.east_west() {
             Some(RailShape::EastWest)
         } else {

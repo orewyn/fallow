@@ -1034,6 +1034,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-grove"
+version = "0.0.1"
+dependencies = [
+ "fallow-commands",
+ "fallow-world-gen",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-herd"
 version = "0.0.1"
 dependencies = [

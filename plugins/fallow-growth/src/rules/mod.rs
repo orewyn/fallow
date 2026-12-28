@@ -120,6 +120,16 @@ pub(crate) const fn off([x, y, z]: Pos, dx: i32, dy: i32, dz: i32) -> Pos {
     ]
 }
 
+/// The six sides, down and up first.
+pub(crate) const SIDES: [Side; 6] = [
+    Side::Down,
+    Side::Up,
+    Side::North,
+    Side::South,
+    Side::West,
+    Side::East,
+];
+
 /// The four horizontal directions, in vanilla's order.
 pub(crate) const HORIZONTAL: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
 

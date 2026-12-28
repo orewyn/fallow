@@ -2,12 +2,11 @@
 
 use orewyn::chunks::BlockPos;
 use orewyn::chunks::behaviour::{
-    BlockLevel, Effect, Moving, Pos, Pressing, Pushing, TorchToggles, TouchBox,
+    BlockLevel, Effect, Moving, Pressing, Pushing, TorchToggles, TouchBox,
 };
 use orewyn::chunks::ticks::TickPriority;
 
 use super::RedstoneLive;
-use super::sides::side;
 use crate::redstone::{BlockId, Direction, Entities, Flags, Host, Noise, Support};
 
 /// A level seen as the engine's host, for the length of one hook.
@@ -16,29 +15,17 @@ pub(super) struct LevelHost<'a> {
     pub live: &'a RedstoneLive,
 }
 
-/// The engine's position as the level's.
-pub(super) fn side_of(pos: BlockPos) -> Pos {
-    [pos.x, pos.y, pos.z]
-}
-
-/// The level's position as the engine's.
-pub(super) fn block_pos([x, y, z]: Pos) -> BlockPos {
-    BlockPos { x, y, z }
-}
-
 impl Host for LevelHost<'_> {
     fn state(&self, pos: BlockPos) -> u32 {
-        self.level
-            .state(side_of(pos))
-            .unwrap_or(self.live.engine.air)
+        self.level.state(pos.into()).unwrap_or(self.live.engine.air)
     }
 
     fn loaded(&self, pos: BlockPos) -> bool {
-        self.level.state(side_of(pos)).is_some()
+        self.level.state(pos.into()).is_some()
     }
 
     fn daylight(&self, pos: BlockPos) -> (i32, f32) {
-        let sky = self.level.light(side_of(pos)).map_or(0, |(sky, _)| sky);
+        let sky = self.level.light(pos.into()).map_or(0, |(sky, _)| sky);
         let darken = i32::from(self.level.sky_darken());
         (i32::from(sky) - darken, self.level.sun_angle())
     }
@@ -48,51 +35,51 @@ impl Host for LevelHost<'_> {
     }
 
     fn set_state(&mut self, pos: BlockPos, state: u32, flags: Flags) {
-        self.level.set(side_of(pos), state, flags);
+        self.level.set(pos.into(), state, flags);
     }
 
     fn dispense(&mut self, pos: BlockPos) {
-        self.level.dispense(side_of(pos));
+        self.level.dispense(pos.into());
     }
 
     fn structure_input(&mut self, pos: BlockPos, powered: bool) {
-        self.level.structure_input(side_of(pos), powered);
+        self.level.structure_input(pos.into(), powered);
     }
 
     fn destroy(&mut self, pos: BlockPos) {
-        self.level.destroy(side_of(pos));
+        self.level.destroy(pos.into());
     }
 
     fn update_neighbors(&mut self, pos: BlockPos, source: BlockId) {
-        self.level.update_neighbours(side_of(pos), source.0, None);
+        self.level.update_neighbours(pos.into(), source.0, None);
     }
 
     fn update_neighbors_except(&mut self, pos: BlockPos, source: BlockId, except: Direction) {
         self.level
-            .update_neighbours(side_of(pos), source.0, Some(side(except)));
+            .update_neighbours(pos.into(), source.0, Some(except.side()));
     }
 
     fn neighbor_changed(&mut self, pos: BlockPos, source: BlockId) {
-        self.level.notify(side_of(pos), source.0);
+        self.level.notify(pos.into(), source.0);
     }
 
     fn shape_update(&mut self, pos: BlockPos, dir: Direction, _neighbor: BlockPos) {
-        self.level.shape_update(side_of(pos), side(dir));
+        self.level.shape_update(pos.into(), dir.side());
     }
 
     fn schedule_tick(&mut self, pos: BlockPos, block: BlockId, delay: u32, priority: TickPriority) {
         // The block at the position may not be the one yet: a piston's block that arrives
         // asks while the moving block is still there.
         self.level
-            .schedule_tick(side_of(pos), block.0, delay, priority);
+            .schedule_tick(pos.into(), block.0, delay, priority);
     }
 
     fn will_tick_this_tick(&self, pos: BlockPos, _: BlockId) -> bool {
-        self.level.will_tick(side_of(pos))
+        self.level.will_tick(pos.into())
     }
 
     fn has_scheduled_tick(&self, pos: BlockPos, block: BlockId) -> bool {
-        self.level.has_tick(side_of(pos), block.0)
+        self.level.has_tick(pos.into(), block.0)
     }
 
     fn game_time(&self) -> u64 {
@@ -119,7 +106,7 @@ impl Host for LevelHost<'_> {
 
     fn container_signal(&self, pos: BlockPos, _face: Direction) -> Option<u8> {
         // The level knows what a container or the cart on a detector rail holds.
-        let level = self.level.container_signal(side_of(pos));
+        let level = self.level.container_signal(pos.into());
         level.or_else(|| self.live.analog(Host::state(self, pos)).signal())
     }
 
@@ -135,7 +122,7 @@ impl Host for LevelHost<'_> {
 
     fn noise(&mut self, pos: BlockPos, noise: Noise) {
         if let Some(effect) = self.live.noise(noise) {
-            self.level.play(side_of(pos), effect);
+            self.level.play(pos.into(), effect);
         }
     }
 
@@ -144,27 +131,27 @@ impl Host for LevelHost<'_> {
     }
 
     fn openers(&self, pos: BlockPos) -> u32 {
-        self.level.openers(side_of(pos))
+        self.level.openers(pos.into())
     }
 
     fn test_powered(&self, pos: BlockPos) -> bool {
-        self.level.test_powered(side_of(pos))
+        self.level.test_powered(pos.into())
     }
 
     fn test_input(&mut self, pos: BlockPos, powered: bool) {
-        self.level.test_input(side_of(pos), powered);
+        self.level.test_input(pos.into(), powered);
     }
 
     fn playing(&self, pos: BlockPos) -> bool {
-        self.level.playing(side_of(pos))
+        self.level.playing(pos.into())
     }
 
     fn comparator_output(&self, pos: BlockPos) -> u8 {
-        self.level.comparator_output(side_of(pos))
+        self.level.comparator_output(pos.into())
     }
 
     fn set_comparator_output(&mut self, pos: BlockPos, output: u8) {
-        self.level.set_comparator_output(side_of(pos), output);
+        self.level.set_comparator_output(pos.into(), output);
     }
 
     fn entity_count(&self, pos: BlockPos, area: TouchBox, kind: Entities) -> u32 {
@@ -175,7 +162,7 @@ impl Host for LevelHost<'_> {
             Entities::Minecarts => Pressing::Minecarts,
             Entities::Standing => Pressing::Standing,
         };
-        self.level.entities_on(side_of(pos), area, kind)
+        self.level.entities_on(pos.into(), area, kind)
     }
 
     fn pushing(&self, state: u32) -> Pushing {
@@ -193,15 +180,15 @@ impl Host for LevelHost<'_> {
     }
 
     fn shaped(&mut self, pos: BlockPos, state: u32) -> u32 {
-        self.level.shaped(side_of(pos), state)
+        self.level.shaped(pos.into(), state)
     }
 
     fn drop_resources(&mut self, pos: BlockPos, state: u32) {
-        self.level.drop_resources(side_of(pos), state);
+        self.level.drop_resources(pos.into(), state);
     }
 
     fn block_event(&mut self, pos: BlockPos, block: BlockId, id: u8, param: u8) {
-        self.level.block_event(side_of(pos), block.0, id, param);
+        self.level.block_event(pos.into(), block.0, id, param);
     }
 
     fn in_tick(&self) -> bool {
@@ -209,30 +196,30 @@ impl Host for LevelHost<'_> {
     }
 
     fn moving(&self, pos: BlockPos) -> Option<Moving> {
-        self.level.moving(side_of(pos))
+        self.level.moving(pos.into())
     }
 
     fn set_moving(&mut self, pos: BlockPos, moving: Moving) {
-        self.level.set_moving(side_of(pos), moving);
+        self.level.set_moving(pos.into(), moving);
     }
 
     fn remove_moving(&mut self, pos: BlockPos) {
-        self.level.remove_moving(side_of(pos));
+        self.level.remove_moving(pos.into());
     }
 
     fn push_entities(&mut self, pos: BlockPos, moving: &Moving, progress: f32) {
-        self.level.push_entities(side_of(pos), moving, progress);
+        self.level.push_entities(pos.into(), moving, progress);
     }
 
     fn piston_sound(&mut self, pos: BlockPos, extends: bool) {
         if let Some(pistons) = self.live.pistons {
             let [extend, contract] = pistons.sounds;
             let sound = if extends { extend } else { contract };
-            self.level.play(side_of(pos), Effect::Sound(sound));
+            self.level.play(pos.into(), Effect::Sound(sound));
         }
     }
 
     fn prime_tnt(&mut self, pos: BlockPos) -> bool {
-        self.level.prime_tnt(side_of(pos))
+        self.level.prime_tnt(pos.into())
     }
 }
