@@ -112,6 +112,13 @@ request = [
 [plugin.events."orewyn:player/wake"]
 react = true
 
+# Whom the owners of pets hit, and who hits them.
+[plugin.events."orewyn:world/entity-damage"]
+react = true
+
+[plugin.events."orewyn:player/damage"]
+react = true
+
 # What it needs only to run the hives, when its config says `hives = true`.
 [plugin.queries.players]
 read = ["host:player/position"]

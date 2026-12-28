@@ -10,7 +10,7 @@ use crate::animals::{
     ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
     WOLF,
 };
-use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
+use crate::behaviour::{Animal, DYES, FishMind, FlitMind, Mind, SquidMind};
 use crate::rules::{self, SHEARED};
 
 /// The `max_health` of a fish, a squid and a bat.
@@ -110,6 +110,10 @@ impl Kind {
             bite: animal.fights.map(|f| f.damage),
             rules: rules::of(animal, name),
             leashes: true,
+            clicks: match animal.tamed_by {
+                Some(t) if t.collar => DYES.map(|d| ["minecraft:", d, "_dye"].concat()).into(),
+                _ => Vec::new(),
+            },
             forages,
             ..MobType::default()
         }

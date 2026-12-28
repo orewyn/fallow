@@ -1,28 +1,30 @@
 //! The anger of one that fights back, as vanilla does: whoever hurts it is its target for 20 to
 //! 39 seconds. orewyn picks no target for the mobs of a plugin, so the mind keeps the anger.
 //!
-//! `ponytail:` only players make it angry, and it keeps no anger over a restart or a reload of
-//! the plugin. Upgrade paths: a mob of `near` as a target, and a component on the entity.
+//! `ponytail:` it keeps no anger over a restart or a reload of the plugin. Upgrade path: a
+//! component on the entity.
 
-use orewyn::chunks::mobs::{MobSenses, MobTarget};
+use orewyn::chunks::mobs::{MobNear, MobPlayer, MobSenses, MobTarget};
 use orewyn::chunks::ticks::TickRandom;
 
 /// The shortest and the longest anger, in ticks: 20 and 39 seconds.
 const LASTS: [i32; 2] = [400, 780];
 
-/// Whether a mob with these senses may go for `id`: a player that can be hurt, and not its
-/// owner.
+/// The types that no mob goes for in anger: they would blow up beside it, or fly.
+const SPARED: [&str; 2] = ["creeper", "ghast"];
+
+/// Whether a mob with these senses may go for `id`: a player that can be hurt and is not its
+/// owner, or a mob near it that is not of [`SPARED`].
 pub(super) fn may_go_for(senses: &MobSenses<'_>, id: u128) -> bool {
-    senses
-        .players
-        .iter()
-        .any(|p| p.id == id && !p.harmless && senses.owner != Some(p.feet))
+    let player = |p: &MobPlayer| p.id == id && !p.harmless && senses.owner != Some(p.feet);
+    let mob = |m: &MobNear| m.id == id && !SPARED.contains(&m.kind.as_str());
+    senses.players.iter().any(player) || senses.near.iter().any(mob)
 }
 
 /// Whom one mob is angry at, and for how long.
 #[derive(Debug, Default)]
 pub(super) struct Grudge {
-    /// The player and the ticks left.
+    /// Whom, and the ticks left.
     at: Option<(u128, u32)>,
     /// Who had hit it in the last tick.
     hit_by: Option<u128>,

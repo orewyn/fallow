@@ -49,6 +49,13 @@ read = ["host:player/position"]
 [plugin.events."orewyn:player/wake"]
 react = true
 
+# Whom the owners of pets hit, and who hits them.
+[plugin.events."orewyn:world/entity-damage"]
+react = true
+
+[plugin.events."orewyn:player/damage"]
+react = true
+
 [[plugin]]
 id = "fallow:mobs/armadillo"
 version = "0.1.0"

@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 mod anger;
 mod body;
 mod breed;
+mod collar;
 mod curl;
 mod fish;
 mod flee;
@@ -29,6 +30,7 @@ mod mind;
 mod pack;
 mod panic;
 mod pollinate;
+mod side;
 mod sit;
 mod squid;
 mod stroll;
@@ -37,12 +39,14 @@ mod tempt;
 mod tests;
 mod way;
 
+pub use collar::DYES;
 pub use fish::FishMind;
 pub use flit::FlitMind;
 pub use gift::morning_gifts;
 pub use guard::Guard;
 pub use mind::Mind;
 pub use pack::call_packs;
+pub use side::{Clash, Foe, take_sides};
 pub use squid::SquidMind;
 
 use body::{Body, SEEN};
@@ -107,6 +111,10 @@ pub struct Hare {
 
 /// What tames a mob, and what a tamed one does.
 #[derive(Debug, Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent facts, not a state"
+)]
 pub struct Tames {
     /// The items, any of which tames it.
     pub items: &'static [&'static str],
@@ -114,6 +122,10 @@ pub struct Tames {
     pub trusts: bool,
     /// It brings its owner a gift when they wake in the morning.
     pub gifts: bool,
+    /// Only tamed ones breed.
+    pub breeds_tamed: bool,
+    /// Its owner dyes its collar.
+    pub collar: bool,
 }
 
 impl Tames {
@@ -124,6 +136,8 @@ impl Tames {
             items,
             trusts: false,
             gifts: false,
+            breeds_tamed: false,
+            collar: false,
         }
     }
 }

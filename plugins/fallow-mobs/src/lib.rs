@@ -57,8 +57,8 @@ pub use animals::{
     WOLF,
 };
 pub use behaviour::{
-    Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, Tames, call_packs,
-    morning_gifts,
+    Animal, Clash, DYES, Fights, FishMind, FlitMind, Foe, Guard, Hare, Mind, SquidMind, Tames,
+    call_packs, morning_gifts, take_sides,
 };
 pub use kinds::{KINDS, Kind, mob_types};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};

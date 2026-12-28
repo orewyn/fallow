@@ -2,7 +2,30 @@
 
 use crate::behaviour::{Animal, Fights, Tames};
 
-/// A wolf. A bone tames it, and a tamed one sits or follows its owner. It turns on whoever hurts it.
+/// The items of the `wolf_food` tag.
+const MEAT: &[&str] = &[
+    "minecraft:beef",
+    "minecraft:cooked_beef",
+    "minecraft:chicken",
+    "minecraft:cooked_chicken",
+    "minecraft:porkchop",
+    "minecraft:cooked_porkchop",
+    "minecraft:mutton",
+    "minecraft:cooked_mutton",
+    "minecraft:rabbit",
+    "minecraft:cooked_rabbit",
+    "minecraft:rotten_flesh",
+    "minecraft:cod",
+    "minecraft:cooked_cod",
+    "minecraft:salmon",
+    "minecraft:cooked_salmon",
+    "minecraft:tropical_fish",
+    "minecraft:pufferfish",
+    "minecraft:rabbit_stew",
+];
+
+/// A wolf. A bone tames it, and a tamed one sits or follows its owner, fights for them, breeds
+/// by meat and takes a dyed collar. It turns on whoever hurts it.
 pub const WOLF: Animal = Animal {
     health: Some(8.0),
     fights: Some(Fights {
@@ -17,9 +40,13 @@ pub const WOLF: Animal = Animal {
     stroll: 1.0,
     tempt: 1.0,
     follow_parent: 1.0,
-    feeds: &[],
+    feeds: MEAT,
     food: &[],
-    tamed_by: Some(Tames::owned(&["minecraft:bone"])),
+    tamed_by: Some(Tames {
+        breeds_tamed: true,
+        collar: true,
+        ..Tames::owned(&["minecraft:bone"])
+    }),
     shy: false,
     curls: false,
     grazes: false,
