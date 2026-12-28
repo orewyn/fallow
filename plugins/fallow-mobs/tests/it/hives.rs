@@ -2,16 +2,13 @@
 
 use orewyn::test::prelude::*;
 
+use crate::instance::watched;
+
 /// The arena with the hives of the plugin in place of orewyn's.
 fn apiary() -> Scenario {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
+    watched()
         .without("vanilla:hives")
         .setting("fallow:mobs", "hives", "true")
-        .player("alice")
-        .watch_entities("alice")
 }
 
 /// The first block that alice read.

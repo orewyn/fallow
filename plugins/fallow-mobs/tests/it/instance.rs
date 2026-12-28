@@ -5,15 +5,19 @@ use orewyn::test::prelude::*;
 /// Where the player stands: the spawn point of a run.
 const PLAYER: [f64; 3] = [0.5, 64.0, 0.5];
 
-/// The arena with a wall between the player and a mob at `x = 8`.
-fn walled() -> Scenario {
+/// The arena with the mobs of the part, and `alice`, who sees its entities.
+pub(crate) fn watched() -> Scenario {
     Scenario::new()
         .plugin_under_test()
         .arena()
         .mobs("fallow:mobs")
         .player("alice")
         .watch_entities("alice")
-        .console(1, "fill 4 64 -3 4 65 3 minecraft:stone")
+}
+
+/// The arena with a wall between the player and a mob at `x = 8`.
+fn walled() -> Scenario {
+    watched().console(1, "fill 4 64 -3 4 65 3 minecraft:stone")
 }
 
 #[test]
@@ -51,12 +55,7 @@ fn a_mob_that_is_turned_off_stands_still() {
 
 #[test]
 fn a_cod_swims_about() {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
-        .player("alice")
-        .watch_entities("alice")
+    watched()
         .console(1, "fill 6 64 -6 18 66 6 minecraft:water")
         .console(3, "summon minecraft:cod 12.5 65 0.5")
         .steps(100)
@@ -73,12 +72,7 @@ fn a_cod_swims_about() {
 
 #[test]
 fn a_bat_hangs_until_a_player_comes_near() {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
-        .player("alice")
-        .watch_entities("alice")
+    watched()
         .console(1, "setblock 10 66 0 minecraft:stone")
         .console(3, "summon minecraft:bat 10.5 65 0.5")
         // Far from alice it stays where it hangs, under the stone.
@@ -128,12 +122,7 @@ fn fish_and_squid_appear_in_the_water() {
 
 #[test]
 fn a_hurt_wolf_and_its_pack_chase_and_bite_the_player() {
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
-        .player("alice")
-        .watch_entities("alice")
+    watched()
         .console(1, "gamemode survival alice")
         .console(1, "give alice minecraft:snowball")
         .console(2, "summon minecraft:wolf 4.5 64 0.5")
@@ -155,12 +144,7 @@ fn a_hurt_wolf_and_its_pack_chase_and_bite_the_player() {
 #[test]
 fn a_bee_takes_the_nectar_of_a_flower_into_a_hive() {
     const LAST: u64 = 1_500;
-    Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
-        .player("alice")
-        .watch_entities("alice")
+    watched()
         .console(1, "setblock 4 64 4 minecraft:poppy")
         .console(1, "setblock 4 65 -2 minecraft:beehive[facing=south]")
         .console(2, "summon minecraft:bee 4.5 65 3.5")
@@ -180,12 +164,7 @@ fn a_bee_takes_the_nectar_of_a_flower_into_a_hive() {
 
 /// A player in survival, a polar bear and, when `cub`, its cub.
 fn bear(cub: bool) -> Scenario {
-    let scenario = Scenario::new()
-        .plugin_under_test()
-        .arena()
-        .mobs("fallow:mobs")
-        .player("alice")
-        .watch_entities("alice")
+    let scenario = watched()
         .console(1, "gamemode survival alice")
         .console(2, "summon minecraft:polar_bear 7.5 64 0.5");
     if cub {

@@ -11,6 +11,11 @@ use super::Wanted;
 /// How far any goal sees players and peers.
 pub(super) const SEEN: f64 = 16.0;
 
+/// The square of the distance between `a` and `b`.
+pub(super) fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
+    (0..3).map(|i| (a[i] - b[i]) * (a[i] - b[i])).sum()
+}
+
 /// What the goals of one mob see and ask for.
 #[derive(Debug)]
 #[expect(
@@ -101,34 +106,31 @@ impl Body {
     pub(super) fn see(&mut self, feet: [f64; 3], players: &[MobPlayer]) {
         self.feet = feet;
         self.players.clear();
-        let near = players.iter().filter(|p| {
-            let far: f64 = (0..3)
-                .map(|i| (p.feet[i] - feet[i]) * (p.feet[i] - feet[i]))
-                .sum();
-            far <= SEEN * SEEN
-        });
+        let near = players
+            .iter()
+            .filter(|p| distance_sq(feet, p.feet) <= SEEN * SEEN);
         self.players.extend(near.cloned());
     }
 
-    /// Asks to walk at `speed` to one of a few random blocks at most `side` blocks away and
-    /// `height` up or down.
-    pub(super) fn walk_near(&mut self, [side, height]: [i32; 2], speed: f32) {
-        const TRIES: usize = 10;
+    /// A random block at most `side` blocks from its own, and `height` up or down.
+    pub(super) fn block_near(&mut self, [side, height]: [i32; 2]) -> [i32; 3] {
         let [x, y, z] = block_of(self.feet);
-        let targets = (0..TRIES)
-            .map(|_| {
-                let mut near = |r: i32| self.random.next_between(-r, r);
-                [x + near(side), y + near(height), z + near(side)]
-            })
-            .collect();
+        let mut near = |r: i32| self.random.next_between(-r, r);
+        [x + near(side), y + near(height), z + near(side)]
+    }
+
+    /// Asks to walk at `speed` to one of a few random blocks that [`block_near`](Self::block_near)
+    /// gives for `range`.
+    pub(super) fn walk_near(&mut self, range: [i32; 2], speed: f32) {
+        const TRIES: usize = 10;
+        let targets = (0..TRIES).map(|_| self.block_near(range)).collect();
         self.wanted = Some(Wanted::Stroll(targets, speed));
         self.walking = true;
     }
 
     /// The square of the distance from its feet to `to`.
     pub(super) fn distance_sq(&self, to: [f64; 3]) -> f64 {
-        let from = self.feet;
-        (0..3).map(|i| (to[i] - from[i]) * (to[i] - from[i])).sum()
+        distance_sq(self.feet, to)
     }
 
     /// The nearest player within `range` blocks that `wanted` accepts.
