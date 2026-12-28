@@ -53,15 +53,19 @@ fn an_axolotl_that_is_turned_off_hunts_nothing() {
 
 #[test]
 fn a_hurt_axolotl_plays_dead_and_heals() {
-    // 30 of them, as one in three plays dead. Each has 1 health left after the first hit, so
-    // only one that healed lives through the second.
+    // 20 of them, as one in three plays dead, apart so that they do not cram each other. Each
+    // has 1 health left after the first hit, so only one that healed lives through the second.
     let hit =
         |damage| format!("execute as @e[type=axolotl] run damage @s {damage} minecraft:mob_attack");
+    // orewyn has no `/damage`: fallow's does it.
     let mut scenario = arena()
-        .console(1, "fill 4 64 -3 10 64 3 minecraft:stone")
-        .console(1, "fill 5 64 -2 9 64 2 minecraft:water");
-    for _ in 0..30 {
-        scenario = scenario.console(3, "summon minecraft:axolotl 7.5 64 0.5");
+        .sibling("fallow-commands")
+        .console(1, "fill 4 64 -3 15 64 3 minecraft:stone")
+        .console(1, "fill 5 64 -2 14 64 2 minecraft:water");
+    for x in 5..15 {
+        for z in [-1, 1] {
+            scenario = scenario.console(3, &format!("summon minecraft:axolotl {x}.5 64 {z}.5"));
+        }
     }
     scenario
         .console(20, &hit(13))
@@ -70,13 +74,14 @@ fn a_hurt_axolotl_plays_dead_and_heals() {
         .assert(|view| {
             let seen = view.entities("alice");
             let healed = left(&seen, "axolotl", 319);
-            assert!((1..30).contains(&healed), "{healed} lived");
+            assert!((1..20).contains(&healed), "{healed} lived");
         });
 }
 
 #[test]
 fn a_player_who_kills_what_an_axolotl_fought_gets_regeneration() {
     tank()
+        .sibling("fallow-commands")
         .console(3, "summon minecraft:squid 8.5 64 0.5")
         .operator("alice", 2)
         .console(
