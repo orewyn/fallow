@@ -4,7 +4,7 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{Curl, MobAction, MobPlayer, MobSenses};
 
-use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone};
+use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone, holding};
 
 const ARMADILLO: Animal = Animal {
     curls: true,
@@ -26,12 +26,9 @@ fn steps<'a>(
 
 fn runner(x: f64, frightening: bool) -> [MobPlayer; 1] {
     [MobPlayer {
-        id: 1,
-        feet: [x, 63.0, 0.5],
-        eye_y: 64.62,
         held: [None, None],
         frightening,
-        harmless: false,
+        ..holding("", x)
     }]
 }
 
