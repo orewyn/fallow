@@ -2,7 +2,10 @@
 
 use orewyn::test::prelude::*;
 
-use crate::commands::said;
+/// What alice was told, one message a line, without the escapes of [`crate::commands::said`].
+fn told(view: &View) -> String {
+    view.messages("alice").join("\n")
+}
 
 /// Runs each line as alice, twenty steps apart, and checks what she was told.
 fn run(lines: &[&str], check: impl FnOnce(&str)) {
@@ -16,9 +19,7 @@ fn run(lines: &[&str], check: impl FnOnce(&str)) {
         scenario = scenario.at(step, "alice", Action::Command((*line).into()));
         step += 20;
     }
-    scenario
-        .steps(step + 20)
-        .assert(|view| check(&said(view, "alice")));
+    scenario.steps(step + 20).assert(|view| check(&told(view)));
 }
 
 #[test]
@@ -35,7 +36,7 @@ fn a_feature_is_placed_and_its_blocks_are_in_the_world() {
         );
     scenario = scenario.observe_block(60, "alice", 4, 102, 4);
     scenario.steps(80).assert(|view| {
-        let said = said(view, "alice");
+        let said = told(view);
         assert!(
             said.contains("Placed \"minecraft:end_platform\" at 4, 103, 4"),
             "{said}"
