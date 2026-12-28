@@ -182,15 +182,17 @@ fn fill(ctx: &mut Ctx, mut open: Vec<[i32; 3]>, locked: &[[i32; 3]]) {
     }
 }
 
+/// Whether water may fill the block: it has room for it, which a double slab has not.
 fn waterloggable(ctx: &Ctx, state: State) -> bool {
-    ctx.region
-        .shared
-        .registry
-        .has_property(state, "waterlogged")
+    let registry = &ctx.region.shared.registry;
+    registry.has_property(state, "waterlogged") && registry.get(state, "type") != Some("double")
 }
 
 fn waterlog(ctx: &mut Ctx, [x, y, z]: [i32; 3]) {
     let state = ctx.region.get(x, y, z);
+    if !waterloggable(ctx, state) {
+        return;
+    }
     let wet = ctx
         .region
         .shared
