@@ -177,3 +177,29 @@ fn the_console_makes_a_team() {
             assert_all(&heard(view, "alice"), &["There are 1 team(s): [Blues]"]);
         });
 }
+
+#[test]
+fn a_change_keeps_the_colours_that_the_team_already_had() {
+    let lines = [
+        ("alice", "team add ops"),
+        (
+            "alice",
+            "team modify ops prefix {\"text\":\"R \",\"color\":\"gold\"}",
+        ),
+        ("alice", "team join ops bob"),
+        ("alice", "team modify ops suffix \" r\""),
+    ];
+    // After the reload the plugin has not written the prefix, as with a team of another plugin.
+    typed(two_players(), &lines)
+        .reload_at(17)
+        .steps(30)
+        .assert(|view| {
+            let teams = view.log().of_kind("team");
+            let last = teams
+                .iter()
+                .rfind(|o| o.subject == "bob")
+                .map(|o| o.value.clone())
+                .unwrap_or_default();
+            assert!(last.contains("[gold]R ") && last.contains("| r "), "{last}");
+        });
+}

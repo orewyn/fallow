@@ -43,10 +43,9 @@ struct Written {
 
 /// The teams of the instance, as `/team` reads and changes them.
 ///
-/// The instance applies a change after the tick, and gives texts back without their
-/// colours. So the store keeps what it last wrote: in the same tick it stands for the
-/// instance's answer, so a function can add a team and then change it, and later it
-/// gives a text its colours back while the words are still the same.
+/// The instance applies a change after the tick. So the store keeps what it wrote in this
+/// tick, which stands for the instance's answer: a function can add a team and then
+/// change it.
 #[derive(Debug, Default)]
 pub struct TeamStore {
     written: BTreeMap<String, Written>,
@@ -62,22 +61,12 @@ impl TeamStore {
         let tick = ctx.tick();
         let mut teams: BTreeMap<String, Team> =
             ctx.instance_teams()?.into_iter().map(read).collect();
-        self.written
-            .retain(|_, written| written.team.is_some() || written.tick == tick);
+        self.written.retain(|_, written| written.tick == tick);
         for (name, written) in &self.written {
             match &written.team {
-                Some(team) if written.tick == tick => {
-                    teams.insert(name.clone(), team.clone());
-                }
-                None => {
-                    teams.remove(name);
-                }
-                Some(team) => {
-                    if let Some(now) = teams.get_mut(name) {
-                        recolor(now, team);
-                    }
-                }
-            }
+                Some(team) => teams.insert(name.clone(), team.clone()),
+                None => teams.remove(name),
+            };
         }
         Ok(teams)
     }
@@ -152,35 +141,8 @@ impl TeamStore {
 
 /// The team that the instance lists, with its name.
 fn read(info: TeamInfo) -> (String, Team) {
-    let team = Team {
-        title: Some(info.title),
-        prefix: info.prefix,
-        suffix: info.suffix,
-        color: info.color,
-        friendly_fire: info.friendly_fire,
-        see_invisible: info.see_invisible,
-        name_tags: info.name_tags,
-        collision: info.collision,
-    };
+    let team = info.team();
     (info.name, team)
-}
-
-/// Gives each text of `now` the style that it was written with, when its words are the same.
-fn recolor(now: &mut Team, written: &Team) {
-    let same = |now: &Text, was: &Text| now.plain_text() == was.plain_text();
-    if let (Some(now), Some(was)) = (&mut now.title, &written.title)
-        && same(now, was)
-    {
-        now.clone_from(was);
-    }
-    for (now, was) in [
-        (&mut now.prefix, &written.prefix),
-        (&mut now.suffix, &written.suffix),
-    ] {
-        if same(now, was) {
-            now.clone_from(was);
-        }
-    }
 }
 
 /// The team as vanilla names it in a message: its display name in brackets, in its colour.

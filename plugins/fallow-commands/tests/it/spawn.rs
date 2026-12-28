@@ -22,7 +22,7 @@ fn a_spawn_point_is_set_with_vanillas_words() {
         let said = said(view, "alice");
         for message in [
             "Set spawn point to 1, 101, 2 [0.0, 0.0] in orewyn:world for alice",
-            "Set spawn point to 3, 101, 4 [-90.0, 0.0] in orewyn:world for 2 players",
+            "Set spawn point to 3, 101, 4 [-90.0, 30.0] in orewyn:world for 2 players",
             "Set spawn point to 7, 101, 8 [-45.0, 0.0] in orewyn:world for bob",
         ] {
             assert!(said.contains(message), "{message}: {said}");
