@@ -513,6 +513,7 @@ request = [
     "host:players/change",
     "host:players/read",
     "host:players/state",
+    "host:progress/read",
     "host:progress/write",
     "host:rays/read",
     "host:recipes/read",
