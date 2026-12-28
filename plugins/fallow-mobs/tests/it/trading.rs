@@ -19,7 +19,9 @@ fn beside(data: &str) -> Scenario {
 
 /// Says `word` when the data of the villager holds `nbt`.
 fn when(nbt: &str, word: &str) -> String {
-    format!("execute if data entity @e[type=minecraft:villager,limit=1] {nbt} run say {word}")
+    format!(
+        "execute if data entity @e[type=minecraft:villager,limit=1] {nbt} run tellraw alice \"{word}\""
+    )
 }
 
 const FARMER: &str =
