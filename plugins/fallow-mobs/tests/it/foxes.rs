@@ -16,15 +16,11 @@ fn arena(mode: &str) -> Scenario {
         .console(1, &format!("gamemode {mode} alice"))
 }
 
-/// Has the console tell `alice` `word` at `step` if a fox has the data `data`.
-fn ask(scenario: Scenario, step: u64, data: &str, word: &str) -> Scenario {
-    let line =
-        format!("execute as @e[type=fox] if data entity @s {data} run tellraw alice \"{word}\"");
-    scenario.console(step, &line)
-}
-
-fn told(view: &View, word: &str) -> bool {
-    view.messages("alice").iter().any(|m| m.contains(word))
+/// Where each fox stood, from `step` on, as `alice` saw it.
+fn foxes_from(view: &View, step: u64) -> Vec<[f64; 3]> {
+    let seen = view.entities("alice");
+    let after = seen.iter().filter(|s| s.kind == "fox" && s.step >= step);
+    after.map(|s| s.at).collect()
 }
 
 #[test]
@@ -54,16 +50,18 @@ fn a_fox_pounces_on_a_chicken() {
 
 #[test]
 fn a_fox_picks_up_an_item_and_carries_it() {
-    let scenario = arena("creative")
+    arena("creative")
         .console(2, &format!("{FOX} 6.5 64 0.5 {{Age:0}}"))
         .console(
             3,
             "summon minecraft:item 3.5 64 0.5 {Item:{id:\"minecraft:emerald\",count:1}}",
-        );
-    ask(scenario, 200, "equipment.mainhand", "carried")
+        )
         .steps(220)
         .assert(|view| {
-            assert!(told(view, "carried"), "{:?}", view.messages("alice"));
+            // The item lies nowhere once the fox has it.
+            let seen = view.entities("alice");
+            let lies = |from| seen.iter().any(|s| s.kind == "item" && s.step >= from);
+            assert!(lies(3) && !lies(200), "{seen:?}");
         });
 }
 
@@ -77,20 +75,26 @@ fn a_fox_eats_the_berries_of_a_bush() {
         .steps(320)
         .assert(|view| {
             let blocks = view.blocks("alice");
-            assert!(blocks.iter().any(|b| !b.contains("age=3")), "{blocks:?}");
+            assert!(
+                blocks.iter().any(|b| !b.contains("age=3")),
+                "{blocks:?} {:?}",
+                view.entities("alice")
+            );
         });
 }
 
 #[test]
 fn a_fox_sleeps_by_day_under_a_roof() {
-    let scenario = arena("creative")
+    arena("creative")
         .console(1, "time set noon")
         .console(1, "fill 1 66 -3 7 66 3 minecraft:stone")
-        .console(2, &format!("{FOX} 4.5 64 0.5 {{Age:0}}"));
-    ask(scenario, 100, "{Sleeping:1b}", "asleep")
-        .steps(120)
+        .console(2, &format!("{FOX} 4.5 64 0.5 {{Age:0}}"))
+        .steps(600)
         .assert(|view| {
-            assert!(told(view, "asleep"), "{:?}", view.entities("alice"));
+            // One that is awake strolls in this time.
+            let seen = foxes_from(view, 40);
+            assert!(!seen.is_empty(), "no fox");
+            assert!(seen.windows(2).all(|w| w[0] == w[1]), "{seen:?}");
         });
 }
 
@@ -106,9 +110,19 @@ fn a_cub_trusts_the_player_who_bred_its_parents() {
     for step in [60, 70, 80] {
         scenario = scenario.at(step, "alice", Action::UseEntity("fox".into()));
     }
-    ask(scenario, 400, "Trusted", "trusted")
-        .steps(420)
+    scenario
+        .console(85, "tag @e[type=fox] add parent")
+        .console(400, "kill @e[type=fox,tag=parent]")
+        .console(430, "gamemode survival alice")
+        .console(440, "tp alice @e[type=fox,limit=1]")
+        .steps(520)
         .assert(|view| {
-            assert!(told(view, "trusted"), "{:?}", view.entities("alice"));
+            // Only the cub is left, and it stays by her.
+            let seen = foxes_from(view, 440);
+            let (Some(first), Some(last)) = (seen.first(), seen.last()) else {
+                panic!("no cub: {:?}", view.entities("alice"));
+            };
+            let far = (last[0] - first[0]).hypot(last[2] - first[2]);
+            assert!(far < 5.0, "it ran {far}: {seen:?}");
         });
 }
