@@ -30,13 +30,17 @@ fn a_stray_cat_appears_in_a_village_with_beds() {
 
 #[test]
 fn an_ocelot_appears_in_a_jungle() {
+    // Far from the spawn point and high above the floor, so that every block of it is far
+    // enough for a mob to appear. The harness loads 2 chunks around a player, and `fill`
+    // refuses chunks that are not loaded.
     arena()
         // `/fillbiome` is a command of the part `fallow-commands`.
         .sibling("fallow-commands")
-        .console(1, "gamerule max_block_modifications 1000000")
-        .console(2, "fillbiome -48 60 -48 47 67 47 minecraft:jungle")
-        .console(2, "fill -48 63 -48 47 63 47 minecraft:grass_block")
-        .steps(4_000)
+        .console(2, "tp alice 200.5 100 200.5")
+        .console(100, "gamerule max_block_modifications 1000000")
+        .console(100, "fillbiome 160 60 160 239 67 239 minecraft:jungle")
+        .console(100, "fill 160 63 160 239 63 239 minecraft:grass_block")
+        .steps(5_000)
         .assert(|view| {
             let seen = view.entities("alice");
             assert!(seen.iter().any(|s| s.kind == "ocelot"), "{seen:?}");
