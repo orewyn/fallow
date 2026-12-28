@@ -10,16 +10,21 @@
 
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    Clash, Foe, Kind, call_packs, mob_types, morning_gifts, spawn_lists, take_sides,
+    EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists, take_sides,
 };
-use fallow_nearby::feet;
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
+use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
+
+/// The foes of the owners of pets.
+#[path = "plugin/sides.rs"]
+mod sides;
+use sides::Sides;
 
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
@@ -38,19 +43,18 @@ pub(crate) struct Mobs {
     /// The beds that players got up from in the morning, until a batch has them.
     woken: Vec<[i32; 3]>,
     /// The hits of and on players since the last batch.
-    clashes: Vec<Clash>,
+    sides: Sides,
     /// Counts the mornings' gifts apart.
     calls: u64,
     hives: Hives,
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
+    strays: Strays,
 }
 
 /// The most beds that wait for a batch of their world.
 const MOST_WOKEN: usize = 64;
-/// The most hits that wait for one.
-const MOST_CLASHES: usize = 64;
 
 #[orewyn::handlers(id = "fallow:mobs")]
 impl Mobs {
@@ -63,22 +67,12 @@ impl Mobs {
 
     #[orewyn::react("orewyn:world/entity-damage")]
     fn hit_a_mob(&mut self, ctx: &mut Ctx, hit: &Reaction<EntityDamage>) {
-        let foe = Foe::Mob(hit.event.entity.uuid);
-        self.clash(ctx, hit.event.attacker, foe);
+        self.sides.hit_a_mob(ctx, hit.event);
     }
 
     #[orewyn::react("orewyn:player/damage")]
     fn hit_a_player(&mut self, ctx: &mut Ctx, hit: &Reaction<PlayerDamage>) {
-        let victim = hit.event.player;
-        let Some(attacker) = hit.event.attacker.filter(|&a| a != victim) else {
-            return;
-        };
-        for (owner, other) in [(attacker, victim), (victim, attacker)] {
-            if let Some(at) = feet(ctx, other) {
-                let foe = Foe::Player([at.x, at.y, at.z]);
-                self.clash(ctx, Some(owner), foe);
-            }
-        }
+        self.sides.hit_a_player(ctx, hit.event);
     }
 
     #[orewyn::start]
@@ -89,13 +83,32 @@ impl Mobs {
         if self.keeps_hives {
             ctx.every("hives", 1)?;
         }
+        ctx.every("strays", EVERY)?;
         Ok(())
     }
 
     #[orewyn::timer]
-    fn tick_hives(&mut self, ctx: &mut Ctx, _name: &str) {
-        if let Err(e) = self.hives.tick(ctx) {
+    fn tick(&mut self, ctx: &mut Ctx, name: &str) {
+        if name == "strays" {
+            if let Err(e) = self.strays.try_one(ctx) {
+                ctx.warn(format!("could not try a stray cat: {e}"));
+            }
+        } else if let Err(e) = self.hives.tick(ctx) {
             ctx.warn(format!("could not run the hives: {e}"));
+        }
+    }
+
+    #[orewyn::points_found]
+    fn beds(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<BlockPos>>) {
+        if let Err(e) = self.strays.beds(ctx, reply) {
+            ctx.warn(format!("could not count the cats: {e}"));
+        }
+    }
+
+    #[orewyn::command_ran]
+    fn cats_counted(&mut self, ctx: &mut Ctx, ran: &Ran) {
+        if let Err(e) = self.strays.counted(ctx, ran) {
+            ctx.warn(format!("could not summon a stray cat: {e}"));
         }
     }
 
@@ -142,19 +155,6 @@ impl Mobs {
     }
 }
 
-impl Mobs {
-    /// Keeps what `owner` is at odds with for the next batch.
-    fn clash(&mut self, ctx: &mut Ctx, owner: Option<PlayerHandle>, foe: Foe) {
-        if self.clashes.len() >= MOST_CLASHES {
-            return;
-        }
-        if let Some(at) = owner.and_then(|player| feet(ctx, player)) {
-            let owner = [at.x, at.y, at.z];
-            self.clashes.push(Clash { owner, foe });
-        }
-    }
-}
-
 #[orewyn::provides("orewyn:mobs/api@0.1")]
 #[allow(
     clippy::unused_self,
@@ -163,7 +163,8 @@ impl Mobs {
     reason = "the contract gives the signatures, and the macro calls them"
 )]
 impl Mobs {
-    fn types(&mut self, ctx: &mut Ctx, _world: Handle) -> Result<Vec<u8>, String> {
+    fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
+        self.strays.runs(world.slot, world.generation);
         let on = ctx.running_plugins();
         let is_on = |name: &str| {
             on.iter()
@@ -179,7 +180,7 @@ impl Mobs {
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
-        take_sides(&mut batch, &core::mem::take(&mut self.clashes));
+        take_sides(&mut batch, &self.sides.take());
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {

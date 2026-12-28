@@ -71,17 +71,33 @@ fn files(folder: &str) -> Vec<(String, Value)> {
     entries.filter_map(|e| read(e.path())).collect()
 }
 
-/// The lists of the data: every one of a biome but the monsters, and of a structure every
-/// category, its monsters emptied.
+/// The monsters of a biome that lists the ocelot: the ocelot, and the share of the others
+/// under no type.
+fn ocelots(mobs: &[Value]) -> Option<Vec<(String, u64, u64, u64)>> {
+    let ocelot = mobs.iter().map(entry).find(|m| m.0 == "ocelot")?;
+    let others = mobs.iter().map(|m| entry(m).1).sum::<u64>() - ocelot.1;
+    Some([ocelot, (String::new(), others, 1, 1)].into())
+}
+
+/// The lists of the data: every one of a biome but the monsters, of those the ocelot alone,
+/// and of a structure every category, its monsters emptied.
 fn vanilla() -> Lists {
     let mut lists = Lists::new();
     for (biome, json) in files("biome") {
         let spawns = &json["attributes"]["minecraft:gameplay/natural_mob_spawns"]["argument"];
         for category in EVERY_CATEGORY {
             let mobs = spawns["spawns_by_category"][category.name()].as_array();
-            if let Some(mobs) = mobs.filter(|m| !m.is_empty() && category != Category::Monster) {
+            let Some(mobs) = mobs.filter(|m| !m.is_empty()) else {
+                continue;
+            };
+            let listed = if category == Category::Monster {
+                ocelots(mobs)
+            } else {
+                Some(mobs.iter().map(entry).collect())
+            };
+            if let Some(listed) = listed {
                 let key = (format!("biome minecraft:{biome}"), category.name(), false);
-                lists.insert(key, mobs.iter().map(entry).collect());
+                lists.insert(key, listed);
             }
         }
     }
