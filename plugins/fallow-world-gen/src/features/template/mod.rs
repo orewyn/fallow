@@ -106,14 +106,22 @@ impl Template {
             }
             read => read?,
         };
+        Self::parse(lib, &json)
+    }
+
+    /// Reads the JSON of a template.
+    ///
+    /// # Errors
+    /// When it is malformed.
+    pub(super) fn parse(lib: &Library, json: &Value) -> Result<Self, DataError> {
         let palettes = match json["palettes"].as_array() {
-            Some(many) => many.iter().map(|p| blocks(lib, &json, p)).collect(),
-            None => blocks(lib, &json, &json["palette"]).map(|b| vec![b]),
+            Some(many) => many.iter().map(|p| blocks(lib, json, p)).collect(),
+            None => blocks(lib, json, &json["palette"]).map(|b| vec![b]),
         }?;
         Ok(Self {
             size: triple(&json["size"])?,
             palettes,
-            entities: placed_entities::parse(&json)?,
+            entities: placed_entities::parse(json)?,
         })
     }
 

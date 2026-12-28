@@ -38,6 +38,7 @@ orewyn::export!(
     plugin::LootCommand,
     plugin::MeCommand,
     plugin::MsgCommand,
+    plugin::PlaceCommand,
     plugin::PlaySoundCommand,
     plugin::RandomCommand,
     plugin::RotateCommand,
@@ -74,6 +75,7 @@ mod item;
 mod kept;
 mod loaded;
 mod loot;
+mod place;
 mod random;
 mod rotate;
 mod sound;
@@ -103,6 +105,7 @@ pub use harm::{DamageFrom, damage, kill};
 pub use item::{ItemChange, ItemJob, ItemPlace, ItemRequest, ItemSlots, ItemSpread};
 pub use kept::kept_world;
 pub use loot::{LootJob, LootRequest, LootSource, LootTarget};
+pub use place::{Placing, place};
 pub use random::{RandomRange, Seeding, Sequences};
 pub use rotate::{Turn, rotate};
 pub use sound::{PlayedSound, play_to, stop_for};

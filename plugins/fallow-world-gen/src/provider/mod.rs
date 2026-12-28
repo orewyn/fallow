@@ -30,6 +30,8 @@ use alloc::sync::Arc;
 use orewyn::chunks::{BiomeRegistry, BlockRegistry, Preset};
 
 use crate::blending::OldTerrain;
+use orewyn::chunks::Dimension;
+
 use crate::features::FeatureWorld;
 use crate::stem::Stem;
 use crate::structure::{Catalog, WorldStructures};
@@ -103,6 +105,11 @@ impl VanillaGenerator {
             blended: Mutex::default(),
             old: None,
         }
+    }
+
+    /// The data folder and the extent of the dimension.
+    pub(crate) fn data(&self) -> (PathBuf, Dimension) {
+        (self.dir.clone(), self.stem.dimension)
     }
 
     fn with_terrain<T>(
