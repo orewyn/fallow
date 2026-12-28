@@ -2,7 +2,6 @@
 
 use alloc::sync::Arc;
 
-use fallow_world_gen::biome::BiomeTemperature;
 use orewyn::blocks::Level;
 use orewyn::chunks::ticks::TickRandom;
 use orewyn::prelude::*;
@@ -46,7 +45,7 @@ impl Growth {
         if self.data.is_none() {
             match Data::load() {
                 Ok(mut data) => {
-                    climates(ctx, &mut data);
+                    data.set_climates(&fallow_blocks::climates(ctx));
                     let trees = Trees(Arc::clone(&data.lib));
                     self.data = Some((data, trees));
                 }
@@ -82,21 +81,4 @@ impl Growth {
         apply(ctx, level, reaction);
         true
     }
-}
-
-/// Reads rain and humidity by the host's biome IDs, and keeps what the data files gave where it
-/// names none.
-fn climates(ctx: &mut Ctx, data: &mut Data) {
-    let rows = fallow_blocks::climates(ctx);
-    if rows.is_empty() {
-        return;
-    }
-    data.climates = rows
-        .iter()
-        .map(|c| {
-            c.precipitation
-                .then(|| BiomeTemperature::new(c.temperature, c.frozen))
-        })
-        .collect();
-    data.humid = rows.iter().map(|c| c.increased_fire_burnout).collect();
 }
