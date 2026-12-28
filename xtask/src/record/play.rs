@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use anyhow::{Context, Result, bail};
 use serde_json::Value;
 
-use super::containers::{Held, held, optional_positions};
+use super::containers::{Held, held};
 use super::region::{Defaults, World};
 use super::server::Server;
 
@@ -61,7 +61,11 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
     }
     let mut run = Run { server, defaults };
     let mut now = read(&mut run, area)?;
-    let containers = optional_positions(case, "containers")?;
+    // A case may leave its containers out.
+    let containers: Vec<Pos> = match case.get("containers") {
+        Some(list) => serde_json::from_value(list.clone())?,
+        None => Vec::new(),
+    };
     let mut seen = Vec::new();
     let mut items = Vec::new();
     for step in steps {
