@@ -1,6 +1,6 @@
 # The checks of a pull request, of the merge queue, and of main after each merge.
-# Lint and the tests of the change decide whether a pull request can merge, and
-# run again on each group of a merge queue. Every test runs once a
+# A pull request runs Lint and the tests of its change, and each group of the
+# merge queue runs Lint and every test. Every test also runs once a
 # night, and when someone starts the workflow by hand.
 # Who can start a run, and why the workflow is built as it is:
 # docs/guides/github-actions.md.
@@ -218,10 +218,10 @@ jobs:
           key: ${{ steps.built.outputs.cache-primary-key }}
           path: ${{ env.BUILT_PATHS }}
 
-  # Builds the tests once, for the shards: in pull requests and the merge queue
-  # those that the change can break, and at night all of them. Tests that take
-  # less than two minutes together run here. On main it only builds, for the
-  # queue to start from.
+  # Builds the tests once, for the shards: in pull requests those that the change
+  # can break, in the merge queue and at night all of them. Tests that take less
+  # than two minutes together run here. On main it only builds, for the pull
+  # requests and the queue to start from.
   build:
     name: Build the tests
     needs: gate
@@ -273,7 +273,7 @@ jobs:
         if: github.event_name != 'push'
         run: |
           scope=()
-          case "$GITHUB_EVENT_NAME" in pull_request | merge_group) scope=(--changed) ;; esac
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then scope=(--changed); fi
           cargo xtask shards "${scope[@]}" --out shards
           echo "shards=$(cat shards/matrix)" >> "$GITHUB_OUTPUT"
       # Anyone can download an artifact, so none holds Mojang's data.

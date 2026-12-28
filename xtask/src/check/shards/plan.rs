@@ -13,9 +13,9 @@ const SHARD: u64 = 5 * 60 * 1000;
 /// Tests that take less run on the runner that built them: another one would
 /// still be starting.
 const HERE: u64 = 2 * 60 * 1000;
-/// The queue builds five groups at once, and the account has 60 runners, which
-/// orewyn/orewyn shares. This leaves some for pull requests and other jobs.
-const MOST: u64 = 8;
+/// Every group of the merge queue runs every test. More shards than this would
+/// mostly wait for runners: the account has 60, shared with orewyn/orewyn.
+const MOST: u64 = 16;
 
 /// One test, and the milliseconds that it is expected to take.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -108,10 +108,10 @@ mod tests {
     }
 
     #[test]
-    fn a_shard_takes_five_minutes_until_there_are_eight() {
+    fn a_shard_takes_five_minutes_until_there_are_sixteen() {
         assert_eq!(shards(many(60, 10)).len(), 1);
         assert_eq!(shards(many(300, 10)).len(), 3);
-        assert_eq!(shards(many(3000, 10)).len(), 8);
+        assert_eq!(shards(many(3000, 10)).len(), 16);
     }
 
     #[test]

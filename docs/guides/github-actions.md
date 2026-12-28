@@ -1,10 +1,10 @@
 # GitHub Actions
 
-Pull requests, a merge queue and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. [`codeql.yml`](../../.github/workflows/codeql.yml) looks each day for security flaws in the code of main. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md), [ADR-0020](../adr/ADR-0020-only-the-tests-of-the-change-block-a-merge.md), [ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md) and [ADR-0044](../adr/ADR-0044-the-queue-runs-every-test-a-change-can-break.md).
+Pull requests, a merge queue and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. [`codeql.yml`](../../.github/workflows/codeql.yml) looks each day for security flaws in the code of main. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md), [ADR-0020](../adr/ADR-0020-only-the-tests-of-the-change-block-a-merge.md), [ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md) and [ADR-0044](../adr/ADR-0044-the-queue-runs-every-test-in-shards.md).
 
 ## The merge queue
 
-A public repository can require GitHub's merge queue for `main` (step 7 below). The queue puts each pull request on top of main and of those ahead of it, runs `check.yml` again for the event `merge_group`, and merges when `Result` passes there. A pull request runs the lints and [the tests of its change](#which-tests-run), and its group in the queue runs them again, on what will merge. The first failure in the queue ends the run, so it shows that failure and may show no other. A failing `Result` takes the pull request out of the queue. `gh api repos/{owner}/{repo}/issues/<number>/timeline` then lists the event `removed_from_merge_queue`.
+A public repository can require GitHub's merge queue for `main` (step 7 below). The queue puts each pull request on top of main and of those ahead of it, runs `check.yml` again for the event `merge_group`, and merges when `Result` passes there. A pull request runs the lints and [the tests of its change](#which-tests-run), and its group in the queue runs every test, on what will merge. The first failure in the queue ends the run, so it shows that failure and may show no other. A failing `Result` takes the pull request out of the queue. `gh api repos/{owner}/{repo}/issues/<number>/timeline` then lists the event `removed_from_merge_queue`.
 
 `cargo xtask merge` sees the queue in the rules of main. It adds the pull request to the queue, or turns on auto-merge while the checks still run. Without a queue it squash merges at once.
 
@@ -14,11 +14,11 @@ A public repository can require GitHub's merge queue for `main` (step 7 below). 
 |---|---|
 | Gate | Refuses a pull request from a fork, a draft or one that conflicts with main, and decides whether the change needs tests: a change to documents that no test reads does not |
 | Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
-| Build the tests | `cargo xtask shards --changed`: builds the plugins and [the tests of the change](#which-tests-run), and splits them into [shards](#the-shards). At night it takes every test. On main it only builds, for the queue to start from |
+| Build the tests | `cargo xtask shards`: builds the plugins and the tests, and splits them into [shards](#the-shards). A pull request takes [the tests of its change](#which-tests-run), the merge queue and the night every test. On main it only builds, for the queue to start from |
 | Tests (n of m) | One shard |
 | Stop a run that cannot merge | In a pull request and in the merge queue, when Lint failed: cancels the run |
 | End replaced queue runs | In the merge queue and on main: cancels every `merge_group` run whose queue branch is gone. GitHub leaves such a run going when the queue replaces its group, and it holds runners that pull requests wait for ([ADR-0041](../adr/ADR-0041-the-check-ends-replaced-queue-runs.md)) |
-| Result | Passes when Lint and the tests of the change passed. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
+| Result | Passes when Lint and the tests passed. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
 
 A merge of documents that no test reads starts no job on main but Gate.
 
@@ -26,7 +26,7 @@ Every test runs once a night on main, also without a new commit, and when someon
 
 ## Which tests run
 
-`xtask` reads them from the change and the code ([`impact.rs`](../../xtask/src/check/impact.rs)):
+In a pull request, `xtask` reads them from the change and the code ([`impact.rs`](../../xtask/src/check/impact.rs)):
 
 | Changed | Tests that run |
 |---|---|
@@ -38,7 +38,7 @@ Every test runs once a night on main, also without a new commit, and when someon
 
 ## The shards
 
-`cargo xtask shards` lists the selected tests and gives each the time in `.config/test-times.toml`. Tests that take less than two minutes together run in the job that built them. More are split into one shard for each five minutes, eight at most, longest test first ([`plan.rs`](../../xtask/src/check/shards/plan.rs)). [`run-shard.sh`](../../.github/scripts/run-shard.sh) runs one from the built tests, without compiling.
+`cargo xtask shards` lists the selected tests and gives each the time in `.config/test-times.toml`. Tests that take less than two minutes together run in the job that built them. More are split into one shard for each five minutes, sixteen at most, longest test first ([`plan.rs`](../../xtask/src/check/shards/plan.rs)). [`run-shard.sh`](../../.github/scripts/run-shard.sh) runs one from the built tests, without compiling.
 
 In the merge queue the first failed test ends its shard and the other shards. In a pull request and at night every test runs.
 
