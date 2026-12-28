@@ -1,6 +1,6 @@
 //! What the plugin reads of the extracted data.
 
-use fallow_crafting::{Brewing, Enchanting, Registry, Smelting, Smithing};
+use fallow_crafting::{Brewing, Enchanting, Smelting, Smithing};
 use orewyn::prelude::*;
 use orewyn::vanilla_data;
 
@@ -77,12 +77,7 @@ pub(super) fn recipes() -> Result<(Smelting, Smithing), Error> {
 fn tags(table: &mut Enchanting) -> Result<(), Error> {
     while let Some((registry, tag)) = table.missing_tag() {
         let tag = String::from(tag);
-        let folder = match registry {
-            Registry::Block => "block",
-            Registry::Enchantment => "enchantment",
-            Registry::Item => "item",
-        };
-        let file = tag_file(folder, &tag)?;
+        let file = tag_file(registry.folder(), &tag)?;
         table
             .add_tag(registry, &tag, &file)
             .map_err(|e| bad(&tag, &e))?;
@@ -111,40 +106,32 @@ pub(super) fn enchantments() -> Result<Enchanting, Error> {
     Ok(table)
 }
 
-/// The report of `item`; `None` for an item that vanilla does not have.
-fn report(item: &str) -> Option<Result<Vec<u8>, Error>> {
-    let name = item.strip_prefix("minecraft:")?;
-    let path = alloc::format!("{ITEMS}/{name}.json");
-    Some(vanilla_data::read(&path))
+/// Gives `add` the report of `item`; nothing for an item that vanilla does not have.
+fn read_report(ctx: &mut Ctx, item: &str, add: impl FnOnce(Vec<u8>) -> Result<(), Error>) {
+    let Some(name) = item.strip_prefix("minecraft:") else {
+        return;
+    };
+    let file = vanilla_data::read(&alloc::format!("{ITEMS}/{name}.json"));
+    if let Err(why) = file.and_then(add) {
+        ctx.warn(why.message());
+    }
 }
 
 /// Reads the report of `item` the first time it is on a table or an anvil.
 pub(super) fn learn(ctx: &mut Ctx, table: &mut Enchanting, item: &str) {
-    if table.has_item(item) {
-        return;
-    }
-    let Some(file) = report(item) else {
-        return;
-    };
-    let added = file.and_then(|file| {
-        table.add_item(item, &file).map_err(|e| bad(item, &e))?;
-        tags(table)
-    });
-    if let Err(why) = added {
-        ctx.warn(why.message());
+    if !table.has_item(item) {
+        read_report(ctx, item, |file| {
+            table.add_item(item, &file).map_err(|e| bad(item, &e))?;
+            tags(table)
+        });
     }
 }
 
 /// Reads the report of `item` the first time it is added at a smithing table.
 pub(super) fn learn_material(ctx: &mut Ctx, table: &mut Smithing, item: &str) {
-    if table.has_item(item) {
-        return;
-    }
-    let Some(file) = report(item) else {
-        return;
-    };
-    let added = file.and_then(|file| table.add_item(item, &file).map_err(|e| bad(item, &e)));
-    if let Err(why) = added {
-        ctx.warn(why.message());
+    if !table.has_item(item) {
+        read_report(ctx, item, |file| {
+            table.add_item(item, &file).map_err(|e| bad(item, &e))
+        });
     }
 }
