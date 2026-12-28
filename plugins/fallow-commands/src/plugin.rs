@@ -26,6 +26,8 @@ mod rotate;
 mod spawn;
 #[path = "plugin/talk.rs"]
 mod talk;
+#[path = "plugin/team.rs"]
+mod team;
 #[path = "plugin/teleport.rs"]
 mod teleport;
 #[path = "plugin/tick.rs"]
@@ -157,6 +159,7 @@ pub(crate) use random::RandomCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
+pub(crate) use team::{TeamCommand, TeamMsgCommand};
 pub(crate) use teleport::TeleportCommand;
 pub(crate) use tick::TickCommand;
 pub(crate) use time::{SeedCommand, TimeCommand};

@@ -38,6 +38,8 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/random` | `/random value\|roll <range> [sequence]`, `/random reset <sequence\|*> [seed] [includeWorldSeed] [includeSequenceId]` |
 | `fallow:commands/playsound` | `/playsound <sound> [source] [players] [position] [volume] [pitch]` |
 | `fallow:commands/stopsound` | `/stopsound <players> [source] [sound]` |
+| `fallow:commands/team` | `/team add\|remove\|empty\|join\|leave\|list\|modify` |
+| `fallow:commands/teammsg` | `/teammsg`, `/tm <message>` |
 | `fallow:commands/teleport` | `/teleport`, `/tp` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
@@ -78,6 +80,10 @@ The world must be an Anvil world that is not read-only, else the sequences go wh
 
 A plugin that links the library keeps sequences of its own with `Sequences::load` and `Sequences::save` under its own key.
 
+## Teams
+
+The teams are those of the instance, so `@a[team=red]` selects their members and members without friendly fire cannot hurt each other. The plugin keeps no second board. It remembers only what it last wrote: commands of one function see each other, and a team keeps the colours of its prefix, suffix and display name when you change another option.
+
 ## Differences
 
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
@@ -106,6 +112,12 @@ A plugin that links the library keeps sequences of its own with `Sequences::load
 - `/clone` does not copy the block ticks that still wait, such as that of a repeater on its way ([orewyn#2086](https://github.com/orewyn/orewyn/issues/2086)). It writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
 
 - `/msg` reaches players of this instance only.
+
+- The instance does not save teams, so they are gone after it stops ([orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).
+- `/team join` and `/team leave` take players who are online and entities, not other names.
+- `/team modify` has no `deathMessageVisibility`, and the client does not complete its options and values ([orewyn#2397](https://github.com/orewyn/orewyn/issues/2397)).
+- `/team list` and `/team empty` see a `join` or `leave` only from the next tick.
+- After a change from another plugin or a restart of this one, a change with `/team modify` drops the colours of the other texts of that team ([orewyn#2395](https://github.com/orewyn/orewyn/issues/2395)).
 
 - `/tick query` has no percentiles of the tick time.
 
