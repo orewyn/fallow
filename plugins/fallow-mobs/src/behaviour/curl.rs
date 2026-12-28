@@ -136,7 +136,6 @@ impl Mind {
                 ..Drive::default()
             },
             mate: None,
-            baby: None,
             lays: self.shed(senses),
             hop: None,
             teleport: None,
@@ -144,6 +143,7 @@ impl Mind {
             gathered: false,
             graze: None,
             door: None,
+            baby: None,
             target: MobTarget::Keep,
             attack: None,
             jet: None,
