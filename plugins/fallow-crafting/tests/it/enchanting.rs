@@ -3,42 +3,11 @@
 
 #![allow(clippy::unwrap_used, clippy::panic, reason = "a test fails loudly")]
 
-use crate::data::{data, read};
+use crate::rules::anvil as table;
 
-use fallow_crafting::{Enchanting, Registry};
 use orewyn::blocks::EnchantOffer;
 use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::items::Item;
-
-/// The table as the plugin fills it, with `items`.
-fn table(items: &[&str]) -> Enchanting {
-    let mut table = Enchanting::default();
-    let folder = data().join("data/minecraft/enchantment");
-    for file in std::fs::read_dir(folder).unwrap() {
-        let file = file.unwrap().path();
-        let id = format!("minecraft:{}", file.file_stem().unwrap().to_string_lossy());
-        table
-            .add_enchantment(&id, &std::fs::read(&file).unwrap())
-            .unwrap();
-    }
-    while let Some((registry, tag)) = table.missing_tag() {
-        let tag = tag.to_owned();
-        let folder = match registry {
-            Registry::Block => "block",
-            Registry::Enchantment => "enchantment",
-            Registry::Item => "item",
-        };
-        let name = tag.trim_start_matches("#minecraft:");
-        let file = read(&format!("data/minecraft/tags/{folder}/{name}.json"));
-        table.add_tag(registry, &tag, &file).unwrap();
-    }
-    for item in items {
-        let name = item.trim_start_matches("minecraft:");
-        let report = read(&format!("reports/items/{name}.json"));
-        table.add_item(item, &report).unwrap();
-    }
-    table
-}
 
 /// A button as `level:enchantment=level,...`.
 fn shown(offer: Option<&EnchantOffer>) -> String {
