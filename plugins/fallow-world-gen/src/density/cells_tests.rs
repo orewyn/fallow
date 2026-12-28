@@ -74,7 +74,17 @@ fn an_addition_reaches_every_block() {
     let mut all = vec![0.0; volume.size()];
     sampler.sample_volume(&mut all, &volume);
     let add = |x: i32, y: i32, z: i32| java::i2f(x + y + z) * 1.0e-3;
-    let cells = CellDensity::sample(&sampler, &volume, 80, Some(&add));
+    let add_all = |cell: &Volume, values: &mut [f32]| {
+        for x in 0..cell.size_x {
+            for z in 0..cell.size_z {
+                for y in 0..cell.size_y {
+                    let i = (x * cell.size_z + z) * cell.size_y + y;
+                    values[i] += add(cell.block_x(x), cell.block_y(y), cell.block_z(z));
+                }
+            }
+        }
+    };
+    let cells = CellDensity::sample(&sampler, &volume, 80, Some(&add_all));
     for x in 0..volume.size_x {
         for z in 0..volume.size_z {
             for (y, found) in cells.column(x, z, volume.size_y) {

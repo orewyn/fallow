@@ -55,6 +55,26 @@ fn a_filled_section_has_the_biome_of_every_block() {
     }
 }
 
+#[test]
+fn a_section_of_one_biome_around_has_that_value_in_every_block() {
+    // Two biomes, one above the other.
+    let names: [Arc<str>; 2] = [Arc::from("low"), Arc::from("high")];
+    let biomes = ChunkBiomes::new((0, 0), (-64, 384), obfuscate_seed(7), |_, qy, _| {
+        Arc::clone(&names[usize::from(qy >= 10)])
+    });
+    let mut whole = 0;
+    for y0 in (-64..320).step_by(16) {
+        let Some(value) = biomes.section_value(y0, &[1_u32, 2]) else {
+            continue;
+        };
+        let mut out = vec![0; 4096];
+        biomes.fill_section(y0, &[1, 2], &mut out);
+        assert!(out.iter().all(|&v| v == value), "section at {y0}");
+        whole += 1;
+    }
+    assert_eq!(whole, 23, "all but the section by the border");
+}
+
 /// A chunk is kept for long, and most have one biome, which needs no jitters.
 #[test]
 fn only_a_chunk_of_more_than_one_biome_holds_jitters() {

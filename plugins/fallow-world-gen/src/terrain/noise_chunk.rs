@@ -2,6 +2,7 @@
 
 use super::aquifer::Aquifer;
 use super::column::{Cell, NoiseColumn};
+use crate::density::Addition;
 use crate::density::{Bounds, CellDensity, Density, Sampled, Sampler};
 use crate::math::java;
 use crate::structure::Beardifier;
@@ -140,8 +141,9 @@ fn sample_density(
         size_y: height,
         ..*volume
     };
-    let add = beard.map(|beard| move |x, y, z| beard.sample(x, y, z));
-    let add: Option<&dyn Fn(i32, i32, i32) -> f32> = match &add {
+    let add =
+        beard.map(|beard| move |cell: &Volume, values: &mut [f32]| beard.add_to(cell, values));
+    let add: Option<&Addition> = match &add {
         Some(add) => Some(add),
         None => None,
     };

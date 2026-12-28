@@ -7,6 +7,10 @@ use super::sampler::Sampler;
 use crate::volume::Volume;
 use alloc::vec::Vec;
 
+/// What is added to the densities of a volume: it adds to the values of its blocks, in
+/// the order `x`, then `z`, then `y`.
+pub(crate) type Addition<'a> = dyn Fn(&Volume, &mut [f32]) + 'a;
+
 /// What is known about one block.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Density {
@@ -43,7 +47,7 @@ impl CellDensity {
         sampler: &Sampler,
         volume: &Volume,
         sign_only_above_y: i32,
-        add: Option<&dyn Fn(i32, i32, i32) -> f32>,
+        add: Option<&Addition>,
     ) -> Self {
         Self::sample_from(sampler, volume, sign_only_above_y, add, Sampled::default())
     }
@@ -54,7 +58,7 @@ impl CellDensity {
         sampler: &Sampler,
         volume: &Volume,
         sign_only_above_y: i32,
-        add: Option<&dyn Fn(i32, i32, i32) -> f32>,
+        add: Option<&Addition>,
         held: Sampled,
     ) -> Self {
         let size = super::cell_volume::cell_size(&sampler.graph, sampler.root);
@@ -103,7 +107,7 @@ impl CellDensity {
         root: usize,
         cell: &Volume,
         sign_only_above_y: i32,
-        add: Option<&dyn Fn(i32, i32, i32) -> f32>,
+        add: Option<&Addition>,
     ) -> Cell {
         if add.is_none() {
             let bounds = eval.bounds(root);
@@ -117,15 +121,7 @@ impl CellDensity {
         let start = self.values.len();
         self.values.extend_from_slice(eval.values(root));
         if let Some(add) = add {
-            let mut i = start;
-            for x in 0..cell.size_x {
-                for z in 0..cell.size_z {
-                    for y in 0..cell.size_y {
-                        self.values[i] += add(cell.block_x(x), cell.block_y(y), cell.block_z(z));
-                        i += 1;
-                    }
-                }
-            }
+            add(cell, &mut self.values[start..]);
         }
         Cell::Values(start)
     }

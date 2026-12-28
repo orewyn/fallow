@@ -100,6 +100,14 @@ fn mixed_biomes(
     for section in &mut chunk.sections {
         let y0 = section_y;
         section_y += 16;
+        // One biome all around the section: no block needs the search for its nearest.
+        if let Some(id) = biomes.section_value(y0, &noise_ids) {
+            if id == UNKNOWN {
+                return Err(unknown_biome(biomes, registry));
+            }
+            section.biomes = PalettedContainer::filled(section.biomes.strategy(), id);
+            continue;
+        }
         if biomes.covers(y0) {
             biomes.fill_section(y0, &noise_ids, &mut ids);
         } else {

@@ -1,8 +1,13 @@
 //! `Beardifier`: what the pieces of nearby structures add to the terrain density.
 
-use crate::math::Float as _;
+mod kernel;
+#[cfg(test)]
+mod tests;
+
+use self::kernel::{KERNEL, REACH, THIN, bury, index, slope};
+
 use crate::math::java;
-use crate::sync::LazyLock;
+use crate::volume::Volume;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
@@ -10,29 +15,6 @@ use super::data::{Adaptation, Catalog};
 use super::geom::BBox;
 use super::jigsaw::Junction;
 use super::world::Start;
-
-/// The reach of a beard around a piece, in blocks.
-const REACH: i32 = 12;
-/// The side of the kernel.
-const SIDE: usize = 24;
-
-/// `BEARD_KERNEL`, indexed `z * 576 + x * 24 + y`.
-static KERNEL: LazyLock<Vec<f32>> = LazyLock::new(|| {
-    let at = |i: usize| f64::from(java::count(i % SIDE) - REACH);
-    let entry = |i: usize| {
-        let (x, y, z) = (at(i / SIDE), at(i) + 0.5, at(i / (SIDE * SIDE)));
-        let distance = x * x + y * y + z * z;
-        java::d2f(core::f64::consts::E.powf(-distance / 16.0))
-    };
-    (0..SIDE * SIDE * SIDE).map(entry).collect()
-});
-
-/// The terrain adaptation with the Y offset as height above ground, indexed as [`KERNEL`].
-static THIN: LazyLock<Vec<f32>> = LazyLock::new(|| {
-    let at = |i: usize| java::count(i % SIDE) - REACH;
-    let entry = |(i, w): (usize, &f32)| slope(at(i / SIDE), at(i / (SIDE * SIDE)), at(i)) * *w;
-    KERNEL.iter().enumerate().map(entry).collect()
-});
 
 /// A piece that shapes the terrain.
 #[derive(Clone, Copy, Debug)]
@@ -45,7 +27,10 @@ pub struct Rigid {
     pub ground_level_delta: i32,
 }
 
-/// A piece with what [`Beardifier::sample`] needs of it for every block.
+/// The blocks of a column that are summed at once.
+const RUN: usize = 16;
+
+/// A piece with what [`Beardifier::add_to`] needs of it for every block.
 #[derive(Debug)]
 struct Shape {
     rigid: Rigid,
@@ -114,37 +99,6 @@ pub struct Beardifier {
     live: BBox,
     kernel: &'static [f32],
     thin: &'static [f32],
-}
-
-/// A fast approximation of the inverse square root.
-fn fast_inverse_sqrt(x: f64) -> f64 {
-    let half = 0.5 * x;
-    let bits = 6_910_469_410_427_058_090_i64 - (x.to_bits().cast_signed() >> 1);
-    let guess = f64::from_bits(bits.cast_unsigned());
-    guess * (1.5 - half * guess * guess)
-}
-
-fn bury(dx: f32, dy: f32, dz: f32) -> f32 {
-    let distance = dx * dx + dy * dy + dz * dz;
-    if distance >= 36.0 {
-        0.0
-    } else {
-        1.0 - java::d2f(f64::from(distance).sqrt()) / 6.0
-    }
-}
-
-/// The factor put on the kernel.
-fn slope(dx: i32, dz: i32, to_ground: i32) -> f32 {
-    let up = java::i2f(to_ground) + 0.5;
-    let (fx, fz) = (java::i2f(dx), java::i2f(dz));
-    let distance = fx * fx + up * up + fz * fz;
-    -up * java::d2f(fast_inverse_sqrt(f64::from(distance / 2.0))) / 2.0
-}
-
-/// The place of an offset in [`KERNEL`], if it has one.
-fn index(dx: i32, dy: i32, dz: i32) -> Option<usize> {
-    let at = |d: i32| usize::try_from(d + REACH).ok().filter(|&i| i < SIDE);
-    Some((at(dz)? * SIDE + at(dx)?) * SIDE + at(dy)?)
 }
 
 impl Beardifier {
@@ -227,23 +181,61 @@ impl Beardifier {
         Self::over(shapes, junctions)
     }
 
-    /// The value added to the density at a block.
-    #[must_use]
-    pub fn sample(&self, x: i32, y: i32, z: i32) -> f32 {
-        let at = [x, y, z];
-        if !self.live.contains(at) {
-            return 0.0;
+    /// Adds the beard to `values`, the densities of the blocks of `volume`, in its order
+    /// of `x`, then `z`, then `y`.
+    pub fn add_to(&self, volume: &Volume, values: &mut [f32]) {
+        let mut columns = values.chunks_exact_mut(volume.size_y.max(1));
+        for x in 0..volume.size_x {
+            for z in 0..volume.size_z {
+                let Some(column) = columns.next() else {
+                    return;
+                };
+                for (run, part) in column.chunks_mut(RUN).enumerate() {
+                    let low = volume.block_y(run * RUN);
+                    let at = [volume.block_x(x), low, volume.block_z(z)];
+                    self.add_run(at, volume.step_y, part);
+                }
+            }
         }
+    }
+
+    /// [`Self::add_to`] for at most [`RUN`] blocks of one column, from `(x, low, z)` up
+    /// with `step` between them. What does not change along the column is looked at once.
+    fn add_run(&self, [x, low, z]: [i32; 3], step: i32, values: &mut [f32]) {
+        let top = low + (java::count(values.len()) - 1) * step;
+        let meets = |b: &BBox| {
+            (b.min[0]..=b.max[0]).contains(&x)
+                && (b.min[2]..=b.max[2]).contains(&z)
+                && b.min[1] <= top
+                && b.max[1] >= low
+        };
+        if !meets(&self.live) {
+            return;
+        }
+        let heights = || (0..values.len()).map(|i| low + java::count(i) * step);
         // The sum is never -0.0, so leaving out the zeros does not change it.
-        let mut value = 0.0;
-        for s in self.shapes.iter().filter(|s| s.reach.contains(at)) {
-            value += s.value(at, self.kernel, self.thin);
+        let mut sums = [0.0_f32; RUN];
+        for s in self.shapes.iter().filter(|s| meets(&s.reach)) {
+            for (y, sum) in heights().zip(&mut sums) {
+                if (s.reach.min[1]..=s.reach.max[1]).contains(&y) {
+                    *sum += s.value([x, y, z], self.kernel, self.thin);
+                }
+            }
         }
-        let offset = |j: &Junction| index(x - j.x, y - j.ground_y, z - j.z);
-        let near = self.junctions.iter().filter_map(offset);
-        for v in near.filter_map(|i| self.thin.get(i)) {
-            value += v * 0.4;
+        for j in &self.junctions {
+            let (dx, dz) = (x - j.x, z - j.z);
+            let beside = |d: i32| (-REACH..REACH).contains(&d);
+            if !beside(dx) || !beside(dz) {
+                continue;
+            }
+            for (y, sum) in heights().zip(&mut sums) {
+                if let Some(v) = index(dx, y - j.ground_y, dz).and_then(|i| self.thin.get(i)) {
+                    *sum += v * 0.4;
+                }
+            }
         }
-        value
+        for (value, sum) in values.iter_mut().zip(sums) {
+            *value += sum;
+        }
     }
 }
