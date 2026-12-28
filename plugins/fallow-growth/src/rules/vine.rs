@@ -1,47 +1,24 @@
 //! Vines spread sideways, up and down.
 
-use orewyn::chunks::behaviour::{Pos, Side};
+use orewyn::chunks::behaviour::Side;
 use orewyn::chunks::game_rules::SPREAD_VINES;
 use orewyn::chunks::ticks::Reaction;
 
-use super::{Cx, Dice, Growth, HORIZONTAL, off, side_name};
+use super::spread::crowded;
+use super::{Cx, Dice, Growth, HORIZONTAL, SIDES, side_name};
 use fallow_world_gen::features::State;
-
-/// Whether a vine can hold on to the block on `side` of `pos`.
-fn holds(cx: Cx<'_>, pos: Pos, side: Side) -> bool {
-    cx.w.sturdy_at(pos, side)
-}
 
 fn has(cx: Cx<'_>, state: State, side: Side) -> bool {
     cx.w.prop(state, side_name(side)) == "true"
 }
 
 fn with(cx: Cx<'_>, state: State, side: Side, on: bool) -> State {
-    let value = if on { "true" } else { "false" };
-    cx.w.with(state, side_name(side), value)
+    cx.set_flag(state, side_name(side), on)
 }
 
 /// A new vine with one face.
 fn one(cx: Cx<'_>, side: Side) -> State {
     with(cx, cx.default_of("minecraft:vine"), side, true)
-}
-
-/// At most 4 vines, this one included, in the 9 by 3 by 9 blocks around it.
-fn may_spread(cx: Cx<'_>) -> bool {
-    let mut found = 0;
-    for dx in -4..=4 {
-        for dy in -1..=1 {
-            for dz in -4..=4 {
-                if cx.w.same_block(cx.at(off(cx.pos, dx, dy, dz)), cx.state) {
-                    found += 1;
-                    if found > 4 {
-                        return false;
-                    }
-                }
-            }
-        }
-    }
-    true
 }
 
 const fn clockwise(side: Side) -> Side {
@@ -58,25 +35,25 @@ const fn clockwise(side: Side) -> Side {
 fn sideways(cx: Cx<'_>, dice: &mut Dice<'_>, toward: Side) -> Reaction {
     let place = toward.from(cx.pos);
     if !cx.empty(place) {
-        if holds(cx, cx.pos, toward) {
+        if cx.w.sturdy_at(cx.pos, toward) {
             return cx.spread(vec![(cx.pos, with(cx, cx.state, toward, true))]);
         }
         return Reaction::default();
     }
     let turns = [clockwise(toward), clockwise(toward).opposite()];
     for turn in turns {
-        if has(cx, cx.state, turn) && holds(cx, place, turn) {
+        if has(cx, cx.state, turn) && cx.w.sturdy_at(place, turn) {
             return cx.spread(vec![(place, one(cx, turn))]);
         }
     }
     let back = toward.opposite();
     for turn in turns {
         let around = turn.from(place);
-        if has(cx, cx.state, turn) && cx.empty(around) && holds(cx, around, back) {
+        if has(cx, cx.state, turn) && cx.empty(around) && cx.w.sturdy_at(around, back) {
             return cx.spread(vec![(around, one(cx, back))]);
         }
     }
-    if dice.chance(0.05) && holds(cx, place, Side::Up) {
+    if dice.chance(0.05) && cx.w.sturdy_at(place, Side::Up) {
         return cx.spread(vec![(place, one(cx, Side::Up))]);
     }
     Reaction::default()
@@ -84,19 +61,19 @@ fn sideways(cx: Cx<'_>, dice: &mut Dice<'_>, toward: Side) -> Reaction {
 
 /// Up: a face on the block above, or a copy of some faces into the air above.
 fn upward(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
-    if holds(cx, cx.pos, Side::Up) {
+    if cx.w.sturdy_at(cx.pos, Side::Up) {
         return Some(cx.spread(vec![(cx.pos, with(cx, cx.state, Side::Up, true))]));
     }
     let above = Side::Up.from(cx.pos);
     if !cx.empty(above) {
         return None;
     }
-    if !may_spread(cx) {
+    if crowded(cx) {
         return Some(Reaction::default());
     }
     let mut next = cx.state;
     for side in HORIZONTAL {
-        if dice.one_in(2) || !holds(cx, above, side) {
+        if dice.one_in(2) || !cx.w.sturdy_at(above, side) {
             next = with(cx, next, side, false);
         }
     }
@@ -139,22 +116,15 @@ impl Growth for Vine {
         if !cx.w.view.game_rules().bool(SPREAD_VINES) || !dice.one_in(4) {
             return Reaction::default();
         }
-        let sides = [
-            Side::Down,
-            Side::Up,
-            Side::North,
-            Side::South,
-            Side::West,
-            Side::East,
-        ];
-        let Some(toward) = dice.pick(&sides) else {
+        let Some(toward) = dice.pick(&SIDES) else {
             return Reaction::default();
         };
         if !matches!(toward, Side::Down | Side::Up) && !has(cx, cx.state, toward) {
-            return if may_spread(cx) {
-                sideways(cx, dice, toward)
-            } else {
+            // At most 4 vines, this one included, in the 9 by 3 by 9 blocks around.
+            return if crowded(cx) {
                 Reaction::default()
+            } else {
+                sideways(cx, dice, toward)
             };
         }
         if toward == Side::Up

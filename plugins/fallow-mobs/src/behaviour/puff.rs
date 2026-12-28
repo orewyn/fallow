@@ -7,8 +7,8 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobAction, MobAttack, MobHit, MobLooks, MobSenses, MobTarget};
 use orewyn::chunks::StatusEffect;
+use orewyn::chunks::mobs::{MobAction, MobAttack, MobHit, MobLooks, MobSenses, MobTarget};
 
 /// The mobs that scare none and are not stung: vanilla's `not_scary_for_pufferfish`.
 const CALM: [&str; 14] = [

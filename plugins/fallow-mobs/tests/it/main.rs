@@ -5,4 +5,5 @@ mod fish;
 mod hives;
 mod instance;
 mod rules;
+mod strays;
 mod trading;

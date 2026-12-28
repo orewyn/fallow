@@ -26,9 +26,7 @@ impl Room for Around<'_> {
     }
 
     fn looks(&self) -> bool {
-        let [x, y, z] = self
-            .at
-            .map(|v| u64::from(u32::from_le_bytes(v.to_le_bytes())));
+        let [x, y, z] = self.at.map(|v| u64::from(v.cast_unsigned()));
         let offset = x.wrapping_add(y).wrapping_add(z);
         self.now().wrapping_add(offset).is_multiple_of(20)
     }

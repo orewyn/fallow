@@ -44,13 +44,15 @@ fn beside(scenario: Scenario) -> Scenario {
     for step in 20..35 {
         scenario = scenario.console(step, "tp alice @e[type=pufferfish,limit=1]");
     }
-    // Curing her succeeds only when she was poisoned.
-    let cure = "execute store success score alice cured run effect clear alice minecraft:poison";
+    // As an operator she cures herself, and reads whether there was something to cure.
     scenario
-        .console(1, "scoreboard objectives add cured dummy")
+        .operator("alice", 4)
         .console(35, "tp alice 12.5 64 0.5")
-        .console(36, cure)
-        .console(37, "execute if score alice cured matches 1 run say poisoned")
+        .at(
+            36,
+            "alice",
+            Action::Command("effect clear @s minecraft:poison".into()),
+        )
         .steps(200)
 }
 
@@ -69,7 +71,10 @@ fn a_pufferfish_swells_stings_and_calms_down() {
         assert_eq!((up.len(), down.len()), (2, 2), "{up:?} {down:?}");
         assert!(!heard(view, "sting").is_empty(), "it did not sting");
         let said = view.messages("alice");
-        assert!(said.iter().any(|m| m.contains("Removed effect poison")), "{said:?}");
+        assert!(
+            said.iter().any(|m| m.contains("Removed effect poison")),
+            "{said:?}"
+        );
     });
 }
 

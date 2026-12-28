@@ -66,7 +66,7 @@ Not as in orewyn:
 
 ## Which mobs appear
 
-A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal, in the spawn cycle and in new chunks. An animal that the plugin does not run, such as a horse, appears and stands still. No monster appears by itself ([#10](https://github.com/orewyn/fallow/issues/10)). The lists name vanilla's biomes, so a biome of a data pack gets no animals.
+A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal, in the spawn cycle and in new chunks. An animal that the plugin does not run, such as a horse, appears and stands still. Ocelots appear in jungles, where vanilla lists them with the monsters, as rarely as in vanilla. Once a minute a stray cat is tried 8 to 31 blocks from a player on x and z: it appears where more than 4 beds are within 48 blocks and fewer than 5 cats. No monster appears by itself ([#10](https://github.com/orewyn/fallow/issues/10)). The lists name vanilla's biomes, so a biome of a data pack gets no animals.
 
 ## Turn one mob off
 
@@ -114,7 +114,7 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 - A pufferfish takes every player and mob to be 0.6 blocks wide and 1.8 high, stings one at a time, and does not scare at players in a peaceful world.
 - A polar bear sees its targets through walls.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
-- Stray cats of villages and wild ocelots do not appear by themselves.
+- A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.
 - Monsters do not appear by themselves, and monsters and villagers stand still, in a world that names `fallow:mobs`. Keep `vanilla:mobs` if you need them ([#10](https://github.com/orewyn/fallow/issues/10), [#11](https://github.com/orewyn/fallow/issues/11)).
 - Bees do not sting and grow no crops, and a harvest angers none, with smoke or without ([#276](https://github.com/orewyn/fallow/issues/276)).

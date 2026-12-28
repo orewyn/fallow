@@ -40,7 +40,10 @@ fn states(actions: &[MobAction]) -> alloc::vec::Vec<(usize, i32)> {
 fn it_puffs_up_in_two_steps_and_calms_down_in_two() {
     let mut mind = FishMind::puffing(1);
     assert_eq!(states(&ticks(&mut mind, None, 5)), [(0, 0)]);
-    assert_eq!(states(&ticks(&mut mind, Some("pig"), 50)), [(0, 1), (40, 2)]);
+    assert_eq!(
+        states(&ticks(&mut mind, Some("pig"), 50)),
+        [(0, 1), (40, 2)]
+    );
     assert_eq!(states(&ticks(&mut mind, None, 120)), [(61, 1), (101, 0)]);
 }
 

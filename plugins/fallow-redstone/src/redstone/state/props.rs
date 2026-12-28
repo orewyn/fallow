@@ -76,40 +76,26 @@ const NAMES: [(Prop, &str); 27] = [
 /// The values of one property fit in this many codes.
 const CODES: usize = 32;
 
-/// The number that stands for a `side_chain` value.
-pub(super) fn chain_code(value: &str) -> u8 {
-    let at = CHAIN.iter().position(|n| *n == value);
-    at.and_then(|at| u8::try_from(at).ok()).unwrap_or(0)
-}
-
-/// The number that stands for a `tilt` value.
-pub(super) fn tilt_code(value: &str) -> u8 {
-    let at = TILT.iter().position(|n| *n == value);
+/// The number that stands for a value of a property whose values `names` lists in the order of
+/// the codes; 0 for another one.
+pub(super) fn index_of(names: &[&str], value: &str) -> u8 {
+    let at = names.iter().position(|n| *n == value);
     at.and_then(|at| u8::try_from(at).ok()).unwrap_or(0)
 }
 
 /// The number that stands for a property value.
 fn code(prop: Prop, value: &str) -> u8 {
-    if prop == Prop::Shape {
-        return RailShape::from_name(value).map_or(0, |s| s as u8);
-    }
-    if prop == Prop::Facing {
-        return Direction::from_name(value).map_or(0, |d| d as u8);
-    }
-    if prop == Prop::Instrument {
-        let at = INSTRUMENTS.iter().position(|n| *n == value);
-        return at.and_then(|at| u8::try_from(at).ok()).unwrap_or(0);
-    }
-    if prop == Prop::SideChain {
-        return chain_code(value);
-    }
-    if prop == Prop::Tilt {
-        return tilt_code(value);
-    }
-    match value {
-        "true" | "subtract" | "upper" | "side" | "sticky" => 1,
-        "up" => 2,
-        other => other.parse().unwrap_or(0),
+    match prop {
+        Prop::Shape => RailShape::from_name(value).map_or(0, |s| s as u8),
+        Prop::Facing => Direction::from_name(value).map_or(0, |d| d as u8),
+        Prop::Instrument => index_of(&INSTRUMENTS, value),
+        Prop::SideChain => index_of(&CHAIN, value),
+        Prop::Tilt => index_of(&TILT, value),
+        _ => match value {
+            "true" | "subtract" | "upper" | "side" | "sticky" => 1,
+            "up" => 2,
+            other => other.parse().unwrap_or(0),
+        },
     }
 }
 

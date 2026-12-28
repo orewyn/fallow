@@ -3,6 +3,8 @@
 use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
+use alloc::vec::Vec;
+
 use super::{Cx, Dice, Growth, off};
 use fallow_world_gen::features::State;
 use fallow_world_gen::running::World;
@@ -60,18 +62,38 @@ pub(super) fn max_age(cx: Cx<'_>) -> u32 {
     }
 }
 
+/// The state of the crop at `age`: a torchflower crop of age 2 is the flower.
+pub(super) fn at_age(cx: Cx<'_>, age: u32) -> State {
+    if cx.w.name(cx.state) == "minecraft:torchflower_crop" && age == 2 {
+        cx.default_of("minecraft:torchflower")
+    } else {
+        cx.set_number(cx.state, "age", age)
+    }
+}
+
+/// The blocks of a pitcher crop one step older, whose lower half `lower` is; `None` where it
+/// cannot grow.
+pub(super) fn older_pitcher(lower: Cx<'_>) -> Option<Vec<(Pos, State)>> {
+    let age = lower.number(lower.state, "age") + 1;
+    let above = Side::Up.from(lower.pos);
+    let room = age < 3 || lower.empty(above) || lower.w.same_block(lower.at(above), lower.state);
+    if age > 4 || lower.brightness(lower.pos) < 8 || !room {
+        return None;
+    }
+    let next = lower.set_number(lower.state, "age", age);
+    let mut blocks = vec![(lower.pos, next)];
+    if age >= 3 {
+        blocks.push((above, lower.w.with(next, "half", "upper")));
+    }
+    Some(blocks)
+}
+
 fn crop_tick(cx: Cx<'_>, dice: &mut Dice<'_>) -> Reaction {
     let age = cx.number(cx.state, "age");
     if cx.brightness(cx.pos) < 9 || age >= max_age(cx) || !grows(cx, dice) {
         return Reaction::default();
     }
-    let flower = cx.w.name(cx.state) == "minecraft:torchflower_crop" && age + 1 == 2;
-    let next = if flower {
-        cx.default_of("minecraft:torchflower")
-    } else {
-        cx.set_number(cx.state, "age", age + 1)
-    };
-    cx.grow(vec![(cx.pos, next)])
+    cx.grow(vec![(cx.pos, at_age(cx, age + 1))])
 }
 
 /// Wheat, carrots and potatoes.
@@ -112,18 +134,10 @@ impl Growth for Pitcher {
     }
 
     fn random(&self, cx: Cx<'_>, dice: &mut Dice<'_>) -> Reaction {
-        let age = cx.number(cx.state, "age") + 1;
-        let above: Pos = Side::Up.from(cx.pos);
-        let room = age < 3 || cx.empty(above) || cx.w.same_block(cx.at(above), cx.state);
-        if !grows(cx, dice) || age > 4 || cx.brightness(cx.pos) < 8 || !room {
+        if !grows(cx, dice) {
             return Reaction::default();
         }
-        let lower = cx.set_number(cx.state, "age", age);
-        let mut blocks = vec![(cx.pos, lower)];
-        if age >= 3 {
-            blocks.push((above, cx.w.with(lower, "half", "upper")));
-        }
-        cx.grow(blocks)
+        older_pitcher(cx).map_or_else(Reaction::default, |blocks| cx.grow(blocks))
     }
 }
 
