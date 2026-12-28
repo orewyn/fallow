@@ -3,6 +3,7 @@
 mod bossbar;
 mod clone;
 mod commands;
+mod data;
 mod experience;
 mod harm;
 mod item;

@@ -16,6 +16,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/bossbar` | `/bossbar add\|remove\|list\|set\|get` |
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
 | `fallow:commands/clone` | `/clone [from <dimension>] <begin> <end> [to <dimension>] <destination> [strict] [replace\|masked\|filtered <filter>] [force\|move\|normal]` |
+| `fallow:commands/data` | `/data get\|merge\|modify\|remove block <pos>\|entity <target>\|storage <id>` |
 | `fallow:commands/damage` | `/damage <target> <amount> [type [at <pos>\|by <entity> [from <cause>]]]` |
 | `fallow:commands/kill` | `/kill [targets]` |
 | `fallow:commands/loot` | `/loot give <players>\|insert <pos>\|spawn <pos>\|replace block <pos> <slot> [count]\|replace entity <targets> <slot> [count]`, then `loot <table>\|kill <target>\|mine <pos> [tool\|mainhand\|offhand]\|fish <table> <pos> [tool\|mainhand\|offhand]` |
@@ -68,6 +69,10 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 raise-limits = true
 ```
 
+## Data
+
+`/data` reads an entity or a storage a tick after the command, and answers then. A command also waits for the earlier ones that change what it reads, so the lines of a function see each other ([ADR-0041](../../docs/adr/ADR-0041-data-commands-wait-for-the-ones-before-them.md)). A plugin that links the library runs the same commands with `DataJobs`.
+
 ## Boss bars
 
 A player who is on a bar sees it again after they join, and the bars are there after a restart. They are kept on the world `orewyn:world`. If your default world has another name, or you want another world, name it in `plugins/fallow.commands.bossbar/config.toml`:
@@ -98,6 +103,10 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 ## Differences
 
+- `/data` answers a tick later for an entity, a storage and a source of them. `execute store` and `return run` then read nothing from it, except for the console and RCON, and other operators are not told of the change.
+- `/data` names a mob by its type, and does not reach a placed armour stand, a minecart or a boat as [orewyn says](https://github.com/orewyn/orewyn/blob/main/docs/guides/sdk/data.md#nbt-of-entities-players-and-storage).
+- `/data modify ... append`, `prepend` and `insert` on an entity or a storage write the whole first key of the path back, so another plugin that changes it in the same tick is overwritten.
+- `/data get` shows at most 256 KiB of NBT.
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
 - `/random reset` takes its arguments as free text, so the client does not complete them.
 - Loot tables of orewyn do not draw from these sequences.

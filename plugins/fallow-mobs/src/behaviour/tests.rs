@@ -94,6 +94,7 @@ fn alone() -> MobSenses<'static> {
         feared: &[],
         leash: None,
         hurt: false,
+        variant: None,
         attacked: false,
         curled: false,
         undead: &[],
