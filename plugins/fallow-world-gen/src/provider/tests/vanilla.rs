@@ -165,7 +165,8 @@ fn end_chunks_are_those_of_vanilla() {
 }
 
 /// Whether vanilla's fluid ticks made the difference: they run after generation, so water
-/// and lava have flowed into air, and water over magma or soul sand has become a bubble column.
+/// and lava have flowed (into air, or over plants), lava that water reached has hardened into
+/// obsidian, and water over magma or soul sand has become a bubble column.
 fn from_fluid_ticks(difference: &str) -> bool {
     let Some((got, want)) = difference.split_once(", vanilla has ") else {
         return false;
@@ -175,7 +176,10 @@ fn from_fluid_ticks(difference: &str) -> bool {
     let fluid = want.starts_with("minecraft:water[") || want.starts_with("minecraft:lava[");
     let bubbled =
         want.starts_with("minecraft:bubble_column[") && got.starts_with("minecraft:water[");
-    air && fluid || bubbled
+    // Generation places sources only, so a fluid at another level has flowed.
+    let flowed = fluid && !want.contains("[level=0]");
+    let hardened = got.starts_with("minecraft:lava[") && want.starts_with("minecraft:obsidian[");
+    air && fluid || flowed || hardened || bubbled
 }
 
 #[test]
