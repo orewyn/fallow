@@ -107,16 +107,6 @@ impl Redstone {
         }
     }
 
-    /// Whether the state is a bell.
-    pub(crate) fn is_bell(&self, state: u32) -> bool {
-        self.table.info(state).kind == Kind::Bell
-    }
-
-    /// Whether the state is a note block.
-    pub(crate) fn is_note_block(&self, state: u32) -> bool {
-        self.table.info(state).kind == Kind::NoteBlock
-    }
-
     /// A player clicks `face` of the bell at `pos`, `height` above its lowest corner. Only
     /// the sides that the bell swings to ring it.
     pub fn hit_bell<H: Host>(

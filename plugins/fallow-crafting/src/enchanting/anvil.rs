@@ -160,7 +160,7 @@ impl Enchanting {
             };
             let supported = self
                 .item_tags
-                .any_holds(rule.supported_items.iter(), input.id());
+                .any_holds(rule.rules.supported_items.iter(), input.id());
             let mut fits = supported || creative || input.is(BOOK);
             for (other, _) in &work.enchantments {
                 if *other != id && !self.compatible(&id, other) {
@@ -173,7 +173,7 @@ impl Enchanting {
                 continue;
             }
             fitted = true;
-            let level = level.min(rule.max_level);
+            let level = level.min(rule.rules.max_level);
             let each = if addition.is(BOOK) {
                 (rule.anvil_cost / 2).max(1)
             } else {

@@ -114,11 +114,7 @@ pub(super) fn grow(cx: Cx<'_>, dice: &mut Dice<'_>) -> Reaction {
     };
     let seed = dice.0.next_u64().cast_signed();
     let blocks = plot::feature(cx, &cx.trees.0, feature, origin, &saplings, seed);
-    if blocks.is_empty() {
-        Reaction::default()
-    } else {
-        cx.grow(blocks)
-    }
+    cx.grow_any(blocks)
 }
 
 /// The first time the sapling only gets ready.

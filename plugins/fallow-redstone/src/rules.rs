@@ -43,10 +43,6 @@ pub struct Rules {
     memory: BTreeMap<WorldHandle, Memory>,
 }
 
-fn pos(at: BlockPos) -> Pos {
-    [at.x, at.y, at.z]
-}
-
 fn load() -> Result<Engine, String> {
     let root = PathBuf::from("");
     let report = read_to_string(root.join("reports/blocks.json"))?;
@@ -61,20 +57,13 @@ fn load() -> Result<Engine, String> {
 
 /// What orewyn's `redstone_shape` and `instrument` answer for the flags of a state.
 fn shape(flags: u64) -> Shape {
-    let has = |bit: u32| flags & (1 << bit) != 0;
-    let rows = [flag::STURDY_SHIFT, flag::RIGID_SHIFT, flag::CENTER_SHIFT];
-    let sturdy = rows
-        .iter()
+    let sturdy = [flag::STURDY_SHIFT, flag::RIGID_SHIFT, flag::CENTER_SHIFT]
+        .into_iter()
         .zip([0, 6, 12])
-        .flat_map(|(&shift, row)| {
-            (0..6)
-                .filter(move |face| has(shift + face))
-                .map(move |face| row + face)
-        })
-        .fold(0, |bits, bit| bits | 1 << bit);
-    let instrument = (0..5).fold(0, |ordinal, bit| {
-        ordinal | u8::from(has(flag::INSTRUMENT_SHIFT + bit)) << bit
-    });
+        .fold(0, |bits, (shift, row)| {
+            bits | (u32::try_from((flags >> shift) & 0x3f).unwrap_or(0) << row)
+        });
+    let instrument = u8::try_from((flags >> flag::INSTRUMENT_SHIFT) & 0x1f).unwrap_or(0);
     Shape {
         conductor: flags & flag::CONDUCTOR != 0,
         sturdy,
@@ -110,32 +99,32 @@ impl Rules {
     /// A scheduled tick.
     pub fn scheduled_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         if let Some(memory) = self.memory.get_mut(&level.world()) {
-            memory.scheduled.remove(&pos(at));
+            memory.scheduled.remove(&Pos::from(at));
         }
-        self.run(ctx, level, |e, g| e.live.tick(g, pos(at)));
+        self.run(ctx, level, |e, g| e.live.tick(g, at.into()));
     }
 
     /// A neighbour changed.
     pub fn neighbour_changed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         // The host names no block that changed.
         self.run(ctx, level, |e, g| {
-            e.live.neighbour_changed(g, pos(at), u32::MAX);
+            e.live.neighbour_changed(g, at.into(), u32::MAX);
         });
     }
 
     /// The shape of a neighbour changed. The host names no side, so each one is asked.
     pub fn shape_changed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
-        self.run(ctx, level, |_, g| g.reshape(pos(at), &Side::SHAPE_ORDER));
+        self.run(ctx, level, |_, g| g.reshape(at.into(), &Side::SHAPE_ORDER));
     }
 
     /// The block was set in place of `old`.
     pub fn placed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
-        self.run(ctx, level, |e, g| g.placed(e, pos(at), old.0));
+        self.run(ctx, level, |e, g| g.placed(e, at.into(), old.0));
     }
 
     /// The block of `old` is gone.
     pub fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
-        let p = pos(at);
+        let p = Pos::from(at);
         if let Some(memory) = self.memory.get_mut(&level.world()) {
             memory.comparators.remove(&p);
             memory.touched.remove(&p);
@@ -147,7 +136,7 @@ impl Rules {
     /// A player used the block.
     pub fn use_block(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
         let taken = self.run(ctx, level, |e, g| {
-            e.live.use_block(g, pos(at), Click::looking(0.0))
+            e.live.use_block(g, at.into(), Click::looking(0.0))
         });
         taken.unwrap_or(false)
     }
@@ -155,8 +144,8 @@ impl Rules {
     /// An entity is in the block.
     pub fn entity_inside(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         self.run(ctx, level, |e, g| {
-            g.touch(pos(at));
-            e.live.entity_inside(g, pos(at));
+            g.touch(at.into());
+            e.live.entity_inside(g, at.into());
         });
     }
 }

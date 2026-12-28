@@ -115,16 +115,12 @@ impl Redstone {
 }
 
 impl<H: Host> Resolver<'_, H> {
-    fn kind(&self, state: u32) -> Kind {
-        self.engine.table.info(state).kind
-    }
-
     fn sticky(&self, state: u32) -> bool {
-        matches!(self.kind(state), Kind::Slime | Kind::Honey)
+        matches!(self.engine.kind(state), Kind::Slime | Kind::Honey)
     }
 
     fn stick(&self, a: u32, b: u32) -> bool {
-        match (self.kind(a), self.kind(b)) {
+        match (self.engine.kind(a), self.engine.kind(b)) {
             (Kind::Honey, Kind::Slime) | (Kind::Slime, Kind::Honey) => false,
             _ => self.sticky(a) || self.sticky(b),
         }
@@ -179,7 +175,7 @@ impl<H: Host> Resolver<'_, H> {
                 return self.collide(added, hit);
             }
             // The head of a piston that pulls is gone before anything moves.
-            let head = self.kind(self.h.state(at)) == Kind::PistonHead
+            let head = self.engine.kind(self.h.state(at)) == Kind::PistonHead
                 && at == offset(self.piston, self.push.opposite());
             if head || self.h.state(at) == self.engine.air && self.h.loaded(at) {
                 return true;

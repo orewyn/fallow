@@ -1,8 +1,9 @@
 //! What the three buttons of a table offer, by the draws of vanilla for the player's seed.
 
-use crate::tags::Names;
 use alloc::string::String;
 use alloc::vec::Vec;
+use fallow_enchantments::compatible;
+use fallow_tags::Names;
 
 use fallow_random::Lcg48;
 use orewyn::blocks::EnchantOffer;
@@ -32,7 +33,7 @@ impl Cost {
 impl Enchantment {
     /// The highest level whose cost window holds `cost`.
     fn level_for(&self, cost: i32) -> Option<i32> {
-        (1..=self.max_level)
+        (1..=self.rules.max_level)
             .rev()
             .find(|l| cost >= self.min_cost.at(*l) && cost <= self.max_cost.at(*l))
     }
@@ -181,7 +182,7 @@ impl Enchanting {
         let book = item.is(BOOK);
         let fits = |e: &Enchantment| {
             let holds = |names: &Names| self.item_tags.any_holds(names.iter(), item.id());
-            book || (holds(&e.supported_items) && e.primary_items.as_ref().is_none_or(holds))
+            book || (holds(&e.rules.supported_items) && e.primary_items.as_ref().is_none_or(holds))
         };
         let mut available: Vec<Candidate<'a>> = self
             .enchantment_tags
@@ -227,12 +228,10 @@ impl Enchanting {
         else {
             return false;
         };
-        a != b
-            && !self
-                .enchantment_tags
-                .any_holds(first.exclusive_set.iter(), b)
-            && !self
-                .enchantment_tags
-                .any_holds(second.exclusive_set.iter(), a)
+        compatible(
+            &self.enchantment_tags,
+            (a, &first.rules),
+            (b, &second.rules),
+        )
     }
 }

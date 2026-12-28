@@ -12,6 +12,7 @@ use orewyn::prelude::*;
 mod level;
 
 use crate::claims::claimed;
+use crate::redstone::Direction;
 use crate::rules::{Engine, Memory};
 
 /// How deep updates nest before the rest waits in a queue, so the stack of the plugin holds.
@@ -26,10 +27,6 @@ pub(crate) struct Ground<'a, 'l> {
     time: u64,
     depth: u32,
     later: Vec<(Pos, u32)>,
-}
-
-const fn place([x, y, z]: Pos) -> BlockPos {
-    BlockPos::new(x, y, z)
 }
 
 impl<'a, 'l> Ground<'a, 'l> {
@@ -106,7 +103,7 @@ impl<'a, 'l> Ground<'a, 'l> {
     /// Whether `side` is the face of the observer and the block there changed since it looked.
     /// The host names no side of a shape update, so the observer must remember.
     fn saw(&mut self, pos: Pos, state: u32, side: Side) -> bool {
-        if facing(&self.engine.blocks, state) != Some(name(side)) {
+        if facing(&self.engine.blocks, state) != Some(Direction::from_side(side).name()) {
             return false;
         }
         let front = self.state(side.from(pos)).unwrap_or(0);
@@ -125,14 +122,11 @@ impl<'a, 'l> Ground<'a, 'l> {
             if connected != state {
                 self.set(pos, connected, Flags::ALL);
             }
-            if observer(blocks, state) {
-                let front = Side::SHAPE_ORDER
-                    .iter()
-                    .find(|&&s| facing(blocks, state) == Some(name(s)));
-                if let Some(&front) = front {
-                    let seen = self.state(front.from(pos)).unwrap_or(0);
-                    self.memory.seen.insert(pos, seen);
-                }
+            if observer(blocks, state)
+                && let Some(front) = facing(blocks, state).and_then(Direction::from_name)
+            {
+                let seen = self.state(front.side().from(pos)).unwrap_or(0);
+                self.memory.seen.insert(pos, seen);
             }
         }
         engine.live.placed(self, pos, old);
@@ -154,15 +148,4 @@ fn observer(blocks: &BlockRegistry, state: u32) -> bool {
 fn facing(blocks: &BlockRegistry, state: u32) -> Option<&str> {
     let mut pairs = blocks.state(state)?.pairs();
     pairs.find(|(name, _)| *name == "facing").map(|(_, v)| v)
-}
-
-const fn name(side: Side) -> &'static str {
-    match side {
-        Side::Down => "down",
-        Side::Up => "up",
-        Side::North => "north",
-        Side::South => "south",
-        Side::West => "west",
-        Side::East => "east",
-    }
 }

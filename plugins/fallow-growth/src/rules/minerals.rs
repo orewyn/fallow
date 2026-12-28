@@ -1,26 +1,17 @@
 //! Budding amethyst grows buds, and buds grow into clusters.
 
-use orewyn::chunks::behaviour::Side;
 use orewyn::chunks::ticks::Reaction;
 
-use super::{Cx, Dice, Growth, side_name};
+use super::{Cx, Dice, Growth, SIDES, side_name};
 
 pub(crate) struct BuddingAmethyst;
 
 impl Growth for BuddingAmethyst {
     fn random(&self, cx: Cx<'_>, dice: &mut Dice<'_>) -> Reaction {
-        let sides = [
-            Side::Down,
-            Side::Up,
-            Side::North,
-            Side::South,
-            Side::West,
-            Side::East,
-        ];
         if !dice.one_in(5) {
             return Reaction::default();
         }
-        let Some(side) = dice.pick(&sides) else {
+        let Some(side) = dice.pick(&SIDES) else {
             return Reaction::default();
         };
         let place = side.from(cx.pos);
@@ -35,9 +26,8 @@ impl Growth for BuddingAmethyst {
             _ => return Reaction::default(),
         };
         let wet = water || cx.w.prop(there, "waterlogged") == "true";
-        let mut state = cx.w.with(cx.default_of(next), "facing", side_name(side));
-        state =
-            cx.w.with(state, "waterlogged", if wet { "true" } else { "false" });
+        let state = cx.w.with(cx.default_of(next), "facing", side_name(side));
+        let state = cx.set_flag(state, "waterlogged", wet);
         cx.grow(vec![(place, state)])
     }
 }
