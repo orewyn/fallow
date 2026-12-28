@@ -22,7 +22,7 @@ Design: [docs/design/](docs/design/): [the boundary with orewyn](docs/design/bou
 | Set up hooks | Nothing to do: any `cargo xtask check` installs them (`cargo xtask install-hooks` by hand) |
 | Lint what you changed | `cargo xtask check --changed --fast`: lints and static checks, no tests; the pre-commit hook runs it |
 | All checks | `OREWYN_FULL_CHECK=1 cargo xtask check`, run on the latest main by one thread and by no other ([below](#merging-and-main)) |
-| Merge a pull request | `cargo xtask merge <number>`, right after you open it: with a merge queue it merges once the checks pass |
+| Merge a pull request | `cargo xtask merge <number>`. With a merge queue, run it right after you open every pull request that is ready, without waiting for CI: it turns on merge when ready |
 | Check the workflows | `gh actions-lock --verify`, `actionlint` and `zizmor --persona pedantic .github` ([guide](docs/guides/github-actions.md#change-a-workflow)) |
 | Build | `cargo build --workspace` |
 | Build the plugins | `cargo orewyn build` (in the root: every package, in `target/orewyn/`; `fallow.wasm` holds every plugin) |
