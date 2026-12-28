@@ -5,7 +5,7 @@ use alloc::string::String;
 
 use serde::Deserialize;
 
-use crate::tags::Names;
+use fallow_tags::Names;
 
 #[derive(Deserialize)]
 struct File {

@@ -40,7 +40,6 @@ mod loom;
 mod report;
 mod smelting;
 mod smithing;
-mod tags;
 
 pub use beacons::{
     Power, beacon_gifts, beacon_powers, beacon_reaches, conduit_gifts, conduit_reaches,
