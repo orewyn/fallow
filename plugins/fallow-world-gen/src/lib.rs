@@ -59,6 +59,7 @@ pub mod features;
 pub mod fs;
 pub mod math;
 pub mod noise;
+pub mod place;
 pub mod provider;
 pub mod random;
 pub mod running;

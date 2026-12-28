@@ -7,9 +7,11 @@ mod attach;
 mod blocks;
 mod candidates;
 mod child;
+mod placed;
 mod space;
 mod start;
 
+pub(crate) use placed::start_at;
 pub(crate) use start::start;
 
 use alloc::sync::Arc;

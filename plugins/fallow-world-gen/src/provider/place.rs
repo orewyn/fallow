@@ -1,4 +1,5 @@
-//! `/place structure`: one start, placed into a copy of the running world's chunks.
+//! `/place structure` and `/place jigsaw`: one start, placed into a copy of the running
+//! world's chunks.
 //!
 //! `ponytail:` the copy holds plains as its biome. Upgrade path: the biomes of the chunks.
 
@@ -6,7 +7,7 @@ use alloc::string::String;
 use alloc::string::ToString as _;
 use alloc::vec::Vec;
 use orewyn::chunks::ChunkPos;
-use orewyn::chunks::behaviour::{BlockView, Built};
+use orewyn::chunks::behaviour::{BlockView, Built, JigsawStart};
 use orewyn::chunks::provider::WorldCtx;
 
 use super::VanillaGenerator;
@@ -29,7 +30,7 @@ impl VanillaGenerator {
         self.with_start(world, structure, at, |start, _, _| Ok(area_of(start)))
     }
 
-    pub(super) fn place(
+    pub(crate) fn place(
         &self,
         world: &WorldCtx,
         structure: &str,
@@ -41,6 +42,28 @@ impl VanillaGenerator {
             self.built(&library, start, salt, world.seed, view)
                 .map_err(failed)
         })
+    }
+
+    /// What grows from a jigsaw pool; `None` for a pool or a jigsaw that is not there.
+    pub(crate) fn jigsaw(
+        &self,
+        world: &WorldCtx,
+        order: &JigsawStart<'_>,
+        view: &dyn BlockView,
+    ) -> Result<Option<Built>, String> {
+        let library = library_of(&self.dir).map_err(|e| e.to_string())?;
+        let failed = |e: DataError| format!("{}: {e}", self.stem.id);
+        self.with_local(world.seed, true, |local| {
+            let structures = local.structures.as_ref().ok_or("no structures")?;
+            let start = structures
+                .jigsaw_anywhere(local.world.borrow().terrain(), order)
+                .map_err(failed)?;
+            let Some(start) = start else {
+                return Ok(None);
+            };
+            self.built(&library, &start, (0, 0), world.seed, view)
+                .map_err(failed)
+        })?
     }
 
     /// Runs `f` on the start of `structure` in the chunk of `at`, if one starts there.

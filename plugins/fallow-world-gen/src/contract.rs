@@ -118,10 +118,16 @@ impl Generators {
     /// The world that `about` names, and the generator of its dimension, made on first use.
     fn asked(&mut self, about: &[u8]) -> Result<(WorldCtx, &VanillaGenerator), String> {
         let world = decode_world(about).map_err(|e| e.to_string())?;
+        let made = self.generator(&world.dimension)?;
+        Ok((world, made))
+    }
+
+    /// The generator of the dimension type `dimension`, made on first use.
+    pub(crate) fn generator(&mut self, dimension: &str) -> Result<&VanillaGenerator, String> {
         let stem = Stem::ALL
             .into_iter()
-            .find(|stem| stem.dimension_type == world.dimension)
-            .ok_or_else(|| format!("no vanilla dimension is a `{}`", world.dimension))?;
+            .find(|stem| stem.dimension_type == dimension)
+            .ok_or_else(|| format!("no vanilla dimension is a `{dimension}`"))?;
         let (blocks, biomes) = match &self.registries {
             Some(known) => known,
             None => self.registries.insert(registries(&self.root)?),
@@ -130,7 +136,7 @@ impl Generators {
         let made = self.made.entry(stem.id).or_insert_with(|| {
             VanillaGenerator::for_stem(stem, root.clone(), Arc::clone(blocks), biomes.clone())
         });
-        Ok((world, made))
+        Ok(made)
     }
 }
 
