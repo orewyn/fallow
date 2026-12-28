@@ -149,7 +149,6 @@ impl MobMind for SquidMind {
             throw_item: None,
             answer: None,
             attributes: None,
-            baby: None,
             tames: false,
         }
     }

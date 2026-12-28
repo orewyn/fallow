@@ -212,7 +212,6 @@ impl MobMind for FishMind {
             throw_item: None,
             answer: None,
             attributes: None,
-            baby: None,
             tames: false,
         }
     }
