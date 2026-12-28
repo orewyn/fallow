@@ -1,0 +1,22 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:trading"
+version = "0.1.0"
+
+# Spawn a shopkeeper, draw its offers from the data of the game and show them.
+[plugin.permissions]
+request = [
+  "host:display/write",
+  "host:entities/write",
+  "host:log/write",
+  "host:menus/write",
+  "host:vanilla-data/read",
+  "host:worlds/read",
+]
+
+[plugin.events."orewyn:player/interact-entity"]
+react = true
+
+[plugin.events."orewyn:player/menu-trade"]
+react = true

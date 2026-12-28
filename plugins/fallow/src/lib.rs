@@ -114,6 +114,7 @@ orewyn::export!(
     mobs::Sheep,
     mobs::Squid,
     mobs::TropicalFish,
+    mobs::Villager,
     mobs::Wolf,
     portals::Portals,
     recipe_book::RecipeBook,

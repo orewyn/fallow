@@ -4,3 +4,4 @@ mod cats;
 mod hives;
 mod instance;
 mod rules;
+mod trading;

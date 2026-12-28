@@ -1,0 +1,78 @@
+//! What a player sees of a villager that `fallow:mobs/villager` trades for.
+
+use orewyn::test::prelude::*;
+
+/// The arena with a villager of `data` by the player, who has 4 wheat.
+fn beside(data: &str) -> Scenario {
+    let summon = format!("summon minecraft:villager 1.5 64 0.5 {{NoAI:1b,{data}}}");
+    Scenario::new()
+        .plugin_under_test()
+        .without("vanilla:trading")
+        .arena()
+        .player("alice")
+        .watch_entities("alice")
+        .console(1, "gamemode survival alice")
+        .console(1, "give alice minecraft:wheat 4")
+        .console(2, &summon)
+        .at(10, "alice", Action::UseEntity("villager".into()))
+}
+
+const FARMER: &str =
+    "VillagerData:{profession:\"minecraft:farmer\",level:1,type:\"minecraft:plains\"}";
+
+/// Puts the wheat of the first hotbar slot into the first payment slot and takes the
+/// result, from step `at` on.
+fn pay(scenario: Scenario, at: u64) -> Scenario {
+    scenario
+        .at(at, "alice", Action::ClickMenu(30))
+        .at(at + 1, "alice", Action::ClickMenu(0))
+        .at(at + 2, "alice", Action::ClickMenu(2))
+}
+
+#[test]
+fn a_villager_draws_offers_at_its_first_use() {
+    beside(FARMER).steps(30).assert(|view| {
+        let screens = view.log().of_kind("screen");
+        assert!(!screens.is_empty(), "{:?}", view.log());
+    });
+}
+
+#[test]
+fn a_trade_levels_the_villager_up_and_is_remembered() {
+    // One use left, and one experience point short of level 2.
+    let offers = "Xp:9,Offers:{Recipes:[{buy:{id:\"minecraft:wheat\",count:4},\
+                  sell:{id:\"minecraft:emerald\",count:1},maxUses:1,xp:2}]}";
+    let first = pay(beside(&format!("{FARMER},{offers}")), 16)
+        .at(20, "alice", Action::CloseMenu)
+        .console(22, "clear alice")
+        .console(23, "give alice minecraft:wheat 4")
+        .at(26, "alice", Action::UseEntity("villager".into()));
+    pay(first, 32).steps(40).assert(|view| {
+        let traded = view.log().of_kind("sound");
+        let traded = traded
+            .iter()
+            .filter(|o| o.value.starts_with("minecraft:entity.villager.yes"));
+        assert_eq!(traded.count(), 1, "{:?}", view.log());
+        // The wheat reached the payment slot again, so only the used up offer stopped it.
+        let inventory = view.log().of_kind("inventory");
+        let paid = inventory
+            .iter()
+            .any(|o| o.step >= 32 && o.value.contains("[(0, Stack"));
+        assert!(paid, "{:?}", view.log());
+        // A trade gives 3 to 6 experience, and 5 more when the villager levels up.
+        let experience = view.log().of_kind("experience");
+        let total = experience.last().and_then(|o| o.value.split(' ').nth(1));
+        let total = total.and_then(|n| n.parse::<u32>().ok());
+        assert!(total >= Some(8), "{:?}", view.log());
+    });
+}
+
+#[test]
+fn a_nitwit_opens_no_screen() {
+    beside("VillagerData:{profession:\"minecraft:nitwit\",level:1,type:\"minecraft:plains\"}")
+        .steps(30)
+        .assert(|view| {
+            let screens = view.log().of_kind("screen");
+            assert!(screens.is_empty(), "{screens:?}");
+        });
+}

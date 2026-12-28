@@ -58,5 +58,5 @@ The SDK does not tell a plugin of these, so they stay at zero with orewyn's coun
 - Crafted by a shift click, and what is taken out of a furnace.
 - Used, for items that raise none of the events above: tools on a block (hoe, shovel, axe, shears), bone meal, bows, crossbows, tridents, thrown items, rockets, rods, leads, boats, minecarts, hanging entities, dyes on signs, lodestone compasses, books put into lecterns and shelves, decorated pots, totems.
 - `open_*` and `interact_with_*` of what has no screen: `interact_with_campfire`.
-- `eat_cake_slice`, `pot_flower`, `tune_noteblock`, `play_noteblock`, `bell_ring`, `play_record`, `enchant_item`, `animals_bred`, `talked_to_villager`, `traded_with_villager`, `target_hit`, `fish_caught`.
+- `eat_cake_slice`, `pot_flower`, `tune_noteblock`, `play_noteblock`, `bell_ring`, `play_record`, `enchant_item`, `animals_bred`, `talked_to_villager` and `traded_with_villager` (which `fallow:mobs/villager` counts itself), `target_hit`, `fish_caught`.
 - `clean_armor`, `clean_banner`, `clean_shulker_box`, and the use of a cauldron with a bottle.

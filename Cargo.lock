@@ -912,6 +912,7 @@ dependencies = [
  "fallow-hunger",
  "fallow-loot",
  "fallow-mobs",
+ "fallow-nearby",
  "fallow-portals",
  "fallow-redstone",
  "fallow-statistics",
@@ -1045,6 +1046,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-trading"
+version = "0.0.1"
+dependencies = [
+ "fallow-mobs",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-fire"
 version = "0.0.1"
 dependencies = [
@@ -1101,7 +1110,9 @@ dependencies = [
 name = "fallow-mobs"
 version = "0.0.1"
 dependencies = [
+ "fallow-nbt",
  "fallow-nearby",
+ "fallow-tags",
  "libm",
  "orewyn-sdk",
  "serde_json",

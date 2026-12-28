@@ -21,12 +21,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -60,12 +65,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -85,12 +95,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -110,12 +125,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -135,12 +155,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -160,12 +185,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -185,12 +215,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -210,12 +245,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -235,12 +275,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -260,12 +305,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -285,12 +335,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -310,12 +365,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -335,12 +395,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -360,12 +425,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -385,12 +455,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -410,12 +485,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -435,12 +515,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -460,12 +545,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -485,12 +575,17 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
 
@@ -510,14 +605,62 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]
+
+# The trade of villagers, in place of `vanilla:trading`.
+[[plugin]]
+id = "fallow:mobs/villager"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[plugin.queries.players]
+read = ["host:player/position"]
+
+[plugin.events."orewyn:player/interact-entity"]
+react = true
+
+[plugin.events."orewyn:player/menu-trade"]
+react = true
+
+[plugin.events."orewyn:player/menu-closed"]
+react = true
 
 [[plugin]]
 id = "fallow:mobs/wolf"
@@ -535,11 +678,16 @@ request = [
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:menus/write",
     "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
+    "host:vanilla-data/read",
     "host:worlds/read",
 ]

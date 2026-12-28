@@ -8,6 +8,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use orewyn::nbt::Tag;
+use orewyn::nbt_data::Tag as DataTag;
 use serde_json::{Map, Number, Value};
 
 /// A tag as JSON. An array becomes a list of numbers. A float that JSON cannot
@@ -92,6 +93,31 @@ fn list(items: Vec<Tag>) -> Tag {
         other => Tag::Compound(Vec::from([(String::new(), other)])),
     };
     Tag::List(items.into_iter().map(wrap).collect())
+}
+
+/// JSON as the tag of an item component or of entity data, as [`from_json`] converts it.
+#[must_use]
+pub fn data_from_json(value: &Value) -> Option<DataTag> {
+    Some(match value {
+        Value::Null => return None,
+        Value::Bool(b) => DataTag::Byte(i8::from(*b)),
+        Value::Number(_) => match from_json(value)? {
+            Tag::Byte(v) => DataTag::Byte(v),
+            Tag::Short(v) => DataTag::Short(v),
+            Tag::Int(v) => DataTag::Int(v),
+            Tag::Long(v) => DataTag::Long(v),
+            Tag::Float(v) => DataTag::Float(v),
+            Tag::Double(v) => DataTag::Double(v),
+            _ => return None,
+        },
+        Value::String(s) => DataTag::String(s.clone()),
+        Value::Array(items) => DataTag::List(items.iter().filter_map(data_from_json).collect()),
+        Value::Object(map) => DataTag::Compound(
+            map.iter()
+                .filter_map(|(k, v)| Some((k.clone(), data_from_json(v)?)))
+                .collect(),
+        ),
+    })
 }
 
 #[cfg(test)]

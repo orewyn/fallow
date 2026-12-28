@@ -1,6 +1,7 @@
 //! The plugins `fallow:mobs` and `fallow:mobs/<name>`, which this package and `plugins/fallow`
 //! compile. `fallow:mobs` runs the mobs of each world that names it; a `fallow:mobs/<name>` holds
-//! no code and only says that the mob of that name is on.
+//! no code and only says that the mob of that name is on, but `fallow:mobs/villager`, which runs
+//! the trade of villagers.
 
 #![expect(
     clippy::used_underscore_binding,
@@ -16,6 +17,11 @@ use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
+
+/// The trade of villagers.
+#[path = "plugin/villager.rs"]
+mod villager;
+pub(crate) use villager::Villager;
 
 // The type that `provides` implements the contract on: `export!` defines it at the root of
 // the crate.
