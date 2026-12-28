@@ -7,14 +7,17 @@ use orewyn::mobs::goals::is_full_tick;
 
 use super::anger::Jaws;
 use super::body::distance_sq;
+use super::breach::Breach;
 use super::curl::Curling;
 use super::goal_set::Goals;
 use super::grudge::Grudge;
 use super::guard::Watch;
 use super::head::Head;
 use super::hop::Hop;
+use super::hunt::Hunt;
 use super::lay::Lay;
 use super::leash;
+use super::swell::Charge;
 use super::way::Path;
 use super::{Body, SEEN};
 
@@ -41,6 +44,15 @@ pub struct Mind {
     grudge: Option<Grudge>,
     /// What one that guards its young goes for of itself.
     guard: Option<Watch>,
+    /// Whom one that goes for players on sight has seen.
+    hunt: Option<Hunt>,
+    /// The fuse of one that explodes.
+    pub(super) charge: Option<Charge>,
+    breach: Breach,
+    /// How far its paths reach: the `follow_range` attribute.
+    pub(super) follow_range: f32,
+    /// How much faster a baby of it is.
+    baby_speed: f32,
     /// Whether one that rears up last said that it stands.
     standing: Option<bool>,
     age: u32,
@@ -72,6 +84,9 @@ impl Mind {
         (self.body.sitting, self.body.owner) = (senses.sitting, senses.owner);
         self.body.target = senses.target;
         self.body.tamed = senses.tamed;
+        (self.body.sees_target, self.body.ignited) = (senses.sees_target, senses.ignited);
+        self.body.feared.clear();
+        self.body.feared.extend_from_slice(senses.feared);
         self.body.mate = None;
         self.body.peers.clear();
         if senses.baby || senses.in_love || self.guard.is_some() {
@@ -139,8 +154,14 @@ impl MobMind for Mind {
         let (yaw, head) = self.head.turn(&senses, look, eye_y, yaw, walks);
         let mate = self.body.mate.take();
         let lays = self.shed(&senses);
-        let bites = self.jaws.tick(&self.body, senses.size);
-        let target = self.target(&senses);
+        // One that explodes does not bite.
+        let bites = self.charge.is_none() && self.jaws.tick(&self.body, senses.size);
+        let fuse = self.swell(&senses);
+        if senses.baby {
+            drive.speed *= self.baby_speed;
+        }
+        let door = self.breach.tick(&senses, world, yaw, walks);
+        let target = self.target(&senses, world);
         let looks = self.rear();
         MobAction {
             target,
@@ -155,6 +176,8 @@ impl MobMind for Mind {
             gathered: core::mem::take(&mut self.body.hive.gathered),
             graze: self.body.graze.take(),
             curl,
+            fuse,
+            door,
             looks,
             ..MobAction::facing(yaw)
         }

@@ -7,8 +7,7 @@ use alloc::string::String;
 use serde_json::Value;
 
 use super::geom::Pos;
-use super::heights::{Heights, Surface};
-use super::jigsaw::Ground;
+use super::heights::Heights;
 use super::library::Library;
 use crate::biome::BiomeFilter;
 use crate::data::DataError;
@@ -33,20 +32,6 @@ pub(crate) struct Context<'a> {
     /// `biomes` as a filter of the terrain's biome source.
     pub(crate) filter: &'a BiomeFilter,
     pub(crate) detail: Detail,
-}
-
-impl Ground for Context<'_> {
-    fn library(&self) -> &Library {
-        self.library
-    }
-
-    fn first_free(&self, x: i32, z: i32, surface: Surface) -> i32 {
-        self.heights.first_free(self.terrain, x, z, surface)
-    }
-
-    fn level(&self) -> (i32, i32) {
-        Self::level(self)
-    }
 }
 
 impl Context<'_> {

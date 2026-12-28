@@ -15,10 +15,6 @@ struct Coords {
     branch_base: i32,
 }
 
-fn floor(v: f64) -> i32 {
-    math::floor(v)
-}
-
 /// The height of the crown's shape at a level.
 fn tree_shape(height: i32, y: i32) -> f32 {
     if java::i2f(y) < java::i2f(height) * 0.3_f32 {
@@ -64,9 +60,9 @@ fn make_limb(t: &Trunk, p: &mut Placer, start: Pos, end: Pos, do_place: bool) ->
         let fi = java::i2f(i);
         let pos = off(
             start,
-            floor(f64::from(0.5 + fi * dx)),
-            floor(f64::from(0.5 + fi * dy)),
-            floor(f64::from(0.5 + fi * dz)),
+            math::floor(f64::from(0.5 + fi * dx)),
+            math::floor(f64::from(0.5 + fi * dy)),
+            math::floor(f64::from(0.5 + fi * dz)),
         );
         if do_place {
             t.place_log(p, pos, Some(log_axis(start, pos)));
@@ -84,10 +80,10 @@ fn trim_branches(height: i32, local_y: i32) -> bool {
 // complexity: 25, from before the limit (#1446)
 pub(super) fn place(t: &Trunk, p: &mut Placer, tree_height: i32, origin: Pos) -> Vec<Attachment> {
     let height = tree_height + 2;
-    let trunk_height = floor(f64::from(height) * 0.618);
+    let trunk_height = math::floor(f64::from(height) * 0.618);
     Trunk::place_below(p, below(origin));
     let ratio = f64::from(height) / 13.0;
-    let clusters_per_y = 1.min(floor(1.382 + ratio * ratio));
+    let clusters_per_y = 1.min(math::floor(1.382 + ratio * ratio));
     let trunk_top = origin[1] + trunk_height;
     let mut relative_y = height - 5;
     let mut coords = vec![Coords {
@@ -102,7 +98,7 @@ pub(super) fn place(t: &Trunk, p: &mut Placer, tree_height: i32, origin: Pos) ->
                 let angle = f64::from(p.random.next_float() * 2.0_f32) * core::f64::consts::PI;
                 let x = radius * math::strict_sin(angle) + 0.5;
                 let z = radius * math::strict_cos(angle) + 0.5;
-                let start = off(origin, floor(x), relative_y - 1, floor(z));
+                let start = off(origin, math::floor(x), relative_y - 1, math::floor(z));
                 let end = above(start, 5);
                 if make_limb(t, p, start, end, false) {
                     let dx = origin[0] - start[0];

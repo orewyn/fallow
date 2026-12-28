@@ -1,6 +1,6 @@
 //! Decorators that hang blocks on leaves or logs.
 
-use crate::features::provider::int;
+use crate::features::provider::{float, int};
 use crate::math::java;
 use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
@@ -30,13 +30,6 @@ fn directions(v: &Value) -> Result<Vec<Dir>, DataError> {
         .collect()
 }
 
-fn prob(v: &Value) -> Result<f32, DataError> {
-    v["probability"]
-        .as_f64()
-        .map(java::d2f)
-        .ok_or_else(|| bad("probability"))
-}
-
 /// `attached_to_leaves`.
 pub struct ToLeaves {
     probability: f32,
@@ -50,7 +43,7 @@ pub struct ToLeaves {
 impl ToLeaves {
     pub(super) fn parse(lib: &Library, v: &Value) -> Result<Self, DataError> {
         Ok(Self {
-            probability: prob(v)?,
+            probability: float(v, "probability")?,
             radius_xz: int(v, "exclusion_radius_xz")?,
             radius_y: int(v, "exclusion_radius_y")?,
             provider: StateProvider::parse(lib, &v["block_provider"])?,
@@ -99,7 +92,7 @@ pub struct ToLogs {
 impl ToLogs {
     pub(super) fn parse(lib: &Library, v: &Value) -> Result<Self, DataError> {
         Ok(Self {
-            probability: prob(v)?,
+            probability: float(v, "probability")?,
             provider: StateProvider::parse(lib, &v["block_provider"])?,
             directions: directions(v)?,
         })

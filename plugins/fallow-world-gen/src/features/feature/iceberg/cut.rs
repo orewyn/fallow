@@ -3,6 +3,7 @@
 use super::Berg;
 use super::blocks::{ellipse_distance, is_iceberg, name, radius_round, radius_steep, set};
 use crate::features::feature::Ctx;
+use crate::features::pos::off;
 use crate::random::RandomSource;
 
 /// One side's offset of the cut from the berg's centre.
@@ -54,11 +55,7 @@ fn carve(ctx: &mut Ctx, berg: &Berg, level: (i32, i32, bool), angle: f64, local:
             if ellipse_distance(dx - local.0, dz - local.1, a, c, angle) >= 0.0 {
                 continue;
             }
-            let pos = [
-                berg.origin[0] + dx,
-                berg.origin[1] + dy,
-                berg.origin[2] + dz,
-            ];
+            let pos = off(berg.origin, dx, dy, dz);
             if !is_iceberg(name(ctx, pos)) {
                 continue;
             }

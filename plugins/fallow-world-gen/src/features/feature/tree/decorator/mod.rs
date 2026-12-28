@@ -65,15 +65,9 @@ impl Context<'_, '_> {
     }
 
     pub(super) fn water_nearby(&self, pos: Pos) -> bool {
-        let at = |d: Option<Dir>| {
-            let q = d.map_or(pos, |d| d.from(pos));
-            self.p.is_block(q, "minecraft:water")
-        };
-        at(None)
-            || at(Some(Dir::East))
-            || at(Some(Dir::West))
-            || at(Some(Dir::North))
-            || at(Some(Dir::South))
+        let water = |q| self.p.is_block(q, "minecraft:water");
+        let sides = [Dir::East, Dir::West, Dir::North, Dir::South];
+        water(pos) || sides.iter().any(|d| water(d.from(pos)))
     }
 
     /// The default state of a block with properties set.
@@ -99,6 +93,16 @@ impl Context<'_, '_> {
 }
 
 impl Decorator {
+    /// The decorators of a list field; none when it is absent.
+    pub(super) fn list(lib: &Library, v: &Value, key: &str) -> Result<Vec<Self>, DataError> {
+        v[key]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|d| Self::parse(lib, d))
+            .collect()
+    }
+
     pub(super) fn parse(lib: &Library, v: &Value) -> Result<Self, DataError> {
         Ok(match type_of(v) {
             "trunk_vine" => Self::TrunkVine,

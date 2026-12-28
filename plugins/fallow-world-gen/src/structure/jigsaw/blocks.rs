@@ -92,3 +92,31 @@ impl Blocks {
         out
     }
 }
+
+impl Library {
+    /// The jigsaws of an element at `pos`, shuffled, then ordered
+    /// by selection priority.
+    ///
+    /// # Errors
+    /// When a template cannot be read.
+    pub fn jigsaws(
+        &self,
+        element: &Element,
+        pos: Pos,
+        rotation: Rotation,
+        random: &mut LegacyRandom,
+    ) -> Result<Vec<Jigsaw>, DataError> {
+        let blocks = Blocks::of(self, &feature(), element, rotation)?;
+        let turned = |j: Placed<'_>| Jigsaw {
+            pos: j.pos,
+            front: j.front,
+            top: j.top,
+            ..j.data.clone()
+        };
+        Ok(blocks
+            .shuffled(pos, random)
+            .into_iter()
+            .map(turned)
+            .collect())
+    }
+}

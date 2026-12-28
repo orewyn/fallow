@@ -86,9 +86,7 @@ impl MultiNoise {
             possible,
         })
     }
-}
 
-impl MultiNoise {
     /// The nearest leaf of each target and its distance, where each run of `height` targets
     /// is a column.
     fn nearest_leaves(&self, targets: &[TargetPoint], height: usize) -> Vec<(usize, i64)> {

@@ -8,13 +8,12 @@ mod painter;
 mod rooms;
 mod shell;
 
-use crate::math::java;
 use alloc::sync::Arc;
 
 use orewyn::chunks::Compound;
 use orewyn::chunks::structures::SavedPiece;
 
-use self::fit::{Room, furnish};
+use self::fit::{Kind, Room, furnish};
 use self::grid::Grid;
 use self::painter::Painter;
 use super::coded::Frame;
@@ -23,14 +22,6 @@ use super::piece::{Site, StructurePiece};
 use crate::data::DataError;
 use crate::features::feature::Ctx;
 use crate::random::{LegacyRandom, RandomSource};
-
-/// The four horizontal directions.
-const HORIZONTAL: [Direction; 4] = [
-    Direction::North,
-    Direction::East,
-    Direction::South,
-    Direction::West,
-];
 
 /// The building of a monument.
 #[derive(Debug)]
@@ -42,7 +33,7 @@ pub(super) struct Building {
 
 /// The building that starts in chunk `(cx, cz)`, drawn from the structure's random source.
 pub(super) fn building(random: &mut LegacyRandom, (cx, cz): (i32, i32)) -> Arc<dyn StructurePiece> {
-    let facing = HORIZONTAL[java::index(random.next_int_bounded(4))];
+    let facing = Direction::random_horizontal(random);
     Arc::new(Building::new(
         random,
         [cx * 16 - 29, 39, cz * 16 - 29],
@@ -62,10 +53,11 @@ impl Building {
         }
         let corners = |a, b| BBox::around(frame.world(a), frame.world(b));
         let wing = random.next_int();
-        rooms.push(Room::wing(corners([1, 1, 1], [23, 8, 21]), facing, wing));
+        let mut boxed = |a, b, kind| rooms.push(Room::boxed(corners(a, b), facing, kind));
+        boxed([1, 1, 1], [23, 8, 21], Kind::Wing(wing & 1));
         let other = wing.wrapping_add(1);
-        rooms.push(Room::wing(corners([34, 1, 1], [56, 8, 21]), facing, other));
-        rooms.push(Room::penthouse(corners([22, 13, 22], [35, 17, 35]), facing));
+        boxed([34, 1, 1], [56, 8, 21], Kind::Wing(other & 1));
+        boxed([22, 13, 22], [35, 17, 35], Kind::Penthouse);
         Self { frame, grid, rooms }
     }
 }

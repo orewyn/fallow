@@ -10,7 +10,7 @@ use crate::features::blockset::BlockSet;
 use crate::features::library::Library;
 use crate::features::pos::{Pos, above, below, dist_manhattan, rel};
 use crate::features::predicate::Dir;
-use crate::features::provider::{IntProvider, bad, type_of};
+use crate::features::provider::{IntProvider, bad, float, type_of};
 use crate::features::state_provider::StateProvider;
 use crate::random::RandomSource;
 
@@ -36,11 +36,7 @@ impl Root {
         let on_top = match v.get("above_root_placement") {
             Some(a) => Some((
                 StateProvider::parse(lib, &a["above_root_provider"])?,
-                java::d2f(
-                    a["above_root_placement_chance"]
-                        .as_f64()
-                        .ok_or_else(|| bad("above_root_placement_chance"))?,
-                ),
+                float(a, "above_root_placement_chance")?,
             )),
             None => None,
         };

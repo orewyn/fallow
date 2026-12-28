@@ -152,16 +152,7 @@ impl WorldGenerator for VanillaGenerator {
         let found = spawn::find(self, world);
         // The search runs once, on the thread that starts the instance and not on a worker:
         // its generator would stay for the life of the process with nothing to make.
-        let preset = self.preset.clone();
-        let key = (
-            self.dir.clone(),
-            self.stem.id,
-            preset,
-            world.seed,
-            world.structures,
-            self.address(),
-        );
-        LOCAL.lock().remove(&key);
+        LOCAL.lock().remove(&self.key(world.seed, world.structures));
         match found {
             Ok(found) => found,
             Err(e) => {
