@@ -22,7 +22,7 @@ fn drawn(ctx: &Ctx, weather: Weather) -> u32 {
     let (low, high) = match weather {
         Weather::Clear => CLEAR,
         Weather::Rain => RAIN,
-        Weather::Thunder => THUNDER,
+        _ => THUNDER,
     };
     let mut random = TickRandom::new(&[SALT, ctx.tick()]);
     u32::try_from(random.next_between(low, high)).unwrap_or(0)
@@ -48,7 +48,7 @@ pub fn set_weather(
     let message = match to {
         Weather::Clear => "Set the weather to clear",
         Weather::Rain => "Set the weather to rain",
-        Weather::Thunder => "Set the weather to rain & thunder",
+        _ => "Set the weather to rain & thunder",
     };
     Ok(text!("{message}"))
 }

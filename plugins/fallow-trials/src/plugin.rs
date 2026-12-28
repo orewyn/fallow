@@ -3,7 +3,6 @@
 
 use alloc::collections::BTreeMap;
 
-use orewyn::entities::StandSlot;
 use orewyn::prelude::*;
 
 /// The players of a tick and the spawners near them.
@@ -17,7 +16,7 @@ mod room;
 mod stacks;
 
 /// The gear that waits for its mob to appear.
-type Gear = Vec<(StandSlot, Option<Item>)>;
+type Gear = Vec<(EquipmentSlot, Option<Item>)>;
 
 /// What spawners share: the numbers of their mobs and the gear of the newest.
 #[derive(Default)]
