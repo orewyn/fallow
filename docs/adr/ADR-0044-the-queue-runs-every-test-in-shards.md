@@ -8,7 +8,7 @@ A merge queue group ran the suites of the changed packages only, so a change tha
 
 - A ready pull request runs the tests of its change, and its group in the merge queue runs every test, on what will merge.
 - The tests of a change are read from the change and the code. A changed package runs every test of its own, of each package that depends on it, and of each package whose tests name one of those, which is how a test loads a plugin. A changed test module that no other module uses runs alone. A path that no rule knows runs every test.
-- One job builds the plugins and the tests, and `cargo xtask shards` splits the tests into at most sixteen shards of about five minutes, longest test first, by the times in `.config/test-times.toml`. Tests that take less than two minutes together run where they were built.
+- One job builds the plugins and the tests, and `cargo xtask shards` splits the tests into at most eight shards of about five minutes, longest test first, by the times in `.config/test-times.toml`. Tests that take less than two minutes together run where they were built.
 - Each plugin is built with the environment that `cargo orewyn build` names for it, so its tests run as under `cargo orewyn test`, but with nextest.
 - In the merge queue the first failed shard ends the others. There and in a pull request a failed `Lint` cancels the run, and `Gate` refuses a pull request that conflicts with main.
 - The nightly run uses the same jobs with every test, and every shard reports.
