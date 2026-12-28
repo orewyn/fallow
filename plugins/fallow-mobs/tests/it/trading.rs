@@ -30,13 +30,20 @@ const FARMER: &str =
 #[test]
 fn a_villager_draws_offers_and_keeps_them() {
     beside(FARMER)
+        // Each step into the saved data, so that a failure says how far it got.
+        .console(20, &when("VillagerData", "job"))
+        .console(20, &when("Offers", "offers"))
+        .console(20, &when("Offers.Recipes[0]", "one"))
         .console(20, &when("Offers.Recipes[1]", "drawn"))
         .steps(30)
         .assert(|view| {
             let screens = view.log().of_kind("screen");
             assert!(!screens.is_empty(), "{:?}", view.log());
             let said = view.messages("alice");
-            assert!(said.iter().any(|line| line.contains("drawn")), "{said:?}");
+            for word in ["job", "offers", "one", "drawn"] {
+                let heard = said.iter().any(|line| line.contains(word));
+                assert!(heard, "no {word}: {:?}", view.log());
+            }
         });
 }
 
