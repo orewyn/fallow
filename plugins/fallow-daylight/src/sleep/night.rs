@@ -52,7 +52,10 @@ impl Sleep {
             return Ok(());
         }
         if ctx.game_rule(handle, "advance_weather")? == "true" {
-            ctx.set_world_weather(handle, Weather::Clear, 0)?;
+            // Ends rain and thunder as vanilla does, and keeps the time of `/weather clear`.
+            let mut timers = ctx.weather_timers(handle)?;
+            timers.reset();
+            ctx.set_world_weather_timers(handle, timers)?;
         }
         if ctx.game_rule(handle, "advance_time")? == "true" {
             let morning = (ctx.world_time(handle)? / 24_000 + 1) * 24_000;
