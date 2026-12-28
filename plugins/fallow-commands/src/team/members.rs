@@ -6,18 +6,7 @@ use orewyn::cmd::Entity;
 use orewyn::prelude::*;
 
 use super::{TeamAnswer, TeamStore, shown};
-
-/// What the instance knows an entity by in a team, and what a message calls it: a player's
-/// name, or the UUID and the type of any other entity.
-fn holder(ctx: &Ctx, entity: &Entity) -> Result<(String, String), Error> {
-    Ok(match entity.player {
-        Some(player) => {
-            let name = ctx.player_name(player)?;
-            (name.clone(), name)
-        }
-        None => (entity.uuid.clone(), entity.kind.clone()),
-    })
-}
+use crate::score::Picked;
 
 impl TeamStore {
     /// `join <team> [members]`.
@@ -34,8 +23,8 @@ impl TeamStore {
         let team = self.team(ctx, name)?;
         let mut last = String::new();
         for member in members {
-            let (held, called) = holder(ctx, member)?;
-            ctx.add_team_member(name, &held)?;
+            let Picked { holder, called } = Picked::of(ctx, member)?;
+            ctx.add_team_member(name, &holder)?;
             last = called;
         }
         let who = match members.len() {
@@ -120,7 +109,10 @@ impl TeamStore {
         sender: &Entity,
         message: &str,
     ) -> Result<usize, Error> {
-        let (held, called) = holder(ctx, sender)?;
+        let Picked {
+            holder: held,
+            called,
+        } = Picked::of(ctx, sender)?;
         let no_team = || Error::new("You must be on a team to message your team");
         let name = ctx.team_of(&held)?.ok_or_else(no_team)?;
         let team = shown(&name, &self.team(ctx, &name)?);
@@ -151,7 +143,10 @@ impl TeamStore {
 pub fn leave_team(ctx: &mut Ctx, members: &[Entity]) -> Result<TeamAnswer, Error> {
     let mut last = String::new();
     for member in members {
-        let (held, called) = holder(ctx, member)?;
+        let Picked {
+            holder: held,
+            called,
+        } = Picked::of(ctx, member)?;
         ctx.remove_team_member(&held)?;
         last = called;
     }

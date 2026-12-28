@@ -2,9 +2,7 @@
 
 #![allow(clippy::unwrap_used, reason = "a test fails loudly")]
 
-use fallow_crafting::{
-    Enchanting, Furnace, Registry, Smelting, Smithing, beacon_powers, beacon_reaches,
-};
+use fallow_crafting::{Enchanting, Furnace, Smelting, Smithing, beacon_powers, beacon_reaches};
 use orewyn::blocks::{Beacon, Forged};
 use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::items::Item;
@@ -36,11 +34,7 @@ pub(crate) fn anvil(items: &[&str]) -> Enchanting {
     }
     while let Some((registry, tag)) = anvil.missing_tag() {
         let tag = tag.to_owned();
-        let folder = match registry {
-            Registry::Block => "block",
-            Registry::Enchantment => "enchantment",
-            Registry::Item => "item",
-        };
+        let folder = registry.folder();
         let file = read(&format!("data/minecraft/tags/{folder}/{}.json", name(&tag)));
         anvil.add_tag(registry, &tag, &file).unwrap();
     }

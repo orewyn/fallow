@@ -13,6 +13,7 @@ mod loot;
 mod place;
 mod random;
 mod rotate;
+mod scoreboard;
 mod spawn;
 mod team;
 mod tick;

@@ -83,6 +83,8 @@ orewyn::export!(
     commands::TickCommand,
     commands::TeamCommand,
     commands::TeamMsgCommand,
+    commands::ScoreboardCommand,
+    commands::TriggerCommand,
     commands::TellRawCommand,
     commands::GameRuleCommand,
     commands::SetWorldSpawnCommand,

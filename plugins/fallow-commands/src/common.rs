@@ -4,6 +4,43 @@ use alloc::format;
 
 use orewyn::prelude::*;
 
+/// The colours of a team.
+pub(crate) const COLORS: [&str; 16] = [
+    "black",
+    "dark_blue",
+    "dark_green",
+    "dark_aqua",
+    "dark_red",
+    "dark_purple",
+    "gold",
+    "gray",
+    "dark_gray",
+    "blue",
+    "green",
+    "aqua",
+    "red",
+    "light_purple",
+    "yellow",
+    "white",
+];
+
+/// What a command says and its number, which `execute store` reads.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Said {
+    /// The message.
+    pub said: Text,
+    /// The number.
+    pub result: i32,
+}
+
+impl Said {
+    /// A message whose number counts what it names.
+    pub(crate) fn new(said: Text, count: usize) -> Self {
+        let result = i32::try_from(count).unwrap_or(i32::MAX);
+        Self { said, result }
+    }
+}
+
 /// The ID in the namespace `minecraft` when it names none.
 pub(crate) fn full_id(id: &str) -> String {
     if id.contains(':') {

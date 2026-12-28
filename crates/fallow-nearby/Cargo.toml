@@ -1,6 +1,6 @@
 [package]
 name = "fallow-nearby"
-description = "Who stands near a place, which the parts that play a sound there share."
+description = "Where players are and who stands near a place, which the parts share."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
