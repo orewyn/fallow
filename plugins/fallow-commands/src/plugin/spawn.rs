@@ -57,7 +57,7 @@ impl SpawnPointCommand {
 }
 
 /// The block that the source of a command is in.
-fn standing(cmd: &Command) -> [i32; 3] {
+pub(super) fn standing(cmd: &Command) -> [i32; 3] {
     <[f64; 3]>::from(cmd.position()).map(floored)
 }
 

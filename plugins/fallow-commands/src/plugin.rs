@@ -20,6 +20,8 @@ mod item;
 mod loot;
 #[path = "plugin/messages.rs"]
 mod messages;
+#[path = "plugin/place.rs"]
+mod place;
 #[path = "plugin/players.rs"]
 mod players;
 #[path = "plugin/random.rs"]
@@ -158,6 +160,7 @@ pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use item::ItemCommand;
 pub(crate) use loot::LootCommand;
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
+pub(crate) use place::PlaceCommand;
 pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
 };
