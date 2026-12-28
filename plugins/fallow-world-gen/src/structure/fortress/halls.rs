@@ -43,7 +43,7 @@ fn shell(d: &mut Draw<'_, '_>, gate: bool) {
         ([12, 13, 12], ["south", "west"]),
         ([12, 13, 0], ["north", "west"]),
     ] {
-        d.set(at, d.p.joined(d.ctx, sides));
+        d.set(at, d.p.joined(d.ctx, &sides));
     }
     let (nsw, nse) = (d.p.nsw, d.p.nse);
     for z in (3..=9).step_by(2) {

@@ -9,6 +9,7 @@ use super::super::{Animal, Hare};
 use super::{ANIMAL, Floor, Mind, MobMind, alone, holding};
 
 const RABBIT: Animal = Animal {
+    hostile: None,
     hare: Some(Hare {
         flee: 2.2,
         breed: 0.8,

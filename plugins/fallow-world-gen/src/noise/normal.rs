@@ -95,7 +95,8 @@ fn estimate_deviation(octaves: &[Octave]) -> f64 {
     variance.sqrt()
 }
 
-fn normalization_factor(target_amplitude: f64, octaves: &[Octave]) -> f64 {
+fn normalization_factor(octaves: &[Octave]) -> f64 {
+    let target_amplitude: f64 = octaves.iter().map(|o| o.amplitude.abs()).sum();
     let deviation = estimate_deviation(octaves);
     if deviation == 0.0 {
         return 0.0;
@@ -135,8 +136,7 @@ impl NormalNoise {
             normalization != Normalization::Disabled,
             amplitude_modifiers,
         );
-        let target: f64 = octaves.iter().map(|o| o.amplitude.abs()).sum();
-        let mut factor = normalization_factor(target, &octaves);
+        let mut factor = normalization_factor(&octaves);
         if normalization == Normalization::Legacy && factor != 0.0 {
             factor = parity_normalization_factor(base_amplitude, octave_count, amplitude_modifiers);
         }
@@ -161,8 +161,7 @@ impl NormalNoise {
             return None;
         }
         let octaves = build_octaves(first_octave, 1.0, amplitudes.len(), true, amplitudes);
-        let target: f64 = octaves.iter().map(|o| o.amplitude.abs()).sum();
-        let new_factor = normalization_factor(target, &octaves);
+        let new_factor = normalization_factor(&octaves);
         let base = if new_factor == 0.0 {
             1.0
         } else {

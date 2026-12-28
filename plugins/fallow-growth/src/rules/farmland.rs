@@ -29,6 +29,15 @@ fn dirt(cx: Cx<'_>) -> Reaction {
     cx.fade(cx.default_of("minecraft:dirt"))
 }
 
+/// Dirt when the ground wants the tick that came, and nothing when it no longer does.
+fn dirt_if_due(ground: &impl Growth, cx: Cx<'_>) -> Reaction {
+    if ground.wants_tick(cx).is_some() {
+        dirt(cx)
+    } else {
+        Reaction::default()
+    }
+}
+
 pub(crate) struct Farmland;
 
 impl Farmland {
@@ -62,11 +71,7 @@ impl Growth for Farmland {
     }
 
     fn scheduled(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {
-        if self.wants_tick(cx).is_some() {
-            dirt(cx)
-        } else {
-            Reaction::default()
-        }
+        dirt_if_due(self, cx)
     }
 }
 
@@ -83,10 +88,6 @@ impl Growth for Path {
     }
 
     fn scheduled(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {
-        if self.wants_tick(cx).is_some() {
-            dirt(cx)
-        } else {
-            Reaction::default()
-        }
+        dirt_if_due(self, cx)
     }
 }

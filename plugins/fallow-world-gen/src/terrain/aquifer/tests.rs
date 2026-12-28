@@ -1,15 +1,15 @@
 //! The answer that needs no distances is the one that the distances give.
 
 use super::Aquifer;
-use crate::fs::Path;
+use crate::density::vanilla_dir;
 use crate::terrain::Cell;
 use crate::terrain::generator::TerrainGenerator;
 use crate::volume::Volume;
 
 #[test]
 fn a_settled_gap_is_what_the_nearest_centres_decide() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    let generator = TerrainGenerator::new(&dir, 1).expect("run `cargo xtask extract-data`");
+    let generator =
+        TerrainGenerator::new(&vanilla_dir(), 1).expect("run `cargo xtask extract-data`");
     let (mut settled, mut open) = (0, 0);
     for (cx, cz) in [(0, 0), (37, -12), (-300, 500), (1000, 1000)] {
         let volume = Volume::new([16, 384, 16], [cx * 16, -64, cz * 16]);

@@ -16,6 +16,7 @@ pub use wolf::WOLF;
 
 /// An armadillo. It rolls up when scared and sheds a scute now and then.
 pub const ARMADILLO: Animal = Animal {
+    hostile: None,
     health: Some(12.0),
     fights: None,
     flight: None,
@@ -38,6 +39,7 @@ pub const ARMADILLO: Animal = Animal {
 
 /// A chicken. It also lays eggs.
 pub const CHICKEN: Animal = Animal {
+    hostile: None,
     health: Some(4.0),
     fights: None,
     flight: None,
@@ -60,6 +62,7 @@ pub const CHICKEN: Animal = Animal {
 
 /// A cow. As `AbstractCow`.
 pub const COW: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -82,6 +85,7 @@ pub const COW: Animal = Animal {
 
 /// A goat. What sets a goat apart, its scream and its horns, is the core's.
 pub const GOAT: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -107,6 +111,7 @@ pub const MOOSHROOM: Animal = COW;
 
 /// A pig. As `Pig`.
 pub const PIG: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -129,6 +134,7 @@ pub const PIG: Animal = Animal {
 
 /// A polar bear. It guards its cubs, hunts foxes and rears up before it bites.
 pub const POLAR_BEAR: Animal = Animal {
+    hostile: None,
     health: Some(30.0),
     fights: Some(Fights {
         damage: 6.0,
@@ -158,6 +164,7 @@ pub const POLAR_BEAR: Animal = Animal {
 
 /// A rabbit. It hops, and runs from players who do not hold its food.
 pub const RABBIT: Animal = Animal {
+    hostile: None,
     health: Some(3.0),
     panic: 2.2,
     speed: 0.3,
@@ -184,6 +191,7 @@ pub const RABBIT: Animal = Animal {
 
 /// A sheep. It also eats grass.
 pub const SHEEP: Animal = Animal {
+    hostile: None,
     health: Some(8.0),
     fights: None,
     flight: None,

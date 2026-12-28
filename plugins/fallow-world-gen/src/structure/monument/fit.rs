@@ -35,15 +35,8 @@ pub(super) struct Room {
 }
 
 impl Room {
-    pub(super) fn wing(bbox: BBox, facing: Direction, drawn: i32) -> Self {
-        Self::boxed(bbox, facing, Kind::Wing(drawn & 1))
-    }
-
-    pub(super) fn penthouse(bbox: BBox, facing: Direction) -> Self {
-        Self::boxed(bbox, facing, Kind::Penthouse)
-    }
-
-    fn boxed(bbox: BBox, facing: Direction, kind: Kind) -> Self {
+    /// A wing or the penthouse.
+    pub(super) fn boxed(bbox: BBox, facing: Direction, kind: Kind) -> Self {
         Self {
             frame: Frame::new(bbox, Some(facing), 1),
             kind,

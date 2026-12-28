@@ -28,8 +28,7 @@ impl SmearedPerlinNoise {
 
 impl Noise for SmearedPerlinNoise {
     fn bound(&self) -> f32 {
-        // A gradient dot is at most 2 inside a cell, and the sample interpolates eight.
-        2.0
+        self.perlin.bound()
     }
 
     fn get2(&self, x: f64, y: f64) -> f32 {

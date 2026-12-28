@@ -63,17 +63,6 @@ const OVERWORLD: &[&str] = &[
 ];
 
 pub(super) const ROWS: &[Row] = &[
-    // The ocelots of the jungles, and the share of the monsters that the part does not list.
-    (
-        Category::Monster,
-        &[&[("ocelot", 2, 1, 3), ("", 515, 1, 1)]],
-        &["jungle"],
-    ),
-    (
-        Category::Monster,
-        &[&[("ocelot", 2, 1, 1), ("", 515, 1, 1)]],
-        &["bamboo_jungle"],
-    ),
     (Category::Ambient, &[&[("bat", 10, 8, 8)]], OVERWORLD),
     (
         Category::Ambient,

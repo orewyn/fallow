@@ -25,9 +25,6 @@ pub struct SimpleBlock {
 /// The state, waterlogged if the block it replaces is water.
 fn copy_waterlogged(region: &Region, pos: [i32; 3], state: State) -> State {
     let reg = &region.shared.registry;
-    if !reg.has_property(state, "waterlogged") {
-        return state;
-    }
     let here = region.get(pos[0], pos[1], pos[2]);
     let water = reg.has(here, flag::FLUID) && !reg.has(here, flag::LAVA);
     reg.with(state, "waterlogged", if water { "true" } else { "false" })

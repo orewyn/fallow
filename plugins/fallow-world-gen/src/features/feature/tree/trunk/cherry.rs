@@ -11,7 +11,7 @@ use crate::features::feature::tree::foliage::Attachment;
 use crate::features::feature::tree::placer::Placer;
 use crate::features::pos::{Pos, above, dist_manhattan, rel};
 use crate::features::predicate::Dir;
-use crate::features::provider::{IntProvider, bad};
+use crate::features::provider::{IntProvider, bad, random_between};
 use crate::random::RandomSource;
 
 /// The config of `cherry_trunk_placer`.
@@ -82,11 +82,8 @@ impl Cherry {
     ) -> Vec<Attachment> {
         Trunk::place_below(p, [origin[0], origin[1] - 1, origin[2]]);
         let (lo, hi) = self.start;
-        let sample = |r: &mut crate::random::WorldgenRandom, lo: i32, hi: i32| {
-            r.next_int_bounded(hi - lo + 1) + lo
-        };
-        let first = 0.max(tree_height - 1 + sample(p.random, lo, hi));
-        let mut second = 0.max(tree_height - 1 + sample(p.random, lo, hi - 1));
+        let first = 0.max(tree_height - 1 + random_between(p.random, lo, hi));
+        let mut second = 0.max(tree_height - 1 + random_between(p.random, lo, hi - 1));
         if second >= first {
             second += 1;
         }

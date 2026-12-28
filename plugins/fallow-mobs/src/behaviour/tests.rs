@@ -20,6 +20,7 @@ mod guard;
 mod hare;
 
 const ANIMAL: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,

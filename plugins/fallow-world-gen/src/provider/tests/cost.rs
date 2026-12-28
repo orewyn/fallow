@@ -12,13 +12,7 @@ fn chunk_cost() {
     use std::time::Instant;
     let (g, blocks, biomes) = setup();
     let g = Arc::new(g);
-    let world = WorldCtx {
-        world: "minecraft:overworld".into(),
-        seed: 1,
-        structures: true,
-        dimension: "minecraft:overworld".into(),
-        preset: orewyn::chunks::Preset::Normal,
-    };
+    let world = world(1, true);
     // A block of neighbouring chunks, as a player's view is.
     let positions: Vec<(i32, i32)> = (0..8)
         .flat_map(|x| (0..4).map(move |z| (x - 4, z - 2)))

@@ -2,6 +2,7 @@
 
 use super::super::grid::{EAST, NORTH, Node, SOUTH, UP, WEST};
 use super::super::painter::{BLACK, GRAY, LAMP, LIGHT, Op, Painter};
+use super::double::z_doors;
 use super::upper_floor;
 
 const DOUBLE_Y_Z_ROOM_1: &[Op] = &[
@@ -57,7 +58,7 @@ pub(super) fn yz(p: &mut Painter<'_, '_>, south: Node<'_>) {
     if south.id >= 25 {
         p.floor((0, 8), north);
     }
-    upper_floor(p, south, (0, 0));
+    upper_floor(p, south);
     if !south_up.has(UP) {
         p.on_water(GRAY, [1, 8, 1], [6, 8, 7]);
     }
@@ -65,22 +66,7 @@ pub(super) fn yz(p: &mut Painter<'_, '_>, south: Node<'_>) {
         p.on_water(GRAY, [1, 8, 8], [6, 8, 14]);
     }
     walls(p);
-    p.doors(
-        south,
-        &[
-            (SOUTH, [3, 1, 0], [4, 2, 0]),
-            (EAST, [7, 1, 3], [7, 2, 4]),
-            (WEST, [0, 1, 3], [0, 2, 4]),
-        ],
-    );
-    p.doors(
-        north,
-        &[
-            (NORTH, [3, 1, 15], [4, 2, 15]),
-            (WEST, [0, 1, 11], [0, 2, 12]),
-            (EAST, [7, 1, 11], [7, 2, 12]),
-        ],
-    );
+    z_doors(p, south, north);
     p.doors(south_up, &[(SOUTH, [3, 5, 0], [4, 6, 0])]);
     ledge(p, south_up.open(EAST), [7, 5, 3], DOUBLE_Y_Z_ROOM_1);
     ledge(p, south_up.open(WEST), [0, 5, 3], DOUBLE_Y_Z_ROOM_2);

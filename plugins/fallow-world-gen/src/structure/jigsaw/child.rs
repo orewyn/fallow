@@ -4,7 +4,6 @@ use alloc::collections::{BTreeMap, VecDeque};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use super::Ground;
 use super::Piece;
 use super::alias::Aliases;
 use super::blocks::{Blocks, Placed};
@@ -12,6 +11,7 @@ use super::candidates::Attempt;
 use super::space::Free;
 use crate::data::DataError;
 use crate::random::LegacyRandom;
+use crate::structure::context::Context;
 use crate::structure::geom::{BBox, Rotation, add, sub};
 use crate::structure::heights::Surface;
 use crate::structure::pool::Element;
@@ -27,7 +27,7 @@ pub(super) struct State {
 
 /// One start being grown.
 pub(super) struct Assembly<'c> {
-    pub(super) ground: &'c dyn Ground,
+    pub(super) ctx: &'c Context<'c>,
     pub(super) aliases: Aliases,
     pub(super) random: LegacyRandom,
     pub(super) max_depth: i32,
@@ -99,7 +99,7 @@ impl Assembly<'_> {
     }
 
     fn blocks(&self, element: &Element, rotation: Rotation) -> Result<Blocks, DataError> {
-        Blocks::of(self.ground.library(), &self.feature, element, rotation)
+        Blocks::of(self.ctx.library, &self.feature, element, rotation)
     }
 
     /// The height the box must have for the children it could hold inside.
@@ -112,7 +112,7 @@ impl Assembly<'_> {
             if !hack_box.contains(add(j.pos, j.front.step())) {
                 continue;
             }
-            let library = self.ground.library();
+            let library = self.ctx.library;
             let id = self.aliases.lookup(&j.data.pool);
             let Some(pool) = library.pool(id)? else {
                 continue;
@@ -129,7 +129,8 @@ impl Assembly<'_> {
             return h;
         }
         let [x, _, z] = source.jigsaw.pos;
-        let h = self.ground.first_free(x, z, Surface::World);
+        let ctx = self.ctx;
+        let h = ctx.heights.first_free(ctx.terrain, x, z, Surface::World);
         source.base_height = Some(h);
         h
     }
@@ -142,7 +143,7 @@ impl Assembly<'_> {
         element: &Arc<Element>,
         rotation: Rotation,
     ) -> Result<Attempt, DataError> {
-        let library = self.ground.library();
+        let library = self.ctx.library;
         let blocks = self.blocks(element, rotation)?;
         let jigsaws = blocks.shuffled([0; 3], &mut self.random);
         let hack_box = library.bounding_box(element, [0; 3], rotation)?;

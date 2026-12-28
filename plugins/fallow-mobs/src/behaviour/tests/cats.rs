@@ -6,6 +6,7 @@ use orewyn::chunks::mobs::{MobPlayer, MobSenses};
 use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone, holding};
 
 const SHY: Animal = Animal {
+    hostile: None,
     shy: true,
     ..ANIMAL
 };
