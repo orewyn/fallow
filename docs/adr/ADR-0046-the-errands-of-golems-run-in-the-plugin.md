@@ -1,4 +1,4 @@
-# ADR-0043. The errands of copper golems run in the plugin, the minds only walk
+# ADR-0046. The errands of copper golems run in the plugin, the minds only walk
 
 ## Context
 
