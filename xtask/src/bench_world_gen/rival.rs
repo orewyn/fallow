@@ -11,6 +11,7 @@ use anyhow::{Context, Result};
 
 use super::process::Process;
 use super::report::Sample;
+use super::square::Square;
 
 mod forceload;
 pub(super) mod pumpkin;
@@ -83,8 +84,8 @@ impl Rival {
         }
     }
 
-    /// Generates the `size` by `size` chunks from the origin of a new world in `folder`.
-    pub(super) fn measure(&self, folder: &Path, seed: u64, size: u32) -> Result<Sample> {
+    /// Generates the chunks of `square` of a new world in `folder`.
+    pub(super) fn measure(&self, folder: &Path, seed: u64, square: Square) -> Result<Sample> {
         self.prepare(folder, seed)?;
         let mut command = self.command();
         command.current_dir(folder);
@@ -94,9 +95,9 @@ impl Rival {
         thread::sleep(Duration::from_secs(10));
         Sample::measure(&mut server, seed, |server| {
             if matches!(self, Self::Paper { .. }) {
-                chunky(server, size)
+                chunky(server, square)
             } else {
-                forceload::generate(server, size)
+                forceload::generate(server, square)
             }
         })
     }
@@ -118,8 +119,9 @@ fn properties(seed: u64) -> String {
 
 /// Has Chunky generate the square and says how many chunks it made: one more row and
 /// column than asked for, as its square has an odd side.
-fn chunky(server: &mut Process, size: u32) -> Result<u64> {
-    let (centre, radius) = (size * 8, size * 8 - 1);
+fn chunky(server: &mut Process, square: Square) -> Result<u64> {
+    let (centre, radius) = (square.centre(), square.radius());
+    server.command(&format!("chunky world {}", square.dimension.id()))?;
     server.command("chunky shape square")?;
     server.command(&format!("chunky center {centre} {centre}"))?;
     server.command(&format!("chunky radius {radius}"))?;
