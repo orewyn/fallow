@@ -150,7 +150,7 @@ impl FoodData {
             let lethal = match difficulty {
                 Difficulty::Hard => true,
                 Difficulty::Normal => living.health > 1.0,
-                Difficulty::Peaceful | Difficulty::Easy => false,
+                _ => false,
             };
             if self.count_to(80) && (living.health > 10.0 || lethal) {
                 return Some(Starve(1.0));

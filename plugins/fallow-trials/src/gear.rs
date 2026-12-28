@@ -3,7 +3,7 @@
 use alloc::vec::Vec;
 
 use orewyn::chunks::Tag;
-use orewyn::entities::StandSlot;
+use orewyn::items::EquipmentSlot;
 use orewyn::items::Item;
 use orewyn::loot::LootStack;
 use serde_json::Value;
@@ -46,18 +46,18 @@ fn component(value: &Value) -> Option<Tag> {
 /// The slot for each of the items of an equipment table: armour by its name,
 /// the rest in the main hand.
 #[must_use]
-pub fn worn(items: Vec<Item>) -> Vec<(StandSlot, Option<Item>)> {
+pub fn worn(items: Vec<Item>) -> Vec<(EquipmentSlot, Option<Item>)> {
     let slot = |item: &Item| {
         let id = item.id();
         [
-            ("_helmet", StandSlot::Head),
-            ("_chestplate", StandSlot::Chest),
-            ("_leggings", StandSlot::Legs),
-            ("_boots", StandSlot::Feet),
+            ("_helmet", EquipmentSlot::Head),
+            ("_chestplate", EquipmentSlot::Chest),
+            ("_leggings", EquipmentSlot::Legs),
+            ("_boots", EquipmentSlot::Feet),
         ]
         .into_iter()
         .find_map(|(end, slot)| id.ends_with(end).then_some(slot))
-        .unwrap_or(StandSlot::MainHand)
+        .unwrap_or(EquipmentSlot::MainHand)
     };
     items.into_iter().map(|i| (slot(&i), Some(i))).collect()
 }
