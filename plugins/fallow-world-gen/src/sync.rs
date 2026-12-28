@@ -1,25 +1,10 @@
 //! The cells and locks of the generator. A plugin has no threads and no `std`, so these stand
 //! in for `std::sync` and `std::cell` with the same method names, and stay `Send` and `Sync`.
 
-use spin::{Mutex as SpinMutex, Once, RwLock, RwLockReadGuard, RwLockWriteGuard};
+use spin::{Once, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
-pub(crate) use spin::Lazy as LazyLock;
-
-/// A value behind a lock that cannot be poisoned: a panic ends a plugin call with a trap.
-#[derive(Debug, Default)]
-pub(crate) struct Mutex<T>(SpinMutex<T>);
-
-impl<T> Mutex<T> {
-    pub(crate) const fn new(value: T) -> Self {
-        Self(SpinMutex::new(value))
-    }
-
-    pub(crate) fn lock(&self) -> MutexGuard<'_, T> {
-        self.0.lock()
-    }
-}
-
-pub(crate) type MutexGuard<'a, T> = spin::MutexGuard<'a, T>;
+// A panic ends a plugin call with a trap, so no lock is ever poisoned.
+pub(crate) use spin::{Lazy as LazyLock, Mutex};
 
 /// A cell that can be shared: many readers or one writer.
 #[derive(Debug, Default)]
@@ -41,11 +26,11 @@ impl<T> RefCell<T> {
 
 /// `Cell` that can be shared.
 #[derive(Debug, Default)]
-pub(crate) struct Cell<T>(SpinMutex<T>);
+pub(crate) struct Cell<T>(Mutex<T>);
 
 impl<T: Copy> Cell<T> {
     pub(crate) const fn new(value: T) -> Self {
-        Self(SpinMutex::new(value))
+        Self(Mutex::new(value))
     }
 
     pub(crate) fn get(&self) -> T {

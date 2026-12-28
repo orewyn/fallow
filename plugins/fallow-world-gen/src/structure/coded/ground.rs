@@ -31,15 +31,19 @@ impl Frame {
         self.height.set(kept.map(|[height, _]| height));
     }
 
-    /// Moves a piece that finds its own height to `y`, and keeps that in the chunks it meets.
-    pub(crate) fn keep_at(&self, ctx: &mut Ctx<'_>, y: i32) {
+    /// Keeps `value` for this piece in the chunks it meets.
+    fn keep_note(&self, ctx: &mut Ctx<'_>, value: [i32; 2]) {
         let b = self.bbox();
         let chunks = (
             (b.min[0] >> 4, b.min[2] >> 4),
             (b.max[0] >> 4, b.max[2] >> 4),
         );
-        let key = self.key();
-        ctx.region.keep_note(key, [y, y], chunks);
+        ctx.region.keep_note(self.key(), value, chunks);
+    }
+
+    /// Moves a piece that finds its own height to `y`, and keeps that in the chunks it meets.
+    pub(crate) fn keep_at(&self, ctx: &mut Ctx<'_>, y: i32) {
+        self.keep_note(ctx, [y, y]);
         self.apply(Some([y, y]));
     }
 
@@ -51,17 +55,11 @@ impl Frame {
         offset: i32,
         find: impl FnOnce(&mut Ctx<'_>) -> Option<i32>,
     ) -> bool {
-        let key = self.key();
-        let mut kept = ctx.region.note(key);
+        let mut kept = ctx.region.note(self.key());
         if kept.is_none() {
             kept = find(ctx).map(|height| [height, height + offset]);
             if let Some(value) = kept {
-                let b = self.bbox();
-                let chunks = (
-                    (b.min[0] >> 4, b.min[2] >> 4),
-                    (b.max[0] >> 4, b.max[2] >> 4),
-                );
-                ctx.region.keep_note(key, value, chunks);
+                self.keep_note(ctx, value);
             }
         }
         self.apply(kept);

@@ -15,7 +15,7 @@ pub(super) type Pools = (Arc<Pool>, Arc<Pool>);
 impl Assembly<'_> {
     /// The pools for a jigsaw of pool `id`; `None` skips the jigsaw.
     pub(super) fn pools(&self, id: &str) -> Result<Option<Pools>, DataError> {
-        let library = self.ground.library();
+        let library = self.ctx.library;
         let id = self.aliases.lookup(id);
         let empty = "minecraft:empty";
         let Some(pool) = library.pool(id)? else {

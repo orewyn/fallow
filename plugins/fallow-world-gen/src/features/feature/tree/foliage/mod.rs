@@ -20,38 +20,19 @@ pub struct Attachment {
     pub pos: Pos,
     /// How much wider the foliage is in x and z.
     pub radius_offset: i32,
-    /// How much higher the foliage is.
-    pub height_offset: i32,
-    /// The size along x.
-    pub size_x: i32,
-    /// The size along z.
-    pub size_z: i32,
+    /// Whether the trunk is two by two.
+    pub double_trunk: bool,
 }
 
 impl Attachment {
     /// `new FoliageAttachment(pos, radiusOffsetXZ, doubleTrunk)`.
     #[must_use]
     pub fn new(pos: Pos, radius_offset: i32, double_trunk: bool) -> Self {
-        let size = if double_trunk { 2 } else { 1 };
-        Self::sized(pos, radius_offset, size, size)
-    }
-
-    /// `new FoliageAttachment(pos, radiusOffsetXZ, sizeX, sizeZ)`.
-    #[must_use]
-    pub fn sized(pos: Pos, radius_offset: i32, size_x: i32, size_z: i32) -> Self {
         Self {
             pos,
             radius_offset,
-            height_offset: 0,
-            size_x,
-            size_z,
+            double_trunk,
         }
-    }
-
-    /// Whether the trunk is two by two.
-    #[must_use]
-    pub fn double_trunk(&self) -> bool {
-        self.size_x == 2 && self.size_z == 2
     }
 }
 

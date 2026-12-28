@@ -1,20 +1,18 @@
 //! The `fallen_tree` feature: a stump and a log lying next to it.
 
-use crate::math::java;
 use alloc::vec::Vec;
 use serde_json::Value;
 
 use super::Ctx;
 use super::decorator::{Context, Decorator};
-use super::placer::{Kind, Placer, Providers};
+use super::placer::{Placer, Providers};
 use super::posset::PosSet;
+use super::provider;
 use crate::data::DataError;
 use crate::features::library::Library;
 use crate::features::pos::{Pos, below, rel};
 use crate::features::predicate::Dir;
-use crate::features::provider::{IntProvider, bad};
-use crate::features::registry::flag;
-use crate::features::state_provider::StateProvider;
+use crate::features::provider::{IntProvider, int_provider};
 use crate::random::RandomSource;
 
 /// A configured `fallen_tree` feature.
@@ -25,22 +23,9 @@ pub struct Fallen {
     log_decorators: Vec<Decorator>,
 }
 
-fn decorators(lib: &Library, v: &Value, key: &str) -> Result<Vec<Decorator>, DataError> {
-    v[key]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|d| Decorator::parse(lib, d))
-        .collect()
-}
-
 /// The block below has a sturdy top face.
 fn over_solid_ground(p: &Placer, pos: Pos) -> bool {
-    let up = java::count(Dir::ALL.iter().position(|d| *d == Dir::Up).unwrap_or(1)).cast_unsigned();
-    p.region
-        .shared
-        .registry
-        .has(p.get(below(pos)), 1 << (flag::STURDY_SHIFT + up))
+    p.region.is_sturdy(below(pos), Dir::Up)
 }
 
 fn may_place_on(p: &Placer, pos: Pos) -> bool {
@@ -49,12 +34,7 @@ fn may_place_on(p: &Placer, pos: Pos) -> bool {
 
 /// Places one log of the fallen tree.
 fn place_log_block(p: &mut Placer, pos: Pos, axis: Option<&str>) {
-    let providers = p.providers;
-    let mut state = providers.trunk.get(p.region, p.random, pos);
-    if let Some(a) = axis {
-        state = p.with(state, "axis", a);
-    }
-    p.put(Kind::Trunk, pos, state);
+    p.put_log(pos, axis);
     p.region.mark_above(pos);
 }
 
@@ -98,17 +78,13 @@ impl Fallen {
     pub(crate) fn parse(lib: &Library, v: &Value) -> Result<Self, DataError> {
         Ok(Self {
             providers: Providers {
-                trunk: StateProvider::parse(
-                    lib,
-                    v.get("trunk_provider")
-                        .ok_or_else(|| bad("trunk_provider"))?,
-                )?,
+                trunk: provider(lib, v, "trunk_provider")?,
                 foliage: None,
                 below_trunk: None,
             },
-            log_length: IntProvider::parse(v.get("log_length").ok_or_else(|| bad("log_length"))?)?,
-            stump_decorators: decorators(lib, v, "stump_decorators")?,
-            log_decorators: decorators(lib, v, "log_decorators")?,
+            log_length: int_provider(v, "log_length")?,
+            stump_decorators: Decorator::list(lib, v, "stump_decorators")?,
+            log_decorators: Decorator::list(lib, v, "log_decorators")?,
         })
     }
 

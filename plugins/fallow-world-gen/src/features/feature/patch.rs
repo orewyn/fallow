@@ -13,7 +13,7 @@ use crate::features::java_set::java_set_order;
 use crate::features::library::{Library, PlacedFeature};
 use crate::features::placed::place_placed;
 use crate::features::predicate::Dir;
-use crate::features::provider::{IntProvider, bad};
+use crate::features::provider::{IntProvider, bad, float};
 use crate::features::state_provider::StateProvider;
 use crate::random::RandomSource;
 
@@ -35,7 +35,6 @@ pub struct Patch {
 
 impl Patch {
     pub(super) fn parse(lib: &Library, ty: &str, v: &Value) -> Result<Self, DataError> {
-        let float = |k: &str| v[k].as_f64().map(java::d2f).ok_or_else(|| bad(k));
         Ok(Self {
             replaceable: BlockSet::parse(&v["replaceable"])?,
             ground: StateProvider::parse(lib, &v["ground_state"])?,
@@ -46,15 +45,15 @@ impl Patch {
                 _ => return Err(bad("surface")),
             },
             depth: IntProvider::parse(&v["depth"])?,
-            extra_bottom_chance: float("extra_bottom_block_chance")?,
+            extra_bottom_chance: float(v, "extra_bottom_block_chance")?,
             vertical_range: java::l2i(
                 v["vertical_range"]
                     .as_i64()
                     .ok_or_else(|| bad("vertical_range"))?,
             ),
-            vegetation_chance: float("vegetation_chance")?,
+            vegetation_chance: float(v, "vegetation_chance")?,
             xz_radius: IntProvider::parse(&v["xz_radius"])?,
-            extra_edge_chance: float("extra_edge_column_chance")?,
+            extra_edge_chance: float(v, "extra_edge_column_chance")?,
             waterlogged: ty == "waterlogged_vegetation_patch",
         })
     }

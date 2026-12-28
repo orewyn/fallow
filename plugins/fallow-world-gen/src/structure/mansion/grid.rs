@@ -23,14 +23,6 @@ pub(super) const ID_MASK: i32 = 0xFFFF;
 /// The cell of the entrance.
 pub(super) const ENTRANCE: (i32, i32) = (7, 4);
 
-/// The four horizontal directions.
-pub(super) const HORIZONTAL: [Direction; 4] = [
-    Direction::North,
-    Direction::East,
-    Direction::South,
-    Direction::West,
-];
-
 /// Cells by `(x, y)`, where y runs along Z in the world.
 pub(super) struct Grid([[i32; SIZE as usize]; SIZE as usize]);
 
@@ -211,7 +203,7 @@ impl Plan {
 
     /// `get1x2RoomDirection`.
     pub(super) fn half_of(&self, at: (i32, i32), floor: usize, id: i32) -> Option<Direction> {
-        HORIZONTAL
+        Direction::HORIZONTAL
             .into_iter()
             .find(|&d| self.is_room(step(at, d, 1), floor, id))
     }

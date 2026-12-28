@@ -68,7 +68,7 @@ pub(super) fn x(p: &mut Painter<'_, '_>, west: Node<'_>) {
     if west.id >= 25 {
         p.floor((8, 0), east);
     }
-    upper_floor(p, west, (0, 0));
+    upper_floor(p, west);
     if !west.has(UP) {
         p.on_water(GRAY, [1, 4, 1], [7, 4, 6]);
     }
@@ -76,22 +76,7 @@ pub(super) fn x(p: &mut Painter<'_, '_>, west: Node<'_>) {
         p.on_water(GRAY, [8, 4, 1], [14, 4, 6]);
     }
     p.boxes(DOUBLE_X_ROOM_1);
-    p.doors(
-        west,
-        &[
-            (SOUTH, [3, 1, 0], [4, 2, 0]),
-            (NORTH, [3, 1, 7], [4, 2, 7]),
-            (WEST, [0, 1, 3], [0, 2, 4]),
-        ],
-    );
-    p.doors(
-        east,
-        &[
-            (SOUTH, [11, 1, 0], [12, 2, 0]),
-            (NORTH, [11, 1, 7], [12, 2, 7]),
-            (EAST, [15, 1, 3], [15, 2, 4]),
-        ],
-    );
+    x_doors(p, west, east, 1);
 }
 
 pub(super) fn z(p: &mut Painter<'_, '_>, south: Node<'_>) {
@@ -99,7 +84,7 @@ pub(super) fn z(p: &mut Painter<'_, '_>, south: Node<'_>) {
     if south.id >= 25 {
         p.floor((0, 8), north);
     }
-    upper_floor(p, south, (0, 0));
+    upper_floor(p, south);
     if !south.has(UP) {
         p.on_water(GRAY, [1, 4, 1], [6, 4, 7]);
     }
@@ -107,6 +92,31 @@ pub(super) fn z(p: &mut Painter<'_, '_>, south: Node<'_>) {
         p.on_water(GRAY, [1, 4, 8], [6, 4, 14]);
     }
     p.boxes(DOUBLE_Z_ROOM_1);
+    z_doors(p, south, north);
+}
+
+/// The doors of one floor of two cells in x, at height `y`.
+pub(super) fn x_doors(p: &mut Painter<'_, '_>, west: Node<'_>, east: Node<'_>, y: i32) {
+    p.doors(
+        west,
+        &[
+            (SOUTH, [3, y, 0], [4, y + 1, 0]),
+            (NORTH, [3, y, 7], [4, y + 1, 7]),
+            (WEST, [0, y, 3], [0, y + 1, 4]),
+        ],
+    );
+    p.doors(
+        east,
+        &[
+            (SOUTH, [11, y, 0], [12, y + 1, 0]),
+            (NORTH, [11, y, 7], [12, y + 1, 7]),
+            (EAST, [15, y, 3], [15, y + 1, 4]),
+        ],
+    );
+}
+
+/// The doors of the ground floor of two cells in z.
+pub(super) fn z_doors(p: &mut Painter<'_, '_>, south: Node<'_>, north: Node<'_>) {
     p.doors(
         south,
         &[

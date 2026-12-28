@@ -1,7 +1,7 @@
 //! One column of a cluster: the pool, the base blocks and the two speleothems.
 
 use super::cluster::{Cluster, Draw, Mode};
-use super::{Tip, lava_at, water_at};
+use super::{Tip, empty_or_water, lava_at, water_at};
 use crate::features::column_scan::scan_end;
 use crate::features::feature::Ctx;
 use crate::features::predicate::Dir;
@@ -20,15 +20,8 @@ struct Surfaces {
 
 impl Cluster {
     fn surfaces(&self, region: &Region, pos: [i32; 3]) -> Option<Surfaces> {
-        let water = self.options.water;
-        let inside = move |r: &Region, s: State| {
-            let registry = &r.shared.registry;
-            registry.has(s, flag::AIR) || (water && registry.name(s) == "minecraft:water")
-        };
-        let edge = |r: &Region, s: State| {
-            let registry = &r.shared.registry;
-            !registry.has(s, flag::AIR) && registry.name(s) != "minecraft:water"
-        };
+        let inside = |r: &Region, s: State| self.open(r, s);
+        let edge = |r: &Region, s: State| !empty_or_water(r, s);
         if !inside(region, region.get(pos[0], pos[1], pos[2])) {
             return None;
         }
@@ -36,6 +29,13 @@ impl Cluster {
             ceiling: scan_end(region, pos, 1, self.search_range, &inside, &edge),
             floor: scan_end(region, pos, -1, self.search_range, &inside, &edge),
         })
+    }
+
+    /// Air, or the water block when the cluster may grow in water.
+    fn open(&self, region: &Region, state: State) -> bool {
+        let registry = &region.shared.registry;
+        registry.has(state, flag::AIR)
+            || (self.options.water && registry.name(state) == "minecraft:water")
     }
 
     /// `spot` is the distance from the centre and the chance of a speleothem.
@@ -109,13 +109,11 @@ impl Cluster {
             hanging = ceiling - bottom;
             standing = bottom - 1 - floor;
         }
-        let water = self.options.water;
         let fits = |ctx: &Ctx, mut at: [i32; 3], dir: Dir, wanted: i32| {
             let mut length = 0;
             while length < wanted {
                 let [ax, ay, az] = at;
-                let ok = ctx.region.is_air(ax, ay, az) || (water && water_at_block(ctx.region, at));
-                if !ok {
+                if !self.open(ctx.region, ctx.region.get(ax, ay, az)) {
                     break;
                 }
                 length += 1;
@@ -195,8 +193,4 @@ impl Cluster {
             ) || water_at(ctx.region, at)
         })
     }
-}
-
-fn water_at_block(region: &Region, [x, y, z]: [i32; 3]) -> bool {
-    region.shared.registry.name(region.get(x, y, z)) == "minecraft:water"
 }

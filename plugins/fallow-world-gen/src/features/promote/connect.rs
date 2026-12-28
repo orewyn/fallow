@@ -8,7 +8,6 @@ mod wall;
 
 use super::{Dir, Region, State, removed};
 use crate::features::registry::flag;
-use crate::math::java;
 
 /// The new state of a block that takes its shape or its hold from its neighbours; `None` for
 /// other blocks.
@@ -45,7 +44,7 @@ pub(super) fn update(region: &Region, state: State, pos: [i32; 3], towards: Dir)
     }
     let at = holder.from(pos);
     let held = if holder == Dir::Down {
-        region.has(at[0], at[1], at[2], 1 << (flag::CENTER_SHIFT + index(face)))
+        region.has(at[0], at[1], at[2], 1 << (flag::CENTER_SHIFT + face as u32))
     } else {
         region.is_sturdy(at, face)
     };
@@ -100,10 +99,6 @@ fn door(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
     } else {
         removed(region, state)
     }
-}
-
-fn index(dir: Dir) -> u32 {
-    java::count(Dir::ALL.iter().position(|d| *d == dir).unwrap_or(0)).cast_unsigned()
 }
 
 /// Whether a sturdy face of `name` still joins nothing.
