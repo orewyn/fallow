@@ -1,5 +1,8 @@
 //! Following food, as vanilla does: the nearest player within the `tempt_range` attribute who holds
 //! it in a hand, up to 2.5 blocks.
+//!
+//! `ponytail:` only a player who sprints or rides scares a wary one off, where vanilla's cats
+//! also start at one who moves near them. Upgrade path: the motion of players as mobs' senses.
 
 use orewyn::chunks::mobs::MobPlayer;
 use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
@@ -17,6 +20,8 @@ pub(super) struct Tempt {
     speed: f32,
     calm_down: u32,
     who: Option<u128>,
+    /// Until it is tamed, a player who moves fast does not tempt it.
+    wary: bool,
 }
 
 impl Tempt {
@@ -26,10 +31,19 @@ impl Tempt {
             speed,
             calm_down: 0,
             who: None,
+            wary: false,
         }
     }
 
-    fn tempts(&self, player: &MobPlayer) -> bool {
+    pub(super) const fn wary(mut self) -> Self {
+        self.wary = true;
+        self
+    }
+
+    fn tempts(&self, player: &MobPlayer, tamed: bool) -> bool {
+        if self.wary && !tamed && player.frightening {
+            return false;
+        }
         let held = player.held.iter().flatten();
         held.into_iter().any(|h| self.food.contains(&h.as_str()))
     }
@@ -45,7 +59,8 @@ impl Goal<Body> for Tempt {
             self.calm_down -= 1;
             return false;
         }
-        self.who = body.nearest(RANGE, |p| self.tempts(p)).map(|p| p.id);
+        let tamed = body.tamed;
+        self.who = body.nearest(RANGE, |p| self.tempts(p, tamed)).map(|p| p.id);
         self.who.is_some()
     }
 

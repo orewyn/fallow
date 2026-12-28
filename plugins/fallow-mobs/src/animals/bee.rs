@@ -52,6 +52,7 @@ pub const BEE: Animal = Animal {
     food: BEE_FOOD,
     feeds: BEE_FOOD,
     tamed_by: None,
+    shy: false,
     curls: false,
     grazes: false,
     lays: false,

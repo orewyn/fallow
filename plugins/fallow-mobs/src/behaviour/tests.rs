@@ -10,6 +10,7 @@ use orewyn::chunks::paths::{FoundPath, PathQuery};
 use super::{Animal, Mind};
 
 mod anger;
+mod cats;
 mod curl;
 mod eggs;
 mod family;
@@ -33,6 +34,7 @@ const ANIMAL: Animal = Animal {
     hare: None,
     guards: None,
     tamed_by: None,
+    shy: false,
     curls: false,
     grazes: false,
 };
@@ -95,11 +97,11 @@ fn alone() -> MobSenses<'static> {
         attacked: false,
         curled: false,
         undead: &[],
-        sitting: false,
-        owner: None,
-        parents: None,
-        tamed: false,
         attributes: None,
+        parents: None,
+        sitting: false,
+        tamed: false,
+        owner: None,
         threat: None,
         target: None,
         forage: None,

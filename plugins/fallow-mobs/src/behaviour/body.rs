@@ -38,6 +38,8 @@ pub(super) struct Body {
     pub(super) mate: Option<u128>,
     /// It was told to sit.
     pub(super) sitting: bool,
+    /// It has an owner, or trusts players.
+    pub(super) tamed: bool,
     /// The feet of its owner, when it can follow them.
     pub(super) owner: Option<[f64; 3]>,
     /// The feet of whom it is angry at.
@@ -85,6 +87,7 @@ impl Body {
             peers: Vec::new(),
             mate: None,
             sitting: false,
+            tamed: false,
             owner: None,
             target: None,
             attacking: false,

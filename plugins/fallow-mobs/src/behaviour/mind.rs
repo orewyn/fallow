@@ -70,6 +70,7 @@ impl Mind {
         self.body.hurt = senses.hurt && !(stays && senses.attacked);
         (self.body.sitting, self.body.owner) = (senses.sitting, senses.owner);
         self.body.target = senses.target;
+        self.body.tamed = senses.tamed;
         self.body.mate = None;
         self.body.peers.clear();
         let feet = senses.feet;

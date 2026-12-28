@@ -12,6 +12,7 @@ mod flee;
 mod flit;
 mod follow_owner;
 mod follow_parent;
+mod gift;
 mod goal_set;
 mod graze;
 mod ground;
@@ -38,6 +39,7 @@ mod way;
 
 pub use fish::FishMind;
 pub use flit::FlitMind;
+pub use gift::morning_gifts;
 pub use guard::Guard;
 pub use mind::Mind;
 pub use pack::call_packs;
@@ -75,8 +77,10 @@ pub struct Animal {
     pub follow_parent: f32,
     /// The items that it breeds and grows by.
     pub feeds: &'static [&'static str],
-    /// The item that tames it.
-    pub tamed_by: Option<&'static str>,
+    /// What tames it.
+    pub tamed_by: Option<Tames>,
+    /// Whether it keeps away from players until it is tamed.
+    pub shy: bool,
     /// Whether it eats grass.
     pub grazes: bool,
     /// Whether a grown one lays an egg, or sheds what its kind sheds, from time to time.
@@ -99,6 +103,29 @@ pub struct Hare {
     pub breed: f32,
     /// The blocks within which a player draws its eyes.
     pub look: f64,
+}
+
+/// What tames a mob, and what a tamed one does.
+#[derive(Debug, Clone, Copy)]
+pub struct Tames {
+    /// The items, any of which tames it.
+    pub items: &'static [&'static str],
+    /// It only comes to trust players: it has no owner and does not sit.
+    pub trusts: bool,
+    /// It brings its owner a gift when they wake in the morning.
+    pub gifts: bool,
+}
+
+impl Tames {
+    /// One that `items` give an owner.
+    #[must_use]
+    pub const fn owned(items: &'static [&'static str]) -> Self {
+        Self {
+            items,
+            trusts: false,
+            gifts: false,
+        }
+    }
 }
 
 /// The numbers of a mob that turns on whoever hurts it.

@@ -41,6 +41,9 @@ read = ["host:player/position"]
 "minecraft:bee_nest" = ["placing", "random-tick", "use"]
 "minecraft:beehive" = ["placing", "random-tick", "use"]
 
+[plugin.events."orewyn:player/wake"]
+react = true
+
 [[plugin]]
 id = "fallow:mobs/armadillo"
 version = "0.1.0"
@@ -93,6 +96,31 @@ request = [
 
 [[plugin]]
 id = "fallow:mobs/bee"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:mobs/ground",
+    "host:players/read",
+    "host:players/state",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/cat"
 version = "0.1.0"
 
 [plugin.permissions]
@@ -243,6 +271,31 @@ request = [
 
 [[plugin]]
 id = "fallow:mobs/mooshroom"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:mobs/ground",
+    "host:players/read",
+    "host:players/state",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/ocelot"
 version = "0.1.0"
 
 [plugin.permissions]
