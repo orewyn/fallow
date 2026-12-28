@@ -3,6 +3,8 @@
 use orewyn::chunks::mobs::{MobItem, MobNear, MobSenses, MobWorld};
 use orewyn::mobs::block_of;
 
+use super::body::distance_sq;
+
 pub(super) mod browse;
 pub(super) mod fetch;
 pub(super) mod nap;
@@ -79,10 +81,7 @@ impl Woods {
     ) {
         (self.take, self.throw, self.bite, self.leap) = (None, None, None, false);
         let feet = senses.feet;
-        let near = |at: [f64; 3]| {
-            let far: f64 = (0..3).map(|i| (at[i] - feet[i]) * (at[i] - feet[i])).sum();
-            far <= TOO_NEAR * TOO_NEAR
-        };
+        let near = |at| distance_sq(feet, at) <= TOO_NEAR * TOO_NEAR;
         let shunned =
             (senses.near.iter()).find(|m| wild.shuns.contains(&m.kind.as_str()) && near(m.feet));
         self.danger = senses.threat.or_else(|| shunned.map(|m| m.feet));

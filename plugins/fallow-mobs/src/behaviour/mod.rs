@@ -47,6 +47,7 @@ pub use pack::call_packs;
 pub use squid::SquidMind;
 pub use wild::Wild;
 
+pub(crate) use body::distance_sq;
 use body::{Body, SEEN};
 
 /// What differs between the animals.

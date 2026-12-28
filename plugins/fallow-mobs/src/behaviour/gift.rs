@@ -10,6 +10,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::mobs::{MobBatch, MobSense};
 use orewyn::chunks::ticks::TickRandom;
 
+use super::body::distance_sq;
 use crate::kinds::Kind;
 
 /// How near a bed a player who got up from it stands.
@@ -20,8 +21,7 @@ const NEAR: f64 = 10.0;
 const IN_TEN: u32 = 7;
 
 fn within(a: [f64; 3], b: [f64; 3], range: f64) -> bool {
-    let far: f64 = (0..3).map(|i| (a[i] - b[i]) * (a[i] - b[i])).sum();
-    far <= range * range
+    distance_sq(a, b) <= range * range
 }
 
 fn brings(mob: &MobSense) -> bool {

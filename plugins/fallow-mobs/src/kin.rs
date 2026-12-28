@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobAnswer, MobBatch, MobSense};
 
+use crate::behaviour::distance_sq;
 use crate::kinds::Kind;
 
 /// How far a wild mob notices a player who does not sneak.
@@ -14,10 +15,6 @@ const NOTICES: f64 = 16.0;
 const BY_PARENT: f64 = 4.0;
 /// The most mobs, clicks and couples that are kept. The oldest goes first.
 const MOST: usize = 1024;
-
-fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
-    (0..3).map(|i| (a[i] - b[i]) * (a[i] - b[i])).sum()
-}
 
 fn is_wild(mob: &MobSense) -> bool {
     matches!(Kind::of(&mob.kind), Some(Kind::Walks(a)) if a.wild.is_some())

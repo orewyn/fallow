@@ -6,6 +6,7 @@
 
 use orewyn::chunks::mobs::MobSenses;
 
+use super::body::distance_sq;
 use super::grudge::may_go_for;
 
 /// The blocks within which a player is too near a baby's guard.
@@ -29,10 +30,6 @@ pub struct Guard {
 pub(super) struct Watch {
     guard: Guard,
     at: Option<u128>,
-}
-
-fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
-    (0..3).map(|i| (a[i] - b[i]) * (a[i] - b[i])).sum()
 }
 
 impl Watch {

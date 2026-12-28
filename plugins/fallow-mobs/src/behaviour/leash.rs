@@ -2,6 +2,7 @@
 //! ask. The pull of a taut leash and its break are the kernel's, as no mind decides them.
 
 use super::Wanted;
+use super::body::distance_sq;
 
 /// How near the mob comes to its holder.
 const NEAR: f64 = 2.0;
@@ -9,10 +10,7 @@ const NEAR: f64 = 2.0;
 const SPEED: f32 = 1.0;
 
 pub(super) fn wanted(feet: [f64; 3], holder: [f64; 3]) -> Wanted {
-    let far: f64 = (0..3)
-        .map(|i| (holder[i] - feet[i]) * (holder[i] - feet[i]))
-        .sum();
-    if far > NEAR * NEAR {
+    if distance_sq(feet, holder) > NEAR * NEAR {
         Wanted::Follow(holder, SPEED)
     } else {
         Wanted::Stay
