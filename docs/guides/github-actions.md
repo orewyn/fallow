@@ -40,6 +40,8 @@ In a pull request, `xtask` reads them from the change and the code ([`impact.rs`
 
 `cargo xtask shards` lists the selected tests and gives each the time in `.config/test-times.toml`. Tests that take less than two minutes together run in the job that built them. More are split into one shard for each five minutes, eight at most, longest test first ([`plan.rs`](../../xtask/src/check/shards/plan.rs)). [`run-shard.sh`](../../.github/scripts/run-shard.sh) runs one from the built tests, without compiling.
 
+A pull request runs at most four shards at once.
+
 In the merge queue the first failed test ends its shard and the other shards. In a pull request and at night every test runs.
 
 After many tests were added or changed speed, write the times again from a run of every test: `cargo xtask test-times <run id>`.

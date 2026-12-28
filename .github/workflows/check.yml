@@ -340,6 +340,8 @@ jobs:
       # In the queue the first failure ends the others: the group cannot merge.
       # Elsewhere every shard reports, so one run shows all that is broken.
       fail-fast: ${{ github.event_name == 'merge_group' }}
+      # A pull request leaves runners to the queue.
+      max-parallel: ${{ github.event_name == 'pull_request' && 4 || 8 }}
       matrix:
         shard: ${{ fromJSON(needs.build.outputs.shards) }}
     steps:
