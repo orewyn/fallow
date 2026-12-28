@@ -406,6 +406,7 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
+    "host:progress/read",
 ]
 
 [[plugin]]
@@ -445,6 +446,7 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
+    "host:commands/run",
 ]
 
 [[plugin]]
@@ -970,6 +972,7 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
+    "host:nbt/write",
 ]
 
 [[plugin]]
@@ -1009,6 +1012,7 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
+    "host:nbt/write",
 ]
 
 [[plugin]]
