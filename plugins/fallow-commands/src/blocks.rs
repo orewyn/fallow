@@ -4,6 +4,8 @@ use alloc::format;
 
 use orewyn::prelude::*;
 
+use crate::loaded::not_loaded;
+
 /// The most blocks of one command when the game rule cannot be read.
 const LIMIT: u64 = 32_768;
 
@@ -160,7 +162,7 @@ fn write(
     let mut count = 0;
     for (at, old) in positions.into_iter().zip(old) {
         let Some(old) = old else {
-            return Err(Error::from(String::from("That position is not loaded")));
+            return Err(not_loaded());
         };
         let skipped = (mode == BlockMode::Keep && old != air)
             || (mode == BlockMode::Outline && area.is_inside(at));

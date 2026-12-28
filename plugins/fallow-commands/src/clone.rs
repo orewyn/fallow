@@ -12,6 +12,7 @@ use orewyn::blocks::BlockEntity;
 use orewyn::prelude::*;
 
 use crate::blocks::{Area, check_size};
+use crate::loaded::{check_loaded, not_loaded};
 
 pub use options::{CloneFilter, CloneMode, CloneOptions};
 use predicate::BlockPredicate;
@@ -93,22 +94,10 @@ impl Side {
     }
 }
 
-fn not_loaded() -> Error {
-    Error::new("That position is not loaded")
-}
-
 /// The world that `name` names, else the sender's.
 fn world_of(ctx: &mut Ctx, name: &str) -> Result<WorldHandle, Error> {
     ctx.world(name)
         .map_err(|_| Error::from(format!("Unknown dimension '{name}'")))
-}
-
-/// Whether both corners of the box can be read.
-fn check_loaded(ctx: &mut Ctx, world: WorldHandle, area: Area) -> Result<(), Error> {
-    if ctx.blocks(world, &area.corners())?.contains(&None) {
-        return Err(not_loaded());
-    }
-    Ok(())
 }
 
 /// `/clone` by a sender in the world `world`, and how many blocks it cloned. The blocks are
@@ -129,8 +118,8 @@ pub fn clone_blocks(
     let to = world_of(ctx, to_name)?;
     let source = request.source;
     let target = source.moved_to(request.destination);
-    check_loaded(ctx, from, source)?;
-    check_loaded(ctx, to, target)?;
+    check_loaded(ctx, from, &source.corners())?;
+    check_loaded(ctx, to, &target.corners())?;
     let same = from_name == to_name;
     let mode = request.options.mode;
     if mode == CloneMode::Normal && same && source.intersects(target) {

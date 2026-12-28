@@ -33,6 +33,7 @@ orewyn::export!(
     plugin::FillBiomeCommand,
     plugin::GameModeCommand,
     plugin::GiveCommand,
+    plugin::ItemCommand,
     plugin::KillCommand,
     plugin::MeCommand,
     plugin::MsgCommand,
@@ -68,7 +69,9 @@ mod gamemode;
 mod gamerule;
 mod give;
 mod harm;
+mod item;
 mod kept;
+mod loaded;
 mod random;
 mod rotate;
 mod sound;
@@ -95,6 +98,7 @@ pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
+pub use item::{ItemChange, ItemJob, ItemPlace, ItemRequest, ItemSlots};
 pub use kept::kept_world;
 pub use random::{RandomRange, Seeding, Sequences};
 pub use rotate::{Turn, rotate};

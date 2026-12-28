@@ -14,6 +14,8 @@ mod clone;
 mod experience;
 #[path = "plugin/harm.rs"]
 mod harm;
+#[path = "plugin/item.rs"]
+mod item;
 #[path = "plugin/messages.rs"]
 mod messages;
 #[path = "plugin/players.rs"]
@@ -151,6 +153,7 @@ pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
 pub(crate) use experience::ExperienceCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
+pub(crate) use item::ItemCommand;
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
