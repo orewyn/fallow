@@ -6,13 +6,14 @@
 //! players put down bring cats too. Upgrade path: count claimed homes once villagers claim them
 //! (fallow#249). A cat appears at the height of the player, as in vanilla.
 
-use alloc::collections::{BTreeMap, BTreeSet};
+use alloc::collections::BTreeSet;
 use alloc::format;
 
 use fallow_nearby::feet;
 use orewyn::cmd::Ran;
 use orewyn::events::CommandSource;
 use orewyn::prelude::*;
+use orewyn::world::host::worlds::read;
 
 /// The ticks between two tries.
 pub const EVERY: u64 = 1_200;
@@ -35,10 +36,8 @@ const DONE: u32 = 0;
 /// [`EVERY`] ticks, and passes its answers to [`Strays::beds`] and [`Strays::counted`].
 #[derive(Debug, Default)]
 pub struct Strays {
-    /// The worlds whose mobs the plugin runs, by the slot and generation of their handles.
-    run: BTreeSet<(u32, u32)>,
-    /// The ID of each world with a loaded chunk, which a command line needs.
-    ids: BTreeMap<WorldHandle, String>,
+    /// The IDs of the worlds whose mobs the plugin runs.
+    run: BTreeSet<String>,
     /// The place of the try that waits for its beds.
     searching: Option<(Ticket, String, BlockPos)>,
     /// The place of the try that waits for its count of cats.
@@ -46,14 +45,9 @@ pub struct Strays {
 }
 
 impl Strays {
-    /// Takes note that the plugin runs the mobs of the world of a handle of the contract.
-    pub fn runs(&mut self, slot: u32, generation: u32) {
-        self.run.insert((slot, generation));
-    }
-
-    /// Takes note of the ID of a world.
-    pub fn named(&mut self, world: WorldHandle, id: &str) {
-        self.ids.entry(world).or_insert_with(|| id.into());
+    /// Takes note that the plugin runs the mobs of the world `id`.
+    pub fn runs(&mut self, id: String) {
+        self.run.insert(id);
     }
 
     /// Tries a place near one player.
@@ -65,12 +59,9 @@ impl Strays {
         let mut here = Vec::new();
         for player in ctx.online_players()? {
             let world = ctx.world_of(player)?;
-            let handle = world.to_wit();
-            if !self.run.contains(&(handle.slot, handle.generation)) {
-                continue;
-            }
-            if let (Some(id), Some(at)) = (self.ids.get(&world), feet(ctx, player)) {
-                here.push((world, id.clone(), at));
+            let id = read::id(world.to_wit()).map_err(Error::from)?;
+            if let Some(at) = feet(ctx, player).filter(|_| self.run.contains(&id)) {
+                here.push((world, id, at));
             }
         }
         let mut random = ctx.random(0);

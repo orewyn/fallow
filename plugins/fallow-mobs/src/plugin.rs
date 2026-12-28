@@ -18,6 +18,7 @@ use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
+use orewyn::world::host::worlds::read;
 
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
@@ -95,9 +96,6 @@ impl Mobs {
 
     #[orewyn::on_world("orewyn:world/chunk-loaded")]
     fn chunk_loaded(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
-        if let Ok(world) = ctx.world(&event.world) {
-            self.strays.named(world, &event.world);
-        }
         let Some(chunk) = event.chunk.filter(|_| self.keeps_hives) else {
             return;
         };
@@ -148,7 +146,7 @@ impl Mobs {
 )]
 impl Mobs {
     fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
-        self.strays.runs(world.slot, world.generation);
+        self.strays.runs(read::id(world)?);
         let on = ctx.running_plugins();
         let is_on = |name: &str| {
             on.iter()

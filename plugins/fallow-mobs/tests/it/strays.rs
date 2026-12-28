@@ -31,9 +31,11 @@ fn a_stray_cat_appears_in_a_village_with_beds() {
 #[test]
 fn an_ocelot_appears_in_a_jungle() {
     arena()
+        // `/fillbiome` is a command of the part `fallow-commands`.
+        .sibling("fallow-commands")
         .console(1, "gamerule max_block_modifications 1000000")
-        .console(2, "fillbiome -64 60 -64 63 67 63 minecraft:jungle")
-        .console(2, "fill -64 63 -64 63 63 63 minecraft:grass_block")
+        .console(2, "fillbiome -48 60 -48 47 67 47 minecraft:jungle")
+        .console(2, "fill -48 63 -48 47 63 47 minecraft:grass_block")
         .steps(4_000)
         .assert(|view| {
             let seen = view.entities("alice");
