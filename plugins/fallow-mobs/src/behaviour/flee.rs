@@ -1,7 +1,7 @@
 //! Running from a player near by, as vanilla does: to a block farther from them. Nobody in
-//! creative mode or in a peaceful world frightens.
+//! creative mode or in a peaceful world frightens, and nobody frightens a tamed one.
 //!
-//! `ponytail:` it sees through walls, where vanilla needs a line of sight. Upgrade path: the
+//! `ponytail:` it takes its speed as it sets off, and it sees through walls, where vanilla needs a line of sight. Upgrade path: the
 //! sight of players as mobs' senses.
 
 use alloc::vec::Vec;
@@ -11,8 +11,8 @@ use orewyn::mobs::goals::{Flag, Flags, Goal};
 
 use super::{Body, Wanted};
 
-/// The blocks within which a player frightens.
-const RANGE: f64 = 8.0;
+/// The blocks within which a player is near, so that a shy one runs faster.
+const CLOSE: f64 = 7.0;
 /// The blocks above and below within which they do.
 const HEIGHT: f64 = 3.0;
 /// The blocks to each side, and up and down.
@@ -20,14 +20,18 @@ const RADIUS: [i32; 2] = [16, 7];
 const TRIES: usize = 10;
 
 pub(super) struct Flee {
-    speed: f32,
+    /// The blocks within which a player frightens.
+    range: f64,
+    /// The speed modifiers with a player farther than [`CLOSE`] and nearer.
+    speeds: [f32; 2],
     from: [f64; 3],
 }
 
 impl Flee {
-    pub(super) const fn new(speed: f32) -> Self {
+    pub(super) const fn new(range: f64, speeds: [f32; 2]) -> Self {
         Self {
-            speed,
+            range,
+            speeds,
             from: [0.0; 3],
         }
     }
@@ -42,7 +46,7 @@ impl Goal<Body> for Flee {
         let y = body.feet[1];
         let level = |at: [f64; 3]| (at[1] - y).abs() <= HEIGHT;
         let near = body
-            .nearest(RANGE, |p| !p.harmless && level(p.feet))
+            .nearest(self.range, |p| !body.tamed && !p.harmless && level(p.feet))
             .map(|p| p.feet);
         near.map(|at| self.from = at).is_some()
     }
@@ -67,7 +71,10 @@ impl Goal<Body> for Flee {
             .take(TRIES)
             .collect();
         body.walking = !targets.is_empty();
-        body.wanted = Some(Wanted::Stroll(targets, self.speed));
+        let close = body.distance_sq(self.from) < CLOSE * CLOSE;
+        let [far_off, near] = self.speeds;
+        let speed = if close { near } else { far_off };
+        body.wanted = Some(Wanted::Stroll(targets, speed));
     }
 
     fn stop(&mut self, body: &mut Body) {

@@ -24,12 +24,14 @@ orewyn::export!(
     plugin::Armadillo,
     plugin::Bat,
     plugin::Bee,
+    plugin::Cat,
     plugin::Chicken,
     plugin::Cod,
     plugin::Cow,
     plugin::GlowSquid,
     plugin::Goat,
     plugin::Mooshroom,
+    plugin::Ocelot,
     plugin::Pig,
     plugin::PolarBear,
     plugin::Pufferfish,
@@ -51,9 +53,13 @@ mod spawns;
 mod trade;
 
 pub use animals::{
-    ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF,
+    ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
+    WOLF,
 };
-pub use behaviour::{Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, call_packs};
+pub use behaviour::{
+    Animal, Fights, FishMind, FlitMind, Guard, Hare, Mind, SquidMind, Tames, call_packs,
+    morning_gifts,
+};
 pub use kinds::{KINDS, Kind, mob_types};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;

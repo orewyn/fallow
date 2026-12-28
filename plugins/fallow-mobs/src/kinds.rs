@@ -7,7 +7,8 @@ use alloc::vec::Vec;
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{
-    ARMADILLO, BEE, CHICKEN, COW, GOAT, MOOSHROOM, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF,
+    ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
+    WOLF,
 };
 use crate::behaviour::{Animal, FishMind, FlitMind, Mind, SquidMind};
 use crate::rules::{self, SHEARED};
@@ -36,16 +37,18 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 18] = [
+pub const KINDS: [(&str, Kind); 20] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
+    ("cat", Kind::Walks(CAT)),
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish),
     ("cow", Kind::Walks(COW)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
+    ("ocelot", Kind::Walks(OCELOT)),
     ("pig", Kind::Walks(PIG)),
     ("polar_bear", Kind::Walks(POLAR_BEAR)),
     ("pufferfish", Kind::Fish),
@@ -144,7 +147,7 @@ mod tests {
         let types = mob_types(|name| name == "wolf");
         let taming = found(&types, "wolf").rules.taming.as_ref().expect("taming");
         assert_eq!(
-            (taming.items.as_slice(), taming.one_in),
+            (&*taming.items, taming.one_in),
             (&["minecraft:bone".into()][..], 3)
         );
         let sheep = &found(&types, "sheep").rules;
