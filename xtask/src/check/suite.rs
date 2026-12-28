@@ -53,13 +53,18 @@ fn pinned_commit(lock: &str) -> Option<&str> {
     })
 }
 
+/// Whether the package is a plugin, which `cargo orewyn` builds and tests.
+pub(super) fn is_plugin(root: &Path, member: &Member) -> bool {
+    root.join(&member.dir).join("orewyn.toml").exists()
+}
+
 /// Runs the whole test suite of each selected plugin and crate.
 pub(super) fn run(root: &Path, scope: &Selection) -> Result<()> {
-    let selected = scope.tests.as_ref().unwrap_or(&scope.lint);
-    let (plugins, others): (Vec<&Member>, Vec<&Member>) = selected
+    let (plugins, others): (Vec<&Member>, Vec<&Member>) = scope
+        .tests
         .iter()
-        .copied()
-        .partition(|m| root.join(&m.dir).join("orewyn.toml").exists());
+        .map(|t| t.member)
+        .partition(|m| is_plugin(root, m));
     if !plugins.is_empty() {
         vanilla_data(root)?;
         // A test may load another package of the workspace beside its own.

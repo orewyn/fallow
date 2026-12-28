@@ -19,10 +19,14 @@ const USAGE: &str = "usage: cargo xtask <task>
 
 tasks:
   check [--changed] [--fast | --tests]
-                        --changed: lint what differs from origin/main and run the test suites of
-                        the changed crates and plugins; --fast: no tests; --tests: only the
+                        --changed: lint what differs from origin/main and run the tests that the
+                        change can break; --fast: no tests; --tests: only the
                         tests. Without --changed it is the full check, which
                         needs OREWYN_FULL_CHECK=1 (the thread that watches main). Installs the git hooks
+  shards [--changed] --out <folder>
+                        build the tests once and split them into shards, for CI
+  test-times <run id>   record how long the tests took in a run on GitHub, to
+                        balance the shards
   merge <number>        squash merge a pull request, through the merge queue when main
                         has one, unless main is failing
   main <status | red <reason> | green>
@@ -46,6 +50,8 @@ fn main() -> Result<()> {
         .map_or(("", &[][..]), |(t, r)| (t.as_str(), r));
     match task {
         "check" => check::run(rest),
+        "shards" => check::shards::run(rest),
+        "test-times" => check::shards::times::record(rest),
         "merge" => merge::run(rest),
         "bench-world-gen" => bench_world_gen::run(rest),
         "main" => merge::main_state(rest),

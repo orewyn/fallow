@@ -1,6 +1,6 @@
 # The checks of a pull request, of the merge queue, and of main after each merge.
-# Lint and Tests of the change decide whether a pull request can merge. With a
-# merge queue the tests run there only. Every test runs once a
+# Lint and the tests of the change decide whether a pull request can merge. With
+# a merge queue the tests run there only. Every test runs once a
 # night, and when someone starts the workflow by hand.
 # Who can start a run, and why the workflow is built as it is:
 # docs/guides/github-actions.md.
@@ -22,8 +22,8 @@ on:
     - cron: "13 1 * * *"
   workflow_dispatch:
 
-# Each job asks for what it needs. None but `prune`, which runs no code of the
-# repository, gets more than reading the code.
+# Each job asks for what it needs. None but `prune`, `stop` and `sweep`, which
+# run no code of the repository, gets more than reading.
 permissions: {}
 
 concurrency:
@@ -66,10 +66,23 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read # Asks whether the pull request conflicts with main.
     outputs:
       tests: ${{ steps.paths.outputs.tests }}
       queue: ${{ steps.queue.outputs.queue }}
     steps:
+      # GitHub starts no run for a pull request with a conflict, but main can move
+      # while the run waits for a runner. GitHub answers null until it knows.
+      - name: Refuse a pull request that conflicts with main
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: |
+          if [ "$(gh api "$PULL" --jq .mergeable)" = false ]; then
+            echo "::error::This pull request conflicts with main. Merge main into its branch."
+            exit 1
+          fi
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 2
@@ -217,20 +230,24 @@ jobs:
           key: ${{ steps.built.outputs.cache-primary-key }}
           path: ${{ env.BUILT_PATHS }}
 
-  # The test suites of the changed crates and plugins, as `cargo xtask check
-  # --changed` picks them. On main it only builds, for the pull requests to start
-  # from.
-  changed:
-    name: Tests of the change
+  # Builds the tests once, for the shards: in pull requests and the merge queue
+  # those that the change can break, and at night all of them. Tests that take
+  # less than two minutes together run here. On main it only builds, for the
+  # queue to start from.
+  build:
+    name: Build the tests
     needs: gate
     if: >-
-      needs.gate.outputs.tests == 'true' && github.event_name != 'schedule' &&
+      needs.gate.outputs.tests == 'true' &&
       (github.event_name != 'pull_request' || needs.gate.outputs.queue != 'true')
-    concurrency: changed-${{ github.event_name == 'push' && 'main' || github.run_id }}
+    concurrency: build-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     permissions:
       contents: read
+    outputs:
+      # The numbers of the shards, as JSON. There are none when the tests ran here.
+      shards: ${{ steps.split.outputs.shards }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -243,8 +260,10 @@ jobs:
           distribution: temurin
           java-version: "25"
       - run: .github/scripts/toolchain.sh
+      # The nightly run builds from nothing.
       - uses: actions/cache/restore@v6.1.0
         id: built
+        if: github.event_name != 'schedule'
         with:
           key: tests-v2-${{ github.sha }}
           restore-keys: tests-v2-
@@ -263,10 +282,27 @@ jobs:
           path: .cache/sdk
       - name: Vanilla data and the plugin tool
         run: .github/sdk.sh
-      - if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-        run: cargo xtask check --changed --tests
+      - name: Build the tests and split them
+        id: split
+        if: github.event_name != 'push'
+        run: |
+          scope=()
+          case "$GITHUB_EVENT_NAME" in pull_request | merge_group) scope=(--changed) ;; esac
+          cargo xtask shards "${scope[@]}" --out shards
+          echo "shards=$(cat shards/matrix)" >> "$GITHUB_OUTPUT"
+      # Anyone can download an artifact, so none holds Mojang's data.
+      - uses: actions/upload-artifact@v7.0.2
+        if: github.event_name != 'push' && steps.split.outputs.shards != '[]'
+        with:
+          name: tests
+          path: |
+            shards
+            target/orewyn/*.wasm
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
       - name: Build what the tests of a change need
-        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
+        if: github.event_name == 'push'
         env:
           OREWYN_FULL_CHECK: "1"
         run: |
@@ -286,41 +322,40 @@ jobs:
           key: ${{ steps.built.outputs.cache-primary-key }}
           path: ${{ env.BUILT_PATHS }}
 
-  # GitHub allows 10 GB of caches and deletes by last use, so older builds would
-  # push out what is still needed. A pull request starts from the newest build,
-  # and main keeps no other.
-  prune:
-    name: Delete older builds
-    needs: [lint, changed]
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.lint.result != 'skipped' }}
+  # A group whose Lint failed cannot merge, so its tests end at once. Result
+  # still runs in a cancelled run, and fails: the queue then goes on without
+  # waiting for the tests.
+  stop:
+    name: Stop a run that cannot merge
+    needs: lint
+    if: ${{ failure() && github.event_name == 'merge_group' }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
-      actions: write # Deletes caches.
+      actions: write # Cancels this run.
     steps:
       - env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-        run: |
-          for kind in lint tests; do
-            gh cache list --ref refs/heads/main --key "$kind-" --limit 100 \
-              --sort created_at --order desc --json id --jq '.[1:][].id' |
-              xargs --no-run-if-empty -n 1 gh cache delete
-          done
+        run: gh api -X POST "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/cancel"
 
-  # Every test, on one runner: nobody waits for the nightly run.
+  # Runs one shard of what was built (docs/guides/github-actions.md#the-shards).
   test:
-    name: Full suite
-    needs: gate
+    name: Tests (${{ matrix.shard }} of ${{ strategy.job-total }})
+    needs: build
     if: >-
-      needs.gate.outputs.tests == 'true' &&
-      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      !cancelled() && needs.build.result == 'success' &&
+      github.event_name != 'push' && needs.build.outputs.shards != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 90
     permissions:
       contents: read
-    env:
-      CARGO_INCREMENTAL: "0"
+    strategy:
+      # In the queue the first failure ends the others: the group cannot merge.
+      # Elsewhere every shard reports, so one run shows all that is broken.
+      fail-fast: ${{ github.event_name == 'merge_group' }}
+      matrix:
+        shard: ${{ fromJSON(needs.build.outputs.shards) }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -338,27 +373,52 @@ jobs:
           commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
           echo "SDK_COMMIT=$commit" >> "$GITHUB_ENV"
-      # A pull request writes only to its own cache, which main never reads.
-      - uses: actions/cache@v6.1.0
+      # The build job of this run saved it.
+      - uses: actions/cache/restore@v6.1.0
         with:
           key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
           restore-keys: sdk-
           path: .cache/sdk
-      - name: Vanilla data and the plugin tool
-        run: .github/sdk.sh
-      - name: Run every test
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: tests
+      - name: Run the shard
         env:
-          OREWYN_FULL_CHECK: "1"
-        run: cargo xtask check --tests
+          SHARD: ${{ matrix.shard }}
+          NO_FAIL_FAST: ${{ github.event_name != 'merge_group' && '1' || '' }}
+        run: .github/scripts/run-shard.sh
 
-  # The one result that a ruleset requires. It does not wait for the full suite.
+  # GitHub allows 10 GB of caches and deletes by last use, so older builds would
+  # push out what is still needed. A pull request starts from the newest build,
+  # and main keeps no other.
+  prune:
+    name: Delete older builds
+    needs: [lint, build]
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.lint.result != 'skipped' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      actions: write # Deletes caches.
+    steps:
+      - env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for kind in lint tests; do
+            gh cache list --ref refs/heads/main --key "$kind-" --limit 100 \
+              --sort created_at --order desc --json id --jq '.[1:][].id' |
+              xargs --no-run-if-empty -n 1 gh cache delete
+          done
+
+  # The one result that a ruleset requires. The nightly run has none.
   # It runs even when the gate refused the run, because GitHub counts a skipped
   # job as passed. Main has none: a later commit ends jobs of an earlier one that wait.
   # It also runs when someone cancels the run, and fails then, for the same reason.
   result:
     name: Result
     if: ${{ always() && !github.event.repository.private && github.event_name != 'push' && github.event_name != 'schedule' && github.event.action != 'closed' }}
-    needs: [gate, lint, changed]
+    needs: [gate, lint, build, test]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions: {}
@@ -369,9 +429,10 @@ jobs:
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
           jq -e --arg event "$GITHUB_EVENT_NAME" '
-            .gate.outputs.tests as $tests
+            .gate.outputs.tests as $tests | .build.outputs.shards as $shards
             | ($event == "pull_request" and .gate.outputs.queue == "true") as $queued
             | with_entries(.value |= .result)
             | .gate == "success" and .lint == "success"
-              and (.changed == "success" or $tests == "false" or $queued)
+              and ($tests == "false" or $queued
+                or (.build == "success" and (.test == "success" or $shards == "[]")))
           ' <<< "$NEEDS" || { echo "::error::A job failed, or the gate refused the run, as it does for a draft (docs/guides/github-actions.md)"; exit 1; }

@@ -1,6 +1,6 @@
 //! `cargo xtask check`: every check of the repository, run on the latest main
 //! by one thread. With `--changed` it lints what differs from main and runs
-//! the test suites of the changed crates and plugins. `--fast` leaves the tests
+//! the test suites of the crates and plugins that the change can break. `--fast` leaves the tests
 //! out and `--tests` the static checks, so that the jobs of a pull request each
 //! run one half.
 
@@ -14,7 +14,9 @@ use crate::{hooks, standards, workspace_root};
 use affected::Selection;
 
 mod affected;
+mod impact;
 mod lint;
+pub(crate) mod shards;
 mod suite;
 
 /// Set by the thread that watches main, the only one to run every test.
@@ -32,7 +34,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     ensure!(
         changed || fast || std::env::var_os(FULL).is_some(),
         "the full check is for the thread that watches main. Check your own change with \
-         `cargo xtask check --changed`, which tests only the crates and plugins you changed. \
+         `cargo xtask check --changed`, which tests only what your change can break. \
          Watching main: {FULL}=1 cargo xtask check"
     );
     let members = workspace::members(&root)?;
@@ -42,7 +44,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
         Selection::full(&members)
     };
     hooks::ensure_installed()?;
-    if !fast && scope.tests_anything() {
+    if !fast && !scope.tests.is_empty() {
         suite::tools_installed(&root)?;
     }
     if !only_tests {

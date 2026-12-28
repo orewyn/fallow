@@ -1,0 +1,7 @@
+# Milliseconds that tests take on GitHub, to balance the shards of the tests.
+# `cargo xtask test-times <run>` writes this from a run of every test.
+
+[modules]
+"fallow-mobs::it monsters" = 90000
+
+[tests]
