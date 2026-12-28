@@ -13,6 +13,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 
 | Plugin | Command |
 |---|---|
+| `fallow:commands/advancement` | `/advancement grant\|revoke <players> only <advancement> [criterion]\|from\|through\|until <advancement>\|everything` |
 | `fallow:commands/bossbar` | `/bossbar add\|remove\|list\|set\|get` |
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
 | `fallow:commands/clone` | `/clone [from <dimension>] <begin> <end> [to <dimension>] <destination> [strict] [replace\|masked\|filtered <filter>] [force\|move\|normal]` |
@@ -114,6 +115,8 @@ A plugin that links the library keeps sequences of its own with `Sequences::load
 The teams are those of the instance, so `@a[team=red]` selects their members and members without friendly fire cannot hurt each other. The plugin keeps no second board. It remembers only what it last wrote: commands of one function see each other, and a change keeps the colours and styles of the team's other texts, also of a team that another plugin styled.
 
 ## Differences
+
+- `/advancement` names one advancement by the title of vanilla's data, which the console shows as its translation key. One of a data pack or a plugin, and one without a title, it names by its ID.
 
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
 - `/random reset` takes its arguments as free text, so the client does not complete them.

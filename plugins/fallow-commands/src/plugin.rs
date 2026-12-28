@@ -2,6 +2,8 @@
 //! command is a plugin of its own, so an admin turns one off by its ID.
 
 // Paths, as `plugins/fallow` includes this file by one too.
+#[path = "plugin/advancement.rs"]
+mod advancement;
 #[path = "plugin/biomes.rs"]
 mod biomes;
 #[path = "plugin/blocks.rs"]
@@ -161,6 +163,7 @@ impl GameRuleCommand {
     }
 }
 
+pub(crate) use advancement::AdvancementCommand;
 pub(crate) use biomes::FillBiomeCommand;
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use bossbar::BossBarCommand;

@@ -1,5 +1,6 @@
 //! The integration tests of the part, linked into one binary.
 
+mod advancement;
 mod bossbar;
 mod clone;
 mod commands;
