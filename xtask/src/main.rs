@@ -11,7 +11,7 @@ mod sdk;
 mod standards;
 mod workspace;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Result, bail};
 
@@ -23,7 +23,8 @@ tasks:
                         the changed crates and plugins; --fast: no tests; --tests: only the
                         tests. Without --changed it is the full check, which
                         needs OREWYN_FULL_CHECK=1 (the thread that watches main). Installs the git hooks
-  merge <number>        squash merge a pull request, unless main is failing
+  merge <number>        squash merge a pull request, through the merge queue when main
+                        has one, unless main is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
   bench-world-gen [--server fallow,vanilla,paper,pumpkin] [--parity] [--accept-eula] [--seeds N]
@@ -57,8 +58,6 @@ fn main() -> Result<()> {
 
 /// The workspace root, one level above this crate's manifest.
 fn workspace_root() -> PathBuf {
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    manifest
-        .parent()
-        .map_or_else(|| manifest.clone(), PathBuf::from)
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    manifest.parent().unwrap_or(manifest).to_path_buf()
 }
