@@ -32,29 +32,36 @@ fn sample(graph: &Graph, sampled: &mut Sampled, id: Id, volume: &Volume) -> Valu
     values
 }
 
+/// [`span`] of each axis of `grid` around `cell`.
+fn spans(grid: &Volume, cell: &Volume) -> [core::ops::RangeInclusive<usize>; 3] {
+    [
+        span(
+            grid.min_x,
+            grid.step_x,
+            cell.min_x,
+            cell.size_x,
+            grid.size_x,
+        ),
+        span(
+            grid.min_y,
+            grid.step_y,
+            cell.min_y,
+            cell.size_y,
+            grid.size_y,
+        ),
+        span(
+            grid.min_z,
+            grid.step_z,
+            cell.min_z,
+            cell.size_z,
+            grid.size_z,
+        ),
+    ]
+}
+
 /// The range of the values at the grid points around `cell`.
 pub(super) fn around(grid: &Volume, values: &Values, cell: &Volume) -> Interval {
-    let xs = span(
-        grid.min_x,
-        grid.step_x,
-        cell.min_x,
-        cell.size_x,
-        grid.size_x,
-    );
-    let ys = span(
-        grid.min_y,
-        grid.step_y,
-        cell.min_y,
-        cell.size_y,
-        grid.size_y,
-    );
-    let zs = span(
-        grid.min_z,
-        grid.step_z,
-        cell.min_z,
-        cell.size_z,
-        grid.size_z,
-    );
+    let [xs, ys, zs] = spans(grid, cell);
     let mut out = Interval::EMPTY;
     for x in xs {
         for z in zs.clone() {
@@ -92,33 +99,15 @@ impl Bounds {
         cell: &Volume,
     ) -> Interval {
         let grid = u.corner_grid(&self.volume);
-        let cover = |min: i32, step: i32, lo: i32, size: usize, count: usize| {
-            let points = span(min, step, lo, size, count);
+        let cover = |min: i32, step: i32, points: core::ops::RangeInclusive<usize>| {
             let first = min + java::count(*points.start()) * step;
             let blocks = (*points.end() - *points.start()) * java::index(step) + 1;
             (first, blocks)
         };
-        let (x, size_x) = cover(
-            grid.min_x,
-            grid.step_x,
-            cell.min_x,
-            cell.size_x,
-            grid.size_x,
-        );
-        let (y, size_y) = cover(
-            grid.min_y,
-            grid.step_y,
-            cell.min_y,
-            cell.size_y,
-            grid.size_y,
-        );
-        let (z, size_z) = cover(
-            grid.min_z,
-            grid.step_z,
-            cell.min_z,
-            cell.size_z,
-            grid.size_z,
-        );
+        let [xs, ys, zs] = spans(&grid, cell);
+        let (x, size_x) = cover(grid.min_x, grid.step_x, xs);
+        let (y, size_y) = cover(grid.min_y, grid.step_y, ys);
+        let (z, size_z) = cover(grid.min_z, grid.step_z, zs);
         let corners = Volume::new([size_x, size_y, size_z], [x, y, z]);
         self.of(graph, u.input, &corners, &grid).widened()
     }

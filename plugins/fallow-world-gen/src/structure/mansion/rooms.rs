@@ -4,7 +4,7 @@ use super::super::geom::{Direction, Mirror, Pos, Rotation, add};
 use super::grid::{self, CORRIDOR, Plan};
 use super::names::{Names, front_layout, side_layout};
 use super::place::{cell, corridor_sides};
-use super::{Pieces, go};
+use super::{Pieces, go, moved};
 use crate::data::DataError;
 use crate::math::java;
 use crate::random::{LegacyRandom, RandomSource};
@@ -15,12 +15,6 @@ use alloc::vec::Vec;
 enum Door {
     Side(Direction),
     Secret,
-}
-
-/// `pos` moved east, then south, in the mansion's turn.
-fn at(pos: Pos, rotation: Rotation, east: i32, south: i32) -> Pos {
-    let pos = go(pos, rotation, Direction::East, east);
-    go(pos, rotation, Direction::South, south)
 }
 
 fn one(
@@ -60,11 +54,15 @@ fn pair(
         Door::Side(door) => {
             if let Some((turn, mirror, (east, south))) = side_layout(door, half) {
                 let name = names.side_entrance(stairs);
-                let position = at(pos, rotation, east, south);
+                let position = moved(pos, rotation, east, south);
                 pieces.mirrored(&name, position, rotation.then(turn), mirror)?;
             } else if let Some((turn, (east, south))) = front_layout(door, half) {
                 let name = names.front_entrance(stairs);
-                pieces.add(&name, at(pos, rotation, east, south), rotation.then(turn))?;
+                pieces.add(
+                    &name,
+                    moved(pos, rotation, east, south),
+                    rotation.then(turn),
+                )?;
             }
         }
         Door::Secret => {
@@ -74,7 +72,7 @@ fn pair(
                 _ => return Ok(()),
             };
             let name = names.pair_secret();
-            pieces.add(&name, at(pos, rotation, east, 0), rotation.then(turn))?;
+            pieces.add(&name, moved(pos, rotation, east, 0), rotation.then(turn))?;
         }
     }
     Ok(())
@@ -101,7 +99,7 @@ fn quad(
         _ => (0, 0, Rotation::None, none),
     };
     let name = names.quad();
-    let position = at(pos, rotation, east, south);
+    let position = moved(pos, rotation, east, south);
     pieces.mirrored(&name, position, rotation.then(turn), mirror)
 }
 
@@ -133,15 +131,15 @@ fn walls(
         pieces.add(pick(Direction::West), pos, rotation)?;
     }
     if grid.get(x + 1, y) == CORRIDOR && !stairs_hall {
-        pieces.add(pick(Direction::East), at(pos, rotation, 8, 0), rotation)?;
+        pieces.add(pick(Direction::East), moved(pos, rotation, 8, 0), rotation)?;
     }
     let turned = rotation.then(Rotation::Clockwise90);
     if other(x, y + 1) {
-        let position = at(at(pos, rotation, 0, 7), rotation, 7, 0);
+        let position = moved(pos, rotation, 7, 7);
         pieces.add(pick(Direction::South), position, turned)?;
     }
     if grid.get(x, y - 1) == CORRIDOR && !stairs_hall {
-        pieces.add(pick(Direction::North), at(pos, rotation, 7, -1), turned)?;
+        pieces.add(pick(Direction::North), moved(pos, rotation, 7, -1), turned)?;
     }
     Ok(())
 }
@@ -206,7 +204,7 @@ pub(super) fn floor(
                     quad(pieces, spot, (half, door), &mut names)?;
                 }
                 (grid::ROOM_2X2, Some(Door::Secret)) => {
-                    pieces.add("2x2_s1", at(pos, rotation, 1, 0), rotation)?;
+                    pieces.add("2x2_s1", moved(pos, rotation, 1, 0), rotation)?;
                 }
                 _ => {}
             }

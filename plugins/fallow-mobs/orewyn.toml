@@ -270,6 +270,37 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:mobs/creeper"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:mobs/fox"
 version = "0.1.0"
 
@@ -333,6 +364,37 @@ request = [
 
 [[plugin]]
 id = "fallow:mobs/goat"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/magma_cube"
 version = "0.1.0"
 
 [plugin.permissions]
@@ -611,6 +673,37 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:mobs/slime"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:mobs/squid"
 version = "0.1.0"
 
@@ -718,6 +811,37 @@ react = true
 
 [[plugin]]
 id = "fallow:mobs/wolf"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/zombie"
 version = "0.1.0"
 
 [plugin.permissions]

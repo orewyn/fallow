@@ -39,23 +39,14 @@ pub(super) fn tree(ctx: &mut Ctx, part: &PlacedFeature, origin: [i32; 3]) -> boo
     true
 }
 
-/// The quarter turns of a horizontal direction.
-fn turns(direction: Dir) -> (Dir, Dir) {
-    let at = Dir::HORIZONTAL
-        .iter()
-        .position(|&d| d == direction)
-        .unwrap_or(0);
-    (Dir::HORIZONTAL[(at + 1) % 4], Dir::HORIZONTAL[(at + 3) % 4])
-}
-
 pub(super) fn claw(ctx: &mut Ctx, part: &PlacedFeature, origin: [i32; 3]) -> bool {
     if !place_placed(ctx, part, origin, None) {
         return false;
     }
-    let claw = Dir::HORIZONTAL[java::index(ctx.random.next_int_bounded(4))];
+    let claw = Dir::random_horizontal(ctx.random);
     let branches = ctx.random.next_int_bounded(2) + 2;
-    let (clockwise, counter) = turns(claw);
-    let mut directions = [claw, clockwise, counter];
+    let clockwise = claw.clockwise();
+    let mut directions = [claw, clockwise, clockwise.opposite()];
     shuffle(&mut directions, ctx.random);
     for &side in directions.iter().take(java::index(branches)) {
         let sideways = ctx.random.next_int_bounded(2) + 1;

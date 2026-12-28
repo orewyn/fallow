@@ -1,21 +1,14 @@
 //! Sharing and the 2D cache must not change a value.
 
-use crate::fs::Path;
-
 use serde_json::{Value, json};
 
-use super::{Sampler, compile, compile_all};
+use super::{Sampler, compile, compile_all, vanilla_dir};
 use crate::data::WorldgenData;
 use crate::state::{Anchors, RandomState};
 use crate::volume::Volume;
 
 fn state() -> RandomState {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    assert!(
-        dir.exists(),
-        "no vanilla data: run `cargo xtask extract-data`"
-    );
-    RandomState::new(WorldgenData::new(&dir), 7, Anchors::OVERWORLD)
+    RandomState::new(WorldgenData::new(&vanilla_dir()), 7, Anchors::OVERWORLD)
 }
 
 fn flat_noise() -> Value {

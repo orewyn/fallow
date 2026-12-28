@@ -67,6 +67,12 @@ fn go(pos: Pos, rotation: Rotation, direction: Direction, by: i32) -> Pos {
     add(pos, step.map(|v| v * by))
 }
 
+/// `pos` moved east, then south, in the mansion's turn.
+fn moved(pos: Pos, rotation: Rotation, east: i32, south: i32) -> Pos {
+    let pos = go(pos, rotation, Direction::East, east);
+    go(pos, rotation, Direction::South, south)
+}
+
 /// The pieces of the mansion whose entrance is at `origin`.
 pub(super) fn layout(
     library: &Library,

@@ -27,6 +27,7 @@ pub const FOX: Animal = Animal {
     lays: false,
     hare: None,
     guards: None,
+    hostile: None,
     wild: Some(&Wild {
         hunts: &["chicken", "rabbit"],
         damage: 2.0,

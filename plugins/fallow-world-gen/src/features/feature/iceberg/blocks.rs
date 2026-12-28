@@ -2,6 +2,7 @@
 
 use super::{Berg, Iceberg};
 use crate::features::feature::Ctx;
+use crate::features::pos::off;
 use crate::features::registry::flag;
 use crate::math::Float as _;
 use crate::math::java;
@@ -121,11 +122,7 @@ impl Iceberg {
         if distance > limit && ctx.random.next_double() > 0.9 {
             return;
         }
-        let pos = [
-            berg.origin[0] + dx,
-            berg.origin[1] + dy,
-            berg.origin[2] + dz,
-        ];
+        let pos = off(berg.origin, dx, dy, dz);
         self.ice(ctx, berg, pos, height - dy, height);
     }
 
@@ -159,12 +156,7 @@ impl Iceberg {
         for dx in -a..=a {
             for dz in -a..=a {
                 for dy in 0..=berg.over {
-                    let pos = [
-                        berg.origin[0] + dx,
-                        berg.origin[1] + dy,
-                        berg.origin[2] + dz,
-                    ];
-                    smooth_at(ctx, pos);
+                    smooth_at(ctx, off(berg.origin, dx, dy, dz));
                 }
             }
         }

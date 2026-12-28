@@ -2,23 +2,17 @@
 
 use alloc::collections::BTreeSet;
 
-use orewyn::chunks::provider::{WorldCtx, WorldGenerator};
+use orewyn::chunks::provider::WorldGenerator;
 use orewyn::chunks::{Chunk, Status};
 
-use super::{empty, serve_one, setup};
+use super::{empty, serve_one, setup, world};
 
 mod trees;
 
 #[test]
 fn a_chunk_has_ores_and_is_the_same_whatever_was_generated_before() {
     let (g, blocks, biomes) = setup();
-    let world = WorldCtx {
-        world: "minecraft:overworld".into(),
-        seed: 1,
-        structures: false,
-        dimension: "minecraft:overworld".into(),
-        preset: orewyn::chunks::Preset::Normal,
-    };
+    let world = world(1, false);
     let make = |x, z| serve_one(&g, &world, (x, z));
     let first = make(3, -2);
     assert_eq!(first.status, Status::Full);
@@ -46,13 +40,7 @@ fn a_chunk_has_ores_and_is_the_same_whatever_was_generated_before() {
 #[test]
 fn a_forest_chunk_has_trees_and_grass() {
     let (g, blocks, _) = setup();
-    let world = WorldCtx {
-        world: "minecraft:overworld".into(),
-        seed: 12345,
-        structures: false,
-        dimension: "minecraft:overworld".into(),
-        preset: orewyn::chunks::Preset::Normal,
-    };
+    let world = world(12345, false);
     // Chunks of the forest around the spawn of this seed.
     let mut names = BTreeSet::new();
     for (cx, cz) in [(5, -3), (6, -2), (7, -1)] {

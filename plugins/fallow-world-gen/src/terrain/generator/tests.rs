@@ -5,19 +5,15 @@ use core::sync::atomic::Ordering;
 
 use super::TerrainGenerator;
 use crate::blending::{self, Blender, OldTerrain};
-use crate::fs::{Path, PathBuf};
+use crate::density::vanilla_dir;
 use crate::stem::Stem;
 use crate::terrain::Bound;
 use crate::volume::Volume;
 use orewyn::chunks::provider::OldChunks;
 use orewyn::chunks::{BiomeRegistry, Preset};
 
-fn data() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1")
-}
-
 fn generator() -> TerrainGenerator {
-    TerrainGenerator::new(&data(), 1).expect("run `cargo xtask extract-data`")
+    TerrainGenerator::new(&vanilla_dir(), 1).expect("run `cargo xtask extract-data`")
 }
 
 /// A storage that may hold old chunks and holds none, as a server has for every overworld.
@@ -31,9 +27,9 @@ impl OldChunks for NoOldChunk {
 
 fn served_generator() -> TerrainGenerator {
     let biomes = BiomeRegistry::new(Vec::new());
-    let old = OldTerrain::new(Arc::new(NoOldChunk), "w".into(), &data(), biomes);
+    let old = OldTerrain::new(Arc::new(NoOldChunk), "w".into(), &vanilla_dir(), biomes);
     let old = Some(Arc::new(old));
-    TerrainGenerator::for_world(&data(), Stem::OVERWORLD, 1, &Preset::Normal, old)
+    TerrainGenerator::for_world(&vanilla_dir(), Stem::OVERWORLD, 1, &Preset::Normal, old)
         .expect("run `cargo xtask extract-data`")
 }
 

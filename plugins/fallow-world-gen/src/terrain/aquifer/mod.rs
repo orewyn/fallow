@@ -115,7 +115,7 @@ impl Aquifer {
     pub fn sign_only_above_y(&self) -> i32 {
         match self {
             Self::Disabled(_) => i32::MIN,
-            Self::Noise(a) => a.skip_sampling_above_y(),
+            Self::Noise(a) => a.skip_sampling_above_y,
         }
     }
 
@@ -123,7 +123,7 @@ impl Aquifer {
     pub(crate) fn air_from_y(&self) -> i32 {
         match self {
             Self::Disabled(picker) => picker.air_from_y(),
-            Self::Noise(a) => a.air_from_y(),
+            Self::Noise(a) => a.air_from_y,
         }
     }
 

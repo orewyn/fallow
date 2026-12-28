@@ -4,6 +4,7 @@ mod cats;
 mod foxes;
 mod hives;
 mod instance;
+mod monsters;
 mod rules;
 mod strays;
 mod trading;

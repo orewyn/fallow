@@ -7,9 +7,15 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and stays by them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
+
+## Monsters
+
+A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
+
+The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, lights a creeper on flint and steel, and runs monster spawners. Spawners bring mobs with the minds of this plugin. They move into the part with [#444](https://github.com/orewyn/fallow/issues/444).
 
 ## Run the plugin
 
@@ -66,7 +72,7 @@ Not as in orewyn:
 
 ## Which mobs appear
 
-A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal, in the spawn cycle and in new chunks. An animal that the plugin does not run, such as a horse, appears and stands still. Ocelots appear in jungles, where vanilla lists them with the monsters, as rarely as in vanilla. Once a minute a stray cat is tried 8 to 31 blocks from a player on x and z: it appears where more than 4 beds are within 48 blocks and fewer than 5 cats. No monster appears by itself ([#10](https://github.com/orewyn/fallow/issues/10)). The lists name vanilla's biomes, so a biome of a data pack gets no animals.
+A world that uses the plugin spawns by its lists, not by those of the vanilla data: every vanilla animal and monster, in the spawn cycle and, for animals, in new chunks. A mob that the plugin does not run, such as a horse or a skeleton, appears and stands still. Ocelots appear in jungles, where vanilla lists them with the monsters, as rarely as in vanilla. Once a minute a stray cat is tried 8 to 31 blocks from a player on x and z: it appears where more than 4 beds are within 48 blocks and fewer than 5 cats. The lists name vanilla's biomes, so a biome of a data pack gets no mobs.
 
 ## Turn one mob off
 
@@ -77,7 +83,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `fox`, `glow_squid`, `goat`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `squid`, `tropical_fish` and `wolf`.
+The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `creeper`, `fox`, `glow_squid`, `goat`, `magma_cube`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `squid`, `tropical_fish`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 
@@ -101,6 +107,27 @@ let breeding = Some(Breeding { growth: 1_200, ..BREEDING });
 let quick = MobType { rules: MobRules { breeding, ..pig.rules }, ..pig };
 ```
 
+A monster is an `Animal` with a `hostile`. These zombies see a player from 64 blocks and do not burn. [`examples/horde`](../../examples/horde/src/lib.rs) is the whole plugin.
+
+```rust,ignore
+const RUNNER: Kind = Kind::Walks(Animal {
+    speed: 0.3,
+    hostile: Some(&Hostile {
+        monster: Monster {
+            follow_range: 64.0,
+            armor: 2.0,
+            experience: [5, 12],
+            undead: true,
+            burns: false,
+            alerts: true,
+        },
+        baby_speed: 1.5,
+        swells: None,
+    }),
+    ..ZOMBIE
+});
+```
+
 A type that your plugin does not list in `types` has no rules in your world: shears take nothing from it.
 
 The module `hives` holds the rules of hives. `Hives` runs them for the plugin that calls it, `harvest` takes the honey of a full hive, and `Hive`, `bees`, `advance`, `stays_in`, `door` and `honey_after` ask the instance nothing. [`examples/apiary`](../../examples/apiary) reads a hive with them.
@@ -116,7 +143,9 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.
-- Monsters do not appear by themselves, and monsters and villagers stand still, in a world that names `fallow:mobs`. Keep `vanilla:mobs` if you need them ([#10](https://github.com/orewyn/fallow/issues/10), [#11](https://github.com/orewyn/fallow/issues/11)).
+- Of the monsters, only zombies, creepers, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
+- A zombie goes for no villager, golem or turtle ([#243](https://github.com/orewyn/fallow/issues/243)). Monsters are born with no armour or weapon of their own, and the difficulty changes nothing of them ([#250](https://github.com/orewyn/fallow/issues/250)).
+- A monster sees past no slab or fence, and a creeper does not leap.
 - Bees do not sting and grow no crops, and a harvest angers none, with smoke or without ([#276](https://github.com/orewyn/fallow/issues/276)).
 - With `hives = true`, a dispenser takes no honey from a hive ([#410](https://github.com/orewyn/fallow/issues/410)).
 - The plugin assumes vanilla's simulation distance of 10 chunks: the SDK does not tell it the instance's.

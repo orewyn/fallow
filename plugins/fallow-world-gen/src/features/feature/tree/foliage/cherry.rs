@@ -91,10 +91,10 @@ impl Cherry {
     }
 
     pub(super) fn create(&self, p: &mut Placer, a: &Args) {
-        let dt = a.att.double_trunk();
+        let dt = a.att.double_trunk;
         let fp = above(a.att.pos, a.offset);
         let cr = a.leaf_radius + a.att.radius_offset - 1;
-        let h = a.foliage_height + a.att.height_offset;
+        let h = a.foliage_height;
         self.row(p, fp, cr - 2, h - 3, dt);
         self.row(p, fp, cr - 1, h - 4, dt);
         for y in (0..=h - 5).rev() {

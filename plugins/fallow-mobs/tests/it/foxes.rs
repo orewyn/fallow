@@ -110,17 +110,20 @@ fn a_cub_trusts_the_player_who_bred_its_parents() {
         scenario = scenario.at(step, "alice", Action::UseEntity("fox".into()));
     }
     scenario = scenario.console(50, &format!("{FOX} 1.5 64 0.5 {{Age:0}}"));
+    // Before there is a cub, so that the tag marks only its parents.
+    scenario = scenario.console(55, "tag @e[type=fox] add parent");
     for step in [60, 70, 80] {
         scenario = scenario.at(step, "alice", Action::UseEntity("fox".into()));
     }
     scenario
-        .console(85, "tag @e[type=fox] add parent")
-        .console(400, "kill @e[type=fox,tag=parent]")
+        // Out of sight: orewyn has no `/kill` of its own.
+        .console(400, "tp @e[type=fox,tag=parent] 1000 64 1000")
         .console(430, "gamemode survival alice")
-        .console(440, "tp alice @e[type=fox,limit=1]")
-        .steps(520)
+        .console(440, "tp alice @e[type=fox,tag=!parent,limit=1]")
+        .steps(460)
         .assert(|view| {
-            // Only the cub is left, and it stays by her.
+            // Only the cub is left, and it does not run from her. A fox that is afraid is over
+            // 5 blocks away by now.
             let seen = foxes_from(view, 440);
             let (Some(first), Some(last)) = (seen.first(), seen.last()) else {
                 panic!("no cub: {:?}", view.entities("alice"));

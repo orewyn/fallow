@@ -1,9 +1,9 @@
 //! `end_platform`: the obsidian square that a traveller arrives on, with the air above it.
 
 use super::Ctx;
+use super::end_spike::block;
 use crate::data::DataError;
 use crate::features::library::Library;
-use crate::features::provider::bad;
 use crate::features::registry::State;
 
 /// `end_platform`, with the states it places.
@@ -14,15 +14,9 @@ pub struct EndPlatform {
 
 impl EndPlatform {
     pub(super) fn parse(lib: &Library) -> Result<Self, DataError> {
-        let block = |name: &str| {
-            lib.shared
-                .registry
-                .default_state(name)
-                .ok_or_else(|| bad(name))
-        };
         Ok(Self {
-            obsidian: block("minecraft:obsidian")?,
-            air: block("minecraft:air")?,
+            obsidian: block(lib, "minecraft:obsidian")?,
+            air: block(lib, "minecraft:air")?,
         })
     }
 

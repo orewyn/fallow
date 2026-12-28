@@ -11,8 +11,9 @@ use crate::data::DataError;
 use crate::features::ChunkData;
 use crate::features::feature::Ctx;
 use crate::features::template::{PlaceRandom, Placement, Processor, place};
+use crate::features::template_piece::pivoted_box;
 use crate::structure::coded::Frame;
-use crate::structure::{BBox, Direction, Pos, Rotation, Site};
+use crate::structure::{BBox, Direction, Mirror, Pos, Rotation, Site};
 
 /// One template of a structure piece.
 #[derive(Debug)]
@@ -96,14 +97,13 @@ impl TemplateSpot {
 
     /// The bounding box of a placed template.
     pub(super) fn bbox(&self) -> BBox {
-        let [x, y, z] = self.position.get();
-        let turn = |p: Pos| {
-            let from = [p[0] - self.pivot[0], p[1], p[2] - self.pivot[2]];
-            let [dx, dy, dz] = self.rotation.apply(from);
-            [x + dx + self.pivot[0], y + dy, z + dz + self.pivot[2]]
-        };
-        let [w, h, d] = self.size;
-        BBox::around(turn([0; 3]), turn([w - 1, h - 1, d - 1]))
+        pivoted_box(
+            self.position.get(),
+            self.size,
+            Mirror::None,
+            self.rotation,
+            self.pivot,
+        )
     }
 
     /// Places the template's blocks of the chunk and
@@ -131,16 +131,6 @@ impl TemplateSpot {
         Ok(template.markers(ctx, at, &placement))
     }
 
-    /// `Rotation`'s name, as saved.
-    pub(super) fn rotation_name(&self) -> &'static str {
-        match self.rotation {
-            Rotation::None => "NONE",
-            Rotation::Clockwise90 => "CLOCKWISE_90",
-            Rotation::Clockwise180 => "CLOCKWISE_180",
-            Rotation::Counterclockwise90 => "COUNTERCLOCKWISE_90",
-        }
-    }
-
     /// The saved form of the piece type `id`, with its own keys in `data`.
     pub(super) fn saved(&self, id: &'static str, mut data: Compound) -> CodedPiece {
         let [x, y, z] = self.position.get();
@@ -148,7 +138,7 @@ impl TemplateSpot {
             data.insert(key.into(), Tag::Int(value));
         }
         data.insert("Template".into(), Tag::String(self.name.clone()));
-        data.insert("Rot".into(), Tag::String(self.rotation_name().into()));
+        data.insert("Rot".into(), Tag::String(self.rotation.saved_name().into()));
         Frame::new(self.bbox(), Some(Direction::North), 0).saved(id, data)
     }
 }

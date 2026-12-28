@@ -1,7 +1,7 @@
 //! The outer walls, then the floors.
 
 use super::super::geom::{Direction, Pos, Rotation, add};
-use super::grid::{self, CORRIDOR, ENTRANCE, Grid, HORIZONTAL, Plan};
+use super::grid::{self, CORRIDOR, ENTRANCE, Grid, Plan};
 use super::{Pieces, go, roof, rooms};
 use crate::data::DataError;
 use crate::math::java;
@@ -200,7 +200,7 @@ pub(super) fn mansion(
 
 /// Whether any horizontal neighbour is a corridor, for each side in vanilla's order.
 pub(super) fn corridor_sides(grid: &Grid, at: (i32, i32)) -> Vec<Direction> {
-    HORIZONTAL
+    Direction::HORIZONTAL
         .into_iter()
         .filter(|&d| {
             let (x, y) = grid::step(at, d, 1);

@@ -8,7 +8,7 @@ fn vanilla_dir() -> crate::fs::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1")
 }
 
-fn source() -> BiomeSource {
+pub(super) fn source() -> BiomeSource {
     let path = vanilla_dir().join("reports/biome_parameters/overworld.json");
     let text = crate::fs::read_to_string(path).expect("run `cargo xtask extract-data`");
     let json: serde_json::Value = serde_json::from_str(&text).expect("json");

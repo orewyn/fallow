@@ -117,17 +117,14 @@ impl Curve {
     }
 
     fn sample(&self, coordinate_value: &mut dyn FnMut(usize) -> f32) -> f32 {
-        let Self::Multipoint {
-            coordinate,
-            locations,
-            values,
-            derivatives,
-        } = self
-        else {
-            return match self {
-                Self::Constant(v) => *v,
-                Self::Multipoint { .. } => 0.0,
-            };
+        let (coordinate, locations, values, derivatives) = match self {
+            Self::Constant(v) => return *v,
+            Self::Multipoint {
+                coordinate,
+                locations,
+                values,
+                derivatives,
+            } => (coordinate, locations, values, derivatives),
         };
         let input = coordinate_value(*coordinate);
         if input.is_nan() {

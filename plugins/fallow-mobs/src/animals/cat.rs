@@ -12,6 +12,7 @@ const FISH: &[&str] = &["minecraft:cod", "minecraft:salmon"];
 
 /// A cat. Fish tames it, and a tamed one sits, follows and brings gifts.
 pub const CAT: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -38,6 +39,7 @@ pub const CAT: Animal = Animal {
 
 /// An ocelot. Fish wins its trust, and it then stays near players but follows none.
 pub const OCELOT: Animal = Animal {
+    hostile: None,
     tamed_by: Some(Tames {
         trusts: true,
         ..Tames::owned(FISH)

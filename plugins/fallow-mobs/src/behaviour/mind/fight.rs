@@ -2,14 +2,17 @@
 
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobAttack, MobHit, MobLooks, MobSenses, MobTarget};
+use orewyn::chunks::mobs::{MobAttack, MobHit, MobLooks, MobSenses, MobTarget, MobWorld};
 
 use super::super::guard::Watch;
 use super::Mind;
 
 impl Mind {
     /// Its anger comes first, then what it goes for to guard its young.
-    pub(super) fn target(&mut self, senses: &MobSenses<'_>) -> MobTarget {
+    pub(super) fn target(&mut self, senses: &MobSenses<'_>, world: &dyn MobWorld) -> MobTarget {
+        if let Some(hunt) = &mut self.hunt {
+            return hunt.tick(senses, world);
+        }
         let random = &mut self.body.random;
         // A baby that guards no young of its own leaves who hurt it to the grown ones.
         let calm = self.guard.is_some() && senses.baby;

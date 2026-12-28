@@ -22,12 +22,17 @@ pub(super) fn unary_op(ty: &str) -> Unary {
     }
 }
 
-pub(super) fn noise(b: &mut Builder, v: &Value) -> Result<Node, DataError> {
+/// The noise that the `function` function `v` names.
+fn named_noise(b: &Builder, v: &Value, function: &str) -> Result<NoiseRef, DataError> {
     let name = v
         .get("noise")
         .and_then(Value::as_str)
-        .ok_or_else(|| DataError::invalid("noise function without `noise`"))?;
-    let noise = NoiseRef(b.state.density_noise(name)?);
+        .ok_or_else(|| DataError::invalid(format!("{function} function without `noise`")))?;
+    Ok(NoiseRef(b.state.density_noise(name)?))
+}
+
+pub(super) fn noise(b: &mut Builder, v: &Value) -> Result<Node, DataError> {
+    let noise = named_noise(b, v, "noise")?;
     let scale = |key: &str| {
         v.get(key)
             .and_then(Value::as_f64)
@@ -54,11 +59,7 @@ pub(super) fn noise(b: &mut Builder, v: &Value) -> Result<Node, DataError> {
 }
 
 pub(super) fn shift(b: &mut Builder, v: &Value, ty: &str) -> Result<Node, DataError> {
-    let name = v
-        .get("noise")
-        .and_then(Value::as_str)
-        .ok_or_else(|| DataError::invalid("shift function without `noise`"))?;
-    let noise = NoiseRef(b.state.density_noise(name)?);
+    let noise = named_noise(b, v, "shift")?;
     if ty == "shift_b" {
         return Ok(Node::ShiftB(noise));
     }

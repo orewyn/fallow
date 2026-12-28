@@ -129,7 +129,6 @@ impl Ore {
         cols
     }
 
-    // complexity: 28, from before the limit (#1446)
     pub(super) fn write_columns(
         &self,
         ctx: &mut Ctx,
@@ -152,15 +151,9 @@ impl Ore {
                     if !ctx.region.can_write(xx, zz) {
                         continue;
                     }
-                    let state = ctx.region.get(xx, y, zz);
-                    for (test, replace) in &self.targets {
-                        if test.test(ctx.region, state, y, ctx.random) {
-                            if self.check_air_exposure(ctx.region, ctx.random, [xx, y, zz]) {
-                                ctx.region.set_raw(xx, y, zz, *replace);
-                                placed += 1;
-                            }
-                            break;
-                        }
+                    if let Some(replace) = self.replacement(ctx.region, ctx.random, [xx, y, zz]) {
+                        ctx.region.set_raw(xx, y, zz, replace);
+                        placed += 1;
                     }
                 }
             }

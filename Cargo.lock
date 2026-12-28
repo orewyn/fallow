@@ -1051,6 +1051,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-horde"
+version = "0.0.1"
+dependencies = [
+ "fallow-mobs",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-loot"
 version = "0.0.1"
 dependencies = [

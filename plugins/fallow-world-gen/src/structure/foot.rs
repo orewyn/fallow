@@ -1,22 +1,21 @@
-//! Where the child of a piece stands, and the box it gets there.
+//! Where the child of a fortress or stronghold piece stands.
 
-use super::super::coded::Frame;
-use super::super::geom::{BBox, Direction};
+use super::geom::{BBox, Direction, Pos};
 
 /// A side of a piece that another piece is joined to.
 #[derive(Clone, Copy)]
 pub(super) enum Side {
-    /// The child piece straight ahead.
+    /// The child piece straight ahead, `(across, up)`.
     Forward(i32, i32),
-    /// The child piece to the left.
+    /// The child piece to the left, `(up, along)`.
     Left(i32, i32),
-    /// The child piece to the right.
+    /// The child piece to the right, `(up, along)`.
     Right(i32, i32),
 }
 
 /// Where the child of a piece stands, and which way it faces.
 pub(super) struct Foot {
-    pub(super) at: [i32; 3],
+    pub(super) at: Pos,
     pub(super) facing: Direction,
 }
 
@@ -41,16 +40,4 @@ pub(super) fn foot(parent: BBox, facing: Direction, side: Side) -> Foot {
         Side::Right(y_off, z_off) => ([x0 + z_off, y0 + y_off, z1 + 1], Direction::South),
     };
     Foot { at, facing }
-}
-
-/// The box of a piece turned to face a direction.
-pub(super) fn orient_box(foot: &Foot, [ox, oy, oz]: [i32; 3], [w, h, d]: [i32; 3]) -> BBox {
-    let [x, y, z] = foot.at;
-    let min = match foot.facing {
-        Direction::North => [x + ox, y + oy, z - d + 1 + oz],
-        Direction::West => [x - d + 1 + oz, y + oy, z + ox],
-        Direction::East => [x + oz, y + oy, z + ox],
-        _ => [x + ox, y + oy, z + oz],
-    };
-    Frame::oriented_box(min, foot.facing, [w, h, d])
 }
