@@ -47,7 +47,7 @@ pub(super) fn said(
         .collect();
     let (verb, with) = match &request.change {
         ItemChange::Modify(_) => ("Modified", None),
-        ItemChange::With(item) => ("Replaced", Some(named(ctx, item))),
+        ItemChange::With(item, _) => ("Replaced", Some(named(ctx, item))),
         ItemChange::From { .. } => ("Replaced", None),
     };
     let start: String = match (&request.target.place, hit.as_slice()) {

@@ -98,7 +98,7 @@ pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
-pub use item::{ItemChange, ItemJob, ItemPlace, ItemRequest, ItemSlots};
+pub use item::{ItemChange, ItemJob, ItemPlace, ItemRequest, ItemSlots, ItemSpread};
 pub use kept::kept_world;
 pub use random::{RandomRange, Seeding, Sequences};
 pub use rotate::{Turn, rotate};
