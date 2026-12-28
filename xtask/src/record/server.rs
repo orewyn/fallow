@@ -1,16 +1,13 @@
 //! The vanilla server, on a flat world of its own, driven over its console.
-#![allow(
-    clippy::disallowed_types,
-    reason = "a native developer tool that drives a process, not a plugin"
-)]
 
 use std::fs;
-use std::io::{BufRead as _, BufReader, Lines, Write as _};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
+
+use crate::bench_world_gen::process::Process;
 
 /// A flat world, offline, on a free port, that does not pause while nobody is on it.
 const PROPERTIES: &str = "level-type=minecraft\\:flat\nlevel-seed=1\nonline-mode=false\n\
@@ -27,18 +24,9 @@ const REFUSALS: [&str; 4] = [
 
 /// A running server. Dropping it kills the process.
 pub(super) struct Server {
-    child: Child,
-    console: ChildStdin,
-    output: Lines<BufReader<ChildStdout>>,
+    process: Process,
     world: PathBuf,
     sent: u64,
-}
-
-impl Drop for Server {
-    fn drop(&mut self) {
-        drop(self.child.kill());
-        drop(self.child.wait());
-    }
 }
 
 impl Server {
@@ -49,7 +37,7 @@ impl Server {
         fs::create_dir_all(folder)?;
         fs::write(folder.join("eula.txt"), "eula=true\n")?;
         fs::write(folder.join("server.properties"), PROPERTIES)?;
-        let mut child = Command::new(java)
+        let child = Command::new(java)
             .current_dir(folder)
             .arg("-jar")
             .arg(jar)
@@ -58,12 +46,8 @@ impl Server {
             .stdout(Stdio::piped())
             .spawn()
             .with_context(|| format!("running {java}"))?;
-        let console = child.stdin.take().context("no console")?;
-        let output = child.stdout.take().context("no output")?;
         let mut server = Self {
-            child,
-            console,
-            output: BufReader::new(output).lines(),
+            process: Process::new(child, None)?,
             world: folder.join("world"),
             sent: 0,
         };
@@ -74,24 +58,26 @@ impl Server {
     /// Reads the log up to the line that holds `wanted`, and returns the lines before it.
     fn wait_for(&mut self, wanted: &str) -> Result<Vec<String>> {
         let mut before = Vec::new();
-        for line in &mut self.output {
-            let line = line?;
-            if line.contains(wanted) {
-                return Ok(before);
+        let found = self.process.next_where(|line| {
+            let hit = line.contains(wanted);
+            if !hit {
+                before.push(line.to_owned());
             }
-            before.push(line);
-        }
-        bail!(
+            Ok(hit)
+        })?;
+        ensure!(
+            found.is_some(),
             "the server ended before it said {wanted:?}:\n{}",
             before.join("\n")
-        )
+        );
+        Ok(before)
     }
 
     /// Runs a command and returns once the server has done it; fails when it refused it.
     pub(super) fn run(&mut self, command: &str) -> Result<()> {
         self.sent += 1;
         let marker = format!("recorded-{}", self.sent);
-        writeln!(self.console, "{command}\nsay {marker}")?;
+        self.process.command(&format!("{command}\nsay {marker}"))?;
         let said = self.wait_for(&marker)?;
         let refused = said
             .iter()
@@ -115,14 +101,6 @@ impl Server {
     }
 
     pub(super) fn stop(mut self) -> Result<()> {
-        writeln!(self.console, "stop")?;
-        for line in &mut self.output {
-            line?;
-        }
-        ensure!(
-            self.child.wait()?.success(),
-            "the server did not exit cleanly"
-        );
-        Ok(())
+        self.process.stop("the server did not exit cleanly")
     }
 }
