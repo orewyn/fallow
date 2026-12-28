@@ -44,6 +44,7 @@ orewyn::export!(
 
 mod animals;
 mod behaviour;
+pub mod hives;
 mod kinds;
 mod rules;
 mod spawns;

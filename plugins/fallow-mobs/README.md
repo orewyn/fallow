@@ -7,13 +7,13 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps. A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish and squid want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
 ## Run the plugin
 
-The plugin provides `orewyn:mobs/api`. A world names it in place of `vanilla:mobs`, and it takes the permissions `host:mobs/ground` and `host:instance/read`. The package is one component with the villager trade, so each of its plugins also requests what the trade needs: `host:menus/write`, `host:nbt/read`, `host:nbt/write`, `host:vanilla-data/read` and the others in [`orewyn.toml`](orewyn.toml).
+The plugin provides `orewyn:mobs/api`. A world names it in place of `vanilla:mobs`, and it takes the permissions that its manifest asks for. The package is one component with the villager trade and the hives, so each of its plugins requests what all of them need: see [`orewyn.toml`](orewyn.toml).
 
 ```toml
 [worlds."orewyn:world"]
@@ -22,6 +22,24 @@ mobs = "fallow:mobs"
 ```
 
 A world that uses it cannot turn it off while it runs.
+
+## Hives
+
+The plugin runs beehives and bee nests in place of orewyn when you turn orewyn's off and say so:
+
+```toml
+[plugins]
+"vanilla:hives" = false
+
+[plugins."fallow:mobs"]
+hives = true
+```
+
+Set both. With `vanilla:hives` on, the time of each bee counts twice. With `hives` off, no bee goes into a hive and no hive gives honey.
+
+A bee with nectar stays 2,400 ticks and comes out with one level of honey for the hive, sometimes two. One without nectar stays 600 ticks. Bees stay in at night and in rain, and while a full block is before the entrance. A hive takes three bees. Shears cut three combs out of a full hive, and a glass bottle takes its honey. A broken hive still lets its bees out.
+
+The bees are in the block entity, under vanilla's `bees` key, so a world that orewyn or vanilla saved keeps them. The plugin counts the bees of the hives that are at most 10 chunks from a player.
 
 ## Villagers trade
 
@@ -85,6 +103,8 @@ let quick = MobType { rules: MobRules { breeding, ..pig.rules }, ..pig };
 
 A type that your plugin does not list in `types` has no rules in your world: shears take nothing from it.
 
+The module `hives` holds the rules of hives. `Hives` runs them for the plugin that calls it, `harvest` takes the honey of a full hive, and `Hive`, `bees`, `advance`, `stays_in`, `door` and `honey_after` ask the instance nothing. [`examples/apiary`](../../examples/apiary) reads a hive with them.
+
 `Merchant` reads the trade in the data of any entity, `draw` gives the offers of a job and level, `Merchant::menu` makes the trade screen and `Merchant::take` counts a trade. [`examples/trading`](../../examples/trading/src/lib.rs) runs a shop with them.
 
 ## What is missing
@@ -92,6 +112,8 @@ A type that your plugin does not list in `types` has no rules in your world: she
 - A polar bear sees its targets through walls.
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.
 - Monsters do not appear by themselves, and monsters and villagers stand still, in a world that names `fallow:mobs`. Keep `vanilla:mobs` if you need them ([#10](https://github.com/orewyn/fallow/issues/10), [#11](https://github.com/orewyn/fallow/issues/11)).
-- Bees do not sting and grow no crops ([#276](https://github.com/orewyn/fallow/issues/276)). orewyn runs the hives ([#385](https://github.com/orewyn/fallow/issues/385)).
+- Bees do not sting and grow no crops, and a harvest angers none, with smoke or without ([#276](https://github.com/orewyn/fallow/issues/276)).
+- With `hives = true`, a dispenser takes no honey from a hive ([#410](https://github.com/orewyn/fallow/issues/410)).
+- The plugin assumes vanilla's simulation distance of 10 chunks: the SDK does not tell it the instance's.
 - An angry wolf does not look angry, and a sitting wolf that is hurt stays sitting. Both need orewyn ([orewyn#2111](https://github.com/orewyn/orewyn/issues/2111), [orewyn#2291](https://github.com/orewyn/orewyn/issues/2291)).
 - The anger is in the plugin's memory: a restart or a reload of the plugin calms every wolf.

@@ -59,7 +59,7 @@ pub(crate) fn of(animal: Animal, name: &str) -> MobRules {
     MobRules {
         breeding: Some(BREEDING),
         taming: animal.tamed_by.map(|item| Taming {
-            items: [item.to_string()].into(),
+            items: alloc::vec![item.to_string()],
             one_in: TAMES_ONE_IN,
             trusts: false,
         }),

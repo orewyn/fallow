@@ -984,6 +984,14 @@ name = "fallow-end"
 version = "0.0.1"
 
 [[package]]
+name = "fallow-example-apiary"
+version = "0.0.1"
+dependencies = [
+ "fallow-mobs",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-crafting"
 version = "0.0.1"
 dependencies = [
