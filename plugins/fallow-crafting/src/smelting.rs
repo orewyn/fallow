@@ -11,7 +11,7 @@ use orewyn::recipe::Cooker;
 
 use fallow_tags::Tags;
 
-use crate::tags::Names;
+use fallow_tags::Names;
 
 #[derive(Deserialize)]
 struct Header {

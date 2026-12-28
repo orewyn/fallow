@@ -12,7 +12,7 @@ use crate::components::Components;
 use crate::report::Report;
 use fallow_tags::Tags;
 
-use crate::tags::Names;
+use fallow_tags::Names;
 
 const TRIM: &str = "minecraft:trim";
 const PROVIDES: &str = "minecraft:provides_trim_material";
