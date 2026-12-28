@@ -63,12 +63,12 @@ impl Mobs {
 
     #[orewyn::react("orewyn:world/entity-damage")]
     fn damaged(&mut self, ctx: &mut Ctx, event: &Reaction<EntityDamage>) {
-        axolotls::hurt(ctx, &mut self.axolotls, &event.event);
+        axolotls::hurt(ctx, &mut self.axolotls, event.event);
     }
 
     #[orewyn::react("orewyn:world/entity-death")]
     fn died(&mut self, ctx: &mut Ctx, event: &Reaction<EntityDeath>) {
-        axolotls::killed(ctx, &mut self.axolotls, &event.event);
+        axolotls::killed(ctx, &mut self.axolotls, event.event);
     }
 
     #[orewyn::start]

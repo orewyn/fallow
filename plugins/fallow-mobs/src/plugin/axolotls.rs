@@ -76,13 +76,10 @@ pub(super) fn killed(ctx: &mut Ctx, axolotls: &mut Axolotls, event: &EntityDeath
                 && (at.z - a[2]).abs() <= HELPS
         })
     };
-    let done = feet(ctx, player).and_then(|at| {
-        if close(at) {
-            reward(ctx, player)?;
-        }
-        Ok(())
-    });
-    if let Err(e) = done {
+    if !feet(ctx, player).is_some_and(close) {
+        return;
+    }
+    if let Err(e) = reward(ctx, player) {
         ctx.warn(format!("could not help the player: {e}"));
     }
 }
