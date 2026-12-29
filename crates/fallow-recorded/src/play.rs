@@ -15,8 +15,8 @@ use crate::script::{self, Look, PLAYER, SETTLE, Script};
 fn scenario(case: &Case) -> (Scenario, Vec<Look>) {
     let start = Scenario::new().plugin_under_test().arena().player(PLAYER);
     let start = case.without.iter().fold(start, |s, part| s.without(part));
-    // orewyn has no command that gives levels: the plugin `fallow:commands` does. Its own
-    // `/give` takes no components, so orewyn's answers.
+    // Orewyn has no command that gives levels: the plugin `fallow:commands` does. Its own
+    // `/give` takes no components, so Orewyn's answers.
     let levels = case.player.as_ref().and_then(|p| p["levels"].as_u64());
     let start = if levels.is_some() {
         start

@@ -21,7 +21,7 @@ fn saw(view: &View, item: &str) -> bool {
         .any(|seen| seen.value.contains(&stack))
 }
 
-/// With `vanilla:crafting` off, orewyn's own campfire cooks nothing.
+/// With `vanilla:crafting` off, Orewyn's own campfire cooks nothing.
 #[test]
 fn a_campfire_cooks_what_the_plugin_says() {
     Scenario::new()

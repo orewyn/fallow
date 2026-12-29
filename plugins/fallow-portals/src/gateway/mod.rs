@@ -12,7 +12,7 @@ use crate::rules::Portals;
 use search::{Cell, Chunk, Chunks, Exit, HEIGHT, Missing};
 
 const END: &str = "minecraft:the_end";
-/// How long orewyn lets a traveller wait; a search that takes longer is given up.
+/// How long Orewyn lets a traveller wait; a search that takes longer is given up.
 const GIVE_UP: u32 = 1200;
 /// The most chunks that one search copies in a tick.
 const CHUNKS_A_TICK: u32 = 2;

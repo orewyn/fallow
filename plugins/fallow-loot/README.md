@@ -1,15 +1,15 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-loot
 
-by orewyn
+by Orewyn
 
 The library of the part `fallow-loot`: The loot of structure chests.
 
-`fill_chest` fills a container that still names its loot table, as a chest of a structure does until it is first used: a chest (also a double one), a barrel, a shulker box, a dispenser, a dropper or a hopper. The plugin `fallow:loot` in `src/plugin.rs` calls it when a player opens a container; [`examples/loot`](../../examples/loot) calls it from a command of another plugin. The library is `no_std` on the orewyn SDK and exports no plugin.
+`fill_chest` fills a container that still names its loot table, as a chest of a structure does until it is first used: a chest (also a double one), a barrel, a shulker box, a dispenser, a dropper or a hopper. The plugin `fallow:loot` in `src/plugin.rs` calls it when a player opens a container; [`examples/loot`](../../examples/loot) calls it from a command of another plugin. The library is `no_std` on the Orewyn SDK and exports no plugin.
 
 ```rust
 # use fallow_loot::fill_chest;
@@ -25,14 +25,14 @@ The call needs a world-aware plugin with the permissions `host:blocks/read`, `ho
 
 ## Run the plugin
 
-orewyn fills these chests itself until its part is off:
+Orewyn fills these chests itself until its part is off:
 
 ```toml
 [plugins]
 "vanilla:loot" = false
 ```
 
-With `vanilla:loot` still on, orewyn fills the chest and the plugin writes its own spread of the same items over it.
+With `vanilla:loot` still on, Orewyn fills the chest and the plugin writes its own spread of the same items over it.
 
 ## What differs from vanilla
 

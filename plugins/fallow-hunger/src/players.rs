@@ -6,7 +6,7 @@ use orewyn::prelude::*;
 
 use crate::{Food, FoodData, Living, food, peaceful_regeneration};
 
-/// What orewyn does not keep for a plugin.
+/// What Orewyn does not keep for a plugin.
 #[derive(Debug, Default)]
 struct Player {
     world: String,
@@ -16,7 +16,7 @@ struct Player {
     meals: Vec<&'static Food>,
 }
 
-/// The hunger of every player of one plugin. orewyn keeps health, food and saturation;
+/// The hunger of every player of one plugin. Orewyn keeps health, food and saturation;
 /// this keeps the rest, in memory.
 #[derive(Debug, Default)]
 pub struct Hunger(BTreeMap<PlayerHandle, Player>);

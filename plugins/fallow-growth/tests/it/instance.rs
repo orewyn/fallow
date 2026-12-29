@@ -1,5 +1,5 @@
 //! What a player sees: wheat and a sapling that the plugin claims grow, which no rule of
-//! orewyn then does.
+//! Orewyn then does.
 
 use orewyn::test::prelude::*;
 

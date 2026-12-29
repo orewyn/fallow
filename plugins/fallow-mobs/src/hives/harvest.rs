@@ -24,7 +24,7 @@ struct Tool {
 ///
 /// The plugin needs the query `players` with `host:player/position`.
 ///
-/// `ponytail:` a harvest angers no bee, with smoke or without. Upgrade path: fallow#276.
+/// `ponytail:` a harvest angers no bee, with smoke or without. Upgrade path: Fallow#276.
 ///
 /// # Errors
 ///
