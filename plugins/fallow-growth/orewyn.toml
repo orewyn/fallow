@@ -9,6 +9,7 @@ version = "0.1.0"
 request = [
     "host:blocks/behaviour",
     "host:blocks/read",
+    "host:entities/write",
     "host:inventory/write",
     "host:log/write",
     "host:registry/read",
@@ -52,6 +53,7 @@ hard-deadline-ms = 1000
 "minecraft:fern" = ["use"]
 "minecraft:flowering_azalea" = ["use"]
 "minecraft:flowering_azalea_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:frogspawn" = ["placing", "scheduled-tick"]
 "minecraft:frosted_ice" = ["random-tick", "scheduled-tick"]
 "minecraft:grass_block" = ["random-tick", "use"]
 "minecraft:ice" = ["random-tick"]
@@ -79,14 +81,14 @@ hard-deadline-ms = 1000
 "minecraft:red_mushroom" = ["random-tick", "use"]
 "minecraft:red_poplar_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:short_grass" = ["use"]
-"minecraft:sniffer_egg" = ["random-tick", "scheduled-tick"]
+"minecraft:sniffer_egg" = ["placing", "scheduled-tick"]
 "minecraft:snow" = ["random-tick"]
 "minecraft:spruce_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:spruce_sapling" = ["random-tick", "use"]
 "minecraft:sugar_cane" = ["random-tick", "scheduled-tick"]
 "minecraft:sweet_berry_bush" = ["random-tick"]
 "minecraft:torchflower_crop" = ["random-tick", "use"]
-"minecraft:turtle_egg" = ["random-tick"]
+"minecraft:turtle_egg" = ["fall-on", "placing", "random-tick", "step-on"]
 "minecraft:twisting_vines" = ["random-tick", "scheduled-tick"]
 "minecraft:twisting_vines_plant" = ["scheduled-tick"]
 "minecraft:vine" = ["random-tick"]

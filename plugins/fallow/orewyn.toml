@@ -1477,6 +1477,7 @@ hard-deadline-ms = 1000
 "minecraft:fern" = ["use"]
 "minecraft:flowering_azalea" = ["use"]
 "minecraft:flowering_azalea_leaves" = ["random-tick", "scheduled-tick"]
+"minecraft:frogspawn" = ["placing", "scheduled-tick"]
 "minecraft:frosted_ice" = ["random-tick", "scheduled-tick"]
 "minecraft:grass_block" = ["random-tick", "use"]
 "minecraft:ice" = ["random-tick"]
@@ -1504,14 +1505,14 @@ hard-deadline-ms = 1000
 "minecraft:red_mushroom" = ["random-tick", "use"]
 "minecraft:red_poplar_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:short_grass" = ["use"]
-"minecraft:sniffer_egg" = ["random-tick", "scheduled-tick"]
+"minecraft:sniffer_egg" = ["placing", "scheduled-tick"]
 "minecraft:snow" = ["random-tick"]
 "minecraft:spruce_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:spruce_sapling" = ["random-tick", "use"]
 "minecraft:sugar_cane" = ["random-tick", "scheduled-tick"]
 "minecraft:sweet_berry_bush" = ["random-tick"]
 "minecraft:torchflower_crop" = ["random-tick", "use"]
-"minecraft:turtle_egg" = ["random-tick"]
+"minecraft:turtle_egg" = ["fall-on", "placing", "random-tick", "step-on"]
 "minecraft:twisting_vines" = ["random-tick", "scheduled-tick"]
 "minecraft:twisting_vines_plant" = ["scheduled-tick"]
 "minecraft:vine" = ["random-tick"]
@@ -1575,6 +1576,10 @@ request = [
 memory-mib = 512
 # The first call reads the vanilla data.
 hard-deadline-ms = 1000
+
+# Where the players are, which `fire_spread_radius_around_player` asks.
+[plugin.queries.players]
+read = ["host:player/position"]
 
 # Fire that spreads, and lava that sets things alight.
 [plugin.blocks]
@@ -4407,6 +4412,60 @@ request = [
 [[plugin]]
 id = "fallow:commands/worldborder"
 version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:maps/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/attribute"
+version = "0.1.0"
+
+[plugin.events."orewyn:player/join"]
+react = true
 
 [plugin.permissions]
 request = [
