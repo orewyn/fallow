@@ -42,6 +42,27 @@ impl Region {
         true
     }
 
+    /// [`Self::set`] for the writers that vanilla has schedule a tick of the fluid they place,
+    /// as structure pieces and springs do.
+    pub fn set_ticking(&mut self, x: i32, y: i32, z: i32, state: State) {
+        if self.set(x, y, z, state) {
+            self.mark_fluid(x, y, z);
+        }
+    }
+
+    /// Marks a fluid block, which the running world then ticks.
+    // ponytail: a waterlogged block gets no tick, since a mark would also update its shape,
+    // which vanilla's scheduled tick does not. Upgrade path: scheduled ticks in the region.
+    pub fn mark_fluid(&mut self, x: i32, y: i32, z: i32) {
+        if self
+            .shared
+            .registry
+            .is_class(self.get(x, y, z), "LiquidBlock")
+        {
+            self.mark(x, y, z);
+        }
+    }
+
     /// Marks a position to update when the chunk becomes full.
     pub fn mark(&mut self, x: i32, y: i32, z: i32) {
         if let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) {
