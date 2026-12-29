@@ -902,6 +902,7 @@ dependencies = [
 name = "fallow"
 version = "0.0.1"
 dependencies = [
+ "fallow-advancements",
  "fallow-commands",
  "fallow-copper",
  "fallow-crafting",
@@ -926,6 +927,7 @@ name = "fallow-advancements"
 version = "0.0.1"
 dependencies = [
  "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]
@@ -1087,6 +1089,14 @@ name = "fallow-example-statistics"
 version = "0.0.1"
 dependencies = [
  "fallow-statistics",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-story"
+version = "0.0.1"
+dependencies = [
+ "fallow-advancements",
  "orewyn-sdk",
 ]
 

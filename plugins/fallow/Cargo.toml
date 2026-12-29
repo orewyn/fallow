@@ -17,6 +17,7 @@ crate-type = ["cdylib", "rlib"]
 unnamed-dependencies = { fallow-nearby = "named by the plugin.rs of fallow-mobs" }
 
 [dependencies]
+fallow-advancements.workspace = true
 fallow-commands.workspace = true
 fallow-copper.workspace = true
 fallow-crafting.workspace = true
