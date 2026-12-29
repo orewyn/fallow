@@ -59,4 +59,4 @@ Seeds 1 to 5, the mean of chunks/s with save, on 4 cores of an Intel Xeon at 2.6
 | End | at the origin, the central island | 368 | 133 | 2.8 | 100% |
 | End | `--from 128`, the outer islands | 295 | 118 | 2.5 | 100% |
 
-The Nether blocks that differ are not all explained yet ([#497](https://github.com/orewyn/fallow/issues/497)).
+The Nether blocks that differ come from the order of decoration. `--parity` compares two servers that each decorate in an order of their own, and vanilla differs from itself from run to run: by 0.61% of the blocks of seed 5. With vanilla decorating in the order of an instance, the 32 by 32 chunks at the origin of seeds 1 to 5 have no block that differs from those of `fallow:world-gen` ([#497](https://github.com/orewyn/fallow/issues/497), with vanilla 26.4.1 on 2026-12-29). [Compare an area](../../plugins/fallow-world-gen/README.md#compare-an-area) to check this again.

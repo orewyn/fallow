@@ -183,7 +183,8 @@ jobs:
       needs.gate.outputs.tests == 'true' && github.event_name != 'schedule'
     concurrency: changed-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # A push runs every test, which takes longer than an hour.
+    timeout-minutes: ${{ github.event_name == 'push' && 180 || 60 }}
     permissions:
       contents: read
     steps:
