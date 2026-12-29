@@ -12,6 +12,7 @@ mod grove;
 mod harm;
 mod item;
 mod loot;
+mod packs;
 mod place;
 mod random;
 mod ride;

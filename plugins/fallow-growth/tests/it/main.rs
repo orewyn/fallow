@@ -4,5 +4,6 @@ mod columns;
 mod eggs;
 mod flowers;
 mod instance;
+mod packs;
 mod recorded;
 mod switched_off;
