@@ -9,3 +9,9 @@ slow-timeout = { period = "60s", terminate-after = 10 }
 [[profile.default.overrides]]
 filter = "package(=fallow-mobs) & test(=strays::an_ocelot_appears_in_a_jungle)"
 slow-timeout = { period = "60s", terminate-after = 20 }
+
+# It plays 19 recorded cases, each on an instance of its own, which takes about 16 minutes on a
+# runner.
+[[profile.default.overrides]]
+filter = "package(=fallow-crafting) & test(=recorded::every_recorded_case_matches_vanilla)"
+slow-timeout = { period = "60s", terminate-after = 30 }
