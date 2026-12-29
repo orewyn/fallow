@@ -9,7 +9,9 @@ by Orewyn
 
 The library of the part `fallow-loot`: The loot of structure chests.
 
-`fill_chest` fills a container that still names its loot table, as a chest of a structure does until it is first used: a chest (also a double one), a barrel, a shulker box, a dispenser, a dropper or a hopper. The plugin `fallow:loot` in `src/plugin.rs` calls it when a player opens a container; [`examples/loot`](../../examples/loot) calls it from a command of another plugin. The library is `no_std` on the Orewyn SDK and exports no plugin.
+The plugin `fallow:loot` claims the `loot` hook of every container that can hold a loot table: chests, trapped and copper chests, barrels, shulker boxes, dispensers, droppers, hoppers, crafters, decorated pots, chest and hopper minecarts and chest boats. Orewyn asks it before such a container is first used: a player opens it, a hopper or dropper moves items, it breaks or a plugin writes to it. The container then gets the loot of its own table and seed, in vanilla's slots, with the luck of the player who opened it and the advancement for generating loot. No `[plugins]` key is needed: a claimed container is filled whether `vanilla:loot` is on or off.
+
+`fill_chest` fills a container before anyone uses it, such as the supply chest of an arena; [`examples/loot`](../../examples/loot) calls it from a command of another plugin. The library is `no_std` on the Orewyn SDK and exports no plugin.
 
 ```rust
 # use fallow_loot::fill_chest;
@@ -21,23 +23,9 @@ let filled = fill_chest(ctx, world, [0, 64, 0])?;
 # }
 ```
 
-The call needs a world-aware plugin with the permissions `host:blocks/read`, `host:blocks/write` and `host:loot/write`. The block changes at the end of the tick.
-
-## Run the plugin
-
-Orewyn fills these chests itself until its part is off:
-
-```toml
-[plugins]
-"vanilla:loot" = false
-```
-
-With `vanilla:loot` still on, Orewyn fills the chest and the plugin writes its own spread of the same items over it.
+The call needs a world-aware plugin with the permissions `host:blocks/read` and `host:loot/write`. The block changes at the end of the tick.
 
 ## What differs from vanilla
 
-The items and their number are those of vanilla's roll of the chest's table and seed. These wait for the SDK:
-
-- **Slots.** The stacks are spread by vanilla's rule, but not into the same slots. A chest without a seed is seeded by its table and place, not by the world's random sequence.
-- **A chest that nobody opened.** With `vanilla:loot` off, breaking it drops no loot, and a hopper, a dropper or a minecart with a chest gets none.
-- **The opener.** The luck of the player does not count, and the advancement for generating loot is not given.
+- **Treasure maps** in the loot stay blank ([orewyn#3185](https://github.com/orewyn/orewyn/issues/3185)).
+- **A plugin that destroys or reads a container.** `level.destroy` of another plugin's block rule does not fill it first, and a plugin that reads an unfilled container gets the loot at its next read ([Orewyn's record of the decision](https://github.com/orewyn/orewyn/blob/main/docs/adr/ADR-1620-plugins-claim-the-loot-of-containers.md)).
