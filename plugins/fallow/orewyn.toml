@@ -122,11 +122,11 @@ react = true
 [plugin.events."orewyn:world/entity-death"]
 react = true
 
-# Whom the owners of pets hit, and who hits them.
+# Whom the owners of pets hit, and the swings between players.
 [plugin.events."orewyn:world/entity-damage"]
 react = true
 
-[plugin.events."orewyn:player/damage"]
+[plugin.events."orewyn:player/attack"]
 react = true
 
 # The players, by whose UUID a fox knows whom it trusts.

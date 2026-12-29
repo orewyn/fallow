@@ -133,9 +133,9 @@ impl Mobs {
         axolotls::killed(ctx, &mut self.axolotls, died.event);
     }
 
-    #[orewyn::react("orewyn:player/damage")]
-    fn hit_a_player(&mut self, ctx: &mut Ctx, hit: &Reaction<PlayerDamage>) {
-        self.sides.hit_a_player(ctx, hit.event);
+    #[orewyn::react("orewyn:player/attack")]
+    fn swung(&mut self, ctx: &mut Ctx, swing: &Reaction<PlayerAttack>) {
+        self.sides.attacked(ctx, swing.event);
     }
 
     #[orewyn::data_read]

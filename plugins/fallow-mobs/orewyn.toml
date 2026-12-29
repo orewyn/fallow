@@ -63,8 +63,8 @@ react = true
 [plugin.events."orewyn:world/entity-death"]
 react = true
 
-# Whom the owners of pets hit, and who hits them.
-[plugin.events."orewyn:player/damage"]
+# Whom the owners of pets hit, and the swings between players.
+[plugin.events."orewyn:player/attack"]
 react = true
 
 # A villager that dies leaves its bed free.
