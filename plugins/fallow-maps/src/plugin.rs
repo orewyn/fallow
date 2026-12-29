@@ -1,5 +1,5 @@
 //! The plugin `fallow:maps`, which this package and `plugins/fallow` compile.
-//! It gives a player a new map for the empty map that they use. orewyn keeps and shows
+//! It gives a player a new map for the empty map that they use. Orewyn keeps and shows
 //! maps, and makes none by itself. The land is not drawn yet (#317).
 
 use fallow_nearby::positions;
