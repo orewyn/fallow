@@ -19,6 +19,8 @@ The plugin claims hooks of the blocks, so Orewyn's rules do not run for those. I
 raise-limits = true
 ```
 
+Orewyn keeps rules of its own for the hooks that no plugin claims. With `"vanilla:growth" = false` under `[plugins]` and this plugin off, nothing grows.
+
 ## Use it from another plugin
 
 Depend on `fallow-growth` with the feature `library`, claim the blocks of your own, and call the hook of `Growth` that matches. [`examples/greenhouse`](../../examples/greenhouse) gives bone meal to what stands on a lapis block:
