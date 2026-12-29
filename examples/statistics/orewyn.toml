@@ -12,6 +12,7 @@ request = [
     "host:players/message",
     "host:progress/read",
     "host:progress/write",
+    "host:registry/read",
     "host:worlds/read",
 ]
 

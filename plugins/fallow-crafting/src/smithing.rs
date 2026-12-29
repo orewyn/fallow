@@ -3,6 +3,7 @@
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::items::Item;
@@ -108,6 +109,12 @@ impl Smithing {
     /// The file is no tag.
     pub fn add_tag(&mut self, tag: &str, json: &[u8]) -> Result<(), crate::Error> {
         self.tags.add(tag, json)
+    }
+
+    /// Gives the tag `tag`, with its `#`, the members that the instance merged from its
+    /// data packs.
+    pub fn set_tag(&mut self, tag: &str, members: Vec<String>) {
+        self.tags.insert(tag, members);
     }
 
     /// Adds the component types of the game from vanilla's `reports/registries.json`.

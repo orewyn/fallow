@@ -11,227 +11,97 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Kind, Sights, Strays, mob_types, morning_gifts, spawn_lists,
+    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Porters, Schools, Sights, Strays,
+    Village, bites_with_effects, mob_types, morning_gifts, scent, settle_mounts, spawn_lists,
+    take_sides,
 };
-use orewyn::blocks::{BlockUse, DispenseCost, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
-use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
+use orewyn::mobs::block_of;
 use orewyn::prelude::*;
+use orewyn::world::host::worlds::read;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
 /// What the axolotls ask of the instance.
 #[path = "plugin/axolotls.rs"]
 mod axolotls;
-/// The trade of villagers.
-#[path = "plugin/dispense.rs"]
-mod dispense;
-#[path = "plugin/sights.rs"]
-mod sights;
+/// What a mob that digs does with the blocks, and the drop of an egg.
+#[path = "plugin/burrow.rs"]
+mod burrow;
+/// What pufferfish sound like.
+#[path = "plugin/pufferfish.rs"]
+mod pufferfish;
+/// The foes of the owners of pets.
+#[path = "plugin/sides.rs"]
+mod sides;
+use sides::Sides;
+
+/// Hearing the bell that a player rings.
+#[path = "plugin/bell.rs"]
+mod bell;
+/// The switches of the mobs.
 #[path = "plugin/switches.rs"]
 mod switches;
+pub(crate) use switches::*;
+/// What the golems need of the instance.
+#[path = "plugin/golems.rs"]
+mod golems;
+use golems::Golems;
+/// What a dispenser does with a hive.
+#[path = "plugin/dispense.rs"]
+mod dispense;
+/// What the instance tells the plugin.
+#[path = "plugin/handlers.rs"]
+mod handlers;
+/// The minds of the mobs, as the contract asks for them.
+#[path = "plugin/minds.rs"]
+mod minds;
+#[path = "plugin/sights.rs"]
+mod sights;
 #[path = "plugin/villager.rs"]
 mod villager;
-pub(crate) use switches::{
-    Armadillo, Axolotl, Bat, Bee, Cat, Chicken, Cod, Cow, Creeper, GlowSquid, Goat, MagmaCube,
-    Mooshroom, Ocelot, Pig, PolarBear, Pufferfish, Rabbit, Salmon, Sheep, Slime, Squid,
-    TropicalFish, Wolf, Zombie,
-};
 pub(crate) use villager::Villager;
+#[path = "plugin/foxes.rs"]
+mod foxes;
+use foxes::Foxes;
 
 // The type that `provides` implements the contract on: `export!` defines it at the root of
 // the crate.
 use crate::__OrewynExports;
-use dispense::dispensed;
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:mobs")]
 #[derive(Default)]
 pub(crate) struct Mobs {
     minds: Minds,
+    /// What the tags of the food hold.
+    foods: Foods,
     /// The beds that players got up from in the morning, until a batch has them.
     woken: Vec<[i32; 3]>,
+    /// The hits of and on players since the last batch.
+    sides: Sides,
     /// Counts the mornings' gifts apart.
     calls: u64,
     hives: Hives,
+    eggs: Eggs,
+    porters: Porters,
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
+    foxes: Foxes,
+    schools: Schools,
+    puffs: pufferfish::Puffs,
     strays: Strays,
     sights: Sights,
     axolotls: Axolotls,
+    village: Village,
+    golems: Golems,
 }
+
+/// The switch of the villager's mind and trade.
+const VILLAGER: &str = "fallow:mobs/villager";
 
 /// The most beds that wait for a batch of their world.
 const MOST_WOKEN: usize = 64;
-
-#[orewyn::handlers(id = "fallow:mobs")]
-impl Mobs {
-    #[orewyn::react("orewyn:player/wake")]
-    fn got_up(&mut self, _: &mut Ctx, woke: &Reaction<PlayerWake>) {
-        if woke.event.reason == WakeReason::Day && self.woken.len() < MOST_WOKEN {
-            self.woken.push(woke.event.bed.into());
-        }
-    }
-
-    #[orewyn::react("orewyn:world/entity-damage")]
-    fn damaged(&mut self, ctx: &mut Ctx, event: &Reaction<EntityDamage>) {
-        axolotls::hurt(ctx, &mut self.axolotls, event.event);
-    }
-
-    #[orewyn::react("orewyn:world/entity-death")]
-    fn died(&mut self, ctx: &mut Ctx, event: &Reaction<EntityDeath>) {
-        axolotls::killed(ctx, &mut self.axolotls, event.event);
-    }
-
-    #[orewyn::start]
-    fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
-        // Only on request: Orewyn runs the hives unless `vanilla:hives` is off, and both
-        // at once would count the time of each bee twice.
-        self.keeps_hives = ctx.setting_as("hives") == Some(true);
-        if self.keeps_hives {
-            ctx.every("hives", 1)?;
-        }
-        ctx.every("strays", EVERY)?;
-        Ok(())
-    }
-
-    #[orewyn::timer]
-    fn tick(&mut self, ctx: &mut Ctx, name: &str) {
-        if name == "strays" {
-            if let Err(e) = self.strays.try_one(ctx) {
-                ctx.warn(format!("could not try a stray cat: {e}"));
-            }
-        } else if let Err(e) = self.hives.tick(ctx) {
-            ctx.warn(format!("could not run the hives: {e}"));
-        }
-    }
-
-    #[orewyn::points_found]
-    fn beds(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<BlockPos>>) {
-        if let Err(e) = self.strays.beds(ctx, reply) {
-            ctx.warn(format!("could not count the cats: {e}"));
-        }
-    }
-
-    #[orewyn::command_ran]
-    fn cats_counted(&mut self, ctx: &mut Ctx, ran: &Ran) {
-        if let Err(e) = self.strays.counted(ctx, ran) {
-            ctx.warn(format!("could not summon a stray cat: {e}"));
-        }
-    }
-
-    #[orewyn::on_world("orewyn:world/chunk-loaded")]
-    fn chunk_loaded(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
-        let Some(chunk) = event.chunk.filter(|_| self.keeps_hives) else {
-            return;
-        };
-        let done = ctx
-            .world(&event.world)
-            .and_then(|world| self.hives.loaded(ctx, world, chunk));
-        if let Err(e) = done {
-            ctx.warn(format!("could not look for hives: {e}"));
-        }
-    }
-
-    #[orewyn::placed]
-    fn placed(&mut self, _ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _old: BlockState) {
-        self.hives.found(level.world(), at);
-    }
-
-    /// Finds a hive again after a reload.
-    #[orewyn::random_tick]
-    fn seen(&mut self, _ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
-        self.hives.found(level.world(), at);
-    }
-
-    #[orewyn::use_block]
-    fn take_honey(
-        &mut self,
-        ctx: &mut Ctx,
-        _level: &mut Level<'_>,
-        at: BlockPos,
-        used: BlockUse,
-        item: &str,
-    ) -> bool {
-        if !self.keeps_hives {
-            return false;
-        }
-        harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
-            ctx.warn(format!("could not take the honey: {e}"));
-            false
-        })
-    }
-
-    #[orewyn::dispensed]
-    fn dispense_honey(
-        &mut self,
-        ctx: &mut Ctx,
-        level: &mut Level<'_>,
-        at: BlockPos,
-        _facing: u8,
-        item: &str,
-    ) -> Option<DispenseCost> {
-        if !self.keeps_hives {
-            return None;
-        }
-        dispensed(ctx, level, at, item).unwrap_or_else(|e| {
-            ctx.warn(format!("could not take the honey for a dispenser: {e}"));
-            None
-        })
-    }
-}
-
-#[orewyn::provides("orewyn:mobs/api@0.1")]
-#[allow(
-    clippy::unused_self,
-    clippy::unnecessary_wraps,
-    clippy::needless_pass_by_value,
-    reason = "the contract gives the signatures, and the macro calls them"
-)]
-impl Mobs {
-    fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
-        self.strays.runs(world.slot, world.generation);
-        let on = ctx.running_plugins();
-        let is_on = |name: &str| {
-            on.iter()
-                .any(|id| id.strip_prefix("fallow:mobs/") == Some(name))
-        };
-        Ok(types(&mob_types(is_on)))
-    }
-
-    fn spawns(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
-        Ok(spawns(&spawn_lists()))
-    }
-
-    fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
-        let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
-        sights::before_minds(&mut self.sights, world, &mut batch);
-        self.calls = self.calls.wrapping_add(1);
-        let givers = morning_gifts(&batch, &mut self.woken, self.calls);
-        let swimmers = &mut self.axolotls;
-        let answers = self.minds.think(world, &encode(&batch), |name, seed| {
-            if name != "axolotl" {
-                return Kind::of(name).map(|kind| kind.mind(seed));
-            }
-            let mind = AmphibianMind::new(AXOLOTL, seed);
-            swimmers.watch(seed, mind.notes());
-            Some(Box::new(mind))
-        })?;
-        let swims = batch.mobs.iter().any(|m| m.kind == "axolotl");
-        if givers.is_empty() && !self.keeps_hives && !swims {
-            return Ok(answers);
-        }
-        let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
-        for answer in &mut chosen {
-            answer.action.lays |= givers.contains(&answer.number);
-        }
-        if self.keeps_hives {
-            self.hives.arrive(&batch, &chosen);
-        }
-        axolotls::dry_out(ctx, self.axolotls.tick(&batch, &chosen));
-        Ok(encode(&chosen))
-    }
-}

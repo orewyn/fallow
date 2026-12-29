@@ -1,25 +1,49 @@
 //! The mobs that the part runs, by their type names, and what each is.
 
 use alloc::boxed::Box;
-use alloc::string::{String, ToString};
+use alloc::string::ToString;
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT,
-    SHEEP, WOLF,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
+    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
 };
 use crate::behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind,
+    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, Sentry,
+    SentryMind, SquidMind, Steed, Townsfolk, steed_mind,
 };
-use crate::monsters::{CREEPER, CUBE, ZOMBIE};
-use crate::rules::{self, BREEDING, SHEARED};
+use crate::foods::Foods;
+use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
+use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
+use crate::rules::{self, SHEARED};
+
+mod list;
+mod shapes;
+
+/// The item that saddles a mount, and what a mount of no values of its own moves and jumps at.
+const SADDLE: &str = "minecraft:saddle";
+const MOUNT_PACE: (f64, f64) = (0.225, 0.7);
 
 /// The `max_health` of a fish, a squid and a bat.
 const FISH_HEALTH: f32 = 3.0;
 const SQUID_HEALTH: f32 = 10.0;
 const BAT_HEALTH: f32 = 6.0;
+/// The `max_health` of a copper golem.
+const GOLEM_HEALTH: f32 = 12.0;
+/// What a click waxes or scrapes a copper golem with.
+const GOLEM_CLICKS: [&str; 8] = [
+    "minecraft:honeycomb",
+    "minecraft:wooden_axe",
+    "minecraft:stone_axe",
+    "minecraft:copper_axe",
+    "minecraft:iron_axe",
+    "minecraft:golden_axe",
+    "minecraft:diamond_axe",
+    "minecraft:netherite_axe",
+];
+const VILLAGER_HEALTH: f32 = 20.0;
 /// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
 /// works out those of the larger ones.
 const CUBE_HEALTH: f32 = 1.0;
@@ -30,10 +54,14 @@ const CUBE_DAMAGE: f32 = 1.0;
 pub enum Kind {
     /// A mob that walks and chooses by goals: an animal, a zombie or a creeper.
     Walks(Animal),
-    /// A cod, salmon, tropical fish or pufferfish.
-    ///
-    /// `ponytail:` no schools and no puffing up. Upgrade path: both need the others near it.
-    Fish,
+    /// A cod, salmon or tropical fish, which swims in schools. [`Schools`](crate::Schools)
+    /// keeps them.
+    Fish {
+        /// The most fish of one school, the leader among them.
+        school: usize,
+    },
+    /// A pufferfish, which puffs up and stings.
+    Puffs,
     /// A squid or glow squid.
     ///
     /// `ponytail:` no baby squids and no lead. Upgrade path: a pull of the lead in the mind.
@@ -42,42 +70,24 @@ pub enum Kind {
     Flits,
     /// One that swims and walks, such as an axolotl.
     Amphibious(Amphibian),
+    /// A horse, donkey or mule: an animal that is tamed by riding.
+    Rides(Steed),
+    /// A copper golem, whose errands [`Porters`](crate::Porters) runs.
+    Carries,
+    /// A mob that keeps watch: a golem.
+    Watches(&'static Sentry),
     /// A slime, or a magma cube when `magma`.
     Cube {
         /// It is a magma cube.
         magma: bool,
     },
+    /// A villager, which lives by the time of day. A [`Village`](crate::Village) gives it its
+    /// bed, its bell and the hour; a mind of its own only walks about and flees.
+    Villager,
 }
 
-/// Every type that the part runs, without `minecraft:`. Each has the plugin ID
-/// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 25] = [
-    ("armadillo", Kind::Walks(ARMADILLO)),
-    ("axolotl", Kind::Amphibious(AXOLOTL)),
-    ("bat", Kind::Flits),
-    ("bee", Kind::Walks(BEE)),
-    ("cat", Kind::Walks(CAT)),
-    ("chicken", Kind::Walks(CHICKEN)),
-    ("cod", Kind::Fish),
-    ("cow", Kind::Walks(COW)),
-    ("creeper", Kind::Walks(CREEPER)),
-    ("glow_squid", Kind::Squid),
-    ("goat", Kind::Walks(GOAT)),
-    ("magma_cube", Kind::Cube { magma: true }),
-    ("mooshroom", Kind::Walks(MOOSHROOM)),
-    ("ocelot", Kind::Walks(OCELOT)),
-    ("pig", Kind::Walks(PIG)),
-    ("polar_bear", Kind::Walks(POLAR_BEAR)),
-    ("pufferfish", Kind::Fish),
-    ("rabbit", Kind::Walks(RABBIT)),
-    ("salmon", Kind::Fish),
-    ("sheep", Kind::Walks(SHEEP)),
-    ("slime", Kind::Cube { magma: false }),
-    ("squid", Kind::Squid),
-    ("tropical_fish", Kind::Fish),
-    ("wolf", Kind::Walks(WOLF)),
-    ("zombie", Kind::Walks(ZOMBIE)),
-];
+pub use list::KINDS;
+use shapes::{mount_type, swimmer, watcher};
 
 impl Kind {
     /// The kind of the type `name`; `None` for one that the part does not run.
@@ -90,25 +100,34 @@ impl Kind {
     }
 
     /// The mind of a new mob of this kind. Mobs with other seeds choose otherwise.
+    /// `foods` says what the tags of the food hold.
     #[must_use]
-    pub fn mind(self, seed: u64) -> Box<dyn MobMind> {
+    pub fn mind(self, seed: u64, foods: &Foods) -> Box<dyn MobMind> {
         match self {
-            Self::Walks(animal) => Box::new(Mind::new(animal, seed)),
-            Self::Fish => Box::new(FishMind::new(seed)),
+            Self::Walks(animal) => Box::new(Mind::new(animal, seed, foods)),
+            Self::Fish { .. } => Box::new(FishMind::new(seed)),
+            Self::Puffs => Box::new(FishMind::puffing(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
+            Self::Rides(mount) => steed_mind(&mount, seed),
+            Self::Carries => Box::new(PorterMind::new(seed)),
+            Self::Watches(&sentry) => Box::new(SentryMind::new(sentry, seed)),
             Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
+            Self::Villager => Box::new(Townsfolk::new(crate::village::DANGERS, seed)),
         }
     }
 
     /// What a mob provider answers for the type `name` of this kind: what feeds, hurts and
     /// leads it, and the rules of its body.
     #[must_use]
-    pub fn mob_type(self, name: &str) -> MobType {
+    pub fn mob_type(self, name: &str, foods: &Foods) -> MobType {
         let kind = name.to_string();
         if let Self::Amphibious(amphibian) = self {
             return swimmer(amphibian, kind);
+        }
+        if let Self::Rides(mount) = self {
+            return mount_type(&mount, name);
         }
         if let Self::Cube { .. } = self {
             return MobType {
@@ -119,15 +138,25 @@ impl Kind {
                 ..MobType::default()
             };
         }
+        if let Self::Watches(sentry) = self {
+            return watcher(sentry, name);
+        }
         let Self::Walks(animal) = self else {
             let health = match self {
-                Self::Fish => FISH_HEALTH,
+                Self::Fish { .. } | Self::Puffs => FISH_HEALTH,
                 Self::Flits => BAT_HEALTH,
+                Self::Carries => GOLEM_HEALTH,
+                Self::Villager => VILLAGER_HEALTH,
                 _ => SQUID_HEALTH,
             };
             return MobType {
                 kind,
                 health: Some((health, health)),
+                leashes: matches!(self, Self::Carries),
+                clicks: match self {
+                    Self::Carries => GOLEM_CLICKS.map(ToString::to_string).to_vec(),
+                    _ => Vec::new(),
+                },
                 ..MobType::default()
             };
         };
@@ -143,45 +172,39 @@ impl Kind {
         }
         let mut forages = Vec::new();
         if animal.hive {
-            forages.extend(animal.food.iter().map(ToString::to_string));
+            forages = foods.items(animal.food);
+        }
+        let mut wants = Vec::new();
+        if let Some(wild) = animal.wild {
+            forages.extend(wild.bushes.iter().map(ToString::to_string));
+            wants.extend(wild.finds.iter().map(ToString::to_string));
         }
         let tamed = |wild| animal.fights.map_or(wild, |f| f.tamed_health);
         MobType {
             kind,
-            eats: animal.feeds.iter().map(ToString::to_string).collect(),
+            eats: foods.items(animal.feeds),
             health: animal.health.map(|wild| (wild, tamed(wild))),
             bite: animal.fights.map(|f| f.damage),
-            rules: rules::of(animal, name),
+            rules: rules::of(animal, name, foods),
             leashes: true,
+            clicks: match animal.tamed_by {
+                Some(t) if t.collar => DYES.map(|d| ["minecraft:", d, "_dye"].concat()).into(),
+                _ => Vec::new(),
+            },
             forages,
+            wants,
             ..MobType::default()
         }
-    }
-}
-
-/// The [`MobType`] of an amphibian: it bites, breeds and is led.
-fn swimmer(amphibian: Amphibian, kind: String) -> MobType {
-    MobType {
-        kind,
-        eats: amphibian.food.iter().map(ToString::to_string).collect(),
-        health: Some((amphibian.health, amphibian.health)),
-        bite: Some(amphibian.damage),
-        rules: MobRules {
-            breeding: Some(BREEDING),
-            ..MobRules::default()
-        },
-        leashes: true,
-        ..MobType::default()
     }
 }
 
 /// What a mob provider answers for `types`: each mob of [`KINDS`] that `is_on`, and the rule
 /// of what shears take from each other type that has one, whether or not its mind is on.
 #[must_use]
-pub fn mob_types(is_on: impl Fn(&str) -> bool) -> Vec<MobType> {
+pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
     let run = KINDS.iter().filter(|(name, _)| is_on(name));
     let bodies = SHEARED.iter().filter(|name| !is_on(name));
-    run.map(|(name, kind)| kind.mob_type(name))
+    run.map(|(name, kind)| kind.mob_type(name, foods))
         .chain(bodies.map(|&name| MobType {
             kind: name.to_string(),
             rules: MobRules {
@@ -190,27 +213,14 @@ pub fn mob_types(is_on: impl Fn(&str) -> bool) -> Vec<MobType> {
             },
             ..MobType::default()
         }))
+        // A villager has no mind, but it can be hurt, which angers the iron golems.
+        .chain(core::iter::once(MobType {
+            kind: "villager".to_string(),
+            health: Some((VILLAGER_HEALTH, VILLAGER_HEALTH)),
+            ..MobType::default()
+        }))
         .collect()
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn found<'a>(types: &'a [MobType], kind: &str) -> &'a MobType {
-        types.iter().find(|t| t.kind == kind).expect("the type")
-    }
-
-    #[test]
-    fn a_bone_tames_a_wolf_once_in_three_and_a_mob_that_is_off_keeps_its_wool() {
-        let types = mob_types(|name| name == "wolf");
-        let taming = found(&types, "wolf").rules.taming.as_ref().expect("taming");
-        assert_eq!(
-            (&*taming.items, taming.one_in),
-            (&["minecraft:bone".into()][..], 3)
-        );
-        let sheep = &found(&types, "sheep").rules;
-        assert!(sheep.shearing.is_some() && sheep.breeding.is_none());
-        assert!(types.iter().all(|t| t.rules.is_valid()));
-    }
-}
+mod tests;

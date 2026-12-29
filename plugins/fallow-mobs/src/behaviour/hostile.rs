@@ -2,6 +2,8 @@
 
 use orewyn::chunks::mobs::Monster;
 
+use super::Gives;
+
 /// One that goes for players on sight. It does not breed, panic or follow food.
 #[derive(Debug, Clone, Copy)]
 pub struct Hostile {
@@ -12,4 +14,6 @@ pub struct Hostile {
     /// One that swells beside its target and explodes, with the speed modifier at which it
     /// runs from cats.
     pub swells: Option<f32>,
+    /// What its bite gives.
+    pub gives: Option<Gives>,
 }

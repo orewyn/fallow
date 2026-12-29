@@ -2,18 +2,18 @@
 
 use orewyn::random::Random;
 
-/// The items that count as a caught fish: vanilla's `#fishes`.
-const FISHES: [&str; 4] = [
-    "minecraft:cod",
-    "minecraft:salmon",
-    "minecraft:tropical_fish",
-    "minecraft:pufferfish",
-];
-
-/// Whether a caught item counts for the statistic `minecraft:fish_caught`.
-#[must_use]
-pub fn counts_as_fish(item: &str) -> bool {
-    FISHES.contains(&item)
+/// Whether a caught item counts for the statistic `minecraft:fish_caught`: it is in the item
+/// tag `minecraft:fishes`. `tagged` says whether an item is in a tag, as `Ctx::item_tagged`
+/// does with the tags of the data packs.
+///
+/// # Errors
+///
+/// The error of `tagged`.
+pub fn counts_as_fish<E>(
+    item: &str,
+    tagged: impl FnOnce(&str, &str) -> Result<bool, E>,
+) -> Result<bool, E> {
+    tagged(item, "minecraft:fishes")
 }
 
 /// The experience of one caught stack: 1 to 6 points.

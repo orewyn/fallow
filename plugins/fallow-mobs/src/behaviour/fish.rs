@@ -1,9 +1,9 @@
 //! A fish, as in vanilla 26.4.1: it swims about, keeps away from players and darts off when it is
-//! hurt. Out of water it does nothing of its own.
+//! hurt. It follows the leader of its school, and a pufferfish puffs up. Out of water it swims
+//! nowhere.
 //!
-//! `ponytail:` no schools, no puffing up of a pufferfish, and it turns at once where vanilla turns
-//! by at most 90 degrees a tick. Upgrade path: schooling and puffing up, each with what it needs of
-//! others near it.
+//! `ponytail:` it turns at once where vanilla turns by at most 90 degrees a tick. Upgrade path:
+//! a turn limit in the way.
 
 use alloc::boxed::Box;
 use alloc::vec::Vec;
@@ -17,6 +17,8 @@ use orewyn::mobs::goals::{Flag, Flags, Goal, GoalSelector, is_full_tick};
 
 use super::head::Head;
 use super::panic::Panic;
+use super::puff::Puff;
+use super::school::Follow;
 use super::stroll::Stroll;
 use super::way::{FOLLOW_RANGE, Path, STUCK};
 use super::{Body, Wanted};
@@ -90,6 +92,8 @@ pub struct FishMind {
     head: Head,
     age: u32,
     spread: u32,
+    /// For a pufferfish.
+    puff: Option<Puff>,
 }
 
 impl core::fmt::Debug for FishMind {
@@ -107,6 +111,7 @@ impl FishMind {
         let mut goals: GoalSelector<Body, dyn Goal<Body> + Send> = GoalSelector::default();
         goals.add_boxed(0, Box::new(Panic::new(PANIC)));
         goals.add_boxed(2, Box::new(Avoid::default()));
+        goals.add_boxed(3, Box::new(Follow::default()));
         goals.add_boxed(4, Box::new(Stroll::every(1.0, SWIM)));
         Self {
             goals,
@@ -116,6 +121,16 @@ impl FishMind {
             head: Head::default(),
             age: 0,
             spread: u32::from(seed.is_multiple_of(2)),
+            puff: None,
+        }
+    }
+
+    /// The mind of a new pufferfish, which puffs up and stings.
+    #[must_use]
+    pub fn puffing(seed: u64) -> Self {
+        Self {
+            puff: Some(Puff::default()),
+            ..Self::new(seed)
         }
     }
 
@@ -123,6 +138,7 @@ impl FishMind {
     fn plan(&mut self, senses: &MobSenses<'_>, world: &mut dyn MobWorld) {
         let (targets, speed) = match self.body.wanted.take() {
             Some(Wanted::Stroll(targets, speed)) => (targets, speed),
+            Some(Wanted::Follow(to, speed)) => (Vec::from([block_of(to)]), speed),
             Some(_) => return self.path = None,
             None => return,
         };
@@ -163,6 +179,7 @@ impl MobMind for FishMind {
         let swims = world.water(block_of(senses.feet));
         self.body.see(senses.feet, senses.players);
         (self.body.hurt, self.body.walking) = (senses.hurt, self.path.is_some());
+        self.body.owner = senses.owner;
         self.age = self.age.saturating_add(1);
         if !swims {
             (self.path, self.body.wanted) = (None, None);
@@ -184,11 +201,15 @@ impl MobMind for FishMind {
         drive.flight = Some(lift + buoyancy);
         let eye_y = y + f64::from(senses.size[2]);
         let (yaw, head) = self.head.turn(&senses, None, eye_y, yaw, walks);
-        MobAction {
+        let mut action = MobAction {
             head,
             drive,
             ..MobAction::facing(yaw)
+        };
+        if let Some(puff) = &mut self.puff {
+            puff.tick(&senses, &mut action);
         }
+        action
     }
 }
 

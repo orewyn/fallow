@@ -40,7 +40,7 @@ pub(super) fn blocked(ctx: &mut Ctx, world: WorldHandle, at: [i32; 3]) -> Result
     }
 }
 
-pub(super) fn write(
+pub(crate) fn write(
     ctx: &mut Ctx,
     world: WorldHandle,
     at: [i32; 3],

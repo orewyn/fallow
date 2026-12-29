@@ -13,6 +13,7 @@ mod ground;
 mod harvest;
 mod keeper;
 mod rules;
+pub(crate) use ground::write as write_entity;
 
 pub use harvest::{Dispensed, harvest, harvest_from_dispenser};
 pub use keeper::Hives;

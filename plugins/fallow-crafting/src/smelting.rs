@@ -2,6 +2,7 @@
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use serde::Deserialize;
 
@@ -142,6 +143,12 @@ impl Smelting {
     /// The file is no tag.
     pub fn add_tag(&mut self, tag: &str, json: &[u8]) -> Result<(), crate::Error> {
         self.tags.add(tag, json)
+    }
+
+    /// Gives the tag `tag`, with its `#`, the members that the instance merged from its
+    /// data packs.
+    pub fn set_tag(&mut self, tag: &str, members: Vec<String>) {
+        self.tags.insert(tag, members);
     }
 
     /// What `item` becomes in `furnace`.

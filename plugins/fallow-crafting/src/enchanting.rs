@@ -8,6 +8,7 @@ mod offers;
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use fallow_enchantments::Rules;
 use serde::Deserialize;
@@ -178,11 +179,20 @@ impl Enchanting {
         tag: &str,
         json: &[u8],
     ) -> Result<(), crate::Error> {
-        let tags = match registry {
+        self.tags_of(registry).add(tag, json)
+    }
+
+    /// Gives the tag `tag`, with its `#`, the members that the instance merged from its
+    /// data packs.
+    pub fn set_tag(&mut self, registry: Registry, tag: &str, members: Vec<String>) {
+        self.tags_of(registry).insert(tag, members);
+    }
+
+    fn tags_of(&mut self, registry: Registry) -> &mut Tags {
+        match registry {
             Registry::Block => &mut self.blocks,
             Registry::Enchantment => &mut self.enchantment_tags,
             Registry::Item => &mut self.item_tags,
-        };
-        tags.add(tag, json)
+        }
     }
 }

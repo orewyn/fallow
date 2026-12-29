@@ -41,6 +41,11 @@ impl Tags {
         Ok(())
     }
 
+    /// Takes the members of the tag `tag` as the instance merged them from its data packs.
+    pub fn insert(&mut self, tag: &str, members: Vec<String>) {
+        self.0.insert(tag.into(), members);
+    }
+
     /// A tag that `named` or a tag names and that has no values yet.
     #[must_use]
     pub fn missing<'a>(&'a self, named: impl Iterator<Item = &'a str>) -> Option<&'a str> {
@@ -110,5 +115,42 @@ impl Names {
         }
         .iter()
         .map(String::as_str)
+    }
+
+    /// Whether `name` is one of these or is in one of these tags. `tagged` says whether it is
+    /// in a tag, which it gets without the `#`, as the instance's data packs merged it.
+    ///
+    /// # Errors
+    ///
+    /// The error of `tagged`.
+    pub fn holds_as<E>(
+        &self,
+        name: &str,
+        mut tagged: impl FnMut(&str) -> Result<bool, E>,
+    ) -> Result<bool, E> {
+        for choice in self.iter() {
+            let held = match choice.strip_prefix('#') {
+                Some(tag) => tagged(tag)?,
+                None => choice == name,
+            };
+            if held {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Names;
+
+    #[test]
+    fn a_tag_holds_what_the_instance_says_it_holds() {
+        let swords = Names::One("#minecraft:swords".into());
+        let tagged = |tag: &str| Ok::<_, ()>(tag == "minecraft:swords");
+        assert_eq!(swords.holds_as("pack:blade", tagged), Ok(true));
+        let stick = Names::One("minecraft:stick".into());
+        assert_eq!(stick.holds_as("pack:blade", tagged), Ok(false));
     }
 }

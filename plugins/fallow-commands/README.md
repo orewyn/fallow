@@ -14,9 +14,11 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | Plugin | Command |
 |---|---|
 | `fallow:commands/attribute` | `/attribute <target> <attribute> get\|base get\|set\|reset\|modifier add\|remove\|value get` |
+| `fallow:commands/advancement` | `/advancement grant\|revoke <players> only <advancement> [criterion]\|from\|through\|until <advancement>\|everything` |
 | `fallow:commands/bossbar` | `/bossbar add\|remove\|list\|set\|get` |
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
 | `fallow:commands/clone` | `/clone [from <dimension>] <begin> <end> [to <dimension>] <destination> [strict] [replace\|masked\|filtered <filter>] [force\|move\|normal]` |
+| `fallow:commands/data` | `/data get\|merge\|modify\|remove block <pos>\|entity <target>\|storage <id>` |
 | `fallow:commands/damage` | `/damage <target> <amount> [type [at <pos>\|by <entity> [from <cause>]]]` |
 | `fallow:commands/kill` | `/kill [targets]` |
 | `fallow:commands/loot` | `/loot give <players>\|insert <pos>\|spawn <pos>\|replace block <pos> <slot> [count]\|replace entity <targets> <slot> [count]`, then `loot <table>\|kill <target>\|mine <pos> [tool\|mainhand\|offhand]\|fish <table> <pos> [tool\|mainhand\|offhand]` |
@@ -34,6 +36,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/item` | `/item replace\|fill\|override block <pos>\|entity <targets> <slot> with <item> [count]`, `/item replace\|fill\|override ... from block <pos>\|entity <sources> <slot> [modifier]`, `/item modify block <pos>\|entity <targets> <slot> <modifier>` |
 | `fallow:commands/me` | `/me <action>` |
 | `fallow:commands/msg` | `/msg`, `/tell`, `/w <players> <message>` |
+| `fallow:commands/ride` | `/ride <target> mount <vehicle>\|dismount` |
 | `fallow:commands/rotate` | `/rotate <target> <yaw> <pitch>\|facing <pos>\|facing entity <entity> [feet\|eyes]` |
 | `fallow:commands/say` | `/say <message>` |
 | `fallow:commands/scoreboard` | `/scoreboard objectives add\|remove\|list\|modify\|setdisplay`, `/scoreboard players list\|get\|set\|add\|remove\|reset\|enable\|operation` |
@@ -79,6 +82,10 @@ raise-limits = true
 ## Attributes
 
 What `/attribute` changes of a player is kept in their player data and given to them again when they join ([ADR-0048](../../docs/adr/ADR-0048-attribute-changes-are-kept-on-the-player.md)).
+
+## Data
+
+`/data` reads an entity or a storage a tick after the command, and answers then. A command also waits for the earlier ones that change what it reads, so the lines of a function see each other ([ADR-0050](../../docs/adr/ADR-0050-data-commands-wait-for-the-ones-before-them.md)). A plugin that links the library runs the same commands with `DataJobs`.
 
 ## Boss bars
 
@@ -126,6 +133,12 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/attribute` changes only `max_health`, `jump_strength` and `step_height` of a mob, the change of a mob lasts until it unloads, and the reset of a mob does not name the default.
 - `/attribute` holds a base value within the range of the attribute. A player with more than 20 maximum health joins with at most 20 health.
 - A read of `/attribute` sees a change from the next tick.
+- `/advancement` names one advancement by the title of vanilla's data, which the console shows as its translation key. Its refusals, and every message about one of a data pack or a plugin or one without a title, name it by its ID.
+
+- `/data` answers a tick later for an entity, a storage and a source of them. `execute store` and `return run` then read nothing from it, except for the console and RCON, and other operators are not told of the change.
+- `/data` names a mob by its type, and does not reach a placed armour stand, a minecart or a boat as [Orewyn says](https://github.com/orewyn/orewyn/blob/main/docs/guides/sdk/data.md#nbt-of-entities-players-and-storage).
+- `/data modify ... append`, `prepend` and `insert` on an entity or a storage write the whole first key of the path back, so another plugin that changes it in the same tick is overwritten.
+- `/data get` shows at most 256 KiB of NBT.
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
 - `/random reset` takes its arguments as free text, so the client does not complete them.
 - Loot tables of Orewyn do not draw from these sequences.
@@ -146,10 +159,12 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/fillbiome` changes at most 32768 biomes in one command, also when `max_block_modifications` is higher. Its `#` filter reads the tags of vanilla's data, not those of a data pack. A position outside the world answers "That position is not loaded".
 
+- `/ride` takes a player or an entity as the rider and as the vehicle. A selector does not find a minecart, boat or armor stand ([orewyn#2734](https://github.com/orewyn/orewyn/issues/2734)), but `dismount` takes a rider off a boat. It seats no spectator. It does not see that a player sits in a minecart ([orewyn#2753](https://github.com/orewyn/orewyn/issues/2753)).
+
 - `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([Orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
 
 - `/clone` takes the IDs of Orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
-- `/clone` does not copy the block ticks that still wait, such as that of a repeater on its way ([Orewyn#2086](https://github.com/orewyn/orewyn/issues/2086)). It writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
+- `/clone` writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The block ticks that it copies count from the tick that writes them, so those of such a box act as much later. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
 
 - `/item` takes a slot name of vanilla, not a slot source of a data pack, and the ID of an item modifier, not one written out.
 - `/item` reaches the hotbar, inventory, hands and armor of a player, the hands and armor of a mob or armor stand, and the slots of a container block. It says that the target does not have the others: the ender chest, cursor and crafting grid, `armor.body`, `saddle`, the inventory of a villager or horse, and the slots of an item frame or a minecart ([Orewyn#2425](https://github.com/orewyn/orewyn/issues/2425)).
@@ -193,6 +208,6 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/experience` reads the bar as the last tick left it, so of two changes of levels or two takes in the same tick only the last counts ([Orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
 
-- `/enchant` knows the enchantments, levels and tags of vanilla's data, not those of a data pack. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
+- `/enchant` knows the enchantments, levels and enchantment tags of vanilla's data, not those of a data pack. The items that an enchantment supports follow the item tags of the data packs. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
 
 - `/effect` and `/gamemode` act on players only, not on mobs ([Orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).
