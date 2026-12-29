@@ -5,18 +5,17 @@ use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::{Cause, Change, Reaction, TickRandom};
 
 use crate::flame::{SIDES, state_at};
-use crate::spread::fire_is_off;
 use fallow_world_gen::running::World;
 
 /// One random tick of lava.
-pub(crate) fn tick(w: &World<'_>, pos: Pos, random: &mut TickRandom) -> Reaction {
+pub(crate) fn tick(w: &World<'_>, pos: Pos, random: &mut TickRandom, spreads: bool) -> Reaction {
     let lit = |to: Pos, state: u32| Change {
         cause: Cause::Ignite,
         from: pos,
         blocks: vec![(to, state)],
     };
     let mut reaction = Reaction::default();
-    if fire_is_off(w) {
+    if !spreads {
         return reaction;
     }
     let passes = random.next_below(3);
