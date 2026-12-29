@@ -35,6 +35,7 @@ orewyn::export!(
     plugin::Goat,
     plugin::Horse,
     plugin::Creeper,
+    plugin::Husk,
     plugin::MagmaCube,
     plugin::Mooshroom,
     plugin::Mule,
@@ -74,13 +75,13 @@ pub use animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, FOX, SNIFFER, DONKEY, HORSE, MULE,
 };
 pub use behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild, Schools, Clash, DYES, Foe, take_sides, Steed, settle_mounts, Activity, Bed, DoorMove, Townsfolk,
+    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild, Schools, Clash, DYES, Foe, take_sides, Steed, settle_mounts, Activity, Bed, DoorMove, Townsfolk, Gives, any_gives, bites_with_effects,
 };
 pub use kin::Kin;
 pub use foods::Foods;
 pub use burrow::{Egg, Eggs, scent};
 pub use kinds::{KINDS, Kind, mob_types};
-pub use monsters::{CREEPER, ZOMBIE};
+pub use monsters::{CREEPER, HUSK, ZOMBIE};
 pub use porters::{Order, Porters};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;

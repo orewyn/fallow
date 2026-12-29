@@ -14,7 +14,7 @@ use crate::behaviour::{
     Townsfolk, steed_mind,
 };
 use crate::foods::Foods;
-use crate::monsters::{CREEPER, CUBE, ZOMBIE};
+use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
 use crate::rules::{self, BREEDING, SHEARED};
 
 /// The item that saddles a mount, and what a mount of no values of its own moves and jumps at.
@@ -81,7 +81,7 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 32] = [
+pub const KINDS: [(&str, Kind); 33] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
@@ -97,6 +97,7 @@ pub const KINDS: [(&str, Kind); 32] = [
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
     ("horse", Kind::Rides(HORSE)),
+    ("husk", Kind::Walks(HUSK)),
     ("magma_cube", Kind::Cube { magma: true }),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
     ("mule", Kind::Rides(MULE)),

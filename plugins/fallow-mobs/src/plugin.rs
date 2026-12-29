@@ -12,7 +12,8 @@ use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
     AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Porters, Schools, Strays, Village,
-    call_packs, mob_types, morning_gifts, scent, settle_mounts, spawn_lists, take_sides,
+    any_gives, bites_with_effects, call_packs, mob_types, morning_gifts, scent, settle_mounts,
+    spawn_lists, take_sides,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -20,7 +21,9 @@ use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::nbt_data::Tag;
+use orewyn::mobs::block_of;
 use orewyn::prelude::*;
+use orewyn::world::host::worlds::read;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
@@ -313,6 +316,7 @@ impl Mobs {
             ctx.warn(format!("could not drop an egg: {e}"));
         }
         Porters::apply(orders, &mut chosen);
+        bites_with_effects(&batch, &mut chosen, |feet| difficulty_at(ctx, world, feet));
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
@@ -323,3 +327,17 @@ impl Mobs {
         Ok(encode(&chosen))
     }
 }
+
+/// The local difficulty of the chunk of `feet`, or 0 when the instance does not say.
+fn difficulty_at(ctx: &mut Ctx, world: Handle, feet: [f64; 3]) -> f32 {
+    let at = BlockPos::from(block_of(feet));
+    let asked = read::id(world)
+        .map_err(Error::from)
+        .and_then(|name| ctx.world(&name))
+        .and_then(|world| ctx.local_difficulty(world, at));
+    asked.unwrap_or_else(|e| {
+        ctx.warn(format!("could not read the local difficulty: {e}"));
+        0.0
+    })
+}
+

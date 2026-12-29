@@ -24,6 +24,7 @@ switches!(
     Creeper = "fallow:mobs/creeper",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
+    Husk = "fallow:mobs/husk",
     MagmaCube = "fallow:mobs/magma_cube",
     Mooshroom = "fallow:mobs/mooshroom",
     Ocelot = "fallow:mobs/ocelot",

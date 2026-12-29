@@ -119,6 +119,7 @@ orewyn::export!(
     mobs::Goat,
     mobs::Horse,
     mobs::Creeper,
+    mobs::Husk,
     mobs::MagmaCube,
     mobs::Mooshroom,
     mobs::Mule,
