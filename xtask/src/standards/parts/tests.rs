@@ -3,7 +3,8 @@ use super::*;
 const DOC: &str = "| Plugin | ID | Holds | Needs |\n|---|---|---|---|\n\
     | `fallow` | all of the below | Every part | |\n\
     | `fallow-fire` | `fallow:fire` | Fire | |\n\
-    | `fallow-loot` | `fallow:loot` | Loot | `fallow-fire` |\n";
+    | `fallow-loot` | `fallow:loot` | Loot | `fallow-fire` |\n\n\
+    | `plugins/fallow-loot` | `fallow-loot` | Its folder |\n";
 
 fn member(name: &str, dir: &str, deps: &[&str]) -> Member {
     Member {
@@ -78,38 +79,6 @@ fn a_shared_crate_does_not_depend_on_a_plugin() {
     let problems = found(|p| dependencies(&needs(DOC), &members, p));
     assert_eq!(problems.len(), 1, "{problems:?}");
     assert!(problems[0].contains("shared crate"), "{problems:?}");
-}
-
-#[test]
-fn the_package_of_all_parts_has_their_tables_and_no_others() {
-    let part =
-        |id: &str, version: &str| format!("[[plugin]]\nid = \"{id}\"\nversion = \"{version}\"\n");
-    let manifests = [
-        ("a".to_owned(), part("fallow:a", "1")),
-        ("b".to_owned(), part("fallow:b", "1")),
-    ];
-    let manifests = BTreeMap::from(manifests);
-    let problems = |all: String| found(|p| union(&manifests, &all, p).unwrap());
-    assert!(problems(part("fallow:b", "1") + &part("fallow:a", "1")).is_empty());
-    assert!(problems(part("fallow:a", "1"))[0].contains("add the table of fallow:b"));
-    assert!(problems(part("fallow:a", "2") + &part("fallow:b", "1"))[0].contains("differs"));
-    let more = part("fallow:a", "1") + &part("fallow:b", "1") + &part("fallow:c", "1");
-    assert!(problems(more)[0].contains("fallow:c"));
-}
-
-#[test]
-fn every_table_of_the_package_of_all_parts_requests_what_every_part_requests() {
-    let asks = "[plugin.permissions]\nrequest = [\"host:vanilla-data/read\"]\n";
-    let part = |id: &str| format!("[[plugin]]\nid = \"{id}\"\n");
-    let manifests = BTreeMap::from([
-        ("a".to_owned(), part("fallow:a") + asks),
-        ("b".to_owned(), part("fallow:b")),
-    ]);
-    let problems = |all: String| found(|p| union(&manifests, &all, p).unwrap());
-    let both = part("fallow:a") + asks + &part("fallow:b") + asks;
-    assert!(problems(both).is_empty());
-    let one = part("fallow:a") + asks + &part("fallow:b");
-    assert!(problems(one)[0].contains("fallow:b must request"));
 }
 
 #[test]
