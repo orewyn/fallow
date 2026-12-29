@@ -211,7 +211,7 @@ fn single_biome_surface_chunks_are_those_of_vanilla() {
 }
 
 #[test]
-#[ignore = "reads what `reference/record-chunks.sh structures` wrote to $FALLOW_RECORDINGS"]
+#[ignore = "reads what `reference/record-chunks.sh structures` or `area` wrote to $FALLOW_RECORDINGS"]
 fn recorded_structures_are_those_of_vanilla() {
     let folder = std::env::var("FALLOW_RECORDINGS").expect("FALLOW_RECORDINGS");
     let folder = PathBuf::from(folder);

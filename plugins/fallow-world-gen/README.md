@@ -40,3 +40,13 @@ FALLOW_RECORDINGS=/tmp/structures cargo nextest run -p fallow-world-gen --featur
 ```
 
 The test names each file whose blocks differ. It compares blocks, not block entities or entities, and passes over what vanilla's fluid ticks do after generation: water and lava that flowed, obsidian where lava was, bubble columns, and blocks that water from two sides filled.
+
+## Compare an area
+
+A server decorates in the order in which its chunks are asked for and its threads finish them, and some features depend on that order. To tell such a difference from a bug, record the area with vanilla decorating in the order of an instance, then run the same test. `area` takes a dimension (`overworld`, `nether` or `end`), a seed, the first chunk in x and in z, the side in chunks and a folder:
+
+```sh
+plugins/fallow-world-gen/reference/record-chunks.sh area nether 5 0 0 32 /tmp/area
+FALLOW_RECORDINGS=/tmp/area cargo nextest run -p fallow-world-gen --features library --lib \
+    --run-ignored only recorded_structures
+```
