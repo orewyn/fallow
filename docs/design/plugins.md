@@ -29,7 +29,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-advancements`](../../plugins/fallow-advancements) adds vanilla's advancements under their vanilla names, in place of Orewyn's tree, which `[plugins] "vanilla:advancements" = false` turns off; Orewyn awards them and gives their rewards. [`examples/story`](../../examples/story) adds one tab with its library.
 
-[`fallow-statistics`](../../plugins/fallow-statistics) replaces Orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; it counts from the events that tell what a player did ([ADR-0560](../adr/ADR-0560-statistics-count-from-what-orewyn-tells.md)).
+[`fallow-statistics`](../../plugins/fallow-statistics) replaces Orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; it counts from the events that tell what a player did ([ADR-0561](../adr/ADR-0561-statistics-count-from-what-orewyn-tells.md)).
 
 [`fallow-hunger`](../../plugins/fallow-hunger) replaces Orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; Orewyn keeps the eating and the effects of food ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)).
 
