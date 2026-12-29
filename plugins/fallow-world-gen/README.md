@@ -21,7 +21,7 @@ Leave `tick.generation-threads` at its default, `0`, which is one thread for eac
 
 [`examples/grove`](../../examples/grove) grows a tree and buries ore from another plugin. It places the features of this library with `place` of [`fallow-commands`](../fallow-commands).
 
-A chunk takes three steps: `carvers`, `features`, which also writes into the chunks around, and `full`. The instance asks for the `features` step in tiles of up to 2 by 2 chunks, and one call decorates a tile. What an unfinished chunk carries from one step to the next is saved with it. [`Served`](src/provider/serve.rs) takes chunks through the steps in memory, as the instance does.
+A chunk takes three steps: `carvers`, `features`, which also writes into the chunks around, and `full`. The instance asks for the `features` step in tiles of up to 2 by 2 chunks, and one call decorates a tile. What an unfinished chunk carries from one step to the next is saved with it. A full chunk asks the instance to tick the water and lava that vanilla ticks as the chunk becomes full, so they flow as soon as it loads. [`Served`](src/provider/serve.rs) takes chunks through the steps in memory, as the instance does.
 
 ## Vanilla recordings
 
