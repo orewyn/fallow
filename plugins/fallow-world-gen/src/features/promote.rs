@@ -4,6 +4,7 @@
 //! ticks at the marked positions belong to the running world, not to generation.
 
 mod connect;
+pub(crate) mod speleothem;
 
 use super::feature::{mossy_has_faces, mossy_updated};
 use super::predicate::Dir;
@@ -48,7 +49,8 @@ pub fn update_shape(region: &Region, state: State, pos: [i32; 3], towards: Dir) 
     if reg.has(state, flag::AIR) || reg.is_class(state, "LiquidBlock") {
         return state;
     }
-    if let Some(next) = connect::update(region, state, pos, towards) {
+    let shaped = connect::update(region, state, pos, towards);
+    if let Some(next) = shaped.or_else(|| speleothem::update(region, state, pos, towards)) {
         return next;
     }
     if reg.is_class(state, "DoublePlantBlock") {
@@ -119,7 +121,7 @@ fn double_plant(region: &Region, state: State, [x, y, z]: [i32; 3]) -> State {
 }
 
 /// The face towards a support that is gone drops, and the block
-/// with the last face.
+/// with the last face. It leaves air even under water, as vanilla does.
 fn multiface(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
     let reg = &region.shared.registry;
     if reg.get(state, towards.name()) != Some("true") || region.can_attach(pos, towards) {
@@ -132,7 +134,7 @@ fn multiface(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Stat
     {
         state
     } else {
-        removed(region, state)
+        reg.default_state("minecraft:air").unwrap_or(state)
     }
 }
 

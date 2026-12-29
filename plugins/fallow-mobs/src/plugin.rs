@@ -8,18 +8,25 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
+use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{EVERY, Kind, Sights, Strays, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{
+    AXOLOTL, AmphibianMind, EVERY, Kind, Sights, Strays, mob_types, morning_gifts, spawn_lists,
+};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
-use orewyn::world::host::rays::query;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
+/// What the axolotls ask of the instance.
+#[path = "plugin/axolotls.rs"]
+mod axolotls;
+#[path = "plugin/sights.rs"]
+mod sights;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -44,6 +51,7 @@ pub(crate) struct Mobs {
     keeps_hives: bool,
     strays: Strays,
     sights: Sights,
+    axolotls: Axolotls,
 }
 
 /// The most beds that wait for a batch of their world.
@@ -56,6 +64,16 @@ impl Mobs {
         if woke.event.reason == WakeReason::Day && self.woken.len() < MOST_WOKEN {
             self.woken.push(woke.event.bed.into());
         }
+    }
+
+    #[orewyn::react("orewyn:world/entity-damage")]
+    fn damaged(&mut self, ctx: &mut Ctx, event: &Reaction<EntityDamage>) {
+        axolotls::hurt(ctx, &mut self.axolotls, event.event);
+    }
+
+    #[orewyn::react("orewyn:world/entity-death")]
+    fn died(&mut self, ctx: &mut Ctx, event: &Reaction<EntityDeath>) {
+        axolotls::killed(ctx, &mut self.axolotls, event.event);
     }
 
     #[orewyn::start]
@@ -160,19 +178,22 @@ impl Mobs {
         Ok(spawns(&spawn_lists()))
     }
 
-    fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
-        call_packs(&mut batch);
-        self.sights.tell(world.slot, &mut batch, Kind::of, |rays| {
-            // It takes the permission `host:rays/read`, and fails in a world without physics.
-            decode(&query::trace(world, &encode(&rays.to_vec())).ok()?)
-        });
+        sights::before_minds(&mut self.sights, world, &mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
+        let swimmers = &mut self.axolotls;
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
-            Kind::of(name).map(|kind| kind.mind(seed))
+            if name != "axolotl" {
+                return Kind::of(name).map(|kind| kind.mind(seed));
+            }
+            let mind = AmphibianMind::new(AXOLOTL, seed);
+            swimmers.watch(seed, mind.notes());
+            Some(Box::new(mind))
         })?;
-        if givers.is_empty() && !self.keeps_hives {
+        let swims = batch.mobs.iter().any(|m| m.kind == "axolotl");
+        if givers.is_empty() && !self.keeps_hives && !swims {
             return Ok(answers);
         }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
@@ -182,6 +203,7 @@ impl Mobs {
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
+        axolotls::dry_out(ctx, self.axolotls.tick(&batch, &chosen));
         Ok(encode(&chosen))
     }
 }
@@ -201,6 +223,7 @@ macro_rules! switches {
 
 switches!(
     Armadillo = "fallow:mobs/armadillo",
+    Axolotl = "fallow:mobs/axolotl",
     Bat = "fallow:mobs/bat",
     Bee = "fallow:mobs/bee",
     Cat = "fallow:mobs/cat",

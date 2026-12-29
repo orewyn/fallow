@@ -31,6 +31,7 @@ impl FeatureWorld {
         });
         let mut chunk = ChunkData::new(states, biomes);
         self.region.prime_worldgen(&mut chunk);
+        chunk.post_process.clone_from(&buffer.post_process);
         chunk
     }
 
@@ -68,5 +69,23 @@ impl FeatureWorld {
         }
         let biomes = self.terrain.chunk_biomes(chunk.pos.x, chunk.pos.z);
         Some(ChunkData::new(states, Arc::new(biomes)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::features::FeatureWorld;
+
+    /// The marks of the aquifer and of the surface rules are what the pass after generation
+    /// works through: without them a block beside their water keeps the shape it was placed in.
+    #[test]
+    fn decoration_gets_the_marks_of_the_terrain() {
+        let dir =
+            crate::fs::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
+        let world = FeatureWorld::new(&dir, 12345).unwrap();
+        let (mut buffer, biomes) = world.terrain().generate_bearded(0, 0, None).unwrap();
+        buffer.mark(3, -40, 5);
+        let chunk = world.undecorated((0, 0), &buffer, biomes);
+        assert_eq!(chunk.post_process, buffer.post_process);
     }
 }
