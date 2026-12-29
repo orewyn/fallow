@@ -11,6 +11,7 @@ use core::hash::{Hash, Hasher};
 struct State {
     text: &'static str,
     /// The text without its properties.
+    name: &'static str,
     air: bool,
     fluid: bool,
     liquid: Option<Liquid>,
@@ -28,6 +29,7 @@ impl State {
         let name = text.split_once('[').map_or(text, |(name, _)| name);
         Self {
             text,
+            name,
             air: matches!(
                 name,
                 "minecraft:air" | "minecraft:cave_air" | "minecraft:void_air"
@@ -50,24 +52,28 @@ static STATES: Mutex<BTreeMap<&'static str, &'static State>> = Mutex::new(BTreeM
 /// The states that the fill asks for block by block, so that they take no lock.
 static AIR: State = State {
     text: "minecraft:air",
+    name: "minecraft:air",
     air: true,
     fluid: false,
     liquid: None,
 };
 static LAVA: State = State {
     text: "minecraft:lava",
+    name: "minecraft:lava",
     air: false,
     fluid: true,
     liquid: Some(Liquid::Lava),
 };
 static BEDROCK: State = State {
     text: "minecraft:bedrock",
+    name: "minecraft:bedrock",
     air: false,
     fluid: false,
     liquid: None,
 };
 static DIRT: State = State {
     text: "minecraft:dirt",
+    name: "minecraft:dirt",
     air: false,
     fluid: false,
     liquid: None,
@@ -155,6 +161,12 @@ impl Block {
     #[must_use]
     pub fn as_str(&self) -> &'static str {
         self.0.text
+    }
+
+    /// The ID of the block, without its properties.
+    #[must_use]
+    pub fn name(&self) -> &'static str {
+        self.0.name
     }
 
     /// Whether this is air (for the three air blocks).
