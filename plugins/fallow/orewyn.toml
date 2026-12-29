@@ -1573,6 +1573,10 @@ memory-mib = 512
 # The first call reads the vanilla data.
 hard-deadline-ms = 1000
 
+# Where the players are, which `fire_spread_radius_around_player` asks.
+[plugin.queries.players]
+read = ["host:player/position"]
+
 # Fire that spreads, and lava that sets things alight.
 [plugin.blocks]
 "minecraft:fire" = ["scheduled-tick"]

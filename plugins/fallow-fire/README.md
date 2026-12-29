@@ -18,11 +18,18 @@ The plugin claims the scheduled tick of fire and the random tick of lava, so ore
 raise-limits = true
 ```
 
+## The spread radius
+
+`fire_spread_radius_around_player` holds as in vanilla. Fire and lava set fires only nearer than the radius to a player of the world who is no spectator: 128 blocks by default, nowhere at 0, wherever blocks tick at -1.
+
+A plugin that links `Fire` calls `Fire::watch` every tick and declares the query that this package's `orewyn.toml` declares, with `host:players/read` and `host:clients/read`. Without the call, a positive radius stops all fire.
+
 ## What orewyn still does
 
 Where fire can stay, soul fire, and lighting with flint and steel, fire charges, lightning and explosions.
 
 ## Differences
 
+- The players are where they were at the last tick of the plugin.
 - Fire raises no block events, so no plugin can cancel it.
 - TNT that burns is not primed.
