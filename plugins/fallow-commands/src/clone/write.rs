@@ -182,6 +182,7 @@ pub(super) fn copy(
                 .push((from, ctx.block_state("minecraft:air")?));
         }
     }
+    let ticks = super::ticks::copied(ctx, &mut kinds, source, target, &copy.picked)?;
     let written = copy
         .full
         .into_iter()
@@ -201,5 +202,9 @@ pub(super) fn copy(
         builds
     };
     queue(ctx, builds)?;
+    // After the blocks, also those that still wait: a tick is for the block that is then there.
+    if !ticks.is_empty() {
+        ctx.schedule_ticks(target.world, ticks)?;
+    }
     Ok(count)
 }

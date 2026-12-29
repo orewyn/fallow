@@ -2,6 +2,7 @@
 
 mod options;
 mod predicate;
+mod ticks;
 mod write;
 
 use alloc::collections::BTreeMap;
@@ -63,6 +64,8 @@ struct Side {
     world: WorldHandle,
     positions: Vec<[i32; 3]>,
     states: Vec<BlockState>,
+    /// The chunks that the box is in.
+    chunks: Vec<[i32; 2]>,
     /// The NBT of the block entities of the box's chunks.
     entities: BTreeMap<[i32; 3], Vec<u8>>,
 }
@@ -89,6 +92,7 @@ impl Side {
             world,
             positions,
             states,
+            chunks,
             entities,
         })
     }
