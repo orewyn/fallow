@@ -121,7 +121,7 @@ fn double_plant(region: &Region, state: State, [x, y, z]: [i32; 3]) -> State {
 }
 
 /// The face towards a support that is gone drops, and the block
-/// with the last face.
+/// with the last face. It leaves air even under water, as vanilla does.
 fn multiface(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
     let reg = &region.shared.registry;
     if reg.get(state, towards.name()) != Some("true") || region.can_attach(pos, towards) {
@@ -134,7 +134,7 @@ fn multiface(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Stat
     {
         state
     } else {
-        removed(region, state)
+        reg.default_state("minecraft:air").unwrap_or(state)
     }
 }
 
