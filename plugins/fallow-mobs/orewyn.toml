@@ -46,8 +46,14 @@ read = ["host:player/position"]
 [plugin.blocks]
 "minecraft:bee_nest" = ["placing", "random-tick", "use"]
 "minecraft:beehive" = ["placing", "random-tick", "use"]
+# A rung bell, which villagers hear.
+"minecraft:bell" = ["use"]
 
 [plugin.events."orewyn:player/wake"]
+react = true
+
+# A villager that dies leaves its bed free.
+[plugin.events."orewyn:world/entity-death"]
 react = true
 
 [[plugin]]

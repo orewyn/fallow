@@ -57,14 +57,15 @@ mod rules;
 mod spawns;
 mod strays;
 mod trade;
+mod village;
 
 pub use animals::{
     ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
     WOLF,
 };
 pub use behaviour::{
-    Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, SquidMind, Tames,
-    call_packs, morning_gifts,
+    Activity, Animal, Bed, CubeMind, DoorMove, Fights, FishMind, FlitMind, Guard, Hare, Hostile,
+    Mind, SquidMind, Tames, Townsfolk, call_packs, morning_gifts,
 };
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, ZOMBIE};
@@ -72,3 +73,4 @@ pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};
+pub use village::Village;

@@ -9,7 +9,9 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{
+    EVERY, Kind, Strays, Village, call_packs, mob_types, morning_gifts, spawn_lists,
+};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
@@ -19,6 +21,13 @@ use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
+/// Hearing the bell that a player rings.
+#[path = "plugin/bell.rs"]
+mod bell;
+/// The switches of the mobs.
+#[path = "plugin/switches.rs"]
+mod switches;
+pub(crate) use switches::*;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -42,7 +51,11 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     strays: Strays,
+    village: Village,
 }
+
+/// The switch of the villager's mind and trade.
+const VILLAGER: &str = "fallow:mobs/villager";
 
 /// The most beds that wait for a batch of their world.
 const MOST_WOKEN: usize = 64;
@@ -84,6 +97,23 @@ impl Mobs {
         if let Err(e) = self.strays.beds(ctx, reply) {
             ctx.warn(format!("could not count the cats: {e}"));
         }
+        if let Err(e) = self.village.found(ctx, reply) {
+            ctx.warn(format!("could not claim a point: {e}"));
+        }
+    }
+
+    #[orewyn::point_claimed]
+    fn claimed(&mut self, ctx: &mut Ctx, reply: &Answer<bool>) {
+        if let Err(e) = self.village.claimed(ctx, reply) {
+            ctx.warn(format!("could not claim a point: {e}"));
+        }
+    }
+
+    #[orewyn::react("orewyn:world/entity-death")]
+    fn mob_died(&mut self, ctx: &mut Ctx, died: &Reaction<EntityDeath>) {
+        if let Err(e) = self.village.died(ctx, died.event.entity.uuid) {
+            ctx.warn(format!("could not free a bed: {e}"));
+        }
     }
 
     #[orewyn::command_ran]
@@ -117,15 +147,21 @@ impl Mobs {
         self.hives.found(level.world(), at);
     }
 
+    /// A use of a hive, or of a bell, which villagers hear.
     #[orewyn::use_block]
-    fn take_honey(
+    fn used_block(
         &mut self,
         ctx: &mut Ctx,
-        _level: &mut Level<'_>,
+        level: &mut Level<'_>,
         at: BlockPos,
         used: BlockUse,
         item: &str,
     ) -> bool {
+        match self.hear_bell(ctx, level.world(), at) {
+            Ok(true) => return false,
+            Ok(false) => {}
+            Err(e) => ctx.warn(format!("could not hear the bell: {e}")),
+        }
         if !self.keeps_hives {
             return false;
         }
@@ -158,15 +194,25 @@ impl Mobs {
         Ok(spawns(&spawn_lists()))
     }
 
-    fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
+        // The village has the minds of the villagers.
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
-            Kind::of(name).map(|kind| kind.mind(seed))
+            let kind = Kind::of(name).filter(|kind| !matches!(kind, Kind::Villager));
+            kind.map(|kind| kind.mind(seed))
         })?;
-        if givers.is_empty() && !self.keeps_hives {
+        let villagers = if ctx.running_plugins().iter().any(|id| id == VILLAGER) {
+            self.village.think(ctx, world, &batch).unwrap_or_else(|e| {
+                ctx.warn(format!("could not run the villagers: {e}"));
+                Vec::new()
+            })
+        } else {
+            Vec::new()
+        };
+        if givers.is_empty() && !self.keeps_hives && villagers.is_empty() {
             return Ok(answers);
         }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
@@ -176,46 +222,7 @@ impl Mobs {
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
+        chosen.extend(villagers);
         Ok(encode(&chosen))
     }
 }
-
-/// The plugins that turn one mob on, each with its struct.
-macro_rules! switches {
-    ($($name:ident = $id:literal),* $(,)?) => {$(
-        /// A switch of one mob.
-        #[orewyn::plugin(id = $id)]
-        #[derive(Default)]
-        pub(crate) struct $name;
-
-        #[orewyn::handlers(id = $id)]
-        impl $name {}
-    )*};
-}
-
-switches!(
-    Armadillo = "fallow:mobs/armadillo",
-    Bat = "fallow:mobs/bat",
-    Bee = "fallow:mobs/bee",
-    Cat = "fallow:mobs/cat",
-    Chicken = "fallow:mobs/chicken",
-    Cod = "fallow:mobs/cod",
-    Cow = "fallow:mobs/cow",
-    Creeper = "fallow:mobs/creeper",
-    GlowSquid = "fallow:mobs/glow_squid",
-    Goat = "fallow:mobs/goat",
-    MagmaCube = "fallow:mobs/magma_cube",
-    Mooshroom = "fallow:mobs/mooshroom",
-    Ocelot = "fallow:mobs/ocelot",
-    Pig = "fallow:mobs/pig",
-    PolarBear = "fallow:mobs/polar_bear",
-    Pufferfish = "fallow:mobs/pufferfish",
-    Rabbit = "fallow:mobs/rabbit",
-    Salmon = "fallow:mobs/salmon",
-    Sheep = "fallow:mobs/sheep",
-    Slime = "fallow:mobs/slime",
-    Squid = "fallow:mobs/squid",
-    TropicalFish = "fallow:mobs/tropical_fish",
-    Wolf = "fallow:mobs/wolf",
-    Zombie = "fallow:mobs/zombie",
-);

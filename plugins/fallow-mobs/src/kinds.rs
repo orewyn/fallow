@@ -10,7 +10,7 @@ use crate::animals::{
     ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
     WOLF,
 };
-use crate::behaviour::{Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind};
+use crate::behaviour::{Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind, Townsfolk};
 use crate::monsters::{CREEPER, CUBE, ZOMBIE};
 use crate::rules::{self, SHEARED};
 
@@ -18,6 +18,7 @@ use crate::rules::{self, SHEARED};
 const FISH_HEALTH: f32 = 3.0;
 const SQUID_HEALTH: f32 = 10.0;
 const BAT_HEALTH: f32 = 6.0;
+const VILLAGER_HEALTH: f32 = 20.0;
 /// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
 /// works out those of the larger ones.
 const CUBE_HEALTH: f32 = 1.0;
@@ -43,11 +44,14 @@ pub enum Kind {
         /// It is a magma cube.
         magma: bool,
     },
+    /// A villager, which lives by the time of day. A [`Village`](crate::Village) gives it its
+    /// bed, its bell and the hour; a mind of its own only walks about and flees.
+    Villager,
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 24] = [
+pub const KINDS: [(&str, Kind); 25] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
@@ -70,6 +74,7 @@ pub const KINDS: [(&str, Kind); 24] = [
     ("slime", Kind::Cube { magma: false }),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish),
+    ("villager", Kind::Villager),
     ("wolf", Kind::Walks(WOLF)),
     ("zombie", Kind::Walks(ZOMBIE)),
 ];
@@ -93,6 +98,7 @@ impl Kind {
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
+            Self::Villager => Box::new(Townsfolk::new(crate::village::DANGERS, seed)),
         }
     }
 
@@ -114,6 +120,7 @@ impl Kind {
             let health = match self {
                 Self::Fish => FISH_HEALTH,
                 Self::Flits => BAT_HEALTH,
+                Self::Villager => VILLAGER_HEALTH,
                 _ => SQUID_HEALTH,
             };
             return MobType {

@@ -9,6 +9,7 @@ mod breach;
 mod breed;
 mod cube;
 mod curl;
+mod day;
 mod fish;
 mod flee;
 mod flit;
@@ -40,9 +41,11 @@ mod swell;
 mod tempt;
 #[cfg(test)]
 mod tests;
+mod town;
 mod way;
 
 pub use cube::CubeMind;
+pub use day::Activity;
 pub use fish::FishMind;
 pub use flit::FlitMind;
 pub use gift::morning_gifts;
@@ -51,6 +54,7 @@ pub use hostile::Hostile;
 pub use mind::Mind;
 pub use pack::call_packs;
 pub use squid::SquidMind;
+pub use town::{Bed, DoorMove, Townsfolk};
 
 use body::{Body, SEEN};
 
