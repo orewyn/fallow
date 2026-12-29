@@ -19,10 +19,10 @@ impl TagCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        targets: Vec<Entity>,
+        targets: &[Entity],
         name: &str,
     ) -> Result<(), Error> {
-        let answer = change_tag(ctx, &targets, TagChange::Add, name)?;
+        let answer = change_tag(ctx, targets, TagChange::Add, name)?;
         changed(ctx, cmd, answer);
         Ok(())
     }
@@ -34,10 +34,10 @@ impl TagCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        targets: Vec<Entity>,
+        targets: &[Entity],
         name: &str,
     ) -> Result<(), Error> {
-        let answer = change_tag(ctx, &targets, TagChange::Remove, name)?;
+        let answer = change_tag(ctx, targets, TagChange::Remove, name)?;
         changed(ctx, cmd, answer);
         Ok(())
     }
@@ -45,8 +45,8 @@ impl TagCommand {
     /// Lists the tags
     #[orewyn::command("tag <targets:entities> list", level = 2)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn list(&mut self, ctx: &mut Ctx, cmd: &Command, targets: Vec<Entity>) -> Result<(), Error> {
-        let answer = list_tags(ctx, &targets)?;
+    fn list(&mut self, ctx: &mut Ctx, cmd: &Command, targets: &[Entity]) -> Result<(), Error> {
+        let answer = list_tags(ctx, targets)?;
         told(ctx, cmd, answer);
         Ok(())
     }

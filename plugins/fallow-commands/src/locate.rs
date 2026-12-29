@@ -57,8 +57,17 @@ impl Search {
         world: &str,
         what: Sought,
         name: &str,
-        from: BlockPos,
+        at: Vec3,
     ) -> Result<Self, Error> {
+        let block = |v: f64| {
+            #[allow(
+                clippy::cast_possible_truncation,
+                reason = "a world's border is within i32"
+            )]
+            let block = libm::floor(v) as i32;
+            block
+        };
+        let from = BlockPos::new(block(at.x), block(at.y), block(at.z));
         let name = match name.strip_prefix('#') {
             Some(tag) => format!("#{}", full_id(tag)),
             None => full_id(name),

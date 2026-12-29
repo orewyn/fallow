@@ -58,17 +58,7 @@ impl LocateCommand {
         what: Sought,
         name: &str,
     ) -> Result<(), Error> {
-        let at = cmd.position();
-        let block = |v: f64| {
-            #[allow(
-                clippy::cast_possible_truncation,
-                reason = "a world's border is within i32"
-            )]
-            let block = libm::floor(v) as i32;
-            block
-        };
-        let from = BlockPos::new(block(at.x), block(at.y), block(at.z));
-        let search = Search::start(ctx, cmd.world(), what, name, from)?;
+        let search = Search::start(ctx, cmd.world(), what, name, cmd.position())?;
         self.waiting.push((search, cmd.later(ctx)));
         Ok(())
     }
