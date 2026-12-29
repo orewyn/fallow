@@ -5,6 +5,7 @@ use std::path::Path;
 
 use anyhow::Result;
 
+use super::square::Square;
 use crate::record::region::{Defaults, Section, World};
 
 /// Counts of the cells that two worlds share.
@@ -63,17 +64,22 @@ impl fmt::Display for Parity {
     }
 }
 
-/// Compares the `size` by `size` chunks from the origin of two world folders.
+/// Compares the chunks of `square` in two world folders.
 pub(super) fn compare(
     ours: &Path,
     theirs: &Path,
     defaults: &Defaults,
-    size: u32,
+    square: Square,
 ) -> Result<Parity> {
-    let (left, right) = (World::new(ours, defaults), World::new(theirs, defaults));
+    let world = |folder| World::of(folder, square.dimension.id(), defaults);
+    let (left, right) = (world(ours), world(theirs));
     let mut total = Parity::default();
-    let across = i32::try_from(size)?;
-    for at in (0..across).flat_map(|x| (0..across).map(move |z| (x, z))) {
+    let start = i32::try_from(square.from)?;
+    let across = start..start + i32::try_from(square.size)?;
+    let chunks = across
+        .clone()
+        .flat_map(|x| across.clone().map(move |z| (x, z)));
+    for at in chunks {
         let other = right.sections(at)?;
         for (y, section) in left.sections(at)? {
             if let Some(theirs) = other.get(&y) {

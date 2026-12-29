@@ -1,4 +1,4 @@
-//! The block states and container items of a saved overworld, read from its region files.
+//! The block states and container items of a saved dimension, read from its region files.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -77,10 +77,17 @@ pub(crate) struct World<'a> {
 }
 
 impl<'a> World<'a> {
+    /// The overworld of a world folder.
     pub(crate) fn new(folder: &Path, defaults: &'a Defaults) -> Self {
+        Self::of(folder, "minecraft:overworld", defaults)
+    }
+
+    /// The dimension `id` of a world folder.
+    pub(crate) fn of(folder: &Path, id: &str, defaults: &'a Defaults) -> Self {
+        let dimension = id.replace(':', "/");
         Self {
             defaults,
-            regions: folder.join("dimensions/minecraft/overworld/region"),
+            regions: folder.join(format!("dimensions/{dimension}/region")),
             chunks: BTreeMap::new(),
         }
     }

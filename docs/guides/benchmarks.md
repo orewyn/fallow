@@ -6,9 +6,9 @@
 cargo xtask bench-world-gen
 ```
 
-For each seed from 1 to 50 it starts a new release instance with `fallow:world-gen`, and has [`pregenerate`](https://github.com/orewyn/orewyn/blob/main/docs/guides/worlds.md#generate-a-world-ahead-of-its-players) make 32 by 32 chunks (1,024) of the overworld, with vanilla lighting, saved as Anvil. It builds the instance of the SDK commit in `Cargo.lock`, so instance and package match, or with `--orewyn <folder>` the instance of another Orewyn checkout. It needs what the tests need, Java 25 or newer (`JAVA=<path>`) for the vanilla data, and Linux, because it reads `/proc`.
+For each seed from 1 to 50 it starts a new release instance with `fallow:world-gen`, and has [`pregenerate`](https://github.com/orewyn/orewyn/blob/main/docs/guides/worlds.md#generate-a-world-ahead-of-its-players) make 32 by 32 chunks (1,024) of one dimension, the overworld unless `--dimension` names another, with vanilla lighting, saved as Anvil. It builds the instance of the SDK commit in `Cargo.lock`, so instance and package match, or with `--orewyn <folder>` the instance of another Orewyn checkout. It needs what the tests need, Java 25 or newer (`JAVA=<path>`) for the vanilla data, and Linux, because it reads `/proc`.
 
-Options: `--seeds N`, `--first-seed N`, `--size CHUNKS` (the side of the square, even) `--generator ID`, `--generation-threads N` (`tick.generation-threads`; 0, the default, is one for each core), `--orewyn <folder>`, and for [the other servers](#against-other-servers) `--server`, `--parity`, `--java-workers N` and `--accept-eula`. A large square can run the generator out of memory ([#100](https://github.com/orewyn/fallow/issues/100)).
+Options: `--seeds N`, `--first-seed N`, `--size CHUNKS` (the side of the square, even), `--dimension overworld|nether|end`, `--from CHUNKS` (the chunk in x and in z where the square starts; default 0), `--generator ID`, `--generation-threads N` (`tick.generation-threads`; 0, the default, is one for each core), `--orewyn <folder>`, and for [the other servers](#against-other-servers) `--server`, `--parity`, `--java-workers N` and `--accept-eula`. A large square can run the generator out of memory ([#100](https://github.com/orewyn/fallow/issues/100)).
 
 `--generator vanilla:overworld` measures the generator that Orewyn held itself, on the same seeds, to compare with. Orewyn removed it after 44d89e6, so this needs an SDK commit up to that one.
 
@@ -22,7 +22,7 @@ Options: `--seeds N`, `--first-seed N`, `--size CHUNKS` (the side of the square,
 
 The chunks around the square that decoration and light need are generated too, and count in the time but not in the chunks. Close other programs: the run does not detect a busy machine.
 
-Each seed is one line of `target/bench-world-gen/<fallow commit>-<orewyn commit>-<generator>-<threads>t-<size>x<size>.jsonl`. A run that was stopped goes on where it was: a seed in the file is not measured again, so delete the file to measure afresh.
+Each seed is one line of `target/bench-world-gen/<fallow commit>-<orewyn commit>-<generator>-<threads>t-<square>.jsonl`, where `<square>` is `<size>x<size>` in the overworld at the origin, with the dimension before it and `-from<chunk>` after it otherwise. A run that was stopped goes on where it was: a seed in the file is not measured again, so delete the file to measure afresh.
 
 ### Against other servers
 
@@ -36,10 +36,27 @@ cargo xtask bench-world-gen --server fallow,paper,vanilla,pumpkin --parity --acc
 |---|---|
 | `vanilla` | The server of the SDK's Minecraft version, with `forceload` |
 | `paper` | The pinned Paper build with Chunky, with `--java-workers` chunk worker threads (default: one for each core) |
-| `pumpkin` | [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) at a pinned commit, with `forceload`, its Nether and End off |
+| `pumpkin` | [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) at a pinned commit, with `forceload`, its Nether and End off, so it takes no other `--dimension` |
 
 Jars are downloaded once into `target/bench-world-gen/jars` and checked against their SHA-256. Pumpkin is built from source once, with the stable Rust of `rustup`, which takes a while. A new Minecraft version needs a new Paper build in `xtask/src/bench_world_gen/jars.rs` and a new Pumpkin commit in `xtask/src/bench_world_gen/rival/pumpkin.rs`.
 
 After the tables it prints how many times the chunks/s with save of each other server Fallow makes. `--parity` also compares the saved worlds of each seed, and prints the share of cells with the same block, the same block state and the same biome.
 
-The samples of the other servers are in `paper-<version>-<build>-<workers>w-<size>x<size>.jsonl`, `vanilla-<version>-<size>x<size>.jsonl` and `pumpkin-<commit>-<size>x<size>.jsonl`, beside Fallow's. A later run takes them from there, so a new Fallow commit is compared without timing them again. They hold for one machine: after you move to another one, delete the files.
+The samples of the other servers are in `paper-<version>-<build>-<workers>w-<square>.jsonl`, `vanilla-<version>-<square>.jsonl` and `pumpkin-<commit>-<square>.jsonl`, beside Fallow's. A later run takes them from there, so a new Fallow commit is compared without timing them again. They hold for one machine: after you move to another one, delete the files.
+
+### Measured against vanilla
+
+```sh
+cargo xtask bench-world-gen --server fallow,vanilla --parity --accept-eula --seeds 5 --size 32 --dimension nether
+```
+
+Seeds 1 to 5, the mean of chunks/s with save, on 4 cores of an Intel Xeon at 2.60 GHz, with vanilla 26.4.1 on Java 25 and orewyn e9689e2, on 2026-12-29:
+
+| Dimension | Square | fallow | vanilla | Ratio | Same block |
+|---|---|---|---|---|---|
+| Overworld | at the origin | 146 | 43 | 3.4 | 99.74% |
+| Nether | at the origin | 234 | 73 | 3.2 | 99.23% |
+| End | at the origin, the central island | 368 | 133 | 2.8 | 100% |
+| End | `--from 128`, the outer islands | 295 | 118 | 2.5 | 100% |
+
+The Nether blocks that differ are not all explained yet ([#497](https://github.com/orewyn/fallow/issues/497)).
