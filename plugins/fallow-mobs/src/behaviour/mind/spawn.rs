@@ -43,7 +43,7 @@ impl Mind {
             jaws: Jaws::new(animal.guards.is_some_and(|g| g.rears)),
             // One that hunts forgets who it cannot see, and not after a while.
             grudge: (animal.fights.filter(|_| hostile.is_none())).map(|_| Grudge::default()),
-            hunt: hostile.map(|h| Hunt::new(h.monster.follow_range, seed)),
+            hunt: hostile.map(|_| Hunt::default()),
             charge: hostile.and_then(|h| h.swells).map(|_| Charge::default()),
             breach: Breach::default(),
             follow_range,
