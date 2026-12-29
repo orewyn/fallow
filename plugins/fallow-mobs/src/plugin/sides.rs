@@ -2,7 +2,6 @@
 
 use fallow_mobs::{Clash, Foe};
 use fallow_nearby::feet;
-use orewyn::events::HitTarget;
 use orewyn::prelude::*;
 
 /// The most hits that wait for a batch.
