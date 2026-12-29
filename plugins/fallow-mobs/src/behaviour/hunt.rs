@@ -38,7 +38,7 @@ pub(super) struct Hunt {
 ///
 /// `ponytail:` a block is solid as a whole, so it sees past no slab or fence. Upgrade path:
 /// a ray over the shapes, when `MobWorld` gives one.
-fn sees(world: &dyn MobWorld, from: [f64; 3], to: [f64; 3]) -> bool {
+pub(super) fn sees(world: &dyn MobWorld, from: [f64; 3], to: [f64; 3]) -> bool {
     let long = libm::sqrt(distance_sq(from, to));
     let mut walked = STEP;
     while walked < long {

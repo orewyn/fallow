@@ -33,6 +33,7 @@ mod mind;
 mod pack;
 mod panic;
 mod pollinate;
+mod sentry;
 mod sit;
 mod squid;
 mod stroll;
@@ -50,6 +51,7 @@ pub use guard::Guard;
 pub use hostile::Hostile;
 pub use mind::Mind;
 pub use pack::call_packs;
+pub use sentry::{Sentry, SentryMind, Strikes};
 pub use squid::SquidMind;
 
 use body::{Body, SEEN};

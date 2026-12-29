@@ -7,7 +7,7 @@
 
 by orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish, squid, [golems](#golems) and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -16,6 +16,12 @@ The plugin chooses what each mob does, which animals appear where and the rules 
 A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
 
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, lights a creeper on flint and steel, and runs monster spawners. Spawners bring mobs with the minds of this plugin. They move into the part with [#444](https://github.com/orewyn/fallow/issues/444).
+
+## Golems
+
+An iron golem goes for the monsters it sees within 16 blocks, but creepers, and flings what it hits. It goes for whoever hurts it, and a hit on a villager angers the golems within 10 blocks. One that a player built (`PlayerCreated`) never turns on players. An iron ingot repairs 24 points of a hurt one, and clients show its cracks from its health. A villager has 20 points of health, so it can be hurt.
+
+A snow golem throws snowballs at monsters within 10 blocks. It leaves snow where the biome is cold, while the game rule `mob_griefing` holds, and melts in hot biomes, rain and water.
 
 ## Run the plugin
 
@@ -83,7 +89,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `creeper`, `glow_squid`, `goat`, `magma_cube`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `squid`, `tropical_fish`, `wolf` and `zombie`.
+The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `creeper`, `glow_squid`, `goat`, `iron_golem`, `magma_cube`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `snow_golem`, `squid`, `tropical_fish`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 
@@ -136,6 +142,10 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 
 ## What is missing
 
+- A golem swings no arm and an iron golem offers no poppy. Both need orewyn.
+- A village is any villager: one hit angers its golems, where vanilla asks for a bad reputation. No golem keeps to a village.
+- An iron golem is not built by a player in this part, and no village spawns one.
+- A repair heals 24 points, not 25.
 - A polar bear sees its targets through walls.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).

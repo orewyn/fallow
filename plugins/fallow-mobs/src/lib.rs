@@ -31,6 +31,7 @@ orewyn::export!(
     plugin::Creeper,
     plugin::GlowSquid,
     plugin::Goat,
+    plugin::IronGolem,
     plugin::MagmaCube,
     plugin::Mooshroom,
     plugin::Ocelot,
@@ -41,6 +42,7 @@ orewyn::export!(
     plugin::Salmon,
     plugin::Sheep,
     plugin::Slime,
+    plugin::SnowGolem,
     plugin::Squid,
     plugin::TropicalFish,
     plugin::Villager,
@@ -50,6 +52,7 @@ orewyn::export!(
 
 mod animals;
 mod behaviour;
+mod golems;
 pub mod hives;
 mod kinds;
 mod monsters;
@@ -63,9 +66,10 @@ pub use animals::{
     WOLF,
 };
 pub use behaviour::{
-    Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, SquidMind, Tames,
-    call_packs, morning_gifts,
+    Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Sentry, SentryMind,
+    SquidMind, Strikes, Tames, call_packs, morning_gifts,
 };
+pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, ZOMBIE};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};

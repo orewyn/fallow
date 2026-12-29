@@ -8,7 +8,7 @@ use orewyn::chunks::mobs::Monster;
 use crate::behaviour::{Animal, Fights, Hostile};
 
 /// A mob with nothing of an animal.
-const WILD: Animal = Animal {
+pub(crate) const WILD: Animal = Animal {
     hostile: None,
     health: None,
     fights: None,

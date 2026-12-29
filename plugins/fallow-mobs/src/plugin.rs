@@ -15,10 +15,15 @@ use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
+use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
+/// What the golems need of the instance.
+#[path = "plugin/golems.rs"]
+mod golems;
+use golems::Golems;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -42,6 +47,7 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     strays: Strays,
+    golems: Golems,
 }
 
 /// The most beds that wait for a batch of their world.
@@ -54,6 +60,21 @@ impl Mobs {
         if woke.event.reason == WakeReason::Day && self.woken.len() < MOST_WOKEN {
             self.woken.push(woke.event.bed.into());
         }
+    }
+
+    #[orewyn::react("orewyn:world/entity-damage")]
+    fn hit(&mut self, _: &mut Ctx, damage: &Reaction<EntityDamage>) {
+        let event = &damage.event;
+        if event.entity.kind == "villager"
+            && let Some(by) = event.attacker
+        {
+            self.golems.offended(by, event.entity.position);
+        }
+    }
+
+    #[orewyn::data_read]
+    fn read(&mut self, _ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        self.golems.read(reply);
     }
 
     #[orewyn::start]
@@ -95,6 +116,7 @@ impl Mobs {
 
     #[orewyn::on_world("orewyn:world/chunk-loaded")]
     fn chunk_loaded(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
+        self.golems.world(&event.world);
         let Some(chunk) = event.chunk.filter(|_| self.keeps_hives) else {
             return;
         };
@@ -158,21 +180,24 @@ impl Mobs {
         Ok(spawns(&spawn_lists()))
     }
 
-    fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
+        let orders = self.golems.before(ctx, world, &mut batch);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             Kind::of(name).map(|kind| kind.mind(seed))
         })?;
-        if givers.is_empty() && !self.keeps_hives {
+        let golems = batch.mobs.iter().any(|m| m.kind == "iron_golem");
+        if givers.is_empty() && !golems && !self.keeps_hives {
             return Ok(answers);
         }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
         }
+        Golems::after(ctx, &batch, orders, &mut chosen);
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
@@ -204,6 +229,7 @@ switches!(
     Creeper = "fallow:mobs/creeper",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
+    IronGolem = "fallow:mobs/iron_golem",
     MagmaCube = "fallow:mobs/magma_cube",
     Mooshroom = "fallow:mobs/mooshroom",
     Ocelot = "fallow:mobs/ocelot",
@@ -214,6 +240,7 @@ switches!(
     Salmon = "fallow:mobs/salmon",
     Sheep = "fallow:mobs/sheep",
     Slime = "fallow:mobs/slime",
+    SnowGolem = "fallow:mobs/snow_golem",
     Squid = "fallow:mobs/squid",
     TropicalFish = "fallow:mobs/tropical_fish",
     Wolf = "fallow:mobs/wolf",

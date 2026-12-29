@@ -10,7 +10,8 @@ use crate::animals::{
     ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
     WOLF,
 };
-use crate::behaviour::{Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind};
+use crate::behaviour::{Animal, CubeMind, FishMind, FlitMind, Mind, Sentry, SentryMind, SquidMind};
+use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
 use crate::monsters::{CREEPER, CUBE, ZOMBIE};
 use crate::rules::{self, SHEARED};
 
@@ -18,6 +19,7 @@ use crate::rules::{self, SHEARED};
 const FISH_HEALTH: f32 = 3.0;
 const SQUID_HEALTH: f32 = 10.0;
 const BAT_HEALTH: f32 = 6.0;
+const VILLAGER_HEALTH: f32 = 20.0;
 /// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
 /// works out those of the larger ones.
 const CUBE_HEALTH: f32 = 1.0;
@@ -38,6 +40,8 @@ pub enum Kind {
     Squid,
     /// A bat.
     Flits,
+    /// A mob that keeps watch: a golem.
+    Watches(&'static Sentry),
     /// A slime, or a magma cube when `magma`.
     Cube {
         /// It is a magma cube.
@@ -47,7 +51,7 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 24] = [
+pub const KINDS: [(&str, Kind); 26] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
@@ -58,6 +62,7 @@ pub const KINDS: [(&str, Kind); 24] = [
     ("creeper", Kind::Walks(CREEPER)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
+    ("iron_golem", Kind::Watches(&IRON_GOLEM)),
     ("magma_cube", Kind::Cube { magma: true }),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
     ("ocelot", Kind::Walks(OCELOT)),
@@ -68,6 +73,7 @@ pub const KINDS: [(&str, Kind); 24] = [
     ("salmon", Kind::Fish),
     ("sheep", Kind::Walks(SHEEP)),
     ("slime", Kind::Cube { magma: false }),
+    ("snow_golem", Kind::Watches(&SNOW_GOLEM)),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish),
     ("wolf", Kind::Walks(WOLF)),
@@ -92,6 +98,7 @@ impl Kind {
             Self::Fish => Box::new(FishMind::new(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
+            Self::Watches(&sentry) => Box::new(SentryMind::new(sentry, seed)),
             Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
         }
     }
@@ -107,6 +114,19 @@ impl Kind {
                 health: Some((CUBE_HEALTH, CUBE_HEALTH)),
                 bite: Some(CUBE_DAMAGE),
                 monster: Some(CUBE),
+                ..MobType::default()
+            };
+        }
+        if let Self::Watches(sentry) = self {
+            return MobType {
+                health: sentry.body.health.map(|health| (health, health)),
+                rules: MobRules {
+                    shearing: rules::shearing(name),
+                    ..MobRules::default()
+                },
+                clicks: sentry.clicks.iter().map(ToString::to_string).collect(),
+                leashes: true,
+                kind,
                 ..MobType::default()
             };
         }
@@ -163,6 +183,12 @@ pub fn mob_types(is_on: impl Fn(&str) -> bool) -> Vec<MobType> {
                 shearing: rules::shearing(name),
                 ..MobRules::default()
             },
+            ..MobType::default()
+        }))
+        // A villager has no mind, but it can be hurt, which angers the iron golems.
+        .chain(core::iter::once(MobType {
+            kind: "villager".to_string(),
+            health: Some((VILLAGER_HEALTH, VILLAGER_HEALTH)),
             ..MobType::default()
         }))
         .collect()
