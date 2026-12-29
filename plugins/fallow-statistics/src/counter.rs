@@ -151,29 +151,23 @@ impl Counter {
         self.players.remove(&player);
     }
 
-    /// Counts a sleep in the bed of `event`, in the world `world`, and starts the
-    /// time since rest again. React to `orewyn:player/sleep`.
+    /// The player lay down in a bed: the time since rest starts again. React to
+    /// `orewyn:player/sleep`. [`interacted`](crate::interacted) counts the sleep
+    /// itself.
     ///
     /// # Errors
     ///
     /// A stale handle or a missing permission.
-    pub fn slept(&mut self, ctx: &mut Ctx, world: &str, event: &PlayerSleep) -> Result<(), Error> {
-        let player = event.player;
-        let body = self.players.entry(player).or_default();
+    pub fn slept(&mut self, ctx: &mut Ctx, event: &PlayerSleep) -> Result<(), Error> {
+        let body = self.players.entry(event.player).or_default();
         body.asleep = true;
         body.at = None;
-        let world = ctx.world(world)?;
-        let bed = match ctx.block(world, event.bed)? {
-            Some(state) => ctx.block_state_name(state)?,
-            None => return Ok(()),
-        };
-        ctx.set_statistic(player, StatKind::Custom, "minecraft:time_since_rest", 0)?;
-        let key = if bed.starts_with("minecraft:straw_bed") {
-            "minecraft:sleep_in_straw_bed"
-        } else {
-            "minecraft:sleep_in_bed"
-        };
-        custom(ctx, player, key, 1)
+        ctx.set_statistic(
+            event.player,
+            StatKind::Custom,
+            "minecraft:time_since_rest",
+            0,
+        )
     }
 
     /// The player got up. React to `orewyn:player/wake`.
@@ -183,22 +177,26 @@ impl Counter {
         body.at = None;
     }
 
-    /// Counts a death, and a kill by a player. React to `orewyn:player/death`.
+    /// Counts a death, what killed and a kill by a player. React to
+    /// `orewyn:player/died`.
     ///
     /// # Errors
     ///
     /// A stale handle or a missing permission.
-    pub fn died(&mut self, ctx: &mut Ctx, event: &PlayerDeath) -> Result<(), Error> {
+    pub fn died(&mut self, ctx: &mut Ctx, event: &PlayerDied) -> Result<(), Error> {
         let player = event.player;
         custom(ctx, player, "minecraft:deaths", 1)?;
         for key in ["minecraft:time_since_rest", "minecraft:time_since_death"] {
             ctx.set_statistic(player, StatKind::Custom, key, 0)?;
         }
-        let Some(killer) = event.killer else {
-            return Ok(());
-        };
-        ctx.add_statistic(player, StatKind::KilledBy, "minecraft:player", 1)?;
-        ctx.add_statistic(killer, StatKind::Killed, "minecraft:player", 1)?;
-        custom(ctx, killer, "minecraft:player_kills", 1)
+        match &event.killer {
+            Killer::None => Ok(()),
+            Killer::Mob(mob) => ctx.add_statistic(player, StatKind::KilledBy, mob, 1),
+            &Killer::Player(killer) => {
+                ctx.add_statistic(player, StatKind::KilledBy, "minecraft:player", 1)?;
+                ctx.add_statistic(killer, StatKind::Killed, "minecraft:player", 1)?;
+                custom(ctx, killer, "minecraft:player_kills", 1)
+            }
+        }
     }
 }

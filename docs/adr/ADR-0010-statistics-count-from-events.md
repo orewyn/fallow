@@ -1,6 +1,6 @@
 # ADR-0010. Statistics are counted from the events of the SDK
 
-Status: accepted
+Status: accepted; in part replaced by [ADR-0560](ADR-0560-statistics-count-from-what-orewyn-tells.md)
 
 ## Context
 
