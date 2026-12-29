@@ -29,10 +29,7 @@ fn write(path: &Path, text: &str) -> Result<()> {
 /// A checkout of the SDK whose extraction is `extraction`, for one Minecraft version.
 fn sdk(dir: &Path, extraction: &str) -> Result<PathBuf> {
     write(&dir.join("extract.rs"), extraction)?;
-    write(
-        &dir.join("crates/orewyn-model/src/version.rs"),
-        "pub const VERSION_NAME: &str = \"1.0\";\n",
-    )?;
+    write(&dir.join("schema/java/version.toml"), "name = \"1.0\"\n")?;
     write(
         &dir.join("crates/orewyn-model/src/extraction.rs"),
         "const SOURCES = sources![\n    \"../../../extract.rs\",\n];\n",
