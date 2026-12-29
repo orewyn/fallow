@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use super::options::Server;
 use super::parity::{self, Parity};
 use super::report;
+use super::square::Square;
 use crate::record::region::Defaults;
 use crate::record::version;
 use crate::sdk::sdk_checkout;
@@ -50,12 +51,16 @@ impl Comparison {
         run: &Path,
         defaults: &Defaults,
         seed: u64,
-        size: u32,
+        square: Square,
     ) -> Result<()> {
         let world = |server: Server| run.join(server.name()).join("world");
-        let parity =
-            parity::compare(&world(Server::Fallow), &world(self.server), defaults, size)
-                .with_context(|| format!("seed {seed}, comparing with {}", self.server.name()))?;
+        let parity = parity::compare(
+            &world(Server::Fallow),
+            &world(self.server),
+            defaults,
+            square,
+        )
+        .with_context(|| format!("seed {seed}, comparing with {}", self.server.name()))?;
         eprintln!("seed {seed} against {}: {parity}", self.server.name());
         let line = json!({
             "seed": seed,

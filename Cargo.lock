@@ -1102,6 +1102,7 @@ name = "fallow-fire"
 version = "0.0.1"
 dependencies = [
  "fallow-blocks",
+ "fallow-nearby",
  "fallow-world-gen",
  "orewyn-sdk",
 ]

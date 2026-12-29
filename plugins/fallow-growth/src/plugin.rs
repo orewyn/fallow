@@ -23,6 +23,35 @@ impl Growth {
         self.rules.scheduled_tick(ctx, level, at);
     }
 
+    #[orewyn::placed]
+    fn set(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _old: BlockState) {
+        self.rules.placed(ctx, level, at);
+    }
+
+    #[orewyn::stepped_on]
+    fn step(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        who: &HitTarget,
+        sneaking: bool,
+    ) {
+        self.rules.stepped_on(ctx, level, at, who, sneaking);
+    }
+
+    #[orewyn::fallen_on]
+    fn land(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        who: &HitTarget,
+        _fallen: f64,
+    ) {
+        self.rules.fallen_on(ctx, level, at, who);
+    }
+
     #[orewyn::use_block]
     fn meal(
         &mut self,

@@ -21,6 +21,7 @@ mod plugin;
 // A package of several plugins names each; `plugins/fallow` has its own list.
 #[cfg(not(feature = "library"))]
 orewyn::export!(
+    plugin::AttributeCommand,
     plugin::BossBarCommand,
     plugin::ClearCommand,
     plugin::CloneCommand,
@@ -63,6 +64,7 @@ orewyn::export!(
     plugin::WorldBorderCommand,
 );
 
+mod attribute;
 mod biomes;
 mod blocks;
 mod bossbar;
@@ -97,6 +99,7 @@ mod time;
 mod weather;
 mod worldborder;
 
+pub use attribute::{AttributeAnswer, AttributeRequest, AttributeStore, attribute};
 pub use biomes::{BiomeFill, fill_biome};
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};

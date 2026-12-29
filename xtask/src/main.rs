@@ -3,6 +3,7 @@
 
 mod bench_world_gen;
 mod check;
+mod client_check;
 mod commit_msg;
 mod hooks;
 mod merge;
@@ -23,6 +24,9 @@ tasks:
                         the changed crates and plugins; --fast: no tests; --tests: only the
                         tests. Without --changed it is the full check, which
                         needs OREWYN_FULL_CHECK=1 (the thread that watches main). Installs the git hooks
+  client-check --accept-eula [--settle SECONDS] [step...]
+                        the real client visits the three dimensions of fallow:world-gen and
+                        keeps a screenshot of each step (docs/guides/client-check.md)
   merge <number>        squash merge a pull request once its checks pass, unless main
                         is failing
   main <status | red <reason> | green>
@@ -46,6 +50,7 @@ fn main() -> Result<()> {
         .map_or(("", &[][..]), |(t, r)| (t.as_str(), r));
     match task {
         "check" => check::run(rest),
+        "client-check" => client_check::run(rest),
         "merge" => merge::run(rest),
         "bench-world-gen" => bench_world_gen::run(rest),
         "main" => merge::main_state(rest),
