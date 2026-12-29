@@ -1,6 +1,5 @@
 //! What a player sees of the commands that tag, keep, watch, mark, summon and search.
 
-
 use crate::commands::{alice, assert_said, said, two_players, typed};
 
 #[test]
