@@ -16,9 +16,10 @@ mod sections;
 pub(crate) struct Defaults(BTreeMap<String, BTreeMap<String, String>>);
 
 impl Defaults {
-    /// Reads the block report that Mojang's data generator wrote.
-    pub(crate) fn read(report: &Path) -> Result<Self> {
-        let text = fs::read(report).with_context(|| format!("reading {}", report.display()))?;
+    /// Reads the block report that Mojang's data generator wrote into the checkout `sdk`.
+    pub(crate) fn read(sdk: &Path, version: &str) -> Result<Self> {
+        let report = sdk.join(format!("data/vanilla/{version}/reports/blocks.json"));
+        let text = fs::read(&report).with_context(|| format!("reading {}", report.display()))?;
         let blocks: serde_json::Map<String, serde_json::Value> = serde_json::from_slice(&text)?;
         let defaults = blocks.into_iter().map(|(name, block)| {
             let states = block["states"].as_array();

@@ -14,6 +14,7 @@ mod random;
 mod rotate;
 mod scoreboard;
 mod spawn;
+mod spread;
 mod team;
 mod tick;
 mod world;

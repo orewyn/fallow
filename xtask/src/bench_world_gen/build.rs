@@ -56,9 +56,14 @@ fn release(checkout: &Path, target: &Path, what: &str, bins: &[&str]) -> Result<
     let current = commit(checkout)?;
     if built_from_another(&marker, &current) {
         for package in workspace_crates(checkout)? {
-            let clean = ["clean", "--release", "--target-dir", &target_dir, "-p"];
-            let mut clean = clean.to_vec();
-            clean.push(&package);
+            let clean = [
+                "clean",
+                "--release",
+                "--target-dir",
+                &target_dir,
+                "-p",
+                &package,
+            ];
             cargo(
                 checkout,
                 "removing the build of another orewyn commit",
