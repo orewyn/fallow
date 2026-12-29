@@ -15,7 +15,11 @@ fn fillbiome_replaces_what_a_pack_adds_to_a_biome_tag() {
     typed(pack, 10, &lines).steps(40).assert(|view| {
         let said = said(view, "alice");
         assert!(!said.contains("No biome entries were changed"), "{said}");
-        assert_eq!(said.matches("8 biome entry/entries set").count(), 2, "{said}");
+        assert_eq!(
+            said.matches("8 biome entry/entries set").count(),
+            2,
+            "{said}"
+        );
     });
 }
 
