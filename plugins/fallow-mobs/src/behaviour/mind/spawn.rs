@@ -16,11 +16,12 @@ use super::super::swell::Charge;
 use super::super::way::FOLLOW_RANGE;
 use super::super::{Animal, Body};
 use super::Mind;
+use crate::foods::Foods;
 
 impl Mind {
-    /// The mind of a new `animal`.
+    /// The mind of a new `animal`. `foods` says what the tags that it follows hold.
     #[must_use]
-    pub fn new(animal: Animal, seed: u64) -> Self {
+    pub fn new(animal: Animal, seed: u64, foods: &Foods) -> Self {
         let mut random = TickRandom::new(&[seed]);
         let lay = animal.lays.then(|| Lay::new(&mut random));
         let hostile = animal.hostile;
@@ -33,7 +34,7 @@ impl Mind {
             grazes: animal.grazes,
             speed: animal.speed,
             flight: animal.flight,
-            goals: goal_set::of(&animal),
+            goals: goal_set::of(&animal, foods.items(animal.food)),
             body: Body::new(random),
             path: None,
             lay,

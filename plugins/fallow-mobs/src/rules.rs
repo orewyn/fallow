@@ -9,6 +9,7 @@ use orewyn::chunks::mobs::{
 };
 
 use crate::behaviour::Animal;
+use crate::foods::Foods;
 
 /// How every animal here breeds: 30 seconds in love, 5 minutes of rest and a baby that is
 /// grown after 20 minutes.
@@ -58,11 +59,11 @@ pub fn laying(name: &str) -> Option<Laying> {
 }
 
 /// The rules of the animal `animal` of the type `name`.
-pub(crate) fn of(animal: Animal, name: &str) -> MobRules {
+pub(crate) fn of(animal: Animal, name: &str, foods: &Foods) -> MobRules {
     MobRules {
         breeding: Some(BREEDING),
         taming: animal.tamed_by.map(|tames| Taming {
-            items: tames.items.iter().map(ToString::to_string).collect(),
+            items: foods.items(tames.items),
             one_in: TAMES_ONE_IN,
             trusts: tames.trusts,
         }),

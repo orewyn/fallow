@@ -1,6 +1,8 @@
 //! The goals that an animal has, each with its priority.
 
 use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
 
 use orewyn::mobs::goals::{Goal, GoalSelector};
 
@@ -37,8 +39,8 @@ const SWELLER_LOOK: f64 = 8.0;
 /// The goals of one animal.
 pub(super) type Goals = GoalSelector<Body, dyn Goal<Body> + Send>;
 
-/// The goals of a new `animal`.
-pub(super) fn of(animal: &Animal) -> Goals {
+/// The goals of a new `animal`, which follows the items `food`.
+pub(super) fn of(animal: &Animal, food: Vec<String>) -> Goals {
     if let Some(hostile) = animal.hostile {
         return hunter(animal, hostile);
     }
@@ -49,7 +51,7 @@ pub(super) fn of(animal: &Animal) -> Goals {
     }
     let breed = animal.hare.map_or(1.0, |h| h.breed);
     goals.add_boxed(3, Box::new(Breed::new(breed)));
-    let tempt = Tempt::new(animal.food, animal.tempt);
+    let tempt = Tempt::new(food, animal.tempt);
     goals.add_boxed(4, Box::new(if animal.shy { tempt.wary() } else { tempt }));
     if animal.shy {
         goals.add_boxed(5, Box::new(Flee::new(SHY_RANGE, SHY_SPEEDS)));

@@ -1,5 +1,6 @@
 //! The goals between animals of one kind: a partner in love, and the parent of a baby.
 
+use crate::Foods;
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobPeer, MobSenses};
@@ -22,7 +23,7 @@ fn watch(baby: bool, in_love: bool, peers: &[MobPeer]) -> (Option<u128>, Vec<[i3
         flooded: true,
         ..Floor::default()
     };
-    let mut mind = Mind::new(ANIMAL, 7);
+    let mut mind = Mind::new(ANIMAL, 7, &Foods::default());
     let mate = (0..200).find_map(|_| {
         let senses = MobSenses {
             baby,

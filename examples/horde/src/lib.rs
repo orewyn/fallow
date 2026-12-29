@@ -12,7 +12,7 @@ extern crate alloc;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use fallow_mobs::{Animal, Hostile, Kind, ZOMBIE, call_packs, spawn_lists};
+use fallow_mobs::{Animal, Foods, Hostile, Kind, ZOMBIE, call_packs, spawn_lists};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobBatch, Monster};
 use orewyn::mob_provider::{Minds, spawns, types};
@@ -56,7 +56,7 @@ impl Horde {}
 )]
 impl Horde {
     fn types(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
-        Ok(types(&[RUNNER.mob_type("zombie")]))
+        Ok(types(&[RUNNER.mob_type("zombie", &Foods::default())]))
     }
 
     fn spawns(&mut self, _world: Handle) -> Result<Vec<u8>, String> {
@@ -73,7 +73,8 @@ impl Horde {
         // A hurt one calls the others, as far as a vanilla zombie calls.
         call_packs(&mut batch);
         // The host sends the mobs of the types above only.
-        self.minds
-            .think(world, &encode(&batch), |_, seed| Some(RUNNER.mind(seed)))
+        self.minds.think(world, &encode(&batch), |_, seed| {
+            Some(RUNNER.mind(seed, &Foods::default()))
+        })
     }
 }

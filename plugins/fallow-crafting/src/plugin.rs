@@ -28,10 +28,10 @@ pub(crate) struct Crafting {
 #[orewyn::handlers(id = "fallow:crafting")]
 impl Crafting {
     #[orewyn::start]
-    fn start(&mut self, _: &mut Ctx) -> Result<(), Error> {
+    fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
         self.brewing = load::brewing()?;
-        (self.smelting, self.smithing) = load::recipes()?;
-        self.enchanting = load::enchantments()?;
+        (self.smelting, self.smithing) = load::recipes(ctx)?;
+        self.enchanting = load::enchantments(ctx)?;
         Ok(())
     }
 

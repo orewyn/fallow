@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-portals`: fire that lights an obsidian frame, Nether portals that go out when their frame breaks, eyes of ender that fill end portal frames and open the portal, thrown eyes of ender that fly towards the nearest stronghold, and the exit of a new end gateway. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Portals`; the crate docs show how.
+The part `fallow-portals`: fire that lights an obsidian frame, Nether portals that go out when their frame breaks, eyes of ender that fill end portal frames and open the portal, thrown eyes of ender that fly towards the nearest stronghold, and the exit of a new end gateway. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Portals`; the crate docs show how. As in vanilla, a frame is made of what the block tag `#minecraft:nether_portal_frame` holds and fire is what `#minecraft:fire` holds, with the additions of data packs.
 
 ## Run the plugin
 

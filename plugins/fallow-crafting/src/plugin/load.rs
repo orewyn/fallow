@@ -1,6 +1,6 @@
 //! What the plugin reads of the extracted data.
 
-use fallow_crafting::{Brewing, Enchanting, Smelting, Smithing};
+use fallow_crafting::{Brewing, Enchanting, Registry, Smelting, Smithing};
 use orewyn::prelude::*;
 use orewyn::vanilla_data;
 
@@ -27,6 +27,11 @@ fn tag_file(registry: &str, tag: &str) -> Result<Vec<u8>, Error> {
     vanilla_data::read(&alloc::format!("{TAGS}/{registry}/{name}.json"))
 }
 
+/// The members of the tag `tag`, with its `#`, of the items, as the data packs merged them.
+fn item_tag(ctx: &mut Ctx, tag: &str) -> Result<Vec<String>, Error> {
+    ctx.item_tag(tag.trim_start_matches('#'))
+}
+
 /// Every recipe file of the data, but those of brewing, which have a folder of their own.
 fn each_recipe(mut add: impl FnMut(&str, &[u8]) -> Result<(), Error>) -> Result<(), Error> {
     for name in vanilla_data::list(RECIPES)? {
@@ -48,10 +53,10 @@ pub(super) fn brewing() -> Result<Brewing, Error> {
     Ok(brewing)
 }
 
-/// Every cooking and smithing recipe of the data, the item tags that they name and the
-/// component types. It reads each recipe file once for both, as the start of the plugin has a
-/// deadline.
-pub(super) fn recipes() -> Result<(Smelting, Smithing), Error> {
+/// Every cooking and smithing recipe of the data, the item tags that they name, as the data
+/// packs merged them, and the component types. It reads each recipe file once for both, as
+/// the start of the plugin has a deadline.
+pub(super) fn recipes(ctx: &mut Ctx) -> Result<(Smelting, Smithing), Error> {
     let mut smelting = Smelting::default();
     let mut smithing = Smithing::default();
     each_recipe(|name, file| {
@@ -59,12 +64,10 @@ pub(super) fn recipes() -> Result<(Smelting, Smithing), Error> {
         smithing.add(name, file).map_err(|e| bad(name, &e))
     })?;
     while let Some(tag) = smelting.missing_tag().map(String::from) {
-        let file = tag_file("item", &tag)?;
-        smelting.add_tag(&tag, &file).map_err(|e| bad(&tag, &e))?;
+        smelting.set_tag(&tag, item_tag(ctx, &tag)?);
     }
     while let Some(tag) = smithing.missing_tag().map(String::from) {
-        let file = tag_file("item", &tag)?;
-        smithing.add_tag(&tag, &file).map_err(|e| bad(&tag, &e))?;
+        smithing.set_tag(&tag, item_tag(ctx, &tag)?);
     }
     let file = vanilla_data::read(REGISTRIES)?;
     smithing
@@ -74,20 +77,34 @@ pub(super) fn recipes() -> Result<(Smelting, Smithing), Error> {
 }
 
 /// Reads the tags that `table` names and does not have yet.
-fn tags(table: &mut Enchanting) -> Result<(), Error> {
+fn tags(ctx: &mut Ctx, table: &mut Enchanting) -> Result<(), Error> {
     while let Some((registry, tag)) = table.missing_tag() {
         let tag = String::from(tag);
-        let file = tag_file(registry.folder(), &tag)?;
-        table
-            .add_tag(registry, &tag, &file)
-            .map_err(|e| bad(&tag, &e))?;
+        match registry {
+            Registry::Block => {
+                let members = ctx.block_tag(tag.trim_start_matches('#'))?;
+                table.set_tag(registry, &tag, members);
+            }
+            Registry::Item => {
+                let members = item_tag(ctx, &tag)?;
+                table.set_tag(registry, &tag, members);
+            }
+            // `ponytail:` the host has no tags of enchantments, so these are vanilla's.
+            // Upgrade path: a `host:registry` call that knows that registry.
+            Registry::Enchantment => {
+                let file = tag_file("enchantment", &tag)?;
+                table
+                    .add_tag(registry, &tag, &file)
+                    .map_err(|e| bad(&tag, &e))?;
+            }
+        }
     }
     Ok(())
 }
 
 /// Every enchantment of the data, the tags that they and the table name and the component
 /// types.
-pub(super) fn enchantments() -> Result<Enchanting, Error> {
+pub(super) fn enchantments(ctx: &mut Ctx) -> Result<Enchanting, Error> {
     let mut table = Enchanting::default();
     for name in vanilla_data::list(ENCHANTMENTS)? {
         if let Some(short) = name.strip_suffix(".json") {
@@ -98,7 +115,7 @@ pub(super) fn enchantments() -> Result<Enchanting, Error> {
                 .map_err(|e| bad(&name, &e))?;
         }
     }
-    tags(&mut table)?;
+    tags(ctx, &mut table)?;
     let file = vanilla_data::read(REGISTRIES)?;
     table
         .add_components(&file)
@@ -119,11 +136,20 @@ fn read_report(ctx: &mut Ctx, item: &str, add: impl FnOnce(Vec<u8>) -> Result<()
 
 /// Reads the report of `item` the first time it is on a table or an anvil.
 pub(super) fn learn(ctx: &mut Ctx, table: &mut Enchanting, item: &str) {
-    if !table.has_item(item) {
-        read_report(ctx, item, |file| {
-            table.add_item(item, &file).map_err(|e| bad(item, &e))?;
-            tags(table)
-        });
+    if table.has_item(item) {
+        return;
+    }
+    let mut found = None;
+    read_report(ctx, item, |file| {
+        found = Some(file);
+        Ok(())
+    });
+    let Some(file) = found else {
+        return;
+    };
+    let added = table.add_item(item, &file).map_err(|e| bad(item, &e));
+    if let Err(why) = added.and_then(|()| tags(ctx, table)) {
+        ctx.warn(why.message());
     }
 }
 

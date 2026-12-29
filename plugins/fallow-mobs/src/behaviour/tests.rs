@@ -8,6 +8,7 @@ use orewyn::chunks::mobs::{MobAction, MobMind, MobPlayer, MobSenses, MobWorld};
 use orewyn::chunks::paths::{FoundPath, PathQuery};
 
 use super::{Animal, Mind};
+use crate::Foods;
 
 mod amphibian;
 mod anger;
@@ -122,7 +123,7 @@ fn alone() -> MobSenses<'static> {
 
 /// The actions of 4,000 ticks of a mob that stays at the middle of the floor.
 fn ticks(floor: &mut Floor, players: &[MobPlayer]) -> Vec<MobAction> {
-    let mut mind = Mind::new(ANIMAL, 7);
+    let mut mind = Mind::new(ANIMAL, 7, &Foods::default());
     (0..4_000)
         .map(|_| {
             let senses = MobSenses { players, ..alone() };
@@ -203,7 +204,7 @@ fn a_walking_mob_keeps_its_way_while_it_looks_behind() {
         ..holding("", -3.5)
     }];
     let mut floor = Floor::default();
-    let mut mind = Mind::new(ANIMAL, 7);
+    let mut mind = Mind::new(ANIMAL, 7, &Foods::default());
     let mut yaw = 0.0;
 
     for _ in 0..4_000 {
@@ -228,7 +229,7 @@ fn a_walking_mob_keeps_its_way_while_it_looks_behind() {
 fn a_leashed_mob_walks_after_its_holder_and_stays_when_near() {
     for (x, walks) in [(8.5, true), (1.5, false)] {
         let mut floor = Floor::default();
-        let mut mind = Mind::new(ANIMAL, 7);
+        let mut mind = Mind::new(ANIMAL, 7, &Foods::default());
         for _ in 0..400 {
             let senses = MobSenses {
                 leash: Some([x, 63.0, 0.5]),

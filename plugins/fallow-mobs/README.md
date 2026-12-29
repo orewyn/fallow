@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. What each animal eats and follows is the item tag that vanilla uses, such as `#minecraft:cow_food`, so a data pack can add to it. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. Orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -90,7 +90,7 @@ The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow
 
 ## Use the behaviours in your plugin
 
-With the feature `library` the package exports no plugin. An `Animal` is numbers and food, so you can change them. This pig follows gold:
+With the feature `library` the package exports no plugin. An `Animal` is numbers and food, so you can change them. Food is item names and `#` item tags. This pig follows gold:
 
 ```rust,ignore
 const GOLD_PIG: Kind = Kind::Walks(Animal {
@@ -100,7 +100,7 @@ const GOLD_PIG: Kind = Kind::Walks(Animal {
 });
 ```
 
-`mob_types` or `Kind::mob_type` answers `types`, `spawn_lists` answers `spawns` and `Kind::mind` gives each mob its mind. A plugin with wolves also passes each batch through `call_packs` before the minds choose, or a hurt wolf calls no other. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin. Its pigs appear where vanilla's do, as it keeps only them in the lists.
+`mob_types` or `Kind::mob_type` answers `types`, `spawn_lists` answers `spawns` and `Kind::mind` gives each mob its mind. Each takes `Foods`, what the tags of the food hold: read it with `Foods::read(|tag| ctx.item_tag(tag))`, or give `Foods::default()` when your animals name items only. A plugin with wolves also passes each batch through `call_packs` before the minds choose, or a hurt wolf calls no other. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin. Its pigs appear where vanilla's do, as it keeps only them in the lists.
 
 Each `MobType` carries its `MobRules`. `BREEDING`, `GRAZING`, `shearing` and `laying` are the rules of vanilla, so you can change one and keep the rest. These pigs have babies that are grown after one minute:
 

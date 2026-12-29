@@ -9,6 +9,7 @@
 
 use std::collections::BTreeMap;
 
+use fallow_statistics::Surface;
 use orewyn::test::prelude::*;
 
 const READER: &str = "fallow-example-statistics";
@@ -201,4 +202,13 @@ fn a_pickup_and_a_night_count_as_orewyn_counts_them() {
             ("custom", "sleep_in_bed", 1),
         ],
     );
+}
+
+#[test]
+fn a_block_that_a_pack_adds_to_climbable_is_climbed() {
+    assert_eq!(
+        Surface::of("minecraft:iron_chain", true),
+        Surface::Climbable
+    );
+    assert_eq!(Surface::of("minecraft:ladder", false), Surface::Other);
 }

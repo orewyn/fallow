@@ -32,8 +32,8 @@ pub const ARMADILLO: Animal = Animal {
     tamed_by: None,
     shy: false,
     follow_parent: 1.25,
-    feeds: &["minecraft:spider_eye"],
-    food: &["minecraft:spider_eye"],
+    feeds: &["#minecraft:armadillo_food"],
+    food: &["#minecraft:armadillo_food"],
     grazes: false,
     lays: true,
     curls: true,
@@ -41,16 +41,6 @@ pub const ARMADILLO: Animal = Animal {
     guards: None,
     wild: None,
 };
-
-/// The items of the `chicken_food` tag.
-const SEEDS: &[&str] = &[
-    "minecraft:wheat_seeds",
-    "minecraft:melon_seeds",
-    "minecraft:pumpkin_seeds",
-    "minecraft:beetroot_seeds",
-    "minecraft:torchflower_seeds",
-    "minecraft:pitcher_pod",
-];
 
 /// A chicken. It also lays eggs.
 pub const CHICKEN: Animal = Animal {
@@ -64,8 +54,8 @@ pub const CHICKEN: Animal = Animal {
     stroll: 1.0,
     tempt: 1.0,
     follow_parent: 1.1,
-    feeds: SEEDS,
-    food: SEEDS,
+    feeds: &["#minecraft:chicken_food"],
+    food: &["#minecraft:chicken_food"],
     lays: true,
     grazes: false,
     hare: None,
@@ -91,8 +81,8 @@ pub const COW: Animal = Animal {
     shy: false,
     curls: false,
     follow_parent: 1.25,
-    feeds: &["minecraft:wheat"],
-    food: &["minecraft:wheat"],
+    feeds: &["#minecraft:cow_food"],
+    food: &["#minecraft:cow_food"],
     grazes: false,
     lays: false,
     hare: None,
@@ -114,8 +104,8 @@ pub const GOAT: Animal = Animal {
     tamed_by: None,
     shy: false,
     follow_parent: 1.25,
-    feeds: &["minecraft:wheat"],
-    food: &["minecraft:wheat"],
+    feeds: &["#minecraft:goat_food"],
+    food: &["#minecraft:goat_food"],
     grazes: false,
     lays: false,
     hare: None,
@@ -142,13 +132,8 @@ pub const PIG: Animal = Animal {
     shy: false,
     curls: false,
     follow_parent: 1.1,
-    feeds: &["minecraft:carrot", "minecraft:potato", "minecraft:beetroot"],
-    food: &[
-        "minecraft:carrot",
-        "minecraft:potato",
-        "minecraft:beetroot",
-        "minecraft:carrot_on_a_stick",
-    ],
+    feeds: &["#minecraft:pig_food"],
+    food: &["#minecraft:pig_food", "minecraft:carrot_on_a_stick"],
     grazes: false,
     lays: false,
     hare: None,
@@ -187,13 +172,6 @@ pub const POLAR_BEAR: Animal = Animal {
     hive: false,
 };
 
-/// The items of the `rabbit_food` tag.
-const FOOD: &[&str] = &[
-    "minecraft:carrot",
-    "minecraft:golden_carrot",
-    "minecraft:dandelion",
-];
-
 /// A rabbit. It hops, and runs from players who do not hold its food.
 pub const RABBIT: Animal = Animal {
     hostile: None,
@@ -203,8 +181,8 @@ pub const RABBIT: Animal = Animal {
     stroll: 0.6,
     tempt: 1.0,
     follow_parent: 1.0,
-    feeds: FOOD,
-    food: FOOD,
+    feeds: &["#minecraft:rabbit_food"],
+    food: &["#minecraft:rabbit_food"],
     lays: false,
     grazes: false,
     fights: None,
@@ -237,8 +215,8 @@ pub const SHEEP: Animal = Animal {
     shy: false,
     curls: false,
     follow_parent: 1.1,
-    feeds: &["minecraft:wheat"],
-    food: &["minecraft:wheat"],
+    feeds: &["#minecraft:sheep_food"],
+    food: &["#minecraft:sheep_food"],
     grazes: true,
     lays: false,
     hare: None,

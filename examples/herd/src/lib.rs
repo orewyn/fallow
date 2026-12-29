@@ -13,7 +13,7 @@ extern crate alloc;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use fallow_mobs::{Animal, BREEDING, Kind, PIG, spawn_lists};
+use fallow_mobs::{Animal, BREEDING, Foods, Kind, PIG, spawn_lists};
 use orewyn::chunks::mobs::{Breeding, MobRules, MobType};
 use orewyn::mob_provider::{Minds, spawns, types};
 // The handle of the contract, not the `WorldHandle` of the prelude.
@@ -29,7 +29,7 @@ const GOLD_PIG: Kind = Kind::Walks(Animal {
 /// What the instance is told of the gold pig: the rules of a pig, with another rule of
 /// breeding.
 fn gold_pig() -> MobType {
-    let pig = GOLD_PIG.mob_type("pig");
+    let pig = GOLD_PIG.mob_type("pig", &Foods::default());
     let breeding = Some(Breeding {
         growth: 1_200,
         ..BREEDING
@@ -76,7 +76,8 @@ impl Herd {
 
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         // The host sends the mobs of the types above only.
-        self.minds
-            .think(world, &mobs, |_, seed| Some(GOLD_PIG.mind(seed)))
+        self.minds.think(world, &mobs, |_, seed| {
+            Some(GOLD_PIG.mind(seed, &Foods::default()))
+        })
     }
 }
