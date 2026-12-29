@@ -51,6 +51,7 @@ mod world_gen;
 orewyn::export!(
     advancements::Advancements,
     archaeology::Archaeology,
+    commands::AdvancementCommand,
     commands::BossBarCommand,
     commands::AttributeCommand,
     commands::ClearCommand,

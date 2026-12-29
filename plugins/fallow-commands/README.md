@@ -14,6 +14,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | Plugin | Command |
 |---|---|
 | `fallow:commands/attribute` | `/attribute <target> <attribute> get\|base get\|set\|reset\|modifier add\|remove\|value get` |
+| `fallow:commands/advancement` | `/advancement grant\|revoke <players> only <advancement> [criterion]\|from\|through\|until <advancement>\|everything` |
 | `fallow:commands/bossbar` | `/bossbar add\|remove\|list\|set\|get` |
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
 | `fallow:commands/clone` | `/clone [from <dimension>] <begin> <end> [to <dimension>] <destination> [strict] [replace\|masked\|filtered <filter>] [force\|move\|normal]` |
@@ -125,6 +126,8 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/attribute` changes only `max_health`, `jump_strength` and `step_height` of a mob, the change of a mob lasts until it unloads, and the reset of a mob does not name the default.
 - `/attribute` holds a base value within the range of the attribute. A player with more than 20 maximum health joins with at most 20 health.
 - A read of `/attribute` sees a change from the next tick.
+- `/advancement` names one advancement by the title of vanilla's data, which the console shows as its translation key. Its refusals, and every message about one of a data pack or a plugin or one without a title, name it by its ID.
+
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
 - `/random reset` takes its arguments as free text, so the client does not complete them.
 - Loot tables of Orewyn do not draw from these sequences.
