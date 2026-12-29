@@ -13,3 +13,4 @@ mod rules;
 mod strays;
 mod trading;
 mod wolves;
+mod villagers;

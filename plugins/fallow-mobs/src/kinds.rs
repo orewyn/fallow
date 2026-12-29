@@ -11,7 +11,7 @@ use crate::animals::{
 };
 use crate::behaviour::{
     Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, SquidMind, Steed,
-    steed_mind,
+    Townsfolk, steed_mind,
 };
 use crate::foods::Foods;
 use crate::monsters::{CREEPER, CUBE, ZOMBIE};
@@ -38,6 +38,7 @@ const GOLEM_CLICKS: [&str; 8] = [
     "minecraft:diamond_axe",
     "minecraft:netherite_axe",
 ];
+const VILLAGER_HEALTH: f32 = 20.0;
 /// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
 /// works out those of the larger ones.
 const CUBE_HEALTH: f32 = 1.0;
@@ -73,11 +74,14 @@ pub enum Kind {
         /// It is a magma cube.
         magma: bool,
     },
+    /// A villager, which lives by the time of day. A [`Village`](crate::Village) gives it its
+    /// bed, its bell and the hour; a mind of its own only walks about and flees.
+    Villager,
 }
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 31] = [
+pub const KINDS: [(&str, Kind); 32] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
@@ -107,6 +111,7 @@ pub const KINDS: [(&str, Kind); 31] = [
     ("sniffer", Kind::Walks(SNIFFER)),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish { school: 8 }),
+    ("villager", Kind::Villager),
     ("wolf", Kind::Walks(WOLF)),
     ("zombie", Kind::Walks(ZOMBIE)),
 ];
@@ -135,6 +140,7 @@ impl Kind {
             Self::Rides(mount) => steed_mind(mount, seed),
             Self::Carries => Box::new(PorterMind::new(seed)),
             Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
+            Self::Villager => Box::new(Townsfolk::new(crate::village::DANGERS, seed)),
         }
     }
 
@@ -163,6 +169,7 @@ impl Kind {
                 Self::Fish { .. } | Self::Puffs => FISH_HEALTH,
                 Self::Flits => BAT_HEALTH,
                 Self::Carries => GOLEM_HEALTH,
+                Self::Villager => VILLAGER_HEALTH,
                 _ => SQUID_HEALTH,
             };
             return MobType {

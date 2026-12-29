@@ -12,6 +12,7 @@ mod collar;
 mod cube;
 mod curl;
 mod dig;
+mod day;
 mod fish;
 mod flee;
 mod flit;
@@ -48,12 +49,14 @@ mod swell;
 mod tempt;
 #[cfg(test)]
 mod tests;
+mod town;
 mod way;
 mod wild;
 
 pub use amphibian::{Amphibian, AmphibianMind, Notes};
 pub use collar::DYES;
 pub use cube::CubeMind;
+pub use day::Activity;
 pub use fish::FishMind;
 pub use flit::FlitMind;
 pub use gift::morning_gifts;
@@ -68,6 +71,7 @@ pub use squid::SquidMind;
 pub use wild::Wild;
 pub(crate) use steed::mind as steed_mind;
 pub use steed::{Steed, settle_mounts};
+pub use town::{Bed, DoorMove, Townsfolk};
 
 pub(crate) use body::distance_sq;
 use body::{Body, SEEN};

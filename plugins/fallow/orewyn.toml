@@ -118,6 +118,10 @@ request = [
 [plugin.events."orewyn:player/wake"]
 react = true
 
+# A villager that dies leaves its bed free.
+[plugin.events."orewyn:world/entity-death"]
+react = true
+
 # Whom the owners of pets hit, and who hits them.
 [plugin.events."orewyn:world/entity-damage"]
 react = true
@@ -137,9 +141,8 @@ read = ["host:player/profile", "host:player/position"]
 [plugin.blocks]
 "minecraft:bee_nest" = ["placing", "random-tick", "use"]
 "minecraft:beehive" = ["placing", "random-tick", "use"]
-
-[plugin.events."orewyn:world/entity-death"]
-react = true
+# A rung bell, which villagers hear.
+"minecraft:bell" = ["use"]
 
 [[plugin]]
 id = "fallow:mobs/armadillo"

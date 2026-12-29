@@ -68,12 +68,13 @@ mod rules;
 mod spawns;
 mod strays;
 mod trade;
+mod village;
 
 pub use animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, FOX, SNIFFER, DONKEY, HORSE, MULE,
 };
 pub use behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild, Schools, Clash, DYES, Foe, take_sides, Steed, settle_mounts,
+    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild, Schools, Clash, DYES, Foe, take_sides, Steed, settle_mounts, Activity, Bed, DoorMove, Townsfolk,
 };
 pub use kin::Kin;
 pub use foods::Foods;
@@ -85,3 +86,4 @@ pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};
+pub use village::Village;

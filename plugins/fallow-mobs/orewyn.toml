@@ -50,6 +50,8 @@ read = ["host:player/profile", "host:player/position"]
 [plugin.blocks]
 "minecraft:bee_nest" = ["placing", "random-tick", "use"]
 "minecraft:beehive" = ["placing", "random-tick", "use"]
+# A rung bell, which villagers hear.
+"minecraft:bell" = ["use"]
 
 [plugin.events."orewyn:player/wake"]
 react = true
@@ -64,6 +66,7 @@ react = true
 [plugin.events."orewyn:player/damage"]
 react = true
 
+# A villager that dies leaves its bed free.
 [[plugin]]
 id = "fallow:mobs/armadillo"
 version = "0.1.0"
