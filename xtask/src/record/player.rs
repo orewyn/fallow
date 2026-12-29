@@ -2,28 +2,23 @@
 //! client, on a thread that keeps reading, so that the server does not drop it while the
 //! game steps.
 
-use std::collections::BTreeMap;
 use std::net::SocketAddr;
-use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, anyhow, bail};
 use orewyn_testclient::protocol::generated::play::Clientbound;
-use orewyn_testclient::protocol::generated::play::clientbound::PlayerPosition;
-use orewyn_testclient::protocol::generated::play::serverbound::AcceptTeleportation;
-use orewyn_testclient::protocol::generated::types::{
-    BlockFace, ContainerInput, DataComponent, EntityDataValue, ItemStack,
-};
-use orewyn_testclient::protocol::{State, read_varint};
-use orewyn_testclient::{ClientError, TestClient};
 use serde_json::{Value, json};
 
 use super::items::Names;
+use client::client;
+use screen::Screen;
+
+mod client;
+mod screen;
+pub(super) mod steps;
 
 pub(super) const NAME: &str = "alice";
-/// How long the client reads between two looks for something to do.
-const READ: Duration = Duration::from_millis(50);
 
 enum Do {
     Use([i32; 3], i32),
@@ -40,70 +35,11 @@ pub(super) struct Player {
     sequence: i32,
 }
 
-/// What the client shows.
-#[derive(Default)]
-struct Screen {
-    open: Option<i32>,
-    /// The item, count and damage of each slot that holds something.
-    slots: Option<BTreeMap<usize, (i32, i32, i32)>>,
-    data: BTreeMap<i16, i16>,
-    level: i32,
-    /// The stacks of the item entities that appeared since the last look, by entity.
-    drops: BTreeMap<i32, (i32, i32)>,
-}
-
-impl Screen {
-    fn take(&mut self, packet: &Clientbound) {
-        match packet {
-            Clientbound::OpenScreen(s) => self.open = Some(s.container_id.0),
-            Clientbound::ContainerSetContent(c) if Some(c.container_id.0) == self.open => {
-                let slots = c.items.iter().enumerate();
-                self.slots = Some(slots.filter_map(|(i, s)| Some((i, stack(s)?))).collect());
-            }
-            Clientbound::ContainerSetSlot(c) if Some(c.container_id.0) == self.open => {
-                if let (Some(slots), Ok(slot)) = (&mut self.slots, usize::try_from(c.slot)) {
-                    match stack(&c.item) {
-                        Some(held) => slots.insert(slot, held),
-                        None => slots.remove(&slot),
-                    };
-                }
-            }
-            Clientbound::ContainerSetData(d) if Some(d.container_id.0) == self.open => {
-                self.data.insert(d.id, d.value);
-            }
-            Clientbound::SetExperience(e) => self.level = e.level.0,
-            Clientbound::SetEntityData(d) => {
-                let held = d.values.items().iter().find_map(|(_, v)| match v {
-                    EntityDataValue::ItemStack { value } => stack(value),
-                    _ => None,
-                });
-                if let Some((item, count, _)) = held {
-                    self.drops.insert(d.id.0, (item, count));
-                }
-            }
-            _ => {}
-        }
-    }
-}
-
-/// The item, count and damage of a stack.
-fn stack(wire: &ItemStack) -> Option<(i32, i32, i32)> {
-    let ItemStack::Stack {
-        count,
-        item,
-        components,
-    } = wire
-    else {
-        return None;
-    };
-    let damage = components.changes.added.iter().find_map(|c| match c {
-        DataComponent::Damage { value } => Some(value.0),
-        _ => None,
-    });
-    Some((item.0, count.0, damage.unwrap_or(0)))
-}
-
 impl Player {
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "xtask is no plugin, and the server's console blocks the other thread"
+    )]
     pub(super) fn join(address: SocketAddr) -> Result<Self> {
         let (send, orders) = channel();
         let (events, seen) = channel();
@@ -207,66 +143,4 @@ impl Drop for Player {
 fn slot(step: &Value) -> Result<i16> {
     let slot = step["slot"].as_i64().context("no slot")?;
     Ok(i16::try_from(slot)?)
-}
-
-async fn client(
-    address: SocketAddr,
-    orders: &Receiver<Do>,
-    events: &Sender<Clientbound>,
-    joined: &Sender<()>,
-) -> Result<()> {
-    let mut client = TestClient::connect(address).await?;
-    client.join_offline(NAME).await?;
-    // The frames are read back from the recording: the client's own reading of screens knows
-    // the window numbers of orewyn only.
-    client.record();
-    joined.send(())?;
-    loop {
-        match orders.try_recv() {
-            Ok(order) => obey(&mut client, order).await?,
-            Err(TryRecvError::Disconnected) => return Ok(()),
-            Err(TryRecvError::Empty) => {}
-        }
-        let pumped = client.pump_play(Instant::now() + READ).await?;
-        if pumped.closed {
-            bail!("vanilla disconnected the player: {:?}", pumped.reason);
-        }
-        for frame in client.take_recording() {
-            if frame.state != State::Play {
-                continue;
-            }
-            let mut body = frame.payload.as_slice();
-            let id = read_varint(&mut body)?;
-            let packet = Clientbound::decode(id, body)?;
-            if let Clientbound::PlayerPosition(to) = &packet {
-                accept(&mut client, to).await?;
-            }
-            // The recorder stops to listen when a case ends.
-            let _heard = events.send(packet);
-        }
-    }
-}
-
-/// Agrees to a teleport. Until then vanilla ignores what the player does.
-async fn accept(client: &mut TestClient, to: &PlayerPosition) -> Result<(), ClientError> {
-    let pos = &to.change.position;
-    client
-        .send_packet(&AcceptTeleportation {
-            id: to.id,
-            x: pos.x,
-            y: pos.y,
-            z: pos.z,
-            y_rot: to.change.y_rot,
-            x_rot: to.change.x_rot,
-        })
-        .await
-}
-
-async fn obey(client: &mut TestClient, order: Do) -> Result<(), ClientError> {
-    match order {
-        Do::Use(at, sequence) => client.use_item_on(at, BlockFace::Up, sequence).await,
-        Do::Click(window, slot) => client.click(window, slot, 0, ContainerInput::Pickup).await,
-        Do::Type(text) => client.type_in_menu(&text).await,
-        Do::Close(window) => client.close_window(window).await,
-    }
 }

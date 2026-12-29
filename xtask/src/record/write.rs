@@ -25,7 +25,7 @@ pub(super) fn recording(version: &str, command: &str, played: &Played) -> String
     } else {
         format!(",\n\"items\": [\n{}\n]", items.join(",\n"))
     };
-    let player = if played.player.is_empty() {
+    let looks_seen = if played.player.is_empty() {
         String::new()
     } else {
         let looks: Vec<String> = played.player.iter().map(|l| format!(" {l}")).collect();
@@ -34,7 +34,7 @@ pub(super) fn recording(version: &str, command: &str, played: &Played) -> String
     let effects = played.effects.as_ref();
     let effects = effects.map_or_else(String::new, |e| format!(",\n\"effects\": {}", json!(e)));
     format!(
-        "{{\n\"version\": {},\n\"command\": {},\n\"area\": {},\n\"steps\": [\n{}\n]{items}{player}{effects}\n}}\n",
+        "{{\n\"version\": {},\n\"command\": {},\n\"area\": {},\n\"steps\": [\n{}\n]{items}{looks_seen}{effects}\n}}\n",
         json!(version),
         json!(command),
         json!(played.area),

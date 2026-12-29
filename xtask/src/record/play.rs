@@ -3,12 +3,13 @@
 
 use std::collections::BTreeMap;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use serde_json::Value;
 
+use super::act::act;
 use super::containers::{Held, held};
 use super::items::Names;
-use super::player::{self, Player};
+use super::player::steps::{act_as, effects, join};
 use super::region::{Defaults, World};
 use super::server::Server;
 
@@ -117,53 +118,6 @@ pub(super) fn play(server: &mut Server, reports: &Reports, case: &Value) -> Resu
     })
 }
 
-/// Lets the player of a case in, where the tests put theirs.
-fn join(server: &mut Server, player: &Value) -> Result<Player> {
-    let joined = Player::join(server.address())?;
-    let mode = player["gamemode"].as_str().unwrap_or("survival");
-    let name = player::NAME;
-    server.run(&format!("gamemode {mode} {name}"))?;
-    // Ground to stand on, or vanilla takes the player for one that flies and kicks it.
-    server.run("setblock 0 63 -4 stone strict")?;
-    server.run(&format!("tp {name} 0.5 64 -3.5"))?;
-    if let Some(levels) = player["levels"].as_u64() {
-        server.run(&format!("experience add {name} {levels} levels"))?;
-    }
-    server.step(5)?;
-    Ok(joined)
-}
-
-/// One step of a case with a player. The server takes what the player sends while it steps.
-fn act_as(server: &mut Server, player: &mut Player, step: &Value) -> Result<()> {
-    let name = player::NAME;
-    match text(step, "do")? {
-        "give" => server.run(&format!("give {name} {}", text(step, "item")?))?,
-        "tp" => {
-            let [x, y, z] = world(position(step, "to")?);
-            let [x, z] = [x, z].map(|v| f64::from(v) + 0.5);
-            server.run(&format!("tp {name} {x} {y} {z}"))?;
-        }
-        "use" => bail!("a case with a player gives it the item and clicks the block with it"),
-        _ => {
-            if !player.act(step, || Ok(world(position(step, "at")?)))? {
-                return act(server, step);
-            }
-        }
-    }
-    server.step(5)
-}
-
-/// Which of `effects` the player has.
-fn effects(server: &mut Server, effects: Vec<String>) -> Result<Vec<String>> {
-    let name = player::NAME;
-    let said = server.ask(&format!("data get entity {name} active_effects"))?;
-    let said = said.join("\n");
-    Ok(effects
-        .into_iter()
-        .filter(|effect| said.contains(&format!("\"minecraft:{effect}\"")))
-        .collect())
-}
-
 /// The corners of what a case names, two blocks wider, down to the floor.
 fn area(blocks: &[Value], steps: &[Value]) -> Result<[Pos; 2]> {
     let mut named = Vec::new();
@@ -187,52 +141,6 @@ fn area(blocks: &[Value], steps: &[Value]) -> Result<[Pos; 2]> {
         [low[0] - 2, -1, low[2] - 2],
         [high[0] + 2, high[1] + 2, high[2] + 2],
     ])
-}
-
-fn act(server: &mut Server, step: &Value) -> Result<()> {
-    match text(step, "do")? {
-        "step" => server.step(step["ticks"].as_u64().context("no ticks")?),
-        "break" => {
-            let [x, y, z] = world(position(step, "at")?);
-            server.run(&format!("setblock {x} {y} {z} air destroy"))
-        }
-        "use" => use_item(server, step),
-        other => bail!("the recorder does not know the step {other}"),
-    }
-}
-
-/// A use on a face of a block, without a player: bone meal comes from a dispenser, and a block
-/// is set at the face.
-fn use_item(server: &mut Server, step: &Value) -> Result<()> {
-    let against = position(step, "against")?;
-    let face = text(step, "face")?;
-    let item = text(step, "item")?;
-    if item != "minecraft:bone_meal" {
-        let offset = match face {
-            "up" => [0, 1, 0],
-            "down" => [0, -1, 0],
-            "north" => [0, 0, -1],
-            "south" => [0, 0, 1],
-            "west" => [-1, 0, 0],
-            "east" => [1, 0, 0],
-            other => bail!("no face {other}"),
-        };
-        let [x, y, z] = world([0, 1, 2].map(|i| against[i] + offset[i]));
-        return server.run(&format!("setblock {x} {y} {z} {item}"));
-    }
-    let [x, y, z] = world(against);
-    // Beside the block, and powered from above, so that neither replaces what the case placed.
-    let (dispenser, power) = (x - 1, y + 1);
-    server.run(&format!(
-        "setblock {dispenser} {y} {z} dispenser[facing=east]\
-         {{Items:[{{Slot:0b,id:\"{item}\",count:1}}]}} strict"
-    ))?;
-    server.run(&format!("setblock {dispenser} {power} {z} redstone_block"))?;
-    server.step(8)?;
-    for y in [power, y] {
-        server.run(&format!("setblock {dispenser} {y} {z} air strict"))?;
-    }
-    Ok(())
 }
 
 /// What a few ticks with many random ticks each change, over many tries from the same start.
@@ -302,11 +210,11 @@ fn list<'a>(value: &'a Value, key: &str) -> Result<&'a [Value]> {
         .with_context(|| format!("no list {key}"))
 }
 
-fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str> {
+pub(super) fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str> {
     value[key].as_str().with_context(|| format!("no {key}"))
 }
 
-fn position(value: &Value, key: &str) -> Result<Pos> {
+pub(super) fn position(value: &Value, key: &str) -> Result<Pos> {
     let pos: Vec<i32> = serde_json::from_value(value[key].clone())?;
     pos.try_into()
         .ok()

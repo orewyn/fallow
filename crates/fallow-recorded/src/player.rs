@@ -98,13 +98,13 @@ fn shown(
         seen.filter(move |o| (from..=now).contains(&o.step))
             .map(|o| numbers(&o.value))
     };
-    let level = since("experience", 0).last().map_or(0, |n| n[0]);
+    let level = since("experience", 0).next_back().map_or(0, |n| n[0]);
     // Window 0 is the player's own inventory.
-    let screen = open.and_then(|open| since("inventory", open).filter(|n| n[0] != 0).last());
+    let screen = open.and_then(|open| since("inventory", open).rfind(|n| n[0] != 0));
     // The window, then slot, item, count and damage of each stack.
     let screen = screen.map(|screen| {
-        let stacks = screen.get(1..).unwrap_or_default().chunks_exact(4);
-        stacks.map(|s| [s[0], s[1], s[2], s[3]]).collect()
+        let stacks = screen.get(1..).unwrap_or_default().as_chunks::<4>().0;
+        stacks.to_vec()
     });
     let mut data = std::collections::BTreeMap::new();
     if let Some(open) = open {
