@@ -11,6 +11,11 @@ use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
 use orewyn::vanilla_data;
 
+/// The uses that a villager takes the held item of.
+#[path = "villager/held.rs"]
+mod held;
+use held::Taken;
+
 const ID: &str = "fallow:mobs/villager";
 /// The number of the trade screen: a player sees one at a time.
 const MENU: u32 = 1;
@@ -31,6 +36,8 @@ struct Used {
 #[orewyn::plugin(id = "fallow:mobs/villager")]
 #[derive(Default)]
 pub(crate) struct Villager {
+    /// The uses of a villager that takes the held item.
+    taken: Taken,
     /// The uses whose villager data is on its way.
     asked: Vec<(Ticket, Used)>,
     /// The trade screens that are open.
@@ -44,21 +51,6 @@ fn target(uuid: u128) -> String {
 /// How far from a villager a player can stand and still use it. A use out of reach is
 /// raised too.
 const REACH: f64 = 6.0;
-
-/// Whether the player holds what a villager takes before it trades: a name tag with a
-/// name, or a villager's spawn egg.
-///
-/// `ponytail:` the last one of a stack is used up before the plugins hear of the use, so it
-/// opens the screen too. Upgrade path: note it when the use is decided, which holds every
-/// use of an entity back a tick.
-fn holds_other_use(ctx: &mut Ctx, player: PlayerHandle) -> Result<bool, Error> {
-    let held = slot::hotbar(ctx.held_slot(player)?);
-    Ok(ctx.inventory(player)?.iter().any(|(slot, item)| {
-        *slot == held
-            && (item.is("villager_spawn_egg")
-                || (item.is("name_tag") && item.get("minecraft:custom_name").is_some()))
-    }))
-}
 
 fn count(ctx: &mut Ctx, player: PlayerHandle, statistic: &str, amount: u16) {
     // Counting is off with the part of statistics, which is no fault of the trade.
@@ -167,6 +159,19 @@ impl Villager {
 
 #[orewyn::handlers(id = "fallow:mobs/villager")]
 impl Villager {
+    /// Looks at the held item while the player still has it. It cancels nothing.
+    #[orewyn::on("orewyn:player/interact-entity")]
+    fn using(
+        &mut self,
+        ctx: &mut Ctx,
+        e: &PlayerInteractEntity,
+    ) -> Decisions<PlayerInteractEntity> {
+        if let Err(why) = self.taken.note(ctx, e) {
+            ctx.warn(why.message());
+        }
+        Decisions::new()
+    }
+
     #[orewyn::react("orewyn:player/interact-entity")]
     fn used(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerInteractEntity>) -> Result<(), Error> {
         let HitTarget::Entity(villager) = &r.event.target else {
@@ -182,7 +187,7 @@ impl Villager {
                 let off = p - villager.position;
                 off.x * off.x + off.y * off.y + off.z * off.z > REACH * REACH
             })
-            || holds_other_use(ctx, player)?
+            || self.taken.has(r.event.seq)
         {
             return Ok(());
         }

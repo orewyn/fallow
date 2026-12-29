@@ -65,7 +65,6 @@ As in Orewyn:
 
 Not as in Orewyn:
 
-- The last name tag or villager spawn egg of a stack also opens the screen.
 - The level badge of a villager changes for a player who already sees it only when it comes into view again ([Orewyn#2415](https://github.com/orewyn/orewyn/issues/2415)).
 - The offers come from the vanilla data, not from a data pack.
 - An advancement of a data pack with a `villager_trade` trigger is not given ([Orewyn#2408](https://github.com/orewyn/orewyn/issues/2408)).
