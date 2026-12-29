@@ -90,6 +90,7 @@ pub(super) fn stalk(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
             pos: top,
             state: w.get(top),
             trees: cx.trees,
+            nest: cx.nest,
         };
         let over = Side::Up.from(top);
         if height >= 16 || w.prop(next.state, "stage") == "1" || !next.empty(over) {
