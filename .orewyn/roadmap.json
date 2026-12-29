@@ -25,7 +25,8 @@
         { "title": "Loot in structure chests", "status": "built" },
         { "title": "Double chests in woodland mansions", "status": "open" },
         { "title": "/locate by structure tag", "status": "built" },
-        { "title": "Loot in the same slots as vanilla", "status": "open" }
+        { "title": "Loot in the same slots as vanilla", "status": "built" },
+        { "title": "Treasure maps from structure chests", "status": "open" }
       ]
     },
     {

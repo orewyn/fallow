@@ -1145,9 +1145,7 @@ dependencies = [
 name = "fallow-loot"
 version = "0.0.1"
 dependencies = [
- "fallow-nbt",
  "orewyn-sdk",
- "serde_json",
 ]
 
 [[package]]
