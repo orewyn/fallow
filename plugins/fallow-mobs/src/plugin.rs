@@ -11,7 +11,7 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists,
+    AXOLOTL, AmphibianMind, EVERY, Kind, Sights, Strays, mob_types, morning_gifts, spawn_lists,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -25,6 +25,8 @@ use orewyn::world::host::types::handles::WorldHandle as Handle;
 /// What the axolotls ask of the instance.
 #[path = "plugin/axolotls.rs"]
 mod axolotls;
+#[path = "plugin/sights.rs"]
+mod sights;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -48,6 +50,7 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     strays: Strays,
+    sights: Sights,
     axolotls: Axolotls,
 }
 
@@ -177,7 +180,7 @@ impl Mobs {
 
     fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
-        call_packs(&mut batch);
+        sights::before_minds(&mut self.sights, world, &mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let swimmers = &mut self.axolotls;
