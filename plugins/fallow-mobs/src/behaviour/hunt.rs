@@ -7,8 +7,8 @@
 
 use alloc::vec::Vec;
 
+use super::block_of;
 use orewyn::chunks::mobs::{MobPlayer, MobSenses, MobTarget, MobWorld};
-use orewyn::mobs::block_of;
 
 use super::body::distance_sq;
 use super::grudge::may_go_for;

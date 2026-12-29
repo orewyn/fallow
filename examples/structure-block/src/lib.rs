@@ -8,8 +8,8 @@ extern crate alloc;
 use alloc::vec;
 
 use orewyn::blocks::BlockEntity;
-use orewyn::chunks::tag::binary;
 use orewyn::chunks::{Compound, Tag};
+use orewyn::nbt;
 use orewyn::prelude::*;
 
 /// The plugin of the example.
@@ -34,7 +34,7 @@ impl Saving {
         let at: [i32; 3] = pos.into();
         let entity = BlockEntity {
             at: at.into(),
-            nbt: binary::write(&settings(name)),
+            nbt: nbt::write_unnamed(&settings(name)),
         };
         ctx.build(world, vec![(at, state)], vec![entity], true)?;
         cmd.succeed(ctx, "Put down the structure block");

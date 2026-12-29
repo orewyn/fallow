@@ -6,10 +6,10 @@
 //! reaches about two thirds of the speed. Upgrade path: a velocity of `MobAction`, as jets have.
 //! It takes off without a sound. Upgrade path: the level event 1025 from a mind.
 
+use super::block_of;
 use orewyn::chunks::mobs::{MobAction, MobLooks, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 
 use super::body::distance_sq;
 

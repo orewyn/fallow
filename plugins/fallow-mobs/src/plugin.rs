@@ -8,7 +8,7 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
-use fallow_mobs::hives::{Hives, harvest, harvest_from_dispenser};
+use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists};
 use orewyn::blocks::{BlockUse, DispenseCost, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -20,6 +20,8 @@ use orewyn::prelude::*;
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
 /// The trade of villagers.
+#[path = "plugin/dispense.rs"]
+mod dispense;
 #[path = "plugin/villager.rs"]
 mod villager;
 pub(crate) use villager::Villager;
@@ -27,6 +29,7 @@ pub(crate) use villager::Villager;
 // The type that `provides` implements the contract on: `export!` defines it at the root of
 // the crate.
 use crate::__OrewynExports;
+use dispense::dispensed;
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:mobs")]
@@ -147,7 +150,7 @@ impl Mobs {
         if !self.keeps_hives {
             return None;
         }
-        harvest_from_dispenser(ctx, level, at, item).unwrap_or_else(|e| {
+        dispensed(ctx, level, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey for a dispenser: {e}"));
             None
         })

@@ -1,7 +1,6 @@
 //! Taking the honey of a full hive.
 
 use fallow_nearby::hear;
-use orewyn::blocks::{DispenseCost, Level};
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
@@ -67,8 +66,17 @@ pub fn harvest(
     Ok(true)
 }
 
-/// A dispenser that faces the block at `at` gives out `item`: shears cut the combs out of a
-/// full hive, a glass bottle takes its honey. `None` when it is neither, and the dispenser
+/// What a dispenser's harvest does to the hive and to its item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Dispensed {
+    /// The state of the hive without its honey, which the caller sets.
+    pub emptied: BlockState,
+    /// The item that the dispenser's item becomes; `None` for shears, which lose 1 durability.
+    pub becomes: Option<&'static str>,
+}
+
+/// A dispenser that faces the block `state` at `at` gives out `item`: shears cut the combs out
+/// of a full hive, a glass bottle takes its honey. `None` when it is neither, and the dispenser
 /// goes on as for any block.
 ///
 /// # Errors
@@ -76,30 +84,26 @@ pub fn harvest(
 /// When the host refuses a read or a change.
 pub fn harvest_from_dispenser(
     ctx: &mut Ctx,
-    level: &mut Level<'_>,
+    world: WorldHandle,
     at: BlockPos,
+    state: BlockState,
     item: &str,
-) -> Result<Option<DispenseCost>, Error> {
+) -> Result<Option<Dispensed>, Error> {
     let Some(tool) = Kind::of(item) else {
-        return Ok(None);
-    };
-    let Some(state) = level.get(at) else {
         return Ok(None);
     };
     let Some(emptied) = emptied(ctx, state)? else {
         return Ok(None);
     };
-    level.set(at, emptied)?;
-    let world = level.world();
-    let cost = match tool {
+    let becomes = match tool {
         Kind::Shears => {
             drop_combs(ctx, world, centre(at))?;
-            DispenseCost::Damage(1)
+            None
         }
-        Kind::Bottle => DispenseCost::Becomes("minecraft:honey_bottle".into()),
+        Kind::Bottle => Some("minecraft:honey_bottle"),
     };
     sound(ctx, world, at, tool)?;
-    Ok(Some(cost))
+    Ok(Some(Dispensed { emptied, becomes }))
 }
 
 /// What takes the honey.

@@ -5,7 +5,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use fallow_nbt::to_json;
-use orewyn::nbt::Tag;
+use orewyn::nbt::{Compound, Tag};
 use serde_json::Value;
 
 /// One of the two settings of a spawner: the normal or the ominous one.
@@ -163,11 +163,8 @@ impl FullConfig {
     /// Reads the config keys of a block entity. `file` gives the bytes of a
     /// file of the vanilla data, for a config that is named by its ID.
     #[must_use]
-    pub fn of_entity(
-        entity: &[(String, Tag)],
-        mut file: impl FnMut(&str) -> Option<Vec<u8>>,
-    ) -> Self {
-        let entity = to_json(&Tag::Compound(entity.to_vec()));
+    pub fn of_entity(entity: &Compound, mut file: impl FnMut(&str) -> Option<Vec<u8>>) -> Self {
+        let entity = to_json(&Tag::Compound(entity.clone()));
         Self::read(&entity, |id| {
             let (namespace, path) = id.split_once(':').unwrap_or(("minecraft", id));
             let path = ["data/", namespace, "/trial_spawner/", path, ".json"].concat();

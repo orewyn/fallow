@@ -1,10 +1,9 @@
 //! A structure file as the JSON in which the vanilla data keeps its templates: plain,
 //! but each value of the data of a block or an entity names its NBT type.
 
-use alloc::string::String;
 use alloc::vec::Vec;
 
-use orewyn::nbt::Tag;
+use orewyn::nbt::{Compound, Tag};
 use serde_json::{Map, Value};
 
 /// The template of the root compound of a structure file.
@@ -23,7 +22,7 @@ pub(super) fn template(root: &Tag) -> Value {
     out
 }
 
-fn object(entries: &[(String, Tag)], value: fn(&Tag) -> Value) -> Value {
+fn object(entries: &Compound, value: fn(&Tag) -> Value) -> Value {
     let entries = entries.iter().map(|(k, v)| (k.clone(), value(v)));
     Value::Object(entries.collect::<Map<_, _>>())
 }
@@ -37,15 +36,15 @@ fn plain(tag: &Tag) -> Value {
         Tag::Float(v) => f64::from(*v).into(),
         Tag::Double(v) => (*v).into(),
         Tag::String(v) => v.as_str().into(),
-        Tag::Bytes(v) => v.iter().map(|b| b.cast_signed()).collect::<Vec<_>>().into(),
-        Tag::Ints(v) => v.as_slice().into(),
-        Tag::Longs(v) => v.as_slice().into(),
+        Tag::ByteArray(v) => v.as_slice().into(),
+        Tag::IntArray(v) => v.as_slice().into(),
+        Tag::LongArray(v) => v.as_slice().into(),
         Tag::List(v) => v.iter().map(plain).collect::<Vec<_>>().into(),
         Tag::Compound(entries) => object(entries, plain),
     }
 }
 
-/// The value under the name of its type, as [`orewyn::chunks::Tag::from_json`] reads it.
+/// The value under the name of its type, as [`orewyn::chunks::tag::from_json`] reads it.
 fn typed(tag: &Tag) -> Value {
     let (kind, value) = match tag {
         Tag::Byte(_) => ("byte", plain(tag)),
@@ -55,9 +54,9 @@ fn typed(tag: &Tag) -> Value {
         Tag::Float(_) => ("float", plain(tag)),
         Tag::Double(_) => ("double", plain(tag)),
         Tag::String(_) => ("string", plain(tag)),
-        Tag::Bytes(_) => ("byte_array", plain(tag)),
-        Tag::Ints(_) => ("int_array", plain(tag)),
-        Tag::Longs(_) => ("long_array", plain(tag)),
+        Tag::ByteArray(_) => ("byte_array", plain(tag)),
+        Tag::IntArray(_) => ("int_array", plain(tag)),
+        Tag::LongArray(_) => ("long_array", plain(tag)),
         Tag::List(v) => ("list", v.iter().map(typed).collect::<Vec<_>>().into()),
         Tag::Compound(entries) => ("compound", object(entries, typed)),
     };
@@ -74,14 +73,16 @@ mod tests {
 
     #[test]
     fn a_structure_file_is_plain_but_for_the_data_of_blocks() {
-        let entry = |name: &str, tag| (name.into(), tag);
-        let block = Tag::Compound(vec![
-            entry("state", Tag::Int(0)),
-            entry("nbt", Tag::Compound(vec![entry("Count", Tag::Byte(2))])),
-        ]);
-        let root = Tag::Compound(vec![
-            entry("size", Tag::List(vec![Tag::Int(1); 3])),
-            entry("blocks", Tag::List(vec![block])),
+        let compound = |entries: &[(&str, Tag)]| {
+            let entries = entries.iter().map(|(k, v)| ((*k).into(), v.clone()));
+            Tag::Compound(entries.collect())
+        };
+        let data = compound(&[("Count", Tag::Byte(2))]);
+        let block = compound(&[("state", Tag::Int(0)), ("nbt", data)]);
+        let size = [1, 1, 1].map(Tag::Int).into();
+        let root = compound(&[
+            ("size", Tag::List(size)),
+            ("blocks", Tag::List(vec![block])),
         ]);
         // Compared as values: the order of the keys depends on the features of `serde_json`.
         let expected = json!({
