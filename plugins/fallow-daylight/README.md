@@ -26,7 +26,7 @@ With each, turn off Orewyn's own, else both run:
 "vanilla:sleep" = false
 ```
 
-With `sleep`, the plugin claims the use of every bed and of the respawn anchor: it sets respawn points, charges anchors, blows up beds and anchors in the wrong dimension, lays players down at night, counts them as `players_sleeping_percentage` says, and skips to the morning.
+With `sleep`, the plugin claims the use of every bed and of the respawn anchor: it sets respawn points, charges anchors, blows up beds and anchors in the wrong dimension, lays players down at night unless a monster is near the bed (8 blocks across and 5 up or down; never for a player in creative mode), counts them as `players_sleeping_percentage` says, and skips to the morning.
 
 ## What Orewyn still does
 
@@ -34,7 +34,7 @@ The respawn itself and the charge it takes, getting up when a sleeper asks, is h
 
 ## Differences
 
-- Monsters near a bed do not keep a player awake: the SDK shows a plugin only its own mobs.
+- A zombified piglin never keeps a player awake: the SDK does not say whether it is angry.
 - A bed is in reach as far as a player can click.
 - Only players who entered a world since the plugin started hear an anchor.
 - Each tick raises `orewyn:world/settings-changed`.
