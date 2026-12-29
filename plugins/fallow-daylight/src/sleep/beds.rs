@@ -3,7 +3,7 @@
 use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
-use super::{Sleep, report, say};
+use super::{Sleep, monsters, report, say};
 
 /// The most charges an anchor holds.
 const FULL: u8 = 4;
@@ -118,10 +118,13 @@ impl Sleep {
         if !name.starts_with("minecraft:straw_bed") {
             self.point(ctx, player, world, head)?;
         }
-        if dark(ctx, world)? {
-            ctx.sleep(player, head)?;
-        } else {
+        if !dark(ctx, world)? {
             say(ctx, player, "block.minecraft.bed.no_sleep");
+        } else if ctx.game_mode(player)? != GameMode::Creative && monsters::near(ctx, world, head)?
+        {
+            say(ctx, player, "block.minecraft.bed.not_safe");
+        } else {
+            ctx.sleep(player, head)?;
         }
         Ok(())
     }
