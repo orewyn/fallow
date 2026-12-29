@@ -143,7 +143,7 @@ impl VanillaGenerator {
         Ok(out)
     }
 
-    /// Updates the blocks that decoration marked in `chunk`, and gives it its final
+    /// Updates the blocks that generation marked in `chunk`, and gives it its final
     /// heightmaps, block entities, entities and structure data.
     pub(super) fn finish_step(
         &self,

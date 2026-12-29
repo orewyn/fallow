@@ -15,6 +15,7 @@ use super::shapes;
 use super::{Block, Template};
 use crate::features::feature::Ctx;
 use crate::features::predicate::Dir;
+use crate::features::promote::speleothem;
 use crate::features::registry::{State, flag};
 use crate::features::survive::water_source;
 use crate::random::{LegacyRandom, RandomSource};
@@ -216,7 +217,7 @@ fn update_shapes(ctx: &mut Ctx, placed: &[[i32; 3]]) {
         let next = if registry.name(state) == "minecraft:potent_sulfur" {
             shapes::geyser(ctx.region, pos, state)
         } else if registry.has_property(state, "thickness") {
-            shapes::spike(ctx.region, pos, state)
+            speleothem::thickness(ctx.region, pos, state)
         } else {
             continue;
         };
