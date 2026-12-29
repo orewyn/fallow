@@ -1,6 +1,6 @@
 //! One animal from tick to tick: its goals, the path that it walks and where its head points.
 
-use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
+use orewyn::chunks::mobs::{ClickAnswer, MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
@@ -8,6 +8,7 @@ use orewyn::mobs::goals::is_full_tick;
 use super::anger::Jaws;
 use super::body::distance_sq;
 use super::breach::Breach;
+use super::collar::Collar;
 use super::curl::Curling;
 use super::goal_set::Goals;
 use super::grudge::Grudge;
@@ -43,6 +44,8 @@ pub struct Mind {
     /// The hops of one that hops.
     hop: Option<Hop>,
     head: Head,
+    /// The collar of one that wears one.
+    collar: Option<Collar>,
     jaws: Jaws,
     /// Whom one that fights back is angry at.
     grudge: Option<Grudge>,
@@ -173,7 +176,11 @@ impl MobMind for Mind {
         }
         let door = self.breach.tick(&senses, world, yaw, walks);
         let target = self.target(&senses, world);
-        let looks = self.rear();
+        let mut looks = self.rear();
+        let dyed = self.collar.as_mut().and_then(|c| c.dye(&senses));
+        if let Some(color) = dyed {
+            looks = looks.name("collar_color", color);
+        }
         let looks = self.doze(looks);
         MobAction {
             target,
@@ -193,6 +200,7 @@ impl MobMind for Mind {
             looks,
             take: self.body.woods.take,
             throw_item: self.body.woods.throw,
+            answer: dyed.map(|_| ClickAnswer::Use),
             ..MobAction::facing(yaw)
         }
     }

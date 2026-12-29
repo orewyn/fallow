@@ -10,3 +10,4 @@ mod monsters;
 mod rules;
 mod strays;
 mod trading;
+mod wolves;

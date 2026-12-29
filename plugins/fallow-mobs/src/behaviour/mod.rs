@@ -8,6 +8,7 @@ mod anger;
 mod body;
 mod breach;
 mod breed;
+mod collar;
 mod cube;
 mod curl;
 mod dig;
@@ -37,6 +38,7 @@ mod panic;
 mod pollinate;
 mod puff;
 mod school;
+mod side;
 mod sit;
 mod squid;
 mod stroll;
@@ -48,6 +50,7 @@ mod way;
 mod wild;
 
 pub use amphibian::{Amphibian, AmphibianMind, Notes};
+pub use collar::DYES;
 pub use cube::CubeMind;
 pub use fish::FishMind;
 pub use flit::FlitMind;
@@ -57,6 +60,7 @@ pub use hostile::Hostile;
 pub use mind::Mind;
 pub use pack::call_packs;
 pub use school::Schools;
+pub use side::{Clash, Foe, take_sides};
 pub use squid::SquidMind;
 pub use wild::Wild;
 
@@ -131,6 +135,10 @@ pub struct Hare {
 
 /// What tames a mob, and what a tamed one does.
 #[derive(Debug, Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent facts, not a state"
+)]
 pub struct Tames {
     /// The items and `#` item tags, any of which tames it.
     pub items: &'static [&'static str],
@@ -138,6 +146,10 @@ pub struct Tames {
     pub trusts: bool,
     /// It brings its owner a gift when they wake in the morning.
     pub gifts: bool,
+    /// Only tamed ones breed.
+    pub breeds_tamed: bool,
+    /// Its owner dyes its collar.
+    pub collar: bool,
 }
 
 impl Tames {
@@ -148,6 +160,8 @@ impl Tames {
             items,
             trusts: false,
             gifts: false,
+            breeds_tamed: false,
+            collar: false,
         }
     }
 }

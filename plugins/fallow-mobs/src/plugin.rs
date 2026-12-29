@@ -12,7 +12,7 @@ use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
     AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Schools, Strays, call_packs, mob_types,
-    morning_gifts, scent, spawn_lists,
+    morning_gifts, scent, spawn_lists, take_sides,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -33,6 +33,11 @@ mod pufferfish;
 /// What a mob that digs does with the blocks, and the drop of an egg.
 #[path = "plugin/burrow.rs"]
 mod burrow;
+/// The foes of the owners of pets.
+#[path = "plugin/sides.rs"]
+mod sides;
+use sides::Sides;
+
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -55,6 +60,8 @@ pub(crate) struct Mobs {
     foods: Foods,
     /// The beds that players got up from in the morning, until a batch has them.
     woken: Vec<[i32; 3]>,
+    /// The hits of and on players since the last batch.
+    sides: Sides,
     /// Counts the mornings' gifts apart.
     calls: u64,
     hives: Hives,
@@ -89,6 +96,16 @@ impl Mobs {
     #[orewyn::react("orewyn:world/entity-death")]
     fn died(&mut self, ctx: &mut Ctx, event: &Reaction<EntityDeath>) {
         axolotls::killed(ctx, &mut self.axolotls, event.event);
+    }
+
+    #[orewyn::react("orewyn:world/entity-damage")]
+    fn hit_a_mob(&mut self, ctx: &mut Ctx, hit: &Reaction<EntityDamage>) {
+        self.sides.hit_a_mob(ctx, hit.event);
+    }
+
+    #[orewyn::react("orewyn:player/damage")]
+    fn hit_a_player(&mut self, ctx: &mut Ctx, hit: &Reaction<PlayerDamage>) {
+        self.sides.hit_a_player(ctx, hit.event);
     }
 
     #[orewyn::start]
@@ -212,6 +229,7 @@ impl Mobs {
         call_packs(&mut batch);
         self.foxes.before(world, &mut batch);
         self.schools.lead(&mut batch);
+        take_sides(&mut batch, &self.sides.take());
         self.calls = self.calls.wrapping_add(1);
         let found = burrow::world(ctx, world);
         if let Ok(at) = found {

@@ -51,7 +51,8 @@ pub(super) fn of(animal: &Animal, food: Vec<String>) -> Goals {
         goals.add_boxed(3, Box::new(Attack { speed }));
     }
     let breed = animal.hare.map_or(1.0, |h| h.breed);
-    goals.add_boxed(3, Box::new(Breed::new(breed)));
+    let tamed_only = animal.tamed_by.is_some_and(|t| t.breeds_tamed);
+    goals.add_boxed(3, Box::new(Breed::new(breed, tamed_only)));
     let tempt = Tempt::new(food, animal.tempt);
     goals.add_boxed(4, Box::new(if animal.shy { tempt.wary() } else { tempt }));
     if animal.shy {

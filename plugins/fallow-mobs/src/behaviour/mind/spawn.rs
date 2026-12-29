@@ -4,6 +4,7 @@ use orewyn::chunks::ticks::TickRandom;
 
 use super::super::anger::Jaws;
 use super::super::breach::Breach;
+use super::super::collar::Collar;
 use super::super::curl::Curling;
 use super::super::goal_set;
 use super::super::grudge::Grudge;
@@ -42,6 +43,10 @@ impl Mind {
             curling: animal.curls.then(Curling::default),
             hop: animal.hare.map(|_| Hop::default()),
             head: Head::default(),
+            collar: animal
+                .tamed_by
+                .is_some_and(|t| t.collar)
+                .then(Collar::default),
             jaws: Jaws::new(animal.guards.is_some_and(|g| g.rears)),
             // One that hunts forgets who it cannot see, and not after a while.
             grudge: (animal.fights.filter(|_| hostile.is_none())).map(|_| Grudge::default()),

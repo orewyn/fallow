@@ -10,7 +10,7 @@ use crate::animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, SNIFFER,
 };
 use crate::behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind,
+    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, SquidMind,
 };
 use crate::foods::Foods;
 use crate::monsters::{CREEPER, CUBE, ZOMBIE};
@@ -166,6 +166,10 @@ impl Kind {
             bite: animal.fights.map(|f| f.damage),
             rules: rules::of(animal, name, foods),
             leashes: true,
+            clicks: match animal.tamed_by {
+                Some(t) if t.collar => DYES.map(|d| ["minecraft:", d, "_dye"].concat()).into(),
+                _ => Vec::new(),
+            },
             forages,
             wants,
             ..MobType::default()
