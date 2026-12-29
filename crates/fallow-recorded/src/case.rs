@@ -32,6 +32,12 @@ pub(crate) struct Case {
     pub(crate) containers: Vec<Pos>,
     /// The parts of vanilla survival that the instance runs without.
     pub(crate) without: Vec<String>,
+    /// The player of a case that only a player can play: its `gamemode` and `levels`.
+    pub(crate) player: Option<Value>,
+    /// The properties of the player's screen to compare. The others are random.
+    pub(crate) data: Vec<i64>,
+    /// The effects to look for at the end of the case.
+    pub(crate) effects: Vec<String>,
 }
 
 impl Case {
@@ -58,17 +64,23 @@ impl Case {
         let area = (low[0]..=high[0])
             .flat_map(|x| (low[1]..=high[1]).map(move |y| (x, y)))
             .flat_map(|(x, y)| (low[2]..=high[2]).map(move |z| [x, y, z]))
+            .filter(|at| {
+                let ignored = case["ignore"].as_array().into_iter().flatten();
+                !ignored.map(pos).any(|ignored| ignored == *at)
+            })
             .collect();
         let optional = |key: &str| case[key].as_array().into_iter().flatten();
+        let text = |value: &Value| value.as_str().unwrap().to_owned();
         Self {
             setup,
             steps,
             area,
             recording: recording.clone(),
             containers: optional("containers").map(pos).collect(),
-            without: optional("without")
-                .map(|p| p.as_str().unwrap().to_owned())
-                .collect(),
+            without: optional("without").map(text).collect(),
+            player: case.get("player").cloned(),
+            data: optional("data").filter_map(Value::as_i64).collect(),
+            effects: optional("effects").map(text).collect(),
         }
     }
 }

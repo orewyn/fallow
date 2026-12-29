@@ -3,8 +3,8 @@
 use super::{
     __OrewynExports, AXOLOTL, AmphibianMind, BlockPos, Box, Ctx, Egg, Error, Foods, Golems, Handle,
     Kind, MobAnswer, MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls,
-    bites_with_effects, block_of, burrow, call_packs, decode, encode, format, mob_types,
-    morning_gifts, read, scent, settle_mounts, spawn_lists, spawns, take_sides, types,
+    bites_with_effects, block_of, burrow, decode, encode, format, mob_types, morning_gifts, read,
+    scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
 };
 
 #[orewyn::provides("orewyn:mobs/api@0.1")]
@@ -34,7 +34,7 @@ impl Mobs {
 
     fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
-        call_packs(&mut batch);
+        sights::before_minds(&mut self.sights, world, &mut batch);
         self.foxes.before(world, &mut batch);
         self.schools.lead(&mut batch);
         take_sides(&mut batch, &self.sides.take());

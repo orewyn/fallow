@@ -175,7 +175,7 @@ impl MobMind for Mind {
             drive.speed *= self.baby_speed;
         }
         let door = self.breach.tick(&senses, world, yaw, walks);
-        let target = self.target(&senses, world);
+        let target = self.target(&senses);
         let mut looks = self.rear();
         let dyed = self.collar.as_mut().and_then(|c| c.dye(&senses));
         if let Some(color) = dyed {

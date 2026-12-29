@@ -82,8 +82,8 @@ pub use animals::{
 pub use behaviour::{
     Activity, Amphibian, AmphibianMind, Animal, Bed, Clash, CubeMind, DYES, DoorMove, Fights,
     FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Mind, Notes, Schools, Sentry, SentryMind,
-    SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives, bites_with_effects, call_packs,
-    morning_gifts, settle_mounts, take_sides,
+    Sights, SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives, bites_with_effects,
+    call_packs, morning_gifts, settle_mounts, take_sides,
 };
 pub use burrow::{Egg, Eggs, scent};
 pub use foods::Foods;

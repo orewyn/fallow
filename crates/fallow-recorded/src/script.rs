@@ -19,6 +19,26 @@ pub(crate) struct Look {
     pub(crate) screens: Vec<[u64; 2]>,
 }
 
+/// Puts the player of the case where the recorder's stood.
+pub(crate) fn enter(script: &mut Script, case: &Case) {
+    let player = case.player.as_ref();
+    let mode = player.map_or("creative", |p| p["gamemode"].as_str().unwrap_or("survival"));
+    script.console(&format!("gamemode {mode} {PLAYER}"));
+    script.console(&format!("tp {PLAYER} 0.5 64 -3.5"));
+    if let Some(levels) = player.and_then(|p| p["levels"].as_u64()) {
+        script.console(&format!("experience add {PLAYER} {levels} levels"));
+    }
+}
+
+/// Takes each effect of the case from the player, which tells it whether it had it.
+pub(crate) fn clear_effects(script: &mut Script, case: &Case) {
+    for effect in &case.effects {
+        let line = format!("effect clear {PLAYER} {effect}");
+        script.add(|s, step| s.at(step, PLAYER, Action::Command(line)));
+        script.wait(SETTLE);
+    }
+}
+
 /// A scenario and the step that the next action goes into.
 pub(crate) struct Script {
     pub(crate) scenario: Option<Scenario>,
@@ -26,7 +46,7 @@ pub(crate) struct Script {
 }
 
 impl Script {
-    fn add(&mut self, change: impl FnOnce(Scenario, u64) -> Scenario) {
+    pub(crate) fn add(&mut self, change: impl FnOnce(Scenario, u64) -> Scenario) {
         let step = self.step;
         self.scenario = self.scenario.take().map(|s| change(s, step));
     }
@@ -80,6 +100,28 @@ impl Script {
                 let [x, y, z] = world(pos(&action["at"]));
                 self.add(|s, step| s.at(step, PLAYER, Action::StartDig(x, y, z)));
             }
+            "give" => {
+                let item = action["item"].as_str().unwrap();
+                self.console(&format!("give {PLAYER} {item}"));
+            }
+            "tp" => {
+                let [x, y, z] = world(pos(&action["to"]));
+                let [x, z] = [x, z].map(|v| f64::from(v) + 0.5);
+                self.console(&format!("tp {PLAYER} {x} {y} {z}"));
+            }
+            "interact" => {
+                let [x, y, z] = world(pos(&action["at"]));
+                self.add(|s, step| s.at(step, PLAYER, Action::Use(x, y, z, Face::Up)));
+            }
+            "click" => {
+                let slot = i16::try_from(number("slot")).unwrap();
+                self.add(|s, step| s.at(step, PLAYER, Action::ClickMenu(slot)));
+            }
+            "type" => {
+                let text = action["text"].as_str().unwrap().to_owned();
+                self.add(|s, step| s.at(step, PLAYER, Action::TypeInMenu(text)));
+            }
+            "close" => self.add(|s, step| s.at(step, PLAYER, Action::CloseMenu)),
             "use" => {
                 let item = action["item"].as_str().unwrap();
                 self.console(&format!("clear {PLAYER}"));
