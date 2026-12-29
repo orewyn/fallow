@@ -1,6 +1,6 @@
 //! The plugin on a real instance.
 //!
-//! A test instance cannot turn `vanilla:loot` off, so orewyn fills the chest
+//! A test instance cannot turn `vanilla:loot` off, so Orewyn fills the chest
 //! as it opens and the plugin writes over that. Both roll the same seed, but
 //! the plugin spreads it over other slots.
 

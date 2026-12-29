@@ -168,7 +168,7 @@ impl Sleep {
         if old.is_some_and(|p| p.block == block && Some(&p.world) == here) {
             return Ok(());
         }
-        // The player wakes up facing as they did here, level, as with orewyn's beds.
+        // The player wakes up facing as they did here, level, as with Orewyn's beds.
         let facing = Rotation::new(ctx.rotation(player)?.yaw, 0.0);
         ctx.set_respawn_point(player, world, block, facing, false)?;
         if ctx.dimension(world)? == "minecraft:the_nether" {

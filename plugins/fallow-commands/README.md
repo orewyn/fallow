@@ -1,13 +1,13 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-commands
 
-by orewyn
+by Orewyn
 
-The part `fallow-commands`: vanilla commands as plugins. Each command is a plugin of its own, `fallow:commands/<name>`, that takes the vanilla name, so a player types `/weather` as before and orewyn's own command answers again when the plugin is off. With the feature `library` it exports no plugin; other plugins call the same behaviour, as the crate docs show.
+The part `fallow-commands`: vanilla commands as plugins. Each command is a plugin of its own, `fallow:commands/<name>`, that takes the vanilla name, so a player types `/weather` as before and Orewyn's own command answers again when the plugin is off. With the feature `library` it exports no plugin; other plugins call the same behaviour, as the crate docs show.
 
 ## Commands
 
@@ -49,6 +49,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/teammsg` | `/teammsg`, `/tm <message>` |
 | `fallow:commands/teleport` | `/teleport`, `/tp` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
+| `fallow:commands/spreadplayers` | `/spreadplayers <center> <spreadDistance> <maxRange> [under <maxHeight>] <respectTeams> <targets>` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
 | `fallow:commands/spawnpoint` | `/spawnpoint [targets] [position] [rotation]` |
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
@@ -126,7 +127,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - A read of `/attribute` sees a change from the next tick.
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
 - `/random reset` takes its arguments as free text, so the client does not complete them.
-- Loot tables of orewyn do not draw from these sequences.
+- Loot tables of Orewyn do not draw from these sequences.
 - Numbers from no sequence come from the seed and the game time of a world, so someone who knows both can predict them.
 - `/random roll` by anything but a player says `Server`, and the console does not hear the roll of a player.
 - `/damage` answers before the hit lands, so it says "Applied" also when something else stops it: a game rule, a hit just before, or a target without health. It does not hurt an item or another thing without health.
@@ -136,30 +137,32 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/kill` and `/damage` name a mob by its type.
 
 - `/bossbar` does not suggest the IDs of the bars. The bars of an instance are limited to 32 KiB together, about 1,500 places for players on bars.
-- `/teleport` moves players only ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
+- `/spreadplayers` knows the heights of vanilla's dimensions only; another dimension counts as the overworld. It waits a few ticks for a chunk that is not loaded, which it generates, or for the rotation of an entity that is no player; `execute` and functions do not see its result then. After 90 ticks it gives up with vanilla's "Could not spread" message.
+
+- `/teleport` moves players only ([Orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
 
 - `/fillbiome` changes at most 32768 biomes in one command, also when `max_block_modifications` is higher. Its `#` filter reads the tags of vanilla's data, not those of a data pack. A position outside the world answers "That position is not loaded".
 
-- `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
+- `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([Orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
 
-- `/clone` takes the IDs of orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
-- `/clone` does not copy the block ticks that still wait, such as that of a repeater on its way ([orewyn#2086](https://github.com/orewyn/orewyn/issues/2086)). It writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
+- `/clone` takes the IDs of Orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
+- `/clone` does not copy the block ticks that still wait, such as that of a repeater on its way ([Orewyn#2086](https://github.com/orewyn/orewyn/issues/2086)). It writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
 
 - `/item` takes a slot name of vanilla, not a slot source of a data pack, and the ID of an item modifier, not one written out.
-- `/item` reaches the hotbar, inventory, hands and armor of a player, the hands and armor of a mob or armor stand, and the slots of a container block. It says that the target does not have the others: the ender chest, cursor and crafting grid, `armor.body`, `saddle`, the inventory of a villager or horse, and the slots of an item frame or a minecart ([orewyn#2425](https://github.com/orewyn/orewyn/issues/2425)).
-- `/item` reads the items of a mob a tick later, so the answer of a command that copies from a mob or changes one with `modify` goes to the player who typed it, and to the log instead of the console or RCON ([orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
+- `/item` reaches the hotbar, inventory, hands and armor of a player, the hands and armor of a mob or armor stand, and the slots of a container block. It says that the target does not have the others: the ender chest, cursor and crafting grid, `armor.body`, `saddle`, the inventory of a villager or horse, and the slots of an item frame or a minecart ([Orewyn#2425](https://github.com/orewyn/orewyn/issues/2425)).
+- `/item` reads the items of a mob a tick later, so the answer of a command that copies from a mob or changes one with `modify` goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
 
 - `/loot loot` and `/loot fish` take the ID of a table, not one written out, and the client does not complete the tool of `mine` and `fish`.
-- `/loot` does not know whether a mob burns, so a burning one drops raw meat. It reads a sheep, slime or magma cube a tick later, so the answer of `/loot ... kill` for one of them goes to the player who typed it, and to the log instead of the console or RCON ([orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)). The same holds for `mainhand` and `offhand` of a mob.
+- `/loot` does not know whether a mob burns, so a burning one drops raw meat. It reads a sheep, slime or magma cube a tick later, so the answer of `/loot ... kill` for one of them goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)). The same holds for `mainhand` and `offhand` of a mob.
 - `/loot ... mine` leaves out what a block entity holds, such as the contents of a shulker box.
 - `/loot` names a mob or block in its errors by its ID, and drops at the feet what a player given loot has no room for.
 
 - `/scoreboard` has no `playerKillCount`, `totalKillCount`, `food`, `air`, `armor`, `xp`, `level`, `teamkill` or `killedByTeam` criteria.
-- `/scoreboard` has no `numberformat`, `displayautoupdate` or `players display`: the instance has no call for them ([orewyn#2574](https://github.com/orewyn/orewyn/issues/2574)).
+- `/scoreboard` has no `numberformat`, `displayautoupdate` or `players display`: the instance has no call for them ([Orewyn#2574](https://github.com/orewyn/orewyn/issues/2574)).
 - An objective that a vanilla world brought does not count until it is added again.
-- A holder of `/scoreboard players` that is a selector has no spaces. With a selector other than `@s` and `@a`, the other operators do not hear of the command, and `execute store` and functions do not get its number ([orewyn#2575](https://github.com/orewyn/orewyn/issues/2575)).
+- A holder of `/scoreboard players` that is a selector has no spaces. With a selector other than `@s` and `@a`, the other operators do not hear of the command, and `execute store` and functions do not get its number ([Orewyn#2575](https://github.com/orewyn/orewyn/issues/2575)).
 - `/scoreboard` does not suggest objectives or holders. `/trigger` suggests the triggers that you can use.
 - `/scoreboard` reads scores as the last tick left them, plus what the same command plugin wrote in this tick. A `/trigger` in the same tick is not seen.
 
@@ -169,9 +172,9 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/place structure` lays a structure out on the terrain of the default preset, also in a world with another one.
 - `/place` sets blocks without telling their neighbours, and a large placement takes several ticks.
 
-- The instance does not save teams, so they are gone after it stops ([orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).
+- The instance does not save teams, so they are gone after it stops ([Orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).
 - `/team join` and `/team leave` take players who are online and entities, not other names.
-- `/team modify` has no `deathMessageVisibility`, and the client does not complete its options and values ([orewyn#2397](https://github.com/orewyn/orewyn/issues/2397)).
+- `/team modify` has no `deathMessageVisibility`, and the client does not complete its options and values ([Orewyn#2397](https://github.com/orewyn/orewyn/issues/2397)).
 - `/team list` and `/team empty` see a `join` or `leave` only from the next tick.
 
 - `/tick query` has no percentiles of the tick time.
@@ -183,10 +186,10 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/playsound` has no `min-volume`, and does not say when a player is too far to hear.
 
 - `/give` takes an item without components.
-- Taking points or levels with `/experience` leaves the total of points, which the death screen shows as the score, as it was ([orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
+- Taking points or levels with `/experience` leaves the total of points, which the death screen shows as the score, as it was ([Orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
 
-- `/experience` reads the bar as the last tick left it, so of two changes of levels or two takes in the same tick only the last counts ([orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
+- `/experience` reads the bar as the last tick left it, so of two changes of levels or two takes in the same tick only the last counts ([Orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
 
-- `/enchant` knows the enchantments, levels and tags of vanilla's data, not those of a data pack. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
+- `/enchant` knows the enchantments, levels and tags of vanilla's data, not those of a data pack. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
 
-- `/effect` and `/gamemode` act on players only, not on mobs ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).
+- `/effect` and `/gamemode` act on players only, not on mobs ([Orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).

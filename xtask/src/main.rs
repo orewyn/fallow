@@ -23,8 +23,8 @@ tasks:
                         the changed crates and plugins; --fast: no tests; --tests: only the
                         tests. Without --changed it is the full check, which
                         needs OREWYN_FULL_CHECK=1 (the thread that watches main). Installs the git hooks
-  merge <number>        squash merge a pull request, through the merge queue when main
-                        has one, unless main is failing
+  merge <number>        squash merge a pull request once its checks pass, unless main
+                        is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
   bench-world-gen [--server fallow,vanilla,paper,pumpkin] [--parity] [--accept-eula] [--seeds N]

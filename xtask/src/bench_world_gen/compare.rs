@@ -1,7 +1,6 @@
 //! `--parity`: the worlds of each seed compared, and the counts kept beside the samples.
 
 use std::fs;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -9,11 +8,12 @@ use serde_json::{Value, json};
 
 use super::options::Server;
 use super::parity::{self, Parity};
+use super::report;
 use crate::record::region::Defaults;
 use crate::record::version;
 use crate::sdk::sdk_checkout;
 
-/// The comparison of fallow with one other server.
+/// The comparison of Fallow with one other server.
 pub(super) struct Comparison {
     pub(super) server: Server,
     results: PathBuf,
@@ -57,10 +57,6 @@ impl Comparison {
             parity::compare(&world(Server::Fallow), &world(self.server), defaults, size)
                 .with_context(|| format!("seed {seed}, comparing with {}", self.server.name()))?;
         eprintln!("seed {seed} against {}: {parity}", self.server.name());
-        let mut file = fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(&self.results)?;
         let line = json!({
             "seed": seed,
             "blocks": parity.blocks,
@@ -69,7 +65,7 @@ impl Comparison {
             "biomes": parity.biomes,
             "same_biome": parity.same_biome,
         });
-        writeln!(file, "{line}")?;
+        report::append(&self.results, &line)?;
         self.done.push((seed, parity));
         Ok(())
     }
@@ -103,6 +99,5 @@ fn parse(line: &str) -> Result<(u64, Parity)> {
 /// The default block states of the version that the servers run.
 pub(super) fn defaults(root: &Path) -> Result<Defaults> {
     let sdk = sdk_checkout(root)?;
-    let report = format!("data/vanilla/{}/reports/blocks.json", version(&sdk)?);
-    Defaults::read(&sdk.join(report))
+    Defaults::read(&sdk, &version(&sdk)?)
 }

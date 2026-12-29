@@ -1,24 +1,24 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-redstone
 
-by orewyn
+by Orewyn
 
 The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, doors, trapdoors, fence gates and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
 
 ## Run the plugin
 
-The plugin claims the hooks of these blocks, so orewyn's rules do not run for them. It reads the vanilla data when it starts, so it needs raised limits.
+The plugin claims the hooks of these blocks, so Orewyn's rules do not run for them. It reads the vanilla data when it starts, so it needs raised limits.
 
 ```toml
 [plugins."fallow:redstone"]
 raise-limits = true
 ```
 
-## What orewyn still does
+## What Orewyn still does
 
 The plugin does not claim these yet:
 
@@ -29,7 +29,7 @@ The plugin does not claim these yet:
 - detector rails and minecarts: a cart raises no touch of a rail, and the plugin moves none;
 - tripwire, targets, lightning rods, daylight detectors, lecterns, shelves, jukeboxes, big dripleaf and redstone ore.
 
-Opening a door, trapdoor or gate by hand stays with orewyn too.
+Opening a door, trapdoor or gate by hand stays with Orewyn too.
 
 ## Differences
 
@@ -38,4 +38,4 @@ Opening a door, trapdoor or gate by hand stays with orewyn too.
 - The SDK counts no entities: a plate or a wooden button stays pressed while something touches it, a weighted plate gives 1, and arrows count as any entity.
 - The height of every world is that of the overworld.
 - What the plugin remembers, such as the output of a comparator, is lost on a reload.
-- The recorded vanilla cases of orewyn do not run against the plugin: the test harness of the SDK cannot run them.
+- The recorded vanilla cases of Orewyn do not run against the plugin: the test harness of the SDK cannot run them.
