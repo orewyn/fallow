@@ -30,8 +30,8 @@ fn write(path: &Path, text: &str) -> Result<()> {
 fn sdk(dir: &Path, extraction: &str) -> Result<PathBuf> {
     write(&dir.join("extract.rs"), extraction)?;
     write(
-        &dir.join("crates/orewyn-model/src/version.rs"),
-        "pub const VERSION_NAME: &str = \"1.0\";\n",
+        &dir.join("schema/java/version.toml"),
+        "name = \"1.0\"\n",
     )?;
     write(
         &dir.join("crates/orewyn-model/src/extraction.rs"),
