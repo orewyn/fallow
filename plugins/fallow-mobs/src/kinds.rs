@@ -10,7 +10,7 @@ use crate::animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, SNIFFER, DONKEY, HORSE, MULE,
 };
 use crate::behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, SquidMind, Steed,
+    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, SquidMind, Steed,
     steed_mind,
 };
 use crate::foods::Foods;
@@ -25,6 +25,19 @@ const MOUNT_PACE: (f64, f64) = (0.225, 0.7);
 const FISH_HEALTH: f32 = 3.0;
 const SQUID_HEALTH: f32 = 10.0;
 const BAT_HEALTH: f32 = 6.0;
+/// The `max_health` of a copper golem.
+const GOLEM_HEALTH: f32 = 12.0;
+/// What a click waxes or scrapes a copper golem with.
+const GOLEM_CLICKS: [&str; 8] = [
+    "minecraft:honeycomb",
+    "minecraft:wooden_axe",
+    "minecraft:stone_axe",
+    "minecraft:copper_axe",
+    "minecraft:iron_axe",
+    "minecraft:golden_axe",
+    "minecraft:diamond_axe",
+    "minecraft:netherite_axe",
+];
 /// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
 /// works out those of the larger ones.
 const CUBE_HEALTH: f32 = 1.0;
@@ -53,6 +66,8 @@ pub enum Kind {
     Amphibious(Amphibian),
     /// A horse, donkey or mule: an animal that is tamed by riding.
     Rides(Steed),
+    /// A copper golem, whose errands [`Porters`](crate::Porters) runs.
+    Carries,
     /// A slime, or a magma cube when `magma`.
     Cube {
         /// It is a magma cube.
@@ -62,7 +77,7 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 28] = [
+pub const KINDS: [(&str, Kind); 31] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
@@ -70,6 +85,7 @@ pub const KINDS: [(&str, Kind); 28] = [
     ("cat", Kind::Walks(CAT)),
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish { school: 8 }),
+    ("copper_golem", Kind::Carries),
     ("cow", Kind::Walks(COW)),
     ("creeper", Kind::Walks(CREEPER)),
     ("fox", Kind::Walks(FOX)),
@@ -117,6 +133,7 @@ impl Kind {
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
             Self::Rides(mount) => steed_mind(mount, seed),
+            Self::Carries => Box::new(PorterMind::new(seed)),
             Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
         }
     }
@@ -145,11 +162,17 @@ impl Kind {
             let health = match self {
                 Self::Fish { .. } | Self::Puffs => FISH_HEALTH,
                 Self::Flits => BAT_HEALTH,
+                Self::Carries => GOLEM_HEALTH,
                 _ => SQUID_HEALTH,
             };
             return MobType {
                 kind,
                 health: Some((health, health)),
+                leashes: matches!(self, Self::Carries),
+                clicks: match self {
+                    Self::Carries => GOLEM_CLICKS.map(ToString::to_string).to_vec(),
+                    _ => Vec::new(),
+                },
                 ..MobType::default()
             };
         };

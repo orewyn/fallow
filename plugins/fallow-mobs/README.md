@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. What each animal eats and follows is the item tag that vanilla uses, such as `#minecraft:cow_food`, so a data pack can add to it. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Unless it sits, it goes for what its owner hits and for a player who hits its owner, but not for a creeper, a ghast or another pet of its owner. Two tamed wolves that eat meat or fish have a pup of the same owner. Its owner dyes its collar. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). Cod and tropical fish swim in schools of up to 8 and salmon in schools of up to 5: a fish with no school gathers the fish near it, and they follow it while it is within 11 blocks. A pufferfish puffs up in two steps when a player or a mob that is no water animal comes within 2 blocks, stings and poisons whom it touches while puffed up, and calms down once it is alone. A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again. A horse, donkey or mule is [tamed by riding](#horses-donkeys-and-mules).
+The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. What each animal eats and follows is the item tag that vanilla uses, such as `#minecraft:cow_food`, so a data pack can add to it. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Unless it sits, it goes for what its owner hits and for a player who hits its owner, but not for a creeper, a ghast or another pet of its owner. Two tamed wolves that eat meat or fish have a pup of the same owner. Its owner dyes its collar. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). Cod and tropical fish swim in schools of up to 8 and salmon in schools of up to 5: a fish with no school gathers the fish near it, and they follow it while it is within 11 blocks. A pufferfish puffs up in two steps when a player or a mob that is no water animal comes within 2 blocks, stings and poisons whom it touches while puffed up, and calms down once it is alone. A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again. A horse, donkey or mule is [tamed by riding](#horses-donkeys-and-mules). The part `fallow-mobs`: what vanilla's animals, bats, bees, fish, squid, copper golems and first [monsters](#monsters) want, and how villagers trade.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. Orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -39,6 +39,16 @@ mobs = "fallow:mobs"
 ```
 
 A world that uses it cannot turn it off while it runs.
+
+## Copper golems
+
+A copper golem carries items from copper chests to chests and trapped chests, as in vanilla:
+
+- It takes up to 16 items of one kind from the nearest copper chest, within 32 blocks to each side and 8 up or down.
+- It puts them into a chest that is empty or holds the same item. It tries up to 10 chests, then rests.
+- It weathers, a honeycomb waxes it and an axe scrapes it. An oxidized golem can turn into a statue, which keeps its name.
+
+It does not find a new chest that nothing was ever put in: orewyn gives it no block entity yet ([orewyn#2610](https://github.com/orewyn/orewyn/issues/2610)).
 
 ## Hives
 
@@ -93,7 +103,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `squid`, `tropical_fish`, `wolf` and `zombie`.
+The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `squid`, `tropical_fish`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 
@@ -163,6 +173,8 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 - A wild horse fed a golden apple shows hearts, and has no foal.
 - A wild one does not rear, and no mount stands up on its hind legs.
 - Llamas, camels, skeleton and zombie horses stand still.
+- A copper golem does not open the lid of a chest, and golems do not wait for each other at one.
+- Lightning takes no weathering off a copper golem, an empty hand takes nothing from it, and an axe that scrapes it takes no damage.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need Orewyn.

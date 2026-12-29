@@ -11,8 +11,8 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Schools, Strays, call_packs, mob_types,
-    morning_gifts, scent, settle_mounts, spawn_lists, take_sides,
+    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Porters, Schools, Strays, call_packs,
+    mob_types, morning_gifts, scent, settle_mounts, spawn_lists, take_sides,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -66,6 +66,7 @@ pub(crate) struct Mobs {
     calls: u64,
     hives: Hives,
     eggs: Eggs,
+    golems: Porters,
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
@@ -158,6 +159,7 @@ impl Mobs {
 
     #[orewyn::on_world("orewyn:world/chunk-loaded")]
     fn chunk_loaded(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
+        self.golems.world(&event.world);
         let Some(chunk) = event.chunk.filter(|_| self.keeps_hives) else {
             return;
         };
@@ -167,6 +169,11 @@ impl Mobs {
         if let Err(e) = done {
             ctx.warn(format!("could not look for hives: {e}"));
         }
+    }
+
+    #[orewyn::data_read]
+    fn read(&mut self, _ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        self.golems.read(reply);
     }
 
     #[orewyn::placed]
@@ -240,6 +247,11 @@ impl Mobs {
         }
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let swimmers = &mut self.axolotls;
+        let orders = self.golems.think(ctx, world, &mut batch);
+        let orders = orders.unwrap_or_else(|e| {
+            ctx.warn(format!("could not run the golems: {e}"));
+            Vec::new()
+        });
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             if name != "axolotl" {
                 return Kind::of(name).map(|kind| kind.mind(seed, &self.foods));
@@ -256,6 +268,7 @@ impl Mobs {
         if let Err(e) = found.and_then(|at| burrow::drop_eggs(ctx, at, &eggs)) {
             ctx.warn(format!("could not drop an egg: {e}"));
         }
+        Porters::apply(orders, &mut chosen);
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
@@ -287,6 +300,7 @@ switches!(
     Cat = "fallow:mobs/cat",
     Chicken = "fallow:mobs/chicken",
     Cod = "fallow:mobs/cod",
+    CopperGolem = "fallow:mobs/copper_golem",
     Cow = "fallow:mobs/cow",
     Creeper = "fallow:mobs/creeper",
     Fox = "fallow:mobs/fox",

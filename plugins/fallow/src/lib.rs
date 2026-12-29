@@ -112,6 +112,7 @@ orewyn::export!(
     mobs::Cat,
     mobs::Chicken,
     mobs::Cod,
+    mobs::CopperGolem,
     mobs::Cow,
     mobs::Fox, mobs::Donkey,
     mobs::GlowSquid,

@@ -28,6 +28,7 @@ orewyn::export!(
     plugin::Cat,
     plugin::Chicken,
     plugin::Cod,
+    plugin::CopperGolem,
     plugin::Cow,
     plugin::Fox, plugin::Donkey,
     plugin::GlowSquid,
@@ -62,6 +63,7 @@ pub mod hives;
 mod kin;
 mod kinds;
 mod monsters;
+mod porters;
 mod rules;
 mod spawns;
 mod strays;
@@ -78,6 +80,7 @@ pub use foods::Foods;
 pub use burrow::{Egg, Eggs, scent};
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, ZOMBIE};
+pub use porters::{Order, Porters};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
