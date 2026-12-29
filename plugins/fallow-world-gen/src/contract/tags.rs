@@ -37,3 +37,30 @@ impl Generators {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fs::PathBuf;
+
+    #[test]
+    fn the_generators_ask_the_instance_for_the_block_tags() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
+        let mut generators = Generators {
+            root,
+            ..Generators::default()
+        };
+        // A tag that cannot be had fails the call, and nothing is kept.
+        let failed = generators.follow_tags(|_| Err("no tags".into()));
+        assert_eq!(failed, Err("no tags".to_string()));
+        assert!(generators.library.is_none());
+
+        let mut asked = Vec::new();
+        let followed = generators.follow_tags(|tag| {
+            asked.push(tag.to_string());
+            Ok(Vec::new())
+        });
+        assert_eq!(followed, Ok(()));
+        assert!(asked.contains(&"minecraft:replaceable_by_trees".to_string()));
+    }
+}
