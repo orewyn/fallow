@@ -30,6 +30,9 @@ const EQUINE: Animal = Animal {
     hare: None,
     guards: None,
     hostile: None,
+    digs: false,
+    egg: None,
+    wild: None,
 };
 
 /// A horse: each has its own speed and jump, wears horse armour and has a mule with a donkey.

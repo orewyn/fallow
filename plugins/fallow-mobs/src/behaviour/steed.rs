@@ -2,6 +2,7 @@
 //! until it gives in, has a speed, jump and health of its own, and breeds only when tamed.
 //! Around its [`Mind`] as an animal, this adds what only a mount does.
 
+use crate::foods::Foods;
 use alloc::boxed::Box;
 use alloc::string::ToString;
 use alloc::vec::Vec;
@@ -50,9 +51,10 @@ pub(crate) struct SteedMind {
 }
 
 impl SteedMind {
-    pub(crate) fn new(mount: Steed, seed: u64) -> Self {
+    pub(crate) fn new(mount: &Steed, seed: u64) -> Self {
+        let mount = *mount;
         Self {
-            mind: Mind::new(mount.animal, seed),
+            mind: Mind::new(mount.animal, seed, &Foods::default()),
             steed: mount,
             random: TickRandom::new(&[seed, u64::from(DECIDES_ONE_IN)]),
             temper: 0,
@@ -135,7 +137,7 @@ impl MobMind for SteedMind {
 }
 
 /// The mind of a new mount.
-pub(crate) fn mind(mount: Steed, seed: u64) -> Box<dyn MobMind> {
+pub(crate) fn mind(mount: &Steed, seed: u64) -> Box<dyn MobMind> {
     Box::new(SteedMind::new(mount, seed))
 }
 

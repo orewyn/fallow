@@ -26,7 +26,7 @@ pub(super) fn diggable(ctx: &mut Ctx, at: WorldHandle, places: &[[i32; 3]]) -> O
         .iter()
         .zip(blocks.as_chunks::<2>().0)
         .find(|(_, pair)| {
-            let mut name = |state: Option<BlockState>| {
+            let name = |state: Option<BlockState>| {
                 let full = ctx.block_state_name(state?).ok()?;
                 full.split('[').next().map(ToString::to_string)
             };

@@ -29,6 +29,7 @@ request = [
     "host:log/write",
     "host:loot/write",
     "host:nbt/read",
+    "host:nbt/write",
     "host:players/change",
     "host:players/read",
     "host:players/state",
@@ -62,6 +63,7 @@ request = [
     "host:data/write",
     "host:display/write",
     "host:entities/any",
+    "host:entities/read",
     "host:entities/write",
     "host:instance/manage",
     "host:instance/read",
@@ -104,6 +106,7 @@ request = [
     "host:data/write",
     "host:display/write",
     "host:entities/any",
+    "host:entities/read",
     "host:entities/write",
     "host:instance/manage",
     "host:instance/read",
@@ -112,6 +115,7 @@ request = [
     "host:log/write",
     "host:loot/write",
     "host:nbt/read",
+    "host:nbt/write",
     "host:players/change",
     "host:players/read",
     "host:players/state",
@@ -137,6 +141,7 @@ react = true
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -161,6 +166,7 @@ request = [
     "host:players/read",
     "host:players/state",
     "host:progress/read",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:scoreboard/read",
@@ -376,6 +382,7 @@ request = [
     "host:log/write",
     "host:loot/write",
     "host:nbt/read",
+    "host:nbt/write",
     "host:players/change",
     "host:players/read",
     "host:players/state",
@@ -551,6 +558,8 @@ request = [
     "host:players/change",
     "host:players/read",
     "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:scoreboard/read",
@@ -560,7 +569,6 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
-    "host:progress/read",
 ]
 
 [[plugin]]
@@ -569,15 +577,18 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
     "host:clients/read",
+    "host:commands/run",
     "host:data-packs/read",
     "host:data/read",
     "host:data/write",
     "host:display/write",
     "host:entities/any",
+    "host:entities/read",
     "host:entities/write",
     "host:instance/manage",
     "host:instance/read",
@@ -601,7 +612,6 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
-    "host:commands/run",
 ]
 
 [[plugin]]
@@ -1152,6 +1162,7 @@ request = [
     "host:log/write",
     "host:loot/write",
     "host:nbt/read",
+    "host:nbt/write",
     "host:players/change",
     "host:players/read",
     "host:players/state",
@@ -1166,7 +1177,6 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
-    "host:nbt/write",
 ]
 
 [[plugin]]
@@ -1195,6 +1205,7 @@ request = [
     "host:log/write",
     "host:loot/write",
     "host:nbt/read",
+    "host:nbt/write",
     "host:players/change",
     "host:players/read",
     "host:players/state",
@@ -1209,7 +1220,6 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/manage",
     "host:worlds/read",
-    "host:nbt/write",
 ]
 
 [[plugin]]
@@ -1716,6 +1726,7 @@ request = [
     "host:players/read",
     "host:players/state",
     "host:progress/read",
+    "host:progress/write",
     "host:registry/read",
     "host:schedule/timers",
     "host:scoreboard/read",
@@ -1733,6 +1744,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1752,6 +1764,7 @@ request = [
     "host:log/write",
     "host:loot/write",
     "host:nbt/read",
+    "host:nbt/write",
     "host:players/change",
     "host:players/read",
     "host:players/state",

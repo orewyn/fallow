@@ -2,16 +2,16 @@
 
 mod axolotls;
 mod cats;
-mod foxes;
 mod fish;
-mod golems;
+mod foxes;
 mod golems;
 mod hives;
 mod instance;
+mod iron_golems;
 mod monsters;
 mod mounts;
 mod rules;
 mod strays;
 mod trading;
-mod wolves;
 mod villagers;
+mod wolves;

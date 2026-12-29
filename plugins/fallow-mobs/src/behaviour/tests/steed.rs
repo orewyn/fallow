@@ -13,7 +13,7 @@ use crate::behaviour::steed::{SteedMind, heredity};
 /// The first tick on which the wild horse of `seed` gives in to its rider, and how often it
 /// threw them off before.
 fn breaks_in(seed: u64) -> (usize, usize) {
-    let mut mind = SteedMind::new(HORSE, seed);
+    let mut mind = SteedMind::new(&HORSE, seed);
     let mut floor = Floor::default();
     let mut throws = 0;
     for tick in 0..20_000 {
@@ -41,7 +41,7 @@ fn a_wild_horse_throws_its_rider_off_until_it_gives_in() {
 
 #[test]
 fn a_tamed_horse_throws_nobody() {
-    let mut mind = SteedMind::new(HORSE, 3);
+    let mut mind = SteedMind::new(&HORSE, 3);
     let mut floor = Floor::default();
     let ridden = MobSenses {
         riders: &[9],
@@ -55,7 +55,7 @@ fn a_tamed_horse_throws_nobody() {
 }
 
 fn first(steed_seed: u64, senses: &MobSenses<'_>) -> MobAttributes {
-    let mut mind = SteedMind::new(HORSE, steed_seed);
+    let mut mind = SteedMind::new(&HORSE, steed_seed);
     let action = mind.tick(*senses, &mut Floor::default());
     action.attributes.expect("its values")
 }
@@ -114,7 +114,7 @@ fn courts(kind: &str) -> Vec<MobAction> {
         feet: [1.5, 63.0, 0.5],
         in_love: true,
     }];
-    let mut mind = SteedMind::new(HORSE, 4);
+    let mut mind = SteedMind::new(&HORSE, 4);
     let mut floor = Floor::default();
     let senses = MobSenses {
         in_love: true,
@@ -140,7 +140,7 @@ fn a_horse_does_not_court_a_cow() {
 
 #[test]
 fn a_donkey_keeps_the_pace_of_its_kind() {
-    let mut mind = SteedMind::new(DONKEY, 1);
+    let mut mind = SteedMind::new(&DONKEY, 1);
 
     let action = mind.tick(alone(), &mut Floor::default());
 

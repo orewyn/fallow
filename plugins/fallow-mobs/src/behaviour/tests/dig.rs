@@ -10,6 +10,7 @@ fn finds(place: [i32; 3], ticks: usize) -> Vec<usize> {
             ..ANIMAL
         },
         7,
+        &Foods::default(),
     );
     let found = MobSurroundings {
         flower: Some(place),

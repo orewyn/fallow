@@ -1,5 +1,6 @@
 //! What a tamed mob does for its owner: whom it goes for, and the collar that they dye.
 
+use crate::Foods;
 use alloc::borrow::ToOwned;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -84,7 +85,7 @@ fn it_goes_for_a_mob_that_is_near_it_but_not_for_a_creeper() {
             ..alone()
         };
 
-        let action = Mind::new(WOLF, 7).tick(senses, &mut Floor::default());
+        let action = Mind::new(WOLF, 7, &Foods::default()).tick(senses, &mut Floor::default());
 
         assert_eq!(action.target == MobTarget::Entity(50), goes, "{kind}");
     }
@@ -107,7 +108,7 @@ fn its_owner_dyes_its_collar_and_nobody_else_does() {
         };
         mind.tick(senses, &mut Floor::default())
     };
-    let mut mind = Mind::new(WOLF, 7);
+    let mut mind = Mind::new(WOLF, 7, &Foods::default());
 
     assert_eq!(tick(&mut mind, Some(OTHER)).answer, None);
     let dyed = tick(&mut mind, Some(OWNER));
@@ -126,7 +127,7 @@ fn only_a_tamed_wolf_has_a_pup() {
         in_love: true,
     }];
     for tamed in [true, false] {
-        let mut mind = Mind::new(WOLF, 7);
+        let mut mind = Mind::new(WOLF, 7, &Foods::default());
         let mated = (0..200).any(|_| {
             let senses = MobSenses {
                 peers: &peers,

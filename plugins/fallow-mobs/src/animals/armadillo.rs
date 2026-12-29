@@ -16,8 +16,8 @@ pub const ARMADILLO: Animal = Animal {
     tamed_by: None,
     shy: false,
     follow_parent: 1.25,
-    feeds: &["minecraft:spider_eye"],
-    food: &["minecraft:spider_eye"],
+    feeds: &["#minecraft:armadillo_food"],
+    food: &["#minecraft:armadillo_food"],
     grazes: false,
     lays: true,
     digs: false,
@@ -25,4 +25,5 @@ pub const ARMADILLO: Animal = Animal {
     curls: true,
     hare: None,
     guards: None,
+    wild: None,
 };

@@ -1,23 +1,26 @@
 //! The mobs that the part runs, by their type names, and what each is.
 
 use alloc::boxed::Box;
-use alloc::string::{String, ToString};
+use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobMind, MobRules, MobType, Mount};
+use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, SNIFFER, DONKEY, HORSE, MULE,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
+    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
 };
 use crate::behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, Sentry, SentryMind,
-    SquidMind, Steed,
-    Townsfolk, steed_mind,
+    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, Sentry,
+    SentryMind, SquidMind, Steed, Townsfolk, steed_mind,
 };
 use crate::foods::Foods;
 use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
 use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
-use crate::rules::{self, BREEDING, SHEARED};
+use crate::rules::{self, SHEARED};
+
+mod list;
+mod shapes;
 
 /// The item that saddles a mount, and what a mount of no values of its own moves and jumps at.
 const SADDLE: &str = "minecraft:saddle";
@@ -40,7 +43,6 @@ const GOLEM_CLICKS: [&str; 8] = [
     "minecraft:diamond_axe",
     "minecraft:netherite_axe",
 ];
-const VILLAGER_HEALTH: f32 = 20.0;
 const VILLAGER_HEALTH: f32 = 20.0;
 /// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
 /// works out those of the larger ones.
@@ -84,45 +86,8 @@ pub enum Kind {
     Villager,
 }
 
-/// Every type that the part runs, without `minecraft:`. Each has the plugin ID
-/// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 35] = [
-    ("armadillo", Kind::Walks(ARMADILLO)),
-    ("axolotl", Kind::Amphibious(AXOLOTL)),
-    ("bat", Kind::Flits),
-    ("bee", Kind::Walks(BEE)),
-    ("cat", Kind::Walks(CAT)),
-    ("chicken", Kind::Walks(CHICKEN)),
-    ("cod", Kind::Fish { school: 8 }),
-    ("copper_golem", Kind::Carries),
-    ("cow", Kind::Walks(COW)),
-    ("creeper", Kind::Walks(CREEPER)),
-    ("fox", Kind::Walks(FOX)),
-    ("donkey", Kind::Rides(DONKEY)),
-    ("glow_squid", Kind::Squid),
-    ("goat", Kind::Walks(GOAT)),
-    ("horse", Kind::Rides(HORSE)),
-    ("husk", Kind::Walks(HUSK)),
-    ("iron_golem", Kind::Watches(&IRON_GOLEM)),
-    ("magma_cube", Kind::Cube { magma: true }),
-    ("mooshroom", Kind::Walks(MOOSHROOM)),
-    ("mule", Kind::Rides(MULE)),
-    ("ocelot", Kind::Walks(OCELOT)),
-    ("pig", Kind::Walks(PIG)),
-    ("polar_bear", Kind::Walks(POLAR_BEAR)),
-    ("pufferfish", Kind::Puffs),
-    ("rabbit", Kind::Walks(RABBIT)),
-    ("salmon", Kind::Fish { school: 5 }),
-    ("sheep", Kind::Walks(SHEEP)),
-    ("slime", Kind::Cube { magma: false }),
-    ("sniffer", Kind::Walks(SNIFFER)),
-    ("snow_golem", Kind::Watches(&SNOW_GOLEM)),
-    ("squid", Kind::Squid),
-    ("tropical_fish", Kind::Fish { school: 8 }),
-    ("villager", Kind::Villager),
-    ("wolf", Kind::Walks(WOLF)),
-    ("zombie", Kind::Walks(ZOMBIE)),
-];
+pub use list::KINDS;
+use shapes::{mount_type, swimmer, watcher};
 
 impl Kind {
     /// The kind of the type `name`; `None` for one that the part does not run.
@@ -145,7 +110,7 @@ impl Kind {
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
-            Self::Rides(mount) => steed_mind(mount, seed),
+            Self::Rides(mount) => steed_mind(&mount, seed),
             Self::Carries => Box::new(PorterMind::new(seed)),
             Self::Watches(&sentry) => Box::new(SentryMind::new(sentry, seed)),
             Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
@@ -162,7 +127,7 @@ impl Kind {
             return swimmer(amphibian, kind);
         }
         if let Self::Rides(mount) = self {
-            return mount_type(mount, name);
+            return mount_type(&mount, name);
         }
         if let Self::Cube { .. } = self {
             return MobType {
@@ -174,17 +139,7 @@ impl Kind {
             };
         }
         if let Self::Watches(sentry) = self {
-            return MobType {
-                health: sentry.body.health.map(|health| (health, health)),
-                rules: MobRules {
-                    shearing: rules::shearing(name),
-                    ..MobRules::default()
-                },
-                clicks: sentry.clicks.iter().map(ToString::to_string).collect(),
-                leashes: true,
-                kind,
-                ..MobType::default()
-            };
+            return watcher(sentry, name);
         }
         let Self::Walks(animal) = self else {
             let health = match self {
@@ -243,51 +198,6 @@ impl Kind {
     }
 }
 
-/// The [`MobType`] of an amphibian: it bites, breeds and is led.
-fn swimmer(amphibian: Amphibian, kind: String) -> MobType {
-    MobType {
-        kind,
-        eats: amphibian.food.iter().map(ToString::to_string).collect(),
-        health: Some((amphibian.health, amphibian.health)),
-        bite: Some(amphibian.damage),
-        rules: MobRules {
-            breeding: Some(BREEDING),
-            ..MobRules::default()
-        },
-        leashes: true,
-        ..MobType::default()
-    }
-}
-
-/// What a mob provider answers for the type `name` of a mount.
-fn mount_type(of: Steed, name: &str) -> MobType {
-    let (speed, jump) = of.pace.unwrap_or(MOUNT_PACE);
-    let strings = |items: &[&str]| items.iter().map(ToString::to_string).collect();
-    MobType {
-        kind: name.to_string(),
-        eats: strings(of.animal.feeds),
-        health: of.animal.health.map(|most| (most, most)),
-        rules: MobRules {
-            breeding: (!of.crosses.is_empty()).then_some(rules::BREEDING),
-            // A foal has no owner until a rider tames it.
-            wild_young: true,
-            ..MobRules::default()
-        },
-        leashes: true,
-        mount: Some(Mount {
-            seats: 1,
-            saddle: Some(SADDLE.to_string()),
-            speed,
-            jump,
-            breaks_in: true,
-            wears: strings(of.wears),
-            chest: of.chest,
-            ..Mount::default()
-        }),
-        ..MobType::default()
-    }
-}
-
 /// What a mob provider answers for `types`: each mob of [`KINDS`] that `is_on`, and the rule
 /// of what shears take from each other type that has one, whether or not its mind is on.
 #[must_use]
@@ -313,42 +223,4 @@ pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn found<'a>(types: &'a [MobType], kind: &str) -> &'a MobType {
-        types.iter().find(|t| t.kind == kind).expect("the type")
-    }
-
-    #[test]
-    fn a_bone_tames_a_wolf_once_in_three_and_a_mob_that_is_off_keeps_its_wool() {
-        let types = mob_types(|name| name == "wolf", &Foods::default());
-        let taming = found(&types, "wolf").rules.taming.as_ref().expect("taming");
-        assert_eq!(
-            (&*taming.items, taming.one_in),
-            (&["minecraft:bone".into()][..], 3)
-        );
-        let sheep = &found(&types, "sheep").rules;
-        assert!(sheep.shearing.is_some() && sheep.breeding.is_none());
-        assert!(types.iter().all(|t| t.rules.is_valid()));
-    }
-
-    #[test]
-    fn a_cow_eats_and_follows_what_a_pack_adds_to_its_food() {
-        let foods = Foods::read(|tag| {
-            let added = ["minecraft:wheat".into(), "pack:clover".into()];
-            Ok::<_, ()>(if tag == "minecraft:cow_food" {
-                added.into()
-            } else {
-                Vec::new()
-            })
-        })
-        .expect("the tags");
-        let types = mob_types(|name| name == "cow", &foods);
-        assert_eq!(
-            found(&types, "cow").eats,
-            ["minecraft:wheat", "pack:clover"]
-        );
-        assert_eq!(foods.items(COW.food), ["minecraft:wheat", "pack:clover"]);
-    }
-}
+mod tests;

@@ -67,8 +67,8 @@ orewyn::export!(
     plugin::WorldBorderCommand,
 );
 
-mod attribute;
 mod advancement;
+mod attribute;
 mod biomes;
 mod blocks;
 mod bossbar;
@@ -105,8 +105,8 @@ mod time;
 mod weather;
 mod worldborder;
 
-pub use attribute::{AttributeAnswer, AttributeRequest, AttributeStore, attribute};
 pub use advancement::{AdvancementAction, AdvancementScope, change_advancements, change_criterion};
+pub use attribute::{AttributeAnswer, AttributeRequest, AttributeStore, attribute};
 pub use biomes::{BiomeFill, fill_biome};
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};

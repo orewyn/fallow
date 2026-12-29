@@ -30,7 +30,8 @@ orewyn::export!(
     plugin::Cod,
     plugin::CopperGolem,
     plugin::Cow,
-    plugin::Fox, plugin::Donkey,
+    plugin::Fox,
+    plugin::Donkey,
     plugin::GlowSquid,
     plugin::Goat,
     plugin::Horse,
@@ -60,8 +61,8 @@ orewyn::export!(
 mod animals;
 pub mod axolotls;
 mod behaviour;
-mod foods;
 mod burrow;
+mod foods;
 mod golems;
 pub mod hives;
 mod kin;
@@ -75,15 +76,19 @@ mod trade;
 mod village;
 
 pub use animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, FOX, SNIFFER, DONKEY, HORSE, MULE,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
+    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
 };
 pub use behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild, Schools, Clash, DYES, Foe, take_sides, Steed, settle_mounts, Activity, Bed, DoorMove, Townsfolk, Gives, any_gives, bites_with_effects, Sentry, SentryMind, Strikes,
+    Activity, Amphibian, AmphibianMind, Animal, Bed, Clash, CubeMind, DYES, DoorMove, Fights,
+    FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Mind, Notes, Schools, Sentry, SentryMind,
+    SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives, bites_with_effects, call_packs,
+    morning_gifts, settle_mounts, take_sides,
 };
-pub use kin::Kin;
-pub use foods::Foods;
 pub use burrow::{Egg, Eggs, scent};
+pub use foods::Foods;
 pub use golems::{IRON_GOLEM, SNOW_GOLEM};
+pub use kin::Kin;
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, HUSK, ZOMBIE};
 pub use porters::{Order, Porters};

@@ -10,7 +10,6 @@ request = [
     "host:blocks/read",
     "host:display/write",
     "host:log/write",
-    "host:log/write",
     "host:loot/write",
     "host:players/change",
     "host:players/state",

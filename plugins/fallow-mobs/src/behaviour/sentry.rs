@@ -5,6 +5,7 @@
 //! among the 8 of other types nearest to it. Upgrade path: the villagers as a goal, and more
 //! mobs in `near` from orewyn.
 
+use crate::foods::Foods;
 use alloc::boxed::Box;
 
 use orewyn::chunks::mobs::{
@@ -135,7 +136,7 @@ impl SentryMind {
     #[must_use]
     pub fn new(sentry: Sentry, seed: u64) -> Self {
         Self {
-            walks: Box::new(Mind::new(sentry.body, seed)),
+            walks: Box::new(Mind::new(sentry.body, seed, &Foods::default())),
             sentry,
             watch: Watch::default(),
             random: TickRandom::new(&[seed, 1]),
