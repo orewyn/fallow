@@ -1,5 +1,6 @@
 //! An animal that lays: how long it waits, and that a baby does not lay.
 
+use crate::Foods;
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::MobSenses;
@@ -9,13 +10,15 @@ use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone};
 const HEN: Animal = Animal {
     hostile: None,
     lays: true,
+    digs: false,
+    egg: None,
     ..ANIMAL
 };
 
 /// The ticks of the first 40,000 in which `animal` lays.
 fn laid(animal: Animal, baby: bool) -> Vec<u32> {
     let mut floor = Floor::default();
-    let mut mind = Mind::new(animal, 7);
+    let mut mind = Mind::new(animal, 7, &Foods::default());
     (1..=40_000)
         .filter(|_| {
             let senses = MobSenses { baby, ..alone() };

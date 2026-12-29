@@ -1,5 +1,6 @@
 //! A mob that guards its babies: whom it goes for, when it stands and what a baby does.
 
+use crate::Foods;
 use alloc::format;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -47,7 +48,7 @@ fn a_bear_goes_for_a_player_near_its_cub_and_leaves_one_without() {
         players: &players,
         ..alone()
     };
-    let mut mind = Mind::new(POLAR_BEAR, 7);
+    let mut mind = Mind::new(POLAR_BEAR, 7, &Foods::default());
     assert_eq!(tick(&mut mind, &senses).target, MobTarget::Keep);
     let unseen = MobSenses {
         peers: &[CUB],
@@ -78,7 +79,7 @@ fn a_cub_goes_for_nobody_and_runs_when_hit() {
         ..alone()
     };
     let mut floor = Floor::default();
-    let action = Mind::new(POLAR_BEAR, 7).tick(hit, &mut floor);
+    let action = Mind::new(POLAR_BEAR, 7, &Foods::default()).tick(hit, &mut floor);
     assert_eq!(action.target, MobTarget::Keep);
     assert!(action.drive.speed > 0.0, "{action:?}");
 }
@@ -96,13 +97,13 @@ fn a_bear_hunts_a_fox() {
         near: &near,
         ..alone()
     };
-    let target = tick(&mut Mind::new(POLAR_BEAR, 7), &senses).target;
+    let target = tick(&mut Mind::new(POLAR_BEAR, 7, &Foods::default()), &senses).target;
     assert_eq!(target, MobTarget::Entity(9));
 }
 
 #[test]
 fn a_bear_stands_before_it_bites_and_comes_down() {
-    let mut mind = Mind::new(POLAR_BEAR, 7);
+    let mut mind = Mind::new(POLAR_BEAR, 7, &Foods::default());
     let angry = |x: f64| MobSenses {
         target: Some([x, 63.0, 0.5]),
         ..alone()

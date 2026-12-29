@@ -186,3 +186,23 @@ fn a_spawner_brings_zombies_that_hunt() {
 fn zombies_and_creepers_appear_in_the_dark() {
     appear_by_themselves(3, ["zombie", "creeper"], &["time set midnight"]);
 }
+
+#[test]
+fn a_husk_bites_a_player_and_gives_them_hunger() {
+    night("hard")
+        .operator("alice", 2)
+        // Alice lives through the bites.
+        .console(1, "effect give alice minecraft:resistance infinite 3")
+        .console(2, "summon minecraft:husk 3.5 64 0.5 {IsBaby:0b}")
+        .at(
+            100,
+            "alice",
+            Action::Command("effect clear alice minecraft:hunger".into()),
+        )
+        .steps(105)
+        .assert(|view| {
+            let said = view.messages("alice");
+            let had = said.iter().any(|m| m.starts_with("Removed effect"));
+            assert!(had, "{said:?}");
+        });
+}

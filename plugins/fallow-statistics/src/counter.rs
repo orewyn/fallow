@@ -132,7 +132,9 @@ impl Counter {
             *surface = if let Some(&known) = self.surfaces.get(&state) {
                 known
             } else {
-                let known = Surface::of(&ctx.block_state_name(state)?);
+                let name = ctx.block_state_name(state)?;
+                let climbable = ctx.block_tagged(&name, "minecraft:climbable")?;
+                let known = Surface::of(&name, climbable);
                 self.surfaces.insert(state, known);
                 known
             };

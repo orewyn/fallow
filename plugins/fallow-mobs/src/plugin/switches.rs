@@ -15,7 +15,6 @@ macro_rules! switches {
 
 switches!(
     Armadillo = "fallow:mobs/armadillo",
-    Axolotl = "fallow:mobs/axolotl",
     Bat = "fallow:mobs/bat",
     Bee = "fallow:mobs/bee",
     Cat = "fallow:mobs/cat",
@@ -25,6 +24,8 @@ switches!(
     Creeper = "fallow:mobs/creeper",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
+    Husk = "fallow:mobs/husk",
+    IronGolem = "fallow:mobs/iron_golem",
     MagmaCube = "fallow:mobs/magma_cube",
     Mooshroom = "fallow:mobs/mooshroom",
     Ocelot = "fallow:mobs/ocelot",
@@ -35,8 +36,16 @@ switches!(
     Salmon = "fallow:mobs/salmon",
     Sheep = "fallow:mobs/sheep",
     Slime = "fallow:mobs/slime",
+    SnowGolem = "fallow:mobs/snow_golem",
     Squid = "fallow:mobs/squid",
     TropicalFish = "fallow:mobs/tropical_fish",
     Wolf = "fallow:mobs/wolf",
+    Axolotl = "fallow:mobs/axolotl",
+    CopperGolem = "fallow:mobs/copper_golem",
+    Fox = "fallow:mobs/fox",
+    Donkey = "fallow:mobs/donkey",
+    Horse = "fallow:mobs/horse",
+    Mule = "fallow:mobs/mule",
+    Sniffer = "fallow:mobs/sniffer",
     Zombie = "fallow:mobs/zombie",
 );

@@ -1,5 +1,8 @@
 //! The registries and tags that every region of a world shares.
 
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use crate::fs::Path;
 
 use super::super::heightmap::HeightPredicates;
@@ -35,5 +38,11 @@ impl Shared {
             fluids,
             heights,
         })
+    }
+
+    /// Takes the block tags of the world's data packs, as [`Tags::follow`] does.
+    pub fn follow(&mut self, merged: impl FnMut(&str) -> Option<Vec<String>>) {
+        self.blocks.follow(merged);
+        self.heights = HeightPredicates::new(&self.registry, &self.blocks);
     }
 }

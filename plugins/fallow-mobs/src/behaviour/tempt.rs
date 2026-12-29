@@ -4,6 +4,9 @@
 //! `ponytail:` only a player who sprints or rides scares a wary one off, where vanilla's cats
 //! also start at one who moves near them. Upgrade path: the motion of players as mobs' senses.
 
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use orewyn::chunks::mobs::MobPlayer;
 use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 
@@ -16,7 +19,7 @@ const STOP_DISTANCE: f64 = 2.5;
 const CALM_DOWN: u32 = 100;
 
 pub(super) struct Tempt {
-    food: &'static [&'static str],
+    food: Vec<String>,
     speed: f32,
     calm_down: u32,
     who: Option<u128>,
@@ -25,7 +28,7 @@ pub(super) struct Tempt {
 }
 
 impl Tempt {
-    pub(super) const fn new(food: &'static [&'static str], speed: f32) -> Self {
+    pub(super) const fn new(food: Vec<String>, speed: f32) -> Self {
         Self {
             food,
             speed,
@@ -45,7 +48,7 @@ impl Tempt {
             return false;
         }
         let held = player.held.iter().flatten();
-        held.into_iter().any(|h| self.food.contains(&h.as_str()))
+        held.into_iter().any(|h| self.food.contains(h))
     }
 }
 

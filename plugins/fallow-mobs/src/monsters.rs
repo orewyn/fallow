@@ -1,14 +1,15 @@
 //! The monsters of vanilla 26.4.1 that the part runs, each as the numbers that differ.
 //!
 //! `ponytail:` they are born with no armour of their own and leave the difficulty out, a zombie
-//! calls no reinforcements and does not drown. Upgrade path: Fallow#250 and Fallow#286.
+//! calls no reinforcements, and neither it nor a husk turns into another under water.
+//! Upgrade path: Fallow#250 and Fallow#286.
 
 use orewyn::chunks::mobs::Monster;
 
-use crate::behaviour::{Animal, Fights, Hostile};
+use crate::behaviour::{Animal, Fights, Gives, Hostile};
 
 /// A mob with nothing of an animal.
-const WILD: Animal = Animal {
+pub(crate) const WILD: Animal = Animal {
     hostile: None,
     health: None,
     fights: None,
@@ -28,6 +29,9 @@ const WILD: Animal = Animal {
     curls: false,
     hare: None,
     guards: None,
+    wild: None,
+    digs: false,
+    egg: None,
 };
 
 /// A zombie. It goes for players on sight, calls the others when hurt, breaks wooden doors in
@@ -52,8 +56,30 @@ pub const ZOMBIE: Animal = Animal {
         // `SPEED_MODIFIER_BABY` adds half to the base speed.
         baby_speed: 1.5,
         swells: None,
+        gives: None,
     }),
     ..WILD
+};
+
+/// A husk: a zombie of the desert that the sun does not burn. Its bite gives hunger.
+pub const HUSK: Animal = Animal {
+    hostile: Some(&Hostile {
+        monster: Monster {
+            follow_range: 35.0,
+            armor: 2.0,
+            experience: [5, 12],
+            undead: true,
+            burns: false,
+            alerts: true,
+        },
+        baby_speed: 1.5,
+        swells: None,
+        gives: Some(Gives {
+            effect: "minecraft:hunger",
+            ticks: 140,
+        }),
+    }),
+    ..ZOMBIE
 };
 
 /// A creeper. It goes for players, swells beside them and runs from cats and ocelots.
@@ -78,6 +104,7 @@ pub const CREEPER: Animal = Animal {
         },
         baby_speed: 1.0,
         swells: Some(1.2),
+        gives: None,
     }),
     ..WILD
 };

@@ -145,7 +145,9 @@ fn two_large_clones_in_one_tick_lose_nothing() {
         // Slabs are no full cube, so a move clears them before it writes.
         .console(15, "fill 0 121 0 39 130 29 oak_slab")
         // 10000 writes, and then 12000 clears and 12000 writes, in the same tick.
+        .observe_block(23, "alice", 1, 101, 2)
         .console(25, "clone 0 101 0 39 110 24 0 141 0")
+        .observe_block(23, "alice", 1, 101, 2)
         .console(25, "clone 0 121 0 39 130 29 0 161 0 move");
     scenario = scenario
         .observe_block(45, "alice", 0, 121, 0)
@@ -157,4 +159,31 @@ fn two_large_clones_in_one_tick_lose_nothing() {
             &["0,121,0 minecraft:air", "39,170,29 minecraft:oak_slab"],
         );
     });
+}
+
+/// A button that was pressed waits for the tick that releases it. `fallow:redstone` presses
+/// and releases it. A step is 3 ticks, so the source is released 10 steps after the press.
+#[test]
+fn a_clone_copies_the_block_ticks_that_wait() {
+    let button = "oak_button[face=floor,facing=north,powered=false]";
+    Scenario::new()
+        .plugin_under_test()
+        .sibling("fallow-redstone")
+        .arena()
+        .player("alice")
+        .at(1, "alice", Action::MoveTo(1.5, 64.0, 2.5))
+        .console(5, &format!("setblock 1 64 0 {button}"))
+        .at(20, "alice", Action::Use(1, 64, 0, Face::Up))
+        .console(25, "clone 1 64 0 1 64 0 3 64 0 strict")
+        .observe_block(27, "alice", 3, 64, 0)
+        .observe_block(40, "alice", 3, 64, 0)
+        .steps(42)
+        .assert(|view| {
+            let blocks = view.blocks("alice");
+            let [pressed, released] = blocks[..] else {
+                panic!("two looks at the copy: {blocks:?}");
+            };
+            assert!(pressed.contains("powered=true"), "{pressed}");
+            assert!(released.contains("powered=false"), "{released}");
+        });
 }

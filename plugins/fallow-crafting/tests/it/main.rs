@@ -6,6 +6,7 @@ mod grid;
 mod grind;
 mod loom;
 mod manifest;
+mod packs;
 mod recorded;
 mod rules;
 mod stations;
