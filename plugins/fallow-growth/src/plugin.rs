@@ -23,6 +23,11 @@ impl Growth {
         self.rules.scheduled_tick(ctx, level, at);
     }
 
+    #[orewyn::shape_changed]
+    fn beside(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.shape_changed(ctx, level, at);
+    }
+
     #[orewyn::use_block]
     fn meal(
         &mut self,
