@@ -14,7 +14,7 @@ use crate::stem::Stem;
 
 mod difference;
 
-use difference::{Difference, between_sources};
+use difference::{Difference, between_sources, over_bubbles};
 
 fn state_id(blocks: &BlockRegistry, text: &str) -> u32 {
     let (name, props) = text
@@ -113,6 +113,7 @@ fn differences(chunk: &Chunk, recorded: &Recorded, registry: &BlockRegistry) -> 
                     on_washed: index
                         .checked_sub(256)
                         .is_some_and(|below| between_sources(&recorded.blocks, below, registry)),
+                    over_bubbles: over_bubbles(&recorded.blocks, index, registry),
                 }
             })
         })
