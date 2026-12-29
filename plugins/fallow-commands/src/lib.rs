@@ -63,6 +63,12 @@ orewyn::export!(
     plugin::SetWorldSpawnCommand,
     plugin::SpawnPointCommand,
     plugin::SpreadPlayersCommand,
+    plugin::ForceLoadCommand,
+    plugin::LocateCommand,
+    plugin::SpectateCommand,
+    plugin::SummonCommand,
+    plugin::TagCommand,
+    plugin::WaypointCommand,
     plugin::WeatherCommand,
     plugin::WorldBorderCommand,
 );
@@ -80,6 +86,7 @@ mod difficulty;
 mod effect;
 mod enchant;
 mod experience;
+mod forceload;
 mod gamemode;
 mod gamerule;
 mod give;
@@ -87,6 +94,7 @@ mod harm;
 mod item;
 mod kept;
 mod loaded;
+mod locate;
 mod loot;
 mod place;
 mod random;
@@ -95,13 +103,17 @@ mod rotate;
 mod score;
 mod sound;
 mod spawn;
+mod spectate;
 mod spread;
 mod sprint;
+mod summon;
+mod tag;
 mod talk;
 mod team;
 mod teleport;
 mod tick;
 mod time;
+mod waypoint;
 mod weather;
 mod worldborder;
 
@@ -121,12 +133,14 @@ pub use effect::{NewEffect, give_effect, take_effects};
 pub use enchant::{EnchantJob, EnchantRequest};
 pub use experience::{ExperienceUnit, add_experience, ask_experience, set_experience};
 pub use fallow_random::Xoroshiro128;
+pub use forceload::{Columns, force_chunks, query_forced, release_all_chunks};
 pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
 pub use item::{ItemChange, ItemJob, ItemPlace, ItemRequest, ItemSlots, ItemSpread};
 pub use kept::kept_world;
+pub use locate::{Search, Sought};
 pub use loot::{LootJob, LootRequest, LootSource, LootTarget};
 pub use place::{Placing, place};
 pub use random::{RandomRange, Seeding, Sequences};
@@ -135,12 +149,16 @@ pub use rotate::{Turn, rotate};
 pub use score::{Counted, Modify, Operation, Picked, ScoreOp, ScoreStore, slot};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::{set_spawn_point, set_world_spawn};
+pub use spectate::spectate;
 pub use spread::{SpreadJob, SpreadRequest};
 pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
+pub use summon::summon;
+pub use tag::{TagChange, change_tag, list_tags};
 pub use talk::{sender_name, tell_everyone, whisper};
 pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 pub use teleport::{Destination, teleport};
 pub use tick::{ask_tick, freeze_ticks, set_tick_rate, step_game, stop_step};
 pub use time::{add_time, ask_seed, ask_time, set_time, time_of};
+pub use waypoint::{WaypointChange, change_waypoint, list_waypoints};
 pub use weather::set_weather;
 pub use worldborder::{BorderChange, ask_world_border, change_world_border};
