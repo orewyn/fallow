@@ -1506,6 +1506,8 @@ hard-deadline-ms = 1000
 [plugin.blocks]
 "minecraft:acacia_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:acacia_sapling" = ["random-tick", "use"]
+"minecraft:attached_melon_stem" = ["shape"]
+"minecraft:attached_pumpkin_stem" = ["shape"]
 "minecraft:azalea" = ["use"]
 "minecraft:azalea_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:bamboo" = ["random-tick", "scheduled-tick", "use"]
