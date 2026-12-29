@@ -22,6 +22,7 @@ pub struct Growth {
 enum Hook {
     Random,
     Scheduled,
+    Shape,
     BoneMeal,
     Placed,
     /// One chance in this many to break.
@@ -37,6 +38,11 @@ impl Growth {
     /// A scheduled tick.
     pub fn scheduled_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         self.run(ctx, level, at, Hook::Scheduled);
+    }
+
+    /// A change beside the block.
+    pub fn shape_changed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.run(ctx, level, at, Hook::Shape);
     }
 
     /// A block was set.
@@ -83,7 +89,7 @@ impl Growth {
             match Data::load(|tag| ctx.block_tag(tag).ok()) {
                 Ok(mut data) => {
                     data.set_climates(&fallow_blocks::climates(ctx));
-                    let trees = Trees(Arc::clone(&data.lib));
+                    let trees = Trees(Arc::clone(&data.lib), biome_names(ctx));
                     self.data = Some((data, trees));
                 }
                 Err(e) => ctx.warn(format!("could not read the vanilla data: {e}")),
@@ -119,20 +125,53 @@ impl Growth {
                 .filter(|r| r.ticks(&cx.w, cx.state))
                 .map(|r| r.random(cx, &mut dice)),
             Hook::Scheduled => rules::rules(&cx.w, cx.state).map(|r| r.scheduled(cx, &mut dice)),
+            Hook::Shape => rules::rules(&cx.w, cx.state).map(|r| r.shaped(cx)),
             Hook::Placed => rules::rules(&cx.w, cx.state).map(|r| r.placed(cx, &mut dice)),
             Hook::Trampled(chance) => {
                 rules::rules(&cx.w, cx.state).map(|r| r.trampled(cx, &mut dice, chance))
             }
         };
-        let Some(reaction) = reaction else {
+        let Some(mut reaction) = reaction else {
             return false;
         };
+        for (pos, item) in core::mem::take(&mut reaction.spills) {
+            spill(ctx, level, BlockPos::new(pos[0], pos[1], pos[2]), &item);
+        }
         apply(ctx, level, reaction);
         for young in nest.young.take() {
             summon(ctx, level.world(), &young);
         }
         true
     }
+}
+
+/// Drops one `item` from the block at `at`, as vanilla's `popResource`.
+fn spill(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, item: &str) {
+    let world = level.world();
+    let mut random = level.random(at);
+    // A value from `-reach` to `reach`.
+    let mut around = |reach: f64| {
+        let step = u32::try_from(random.next_u64() % 1_000).unwrap_or(0);
+        (f64::from(step) / 500.0 - 1.0) * reach
+    };
+    let middle = |of: i32, by: f64| f64::from(of) + 0.5 + by;
+    let position = [
+        middle(at.x, around(0.25)),
+        // Half the height of an item lower.
+        middle(at.y, around(0.25) - 0.125),
+        middle(at.z, around(0.25)),
+    ];
+    let velocity = [around(0.1), 0.2, around(0.1)];
+    if let Err(e) = ctx.spawn_item(world, position, velocity, &Item::new(item), 10) {
+        ctx.warn(format!("could not drop the item: {e}"));
+    }
+}
+
+/// The name of each biome by the host's IDs.
+fn biome_names(ctx: &mut Ctx) -> Vec<String> {
+    (0..)
+        .map_while(|id| ctx.biome_name(BiomeId(id)).ok())
+        .collect()
 }
 
 /// The mobs that are zombies to vanilla's eggs.

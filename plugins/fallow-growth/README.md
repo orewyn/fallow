@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst, turtle and sniffer eggs, frogspawn, and bone meal. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Growth`. Where vanilla goes by a block tag, such as what a crop can stand on, the rules follow the tags of the world's data packs.
+The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Growth`. Where vanilla goes by a block tag, such as what a crop can stand on, the rules follow the tags of the world's data packs. The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more.
 
 ## Run the plugin
 
@@ -44,6 +44,7 @@ The plugin summons the young, so orewyn's mobs run them.
 - Turtle eggs hatch at their hour in every dimension.
 - Growth raises no block events, so no plugin can cancel it.
 - Vines and crops see day and night without dusk and dawn.
-- Bone meal on grass places no flowers of the biome.
+- Bone meal on grass places no flowers of a biome from a data pack, and a data pack that
+  changes the feature tag `can_spawn_from_bone_meal` is not followed.
 - A grass block is covered by any full block but glass.
 - Bone meal is taken in creative too.

@@ -4,6 +4,7 @@
 //! ticks at the marked positions belong to the running world, not to generation.
 
 mod connect;
+pub(crate) mod speleothem;
 
 use super::feature::{mossy_has_faces, mossy_updated};
 use super::predicate::Dir;
@@ -48,7 +49,8 @@ pub fn update_shape(region: &Region, state: State, pos: [i32; 3], towards: Dir) 
     if reg.has(state, flag::AIR) || reg.is_class(state, "LiquidBlock") {
         return state;
     }
-    if let Some(next) = connect::update(region, state, pos, towards) {
+    let shaped = connect::update(region, state, pos, towards);
+    if let Some(next) = shaped.or_else(|| speleothem::update(region, state, pos, towards)) {
         return next;
     }
     if reg.is_class(state, "DoublePlantBlock") {

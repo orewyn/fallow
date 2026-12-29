@@ -1,6 +1,7 @@
 //! Shape updates of the blocks that structures place: fences, fence gates, iron bars, walls,
-//! stairs, doors, torches, ladders and wall banners.
+//! stairs, doors, torches, ladders, wall banners and chests.
 
+mod chest;
 mod stairs;
 #[cfg(test)]
 mod tests;
@@ -51,16 +52,17 @@ pub(super) fn update(region: &Region, state: State, pos: [i32; 3], towards: Dir)
     Some(if held { state } else { removed(region, state) })
 }
 
-/// The new state of a stair, a wall, a fence gate, a door or a wall banner; `None` for other
-/// blocks.
+/// The new state of a stair, a wall, a fence gate, a door, a wall banner or a chest; `None`
+/// for other blocks.
 fn reshaped(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Option<State> {
     let reg = &region.shared.registry;
-    let rules: [(&str, Rule); 5] = [
+    let rules: [(&str, Rule); 6] = [
         ("StairBlock", stairs::update),
         ("WallBlock", wall::update),
         ("FenceGateBlock", wall::gate),
         ("DoorBlock", door),
         ("WallBannerBlock", banner),
+        ("ChestBlock", chest::update),
     ];
     let (_, rule) = rules.into_iter().find(|(c, _)| reg.is_class(state, c))?;
     Some(rule(region, state, pos, towards))
