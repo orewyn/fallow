@@ -25,7 +25,7 @@ impl Sides {
 
     pub(super) fn hit_a_mob(&mut self, ctx: &mut Ctx, hit: &EntityDamage) {
         if let Some(by) = hit.attacker {
-            self.keep(ctx, by, Foe::Mob(hit.entity.uuid));
+            self.keep(ctx, by, Foe::Mob(hit.entity.uuid.0));
         }
     }
 

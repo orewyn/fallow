@@ -70,7 +70,7 @@ fn block_of(at: [f64; 2]) -> [i32; 2] {
 fn seed(targets: &[Entity]) -> u64 {
     targets
         .iter()
-        .flat_map(|t| t.uuid.bytes())
+        .flat_map(|t| t.uuid.to_string().into_bytes())
         .fold(0, |seed, byte| {
             seed.wrapping_mul(31).wrapping_add(byte.into())
         })

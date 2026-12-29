@@ -2,9 +2,9 @@
 
 use alloc::vec::Vec;
 
+use super::block_of;
 use orewyn::chunks::mobs::{Graze, MobHive, MobPeer, MobPlayer};
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 
 use super::Wanted;
 use super::wild::Woods;

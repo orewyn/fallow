@@ -96,7 +96,7 @@ impl Asked<'_> {
         change: impl FnOnce(&mut saved::Kept),
     ) {
         if self.entity.player.is_some() {
-            store.keep(ctx, &self.entity.uuid, self.kind.name, change);
+            store.keep(ctx, self.entity.uuid, self.kind.name, change);
         }
     }
 

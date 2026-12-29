@@ -207,3 +207,10 @@ enum Wanted {
     /// At once to the first of these blocks that it can stand on.
     Teleport(Vec<[i32; 3]>),
 }
+
+/// The block in which `position` is, as the coordinates that [`MobWorld`] takes.
+///
+/// [`MobWorld`]: orewyn::chunks::mobs::MobWorld
+fn block_of(position: impl Into<orewyn::Vec3>) -> [i32; 3] {
+    orewyn::mobs::block_of(position).into()
+}

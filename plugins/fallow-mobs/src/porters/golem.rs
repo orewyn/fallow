@@ -1,8 +1,7 @@
 //! One golem from tick to tick: its errand, its age and what clients see of it.
 
-use alloc::format;
-
 use fallow_nearby::hear;
+use orewyn::Uuid;
 use orewyn::chunks::mobs::{ClickAnswer, MobLooks, MobSense};
 use orewyn::nbt_data::{Compound, DataTarget, Tag};
 use orewyn::prelude::*;
@@ -17,10 +16,6 @@ use super::weather::{Clicked, STAGES, Weather};
 const WAKE: [u64; 2] = [60, 40];
 /// Keeps the draws of golems apart from other draws.
 const SALT: u64 = 0x676f_6c65;
-
-pub(super) fn uuid(id: u128) -> String {
-    format!("{id:032x}")
-}
 
 pub(super) struct Golem {
     pub(super) trip: Trip,
@@ -83,7 +78,7 @@ impl Golem {
             hand: None,
             asked_hand: None,
             weather: None,
-            asked: Some(ctx.fetch_data(DataTarget::Entity(&uuid(id)), "")?),
+            asked: Some(ctx.fetch_data(DataTarget::Entity(Uuid(id)), "")?),
             name: None,
             shown: None,
         })
@@ -117,7 +112,7 @@ impl Golem {
     }
 
     pub(super) fn hold(ctx: &mut Ctx, id: u128, item: Option<Item>) -> Result<(), Error> {
-        ctx.equip_any(&uuid(id), &[(EquipmentSlot::MainHand, item)])
+        ctx.equip_any(Uuid(id), &[(EquipmentSlot::MainHand, item)])
     }
 
     /// Writes its age where vanilla saves it.
@@ -129,7 +124,7 @@ impl Golem {
             ),
             ("next_weather_age".into(), Tag::Long(weather.next)),
         ]);
-        ctx.merge_data_tag(DataTarget::Entity(&uuid(id)), "", Tag::Compound(data))
+        ctx.merge_data_tag(DataTarget::Entity(Uuid(id)), "", Tag::Compound(data))
     }
 
     /// Ages it and answers a click.

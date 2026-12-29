@@ -18,6 +18,7 @@ pub const BREEDING: Breeding = Breeding {
     rest: 6_000,
     growth: 24_000,
     experience: [1, 7],
+    item: None,
 };
 
 /// What a sheep gets from a bite of grass.
@@ -85,5 +86,8 @@ pub(crate) fn of(animal: Animal, name: &str, foods: &Foods) -> MobRules {
                 })
                 .collect()
         }),
+        healing: Vec::new(),
+        tamed_food: false,
+        armor: None,
     }
 }

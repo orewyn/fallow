@@ -1,8 +1,8 @@
 //! The contract of the mobs: their types, where they spawn and what each does in a tick.
 
 use super::{
-    __OrewynExports, AXOLOTL, AmphibianMind, BlockPos, Box, Ctx, Egg, Error, Foods, Golems, Handle,
-    Kind, MobAnswer, MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls,
+    __OrewynExports, AXOLOTL, AmphibianMind, Box, Ctx, Egg, Error, Foods, Golems, Handle, Kind,
+    MobAnswer, MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls,
     bites_with_effects, block_of, burrow, decode, encode, format, mob_types, morning_gifts, read,
     scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
 };
@@ -96,7 +96,7 @@ impl Mobs {
 
 /// The local difficulty of the chunk of `feet`, or 0 when the instance does not say.
 fn difficulty_at(ctx: &mut Ctx, world: Handle, feet: [f64; 3]) -> f32 {
-    let at = BlockPos::from(block_of(feet));
+    let at = block_of(feet);
     let asked = read::id(world)
         .map_err(Error::from)
         .and_then(|name| ctx.world(&name))

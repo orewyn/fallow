@@ -15,7 +15,7 @@ mod keeper;
 mod rules;
 pub(crate) use ground::write as write_entity;
 
-pub use harvest::harvest;
+pub use harvest::{Dispensed, harvest, harvest_from_dispenser};
 pub use keeper::Hives;
 pub use rules::{
     Bee, FULL, Hive, ROOM, WITH_NECTAR, WITHOUT_NECTAR, advance, bees, door, honey_after, stays_in,

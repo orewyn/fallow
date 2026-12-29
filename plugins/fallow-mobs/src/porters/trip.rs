@@ -1,12 +1,13 @@
 //! The errands of one that carries: which chest it goes to, what it does there and how long it
 //! rests.
 
+use orewyn::Uuid;
 use orewyn::chunks::mobs::MobSense;
 use orewyn::nbt_data::DataTarget;
 use orewyn::prelude::*;
 
 use super::chest::{self, Want};
-use super::golem::{Golem, uuid};
+use super::golem::Golem;
 use super::load;
 use crate::behaviour::reaches;
 
@@ -114,7 +115,7 @@ fn choose(
     mob: &MobSense,
     want: Want,
 ) -> Result<(), Error> {
-    let from = orewyn::mobs::block_of(mob.feet);
+    let from = <[i32; 3]>::from(orewyn::mobs::block_of(mob.feet));
     let found = if golem.seen.len() < MOST_SEEN {
         chest::nearest(ctx, world, from, want, &golem.seen)?
     } else {
@@ -151,8 +152,8 @@ fn open(
     golem.hand = None;
     if act == Act::Puts {
         // Only its saved data holds all of the item that it carries.
-        let id = uuid(mob.id);
-        let ticket = ctx.fetch_data(DataTarget::Entity(&id), "equipment.mainhand")?;
+        let id = Uuid(mob.id);
+        let ticket = ctx.fetch_data(DataTarget::Entity(id), "equipment.mainhand")?;
         golem.asked_hand = Some(ticket);
     }
     golem.trip = Trip::Open {

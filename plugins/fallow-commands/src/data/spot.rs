@@ -3,8 +3,8 @@
 use alloc::format;
 
 use orewyn::blocks::BlockEntity;
-use orewyn::chunks::tag::binary;
 use orewyn::cmd::Entity;
+use orewyn::nbt;
 use orewyn::nbt_data::{Compound, DataTarget, Tag};
 use orewyn::prelude::*;
 
@@ -45,7 +45,7 @@ impl DataSpot {
     pub(super) fn target(&self) -> Option<DataTarget<'_>> {
         match self {
             Self::Block(..) => None,
-            Self::Entity(entity) => Some(DataTarget::Entity(&entity.uuid)),
+            Self::Entity(entity) => Some(DataTarget::Entity(entity.uuid)),
             Self::Storage(id) => Some(DataTarget::Storage(id)),
         }
     }
@@ -120,9 +120,8 @@ pub(super) fn read_block(
     check_loaded(ctx, world, &[at.into()])?;
     let found = ctx.block_entities(world, &[[at.x >> 4, at.z >> 4]])?;
     let mut data = match found.into_iter().find(|e| e.at == at) {
-        Some(entity) => {
-            binary::read(&entity.nbt).map_err(|_| Error::new("The block entity does not read"))?
-        }
+        Some(entity) => nbt::read_unnamed(&entity.nbt)
+            .map_err(|_| Error::new("The block entity does not read"))?,
         None => unwritten(ctx, world, at)?,
     };
     for (key, value) in [("x", at.x), ("y", at.y), ("z", at.z)] {
@@ -155,6 +154,6 @@ pub(super) fn write_block(
     for key in ["x", "y", "z"] {
         data.remove(key);
     }
-    let nbt = binary::write(&data);
+    let nbt = nbt::write_unnamed(&data);
     ctx.set_block_entities(world, &[BlockEntity { at, nbt }])
 }

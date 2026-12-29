@@ -2,8 +2,8 @@
 //! is the count of the ticks; the instance shows it and takes the door away. It says which mobs
 //! break doors: zombies of a hard world.
 
+use super::block_of;
 use orewyn::chunks::mobs::{DOOR_BREAKS_IN, DoorStrike, MobSenses, MobWorld};
-use orewyn::mobs::block_of;
 
 /// How far ahead of its feet it finds a door in its way.
 const AHEAD: f64 = 0.6;

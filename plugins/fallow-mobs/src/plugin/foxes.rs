@@ -2,9 +2,9 @@
 //! berries of the bush that one stands at, and whom each trusts, kept in its saved data.
 
 use alloc::collections::{BTreeMap, BTreeSet};
-use alloc::format;
 
 use fallow_mobs::{Kin, Kind};
+use orewyn::Uuid;
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
@@ -41,8 +41,8 @@ pub(crate) struct Foxes {
     bushes: Vec<Bush>,
 }
 
-fn target(uuid: u128) -> String {
-    format!("{uuid:032x}")
+fn target(uuid: u128) -> Uuid {
+    Uuid(uuid)
 }
 
 /// Every player with their UUID, from the query `players` of the manifest.
@@ -154,14 +154,14 @@ impl Foxes {
             }
         }
         for (mob, players) in core::mem::take(&mut self.born) {
-            ctx.merge_data_tag(DataTarget::Entity(&target(mob)), "", saved(&players))?;
+            ctx.merge_data_tag(DataTarget::Entity(target(mob)), "", saved(&players))?;
         }
         for mob in core::mem::take(&mut self.unknown) {
             if self.known.len() >= MOST {
                 self.known.pop_first();
             }
             if self.known.insert(mob) {
-                let ticket = ctx.fetch_data(DataTarget::Entity(&target(mob)), TRUSTED)?;
+                let ticket = ctx.fetch_data(DataTarget::Entity(target(mob)), TRUSTED)?;
                 self.asked.push((ticket, mob));
             }
         }

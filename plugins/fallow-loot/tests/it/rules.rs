@@ -18,9 +18,7 @@ fn compound(entries: &[(&str, Tag)]) -> Vec<u8> {
         .iter()
         .map(|(n, t)| ((*n).into(), t.clone()))
         .collect();
-    let mut out = vec![10];
-    nbt::write_payload(&Tag::Compound(entries), &mut out);
-    out
+    nbt::write_unnamed(&entries)
 }
 
 #[test]
@@ -51,11 +49,14 @@ fn stacks_beyond_the_last_slot_are_dropped() {
 
 #[test]
 fn a_filled_block_entity_loses_its_table_and_keeps_what_it_held() {
-    let held = Tag::Compound(vec![
-        ("Slot".into(), Tag::Byte(0)),
-        ("id".into(), Tag::String("minecraft:stick".into())),
-        ("count".into(), Tag::Int(1)),
-    ]);
+    let held = Tag::Compound(
+        [
+            ("Slot".into(), Tag::Byte(0)),
+            ("id".into(), Tag::String("minecraft:stick".into())),
+            ("count".into(), Tag::Int(1)),
+        ]
+        .into(),
+    );
     let nbt_in = compound(&[
         ("id", Tag::String("minecraft:chest".into())),
         ("Items", Tag::List(vec![held.clone()])),

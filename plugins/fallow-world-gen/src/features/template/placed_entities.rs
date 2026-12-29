@@ -2,6 +2,7 @@
 
 use crate::math::Float as _;
 use alloc::vec::Vec;
+use orewyn::chunks::tag;
 use orewyn::chunks::{Compound, Tag, normal};
 use serde_json::Value;
 
@@ -26,7 +27,7 @@ pub(super) struct Entity {
 pub(super) fn parse(json: &Value) -> Result<Vec<Entity>, DataError> {
     let mut out = Vec::new();
     for entry in json["entities"].as_array().into_iter().flatten() {
-        let Some(Tag::Compound(nbt)) = Tag::from_json(&entry["nbt"]) else {
+        let Some(Tag::Compound(nbt)) = tag::from_json(&entry["nbt"]) else {
             return Err(bad("template entity data"));
         };
         let stand = match nbt.get("id") {

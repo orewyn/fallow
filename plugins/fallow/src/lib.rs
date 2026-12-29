@@ -9,8 +9,6 @@ extern crate alloc;
 
 #[path = "../../fallow-advancements/src/plugin.rs"]
 mod advancements;
-#[path = "../../fallow-archaeology/src/plugin.rs"]
-mod archaeology;
 #[path = "../../fallow-commands/src/plugin.rs"]
 mod commands;
 #[path = "../../fallow-copper/src/plugin.rs"]
@@ -35,12 +33,8 @@ mod maps;
 mod mobs;
 #[path = "../../fallow-portals/src/plugin.rs"]
 mod portals;
-#[path = "../../fallow-recipe-book/src/plugin.rs"]
-mod recipe_book;
 #[path = "../../fallow-redstone/src/plugin.rs"]
 mod redstone;
-#[path = "../../fallow-sculk/src/plugin.rs"]
-mod sculk;
 #[path = "../../fallow-statistics/src/plugin.rs"]
 mod statistics;
 #[path = "../../fallow-trials/src/plugin.rs"]
@@ -50,7 +44,6 @@ mod world_gen;
 
 orewyn::export!(
     advancements::Advancements,
-    archaeology::Archaeology,
     commands::AdvancementCommand,
     commands::BossBarCommand,
     commands::AttributeCommand,
@@ -141,9 +134,7 @@ orewyn::export!(
     mobs::Wolf,
     mobs::Zombie,
     portals::Portals,
-    recipe_book::RecipeBook,
     redstone::Redstone,
-    sculk::Sculk,
     statistics::Statistics,
     trials::Trials,
     world_gen::WorldGen,

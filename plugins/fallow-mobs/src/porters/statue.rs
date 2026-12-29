@@ -1,14 +1,13 @@
 //! An oxidized golem that is not waxed turns to a statue.
 
 use alloc::format;
-use alloc::vec;
 
+use orewyn::Uuid;
 use orewyn::chunks::mobs::MobSense;
-use orewyn::nbt;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
-use super::golem::{Golem, id_seed, uuid};
+use super::golem::{Golem, id_seed};
 use super::weather::Weather;
 
 /// Vanilla's chance in one tick.
@@ -55,30 +54,17 @@ pub(super) fn turn(
     let state = ctx.block_state(&format!(
         "minecraft:oxidized_copper_golem_statue[copper_golem_pose={pose},facing={facing}]"
     ))?;
-    ctx.set_blocks(world, &[(BlockPos::from(at), state)], true)?;
-    if let Some(name) = golem.name.as_ref().and_then(written) {
-        let id = nbt::Tag::String("minecraft:copper_golem_statue".into());
-        let components = nbt::Tag::Compound(vec![("minecraft:custom_name".into(), name)]);
-        let entity = nbt::Tag::Compound(vec![("id".into(), id), ("components".into(), components)]);
-        crate::hives::write_entity(ctx, world, at, &entity)?;
+    ctx.set_blocks(world, &[(at, state)], true)?;
+    if let Some(name) = golem.name.clone() {
+        let id = Tag::String("minecraft:copper_golem_statue".into());
+        let components =
+            Tag::Compound(core::iter::once(("minecraft:custom_name".into(), name)).collect());
+        let entity = [("id".into(), id), ("components".into(), components)]
+            .into_iter()
+            .collect();
+        crate::hives::write_entity(ctx, world, at.into(), &entity)?;
     }
     Golem::hear(ctx, world, mob.feet, "entity.copper_golem_become_statue")?;
-    ctx.remove_any(&uuid(mob.id))?;
+    ctx.remove_any(Uuid(mob.id))?;
     Ok(None)
-}
-
-/// A text component of saved data as block entity data is written.
-fn written(tag: &Tag) -> Option<nbt::Tag> {
-    Some(match tag {
-        Tag::Byte(v) => nbt::Tag::Byte(*v),
-        Tag::Int(v) => nbt::Tag::Int(*v),
-        Tag::String(v) => nbt::Tag::String(v.clone()),
-        Tag::List(v) => nbt::Tag::List(v.iter().map(written).collect::<Option<_>>()?),
-        Tag::Compound(v) => nbt::Tag::Compound(
-            v.iter()
-                .map(|(k, v)| Some((k.clone(), written(v)?)))
-                .collect::<Option<_>>()?,
-        ),
-        _ => return None,
-    })
 }
