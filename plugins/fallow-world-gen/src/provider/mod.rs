@@ -20,6 +20,7 @@ mod served;
 mod spawn;
 mod steps;
 mod structures;
+mod ticks;
 
 use crate::fs::PathBuf;
 use crate::sync::RefCell;
