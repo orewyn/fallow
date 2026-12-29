@@ -6,10 +6,12 @@
 
 use crate::behaviour::{Animal, Fights, Guard, Hare};
 
+mod axolotl;
 mod bee;
 mod cat;
 mod wolf;
 
+pub use axolotl::AXOLOTL;
 pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
 pub use wolf::WOLF;

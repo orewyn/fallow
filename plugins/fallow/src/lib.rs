@@ -102,6 +102,7 @@ orewyn::export!(
     maps::Maps,
     mobs::Mobs,
     mobs::Armadillo,
+    mobs::Axolotl,
     mobs::Bat,
     mobs::Bee,
     mobs::Cat,
