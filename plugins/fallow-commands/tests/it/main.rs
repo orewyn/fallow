@@ -1,5 +1,6 @@
 //! The integration tests of the part, linked into one binary.
 
+mod admin;
 mod advancement;
 mod attribute;
 mod bossbar;
@@ -12,6 +13,7 @@ mod grove;
 mod harm;
 mod item;
 mod loot;
+mod packs;
 mod place;
 mod random;
 mod ride;

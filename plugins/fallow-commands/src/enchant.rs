@@ -65,7 +65,7 @@ impl EnchantJob {
     ///
     /// When vanilla's data has no such enchantment or the level is above its highest.
     pub fn new(ctx: &mut Ctx, request: EnchantRequest) -> Result<Self, Error> {
-        let enchantment = Enchantment::load(&full_id(&request.enchantment))?;
+        let enchantment = Enchantment::load(ctx, &full_id(&request.enchantment))?;
         let max = u32::try_from(enchantment.rules.max_level).unwrap_or(0);
         if request.level > max {
             let level = request.level;

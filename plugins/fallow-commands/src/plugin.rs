@@ -20,12 +20,16 @@ mod data;
 mod enchant;
 #[path = "plugin/experience.rs"]
 mod experience;
+#[path = "plugin/forceload.rs"]
+mod forceload;
 #[path = "plugin/harm.rs"]
 mod harm;
 #[path = "plugin/holders.rs"]
 mod holders;
 #[path = "plugin/item.rs"]
 mod item;
+#[path = "plugin/locate.rs"]
+mod locate;
 #[path = "plugin/loot.rs"]
 mod loot;
 #[path = "plugin/messages.rs"]
@@ -44,10 +48,16 @@ mod rotate;
 mod scoreboard;
 #[path = "plugin/spawn.rs"]
 mod spawn;
+#[path = "plugin/spectate.rs"]
+mod spectate;
 #[path = "plugin/spread.rs"]
 mod spread;
+#[path = "plugin/summon.rs"]
+mod summon;
 #[path = "plugin/swing.rs"]
 mod swing;
+#[path = "plugin/tag.rs"]
+mod tag;
 #[path = "plugin/talk.rs"]
 mod talk;
 #[path = "plugin/team.rs"]
@@ -62,6 +72,8 @@ mod time;
 mod trigger;
 #[path = "plugin/waiting.rs"]
 mod waiting;
+#[path = "plugin/waypoint.rs"]
+mod waypoint;
 #[path = "plugin/worldborder.rs"]
 mod worldborder;
 
@@ -182,8 +194,10 @@ pub(crate) use clone::CloneCommand;
 pub(crate) use data::DataCommand;
 pub(crate) use enchant::EnchantCommand;
 pub(crate) use experience::ExperienceCommand;
+pub(crate) use forceload::ForceLoadCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use item::ItemCommand;
+pub(crate) use locate::LocateCommand;
 pub(crate) use loot::LootCommand;
 pub(crate) use messages::{PlaySoundCommand, StopSoundCommand, TellRawCommand};
 pub(crate) use place::PlaceCommand;
@@ -195,12 +209,16 @@ pub(crate) use ride::RideCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use scoreboard::ScoreboardCommand;
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
+pub(crate) use spectate::SpectateCommand;
 pub(crate) use spread::SpreadPlayersCommand;
+pub(crate) use summon::SummonCommand;
 pub(crate) use swing::SwingCommand;
+pub(crate) use tag::TagCommand;
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use team::{TeamCommand, TeamMsgCommand};
 pub(crate) use teleport::TeleportCommand;
 pub(crate) use tick::TickCommand;
 pub(crate) use time::{SeedCommand, TimeCommand};
 pub(crate) use trigger::TriggerCommand;
+pub(crate) use waypoint::WaypointCommand;
 pub(crate) use worldborder::WorldBorderCommand;

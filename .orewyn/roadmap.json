@@ -143,7 +143,8 @@
         { "title": "End portal frames and eyes of ender", "status": "built" },
         { "title": "Thrown eyes find strongholds", "status": "built" },
         { "title": "End gateway exits", "status": "built" },
-        { "title": "Building the partner portal from the plugin", "status": "open" }
+        { "title": "Building the partner portal from the plugin", "status": "built" },
+        { "title": "Entities through Nether and end portals", "status": "open" }
       ]
     },
     {
@@ -182,6 +183,10 @@
         { "title": "/swing", "status": "built" },
         { "title": "/attribute and /data", "status": "open" },
         { "title": "/advancement and /ride", "status": "open" },
+        { "title": "/tag, /summon and /locate", "status": "built" },
+        { "title": "/forceload, /spectate and /waypoint", "status": "built" },
+        { "title": "/execute", "status": "open" },
+        { "title": "/title, /recipe, /dialog and /test", "status": "open" },
         { "title": "Functions and command blocks", "status": "open" }
       ]
     },
