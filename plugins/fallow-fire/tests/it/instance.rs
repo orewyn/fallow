@@ -1,5 +1,5 @@
 //! What a player sees: fire that the plugin claims burns the wool beside it, which no rule of
-//! orewyn then does.
+//! Orewyn then does.
 
 use orewyn::test::prelude::*;
 

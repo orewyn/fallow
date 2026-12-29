@@ -15,16 +15,16 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 | Complexity | the same step | A complexity of 20 per hand-written function ([Simplicity](#simplicity)) |
 | Copies | the same step | No block of 12 or more equal lines of code in two places of a crate ([Simplicity](#simplicity)) |
 | Unused code | the same step | No `pub` item and no dependency that nothing names ([Simplicity](#simplicity)) |
-| Parts | the same step | Every part has its package in `plugins/` and its tables in the package `fallow`; a package of several plugins names each in `orewyn::export!`, and each requests the permissions of all of them; a crate in `crates/` has two or more plugins that use it and depends on none; no part depends on a part its "Needs" does not list, and nothing on a product other than orewyn ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)) |
+| Parts | the same step | Every part has its package in `plugins/` and its tables in the package `fallow`; a package of several plugins names each in `orewyn::export!`, and each requests the permissions of all of them; a crate in `crates/` has two or more plugins that use it and depends on none; no part depends on a part its "Needs" does not list, and nothing on a product other than Orewyn ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)) |
 | Test layout | the same step | A crate's integration tests are one binary, `tests/it/`, and every file in it is compiled |
 | Speed of the build | the same step | The release profile has `opt-level = 3` for every package, the plugins are compiled with `simd128` ([ADR-0029](../adr/ADR-0029-the-plugins-are-compiled-with-simd.md)), and every README builds packages with `--release` |
-| ADR numbers | the same step, `cargo xtask merge` | An ADR is named `ADR-NNNN-title.md`; a new one takes the next free number; no two share a number. The merge compares the numbers with main before it and again on the commit that it made, and a merge queue instead runs the check on each group; when two merges at once took one number, the record merged later is renamed to the next free number |
+| ADR numbers | the same step, `cargo xtask merge` | An ADR is named `ADR-NNNN-title.md`; a new one takes the next free number; no two share a number. The merge compares the numbers with main before it and again on the commit that it made; when two merges at once took one number, the record merged later is renamed to the next free number |
 | Speed and outcome | the tests in `plugins/fallow-world-gen/src/provider/tests/budget.rs` | Generated chunks keep their fingerprint; work grows linearly, nothing is made twice, and allocations stay within budgets that only go down |
 | Commit messages | the `commit-msg` hook | Conventional commits; a `fix:` changes a test |
 | Hooks | `.githooks/`, installed by any `cargo xtask check` | The fast checks of what changed before each commit, and no tests |
 | Test scope | `cargo xtask check`, `.claude/test-guard.sh` | A thread runs only the tests it wrote; `--changed` runs only the suites of the changed crates and plugins; the full check runs only when `OREWYN_FULL_CHECK` is set by the thread that watches main |
 | Workflows | `gh actions-lock --verify`, `zizmor` and `actionlint`, in the job `Lint` of [GitHub Actions](../guides/github-actions.md) | Locked actions, read-only tokens, no untrusted text in a script |
-| Merges | `cargo xtask merge` | Squash merge, through the merge queue when main has one, and none while the full check fails on main but for its fix. The ruleset of main refuses it until the `Result` check passed ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
+| Merges | `cargo xtask merge` | Squash merge, and none while the full check fails on main but for its fix. The ruleset of main refuses it until the `Result` check passed ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
 
 ## Lint exceptions
 

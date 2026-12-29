@@ -4,7 +4,7 @@ use orewyn::test::prelude::*;
 
 use crate::instance::watched;
 
-/// The arena with the hives of the plugin in place of orewyn's.
+/// The arena with the hives of the plugin in place of Orewyn's.
 fn apiary() -> Scenario {
     watched()
         .without("vanilla:hives")
@@ -18,7 +18,7 @@ fn read(view: &View) -> String {
         .map_or_else(String::new, |b| (*b).to_owned())
 }
 
-/// A hive as orewyn and vanilla save it, with a bee whose time is nearly over.
+/// A hive as Orewyn and vanilla save it, with a bee whose time is nearly over.
 #[test]
 fn a_saved_bee_comes_out_and_leaves_its_honey() {
     apiary()
@@ -46,7 +46,7 @@ fn a_bee_goes_into_a_hive_of_the_plugin() {
         .console(2, "summon minecraft:bee 4.5 65 3.5")
         .steps(LAST)
         .assert(|view| {
-            // orewyn takes no bee in, so one that is gone was taken by the plugin.
+            // Orewyn takes no bee in, so one that is gone was taken by the plugin.
             let bees = view.entities("alice");
             let last = bees
                 .iter()

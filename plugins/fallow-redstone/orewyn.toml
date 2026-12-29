@@ -19,7 +19,7 @@ memory-mib = 512
 # The first call reads the vanilla data.
 hard-deadline-ms = 1000
 
-# Circuits: every block that reacts to a signal (README.md says what stays in orewyn).
+# Circuits: every block that reacts to a signal (README.md says what stays in Orewyn).
 [plugin.blocks]
 "minecraft:acacia_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:acacia_door" = ["neighbour-change", "placing"]
