@@ -12,7 +12,7 @@
 3. Update the docs in the same commit when behaviour changes. Record decisions as ADRs in `docs/adr/`.
 4. No hook runs tests. Run the tests you wrote first, by name: `cargo nextest run -p <crate> --test it <new test>` (`--lib` for a unit test); in a plugin's folder `cargo orewyn test` takes no name yet ([Orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)), so it runs that plugin's tests. GitHub Actions runs the test suites of the changed crates and plugins on each pull request, and every test once a night on main. It checks a pull request from a branch of this repository, which merges only when the `Result` check passed; one from a fork is checked after a maintainer has read it ([guide](docs/guides/github-actions.md)). Tests need [cargo-nextest](https://nexte.st) (`cargo install cargo-nextest --locked`).
 5. Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(api): add paging`. A `fix:` commit must include a regression test that fails without the fix.
-6. Open a pull request and squash merge it with `cargo xtask merge <number>`, which waits while the full check fails on main. When main has a merge queue, it adds the pull request to the queue, or turns on auto-merge while the checks still run.
+6. Open a pull request and squash merge it with `cargo xtask merge <number>`, which waits while the full check fails on main. While the checks still run, it turns on auto-merge.
 
 ## Issues
 

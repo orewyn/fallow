@@ -1,26 +1,29 @@
 //! Merging pull requests, and the pause while main is failing.
 //!
-//! A main with a merge queue takes a pull request through it, and the queue's
-//! run of the checks holds it to them. Another main takes a squash merge.
+//! A pull request whose required checks passed is squash merged. Another one gets
+//! auto-merge, and GitHub merges it once they do.
 //!
 //! An open issue with the label [`BROKEN`] means the full check fails on main.
 //! `cargo xtask merge` refuses then, except for a pull request labelled
 //! [`FIX`]. The thread that watches main opens and closes the issue.
 
 use std::process::Command;
+use std::thread;
+use std::time::Duration;
 
 use anyhow::{Context, Result, bail, ensure};
 
 mod adr;
-mod queue;
 
 /// The label of the issue that says main is failing.
 const BROKEN: &str = "main-broken";
 /// The label of a pull request that repairs main.
 const FIX: &str = "fixes-main";
+/// What GitHub says about merging the pull request, and the commit it says it of.
+const STATE: &str = r#"[.mergeable_state // "unknown", .head.sha] | @tsv"#;
 
-/// `cargo xtask merge <number>`: squash merge, or the merge queue when main has
-/// one, unless merges are paused.
+/// `cargo xtask merge <number>`: squash merge, or auto-merge while the checks
+/// have not passed, unless merges are paused.
 pub(crate) fn run(args: &[String]) -> Result<()> {
     let number: u64 = args
         .first()
@@ -36,20 +39,71 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
          that fixes main takes the label {FIX:?}",
         broken.trim()
     );
-    if queue::required() {
-        return queue::add(number);
-    }
     let added = adr::added(number)?;
     adr::free_numbers(&added, "main")?;
-    let path = format!("repos/{{owner}}/{{repo}}/pulls/{number}/merge");
+    let path = format!("repos/{{owner}}/{{repo}}/pulls/{number}");
+    let (state, head) = state(&path)?;
+    if !passed(&state) {
+        auto_merge(number, &path)?;
+        eprintln!("pull request {number} merges when its checks pass");
+        return Ok(());
+    }
+    let merge = format!("{path}/merge");
     let squash = "merge_method=squash";
-    let merged = gh(&["-X", "PUT", &path, "-f", squash, "--jq", ".sha"])?;
+    // Only the commit that the state was said of, never a later push.
+    let sha = format!("sha={head}");
+    let merged = gh(&[
+        "-X", "PUT", &merge, "-f", squash, "-f", &sha, "--jq", ".sha",
+    ])?;
     eprintln!("merged pull request {number}");
     // Two merges at once both pass the first check. The later commit holds both records.
     adr::free_numbers(&added, merged.trim()).context(
         "the pull request is merged, but another merge took its ADR number at the same time: \
          rename its record to a free number in a new pull request",
     )?;
+    Ok(())
+}
+
+/// The merge state of the pull request at `path` and its head commit. GitHub
+/// works the state out only once it is asked, and says "unknown" until then.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "GitHub answers in its own time, and only asking again tells"
+)]
+fn state(path: &str) -> Result<(String, String)> {
+    let mut answer = gh(&[path, "--jq", STATE])?;
+    for _ in 0..10 {
+        if !answer.starts_with("unknown\t") {
+            break;
+        }
+        thread::sleep(Duration::from_secs(1));
+        answer = gh(&[path, "--jq", STATE])?;
+    }
+    let (state, head) = answer
+        .trim_end()
+        .split_once('\t')
+        .context("GitHub gave no merge state")?;
+    Ok((state.to_owned(), head.to_owned()))
+}
+
+/// Whether the required checks passed. A merge is asked for only then: GitHub
+/// lets someone who may bypass the ruleset merge without them.
+fn passed(state: &str) -> bool {
+    matches!(state, "clean" | "unstable" | "has_hooks")
+}
+
+/// `gh pr merge` needs GraphQL, which the proxy of a Claude Code cloud session
+/// refuses. That proxy has a path of its own for it.
+fn auto_merge(number: u64, path: &str) -> Result<()> {
+    let porcelain = Command::new("gh")
+        .args(["pr", "merge", &number.to_string(), "--auto", "--squash"])
+        .status()
+        .context("running gh")?;
+    if porcelain.success() {
+        return Ok(());
+    }
+    let proxy = format!("{path}/ccr/auto_merge");
+    gh(&["-X", "PUT", &proxy, "-f", "merge_method=squash"]).context("auto-merge is not on")?;
     Ok(())
 }
 
@@ -121,6 +175,15 @@ mod tests {
     #[test]
     fn a_green_main_takes_every_merge() {
         assert!(allowed("\n", ""));
+    }
+
+    #[test]
+    fn only_passed_checks_lead_to_a_merge() {
+        assert!(passed("clean"));
+        assert!(passed("unstable"));
+        for state in ["blocked", "behind", "dirty", "draft", "unknown"] {
+            assert!(!passed(state), "{state}");
+        }
     }
 
     #[test]
