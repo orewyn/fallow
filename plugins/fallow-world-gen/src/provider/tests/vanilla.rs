@@ -109,6 +109,10 @@ fn differences(chunk: &Chunk, recorded: &Recorded, registry: &BlockRegistry) -> 
                     got: got.map_or_else(|| String::from("nothing"), name),
                     want: name(*want),
                     between_sources: between_sources(&recorded.blocks, index, registry),
+                    // The block below, 256 places back, was between sources as well.
+                    on_washed: index
+                        .checked_sub(256)
+                        .is_some_and(|below| between_sources(&recorded.blocks, below, registry)),
                 }
             })
         })

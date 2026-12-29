@@ -12,6 +12,15 @@ pub(in crate::features) enum PlaceRandom {
     Position,
 }
 
+/// What a template's blocks mark for when the chunk becomes full.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(in crate::features) enum Marks {
+    /// What any block set during generation marks.
+    AsSet,
+    /// Nothing, as vanilla's jigsaw pieces place.
+    Nothing,
+}
+
 /// How a template is placed.
 #[derive(Clone, Copy)]
 pub(in crate::features) struct Placement<'a> {
@@ -32,6 +41,8 @@ pub(in crate::features) struct Placement<'a> {
     pub(in crate::features) known_shape: bool,
     /// Jigsaws stay as they are, as a jigsaw block's Generate may ask.
     pub(in crate::features) keep_jigsaws: bool,
+    /// What the placed blocks mark.
+    pub(in crate::features) marks: Marks,
 }
 
 impl<'a> Placement<'a> {
@@ -49,6 +60,7 @@ impl<'a> Placement<'a> {
             random: PlaceRandom::Decoration,
             known_shape: true,
             keep_jigsaws: false,
+            marks: Marks::AsSet,
         }
     }
 

@@ -15,6 +15,8 @@ pub(super) struct Difference {
     /// Whether vanilla has water sources on two or more sides of the block, which is when a
     /// fluid tick makes a source in it.
     pub(super) between_sources: bool,
+    /// Whether the block below is a plant that water washed away.
+    pub(super) on_washed: bool,
 }
 
 impl Difference {
@@ -35,7 +37,24 @@ impl Difference {
         let filled = self.between_sources
             && got.contains("waterlogged=false")
             && got.replace("waterlogged=false", "waterlogged=true") == want;
-        air && fluid || flowed || hardened || bubbled || filled
+        air && fluid || flowed || hardened || bubbled || filled || self.washed_away()
+    }
+
+    /// Whether water between two sources washed a plant away: vanilla has a source where the
+    /// plant was, and air where its upper half was.
+    fn washed_away(&self) -> bool {
+        let got = self.got.as_str();
+        let plant = ["short_grass[", "fern[", "tall_grass[half=lower"]
+            .iter()
+            .any(|plant| {
+                got.strip_prefix("minecraft:")
+                    .is_some_and(|g| g.starts_with(plant))
+            });
+        let lower = plant && self.between_sources && self.want == "minecraft:water[level=0]";
+        let upper = got == "minecraft:tall_grass[half=upper]"
+            && self.on_washed
+            && self.want == "minecraft:air[]";
+        lower || upper
     }
 }
 
@@ -72,9 +91,27 @@ fn only_a_block_between_two_sources_is_filled_by_a_fluid_tick() {
         got: format!("minecraft:pointed_dripstone[waterlogged={}]", !waterlogged),
         want: format!("minecraft:pointed_dripstone[waterlogged={waterlogged}]"),
         between_sources,
+        on_washed: false,
     };
     assert!(dripstone(true, true).by_fluid_ticks());
     assert!(!dripstone(true, false).by_fluid_ticks());
     // A tick never drains a block.
     assert!(!dripstone(false, true).by_fluid_ticks());
+}
+
+#[test]
+fn only_a_plant_between_two_sources_is_washed_away() {
+    let plant = |got: &str, want: &str, between_sources, on_washed| Difference {
+        at: (0, 0, 0),
+        got: format!("minecraft:{got}"),
+        want: format!("minecraft:{want}"),
+        between_sources,
+        on_washed,
+    };
+    let water = "water[level=0]";
+    assert!(plant("short_grass[]", water, true, false).by_fluid_ticks());
+    assert!(plant("tall_grass[half=upper]", "air[]", false, true).by_fluid_ticks());
+    assert!(!plant("short_grass[]", water, false, false).by_fluid_ticks());
+    assert!(!plant("short_grass[]", "air[]", true, false).by_fluid_ticks());
+    assert!(!plant("tall_grass[half=upper]", "air[]", false, false).by_fluid_ticks());
 }

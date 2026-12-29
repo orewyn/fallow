@@ -10,7 +10,7 @@ use super::edges;
 use super::entity;
 use super::placed_entities;
 use super::processor::Processor;
-use super::settings::{PlaceRandom, Placement};
+use super::settings::{Marks, PlaceRandom, Placement};
 use super::shapes;
 use super::{Block, Template};
 use crate::features::feature::Ctx;
@@ -135,7 +135,7 @@ fn set_blocks(ctx: &mut Ctx, blocks: &[Info], placement: &Placement) -> Vec<[i32
             let barrier = registry.default_state("minecraft:barrier").unwrap_or(state);
             ctx.region.set(x, y, z, barrier);
         }
-        if !ctx.region.set(x, y, z, state) {
+        if !write(ctx, pos, state, placement) {
             continue;
         }
         placed.push(pos);
@@ -158,6 +158,15 @@ fn set_blocks(ctx: &mut Ctx, blocks: &[Info], placement: &Placement) -> Vec<[i32
     }
     fill(ctx, to_fill, &sources);
     placed
+}
+
+/// Writes one block of the template; false when its position cannot be written.
+fn write(ctx: &mut Ctx, [x, y, z]: [i32; 3], state: State, placement: &Placement) -> bool {
+    if placement.marks == Marks::AsSet {
+        ctx.region.set(x, y, z, state)
+    } else {
+        ctx.region.set_unmarked(x, y, z, state)
+    }
 }
 
 /// Lets water flow into the placed blocks from sources the template did not bring.
