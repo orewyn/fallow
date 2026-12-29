@@ -60,8 +60,12 @@
         { "title": "Leaf decay", "status": "built" },
         { "title": "Budding amethyst", "status": "built" },
         { "title": "Bone meal", "status": "built" },
-        { "title": "Turtle, sniffer and frog eggs", "status": "open" },
-        { "title": "Flowers from bone meal on grass", "status": "built" }
+        { "title": "Turtle, sniffer and frog eggs", "status": "built" },
+        { "title": "Flowers from bone meal on grass", "status": "built" },
+        { "title": "Chorus flowers and dying coral", "status": "built" },
+        { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
+        { "title": "Bone meal from dispensers and plugins", "status": "open" },
+        { "title": "Growth that other plugins can cancel", "status": "open" }
       ]
     },
     {

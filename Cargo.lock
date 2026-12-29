@@ -1035,6 +1035,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-greenhouse"
+version = "0.0.1"
+dependencies = [
+ "fallow-growth",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-grove"
 version = "0.0.1"
 dependencies = [
