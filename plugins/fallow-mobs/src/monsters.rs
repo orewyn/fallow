@@ -28,6 +28,7 @@ const WILD: Animal = Animal {
     curls: false,
     hare: None,
     guards: None,
+    wild: None,
 };
 
 /// A zombie. It goes for players on sight, calls the others when hurt, breaks wooden doors in

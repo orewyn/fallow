@@ -37,6 +37,7 @@ impl Mind {
             body: Body::new(random),
             path: None,
             lay,
+            wild: animal.wild,
             curling: animal.curls.then(Curling::default),
             hop: animal.hare.map(|_| Hop::default()),
             head: Head::default(),
@@ -50,6 +51,7 @@ impl Mind {
             baby_speed: hostile.map_or(1.0, |h| h.baby_speed),
             guard: animal.guards.map(Watch::new),
             standing: None,
+            dozing: false,
             age: 0,
             spread: u32::from(seed.is_multiple_of(2)),
         }

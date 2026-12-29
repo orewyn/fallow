@@ -18,6 +18,7 @@ use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
+use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
@@ -29,6 +30,10 @@ mod axolotls;
 #[path = "plugin/villager.rs"]
 mod villager;
 pub(crate) use villager::Villager;
+
+#[path = "plugin/foxes.rs"]
+mod foxes;
+use foxes::Foxes;
 
 // The type that `provides` implements the contract on: `export!` defines it at the root of
 // the crate.
@@ -47,6 +52,7 @@ pub(crate) struct Mobs {
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
+    foxes: Foxes,
     strays: Strays,
     axolotls: Axolotls,
 }
@@ -81,19 +87,26 @@ impl Mobs {
         if self.keeps_hives {
             ctx.every("hives", 1)?;
         }
+        ctx.every("foxes", 1)?;
         ctx.every("strays", EVERY)?;
         Ok(())
     }
 
     #[orewyn::timer]
     fn tick(&mut self, ctx: &mut Ctx, name: &str) {
-        if name == "strays" {
-            if let Err(e) = self.strays.try_one(ctx) {
-                ctx.warn(format!("could not try a stray cat: {e}"));
-            }
-        } else if let Err(e) = self.hives.tick(ctx) {
-            ctx.warn(format!("could not run the hives: {e}"));
+        let done = match name {
+            "strays" => self.strays.try_one(ctx),
+            "hives" => self.hives.tick(ctx),
+            _ => self.foxes.tick(ctx),
+        };
+        if let Err(e) = done {
+            ctx.warn(format!("could not run the {name}: {e}"));
         }
+    }
+
+    #[orewyn::data_read]
+    fn read(&mut self, _: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        self.foxes.read(reply);
     }
 
     #[orewyn::points_found]
@@ -178,6 +191,7 @@ impl Mobs {
     fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
+        self.foxes.before(world, &mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let swimmers = &mut self.axolotls;
@@ -189,10 +203,6 @@ impl Mobs {
             swimmers.watch(seed, mind.notes());
             Some(Box::new(mind))
         })?;
-        let swims = batch.mobs.iter().any(|m| m.kind == "axolotl");
-        if givers.is_empty() && !self.keeps_hives && !swims {
-            return Ok(answers);
-        }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
@@ -201,6 +211,7 @@ impl Mobs {
             self.hives.arrive(&batch, &chosen);
         }
         axolotls::dry_out(ctx, self.axolotls.tick(&batch, &chosen));
+        self.foxes.after(&batch, &chosen);
         Ok(encode(&chosen))
     }
 }
@@ -228,6 +239,7 @@ switches!(
     Cod = "fallow:mobs/cod",
     Cow = "fallow:mobs/cow",
     Creeper = "fallow:mobs/creeper",
+    Fox = "fallow:mobs/fox",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
     MagmaCube = "fallow:mobs/magma_cube",

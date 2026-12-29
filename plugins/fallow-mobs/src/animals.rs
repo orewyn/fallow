@@ -9,11 +9,13 @@ use crate::behaviour::{Animal, Fights, Guard, Hare};
 mod axolotl;
 mod bee;
 mod cat;
+mod fox;
 mod wolf;
 
 pub use axolotl::AXOLOTL;
 pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
+pub use fox::FOX;
 pub use wolf::WOLF;
 
 /// An armadillo. It rolls up when scared and sheds a scute now and then.
@@ -37,6 +39,7 @@ pub const ARMADILLO: Animal = Animal {
     curls: true,
     hare: None,
     guards: None,
+    wild: None,
 };
 
 /// The items of the `chicken_food` tag.
@@ -67,6 +70,7 @@ pub const CHICKEN: Animal = Animal {
     grazes: false,
     hare: None,
     guards: None,
+    wild: None,
     tamed_by: None,
     shy: false,
     curls: false,
@@ -93,6 +97,7 @@ pub const COW: Animal = Animal {
     lays: false,
     hare: None,
     guards: None,
+    wild: None,
 };
 
 /// A goat. What sets a goat apart, its scream and its horns, is the core's.
@@ -115,6 +120,7 @@ pub const GOAT: Animal = Animal {
     lays: false,
     hare: None,
     guards: None,
+    wild: None,
     curls: false,
 };
 
@@ -147,6 +153,7 @@ pub const PIG: Animal = Animal {
     lays: false,
     hare: None,
     guards: None,
+    wild: None,
 };
 
 /// A polar bear. It guards its cubs, hunts foxes and rears up before it bites.
@@ -162,6 +169,7 @@ pub const POLAR_BEAR: Animal = Animal {
         hunts: &["fox"],
         rears: true,
     }),
+    wild: None,
     panic: 2.0,
     speed: 0.25,
     stroll: 1.0,
@@ -209,6 +217,7 @@ pub const RABBIT: Animal = Animal {
         look: 10.0,
     }),
     guards: None,
+    wild: None,
     tamed_by: None,
     shy: false,
 };
@@ -234,4 +243,5 @@ pub const SHEEP: Animal = Animal {
     lays: false,
     hare: None,
     guards: None,
+    wild: None,
 };

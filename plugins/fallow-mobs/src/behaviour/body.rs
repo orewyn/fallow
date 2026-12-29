@@ -7,12 +7,13 @@ use orewyn::chunks::ticks::TickRandom;
 use orewyn::mobs::block_of;
 
 use super::Wanted;
+use super::wild::Woods;
 
 /// How far any goal sees players and peers.
 pub(super) const SEEN: f64 = 16.0;
 
 /// The square of the distance between `a` and `b`.
-pub(super) fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub(crate) fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
     (0..3).map(|i| (a[i] - b[i]) * (a[i] - b[i])).sum()
 }
 
@@ -65,6 +66,8 @@ pub(super) struct Body {
     pub(super) graze: Option<Graze>,
     /// What it knows of flowers and hives, when it lives in one.
     pub(super) hive: HiveLife,
+    /// What one that hunts and forages knows.
+    pub(super) woods: Woods,
 }
 
 /// What a mob that lives in a hive remembers between its looks around.
@@ -111,6 +114,7 @@ impl Body {
             grazeable: false,
             graze: None,
             hive: HiveLife::default(),
+            woods: Woods::default(),
         }
     }
 

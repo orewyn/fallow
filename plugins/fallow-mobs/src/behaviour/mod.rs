@@ -42,6 +42,7 @@ mod tempt;
 #[cfg(test)]
 mod tests;
 mod way;
+mod wild;
 
 pub use amphibian::{Amphibian, AmphibianMind, Notes};
 pub use cube::CubeMind;
@@ -53,7 +54,9 @@ pub use hostile::Hostile;
 pub use mind::Mind;
 pub use pack::call_packs;
 pub use squid::SquidMind;
+pub use wild::Wild;
 
+pub(crate) use body::distance_sq;
 use body::{Body, SEEN};
 
 /// What differs between the animals.
@@ -101,6 +104,8 @@ pub struct Animal {
     /// What one that guards its young does. It only panics at whoever hurts it while it is a
     /// baby, and a grown one does not call others unless a baby is hurt.
     pub guards: Option<Guard>,
+    /// What one that hunts and forages for itself does.
+    pub wild: Option<&'static Wild>,
     /// What one that goes for players on sight does.
     pub hostile: Option<&'static Hostile>,
 }
