@@ -4,8 +4,9 @@ use std::fs;
 use std::net::TcpListener;
 use std::path::Path;
 use std::process::Command;
+use std::time::Duration;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 
 use crate::bench_world_gen::build::Built;
 use crate::bench_world_gen::process::Process;
@@ -71,21 +72,43 @@ impl Instance {
         Ok(())
     }
 
-    pub(super) fn command(&mut self, line: &str) -> Result<()> {
-        self.process.command(line)
+    /// Runs a command on the console and returns what it answered.
+    pub(super) fn ask(&mut self, command: &str) -> Result<String> {
+        self.process.command(command)?;
+        self.process.wait_for("target=orewyn::console ")
+    }
+
+    /// Teleports the player, again for as long as the instance does not have them in a
+    /// world yet: the client logs in some seconds before it is there.
+    pub(super) fn teleport(&mut self, dimension: &str, to: &str) -> Result<()> {
+        let command = format!("execute in minecraft:{dimension} run tp {PLAYER} {to}");
+        for _ in 0..60 {
+            let answer = self.ask(&command)?;
+            if answer.contains("Teleported") {
+                return Ok(());
+            }
+            ensure!(answer.contains("No entity"), "{command}: {answer}");
+            std::thread::sleep(Duration::from_secs(2));
+        }
+        bail!("{PLAYER} did not get into the world")
+    }
+
+    /// Gives the player night vision, or takes it away. They must be in a world.
+    pub(super) fn night_vision(&mut self, on: bool) -> Result<()> {
+        let command = if on {
+            format!("effect give {PLAYER} minecraft:night_vision infinite 0 true")
+        } else {
+            format!("effect clear {PLAYER}")
+        };
+        self.ask(&command)?;
+        Ok(())
     }
 
     /// The position that `locate <what>` finds from the origin of `dimension`.
     pub(super) fn locate(&mut self, dimension: &str, what: &str) -> Result<[i32; 2]> {
-        self.command(&format!(
+        let answer = self.ask(&format!(
             "execute in minecraft:{dimension} positioned 0 64 0 run locate {what}"
         ))?;
-        let answer = self.process.wait_for_any(&[
-            "The nearest",
-            "Could not find",
-            "Unknown",
-            "Incorrect",
-        ])?;
         found(&answer).with_context(|| format!("locate {what}: {answer}"))
     }
 

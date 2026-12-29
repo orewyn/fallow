@@ -2,7 +2,7 @@
 
 use anyhow::{Result, ensure};
 
-use super::instance::{Instance, PLAYER};
+use super::instance::Instance;
 
 pub(super) struct Step {
     pub(super) name: &'static str,
@@ -47,7 +47,12 @@ const STEPS: [Step; 13] = [
         .when("noon"),
     step("jungle", "overworld", Some("biome minecraft:jungle")),
     step("desert", "overworld", Some("biome minecraft:desert")),
-    step("village", "overworld", Some("structure #minecraft:village")),
+    step(
+        "village",
+        "overworld",
+        Some("structure minecraft:village_plains"),
+    )
+    .at([0, 180, 60], [180, 55]),
     step(
         "monument",
         "overworld",
@@ -57,9 +62,9 @@ const STEPS: [Step; 13] = [
     step(
         "village-at-night",
         "overworld",
-        Some("structure #minecraft:village"),
+        Some("structure minecraft:village_plains"),
     )
-    .at([0, 90, 32], [180, 30])
+    .at([0, 150, 40], [180, 55])
     .when("midnight"),
     step("nether-terrain", "the_nether", None).at([0, 90, 0], [180, 25]),
     step(
@@ -73,13 +78,13 @@ const STEPS: [Step; 13] = [
         "the_nether",
         Some("structure minecraft:fortress"),
     )
-    .at([0, 80, 40], [180, 25]),
+    .at([0, 90, 24], [180, 45]),
     step(
         "bastion",
         "the_nether",
         Some("structure minecraft:bastion_remnant"),
     )
-    .at([0, 80, 40], [180, 25]),
+    .at([0, 90, 24], [180, 45]),
     step("end-island", "the_end", None).at([0, 100, 100], [180, 25]),
     step(
         "end-highlands",
@@ -106,16 +111,15 @@ pub(super) fn visit(instance: &mut Instance, step: &Step) -> Result<()> {
         None => [0, 0],
     };
     if let Some(time) = step.time {
-        instance.command(&format!("time set {time}"))?;
+        instance.ask(&format!("time set {time}"))?;
     }
     let [east, y, south] = step.from;
     let [yaw, pitch] = step.look;
-    instance.command(&format!(
-        "execute in minecraft:{} run tp {PLAYER} {} {y} {} {yaw} {pitch}",
-        step.dimension,
-        x + east,
-        z + south
-    ))
+    let to = format!("{} {y} {} {yaw} {pitch}", x + east, z + south);
+    instance.teleport(step.dimension, &to)?;
+    // The Nether has no sky: without night vision its pictures show nothing. The other
+    // dimensions keep their own light, which the check is there to show.
+    instance.night_vision(step.dimension == "the_nether")
 }
 
 #[cfg(test)]
