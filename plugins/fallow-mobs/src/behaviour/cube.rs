@@ -10,7 +10,6 @@ use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
 
 use super::hunt::Hunt;
-use crate::monsters::CUBE;
 
 /// The shortest wait between two jumps, and how much longer it may be.
 const WAIT: u32 = 10;
@@ -61,7 +60,7 @@ impl CubeMind {
         Self {
             magma,
             random: TickRandom::new(&[seed]),
-            hunt: Hunt::new(CUBE.follow_range, seed),
+            hunt: Hunt::default(),
             wait: 0,
             turns_in: 0,
             way: 0.0,
@@ -101,7 +100,7 @@ impl CubeMind {
 impl MobMind for CubeMind {
     fn tick(&mut self, senses: MobSenses<'_>, world: &mut dyn MobWorld) -> MobAction {
         let feet = senses.feet;
-        let aim = self.hunt.tick(&senses, world);
+        let aim = self.hunt.tick(&senses);
         let target = senses
             .target
             .filter(|at| (at[1] - feet[1]).abs() <= SIGHT_Y);

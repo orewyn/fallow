@@ -46,6 +46,49 @@ fn a_zombie_does_not_see_a_player_behind_a_wall() {
         });
 }
 
+/// A creeper on a slab in a cell two blocks from `alice`, with `low` at the height of her feet
+/// and `high` at that of her eyes between them. Its eyes are a little above hers.
+fn peeking(low: &str, high: &str) -> Scenario {
+    night("hard")
+        .console(1, &format!("fill 1 64 -1 1 64 1 minecraft:{low}"))
+        .console(1, &format!("fill 1 65 -1 1 65 1 minecraft:{high}"))
+        .console(1, "fill 3 64 -1 3 66 1 minecraft:stone")
+        .console(1, "fill 2 64 -1 2 66 -1 minecraft:stone")
+        .console(1, "fill 2 64 1 2 66 1 minecraft:stone")
+        .console(1, "setblock 2 64 0 minecraft:stone_slab")
+        .console(2, "summon minecraft:creeper 2.5 64.5 0.5")
+        .steps(100)
+}
+
+/// Whether the creeper is still there at the end: one that sees its player blows up.
+fn waits(seen: &[Sighting]) -> bool {
+    seen.iter().any(|s| s.step == 100 && s.kind == "creeper")
+}
+
+#[test]
+fn a_creeper_sees_over_a_slab_a_fence_and_a_wall_that_end_below_its_eyes() {
+    for (low, high) in [
+        ("stone", "stone_slab"),
+        ("oak_fence", "air"),
+        ("cobblestone_wall", "air"),
+    ] {
+        peeking(low, high).assert(|view| {
+            let seen = view.entities("alice");
+            assert!(!waits(&seen), "{low} {high} {seen:?}");
+        });
+    }
+}
+
+#[test]
+fn a_creeper_sees_through_no_fence_and_no_wall_before_its_eyes() {
+    for high in ["oak_fence", "cobblestone_wall"] {
+        peeking("stone", high).assert(|view| {
+            let seen = view.entities("alice");
+            assert!(waits(&seen), "{high} {seen:?}");
+        });
+    }
+}
+
 #[test]
 fn a_door_breaker_of_a_hard_world_breaks_the_door_to_the_player() {
     night("hard")

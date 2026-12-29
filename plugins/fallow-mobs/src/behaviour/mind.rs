@@ -161,7 +161,7 @@ impl MobMind for Mind {
             drive.speed *= self.baby_speed;
         }
         let door = self.breach.tick(&senses, world, yaw, walks);
-        let target = self.target(&senses, world);
+        let target = self.target(&senses);
         let looks = self.rear();
         MobAction {
             target,
