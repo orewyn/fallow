@@ -13,8 +13,8 @@ const SHARD: u64 = 5 * 60 * 1000;
 /// Tests that take less run on the runner that built them: another one would
 /// still be starting.
 const HERE: u64 = 2 * 60 * 1000;
-/// Every group of the merge queue runs every test, and the queue builds several
-/// at once on the 60 runners that the account shares with orewyn/orewyn.
+/// The account has 60 runners, shared with orewyn/orewyn, and main and several
+/// pull requests run at once.
 const MOST: u64 = 8;
 
 /// One test, and the milliseconds that it is expected to take.

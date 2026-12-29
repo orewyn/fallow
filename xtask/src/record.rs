@@ -37,8 +37,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     let version = version(&sdk)?;
     let jar = sdk.join(format!(".cache/server-{version}.jar"));
     let java = std::env::var("JAVA").unwrap_or_else(|_| "java".to_owned());
-    let report = sdk.join(format!("data/vanilla/{version}/reports/blocks.json"));
-    let defaults = region::Defaults::read(&report)?;
+    let defaults = region::Defaults::read(&sdk, &version)?;
     fs::create_dir_all(tests.join("recordings"))?;
     for path in cases {
         let name = path.file_name().context("a case without a name")?;

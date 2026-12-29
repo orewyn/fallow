@@ -1,17 +1,17 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-statistics
 
-by orewyn
+by Orewyn
 
-The part `fallow-statistics`: counting what vanilla counts. With the feature `library` it is `no_std` rules on the orewyn SDK with no plugin, so any plugin can link it. orewyn stores and shows the statistics; plugins add to them.
+The part `fallow-statistics`: counting what vanilla counts. With the feature `library` it is `no_std` rules on the Orewyn SDK with no plugin, so any plugin can link it. Orewyn stores and shows the statistics; plugins add to them.
 
 ## Run the plugin
 
-The plugin `fallow:statistics` replaces orewyn's own counting. Turn that off, or each act counts twice.
+The plugin `fallow:statistics` replaces Orewyn's own counting. Turn that off, or each act counts twice.
 
 ```toml
 [plugins]
@@ -48,7 +48,7 @@ counter.moved(ctx, r.world, r.event)?;
 
 ## What is not counted
 
-The SDK does not tell a plugin of these, so they stay at zero with orewyn's counting off:
+The SDK does not tell a plugin of these, so they stay at zero with Orewyn's counting off:
 
 - `leave_game`: a player who left has no live handle.
 - `fall_one_cm`: no fall and no fall distance.

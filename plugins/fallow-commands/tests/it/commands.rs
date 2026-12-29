@@ -188,7 +188,7 @@ fn chat_the_seed_and_the_time_answer_with_vanillas_words() {
     });
 }
 
-/// orewyn's own commands answer with much the same words, so this asks for what only the
+/// Orewyn's own commands answer with much the same words, so this asks for what only the
 /// plugin of the part says.
 #[test]
 fn the_commands_of_the_package_replace_those_of_orewyn() {

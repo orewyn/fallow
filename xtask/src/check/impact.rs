@@ -2,7 +2,7 @@
 //! a changed package runs its own tests and those of every package that depends
 //! on it or loads its plugin in a test, a changed test file runs its own module,
 //! and a path that no rule knows runs everything
-//! (docs/adr/ADR-0044-the-queue-runs-every-test-in-shards.md).
+//! (docs/adr/ADR-0044-pull-requests-test-their-change-in-shards.md).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;

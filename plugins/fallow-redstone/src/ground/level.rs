@@ -126,7 +126,7 @@ impl BlockLevel for Ground<'_, '_> {
     }
 
     // What follows belongs to pistons, containers and test blocks, which the plugin leaves in
-    // orewyn (README.md).
+    // Orewyn (README.md).
     fn dispense(&mut self, _pos: Pos) {}
     fn moving(&self, _pos: Pos) -> Option<Moving> {
         None

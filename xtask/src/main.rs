@@ -27,8 +27,8 @@ tasks:
                         build the tests once and split them into shards, for CI
   test-times <run id>   record how long the tests took in a run on GitHub, to
                         balance the shards
-  merge <number>        squash merge a pull request, through the merge queue when main
-                        has one, unless main is failing
+  merge <number>        squash merge a pull request once its checks pass, unless main
+                        is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
   bench-world-gen [--server fallow,vanilla,paper,pumpkin] [--parity] [--accept-eula] [--seeds N]

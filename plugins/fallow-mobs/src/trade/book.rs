@@ -2,7 +2,7 @@
 //! their tags.
 //!
 //! `ponytail:` a trade that runs a loot function, such as an enchanted book, dyed leather or a
-//! map, is left out, so a level may draw fewer offers than vanilla's, as in orewyn. Upgrade
+//! map, is left out, so a level may draw fewer offers than vanilla's, as in Orewyn. Upgrade
 //! path: run the function with `host:loot`.
 
 use alloc::format;

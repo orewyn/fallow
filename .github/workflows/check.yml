@@ -1,20 +1,18 @@
-# The checks of a pull request, of the merge queue, and of main after each merge.
-# A pull request runs Lint and the tests of its change, and each group of the
-# merge queue runs Lint and every test. Every test also runs once a
-# night, and when someone starts the workflow by hand.
+# The checks of a pull request, and of main after each push of code. Lint and the
+# tests decide whether a pull request can merge: the tests of what the change can
+# break. Every test runs on main after each push of code, once a night, and when
+# someone starts the workflow by hand. The tests are built once and run in
+# shards.
 # Who can start a run, and why the workflow is built as it is:
 # docs/guides/github-actions.md.
 name: Check
 
 on:
+  # To any branch, so that every pull request of a stack is checked.
   pull_request:
-    branches: [main]
     # A draft runs no check. `closed` and `converted_to_draft` run none either,
     # but they end the run that goes on: see concurrency.
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
-  # A merge queue waits for Result on each group that it builds.
-  merge_group:
-    types: [checks_requested]
   push:
     branches: [main]
   # Every test, once a night.
@@ -22,8 +20,8 @@ on:
     - cron: "13 1 * * *"
   workflow_dispatch:
 
-# Each job asks for what it needs. None but `prune`, `stop` and `sweep`, which
-# run no code of the repository, gets more than reading.
+# Each job asks for what it needs. None but `prune` and `stop`, which run no
+# code of the repository, gets more than reading.
 permissions: {}
 
 concurrency:
@@ -92,54 +90,20 @@ jobs:
         run: |
           tests=true
           case "$GITHUB_EVENT_NAME" in
-          pull_request | merge_group | push)
-            # The checked out commit is the pull request merged into main, its
-            # squash commit in the merge queue, or the one on main.
+          pull_request | push)
+            # The checked out commit is the pull request merged into main, or the
+            # one on main.
             tests=$(git diff --name-only --no-renames HEAD^1 HEAD | .github/scripts/needs-tests.sh)
             ;;
           esac
           echo "tests=$tests" | tee -a "$GITHUB_OUTPUT"
 
-  # GitHub leaves the runs of a merge group going when the queue replaces it, and
-  # they hold runners that pull requests wait for. This ends them. It needs no
-  # other job and runs no code of the repository.
-  sweep:
-    name: End replaced queue runs
-    if: >-
-      !github.event.repository.private &&
-      (github.event_name == 'merge_group' || github.event_name == 'push')
-    runs-on: ubuntu-slim
-    timeout-minutes: 5
-    permissions:
-      actions: write # Cancels runs.
-      contents: read # Lists the branches of the queue.
-    steps:
-      - env:
-          GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # The runs first: the branch of a group that starts in between then exists.
-          runs=$(for status in in_progress queued pending; do
-            gh api "repos/$GH_REPO/actions/runs?event=merge_group&status=$status&per_page=100" \
-              --jq '.workflow_runs[] | "\(.id) \(.head_branch)"'
-          done)
-          live=$(gh api "repos/$GH_REPO/git/matching-refs/heads/gh-readonly-queue" \
-            --jq '.[].ref | ltrimstr("refs/heads/")')
-          while read -r id branch; do
-            if [ -n "$id" ] && ! grep -qxF -- "$branch" <<< "$live"; then
-              # It can end by itself in between.
-              gh api -X POST "repos/$GH_REPO/actions/runs/$id/force-cancel" || true
-            fi
-          done <<< "$runs"
-
   lint:
     name: Lint
     needs: gate
-    # Every pull request and merge group, for titles and documents. Otherwise only
-    # for a change that needs tests.
-    if: >-
-      needs.gate.outputs.tests == 'true' || github.event_name == 'pull_request' ||
-      github.event_name == 'merge_group'
+    # Every pull request, for titles and documents. Otherwise only for a change
+    # that needs tests.
+    if: needs.gate.outputs.tests == 'true' || github.event_name == 'pull_request'
     concurrency: lint-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -151,6 +115,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+      # Only the change of the pull request itself counts, also when it goes to the
+      # branch of another one. The commit checked out is its merge into that branch.
+      - name: Compare with the branch that the pull request goes to
+        if: github.event_name == 'pull_request'
+        run: git update-ref refs/remotes/origin/main HEAD^1
       # Fails when actions.lock does not match what the workflows use.
       - uses: github/gh-actions-lock@verify/v0.5.1
       - run: .github/scripts/install-tool.sh actionlint zizmor deny
@@ -197,7 +166,7 @@ jobs:
       - name: Format, lints and standards
         run: |
           scope=()
-          case "$GITHUB_EVENT_NAME" in pull_request | merge_group) scope=(--changed) ;; esac
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then scope=(--changed); fi
           cargo xtask check "${scope[@]}" --fast
       - name: Title of the pull request
         if: github.event_name == 'pull_request'
@@ -218,10 +187,9 @@ jobs:
           key: ${{ steps.built.outputs.cache-primary-key }}
           path: ${{ env.BUILT_PATHS }}
 
-  # Builds the tests once, for the shards: in pull requests those that the change
-  # can break, in the merge queue and at night all of them. Tests that take less
-  # than two minutes together run here. On main it only builds, for the pull
-  # requests and the queue to start from.
+  # Builds the tests once, for the shards: in a pull request those that the change
+  # can break, else every test. Tests that take less than two minutes together
+  # run here. On main the build is kept for pull requests to start from.
   build:
     name: Build the tests
     needs: gate
@@ -240,6 +208,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+      # Only the change of the pull request itself counts, also when it goes to the
+      # branch of another one. The commit checked out is its merge into that branch.
+      - name: Compare with the branch that the pull request goes to
+        if: github.event_name == 'pull_request'
+        run: git update-ref refs/remotes/origin/main HEAD^1
       - run: .github/scripts/install-tool.sh nextest
       - uses: actions/setup-java@v6.3.0
         with:
@@ -270,7 +243,6 @@ jobs:
         run: .github/sdk.sh
       - name: Build the tests and split them
         id: split
-        if: github.event_name != 'push'
         run: |
           scope=()
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then scope=(--changed); fi
@@ -278,7 +250,7 @@ jobs:
           echo "shards=$(cat shards/matrix)" >> "$GITHUB_OUTPUT"
       # Anyone can download an artifact, so none holds Mojang's data.
       - uses: actions/upload-artifact@v7.0.2
-        if: github.event_name != 'push' && steps.split.outputs.shards != '[]'
+        if: steps.split.outputs.shards != '[]'
         with:
           name: tests
           path: |
@@ -287,18 +259,6 @@ jobs:
           retention-days: 1
           compression-level: 0
           if-no-files-found: error
-      - name: Build what the tests of a change need
-        if: github.event_name == 'push'
-        env:
-          OREWYN_FULL_CHECK: "1"
-        run: |
-          cargo build --package xtask
-          # Every test program is handed to `true`, so this builds and runs none.
-          # `rustup run` keeps the pinned toolchain for dependencies that name one
-          # of their own; `cargo xtask` does that by itself.
-          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=true \
-            rustup run "$(rustup show active-toolchain | cut -d ' ' -f 1)" \
-            target/debug/xtask check --tests
       - run: .github/scripts/trim-built.sh
         if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
       - name: Keep the build for the pull requests
@@ -308,13 +268,12 @@ jobs:
           key: ${{ steps.built.outputs.cache-primary-key }}
           path: ${{ env.BUILT_PATHS }}
 
-  # A pull request or group whose Lint failed cannot merge, so its tests end at
-  # once. Result still runs in a cancelled run, and fails: the queue then goes on
-  # without waiting for the tests.
+  # A pull request whose Lint failed cannot merge, so its tests end at once.
+  # Result still runs in a cancelled run, and fails.
   stop:
     name: Stop a run that cannot merge
     needs: lint
-    if: ${{ failure() && (github.event_name == 'merge_group' || github.event_name == 'pull_request') }}
+    if: ${{ failure() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -331,16 +290,16 @@ jobs:
     needs: build
     if: >-
       !cancelled() && needs.build.result == 'success' &&
-      github.event_name != 'push' && needs.build.outputs.shards != '[]'
+      needs.build.outputs.shards != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: read
     strategy:
-      # In the queue the first failure ends the others: the group cannot merge.
+      # In a pull request the first failure ends the others: it cannot merge.
       # Elsewhere every shard reports, so one run shows all that is broken.
-      fail-fast: ${{ github.event_name == 'merge_group' }}
-      # A pull request leaves runners to the queue.
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      # A pull request leaves runners to main.
       max-parallel: ${{ github.event_name == 'pull_request' && 4 || 8 }}
       matrix:
         shard: ${{ fromJSON(needs.build.outputs.shards) }}
@@ -374,7 +333,7 @@ jobs:
       - name: Run the shard
         env:
           SHARD: ${{ matrix.shard }}
-          NO_FAIL_FAST: ${{ github.event_name != 'merge_group' && '1' || '' }}
+          NO_FAIL_FAST: ${{ github.event_name != 'pull_request' && '1' || '' }}
         run: .github/scripts/run-shard.sh
 
   # GitHub allows 10 GB of caches and deletes by last use, so older builds would
@@ -399,7 +358,7 @@ jobs:
               xargs --no-run-if-empty -n 1 gh cache delete
           done
 
-  # The one result that a ruleset requires. The nightly run has none.
+  # The one result that a ruleset requires. Runs on main have none.
   # It runs even when the gate refused the run, because GitHub counts a skipped
   # job as passed. Main has none: a later commit ends jobs of an earlier one that wait.
   # It also runs when someone cancels the run, and fails then, for the same reason.

@@ -1,8 +1,8 @@
 //! `cargo xtask shards`: the tests of a change, built once and split over
 //! runners. It writes into a folder the built tests of each package and one list
-//! of tests for each runner, for the jobs of the merge queue and of the nightly
-//! run (`.github/scripts/run-shard.sh`,
-//! docs/adr/ADR-0044-the-queue-runs-every-test-in-shards.md).
+//! of tests for each runner, for the jobs of `check.yml`
+//! (`.github/scripts/run-shard.sh`,
+//! docs/adr/ADR-0044-pull-requests-test-their-change-in-shards.md).
 
 use std::fs;
 use std::path::{Path, PathBuf};
