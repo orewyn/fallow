@@ -39,7 +39,7 @@ fn a_mooshroom_turns_into_a_cow_under_the_shears() {
 }
 
 #[test]
-fn a_snow_golem_that_the_part_does_not_run_still_loses_its_pumpkin() {
+fn a_snow_golem_loses_its_pumpkin() {
     sheared("snow_golem").assert(|view| {
         assert!(seen(view, "item"), "{:?}", view.entities("alice"));
     });

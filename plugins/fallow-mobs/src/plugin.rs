@@ -22,6 +22,7 @@ use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::nbt_data::Tag;
 use orewyn::mobs::block_of;
+use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 use orewyn::world::host::worlds::read;
 // The handle of the contract, not the `WorldHandle` of the prelude.
@@ -48,6 +49,10 @@ mod bell;
 #[path = "plugin/switches.rs"]
 mod switches;
 pub(crate) use switches::*;
+/// What the golems need of the instance.
+#[path = "plugin/golems.rs"]
+mod golems;
+use golems::Golems;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -86,6 +91,7 @@ pub(crate) struct Mobs {
     strays: Strays,
     axolotls: Axolotls,
     village: Village,
+    golems: Golems,
 }
 
 /// The switch of the villager's mind and trade.
@@ -121,6 +127,21 @@ impl Mobs {
     #[orewyn::react("orewyn:player/damage")]
     fn hit_a_player(&mut self, ctx: &mut Ctx, hit: &Reaction<PlayerDamage>) {
         self.sides.hit_a_player(ctx, hit.event);
+    }
+
+    #[orewyn::react("orewyn:world/entity-damage")]
+    fn hit(&mut self, _: &mut Ctx, damage: &Reaction<EntityDamage>) {
+        let event = &damage.event;
+        if event.entity.kind == "villager"
+            && let Some(by) = event.attacker
+        {
+            self.golems.offended(by, event.entity.position);
+        }
+    }
+
+    #[orewyn::data_read]
+    fn read(&mut self, _ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        self.golems.read(reply);
     }
 
     #[orewyn::start]
@@ -290,6 +311,7 @@ impl Mobs {
             Vec::new()
         });
         // The village has the minds of the villagers.
+        let orders = self.golems.before(ctx, world, &mut batch);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             if name != "axolotl" {
                 let kind = Kind::of(name).filter(|kind| !matches!(kind, Kind::Villager));
@@ -317,6 +339,7 @@ impl Mobs {
         }
         Porters::apply(orders, &mut chosen);
         bites_with_effects(&batch, &mut chosen, |feet| difficulty_at(ctx, world, feet));
+        Golems::after(ctx, &batch, orders, &mut chosen);
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }

@@ -10,10 +10,12 @@ use crate::animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, SNIFFER, DONKEY, HORSE, MULE,
 };
 use crate::behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, SquidMind, Steed,
+    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, Sentry, SentryMind,
+    SquidMind, Steed,
     Townsfolk, steed_mind,
 };
 use crate::foods::Foods;
+use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
 use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
 use crate::rules::{self, BREEDING, SHEARED};
 
@@ -38,6 +40,7 @@ const GOLEM_CLICKS: [&str; 8] = [
     "minecraft:diamond_axe",
     "minecraft:netherite_axe",
 ];
+const VILLAGER_HEALTH: f32 = 20.0;
 const VILLAGER_HEALTH: f32 = 20.0;
 /// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
 /// works out those of the larger ones.
@@ -69,6 +72,8 @@ pub enum Kind {
     Rides(Steed),
     /// A copper golem, whose errands [`Porters`](crate::Porters) runs.
     Carries,
+    /// A mob that keeps watch: a golem.
+    Watches(&'static Sentry),
     /// A slime, or a magma cube when `magma`.
     Cube {
         /// It is a magma cube.
@@ -81,7 +86,7 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 33] = [
+pub const KINDS: [(&str, Kind); 35] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
@@ -98,6 +103,7 @@ pub const KINDS: [(&str, Kind); 33] = [
     ("goat", Kind::Walks(GOAT)),
     ("horse", Kind::Rides(HORSE)),
     ("husk", Kind::Walks(HUSK)),
+    ("iron_golem", Kind::Watches(&IRON_GOLEM)),
     ("magma_cube", Kind::Cube { magma: true }),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
     ("mule", Kind::Rides(MULE)),
@@ -110,6 +116,7 @@ pub const KINDS: [(&str, Kind); 33] = [
     ("sheep", Kind::Walks(SHEEP)),
     ("slime", Kind::Cube { magma: false }),
     ("sniffer", Kind::Walks(SNIFFER)),
+    ("snow_golem", Kind::Watches(&SNOW_GOLEM)),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish { school: 8 }),
     ("villager", Kind::Villager),
@@ -140,6 +147,7 @@ impl Kind {
             Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
             Self::Rides(mount) => steed_mind(mount, seed),
             Self::Carries => Box::new(PorterMind::new(seed)),
+            Self::Watches(&sentry) => Box::new(SentryMind::new(sentry, seed)),
             Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
             Self::Villager => Box::new(Townsfolk::new(crate::village::DANGERS, seed)),
         }
@@ -162,6 +170,19 @@ impl Kind {
                 health: Some((CUBE_HEALTH, CUBE_HEALTH)),
                 bite: Some(CUBE_DAMAGE),
                 monster: Some(CUBE),
+                ..MobType::default()
+            };
+        }
+        if let Self::Watches(sentry) = self {
+            return MobType {
+                health: sentry.body.health.map(|health| (health, health)),
+                rules: MobRules {
+                    shearing: rules::shearing(name),
+                    ..MobRules::default()
+                },
+                clicks: sentry.clicks.iter().map(ToString::to_string).collect(),
+                leashes: true,
+                kind,
                 ..MobType::default()
             };
         }
@@ -280,6 +301,12 @@ pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
                 shearing: rules::shearing(name),
                 ..MobRules::default()
             },
+            ..MobType::default()
+        }))
+        // A villager has no mind, but it can be hurt, which angers the iron golems.
+        .chain(core::iter::once(MobType {
+            kind: "villager".to_string(),
+            health: Some((VILLAGER_HEALTH, VILLAGER_HEALTH)),
             ..MobType::default()
         }))
         .collect()

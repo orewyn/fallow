@@ -67,6 +67,7 @@ react = true
 react = true
 
 # A villager that dies leaves its bed free.
+# The golems of a village take offence at a player who hits a villager.
 [[plugin]]
 id = "fallow:mobs/armadillo"
 version = "0.1.0"
@@ -280,6 +281,7 @@ request = [
     "host:display/write",
     "host:entities/any",
     "host:entities/any",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -378,6 +380,7 @@ request = [
     "host:commands/run",
     "host:display/write",
     "host:entities/any",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -442,6 +445,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/any",
     "host:entities/write",
     "host:instance/read",
@@ -572,6 +576,39 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/iron_golem"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -669,6 +706,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/any",
     "host:entities/write",
     "host:instance/read",
@@ -955,6 +993,39 @@ request = [
 
 [[plugin]]
 id = "fallow:mobs/sniffer"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/snow_golem"
 version = "0.1.0"
 
 [plugin.permissions]
