@@ -11,8 +11,8 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Foods, Kind, Strays, call_packs, mob_types, morning_gifts,
-    spawn_lists,
+    AXOLOTL, AmphibianMind, EVERY, Foods, Kind, Schools, Strays, call_packs, mob_types,
+    morning_gifts, spawn_lists,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -27,6 +27,9 @@ use orewyn::world::host::types::handles::WorldHandle as Handle;
 /// What the axolotls ask of the instance.
 #[path = "plugin/axolotls.rs"]
 mod axolotls;
+/// What pufferfish sound like.
+#[path = "plugin/pufferfish.rs"]
+mod pufferfish;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -56,6 +59,8 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     foxes: Foxes,
+    schools: Schools,
+    puffs: pufferfish::Puffs,
     strays: Strays,
     axolotls: Axolotls,
 }
@@ -93,6 +98,7 @@ impl Mobs {
             ctx.every("hives", 1)?;
         }
         ctx.every("foxes", 1)?;
+        ctx.every("pufferfish", 1)?;
         ctx.every("strays", EVERY)?;
         Ok(())
     }
@@ -102,7 +108,8 @@ impl Mobs {
         let done = match name {
             "strays" => self.strays.try_one(ctx),
             "hives" => self.hives.tick(ctx),
-            _ => self.foxes.tick(ctx),
+            "foxes" => self.foxes.tick(ctx),
+            _ => self.puffs.play(ctx),
         };
         if let Err(e) = done {
             ctx.warn(format!("could not run the {name}: {e}"));
@@ -200,6 +207,7 @@ impl Mobs {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
         self.foxes.before(world, &mut batch);
+        self.schools.lead(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let swimmers = &mut self.axolotls;
@@ -220,6 +228,7 @@ impl Mobs {
         }
         axolotls::dry_out(ctx, self.axolotls.tick(&batch, &chosen));
         self.foxes.after(&batch, &chosen);
+        self.puffs.note(world, &batch, &chosen);
         Ok(encode(&chosen))
     }
 }

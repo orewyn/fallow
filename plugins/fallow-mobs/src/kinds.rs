@@ -31,10 +31,14 @@ const CUBE_DAMAGE: f32 = 1.0;
 pub enum Kind {
     /// A mob that walks and chooses by goals: an animal, a zombie or a creeper.
     Walks(Animal),
-    /// A cod, salmon, tropical fish or pufferfish.
-    ///
-    /// `ponytail:` no schools and no puffing up. Upgrade path: both need the others near it.
-    Fish,
+    /// A cod, salmon or tropical fish, which swims in schools. [`Schools`](crate::Schools)
+    /// keeps them.
+    Fish {
+        /// The most fish of one school, the leader among them.
+        school: usize,
+    },
+    /// A pufferfish, which puffs up and stings.
+    Puffs,
     /// A squid or glow squid.
     ///
     /// `ponytail:` no baby squids and no lead. Upgrade path: a pull of the lead in the mind.
@@ -59,7 +63,7 @@ pub const KINDS: [(&str, Kind); 25] = [
     ("bee", Kind::Walks(BEE)),
     ("cat", Kind::Walks(CAT)),
     ("chicken", Kind::Walks(CHICKEN)),
-    ("cod", Kind::Fish),
+    ("cod", Kind::Fish { school: 8 }),
     ("cow", Kind::Walks(COW)),
     ("creeper", Kind::Walks(CREEPER)),
     ("fox", Kind::Walks(FOX)),
@@ -70,13 +74,13 @@ pub const KINDS: [(&str, Kind); 25] = [
     ("ocelot", Kind::Walks(OCELOT)),
     ("pig", Kind::Walks(PIG)),
     ("polar_bear", Kind::Walks(POLAR_BEAR)),
-    ("pufferfish", Kind::Fish),
+    ("pufferfish", Kind::Puffs),
     ("rabbit", Kind::Walks(RABBIT)),
-    ("salmon", Kind::Fish),
+    ("salmon", Kind::Fish { school: 5 }),
     ("sheep", Kind::Walks(SHEEP)),
     ("slime", Kind::Cube { magma: false }),
     ("squid", Kind::Squid),
-    ("tropical_fish", Kind::Fish),
+    ("tropical_fish", Kind::Fish { school: 8 }),
     ("wolf", Kind::Walks(WOLF)),
     ("zombie", Kind::Walks(ZOMBIE)),
 ];
@@ -97,7 +101,8 @@ impl Kind {
     pub fn mind(self, seed: u64, foods: &Foods) -> Box<dyn MobMind> {
         match self {
             Self::Walks(animal) => Box::new(Mind::new(animal, seed, foods)),
-            Self::Fish => Box::new(FishMind::new(seed)),
+            Self::Fish { .. } => Box::new(FishMind::new(seed)),
+            Self::Puffs => Box::new(FishMind::puffing(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
@@ -124,7 +129,7 @@ impl Kind {
         }
         let Self::Walks(animal) = self else {
             let health = match self {
-                Self::Fish => FISH_HEALTH,
+                Self::Fish { .. } | Self::Puffs => FISH_HEALTH,
                 Self::Flits => BAT_HEALTH,
                 _ => SQUID_HEALTH,
             };

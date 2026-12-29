@@ -34,6 +34,8 @@ mod mind;
 mod pack;
 mod panic;
 mod pollinate;
+mod puff;
+mod school;
 mod sit;
 mod squid;
 mod stroll;
@@ -53,6 +55,7 @@ pub use guard::Guard;
 pub use hostile::Hostile;
 pub use mind::Mind;
 pub use pack::call_packs;
+pub use school::Schools;
 pub use squid::SquidMind;
 pub use wild::Wild;
 

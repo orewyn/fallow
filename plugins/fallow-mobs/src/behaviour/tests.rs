@@ -19,6 +19,8 @@ mod family;
 mod graze;
 mod guard;
 mod hare;
+mod puff;
+mod schools;
 
 const ANIMAL: Animal = Animal {
     hostile: None,

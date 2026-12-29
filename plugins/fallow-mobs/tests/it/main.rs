@@ -3,6 +3,7 @@
 mod axolotls;
 mod cats;
 mod foxes;
+mod fish;
 mod hives;
 mod instance;
 mod monsters;

@@ -67,7 +67,7 @@ pub use animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, FOX,
 };
 pub use behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild,
+    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild, Schools,
 };
 pub use kin::Kin;
 pub use foods::Foods;
