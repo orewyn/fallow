@@ -24,6 +24,11 @@ fn item_tag(ctx: &mut Ctx, tag: &str) -> Result<Vec<String>, Error> {
     ctx.item_tag(tag.trim_start_matches('#'))
 }
 
+/// The members of the tag `tag`, with its `#`, of the items, as the data packs merged them.
+fn item_tag(ctx: &mut Ctx, tag: &str) -> Result<Vec<String>, Error> {
+    ctx.item_tag(tag.trim_start_matches('#'))
+}
+
 /// Every recipe file of the data, but those of brewing, which have a folder of their own.
 fn each_recipe(mut add: impl FnMut(&str, &[u8]) -> Result<(), Error>) -> Result<(), Error> {
     for name in vanilla_data::list(RECIPES)? {

@@ -1,6 +1,5 @@
 //! The commands follow the tags of the world's data packs.
 
-
 use crate::commands::{alice, assert_said, said, typed};
 
 #[test]

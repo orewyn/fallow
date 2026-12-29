@@ -161,6 +161,8 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/ride` takes a player or an entity as the rider and as the vehicle. A selector does not find a minecart, boat or armor stand ([orewyn#2734](https://github.com/orewyn/orewyn/issues/2734)), but `dismount` takes a rider off a boat. It seats no spectator. It does not see that a player sits in a minecart ([orewyn#2753](https://github.com/orewyn/orewyn/issues/2753)).
 
+- `/ride` takes a player or an entity as the rider and as the vehicle. A selector does not find a minecart, boat or armor stand ([orewyn#2734](https://github.com/orewyn/orewyn/issues/2734)), but `dismount` takes a rider off a boat. It seats no spectator. It does not see that a player sits in a minecart ([orewyn#2753](https://github.com/orewyn/orewyn/issues/2753)).
+
 - `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([Orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
 
 - `/clone` takes the IDs of Orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
