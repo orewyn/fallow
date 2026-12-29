@@ -12,8 +12,7 @@ fn near_water(cx: Cx<'_>) -> bool {
     (-4..=4).any(|dx| {
         (-4..=4).any(|dz| {
             (0..=1).any(|dy| {
-                let state = cx.at(off(cx.pos, dx, dy, dz));
-                cx.w.flag(state, flag::FLUID) && !cx.w.flag(state, flag::LAVA)
+                cx.w.holds_fluid(cx.at(off(cx.pos, dx, dy, dz)), "water")
             })
         })
     })

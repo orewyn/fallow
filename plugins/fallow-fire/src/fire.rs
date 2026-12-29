@@ -62,7 +62,7 @@ impl Fire {
         // Both reads at once pass the deadline of a call, so the first call only loads, and a
         // flame comes back a tick later.
         if self.data.is_none() {
-            match Data::load(|tag| ctx.block_tag(tag).ok()) {
+            match Data::load(|registry, tag| ctx.registry_tag(registry, tag).ok()) {
                 Ok(mut data) => {
                     data.set_climates(&fallow_blocks::climates(ctx));
                     self.data = Some(data);

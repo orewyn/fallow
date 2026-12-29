@@ -2,15 +2,10 @@
 
 use alloc::format;
 
-use fallow_tags::Tags;
 use orewyn::prelude::*;
-use orewyn::vanilla_data;
 
 use crate::blocks::{Area, check_size, namespaced};
 use crate::loaded::not_loaded;
-
-/// Where vanilla's biome tags are.
-const TAGS: &str = "data/minecraft/tags/worldgen/biome";
 
 /// What `/fillbiome` writes.
 #[derive(Debug, Clone, Copy)]
@@ -35,24 +30,13 @@ fn biome_of(ctx: &mut Ctx, name: &str) -> Result<BiomeId, Error> {
     ctx.biome_id(&name).map_err(|_| unknown("element", &name))
 }
 
-/// The biomes of the tag `tag`, which has no `#`.
-// ponytail: the tags of vanilla's data only, not those of a data pack. Upgrade path: a
-// call that lists the biomes of a tag, as `Ctx::block_tag` does for blocks.
+/// The biomes of the tag `tag`, which has no `#`, as the world's data packs merged it.
 fn tagged(ctx: &mut Ctx, tag: &str) -> Result<Vec<BiomeId>, Error> {
     let tag = namespaced(tag);
-    let root = format!("#{tag}");
-    let mut tags = Tags::default();
-    let mut next = Some(root.clone());
-    while let Some(name) = next {
-        let path = name.trim_start_matches("#minecraft:");
-        let file =
-            vanilla_data::read(&format!("{TAGS}/{path}.json")).map_err(|_| unknown("tag", &tag))?;
-        tags.add(&name, &file)
-            .map_err(|e| Error::from(format!("{name}: {e}")))?;
-        next = tags.missing(core::iter::empty()).map(String::from);
-    }
-    let names = tags.members(&root);
-    names.into_iter().map(|name| biome_of(ctx, name)).collect()
+    let names = ctx
+        .registry_tag(TagRegistry::Biome, &tag)
+        .map_err(|_| unknown("tag", &tag))?;
+    names.iter().map(|name| biome_of(ctx, name)).collect()
 }
 
 /// `/fillbiome` in the world `world`, and how many biomes it changed.
