@@ -5,6 +5,7 @@ mod advancement;
 mod bossbar;
 mod clone;
 mod commands;
+mod data;
 mod enchant;
 mod experience;
 mod grove;

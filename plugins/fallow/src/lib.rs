@@ -56,6 +56,7 @@ orewyn::export!(
     commands::AttributeCommand,
     commands::ClearCommand,
     commands::CloneCommand,
+    commands::DataCommand,
     commands::DamageCommand,
     commands::DefaultGameModeCommand,
     commands::DifficultyCommand,

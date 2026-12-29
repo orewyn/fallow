@@ -26,6 +26,7 @@ orewyn::export!(
     plugin::BossBarCommand,
     plugin::ClearCommand,
     plugin::CloneCommand,
+    plugin::DataCommand,
     plugin::DamageCommand,
     plugin::DefaultGameModeCommand,
     plugin::DifficultyCommand,
@@ -74,6 +75,7 @@ mod bossbar;
 mod clear;
 mod clone;
 mod common;
+mod data;
 mod difficulty;
 mod effect;
 mod enchant;
@@ -111,6 +113,9 @@ pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, u
 pub use clear::{clear_items, clear_said};
 pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
 pub use common::Said;
+pub use data::{
+    DataAction, DataDone, DataEdit, DataFrom, DataJob, DataJobs, DataSlice, DataSpot, storage_id,
+};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use enchant::{EnchantJob, EnchantRequest};
