@@ -49,6 +49,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/teammsg` | `/teammsg`, `/tm <message>` |
 | `fallow:commands/teleport` | `/teleport`, `/tp` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
+| `fallow:commands/spreadplayers` | `/spreadplayers <center> <spreadDistance> <maxRange> [under <maxHeight>] <respectTeams> <targets>` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
 | `fallow:commands/spawnpoint` | `/spawnpoint [targets] [position] [rotation]` |
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
@@ -128,6 +129,8 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/kill` and `/damage` name a mob by its type.
 
 - `/bossbar` does not suggest the IDs of the bars. The bars of an instance are limited to 32 KiB together, about 1,500 places for players on bars.
+- `/spreadplayers` knows the heights of vanilla's dimensions only; another dimension counts as the overworld. It waits a few ticks for a chunk that is not loaded, which it generates, or for the rotation of an entity that is no player; `execute` and functions do not see its result then. After 90 ticks it gives up with vanilla's "Could not spread" message.
+
 - `/teleport` moves players only ([orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
