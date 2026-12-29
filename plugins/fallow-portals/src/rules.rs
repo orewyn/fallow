@@ -28,7 +28,7 @@ impl Portals {
             return;
         };
         if !self.light(ctx, level, at) && name.starts_with("minecraft:fire") {
-            // The claim replaces orewyn's rule, which schedules this tick.
+            // The claim replaces Orewyn's rule, which schedules this tick.
             let delay = 30 + u32::try_from(level.random(at).next_u64() % 10).unwrap_or_default();
             if let Err(e) = level.schedule(at, delay, 0) {
                 ctx.warn(format!("could not schedule a tick: {e}"));

@@ -92,7 +92,7 @@ impl SpawnColumns for Columns<'_> {
     }
 }
 
-/// Vanilla's spawn search needs an open sky, so under a ceiling orewyn takes the highest floor below the
+/// Vanilla's spawn search needs an open sky, so under a ceiling Orewyn takes the highest floor below the
 /// bedrock that has two blocks of air above it.
 // ponytail: vanilla never makes a world spawn in a ceiling dimension, so there is nothing to
 // match. Upgrade path: the portal position, when portals exist.

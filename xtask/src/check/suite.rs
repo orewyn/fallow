@@ -33,7 +33,7 @@ pub(super) fn tools_installed(root: &Path) -> Result<()> {
         .any(|line| line.split_whitespace().next() == Some("orewyn"))
     {
         let lock = fs::read_to_string(root.join("Cargo.lock")).context("reading Cargo.lock")?;
-        let rev = pinned_commit(&lock).context("Cargo.lock pins no orewyn commit")?;
+        let rev = pinned_commit(&lock).context("Cargo.lock pins no Orewyn commit")?;
         bail!(
             "the tests need cargo-orewyn: run `cargo install --git \
              https://github.com/orewyn/orewyn --rev {rev} orewyn --bin cargo-orewyn \
