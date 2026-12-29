@@ -12,7 +12,7 @@ use orewyn::prelude::*;
 pub fn set_world_spawn(ctx: &mut Ctx, world: &str, at: [i32; 3]) -> Result<Text, Error> {
     let [x, y, z] = at;
     let handle = ctx.world(world)?;
-    ctx.set_world_spawn(handle, &format!("{x} {y} {z}"))?;
+    ctx.set_world_spawn(handle, &format!("{x} {y} {z}"), Rotation::new(0.0, 0.0))?;
     Ok(text!("Set the world spawn point to {x}, {y}, {z}"))
 }
 

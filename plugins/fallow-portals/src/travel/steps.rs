@@ -204,7 +204,7 @@ fn send(
         return Ok(());
     };
     let look = [yaw.unwrap_or(stand.yaw + turn), stand.pitch];
-    ctx.teleport_any(&stand.uuid, world, Vec3::new(x, y, z), look)?;
+    ctx.teleport_any(stand.uuid, world, Vec3::new(x, y, z), look)?;
     hear(ctx, player, Vec3::new(x, y, z))
 }
 

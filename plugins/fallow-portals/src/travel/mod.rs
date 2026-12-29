@@ -7,6 +7,7 @@ mod site;
 mod steps;
 mod world;
 
+use orewyn::Uuid;
 use orewyn::prelude::*;
 
 use crate::rules::Portals;
@@ -55,7 +56,7 @@ struct Stand {
     at: [f64; 3],
     yaw: f32,
     pitch: f32,
-    uuid: String,
+    uuid: Uuid,
 }
 
 /// Reads the query `players`, with `host:player/position` and `host:player/profile`.
@@ -76,21 +77,8 @@ fn stand(ctx: &Ctx, player: PlayerHandle) -> Option<Stand> {
         at: [double(8), double(16), double(24)],
         yaw: single(32),
         pitch: single(36),
-        uuid: hyphenated(*profile.first_chunk::<16>()?),
+        uuid: Uuid(u128::from_be_bytes(*profile.first_chunk::<16>()?)),
     })
-}
-
-/// The text of a UUID, which the calls on any entity take.
-fn hyphenated(bytes: [u8; 16]) -> String {
-    let n = u128::from_be_bytes(bytes);
-    format!(
-        "{:08x}-{:04x}-{:04x}-{:04x}-{:012x}",
-        n >> 96,
-        (n >> 80) & 0xffff,
-        (n >> 64) & 0xffff,
-        (n >> 48) & 0xffff,
-        n & 0xffff_ffff_ffff
-    )
 }
 
 impl Portals {
