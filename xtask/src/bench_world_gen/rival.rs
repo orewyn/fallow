@@ -1,15 +1,11 @@
 //! One world in a fresh server that Fallow is compared with: vanilla with `/forceload`,
 //! Paper with Chunky, or Pumpkin with `/forceload`.
-#![allow(
-    clippy::disallowed_types,
-    reason = "a native developer tool that times a process, not a plugin"
-)]
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use anyhow::{Context, Result};
 
@@ -96,25 +92,12 @@ impl Rival {
         server.wait_for(self.ready())?;
         // The work after the start is not part of the run.
         thread::sleep(Duration::from_secs(10));
-        let cpu_before = server.cpu_seconds()?;
-        let started = Instant::now();
-        let chunks = if matches!(self, Self::Paper { .. }) {
-            chunky(&mut server, size)?
-        } else {
-            forceload::generate(&mut server, size)?
-        };
-        let seconds = started.elapsed().as_secs_f64();
-        let cpu_seconds = server.cpu_seconds()? - cpu_before;
-        let peak_mib = server.peak_mib()?;
-        let stopping = Instant::now();
-        server.stop()?;
-        Ok(Sample {
-            seed,
-            chunks,
-            seconds,
-            cpu_seconds,
-            peak_mib,
-            stop_seconds: stopping.elapsed().as_secs_f64(),
+        Sample::measure(&mut server, seed, |server| {
+            if matches!(self, Self::Paper { .. }) {
+                chunky(server, size)
+            } else {
+                forceload::generate(server, size)
+            }
         })
     }
 }

@@ -1,14 +1,9 @@
 //! One world in a fresh instance: its config and the `pregenerate` run over the
 //! console.
-#![allow(
-    clippy::disallowed_types,
-    reason = "a native developer tool that times a process, not a plugin"
-)]
 
 use std::fs;
 use std::path::Path;
 use std::process::Command;
-use std::time::Instant;
 
 use anyhow::{Result, ensure};
 
@@ -87,27 +82,16 @@ pub(super) fn measure(built: &Built, folder: &Path, world: &World) -> Result<Sam
     // short on each side covers `size` chunks in each direction.
     let radius = size * 8 - 1;
     let centre = size * 8;
-    let cpu_before = instance.cpu_seconds()?;
-    let started = Instant::now();
-    instance.command(&format!("pregenerate start {radius} {centre} {centre}"))?;
-    let finished = instance.wait_for("Finished pregenerating")?;
-    let seconds = started.elapsed().as_secs_f64();
-    let cpu_seconds = instance.cpu_seconds()? - cpu_before;
-    let peak_mib = instance.peak_mib()?;
     let chunks = u64::from(size) * u64::from(size);
-    ensure!(
-        finished.contains(&format!("{chunks} of {chunks} chunks")) && !finished.contains("failed"),
-        "not every chunk was generated: {finished}"
-    );
-    let stopping = Instant::now();
-    instance.stop()?;
-    Ok(Sample {
-        seed,
-        chunks,
-        seconds,
-        cpu_seconds,
-        peak_mib,
-        stop_seconds: stopping.elapsed().as_secs_f64(),
+    Sample::measure(&mut instance, seed, |instance| {
+        instance.command(&format!("pregenerate start {radius} {centre} {centre}"))?;
+        let finished = instance.wait_for("Finished pregenerating")?;
+        ensure!(
+            finished.contains(&format!("{chunks} of {chunks} chunks"))
+                && !finished.contains("failed"),
+            "not every chunk was generated: {finished}"
+        );
+        Ok(chunks)
     })
 }
 
