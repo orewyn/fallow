@@ -11,6 +11,11 @@
 #   FALLOW_RECORDINGS=<folder> cargo nextest run -p fallow-world-gen --features library \
 #       --lib --run-ignored only recorded_structures
 # It takes about half a minute for each structure.
+#
+# `record-chunks.sh area <dimension> <seed> <x> <z> <side> <folder>` records, the same way, the
+# square of chunks of one dimension, for example one that `cargo xtask bench-world-gen --parity`
+# says differs. Vanilla decorates it in the order of an instance, so what still differs is not
+# the order. Read it with the test of `structures`, above.
 set -eu
 
 reference=$(cd "$(dirname "$0")" && pwd)
@@ -77,9 +82,20 @@ if [ "${1:-}" = structures ]; then
     exit
 fi
 
+if [ "${1:-}" = area ]; then
+    mkdir -p "$7"
+    out=$(cd "$7" && pwd)
+    record "$out/chunks_$2_$3_$4_$5.txt" "$2" "$3" "$4" "$5" "$6"
+    exit
+fi
+
 recorded=$reference/../tests/recordings
 record "$recorded/chunks_overworld.txt" overworld 4242 -2 -2 4
 record "$recorded/chunks_forest.txt" overworld 12345 5 -3 2
+# Icebergs with a hollow cut out of them, beside an ocean.
+record "$recorded/chunks_icebergs.txt" overworld 4242 -41 -25 2
+# A lake that leaves cave air above the land, alone in its section.
+record "$recorded/chunks_lake.txt" overworld 12345 -147 35 1
 record "$recorded/chunks_nether.txt" nether 4242 -1 -1 2
 record "$recorded/chunks_end.txt" end 4242 80 -76 2
 # The End's main island, with one of its obsidian pillars.

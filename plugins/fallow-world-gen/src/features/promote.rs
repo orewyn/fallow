@@ -4,6 +4,9 @@
 //! ticks at the marked positions belong to the running world, not to generation.
 
 mod connect;
+pub(crate) mod speleothem;
+#[cfg(test)]
+mod tests;
 
 use super::feature::{mossy_has_faces, mossy_updated};
 use super::predicate::Dir;
@@ -48,7 +51,8 @@ pub fn update_shape(region: &Region, state: State, pos: [i32; 3], towards: Dir) 
     if reg.has(state, flag::AIR) || reg.is_class(state, "LiquidBlock") {
         return state;
     }
-    if let Some(next) = connect::update(region, state, pos, towards) {
+    let shaped = connect::update(region, state, pos, towards);
+    if let Some(next) = shaped.or_else(|| speleothem::update(region, state, pos, towards)) {
         return next;
     }
     if reg.is_class(state, "DoublePlantBlock") {
@@ -83,9 +87,14 @@ pub fn update_shape(region: &Region, state: State, pos: [i32; 3], towards: Dir) 
         let snowy = region.shared.blocks.contains("snow", above);
         return reg.with(state, "snowy", if snowy { "true" } else { "false" });
     }
-    let breaks_at_once = ["VegetationBlock", "CarpetBlock", "SnowLayerBlock"]
-        .iter()
-        .any(|class| reg.is_class(state, class));
+    let breaks_at_once = [
+        "VegetationBlock",
+        "CarpetBlock",
+        "SnowLayerBlock",
+        "SporeBlossomBlock",
+    ]
+    .iter()
+    .any(|class| reg.is_class(state, class));
     if breaks_at_once && !can_survive(region, state, pos) {
         return removed(region, state);
     }
@@ -119,7 +128,7 @@ fn double_plant(region: &Region, state: State, [x, y, z]: [i32; 3]) -> State {
 }
 
 /// The face towards a support that is gone drops, and the block
-/// with the last face.
+/// with the last face. It leaves air even under water, as vanilla does.
 fn multiface(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
     let reg = &region.shared.registry;
     if reg.get(state, towards.name()) != Some("true") || region.can_attach(pos, towards) {
@@ -132,7 +141,7 @@ fn multiface(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Stat
     {
         state
     } else {
-        removed(region, state)
+        reg.default_state("minecraft:air").unwrap_or(state)
     }
 }
 
@@ -148,7 +157,15 @@ fn vine(region: &Region, mut state: State, [x, y, z]: [i32; 3]) -> State {
             continue;
         }
         let hangs = dir != Dir::Up && same_above && reg.get(above, dir.name()) == Some("true");
-        if region.can_attach([x, y, z], dir) || hangs {
+        // For the top face vanilla asks the top face of the block above, not the one that the
+        // vine touches.
+        let holds = if dir == Dir::Up {
+            region.is_sturdy([x, y + 1, z], Dir::Up)
+                || region.has(x, y + 1, z, flag::FULL_COLLISION)
+        } else {
+            region.can_attach([x, y, z], dir)
+        };
+        if holds || hangs {
             any = true;
         } else {
             state = reg.with(state, dir.name(), "false");

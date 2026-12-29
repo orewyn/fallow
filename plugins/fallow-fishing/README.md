@@ -1,13 +1,13 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-fishing
 
-by orewyn
+by Orewyn
 
-The part `fallow-fishing`: the plugin `fallow:fishing` and the rules of bites and catches, as vanilla has them. It is `no_std` on the orewyn SDK.
+The part `fallow-fishing`: the plugin `fallow:fishing` and the rules of bites and catches, as vanilla has them. It is `no_std` on the Orewyn SDK.
 
 A plugin of yours links the rules alone with the feature `library`, which leaves `fallow:fishing` out:
 
@@ -37,14 +37,14 @@ if line.tick(around, open, &mut random) == fallow_fishing::Sign::Bite {
 
 ## The plugin
 
-`fallow:fishing` takes the place of orewyn's fish that bite. Turn that part off, or both bite:
+`fallow:fishing` takes the place of Orewyn's fish that bite. Turn that part off, or both bite:
 
 ```toml
 [plugins]
 "vanilla:fishing" = false
 ```
 
-A rod still casts, floats, pulls and reels as orewyn has it. The plugin adds the wait, the splashes and wake of a fish, the bite, and the catch from `minecraft:gameplay/fishing` with its experience.
+A rod still casts, floats, pulls and reels as Orewyn has it. The plugin adds the wait, the splashes and wake of a fish, the bite, and the catch from `minecraft:gameplay/fishing` with its experience.
 
 ## Differences
 

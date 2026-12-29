@@ -3,7 +3,7 @@
 use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
-use super::{Sleep, report, say};
+use super::{Sleep, monsters, report, say};
 
 /// The most charges an anchor holds.
 const FULL: u8 = 4;
@@ -32,7 +32,7 @@ pub(super) fn dark(ctx: &Ctx, world: WorldHandle) -> Result<bool, Error> {
     Ok(match ctx.weather(world)? {
         Weather::Thunder => true,
         Weather::Rain => (12_010..=23_991).contains(&time),
-        Weather::Clear => (12_542..=23_459).contains(&time),
+        _ => (12_542..=23_459).contains(&time),
     })
 }
 
@@ -118,10 +118,13 @@ impl Sleep {
         if !name.starts_with("minecraft:straw_bed") {
             self.point(ctx, player, world, head)?;
         }
-        if dark(ctx, world)? {
-            ctx.sleep(player, head)?;
-        } else {
+        if !dark(ctx, world)? {
             say(ctx, player, "block.minecraft.bed.no_sleep");
+        } else if ctx.game_mode(player)? != GameMode::Creative && monsters::near(ctx, world, head)?
+        {
+            say(ctx, player, "block.minecraft.bed.not_safe");
+        } else {
+            ctx.sleep(player, head)?;
         }
         Ok(())
     }
@@ -168,7 +171,7 @@ impl Sleep {
         if old.is_some_and(|p| p.block == block && Some(&p.world) == here) {
             return Ok(());
         }
-        // The player wakes up facing as they did here, level, as with orewyn's beds.
+        // The player wakes up facing as they did here, level, as with Orewyn's beds.
         let facing = Rotation::new(ctx.rotation(player)?.yaw, 0.0);
         ctx.set_respawn_point(player, world, block, facing, false)?;
         if ctx.dimension(world)? == "minecraft:the_nether" {

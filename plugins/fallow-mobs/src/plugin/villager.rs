@@ -2,14 +2,18 @@
 //! place of `vanilla:trading`, which the instance turns off. It holds no rule: those are in
 //! the library.
 
-use alloc::format;
-
 use fallow_mobs::{Merchant, draw};
 use fallow_nearby::{feet, hear};
+use orewyn::Uuid;
 use orewyn::data::EntityName;
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
 use orewyn::vanilla_data;
+
+/// The uses that a villager takes the held item of.
+#[path = "villager/held.rs"]
+mod held;
+use held::Taken;
 
 const ID: &str = "fallow:mobs/villager";
 /// The number of the trade screen: a player sees one at a time.
@@ -23,7 +27,7 @@ const MOST: usize = 1024;
 struct Used {
     player: PlayerHandle,
     world: String,
-    uuid: u128,
+    uuid: Uuid,
     at: Vec3,
 }
 
@@ -31,34 +35,17 @@ struct Used {
 #[orewyn::plugin(id = "fallow:mobs/villager")]
 #[derive(Default)]
 pub(crate) struct Villager {
+    /// The uses of a villager that takes the held item.
+    taken: Taken,
     /// The uses whose villager data is on its way.
     asked: Vec<(Ticket, Used)>,
     /// The trade screens that are open.
     open: Vec<(Used, Merchant)>,
 }
 
-fn target(uuid: u128) -> String {
-    format!("{uuid:032x}")
-}
-
 /// How far from a villager a player can stand and still use it. A use out of reach is
 /// raised too.
 const REACH: f64 = 6.0;
-
-/// Whether the player holds what a villager takes before it trades: a name tag with a
-/// name, or a villager's spawn egg.
-///
-/// `ponytail:` the last one of a stack is used up before the plugins hear of the use, so it
-/// opens the screen too. Upgrade path: note it when the use is decided, which holds every
-/// use of an entity back a tick.
-fn holds_other_use(ctx: &mut Ctx, player: PlayerHandle) -> Result<bool, Error> {
-    let held = slot::hotbar(ctx.held_slot(player)?);
-    Ok(ctx.inventory(player)?.iter().any(|(slot, item)| {
-        *slot == held
-            && (item.is("villager_spawn_egg")
-                || (item.is("name_tag") && item.get("minecraft:custom_name").is_some()))
-    }))
-}
 
 fn count(ctx: &mut Ctx, player: PlayerHandle, statistic: &str, amount: u16) {
     // Counting is off with the part of statistics, which is no fault of the trade.
@@ -71,15 +58,15 @@ fn villager_sound(ctx: &mut Ctx, used: &Used, name: &str) -> Result<(), Error> {
     hear(ctx, world, used.at, &sound)
 }
 
-fn keep(ctx: &mut Ctx, uuid: u128, merchant: &Merchant) -> Result<(), Error> {
-    ctx.merge_data_tag(DataTarget::Entity(&target(uuid)), "", merchant.saved())
+fn keep(ctx: &mut Ctx, uuid: Uuid, merchant: &Merchant) -> Result<(), Error> {
+    ctx.merge_data_tag(DataTarget::Entity(uuid), "", merchant.saved())
 }
 
 /// Adds the offers of `level` to the villager's.
 fn learn(ctx: &mut Ctx, used: &Used, merchant: &mut Merchant, level: u32) -> Result<(), Error> {
     // The low half of the UUID tells the villagers apart.
     #[expect(clippy::cast_possible_truncation, reason = "a seed")]
-    let mut random = ctx.random(used.uuid as u64 ^ SALT ^ u64::from(level));
+    let mut random = ctx.random(used.uuid.0 as u64 ^ SALT ^ u64::from(level));
     let drawn = draw(merchant, level, vanilla_data::read, &mut random)?;
     merchant.offers.get_or_insert_default().extend(drawn);
     Ok(())
@@ -96,7 +83,7 @@ fn show(ctx: &mut Ctx, used: &Used, merchant: &Merchant) -> Result<bool, Error> 
 /// Grants vanilla's two advancements of trading.
 fn advance(ctx: &mut Ctx, player: PlayerHandle) {
     // `ponytail:` an advancement of a data pack with a `villager_trade` trigger is not
-    // given. Upgrade path: orewyn#2408.
+    // given. Upgrade path: Orewyn#2408.
     let high = feet(ctx, player).is_some_and(|p| p.y >= 319.0);
     // Advancements are off with their part, which is no fault of the trade.
     let _ = ctx.grant_criterion(player, "minecraft:adventure/trade", "traded");
@@ -167,6 +154,19 @@ impl Villager {
 
 #[orewyn::handlers(id = "fallow:mobs/villager")]
 impl Villager {
+    /// Looks at the held item while the player still has it. It cancels nothing.
+    #[orewyn::on("orewyn:player/interact-entity")]
+    fn using(
+        &mut self,
+        ctx: &mut Ctx,
+        e: &PlayerInteractEntity,
+    ) -> Decisions<PlayerInteractEntity> {
+        if let Err(why) = self.taken.note(ctx, e) {
+            ctx.warn(why.message());
+        }
+        Decisions::new()
+    }
+
     #[orewyn::react("orewyn:player/interact-entity")]
     fn used(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerInteractEntity>) -> Result<(), Error> {
         let HitTarget::Entity(villager) = &r.event.target else {
@@ -182,11 +182,11 @@ impl Villager {
                 let off = p - villager.position;
                 off.x * off.x + off.y * off.y + off.z * off.z > REACH * REACH
             })
-            || holds_other_use(ctx, player)?
+            || self.taken.has(r.event.seq)
         {
             return Ok(());
         }
-        let ticket = ctx.fetch_data(DataTarget::Entity(&target(villager.uuid)), "")?;
+        let ticket = ctx.fetch_data(DataTarget::Entity(villager.uuid), "")?;
         if self.asked.len() >= MOST {
             self.asked.remove(0);
         }

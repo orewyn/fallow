@@ -1,6 +1,7 @@
 //! Shape updates of the blocks that structures place: fences, fence gates, iron bars, walls,
-//! stairs, doors, torches, ladders and wall banners.
+//! stairs, doors, torches, ladders, wall banners and chests.
 
+mod chest;
 mod stairs;
 #[cfg(test)]
 mod tests;
@@ -8,7 +9,6 @@ mod wall;
 
 use super::{Dir, Region, State, removed};
 use crate::features::registry::flag;
-use crate::math::java;
 
 /// The new state of a block that takes its shape or its hold from its neighbours; `None` for
 /// other blocks.
@@ -45,23 +45,24 @@ pub(super) fn update(region: &Region, state: State, pos: [i32; 3], towards: Dir)
     }
     let at = holder.from(pos);
     let held = if holder == Dir::Down {
-        region.has(at[0], at[1], at[2], 1 << (flag::CENTER_SHIFT + index(face)))
+        region.has(at[0], at[1], at[2], 1 << (flag::CENTER_SHIFT + face as u32))
     } else {
         region.is_sturdy(at, face)
     };
     Some(if held { state } else { removed(region, state) })
 }
 
-/// The new state of a stair, a wall, a fence gate, a door or a wall banner; `None` for other
-/// blocks.
+/// The new state of a stair, a wall, a fence gate, a door, a wall banner or a chest; `None`
+/// for other blocks.
 fn reshaped(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Option<State> {
     let reg = &region.shared.registry;
-    let rules: [(&str, Rule); 5] = [
+    let rules: [(&str, Rule); 6] = [
         ("StairBlock", stairs::update),
         ("WallBlock", wall::update),
         ("FenceGateBlock", wall::gate),
         ("DoorBlock", door),
         ("WallBannerBlock", banner),
+        ("ChestBlock", chest::update),
     ];
     let (_, rule) = rules.into_iter().find(|(c, _)| reg.is_class(state, c))?;
     Some(rule(region, state, pos, towards))
@@ -100,10 +101,6 @@ fn door(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
     } else {
         removed(region, state)
     }
-}
-
-fn index(dir: Dir) -> u32 {
-    java::count(Dir::ALL.iter().position(|d| *d == dir).unwrap_or(0)).cast_unsigned()
 }
 
 /// Whether a sturdy face of `name` still joins nothing.

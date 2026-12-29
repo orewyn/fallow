@@ -1,0 +1,41 @@
+//! Picking a stack up and sleeping a night, counted as Orewyn counts them.
+
+use orewyn::test::prelude::*;
+
+use super::counts_as_orewyn;
+
+fn pick_up_and_sleep() -> Scenario {
+    Scenario::new()
+        .arena()
+        .player("alice")
+        .console(11, "give alice minecraft:iron_pickaxe")
+        .console(11, "setblock 2 64 0 minecraft:stone")
+        .console(
+            11,
+            "setblock 0 64 4 minecraft:red_bed[part=foot,facing=south]",
+        )
+        .console(
+            11,
+            "setblock 0 64 5 minecraft:red_bed[part=head,facing=south]",
+        )
+        .console(11, "difficulty peaceful")
+        .console(11, "time set midnight")
+        .at(13, "alice", Action::StartDig(2, 64, 0))
+        .at(19, "alice", Action::FinishDig(2, 64, 0))
+        // Onto what the stone dropped.
+        .at(24, "alice", Action::MoveTo(2.5, 64.0, 0.5))
+        .at(30, "alice", Action::MoveTo(0.5, 64.0, 2.5))
+        .at(32, "alice", Action::Use(0, 64, 4, Face::Up))
+}
+
+#[test]
+fn a_pickup_and_a_night_count_as_orewyn_counts_them() {
+    counts_as_orewyn(
+        pick_up_and_sleep,
+        36,
+        &[
+            ("picked_up", "cobblestone", 1),
+            ("custom", "sleep_in_bed", 1),
+        ],
+    );
+}

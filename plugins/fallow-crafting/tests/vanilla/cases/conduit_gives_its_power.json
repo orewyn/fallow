@@ -1,0 +1,625 @@
+{
+ "without": [
+  "vanilla:crafting"
+ ],
+ "player": {},
+ "effects": [
+  "conduit_power"
+ ],
+ "blocks": [
+  {
+   "at": [
+    -2,
+    0,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    2,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    -1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    2,
+    -1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    2,
+    0
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    2,
+    1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    2,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -1,
+    0,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -1,
+    2,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -1,
+    0,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -1,
+    2,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    0,
+    0,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    0,
+    2,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    0,
+    0,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    0,
+    2,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    1,
+    0,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    1,
+    2,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    1,
+    0,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    1,
+    2,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    0,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    2,
+    -2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    0,
+    -1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    2,
+    -1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    0,
+    0
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    2,
+    0
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    0,
+    1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    2,
+    1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    0,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    2,
+    2,
+    2
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "at": [
+    -2,
+    1,
+    -2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    -2,
+    1,
+    -1
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    -2,
+    1,
+    0
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    -2,
+    1,
+    1
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    -2,
+    1,
+    2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    -1,
+    1,
+    -2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    -1,
+    1,
+    2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    0,
+    1,
+    -2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    0,
+    1,
+    2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    1,
+    1,
+    -2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    1,
+    1,
+    2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    2,
+    1,
+    -2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    2,
+    1,
+    -1
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    2,
+    1,
+    0
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    2,
+    1,
+    1
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    2,
+    1,
+    2
+   ],
+   "state": "minecraft:prismarine"
+  },
+  {
+   "at": [
+    -1,
+    0,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    -1,
+    0,
+    0
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    -1,
+    0,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    -1,
+    1,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    -1,
+    1,
+    0
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    -1,
+    1,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    -1,
+    2,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    -1,
+    2,
+    0
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    -1,
+    2,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    0,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    1,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    1,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    2,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    2,
+    0
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    2,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    0,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    0,
+    0
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    0,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    1,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    1,
+    0
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    1,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    2,
+    -1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    2,
+    0
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    1,
+    2,
+    1
+   ],
+   "state": "minecraft:water"
+  },
+  {
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "state": "minecraft:conduit[waterlogged=true]"
+  }
+ ],
+ "steps": [
+  {
+   "do": "tp",
+   "to": [
+    -1,
+    0,
+    -1
+   ]
+  },
+  {
+   "do": "step",
+   "ticks": 100
+  }
+ ]
+}

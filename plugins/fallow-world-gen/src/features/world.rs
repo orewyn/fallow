@@ -12,10 +12,10 @@ use super::library::Library;
 use super::promote::promote;
 use super::region::{ChunkData, Region, Shared};
 use super::registry::{Narrow, State, StateRegistry};
-use crate::biome::{ChunkBiomes, add_distinct};
+use crate::biome::add_distinct;
 use crate::data::{DataError, WorldgenData};
 use crate::structure::{Beardifier, WorldStructures};
-use crate::terrain::{ChunkBuffer, TerrainGenerator};
+use crate::terrain::TerrainGenerator;
 
 pub mod alone;
 mod new;
@@ -118,13 +118,9 @@ impl FeatureWorld {
         let (buffer, biomes) = self
             .terrain
             .generate_bearded(pos.0, pos.1, beard.as_ref())?;
-        self.insert_terrain(pos, &buffer, biomes);
-        Ok(())
-    }
-
-    fn insert_terrain(&mut self, pos: (i32, i32), buffer: &ChunkBuffer, biomes: Arc<ChunkBiomes>) {
-        let chunk = self.undecorated(pos, buffer, biomes);
+        let chunk = self.undecorated(pos, &buffer, biomes);
         self.insert_chunk(pos, chunk);
+        Ok(())
     }
 
     fn insert_chunk(&mut self, pos: (i32, i32), chunk: ChunkData) {
@@ -167,16 +163,12 @@ impl FeatureWorld {
         if self.decorated.contains(&(cx, cz)) {
             return Ok(());
         }
-        for oz in -1..=1 {
-            for ox in -1..=1 {
-                self.ensure_terrain((cx + ox, cz + oz))?;
-            }
+        for (ox, oz) in alone::offsets() {
+            self.ensure_terrain((cx + ox, cz + oz))?;
         }
         let mut distinct: Vec<Arc<str>> = Vec::new();
-        for oz in -1..=1 {
-            for ox in -1..=1 {
-                add_distinct(&mut distinct, &self.biomes[&(cx + ox, cz + oz)]);
-            }
+        for (ox, oz) in alone::offsets() {
+            add_distinct(&mut distinct, &self.biomes[&(cx + ox, cz + oz)]);
         }
         self.region.gather_notes((cx, cz));
         let placed = match &self.structures {

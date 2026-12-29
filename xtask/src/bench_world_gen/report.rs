@@ -1,11 +1,19 @@
 //! What one world cost, and the spread of that over the worlds.
+#![allow(
+    clippy::disallowed_types,
+    reason = "a native developer tool that times a process, not a plugin"
+)]
 
 use std::fmt;
 use std::fs;
+use std::io::Write as _;
 use std::path::Path;
+use std::time::Instant;
 
 use anyhow::{Context, Result};
 use serde_json::{Value, json};
+
+use super::process::Process;
 
 /// The measurement of one seed.
 #[derive(Debug, Default)]
@@ -35,6 +43,31 @@ const METRICS: [Metric; 6] = [
 ];
 
 impl Sample {
+    /// Times `work`, which says how many chunks it made, on a server that is ready, and
+    /// stops the server.
+    pub(super) fn measure(
+        server: &mut Process,
+        seed: u64,
+        work: impl FnOnce(&mut Process) -> Result<u64>,
+    ) -> Result<Self> {
+        let cpu_before = server.cpu_seconds()?;
+        let started = Instant::now();
+        let chunks = work(server)?;
+        let seconds = started.elapsed().as_secs_f64();
+        let cpu_seconds = server.cpu_seconds()? - cpu_before;
+        let peak_mib = server.peak_mib()?;
+        let stopping = Instant::now();
+        server.stop("the server did not stop cleanly")?;
+        Ok(Self {
+            seed,
+            chunks,
+            seconds,
+            cpu_seconds,
+            peak_mib,
+            stop_seconds: stopping.elapsed().as_secs_f64(),
+        })
+    }
+
     #[allow(
         clippy::cast_precision_loss,
         reason = "a world has far fewer than 2^52 chunks"
@@ -106,6 +139,16 @@ pub(super) fn read(results: &Path) -> Result<Vec<Sample>> {
         .collect()
 }
 
+/// Adds `line` to the end of a results file.
+pub(super) fn append(results: &Path, line: &Value) -> Result<()> {
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(results)?;
+    writeln!(file, "{line}")?;
+    Ok(())
+}
+
 /// The minimum, median, mean and maximum of each metric, as a Markdown table.
 pub(super) fn summary(samples: &[Sample]) -> String {
     let mut lines = vec![
@@ -119,12 +162,7 @@ pub(super) fn summary(samples: &[Sample]) -> String {
         let [Some(min), Some(max)] = [values.first(), values.last()] else {
             continue;
         };
-        let middle = values.len() / 2;
-        let median = values
-            .iter()
-            .skip((values.len() - 1) / 2)
-            .take(middle + 1 - (values.len() - 1) / 2);
-        let median = mean(&median.copied().collect::<Vec<_>>());
+        let median = mean(&values[(values.len() - 1) / 2..=values.len() / 2]);
         let mean = mean(&values);
         lines.push(format!(
             "| {name} | {min:.1} | {median:.1} | {mean:.1} | {max:.1} |"

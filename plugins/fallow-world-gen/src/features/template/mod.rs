@@ -13,12 +13,13 @@ mod shapes;
 use crate::math::java;
 use alloc::sync::Arc;
 
+use orewyn::chunks::tag;
 use orewyn::chunks::{Compound, Tag};
 use serde_json::Value;
 
 pub(super) use place::place;
 pub(super) use processor::{Processor, parse_processors};
-pub(super) use settings::{PlaceRandom, Placement};
+pub(super) use settings::{Marks, PlaceRandom, Placement};
 
 use super::blockset::parse_state;
 use super::library::Library;
@@ -41,7 +42,7 @@ pub(super) struct Template {
     /// The variants of the blocks; most templates have one. Each is in vanilla's order: full
     /// blocks, other blocks, block entities; each by y, x, z.
     palettes: Vec<Vec<Block>>,
-    /// The entities that orewyn has in templates: armour stands.
+    /// The entities that Orewyn has in templates: armour stands.
     entities: Vec<placed_entities::Entity>,
 }
 
@@ -71,7 +72,7 @@ fn blocks(lib: &Library, json: &Value, palette: &Value) -> Result<Vec<Block>, Da
             .copied()
             .ok_or_else(|| bad("template state"))?;
         let nbt = match entry.get("nbt") {
-            Some(nbt) => match Tag::from_json(nbt) {
+            Some(nbt) => match tag::from_json(nbt) {
                 Some(Tag::Compound(c)) => Some(Arc::new(c)),
                 _ => return Err(bad("template block data")),
             },

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use anyhow::Result;
 
-use super::Process;
+use super::{Process, Square};
 
 /// The most chunks on a side that one `/forceload` takes.
 const SIDE: u32 = 16;
@@ -13,17 +13,21 @@ const SIDE: u32 = 16;
 const BATCH: usize = 256;
 
 /// Generates the square and returns its chunk count.
-pub(super) fn generate(server: &mut Process, size: u32) -> Result<u64> {
-    for command in squares(size) {
+pub(super) fn generate(server: &mut Process, square: Square) -> Result<u64> {
+    let dimension = square.dimension.id();
+    for command in squares(square) {
         server.command(&command)?;
     }
-    let mut pending: Vec<(u32, u32)> = (0..size)
-        .flat_map(|x| (0..size).map(move |z| (x, z)))
+    let across = square.from..square.from + square.size;
+    let mut pending: Vec<(u32, u32)> = across
+        .clone()
+        .flat_map(|x| across.clone().map(move |z| (x, z)))
         .collect();
     while !pending.is_empty() {
         let batch: Vec<_> = pending.drain(..pending.len().min(BATCH)).collect();
         for (x, z) in &batch {
-            server.command(&format!("execute if loaded {} 0 {}", x * 16, z * 16))?;
+            let (x, z) = (x * 16, z * 16);
+            server.command(&format!("execute in {dimension} if loaded {x} 0 {z}"))?;
         }
         let mut missing = Vec::new();
         for chunk in batch {
@@ -37,33 +41,48 @@ pub(super) fn generate(server: &mut Process, size: u32) -> Result<u64> {
             pending.splice(0..0, missing);
         }
     }
-    Ok(u64::from(size) * u64::from(size))
+    Ok(square.chunks())
 }
 
 /// The commands that force the square to load.
-fn squares(size: u32) -> Vec<String> {
-    let starts = || (0..size).step_by(SIDE as usize);
+fn squares(square: Square) -> Vec<String> {
+    let Square {
+        dimension,
+        from,
+        size,
+    } = square;
+    let starts = || (from..from + size).step_by(SIDE as usize);
     starts()
         .flat_map(|x| starts().map(move |z| (x, z)))
         .map(|(x, z)| {
-            let end = |from: u32| (from + SIDE).min(size) * 16 - 1;
-            format!("forceload add {} {} {} {}", x * 16, z * 16, end(x), end(z))
+            let end = |start: u32| (start + SIDE).min(from + size) * 16 - 1;
+            let corners = format!("{} {} {} {}", x * 16, z * 16, end(x), end(z));
+            format!("execute in {} run forceload add {corners}", dimension.id())
         })
         .collect()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::squares;
+    use super::super::super::square::Dimension;
+    use super::{Square, squares};
 
     #[test]
     fn the_squares_cover_the_area_and_no_more() {
-        assert_eq!(squares(2), ["forceload add 0 0 31 31"]);
-        let big = squares(18);
+        let square = |dimension, from, size| Square {
+            dimension,
+            from,
+            size,
+        };
+        assert_eq!(
+            squares(square(Dimension::Overworld, 0, 2)),
+            ["execute in minecraft:overworld run forceload add 0 0 31 31"]
+        );
+        let big = squares(square(Dimension::End, 100, 18));
         assert_eq!(big.len(), 4);
         assert_eq!(
             big.last().map(String::as_str),
-            Some("forceload add 256 256 287 287")
+            Some("execute in minecraft:the_end run forceload add 1856 1856 1887 1887")
         );
     }
 }

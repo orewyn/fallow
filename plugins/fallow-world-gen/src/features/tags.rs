@@ -22,13 +22,15 @@ impl Tags {
         let root = vanilla_dir.join("data/minecraft/tags").join(kind);
         let mut raw: BTreeMap<String, Vec<String>> = BTreeMap::new();
         collect(&root, "", &mut raw);
-        let mut sets = BTreeMap::new();
-        let names: Vec<String> = raw.keys().cloned().collect();
-        for name in names {
-            let mut out = BTreeSet::new();
-            expand(&raw, &name, &mut out, 0);
-            sets.insert(name, out);
-        }
+        let sets = raw
+            .keys()
+            .map(|name| {
+                let mut members = Vec::new();
+                ordered(&raw, name, &mut BTreeSet::new(), &mut members, 0);
+                let set = members.into_iter().map(str::to_owned).collect();
+                (name.clone(), set)
+            })
+            .collect();
         Self { sets, raw }
     }
 
@@ -87,15 +89,8 @@ impl Tags {
     #[must_use]
     pub fn members(&self, tag: &str) -> Vec<&str> {
         let tag = tag.strip_prefix("minecraft:").unwrap_or(tag);
-        let mut v: Vec<&str> = self
-            .sets
-            .get(tag)
-            .into_iter()
-            .flatten()
-            .map(String::as_str)
-            .collect();
-        v.sort_unstable();
-        v
+        let set = self.sets.get(tag).into_iter().flatten();
+        set.map(String::as_str).collect()
     }
 }
 
@@ -119,24 +114,6 @@ fn collect(dir: &Path, prefix: &str, out: &mut BTreeMap<String, Vec<String>>) {
                 .filter_map(|v| v.as_str().or_else(|| v["id"].as_str()).map(str::to_owned))
                 .collect();
             out.insert(format!("{prefix}{stem}"), list);
-        }
-    }
-}
-
-fn expand(raw: &BTreeMap<String, Vec<String>>, name: &str, out: &mut BTreeSet<String>, depth: u8) {
-    if depth > 16 {
-        return;
-    }
-    for entry in raw.get(name).into_iter().flatten() {
-        if let Some(nested) = entry.strip_prefix('#') {
-            expand(
-                raw,
-                nested.strip_prefix("minecraft:").unwrap_or(nested),
-                out,
-                depth + 1,
-            );
-        } else {
-            out.insert(entry.clone());
         }
     }
 }

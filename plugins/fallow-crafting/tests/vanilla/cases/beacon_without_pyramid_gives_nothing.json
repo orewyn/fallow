@@ -1,0 +1,25 @@
+{
+ "without": [
+  "vanilla:crafting"
+ ],
+ "player": {},
+ "effects": [
+  "haste"
+ ],
+ "blocks": [
+  {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:beacon{primary_effect:\"minecraft:haste\"}"
+  }
+ ],
+ "steps": [
+  {
+   "do": "step",
+   "ticks": 200
+  }
+ ]
+}

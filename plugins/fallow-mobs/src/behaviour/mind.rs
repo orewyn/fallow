@@ -1,25 +1,33 @@
 //! One animal from tick to tick: its goals, the path that it walks and where its head points.
 
-use orewyn::chunks::mobs::{MobAction, MobAttack, MobMind, MobSenses, MobWorld};
+use super::block_of;
+use orewyn::chunks::mobs::{ClickAnswer, MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
-use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
 
 use super::anger::Jaws;
 use super::body::distance_sq;
+use super::breach::Breach;
+use super::collar::Collar;
 use super::curl::Curling;
 use super::goal_set::Goals;
 use super::grudge::Grudge;
 use super::guard::Watch;
 use super::head::Head;
 use super::hop::Hop;
+use super::hunt::Hunt;
 use super::lay::Lay;
 use super::leash;
+use super::swell::Charge;
 use super::way::Path;
+use super::wild::Wild;
 use super::{Body, SEEN};
 
 mod fight;
 mod spawn;
+
+/// The jump strength of a leap at prey.
+const LEAP: f32 = 0.5;
 
 /// The mind of one animal.
 pub struct Mind {
@@ -36,13 +44,28 @@ pub struct Mind {
     /// The hops of one that hops.
     hop: Option<Hop>,
     head: Head,
+    /// The collar of one that wears one.
+    collar: Option<Collar>,
     jaws: Jaws,
     /// Whom one that fights back is angry at.
     grudge: Option<Grudge>,
     /// What one that guards its young goes for of itself.
     guard: Option<Watch>,
+    /// Whom one that goes for players on sight has seen.
+    hunt: Option<Hunt>,
+    /// The fuse of one that explodes.
+    pub(super) charge: Option<Charge>,
+    breach: Breach,
+    /// How far its paths reach: the `follow_range` attribute.
+    pub(super) follow_range: f32,
+    /// How much faster a baby of it is.
+    baby_speed: f32,
     /// Whether one that rears up last said that it stands.
     standing: Option<bool>,
+    /// What one that hunts and forages does.
+    wild: Option<&'static Wild>,
+    /// Whether one that sleeps last said that it does.
+    dozing: bool,
     age: u32,
     /// Spreads the mobs over the two kinds of ticks.
     spread: u32,
@@ -72,6 +95,9 @@ impl Mind {
         (self.body.sitting, self.body.owner) = (senses.sitting, senses.owner);
         self.body.target = senses.target;
         self.body.tamed = senses.tamed;
+        (self.body.sees_target, self.body.ignited) = (senses.sees_target, senses.ignited);
+        self.body.feared.clear();
+        self.body.feared.extend_from_slice(senses.feared);
         self.body.mate = None;
         self.body.peers.clear();
         if senses.baby || senses.in_love || self.guard.is_some() {
@@ -80,6 +106,9 @@ impl Mind {
             self.body.peers.extend(near);
         }
         self.remember(senses);
+        if let Some(wild) = self.wild {
+            self.body.woods.observe(wild, senses, world);
+        }
         self.age = self.age.saturating_add(1);
         if is_full_tick(self.age, self.spread) {
             self.goals.tick(&mut self.body);
@@ -138,24 +167,40 @@ impl MobMind for Mind {
         let (look, eye_y) = (self.body.look, self.body.eye_y);
         let (yaw, head) = self.head.turn(&senses, look, eye_y, yaw, walks);
         let mate = self.body.mate.take();
-        let lays = self.shed(&senses);
-        let bites = self.jaws.tick(&self.body, senses.size);
+        let lays = self.shed(&senses) | core::mem::take(&mut self.body.found);
+        // One that explodes does not bite.
+        let bites = self.charge.is_none() && self.jaws.tick(&self.body, senses.size);
+        let fuse = self.swell(&senses);
+        if senses.baby {
+            drive.speed *= self.baby_speed;
+        }
+        let door = self.breach.tick(&senses, world, yaw, walks);
         let target = self.target(&senses);
-        let looks = self.rear();
+        let mut looks = self.rear();
+        let dyed = self.collar.as_mut().and_then(|c| c.dye(&senses));
+        if let Some(color) = dyed {
+            looks = looks.name("collar_color", color);
+        }
+        let looks = self.doze(looks);
         MobAction {
             target,
-            attack: bites.then_some(MobAttack::Bite),
+            attack: self.attack(bites),
             head,
             drive,
             mate,
             lays,
-            hop,
+            hop: hop.or_else(|| self.body.woods.leap.then_some(LEAP)),
             teleport,
             enter: self.body.hive.enter.take(),
             gathered: core::mem::take(&mut self.body.hive.gathered),
             graze: self.body.graze.take(),
             curl,
+            fuse,
+            door,
             looks,
+            take: self.body.woods.take,
+            throw_item: self.body.woods.throw,
+            answer: dyed.map(|_| ClickAnswer::Use),
             ..MobAction::facing(yaw)
         }
     }

@@ -12,6 +12,7 @@ const OCELOT_FOOD: &[&str] = &["#minecraft:ocelot_food"];
 
 /// A cat. Fish tames it, and a tamed one sits, follows and brings gifts.
 pub const CAT: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -30,15 +31,19 @@ pub const CAT: Animal = Animal {
     shy: true,
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     curls: false,
     hare: None,
     guards: None,
+    wild: None,
 };
 
 /// An ocelot. Fish wins its trust, and it then stays near players but follows none.
 pub const OCELOT: Animal = Animal {
     feeds: OCELOT_FOOD,
     food: OCELOT_FOOD,
+    hostile: None,
     tamed_by: Some(Tames {
         trusts: true,
         ..Tames::owned(OCELOT_FOOD)

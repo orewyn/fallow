@@ -103,12 +103,7 @@ impl Trunk {
         if !self.valid_tree_pos(p, pos) {
             return false;
         }
-        let providers = p.providers;
-        let mut state = providers.trunk.get(p.region, p.random, pos);
-        if let Some(a) = axis {
-            state = p.with(state, "axis", a);
-        }
-        p.put(Kind::Trunk, pos, state);
+        p.put_log(pos, axis);
         true
     }
 

@@ -1,58 +1,45 @@
 //! `java.util.Random`, which a few worldgen steps use directly.
 
-use super::gaussian::next_gaussian;
-use crate::math::java;
-use fallow_random::Lcg48;
+use super::{LegacyRandom, RandomSource};
 
-/// Java's random generator: the same 48-bit generator as [`LegacyRandom`](super::LegacyRandom),
-/// without the extras of a world's random source.
+/// Java's random generator: the draws of [`LegacyRandom`] as methods of its own.
 #[derive(Clone, Debug)]
-pub struct JavaRandom {
-    bits: Lcg48,
-    next_gaussian: Option<f64>,
-}
+pub struct JavaRandom(LegacyRandom);
 
 impl JavaRandom {
     /// `new Random(seed)`.
     #[must_use]
     pub fn new(seed: i64) -> Self {
-        Self {
-            bits: Lcg48::new(seed),
-            next_gaussian: None,
-        }
+        Self(LegacyRandom::new(seed))
     }
 
     /// `next(bits)`.
     pub fn next(&mut self, bits: u32) -> i32 {
-        self.bits.next(bits)
+        self.0.next(bits)
     }
 
     /// A random integer.
     pub fn next_int(&mut self) -> i32 {
-        self.next(32)
+        self.0.next_int()
     }
 
     /// A random float.
     pub fn next_float(&mut self) -> f32 {
-        self.bits.float()
+        self.0.next_float()
     }
 
     /// A random long.
     pub fn next_long(&mut self) -> i64 {
-        (i64::from(self.next(32)) << 32).wrapping_add(i64::from(self.next(32)))
+        self.0.next_long()
     }
 
     /// A random double.
     pub fn next_double(&mut self) -> f64 {
-        let high = i64::from(self.next(26)) << 27;
-        java::l2d(high + i64::from(self.next(27))) * 1.110_223_024_625_156_5e-16
+        self.0.next_double()
     }
 
     /// A random Gaussian.
     pub fn next_gaussian(&mut self) -> f64 {
-        let mut cache = self.next_gaussian.take();
-        let value = next_gaussian(&mut cache, || self.next_double());
-        self.next_gaussian = cache;
-        value
+        self.0.next_gaussian()
     }
 }

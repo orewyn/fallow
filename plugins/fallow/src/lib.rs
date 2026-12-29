@@ -9,8 +9,6 @@ extern crate alloc;
 
 #[path = "../../fallow-advancements/src/plugin.rs"]
 mod advancements;
-#[path = "../../fallow-archaeology/src/plugin.rs"]
-mod archaeology;
 #[path = "../../fallow-commands/src/plugin.rs"]
 mod commands;
 #[path = "../../fallow-copper/src/plugin.rs"]
@@ -35,12 +33,8 @@ mod maps;
 mod mobs;
 #[path = "../../fallow-portals/src/plugin.rs"]
 mod portals;
-#[path = "../../fallow-recipe-book/src/plugin.rs"]
-mod recipe_book;
 #[path = "../../fallow-redstone/src/plugin.rs"]
 mod redstone;
-#[path = "../../fallow-sculk/src/plugin.rs"]
-mod sculk;
 #[path = "../../fallow-statistics/src/plugin.rs"]
 mod statistics;
 #[path = "../../fallow-trials/src/plugin.rs"]
@@ -50,10 +44,12 @@ mod world_gen;
 
 orewyn::export!(
     advancements::Advancements,
-    archaeology::Archaeology,
+    commands::AdvancementCommand,
     commands::BossBarCommand,
+    commands::AttributeCommand,
     commands::ClearCommand,
     commands::CloneCommand,
+    commands::DataCommand,
     commands::DamageCommand,
     commands::DefaultGameModeCommand,
     commands::DifficultyCommand,
@@ -72,6 +68,7 @@ orewyn::export!(
     commands::PlaceCommand,
     commands::PlaySoundCommand,
     commands::RandomCommand,
+    commands::RideCommand,
     commands::RotateCommand,
     commands::SayCommand,
     commands::SeedCommand,
@@ -88,6 +85,8 @@ orewyn::export!(
     commands::GameRuleCommand,
     commands::SetWorldSpawnCommand,
     commands::SpawnPointCommand,
+    commands::SpreadPlayersCommand,
+    commands::SwingCommand,
     commands::WeatherCommand,
     commands::WorldBorderCommand,
     copper::Copper,
@@ -101,15 +100,25 @@ orewyn::export!(
     maps::Maps,
     mobs::Mobs,
     mobs::Armadillo,
+    mobs::Axolotl,
     mobs::Bat,
     mobs::Bee,
     mobs::Cat,
     mobs::Chicken,
     mobs::Cod,
+    mobs::CopperGolem,
     mobs::Cow,
+    mobs::Fox,
+    mobs::Donkey,
     mobs::GlowSquid,
     mobs::Goat,
+    mobs::Horse,
+    mobs::Creeper,
+    mobs::Husk,
+    mobs::IronGolem,
+    mobs::MagmaCube,
     mobs::Mooshroom,
+    mobs::Mule,
     mobs::Ocelot,
     mobs::Pig,
     mobs::PolarBear,
@@ -117,14 +126,16 @@ orewyn::export!(
     mobs::Rabbit,
     mobs::Salmon,
     mobs::Sheep,
+    mobs::Slime,
+    mobs::Sniffer,
+    mobs::SnowGolem,
     mobs::Squid,
     mobs::TropicalFish,
     mobs::Villager,
     mobs::Wolf,
+    mobs::Zombie,
     portals::Portals,
-    recipe_book::RecipeBook,
     redstone::Redstone,
-    sculk::Sculk,
     statistics::Statistics,
     trials::Trials,
     world_gen::WorldGen,

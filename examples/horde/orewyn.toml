@@ -1,0 +1,11 @@
+# Runs the zombies of the worlds that name it in `mobs`: they see farther and run faster.
+[[plugin]]
+id = "example:horde"
+version = "0.1.0"
+
+[plugin.provides]
+"orewyn:mobs/api" = "0.1"
+
+# The minds look at the blocks before them, and at whom they see.
+[plugin.permissions]
+request = ["host:mobs/ground", "host:rays/read"]

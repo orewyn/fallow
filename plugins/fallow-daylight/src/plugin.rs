@@ -52,13 +52,13 @@ impl Daylight {
         item: &str,
     ) -> bool {
         let player = used.player;
-        // Only on request, as the day: else orewyn's beds answer the click.
+        // Only on request, as the day: else Orewyn's beds answer the click.
         ctx.setting_as("sleep") == Some(true) && self.sleep.use_block(ctx, level, at, player, item)
     }
 
     #[orewyn::timer]
     fn day(&mut self, ctx: &mut Ctx, _name: &str) {
-        // Only on request: orewyn's own day runs unless `vanilla:daylight` is off, and both
+        // Only on request: Orewyn's own day runs unless `vanilla:daylight` is off, and both
         // at once would run it twice.
         if ctx.setting_as("run") == Some(true) {
             self.rules.tick(ctx);

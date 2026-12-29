@@ -1,10 +1,12 @@
 //! The rules of the bodies of vanilla 26.4.1's mobs: how they breed, are tamed and sheared,
-//! graze and lay. orewyn keeps the bodies, and does what these say.
+//! graze and lay. Orewyn keeps the bodies, and does what these say.
 
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{Breeding, Grazing, Laying, MobRules, Shearing, Taming};
+use orewyn::chunks::mobs::{
+    Breeding, GearSlot, Grazing, Laying, MobRules, Shearing, SpawnGear, Taming,
+};
 
 use crate::behaviour::Animal;
 use crate::foods::Foods;
@@ -16,6 +18,7 @@ pub const BREEDING: Breeding = Breeding {
     rest: 6_000,
     growth: 24_000,
     experience: [1, 7],
+    item: None,
 };
 
 /// What a sheep gets from a bite of grass.
@@ -48,6 +51,7 @@ pub fn laying(name: &str) -> Option<Laying> {
         "armadillo" => ("armadillo_shed", "entity.armadillo.scute_drop"),
         "cat" => ("cat_morning_gift", ""),
         "chicken" => ("chicken_lay", "entity.chicken.egg"),
+        "sniffer" => ("sniffer_digging", "entity.sniffer.drop_seed"),
         _ => return None,
     };
     Some(Laying {
@@ -69,9 +73,21 @@ pub(crate) fn of(animal: Animal, name: &str, foods: &Foods) -> MobRules {
         wild_young: false,
         shearing: shearing(name),
         grazing: animal.grazes.then_some(GRAZING),
-        laying: (animal.lays || animal.tamed_by.is_some_and(|t| t.gifts))
+        laying: (animal.lays || animal.digs || animal.tamed_by.is_some_and(|t| t.gifts))
             .then(|| laying(name))
             .flatten(),
-        gear: Vec::new(),
+        gear: animal.wild.map_or_else(Vec::new, |w| {
+            w.gear
+                .iter()
+                .map(|&(item, one_in)| SpawnGear {
+                    slot: GearSlot::MainHand,
+                    item: item.to_string(),
+                    one_in,
+                })
+                .collect()
+        }),
+        healing: Vec::new(),
+        tamed_food: false,
+        armor: None,
     }
 }

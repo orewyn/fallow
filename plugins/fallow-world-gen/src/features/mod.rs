@@ -38,7 +38,7 @@ mod world;
 
 pub use decorate::Decorator;
 pub use heightmap::Heightmap;
-pub use library::Library;
+pub use library::{Library, PlacedFeature};
 pub use placed::place_placed;
 pub use predicate::{Dir, fluid_name};
 pub use region::{ChunkChanges, ChunkData, Region, Shared, StructureEntity};

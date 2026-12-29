@@ -21,9 +21,12 @@ mod plugin;
 // A package of several plugins names each; `plugins/fallow` has its own list.
 #[cfg(not(feature = "library"))]
 orewyn::export!(
+    plugin::AttributeCommand,
+    plugin::AdvancementCommand,
     plugin::BossBarCommand,
     plugin::ClearCommand,
     plugin::CloneCommand,
+    plugin::DataCommand,
     plugin::DamageCommand,
     plugin::DefaultGameModeCommand,
     plugin::DifficultyCommand,
@@ -42,6 +45,7 @@ orewyn::export!(
     plugin::PlaceCommand,
     plugin::PlaySoundCommand,
     plugin::RandomCommand,
+    plugin::RideCommand,
     plugin::RotateCommand,
     plugin::SayCommand,
     plugin::ScoreboardCommand,
@@ -58,16 +62,21 @@ orewyn::export!(
     plugin::GameRuleCommand,
     plugin::SetWorldSpawnCommand,
     plugin::SpawnPointCommand,
+    plugin::SpreadPlayersCommand,
+    plugin::SwingCommand,
     plugin::WeatherCommand,
     plugin::WorldBorderCommand,
 );
 
+mod advancement;
+mod attribute;
 mod biomes;
 mod blocks;
 mod bossbar;
 mod clear;
 mod clone;
 mod common;
+mod data;
 mod difficulty;
 mod effect;
 mod enchant;
@@ -78,15 +87,19 @@ mod give;
 mod harm;
 mod item;
 mod kept;
+mod living;
 mod loaded;
 mod loot;
 mod place;
 mod random;
+mod ride;
 mod rotate;
 mod score;
 mod sound;
 mod spawn;
+mod spread;
 mod sprint;
+mod swing;
 mod talk;
 mod team;
 mod teleport;
@@ -95,12 +108,17 @@ mod time;
 mod weather;
 mod worldborder;
 
+pub use advancement::{AdvancementAction, AdvancementScope, change_advancements, change_criterion};
+pub use attribute::{AttributeAnswer, AttributeRequest, AttributeStore, attribute};
 pub use biomes::{BiomeFill, fill_biome};
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
-pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
+pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore};
 pub use clear::{clear_items, clear_said};
 pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
 pub use common::Said;
+pub use data::{
+    DataAction, DataDone, DataEdit, DataFrom, DataJob, DataJobs, DataSlice, DataSpot, storage_id,
+};
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use enchant::{EnchantJob, EnchantRequest};
@@ -115,11 +133,14 @@ pub use kept::kept_world;
 pub use loot::{LootJob, LootRequest, LootSource, LootTarget};
 pub use place::{Placing, place};
 pub use random::{RandomRange, Seeding, Sequences};
+pub use ride::{dismount, mount};
 pub use rotate::{Turn, rotate};
 pub use score::{Counted, Modify, Operation, Picked, ScoreOp, ScoreStore, slot};
 pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::{set_spawn_point, set_world_spawn};
+pub use spread::{SpreadJob, SpreadRequest};
 pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
+pub use swing::{SWING_ANIMATION, SWING_TICKS, swing};
 pub use talk::{sender_name, tell_everyone, whisper};
 pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 pub use teleport::{Destination, teleport};

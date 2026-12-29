@@ -3,12 +3,14 @@
 //! The rules follow the Java class of each block (`block_classes.json`). A class without a rule
 //! survives anywhere, as vanilla's default does.
 
+mod other;
+
+use self::other::carpet_or_hanging_holds;
 use super::pos::below;
 use super::predicate::Dir;
 use super::region::Region;
 use super::registry::{State, StateRegistry, flag};
 use super::tags::Tags;
-use crate::math::java;
 
 /// What the survival rules read: a world during generation, or a running world.
 pub trait Level {
@@ -41,13 +43,13 @@ impl Level for Region {
 }
 
 fn sturdy(region: &dyn Level, state: State, dir: Dir) -> bool {
-    let at = java::count(Dir::ALL.iter().position(|d| *d == dir).unwrap_or(0)).cast_unsigned();
-    region.states().has(state, 1 << (flag::STURDY_SHIFT + at))
+    let at = flag::STURDY_SHIFT + dir as u32;
+    region.states().has(state, 1 << at)
 }
 
 fn center_sturdy(region: &dyn Level, state: State, dir: Dir) -> bool {
-    let at = java::count(Dir::ALL.iter().position(|d| *d == dir).unwrap_or(0)).cast_unsigned();
-    region.states().has(state, 1 << (flag::CENTER_SHIFT + at))
+    let at = flag::CENTER_SHIFT + dir as u32;
+    region.states().has(state, 1 << at)
 }
 
 fn is_tag(region: &dyn Level, tag: &str, state: State) -> bool {
@@ -59,6 +61,17 @@ fn is_tag(region: &dyn Level, tag: &str, state: State) -> bool {
 pub(super) fn water_source(region: &dyn Level, state: State) -> bool {
     let reg = region.states();
     reg.has(state, flag::FLUID) && !reg.has(state, flag::LAVA) && reg.has(state, flag::FLUID_SOURCE)
+}
+
+/// Whether the state holds a fluid of the fluid tag `tag`.
+fn fluid_in_tag(region: &dyn Level, tag: &str, state: State) -> bool {
+    let reg = region.states();
+    let fluid = if reg.has(state, flag::LAVA) {
+        "minecraft:lava"
+    } else {
+        "minecraft:water"
+    };
+    reg.has(state, flag::FLUID) && region.fluid_tags().contains(tag, fluid)
 }
 
 /// Whether the block may stand on the block below.
@@ -85,16 +98,8 @@ fn may_place_on(region: &dyn Level, block: State, support: State, support_pos: [
     if reg.is_class(block, "LilyPadBlock") {
         let here = region.at(support_pos);
         let above = region.at([support_pos[0], support_pos[1] + 1, support_pos[2]]);
-        let fluid_ok = reg.has(here, flag::FLUID)
-            && reg.has(here, flag::FLUID_SOURCE)
-            && region.fluid_tags().contains(
-                "supports_lily_pad",
-                if reg.has(here, flag::LAVA) {
-                    "minecraft:lava"
-                } else {
-                    "minecraft:water"
-                },
-            );
+        let fluid_ok =
+            reg.has(here, flag::FLUID_SOURCE) && fluid_in_tag(region, "supports_lily_pad", here);
         return (fluid_ok || tag("supports_lily_pad")) && !reg.has(above, flag::FLUID);
     }
     if reg.is_class(block, "SmallDripleafBlock") {
@@ -122,7 +127,7 @@ fn may_place_on(region: &dyn Level, block: State, support: State, support_pos: [
 
 /// `state.canSurvive(level, pos)`.
 #[must_use]
-// complexity: 23, from before the limit (#1446)
+// complexity: 22, from before the limit (#1446)
 pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
     let reg = region.states();
     let get = |p: [i32; 3]| region.at(p);
@@ -173,9 +178,6 @@ pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
         let above = get([pos[0], pos[1] + 1, pos[2]]);
         return is_tag(region, "supports_hanging_mangrove_propagule", above);
     }
-    if reg.is_class(state, "CarpetBlock") {
-        return !reg.has(support, flag::AIR);
-    }
     if reg.is_class(state, "SeaPickleBlock") {
         // ponytail: a partial collision shape that reaches the top of its block counts only
         // when its face is sturdy. Upgrade path: a top face flag in the data of `extract-data`.
@@ -184,7 +186,7 @@ pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
     if reg.is_class(state, "VegetationBlock") {
         return may_place_on(region, state, support, b);
     }
-    true
+    carpet_or_hanging_holds(region, state, support, pos)
 }
 
 fn sugar_cane(region: &dyn Level, state: State, support: State, b: [i32; 3]) -> bool {
@@ -198,16 +200,8 @@ fn sugar_cane(region: &dyn Level, state: State, support: State, b: [i32; 3]) -> 
     Dir::HORIZONTAL.iter().any(|d| {
         let p = d.from(b);
         let neighbour = region.at(p);
-        let fluid = if reg.has(neighbour, flag::LAVA) {
-            "minecraft:lava"
-        } else {
-            "minecraft:water"
-        };
-        let fluid_ok = reg.has(neighbour, flag::FLUID)
-            && region
-                .fluid_tags()
-                .contains("supports_sugar_cane_adjacently", fluid);
-        fluid_ok || is_tag(region, "supports_sugar_cane_adjacently", neighbour)
+        fluid_in_tag(region, "supports_sugar_cane_adjacently", neighbour)
+            || is_tag(region, "supports_sugar_cane_adjacently", neighbour)
     })
 }
 

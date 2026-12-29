@@ -3,21 +3,18 @@
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 
-use super::TerrainGenerator;
+use super::{TerrainGenerator, uncarvable_of};
 use crate::blending::{self, Blender, OldTerrain};
-use crate::fs::{Path, PathBuf};
+use crate::density::vanilla_dir;
+use crate::features::Tags;
 use crate::stem::Stem;
-use crate::terrain::Bound;
+use crate::terrain::{Block, Bound};
 use crate::volume::Volume;
 use orewyn::chunks::provider::OldChunks;
 use orewyn::chunks::{BiomeRegistry, Preset};
 
-fn data() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1")
-}
-
 fn generator() -> TerrainGenerator {
-    TerrainGenerator::new(&data(), 1).expect("run `cargo xtask extract-data`")
+    TerrainGenerator::new(&vanilla_dir(), 1).expect("run `cargo xtask extract-data`")
 }
 
 /// A storage that may hold old chunks and holds none, as a server has for every overworld.
@@ -31,9 +28,9 @@ impl OldChunks for NoOldChunk {
 
 fn served_generator() -> TerrainGenerator {
     let biomes = BiomeRegistry::new(Vec::new());
-    let old = OldTerrain::new(Arc::new(NoOldChunk), "w".into(), &data(), biomes);
+    let old = OldTerrain::new(Arc::new(NoOldChunk), "w".into(), &vanilla_dir(), biomes);
     let old = Some(Arc::new(old));
-    TerrainGenerator::for_world(&data(), Stem::OVERWORLD, 1, &Preset::Normal, old)
+    TerrainGenerator::for_world(&vanilla_dir(), Stem::OVERWORLD, 1, &Preset::Normal, old)
         .expect("run `cargo xtask extract-data`")
 }
 
@@ -107,4 +104,38 @@ fn a_chunk_that_blends_keeps_no_surface_level() {
         assert!(generator.kept_levels().is_none());
     });
     assert!(generator.kept_levels().is_some());
+}
+
+#[test]
+fn carvers_leave_what_the_uncarvable_tag_names() {
+    let vanilla = generator();
+    let mut extended = generator();
+    // Data whose tag names more than vanilla's bedrock.
+    let dir = std::env::temp_dir().join(format!("uncarvable-{}", std::process::id()));
+    let block = dir.join("data/minecraft/tags/block");
+    std::fs::create_dir_all(&block).expect("tag folder");
+    let json = r#"{"values":["minecraft:bedrock","minecraft:deepslate","minecraft:stone"]}"#;
+    std::fs::write(block.join("uncarvable.json"), json).expect("tag file");
+    let tags = Tags::load(
+        &crate::fs::PathBuf::from(dir.to_str().expect("path")),
+        "block",
+    );
+    std::fs::remove_dir_all(&dir).expect("tag folder");
+    extended.uncarvable = uncarvable_of(&tags);
+    let spared = [
+        Block::new("minecraft:stone"),
+        Block::new("minecraft:deepslate[axis=y]"),
+    ];
+    let left = (0..8).any(|cx| {
+        let carved = vanilla.generate(cx, 0).expect("vanilla");
+        let kept = extended.generate(cx, 0).expect("extended");
+        let (min, max) = (carved.min_y(), carved.max_y());
+        (min..=max).any(|y| {
+            (0..16 * 16).any(|i| {
+                let (x, z) = (cx * 16 + i % 16, i / 16);
+                carved.get(x, y, z).is_air() && spared.contains(&kept.get(x, y, z))
+            })
+        })
+    });
+    assert!(left, "no carver left a block that the tag names");
 }

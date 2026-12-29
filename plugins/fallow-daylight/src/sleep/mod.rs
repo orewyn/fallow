@@ -1,6 +1,7 @@
-//! Beds, respawn anchors and the night that is skipped, as orewyn runs them.
+//! Beds, respawn anchors and the night that is skipped, as Orewyn runs them.
 
 mod beds;
+mod monsters;
 mod night;
 
 use alloc::collections::BTreeMap;

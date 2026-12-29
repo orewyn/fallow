@@ -6,38 +6,27 @@
 
 use crate::behaviour::{Animal, Fights, Guard, Hare};
 
+mod armadillo;
+mod axolotl;
 mod bee;
 mod cat;
+mod equine;
+mod fox;
+mod sniffer;
 mod wolf;
 
+pub use armadillo::ARMADILLO;
+pub use axolotl::AXOLOTL;
 pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
+pub use equine::{DONKEY, HORSE, MULE};
+pub use fox::FOX;
+pub use sniffer::SNIFFER;
 pub use wolf::WOLF;
-
-/// An armadillo. It rolls up when scared and sheds a scute now and then.
-pub const ARMADILLO: Animal = Animal {
-    health: Some(12.0),
-    fights: None,
-    flight: None,
-    hive: false,
-    panic: 2.0,
-    speed: 0.14,
-    stroll: 1.0,
-    tempt: 1.25,
-    tamed_by: None,
-    shy: false,
-    follow_parent: 1.25,
-    feeds: &["#minecraft:armadillo_food"],
-    food: &["#minecraft:armadillo_food"],
-    grazes: false,
-    lays: true,
-    curls: true,
-    hare: None,
-    guards: None,
-};
 
 /// A chicken. It also lays eggs.
 pub const CHICKEN: Animal = Animal {
+    hostile: None,
     health: Some(4.0),
     fights: None,
     flight: None,
@@ -50,9 +39,12 @@ pub const CHICKEN: Animal = Animal {
     feeds: &["#minecraft:chicken_food"],
     food: &["#minecraft:chicken_food"],
     lays: true,
+    digs: false,
+    egg: None,
     grazes: false,
     hare: None,
     guards: None,
+    wild: None,
     tamed_by: None,
     shy: false,
     curls: false,
@@ -60,6 +52,7 @@ pub const CHICKEN: Animal = Animal {
 
 /// A cow. As `AbstractCow`.
 pub const COW: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -76,12 +69,16 @@ pub const COW: Animal = Animal {
     food: &["#minecraft:cow_food"],
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
+    wild: None,
 };
 
 /// A goat. What sets a goat apart, its scream and its horns, is the core's.
 pub const GOAT: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -97,8 +94,11 @@ pub const GOAT: Animal = Animal {
     food: &["#minecraft:goat_food"],
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
+    wild: None,
     curls: false,
 };
 
@@ -107,6 +107,7 @@ pub const MOOSHROOM: Animal = COW;
 
 /// A pig. As `Pig`.
 pub const PIG: Animal = Animal {
+    hostile: None,
     health: Some(10.0),
     fights: None,
     flight: None,
@@ -123,12 +124,16 @@ pub const PIG: Animal = Animal {
     food: &["#minecraft:pig_food", "minecraft:carrot_on_a_stick"],
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
+    wild: None,
 };
 
 /// A polar bear. It guards its cubs, hunts foxes and rears up before it bites.
 pub const POLAR_BEAR: Animal = Animal {
+    hostile: None,
     health: Some(30.0),
     fights: Some(Fights {
         damage: 6.0,
@@ -139,6 +144,7 @@ pub const POLAR_BEAR: Animal = Animal {
         hunts: &["fox"],
         rears: true,
     }),
+    wild: None,
     panic: 2.0,
     speed: 0.25,
     stroll: 1.0,
@@ -151,6 +157,8 @@ pub const POLAR_BEAR: Animal = Animal {
     curls: false,
     grazes: false,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     flight: None,
     hive: false,
@@ -158,6 +166,7 @@ pub const POLAR_BEAR: Animal = Animal {
 
 /// A rabbit. It hops, and runs from players who do not hold its food.
 pub const RABBIT: Animal = Animal {
+    hostile: None,
     health: Some(3.0),
     panic: 2.2,
     speed: 0.3,
@@ -167,6 +176,8 @@ pub const RABBIT: Animal = Animal {
     feeds: &["#minecraft:rabbit_food"],
     food: &["#minecraft:rabbit_food"],
     lays: false,
+    digs: false,
+    egg: None,
     grazes: false,
     fights: None,
     flight: None,
@@ -178,12 +189,14 @@ pub const RABBIT: Animal = Animal {
         look: 10.0,
     }),
     guards: None,
+    wild: None,
     tamed_by: None,
     shy: false,
 };
 
 /// A sheep. It also eats grass.
 pub const SHEEP: Animal = Animal {
+    hostile: None,
     health: Some(8.0),
     fights: None,
     flight: None,
@@ -200,6 +213,9 @@ pub const SHEEP: Animal = Animal {
     food: &["#minecraft:sheep_food"],
     grazes: true,
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
+    wild: None,
 };

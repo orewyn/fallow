@@ -1,4 +1,4 @@
-//! The block states and container items of a saved overworld, read from its region files.
+//! The block states and container items of a saved dimension, read from its region files.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -16,9 +16,10 @@ mod sections;
 pub(crate) struct Defaults(BTreeMap<String, BTreeMap<String, String>>);
 
 impl Defaults {
-    /// Reads the block report that Mojang's data generator wrote.
-    pub(crate) fn read(report: &Path) -> Result<Self> {
-        let text = fs::read(report).with_context(|| format!("reading {}", report.display()))?;
+    /// Reads the block report that Mojang's data generator wrote into the checkout `sdk`.
+    pub(crate) fn read(sdk: &Path, version: &str) -> Result<Self> {
+        let report = sdk.join(format!("data/vanilla/{version}/reports/blocks.json"));
+        let text = fs::read(&report).with_context(|| format!("reading {}", report.display()))?;
         let blocks: serde_json::Map<String, serde_json::Value> = serde_json::from_slice(&text)?;
         let defaults = blocks.into_iter().map(|(name, block)| {
             let states = block["states"].as_array();
@@ -76,10 +77,17 @@ pub(crate) struct World<'a> {
 }
 
 impl<'a> World<'a> {
+    /// The overworld of a world folder.
     pub(crate) fn new(folder: &Path, defaults: &'a Defaults) -> Self {
+        Self::of(folder, "minecraft:overworld", defaults)
+    }
+
+    /// The dimension `id` of a world folder.
+    pub(crate) fn of(folder: &Path, id: &str, defaults: &'a Defaults) -> Self {
+        let dimension = id.replace(':', "/");
         Self {
             defaults,
-            regions: folder.join("dimensions/minecraft/overworld/region"),
+            regions: folder.join(format!("dimensions/{dimension}/region")),
             chunks: BTreeMap::new(),
         }
     }

@@ -64,3 +64,52 @@ fn a_lower_door_half_follows_the_upper_one() {
     assert_eq!(updated(&region, [5, 0, 5], Dir::Up, "hinge"), "left");
     assert_eq!(updated(&region, [5, 0, 5], Dir::Up, "half"), "lower");
 }
+
+/// A mirrored template keeps the types of a double chest, so that neither half points at the
+/// other any more, and vanilla's shape update makes each one single (#511).
+#[test]
+fn chest_halves_that_point_away_from_each_other_become_single() {
+    let mut region = air_region(shared());
+    put(
+        &mut region,
+        [5, 0, 5],
+        "minecraft:chest[facing=north,type=left]",
+    );
+    put(
+        &mut region,
+        [6, 0, 5],
+        "minecraft:chest[facing=north,type=right]",
+    );
+    assert_eq!(updated(&region, [5, 0, 5], Dir::East, "type"), "left");
+    assert_eq!(updated(&region, [6, 0, 5], Dir::West, "type"), "right");
+    put(
+        &mut region,
+        [5, 0, 5],
+        "minecraft:chest[facing=north,type=right]",
+    );
+    put(
+        &mut region,
+        [6, 0, 5],
+        "minecraft:chest[facing=north,type=left]",
+    );
+    assert_eq!(updated(&region, [5, 0, 5], Dir::West, "type"), "single");
+    assert_eq!(updated(&region, [6, 0, 5], Dir::East, "type"), "single");
+}
+
+#[test]
+fn a_single_chest_takes_the_other_half_of_a_chest_that_points_at_it() {
+    let mut region = air_region(shared());
+    put(&mut region, [5, 0, 5], "minecraft:chest[facing=north]");
+    put(
+        &mut region,
+        [6, 0, 5],
+        "minecraft:chest[facing=north,type=right]",
+    );
+    assert_eq!(updated(&region, [5, 0, 5], Dir::East, "type"), "left");
+    put(
+        &mut region,
+        [6, 0, 5],
+        "minecraft:trapped_chest[facing=north,type=right]",
+    );
+    assert_eq!(updated(&region, [5, 0, 5], Dir::East, "type"), "single");
+}

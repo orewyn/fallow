@@ -3,10 +3,13 @@
 
 use std::collections::BTreeMap;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use serde_json::Value;
 
-use super::containers::{Held, held, optional_positions};
+use super::act::act;
+use super::containers::{Held, held};
+use super::items::Names;
+use super::player::steps::{act_as, effects, join};
 use super::region::{Defaults, World};
 use super::server::Server;
 
@@ -30,6 +33,16 @@ pub(super) struct Played {
     pub(super) steps: Vec<Seen>,
     /// What the containers held after each step: position, slot, item and count.
     pub(super) items: Vec<Vec<Held>>,
+    /// What the case's player saw after each step; empty for a case without one.
+    pub(super) player: Vec<Value>,
+    /// Which of the case's effects the player has at its end.
+    pub(super) effects: Option<Vec<String>>,
+}
+
+/// What Mojang's reports say, which reading vanilla needs.
+pub(super) struct Reports {
+    pub(super) defaults: Defaults,
+    pub(super) names: Names,
 }
 
 /// The server and what reading its world needs.
@@ -38,7 +51,8 @@ struct Run<'a> {
     defaults: &'a Defaults,
 }
 
-pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Result<Played> {
+pub(super) fn play(server: &mut Server, reports: &Reports, case: &Value) -> Result<Played> {
+    let defaults = &reports.defaults;
     let blocks = list(case, "blocks")?;
     let steps = list(case, "steps")?;
     let area = area(blocks, steps)?;
@@ -59,16 +73,26 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
     for block in blocks {
         set(server, position(block, "at")?, text(block, "state")?)?;
     }
+    let player = case.get("player");
+    let mut player = player.map(|p| join(server, p)).transpose()?;
     let mut run = Run { server, defaults };
     let mut now = read(&mut run, area)?;
-    let containers = optional_positions(case, "containers")?;
+    // A case may leave its containers out.
+    let containers: Vec<Pos> = match case.get("containers") {
+        Some(list) => serde_json::from_value(list.clone())?,
+        None => Vec::new(),
+    };
     let mut seen = Vec::new();
     let mut items = Vec::new();
+    let mut looks = Vec::new();
     for step in steps {
         seen.push(if text(step, "do")? == "random" {
             Seen::Outcomes(tries(&mut run, step, area, &now)?)
         } else {
-            act(run.server, step)?;
+            match &mut player {
+                Some(player) => act_as(run.server, player, step)?,
+                None => act(run.server, step)?,
+            }
             let after = read(&mut run, area)?;
             let changes = changes(&now, &after);
             now = after;
@@ -77,11 +101,20 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
         if !containers.is_empty() {
             items.push(held(run.server, run.defaults, &containers)?);
         }
+        if let Some(player) = &mut player {
+            looks.push(player.look(&reports.names)?);
+        }
     }
+    let effects = case
+        .get("effects")
+        .map(|list| effects(run.server, serde_json::from_value(list.clone())?))
+        .transpose()?;
     Ok(Played {
         area,
         steps: seen,
         items,
+        player: looks,
+        effects,
     })
 }
 
@@ -108,52 +141,6 @@ fn area(blocks: &[Value], steps: &[Value]) -> Result<[Pos; 2]> {
         [low[0] - 2, -1, low[2] - 2],
         [high[0] + 2, high[1] + 2, high[2] + 2],
     ])
-}
-
-fn act(server: &mut Server, step: &Value) -> Result<()> {
-    match text(step, "do")? {
-        "step" => server.step(step["ticks"].as_u64().context("no ticks")?),
-        "break" => {
-            let [x, y, z] = world(position(step, "at")?);
-            server.run(&format!("setblock {x} {y} {z} air destroy"))
-        }
-        "use" => use_item(server, step),
-        other => bail!("the recorder does not know the step {other}"),
-    }
-}
-
-/// A use on a face of a block, without a player: bone meal comes from a dispenser, and a block
-/// is set at the face.
-fn use_item(server: &mut Server, step: &Value) -> Result<()> {
-    let against = position(step, "against")?;
-    let face = text(step, "face")?;
-    let item = text(step, "item")?;
-    if item != "minecraft:bone_meal" {
-        let offset = match face {
-            "up" => [0, 1, 0],
-            "down" => [0, -1, 0],
-            "north" => [0, 0, -1],
-            "south" => [0, 0, 1],
-            "west" => [-1, 0, 0],
-            "east" => [1, 0, 0],
-            other => bail!("no face {other}"),
-        };
-        let [x, y, z] = world([0, 1, 2].map(|i| against[i] + offset[i]));
-        return server.run(&format!("setblock {x} {y} {z} {item}"));
-    }
-    let [x, y, z] = world(against);
-    // Beside the block, and powered from above, so that neither replaces what the case placed.
-    let (dispenser, power) = (x - 1, y + 1);
-    server.run(&format!(
-        "setblock {dispenser} {y} {z} dispenser[facing=east]\
-         {{Items:[{{Slot:0b,id:\"{item}\",count:1}}]}} strict"
-    ))?;
-    server.run(&format!("setblock {dispenser} {power} {z} redstone_block"))?;
-    server.step(8)?;
-    for y in [power, y] {
-        server.run(&format!("setblock {dispenser} {y} {z} air strict"))?;
-    }
-    Ok(())
 }
 
 /// What a few ticks with many random ticks each change, over many tries from the same start.
@@ -223,11 +210,11 @@ fn list<'a>(value: &'a Value, key: &str) -> Result<&'a [Value]> {
         .with_context(|| format!("no list {key}"))
 }
 
-fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str> {
+pub(super) fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str> {
     value[key].as_str().with_context(|| format!("no {key}"))
 }
 
-fn position(value: &Value, key: &str) -> Result<Pos> {
+pub(super) fn position(value: &Value, key: &str) -> Result<Pos> {
     let pos: Vec<i32> = serde_json::from_value(value[key].clone())?;
     pos.try_into()
         .ok()

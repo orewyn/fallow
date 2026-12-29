@@ -7,6 +7,7 @@ mod ground;
 mod growing;
 mod hanging;
 mod lichen;
+mod meadow;
 
 use orewyn::chunks::behaviour::Pos;
 use orewyn::chunks::ticks::Reaction;

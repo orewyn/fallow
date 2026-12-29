@@ -5,9 +5,9 @@ use alloc::borrow::ToOwned;
 use orewyn::chunks::mobs::{MobSenses, MobWorld};
 use orewyn::chunks::paths::{FoundPath, PathMode, PathQuery};
 use orewyn::chunks::physics::Drive;
-use orewyn::mobs::{Walk, block_of};
+use orewyn::mobs::Walk;
 
-use super::{Mind, Wanted, ground, hover};
+use super::{Mind, Wanted, block_of, ground, hover};
 
 /// How long a path may be: the `follow_range` attribute.
 pub(super) const FOLLOW_RANGE: f32 = 16.0;
@@ -70,12 +70,13 @@ impl Mind {
         self.path = targets.and_then(|target| {
             let mode = if flies { PathMode::Fly } else { PathMode::Walk };
             let mut query = PathQuery::new(0, mode, senses.feet, width, height, target);
-            (query.follow_range, query.can_float) = (FOLLOW_RANGE, !flies);
+            (query.follow_range, query.can_float) = (self.follow_range, !flies);
             if flies {
                 query.costs.push(("water".to_owned(), -1.0));
                 query.seed = u64::from(self.body.random.next_below(u32::MAX));
             }
             (query.on_ground, query.in_water) = (senses.on_ground, in_water);
+            query.can_open_doors = senses.breaks_doors;
             let found = world.find_path(&query)?;
             Some(Path {
                 follows,

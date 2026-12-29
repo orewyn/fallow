@@ -2,7 +2,7 @@
 //! it draws from the data of the game, and what a trade gives it.
 //!
 //! The offers stay in vanilla's keys (`VillagerData`, `Xp` and `Offers`), so vanilla and
-//! orewyn read a world that a plugin traded in. Nothing here calls the instance, so any
+//! Orewyn read a world that a plugin traded in. Nothing here calls the instance, so any
 //! plugin can use these rules on any entity.
 
 mod book;

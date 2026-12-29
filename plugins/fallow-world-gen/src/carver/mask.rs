@@ -1,6 +1,10 @@
 //! What carvers write: the carving mask.
 
 use crate::math::java;
+use crate::terrain::Block;
+use alloc::collections::BTreeSet;
+use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 /// Where a carver writes: block offsets inside the chunk, and a Y range.
@@ -26,6 +30,8 @@ pub struct CarvingMask {
     max_y: i32,
     height: usize,
     bits: Vec<u64>,
+    /// The IDs of the blocks that no carver removes.
+    uncarvable: Arc<BTreeSet<String>>,
 }
 
 impl CarvingMask {
@@ -38,6 +44,7 @@ impl CarvingMask {
             max_y,
             height,
             bits: vec![0; (256 * height).div_ceil(64)],
+            uncarvable: Arc::default(),
         }
     }
 
@@ -67,6 +74,16 @@ impl CarvingMask {
         let start = self.index(x, self.min_y, z);
         let words = start / 64..(start + self.height).div_ceil(64);
         self.bits[words].iter().any(|w| *w != 0)
+    }
+
+    /// Has [`Self::spares`] answer for the blocks of `uncarvable`.
+    pub(crate) fn set_uncarvable(&mut self, uncarvable: Arc<BTreeSet<String>>) {
+        self.uncarvable = uncarvable;
+    }
+
+    /// Whether `block` stays where a carver writes, as `#minecraft:uncarvable` says.
+    pub(crate) fn spares(&self, block: Block) -> bool {
+        self.uncarvable.contains(block.name())
     }
 
     /// Drops every block of the mask that `keep` refuses.

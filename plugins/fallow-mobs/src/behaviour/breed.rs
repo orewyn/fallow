@@ -12,14 +12,17 @@ const TOGETHER: u32 = 60;
 
 pub(super) struct Breed {
     speed: f32,
+    /// Only a tamed one breeds.
+    tamed_only: bool,
     partner: Option<u128>,
     time: u32,
 }
 
 impl Breed {
-    pub(super) const fn new(speed: f32) -> Self {
+    pub(super) const fn new(speed: f32, tamed_only: bool) -> Self {
         Self {
             speed,
+            tamed_only,
             partner: None,
             time: 0,
         }
@@ -32,7 +35,7 @@ impl Goal<Body> for Breed {
     }
 
     fn can_use(&mut self, body: &mut Body) -> bool {
-        if !body.in_love {
+        if !body.in_love || (self.tamed_only && !body.tamed) {
             return false;
         }
         let near = body.nearest_peer(|p| p.in_love && body.distance_sq(p.feet) <= RANGE * RANGE);

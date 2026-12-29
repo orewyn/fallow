@@ -2,17 +2,18 @@
 
 use alloc::vec::Vec;
 
+use super::block_of;
 use orewyn::chunks::mobs::{Graze, MobHive, MobPeer, MobPlayer};
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 
 use super::Wanted;
+use super::wild::Woods;
 
 /// How far any goal sees players and peers.
 pub(super) const SEEN: f64 = 16.0;
 
 /// The square of the distance between `a` and `b`.
-pub(super) fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub(crate) fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
     (0..3).map(|i| (a[i] - b[i]) * (a[i] - b[i])).sum()
 }
 
@@ -49,14 +50,26 @@ pub(super) struct Body {
     pub(super) owner: Option<[f64; 3]>,
     /// The feet of whom it is angry at.
     pub(super) target: Option<[f64; 3]>,
+    /// It sees whom it goes for.
+    pub(super) sees_target: bool,
+    /// Its fuse runs.
+    pub(super) swelling: bool,
+    /// Something lit its fuse for good.
+    pub(super) ignited: bool,
+    /// The feet of the mobs that it runs from.
+    pub(super) feared: Vec<[f64; 3]>,
     /// It runs after its target and bites what it reaches.
     pub(super) attacking: bool,
     /// There is grass to eat where it stands.
     pub(super) grazeable: bool,
     /// The step of eating that it takes in this tick.
     pub(super) graze: Option<Graze>,
+    /// It dug up what it looked for in this tick.
+    pub(super) found: bool,
     /// What it knows of flowers and hives, when it lives in one.
     pub(super) hive: HiveLife,
+    /// What one that hunts and forages knows.
+    pub(super) woods: Woods,
 }
 
 /// What a mob that lives in a hive remembers between its looks around.
@@ -95,10 +108,16 @@ impl Body {
             tamed: false,
             owner: None,
             target: None,
+            sees_target: false,
+            swelling: false,
+            ignited: false,
+            feared: Vec::new(),
             attacking: false,
             grazeable: false,
             graze: None,
+            found: false,
             hive: HiveLife::default(),
+            woods: Woods::default(),
         }
     }
 

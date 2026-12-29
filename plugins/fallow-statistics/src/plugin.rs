@@ -53,14 +53,14 @@ impl Statistics {
         }
     }
 
-    #[orewyn::react("orewyn:player/death")]
-    fn died(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerDeath>) {
+    #[orewyn::react("orewyn:player/died")]
+    fn died(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerDied>) {
         let _ = self.0.died(ctx, r.event);
     }
 
     #[orewyn::react("orewyn:player/sleep")]
     fn slept(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerSleep>) {
-        let _ = self.0.slept(ctx, r.world, r.event);
+        let _ = self.0.slept(ctx, r.event);
     }
 
     #[orewyn::react("orewyn:player/wake")]
@@ -68,53 +68,58 @@ impl Statistics {
         self.0.woke(r.event.player);
     }
 
-    #[orewyn::react("orewyn:player/break-block")]
-    fn mined(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerBreakBlock>) {
+    #[orewyn::react("orewyn:player/mined")]
+    fn mined(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerMined>) {
         let _ = fallow_statistics::mined(ctx, r.event);
     }
 
-    #[orewyn::react("orewyn:player/place-block")]
-    fn placed(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerPlaceBlock>) {
-        let _ = fallow_statistics::placed(ctx, r.event);
+    #[orewyn::react("orewyn:player/used")]
+    fn used(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerUsed>) {
+        let _ = fallow_statistics::used(ctx, r.event);
     }
 
-    #[orewyn::react("orewyn:player/use-bucket")]
-    fn bucket(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerUseBucket>) {
-        let _ = fallow_statistics::bucket(ctx, r.event);
-    }
-
-    #[orewyn::react("orewyn:player/ignite")]
-    fn ignited(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerIgnite>) {
-        let _ = fallow_statistics::ignited(ctx, r.event);
-    }
-
-    #[orewyn::react("orewyn:player/consume-item")]
-    fn consumed(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerConsumeItem>) {
-        let _ = fallow_statistics::consumed(ctx, r.event);
-    }
-
-    #[orewyn::react("orewyn:player/damage-item")]
-    fn broke(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerDamageItem>) {
-        let _ = fallow_statistics::broke(ctx, r.event);
-    }
-
-    #[orewyn::react("orewyn:player/drop-item")]
-    fn dropped(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerDropItem>) {
-        let _ = fallow_statistics::dropped(ctx, r.event);
-    }
-
-    #[orewyn::react("orewyn:player/pickup-item")]
-    fn picked_up(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerPickupItem>) {
-        let _ = fallow_statistics::picked_up(ctx, r.event);
-    }
-
-    #[orewyn::react("orewyn:player/container-craft")]
-    fn crafted(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerContainerCraft>) {
+    #[orewyn::react("orewyn:player/crafted")]
+    fn crafted(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerCrafted>) {
         let _ = fallow_statistics::crafted(ctx, r.event);
     }
 
-    #[orewyn::react("orewyn:player/container-open")]
-    fn opened(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerContainerOpen>) {
-        let _ = fallow_statistics::opened(ctx, r.world, r.event);
+    #[orewyn::react("orewyn:player/dropped")]
+    fn dropped(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerDropped>) {
+        let _ = fallow_statistics::dropped(ctx, r.event);
+    }
+
+    #[orewyn::react("orewyn:player/picked-up")]
+    fn picked_up(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerPickedUp>) {
+        let _ = fallow_statistics::picked_up(ctx, r.event);
+    }
+
+    #[orewyn::react("orewyn:player/broke")]
+    fn broke(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerBroke>) {
+        let _ = fallow_statistics::broke(ctx, r.event);
+    }
+
+    #[orewyn::react("orewyn:player/interacted")]
+    fn interacted(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerInteracted>) {
+        let _ = fallow_statistics::interacted(ctx, r.event);
+    }
+
+    #[orewyn::react("orewyn:player/fell")]
+    fn fell(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerFell>) {
+        let _ = fallow_statistics::fell(ctx, r.event);
+    }
+
+    #[orewyn::react("orewyn:player/hurt")]
+    fn hurt(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerHurt>) {
+        let _ = fallow_statistics::hurt(ctx, r.event);
+    }
+
+    #[orewyn::react("orewyn:player/hit")]
+    fn hit(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerHit>) {
+        let _ = fallow_statistics::hit(ctx, r.event);
+    }
+
+    #[orewyn::react("orewyn:player/quit")]
+    fn quit(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerQuit>) {
+        let _ = fallow_statistics::quit(ctx, r.event);
     }
 }

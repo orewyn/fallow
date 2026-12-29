@@ -1,7 +1,6 @@
 //! The upwards branching trunk.
 
 use crate::features::provider::int_provider;
-use crate::math::java;
 use alloc::vec::Vec;
 use serde_json::Value;
 
@@ -12,7 +11,7 @@ use crate::features::feature::tree::foliage::Attachment;
 use crate::features::feature::tree::placer::Placer;
 use crate::features::pos::Pos;
 use crate::features::predicate::Dir;
-use crate::features::provider::{IntProvider, bad};
+use crate::features::provider::{IntProvider, float};
 use crate::random::RandomSource;
 
 /// The config of `upwards_branching_trunk_placer`.
@@ -27,11 +26,7 @@ impl Upwards {
     pub(super) fn parse(v: &Value) -> Result<Self, DataError> {
         Ok(Self {
             extra_steps: int_provider(v, "extra_branch_steps")?,
-            branch_chance: java::d2f(
-                v["place_branch_per_log_probability"]
-                    .as_f64()
-                    .ok_or_else(|| bad("place_branch_per_log_probability"))?,
-            ),
+            branch_chance: float(v, "place_branch_per_log_probability")?,
             extra_length: int_provider(v, "extra_branch_length")?,
             can_grow_through: block_set(v, "can_grow_through")?,
         })

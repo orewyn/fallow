@@ -1,21 +1,15 @@
 //! A bound must never be below a value in its box.
 
-use crate::fs::Path;
 use crate::math::java;
 
-use super::{Bounds, compile};
+use super::{Bounds, compile, vanilla_dir};
 use crate::data::WorldgenData;
 use crate::state::{Anchors, RandomState};
 use crate::volume::Volume;
 
 #[test]
 fn vein_bounds_hold_and_skip_most_cells() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    assert!(
-        dir.exists(),
-        "no vanilla data: run `cargo xtask extract-data`"
-    );
-    let data = WorldgenData::new(&dir);
+    let data = WorldgenData::new(&vanilla_dir());
     let state = RandomState::new(data, 1, Anchors::OVERWORLD);
     let (mut skipped, mut cells) = (0, 0);
     for name in ["copper_density", "iron_density"] {
@@ -57,12 +51,7 @@ fn vein_bounds_hold_and_skip_most_cells() {
 /// What the fill skips above the terrain: the bounds cost no noise, and still find the sky.
 #[test]
 fn unsampled_bounds_of_the_final_density_hold_and_find_the_sky() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    assert!(
-        dir.exists(),
-        "no vanilla data: run `cargo xtask extract-data`"
-    );
-    let data = WorldgenData::new(&dir);
+    let data = WorldgenData::new(&vanilla_dir());
     let settings = data.read("noise_settings", "overworld").expect("settings");
     let (mut sky, mut layers) = (0, 0);
     for seed in [1, -7_788_990_011] {
@@ -104,8 +93,7 @@ fn unsampled_bounds_of_the_final_density_hold_and_find_the_sky() {
 /// A chunk that blends with none must find the sky as a plain world does.
 #[test]
 fn a_chunk_without_a_blender_finds_the_sky_as_a_plain_world() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/vanilla/26.4.1");
-    let data = WorldgenData::new(&dir);
+    let data = WorldgenData::new(&vanilla_dir());
     let settings = data.read("noise_settings", "overworld").expect("settings");
     let uppers = |state: RandomState| {
         let function = &settings["noise_router"]["final_density"];

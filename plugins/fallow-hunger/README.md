@@ -1,24 +1,24 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-hunger
 
-by orewyn
+by Orewyn
 
 The part `fallow-hunger`: what costs food, what food feeds, healing by food and starving. With the feature `library` it exports no plugin, so any plugin can link it.
 
 ## Run the plugin
 
-The plugin `fallow:hunger` replaces orewyn's own hunger. Turn that off.
+The plugin `fallow:hunger` replaces Orewyn's own hunger. Turn that off.
 
 ```toml
 [plugins]
 "vanilla:hunger" = false
 ```
 
-Saved health, food and saturation are kept, because orewyn still saves them.
+Saved health, food and saturation are kept, because Orewyn still saves them.
 
 ## Use the library
 
@@ -40,11 +40,11 @@ hunger.tick(ctx)?;
 
 `FoodData` and `food` are the rules alone, with no host call.
 
-## What orewyn still does, and what differs
+## What Orewyn still does, and what differs
 
-orewyn keeps the eating itself, the effects of food and drink, and what each action costs. The SDK is short of these:
+Orewyn keeps the eating itself, the effects of food and drink, and what each action costs. The SDK is short of these:
 
 - No call for exhaustion: the plugin keeps it and the heal timer in memory, so a rejoin or a reload starts them at zero. After a reload a player is known again from its next event.
 - No call that heals by an amount: the plugin sets health, which overwrites damage of the same tick.
 - Exertion arrives in the tick after the act, so food falls one tick later than in vanilla.
-- Of `eating.json`, only the cases whose outcome no effect changes are run: effects are orewyn's. `healing.json` and `movement.json` pass whole on every difficulty.
+- Of `eating.json`, only the cases whose outcome no effect changes are run: effects are Orewyn's. `healing.json` and `movement.json` pass whole on every difficulty.

@@ -2,6 +2,7 @@
 
 use super::{Berg, Iceberg};
 use crate::features::feature::Ctx;
+use crate::features::pos::off;
 use crate::features::registry::flag;
 use crate::math::Float as _;
 use crate::math::java;
@@ -34,6 +35,12 @@ pub(super) fn ellipse_distance(dx: i32, dz: i32, a: i32, c: i32, angle: f64) -> 
     let along = (x * cos - z * sin) / f64::from(a);
     let across = (x * sin + z * cos) / f64::from(c);
     along * along + across * across - 1.0
+}
+
+/// Whether a distance is inside a shape. An axis of length 0 makes the distance NaN at the
+/// centre, which vanilla counts as outside.
+pub(super) fn inside(distance: f64) -> bool {
+    distance < 0.0
 }
 
 pub(super) fn is_iceberg(name: &str) -> bool {
@@ -110,7 +117,7 @@ impl Iceberg {
             let off = 10.0 * ctx.random.next_float().clamp(0.2, 0.8) / java::i2f(radius);
             f64::from(off) + f64::from(dx * dx) + f64::from(dz * dz) - f64::from(radius * radius)
         };
-        if distance >= 0.0 {
+        if !inside(distance) {
             return;
         }
         let limit = if berg.ellipse {
@@ -121,11 +128,7 @@ impl Iceberg {
         if distance > limit && ctx.random.next_double() > 0.9 {
             return;
         }
-        let pos = [
-            berg.origin[0] + dx,
-            berg.origin[1] + dy,
-            berg.origin[2] + dz,
-        ];
+        let pos = off(berg.origin, dx, dy, dz);
         self.ice(ctx, berg, pos, height - dy, height);
     }
 
@@ -159,12 +162,7 @@ impl Iceberg {
         for dx in -a..=a {
             for dz in -a..=a {
                 for dy in 0..=berg.over {
-                    let pos = [
-                        berg.origin[0] + dx,
-                        berg.origin[1] + dy,
-                        berg.origin[2] + dz,
-                    ];
-                    smooth_at(ctx, pos);
+                    smooth_at(ctx, off(berg.origin, dx, dy, dz));
                 }
             }
         }

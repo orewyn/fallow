@@ -60,6 +60,7 @@ impl TerrainGenerator {
         );
         let carving = carving.map(|mut mask| {
             let blender = blending::current();
+            mask.set_uncarvable(Arc::clone(&self.uncarvable));
             if let Some(keep) = blender.as_ref().and_then(|b| b.carve_filter()) {
                 mask.retain(keep);
             }

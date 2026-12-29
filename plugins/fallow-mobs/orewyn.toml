@@ -17,6 +17,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -26,9 +27,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -36,20 +39,36 @@ request = [
     "host:worlds/read",
 ]
 
-# What it needs only to run the hives, when its config says `hives = true`.
+# The players, by whose UUID a fox knows whom it trusts.
 [plugin.queries.players]
-read = ["host:player/position"]
+read = ["host:player/profile", "host:player/position"]
+
+# What it needs only to run the hives, when its config says `hives = true`.
 
 [plugin.events."orewyn:world/chunk-loaded"]
 
 # The hives that it runs: the honey, and where hives are.
 [plugin.blocks]
-"minecraft:bee_nest" = ["placing", "random-tick", "use"]
-"minecraft:beehive" = ["placing", "random-tick", "use"]
+"minecraft:bee_nest" = ["placing", "random-tick", "use", "dispense"]
+"minecraft:beehive" = ["placing", "random-tick", "use", "dispense"]
+# A rung bell, which villagers hear.
+"minecraft:bell" = ["use"]
 
 [plugin.events."orewyn:player/wake"]
 react = true
 
+[plugin.events."orewyn:world/entity-damage"]
+react = true
+
+[plugin.events."orewyn:world/entity-death"]
+react = true
+
+# Whom the owners of pets hit, and the swings between players.
+[plugin.events."orewyn:player/attack"]
+react = true
+
+# A villager that dies leaves its bed free.
+# The golems of a village take offence at a player who hits a villager.
 [[plugin]]
 id = "fallow:mobs/armadillo"
 version = "0.1.0"
@@ -62,6 +81,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -71,9 +91,45 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/axolotl"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -93,6 +149,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -102,9 +159,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -124,6 +183,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -133,9 +193,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -155,6 +217,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -164,9 +227,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -186,6 +251,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -195,9 +261,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -217,6 +285,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -226,9 +295,45 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/copper_golem"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -248,6 +353,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -257,9 +363,113 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/donkey"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/creeper"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/fox"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -279,6 +489,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -288,9 +499,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -310,6 +523,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -319,9 +533,147 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/horse"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/husk"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/iron_golem"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/magma_cube"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -341,6 +693,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -350,9 +703,45 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/mule"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -372,6 +761,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -381,9 +771,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -403,6 +795,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -412,9 +805,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -434,6 +829,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -443,9 +839,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -465,6 +863,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -474,9 +873,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -496,6 +897,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -505,9 +907,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -527,6 +931,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -536,9 +941,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -558,6 +965,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -567,9 +975,113 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/slime"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/sniffer"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/snow_golem"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -589,6 +1101,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -598,9 +1111,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -620,6 +1135,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -629,9 +1145,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -652,6 +1170,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -661,9 +1180,11 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",
@@ -676,6 +1197,7 @@ read = ["host:player/position"]
 
 [plugin.events."orewyn:player/interact-entity"]
 react = true
+sets = ["cancel"]
 
 [plugin.events."orewyn:player/menu-trade"]
 react = true
@@ -695,6 +1217,7 @@ request = [
     "host:clients/read",
     "host:commands/run",
     "host:display/write",
+    "host:entities/any",
     "host:entities/write",
     "host:instance/read",
     "host:inventory/read",
@@ -704,9 +1227,45 @@ request = [
     "host:mobs/ground",
     "host:nbt/read",
     "host:nbt/write",
+    "host:players/change",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
+    "host:rays/read",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/zombie"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:rays/read",
     "host:registry/read",
     "host:schedule/timers",
     "host:settings/read",

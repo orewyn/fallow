@@ -10,7 +10,7 @@ const fn title(difficulty: Difficulty) -> &'static str {
         Difficulty::Peaceful => "Peaceful",
         Difficulty::Easy => "Easy",
         Difficulty::Normal => "Normal",
-        Difficulty::Hard => "Hard",
+        _ => "Hard",
     }
 }
 

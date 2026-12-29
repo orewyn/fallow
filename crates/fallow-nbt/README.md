@@ -1,6 +1,6 @@
 # fallow-nbt
 
-by orewyn
+by Orewyn
 
 NBT and JSON, converted as vanilla converts them. A plugin that reads vanilla data and writes block entities or items uses it.
 

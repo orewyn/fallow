@@ -1,20 +1,17 @@
-//! One world in a fresh server that fallow is compared with: vanilla with `/forceload`,
+//! One world in a fresh server that Fallow is compared with: vanilla with `/forceload`,
 //! Paper with Chunky, or Pumpkin with `/forceload`.
-#![allow(
-    clippy::disallowed_types,
-    reason = "a native developer tool that times a process, not a plugin"
-)]
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use anyhow::{Context, Result};
 
 use super::process::Process;
 use super::report::Sample;
+use super::square::Square;
 
 mod forceload;
 pub(super) mod pumpkin;
@@ -87,8 +84,8 @@ impl Rival {
         }
     }
 
-    /// Generates the `size` by `size` chunks from the origin of a new world in `folder`.
-    pub(super) fn measure(&self, folder: &Path, seed: u64, size: u32) -> Result<Sample> {
+    /// Generates the chunks of `square` of a new world in `folder`.
+    pub(super) fn measure(&self, folder: &Path, seed: u64, square: Square) -> Result<Sample> {
         self.prepare(folder, seed)?;
         let mut command = self.command();
         command.current_dir(folder);
@@ -96,25 +93,12 @@ impl Rival {
         server.wait_for(self.ready())?;
         // The work after the start is not part of the run.
         thread::sleep(Duration::from_secs(10));
-        let cpu_before = server.cpu_seconds()?;
-        let started = Instant::now();
-        let chunks = if matches!(self, Self::Paper { .. }) {
-            chunky(&mut server, size)?
-        } else {
-            forceload::generate(&mut server, size)?
-        };
-        let seconds = started.elapsed().as_secs_f64();
-        let cpu_seconds = server.cpu_seconds()? - cpu_before;
-        let peak_mib = server.peak_mib()?;
-        let stopping = Instant::now();
-        server.stop()?;
-        Ok(Sample {
-            seed,
-            chunks,
-            seconds,
-            cpu_seconds,
-            peak_mib,
-            stop_seconds: stopping.elapsed().as_secs_f64(),
+        Sample::measure(&mut server, seed, |server| {
+            if matches!(self, Self::Paper { .. }) {
+                chunky(server, square)
+            } else {
+                forceload::generate(server, square)
+            }
         })
     }
 }
@@ -135,8 +119,9 @@ fn properties(seed: u64) -> String {
 
 /// Has Chunky generate the square and says how many chunks it made: one more row and
 /// column than asked for, as its square has an odd side.
-fn chunky(server: &mut Process, size: u32) -> Result<u64> {
-    let (centre, radius) = (size * 8, size * 8 - 1);
+fn chunky(server: &mut Process, square: Square) -> Result<u64> {
+    let (centre, radius) = (square.centre(), square.radius());
+    server.command(&format!("chunky world {}", square.dimension.id()))?;
     server.command("chunky shape square")?;
     server.command(&format!("chunky center {centre} {centre}"))?;
     server.command(&format!("chunky radius {radius}"))?;

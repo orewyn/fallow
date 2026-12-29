@@ -5,7 +5,6 @@
 mod bridge;
 mod castle;
 mod draw;
-mod foot;
 mod halls;
 mod layout;
 mod rooms;

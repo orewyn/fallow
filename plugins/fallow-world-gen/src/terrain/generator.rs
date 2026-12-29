@@ -3,7 +3,7 @@
 
 use crate::fs::Path;
 use alloc::boxed::Box;
-use alloc::collections::BTreeMap;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
@@ -30,6 +30,7 @@ use crate::blending::OldTerrain;
 use crate::carver::Carver;
 use crate::data::{DataError, WorldgenData};
 use crate::density::Sampler;
+use crate::features::{Tags, library_of};
 use crate::random::WorldFactory;
 use crate::state::{Anchors, RandomState};
 use crate::stem::Stem;
@@ -52,6 +53,8 @@ pub struct TerrainGenerator {
     surface_levels: Option<Arc<SurfaceLevels>>,
     carvers: BTreeMap<String, Carver>,
     biome_carvers: BTreeMap<String, Vec<String>>,
+    /// The members of `#minecraft:uncarvable`.
+    uncarvable: Arc<BTreeSet<String>>,
     pub(super) biomes: Box<dyn BiomeProvider>,
     /// The noise biome grids of the chunks asked for last, shared by neighbours.
     pub(super) grids: super::biomes::GridCache,
@@ -150,7 +153,9 @@ impl TerrainGenerator {
             .transpose()?;
         let rule = material::load_material_rule(&data, &state, &settings.material_rule)?;
         let surface_levels = surface_level::shared(&state, &settings)?;
+        let uncarvable = uncarvable_of(&library_of(vanilla_dir)?.shared.blocks);
         Ok(Self {
+            uncarvable,
             rule,
             aquifer_config,
             extensions: SurfaceExtensions::new(&state, settings.sea_level)?,
@@ -217,4 +222,10 @@ impl TerrainGenerator {
     ) -> Result<(ChunkBuffer, Arc<ChunkBiomes>), DataError> {
         self.generate_bearded(cx, cz, None)
     }
+}
+
+/// The blocks that no carver removes, by the block tags.
+fn uncarvable_of(tags: &Tags) -> Arc<BTreeSet<String>> {
+    let members = tags.members("minecraft:uncarvable");
+    Arc::new(members.into_iter().map(String::from).collect())
 }

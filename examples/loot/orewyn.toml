@@ -8,7 +8,6 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
   "host:blocks/read",
-  "host:blocks/write",
   "host:display/write",
   "host:inventory/read",
   "host:loot/write",

@@ -9,15 +9,13 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow` | all of the below | Every part in one package | |
 | `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, and `fallow:mobs/<name>` for each mob | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
-| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, leaf decay, bone meal | `fallow-world-gen` |
+| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, chorus, dripstone and amethyst growing, coral dying, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
-| `fallow-sculk` | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
 | `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
-| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
 | `fallow-portals` | `fallow:portals` | Lighting and building portals, finding the partner, end gateways, eyes of ender | |
@@ -25,43 +23,56 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-fishing` | `fallow:fishing` | Bites and catches | |
 | `fallow-maps` | `fallow:maps` | Maps that draw the land, treasure and explorer maps | |
 | `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
-| `fallow-archaeology` | `fallow:archaeology` | Brushing suspicious sand and gravel | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | `fallow-world-gen` |
 
 `fallow-growth` and `fallow-fire` link the block states, the tree features and the view of a running world of `fallow-world-gen`, not its plugin, so each still runs alone. `fallow-redstone` links its data files in the same way. `fallow-commands` links what `/place` places: the features, structure templates, jigsaw pools and structures. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
-[`fallow-statistics`](../../plugins/fallow-statistics) replaces orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; its README lists what the SDK does not let it count yet ([ADR-0010](../adr/ADR-0010-statistics-count-from-events.md)).
+[`fallow-advancements`](../../plugins/fallow-advancements) adds vanilla's advancements under their vanilla names, in place of Orewyn's tree, which `[plugins] "vanilla:advancements" = false` turns off; Orewyn awards them and gives their rewards. [`examples/story`](../../examples/story) adds one tab with its library.
 
-[`fallow-hunger`](../../plugins/fallow-hunger) replaces orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; orewyn keeps the eating and the effects of food ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)).
+[`fallow-statistics`](../../plugins/fallow-statistics) replaces Orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; it counts from the events that tell what a player did ([ADR-0561](../adr/ADR-0561-statistics-count-from-what-orewyn-tells.md)).
 
-[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces orewyn's rule for those blocks with no `[plugins]` key; orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
+[`fallow-hunger`](../../plugins/fallow-hunger) replaces Orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; Orewyn keeps the eating and the effects of food ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)).
 
-[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces orewyn's rules for those hooks with no `[plugins]` key; its README lists what orewyn still does.
+[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces Orewyn's rule for those blocks with no `[plugins]` key; Orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
 
-[`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what orewyn still does.
+[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does. [`examples/greenhouse`](../../examples/greenhouse) is a plugin of another author made from its library.
 
-[`fallow-mobs`](../../plugins/fallow-mobs) runs the minds of the animals, bats, bees, fish and squid for each world with `mobs = "fallow:mobs"`, in place of `vanilla:mobs`, and each `fallow:mobs/<name>` turns one on ([ADR-0023](../adr/ADR-0023-each-mob-is-switched-by-a-plugin-of-its-own.md)); the plugin also lists which animals appear where, in place of the lists of the vanilla data ([ADR-0024](../adr/ADR-0024-the-spawn-lists-are-tables-of-the-part.md)). Monsters do not appear by themselves there, monsters and villagers stand still, and orewyn keeps the spawn cycle. `fallow:mobs/villager` replaces orewyn's villager trade, which `[plugins] "vanilla:trading" = false` turns off ([ADR-0038](../adr/ADR-0038-the-villager-plugin-runs-the-trade.md)); [`examples/trading`](../../examples/trading) links its rules. The plugin runs beehives and bee nests when its config says `hives = true`, with `[plugins] "vanilla:hives" = false` to stop orewyn's ([ADR-0039](../adr/ADR-0039-fallow-mobs-runs-the-hives.md)); [`examples/apiary`](../../examples/apiary) reads a hive with its rules. The plugin also gives the rules of breeding, taming, shearing, grazing and laying, and orewyn keeps the bodies that they change ([ADR-0037](../adr/ADR-0037-the-rules-of-bodies-are-data-of-the-mob-types.md)). A bogged and a snow golem have a shearing rule and no mind. orewyn picks no target for these mobs, so the minds do: whoever hurt them, and for a polar bear a player near its cub and a fox. A mind sees one mob and no bed, so a cat's gift in the morning is chosen for the whole batch from `orewyn:player/wake`, and dropped by the laying rule of its type.
+[`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what Orewyn still does.
 
-[`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what orewyn still does.
+[`fallow-mobs`](../../plugins/fallow-mobs) runs the minds of the animals, axolotls, sniffers among them, horses and their kin among them, bats, bees, fish, squid, zombies, husks, creepers, slimes, magma cubes and copper golems for each world with `mobs = "fallow:mobs"`, in place of `vanilla:mobs`, and each `fallow:mobs/<name>` turns one on ([ADR-0023](../adr/ADR-0023-each-mob-is-switched-by-a-plugin-of-its-own.md)); the plugin also lists which animals and monsters appear where, in place of the lists of the vanilla data ([ADR-0024](../adr/ADR-0024-the-spawn-lists-are-tables-of-the-part.md)). A villager lives by the time of day: the plugin gives its mind its bed, its bell and the hour, claims them as points of interest, and opens its doors, as the mind itself sees only what orewyn tells a mind. The other monsters stand still, and Orewyn keeps the spawn cycle, its caps and despawning, and the monster spawners. The monsters choose whom they go for in their minds ([ADR-0042](../adr/ADR-0042-the-monsters-choose-their-targets-in-their-minds.md)); [`examples/horde`](../../examples/horde) makes its own zombies. `fallow:mobs/villager` replaces Orewyn's villager trade, which `[plugins] "vanilla:trading" = false` turns off ([ADR-0038](../adr/ADR-0038-the-villager-plugin-runs-the-trade.md)); [`examples/trading`](../../examples/trading) links its rules. The plugin runs beehives and bee nests when its config says `hives = true`, with `[plugins] "vanilla:hives" = false` to stop Orewyn's ([ADR-0039](../adr/ADR-0039-fallow-mobs-runs-the-hives.md)); [`examples/apiary`](../../examples/apiary) reads a hive with its rules. The plugin also gives the rules of breeding, taming, shearing, grazing and laying, and Orewyn keeps the bodies that they change ([ADR-0037](../adr/ADR-0037-the-rules-of-bodies-are-data-of-the-mob-types.md)). A bogged and a snow golem have a shearing rule and no mind. Orewyn picks no target for these mobs, so the minds do: whoever hurt them, and for a polar bear a player near its cub and a fox. A fox pounces on chickens and rabbits, carries what it finds, eats the berries of a bush, sleeps by day under a roof and runs from players who do not sneak; the plugin keeps whom it trusts ([ADR-0045](../adr/ADR-0045-the-plugin-keeps-whom-a-fox-trusts.md)). A copper golem's mind only walks: which chest it goes to, what it carries and how it weathers need the instance, so the plugin does that for the whole batch before the minds choose. A mind sees one mob and no bed, so a cat's gift in the morning is chosen for the whole batch from `orewyn:player/wake`, and dropped by the laying rule of its type. An axolotl's mind and the plugin share notes: the mind says whether it is in water, and the plugin, which hears of damage and deaths, says when it plays dead and hurts the one that dries out ([ADR-0043](../adr/ADR-0043-a-mind-and-its-plugin-share-notes.md)). A mind sees its own mob only, so the schools of fish are kept by a pass over each batch before the minds choose, as the calls of a wolf pack are. A mount's mind wraps that of an animal, and the plugin takes the love of wild and ridden mounts out of each batch ([ADR-0041](../adr/ADR-0041-a-mount-is-an-animal-with-a-mind-around-it.md)). [`fallow-mobs`](../../plugins/fallow-mobs) runs the minds of the animals, bats, bees, fish, squid, zombies, creepers, slimes, magma cubes and golems for each world with `mobs = "fallow:mobs"`, in place of `vanilla:mobs`, and each `fallow:mobs/<name>` turns one on ([ADR-0023](../adr/ADR-0023-each-mob-is-switched-by-a-plugin-of-its-own.md)); the plugin also lists which animals and monsters appear where, in place of the lists of the vanilla data ([ADR-0024](../adr/ADR-0024-the-spawn-lists-are-tables-of-the-part.md)). A bogged has a shearing rule and no mind. The golems have a sentry mind, and the plugin repairs them, offends them by a hit villager and melts or snows a snow golem ([ADR-0049](../adr/ADR-0049-the-golems-have-a-sentry-mind-and-errands-in-the-plugin.md)). orewyn picks no target for these mobs, so the minds do: whoever hurt them, and for a polar bear a player near its cub and a fox.
 
-[`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key, throws eyes of ender towards the nearest stronghold ([ADR-0031](../adr/ADR-0031-a-thrown-eye-is-an-entity-of-the-plugin.md)) and gives a new end gateway its exit ([ADR-0030](../adr/ADR-0030-the-exit-of-a-gateway-is-found-over-ticks.md)); orewyn keeps travel and the search for the partner portal. [`examples/explorer`](../../examples/explorer) rewards a thrown eye.
+[`fallow-loot`](../../plugins/fallow-loot) fills the containers of structures by claiming their loot, with no `[plugins]` key, so Orewyn asks it before one is first used ([ADR-0560](../adr/ADR-0560-the-loot-plugin-claims-the-containers.md)); Orewyn keeps the loot engine and the drops of broken blocks. [`examples/loot`](../../examples/loot) fills a chest with its library.
 
-[`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather, and beds, respawn anchors and the skipped night, each when its config says so, with `[plugins]` `"vanilla:daylight" = false` and `"vanilla:sleep" = false` to stop orewyn's; orewyn keeps the respawn and the phantoms. [`examples/daylight`](../../examples/daylight) links its day without its plugin.
+[`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what Orewyn still does.
 
-[`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; orewyn's command answers again when that plugin is off. It has `/bossbar`, `/clear`, `/clone`, `/damage`, `/defaultgamemode`, `/difficulty`, `/effect`, `/enchant`, `/experience` (also `/xp`), `/fill`, `/fillbiome`, `/gamemode`, `/gamerule`, `/give`, `/item`, `/kill`, `/loot`, `/me`, `/msg`, `/place`, `/playsound`, `/random`, `/rotate`, `/say`, `/scoreboard`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/spawnpoint`, `/stopsound`, `/team`, `/teammsg` (also `/tm`), `/teleport`, `/tellraw`, `/tick`, `/trigger`, `/weather` and `/worldborder` so far. `/place template` also places what a structure block saved; [`examples/structure-block`](../../examples/structure-block) puts one down.
+[`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key, throws eyes of ender towards the nearest stronghold ([ADR-0031](../adr/ADR-0031-a-thrown-eye-is-an-entity-of-the-plugin.md)) and gives a new end gateway its exit ([ADR-0030](../adr/ADR-0030-the-exit-of-a-gateway-is-found-over-ticks.md)); Orewyn keeps travel and the search for the partner portal. [`examples/explorer`](../../examples/explorer) rewards a thrown eye.
 
-[`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which orewyn reads and matches. Its claims of beacons and conduits wait for orewyn to keep them ([README](../../plugins/fallow-crafting/README.md#the-plugin)).
+[`fallow-daylight`](../../plugins/fallow-daylight) runs the day and the weather, and beds, respawn anchors and the skipped night, each when its config says so, with `[plugins]` `"vanilla:daylight" = false` and `"vanilla:sleep" = false` to stop Orewyn's; Orewyn keeps the respawn and the phantoms. [`examples/daylight`](../../examples/daylight) links its day without its plugin.
 
-[`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
+[`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; Orewyn's command answers again when that plugin is off. It has `/attribute`, `/advancement`, `/bossbar`, `/clear`, `/clone`, `/damage`, `/data`, `/defaultgamemode`, `/difficulty`, `/effect`, `/enchant`, `/experience` (also `/xp`), `/fill`, `/fillbiome`, `/gamemode`, `/gamerule`, `/give`, `/item`, `/kill`, `/loot`, `/me`, `/msg`, `/place`, `/playsound`, `/random`, `/ride`, `/rotate`, `/say`, `/scoreboard`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/spawnpoint`, `/spreadplayers`, `/stopsound`, `/swing`, `/team`, `/teammsg` (also `/tm`), `/teleport`, `/tellraw`, `/tick`, `/trigger`, `/weather` and `/worldborder` so far. `/place template` also places what a structure block saved; [`examples/structure-block`](../../examples/structure-block) puts one down.
 
-[`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin replaces orewyn's fish that bite, which `[plugins] "vanilla:fishing" = false` turns off, and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
+[`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which Orewyn reads and matches. Its claims of beacons and conduits wait for Orewyn to keep them ([README](../../plugins/fallow-crafting/README.md#the-plugin)).
 
-[`fallow-maps`](../../plugins/fallow-maps) gives a player a new map for a used empty map, which orewyn does not do. The land on it is not drawn yet ([#317](https://github.com/orewyn/fallow/issues/317)).
+[`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which Orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
+
+[`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin replaces Orewyn's fish that bite, which `[plugins] "vanilla:fishing" = false` turns off, and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
+
+[`fallow-maps`](../../plugins/fallow-maps) gives a player a new map for a used empty map, which Orewyn does not do. The land on it is not drawn yet ([#317](https://github.com/orewyn/fallow/issues/317)).
+
+## Parts to come
+
+A part gets its package and its row above in the change that brings its first rules. Until then it costs no file and `fallow` has no ID for it ([ADR-0055](../adr/ADR-0055-the-manifest-of-every-part-is-generated.md)).
+
+| ID | Will hold | Needs |
+|---|---|---|
+| `fallow:sculk` | Spreading sculk, sensors, shriekers | |
+| `fallow:recipe-book` | Unlocking recipes | |
+| `fallow:archaeology` | Brushing suspicious sand and gravel | |
 
 ## Keys
 
-- Everything that a fallow plugin registers has the namespace `fallow`: plugin IDs, generators, commands, permissions, components, stored data, events, contracts, metrics and config tables. None is `vanilla:`.
-- A key that the game itself defines keeps `minecraft:`, because the client, saved worlds, data packs and commands know it by that name: blocks, items, entity types, biomes, dimensions, structures, loot tables, recipes, advancements, statistics, game rules. fallow provides what is behind such a key and does not rename it.
+- Everything that a Fallow plugin registers has the namespace `fallow`: plugin IDs, generators, commands, permissions, components, stored data, events, contracts, metrics and config tables. None is `vanilla:`.
+- A key that the game itself defines keeps `minecraft:`, because the client, saved worlds, data packs and commands know it by that name: blocks, items, entity types, biomes, dimensions, structures, loot tables, recipes, advancements, statistics, game rules. Fallow provides what is behind such a key and does not rename it.
 - A player types a command by its vanilla name, `/give`. Its plugin ID is `fallow:commands/give`.
 
 ## One package for each part
@@ -84,14 +95,14 @@ spawn = [0.5, 80.0, 0.5]
 
 One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. [`examples/mushroom-world`](../../examples/mushroom-world) is a generator of another author made from the library. The plugin follows the world's `structures` setting and preset (`large_biomes`, `amplified`, `single_biome_surface` and flat change the overworld only), finds the spawn point, answers `/locate` and `/place structure` (another plugin places features and structures with the library, as [`examples/grove`](../../examples/grove) does), and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. It makes a chunk in three steps, `carvers`, `features` and `full`: decoration writes into the chunks around, in the order in which chunks are asked for and up to 2 by 2 chunks in one call ([ADR-0032](../adr/ADR-0032-served-chunks-are-decorated-in-the-order-they-are-asked-for.md)).
 
-Each generation thread runs its own copy of the plugin, and the copies repeat no work: with more threads a chunk costs about the same CPU time. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`):
+Each generation thread runs its own copy of the plugin, and the copies repeat no work: with more threads a chunk costs about the same CPU time. So leave `tick.generation-threads` at its default, and set fewer only to save memory or to leave cores free. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`):
 
 | `tick.generation-threads` | Wall time | CPU time | Peak memory of the instance |
 |---|---|---|---|
 | 4 (default) | 5 s | 16 s | 382 MiB |
 | 1 | 15 s | 15 s | 257 MiB |
 
-The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
+The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). Its `orewyn.toml` is generated from the parts' manifests, in the order of the parts table: change a part's `orewyn.toml`, then run `cargo xtask manifest`. `cargo xtask check` refuses a manifest that is out of date. [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 
 - The tables of the package `fallow` request the permissions of every part, because one component holds the imports of all of them.
 - A part whose rules others link has the feature `library`, which leaves its plugin out. A package can export its plugin once, so a plugin that links the rules takes that feature.
@@ -101,9 +112,9 @@ The package `fallow` compiles the `plugin.rs` of each part, so no handler is wri
 
 ## How a part arrives
 
-1. orewyn has the capabilities that the part needs, in the public SDK.
-2. The code moves here from orewyn with its recorded vanilla cases, in the part's `tests/vanilla/` ([recordings](../guides/recordings.md)).
-3. The part passes the cases that orewyn passed.
-4. orewyn drops its copy.
+1. Orewyn has the capabilities that the part needs, in the public SDK.
+2. The code moves here from Orewyn with its recorded vanilla cases, in the part's `tests/vanilla/` ([recordings](../guides/recordings.md)).
+3. The part passes the cases that Orewyn passed.
+4. Orewyn drops its copy.
 
 Until step 4 a server runs one of the two, never both. The order is in the [milestones](https://github.com/orewyn/fallow/milestones). Growth goes first of the parts that change blocks, because it is small. Every part is WebAssembly, and world generation moves before it is made faster ([ADR-0004](../adr/ADR-0004-every-part-runs-as-webassembly.md)).

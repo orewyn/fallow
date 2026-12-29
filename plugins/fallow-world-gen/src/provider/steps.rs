@@ -11,6 +11,7 @@ use orewyn::chunks::{Chunk, ChunkPos, Status, StatusPlan, Step};
 use super::carried::{carried, keep};
 use super::half_made::half_made;
 use super::served::{region_blocks, served_heightmaps};
+use super::ticks::fluid_ticks;
 use super::{Local, VanillaGenerator, convert, saved};
 use crate::features::{ChunkChanges, ChunkData, FeatureWorld};
 
@@ -143,7 +144,7 @@ impl VanillaGenerator {
         Ok(out)
     }
 
-    /// Updates the blocks that decoration marked in `chunk`, and gives it its final
+    /// Updates the blocks that generation marked in `chunk`, and gives it its final
     /// heightmaps, block entities, entities and structure data.
     pub(super) fn finish_step(
         &self,
@@ -156,7 +157,8 @@ impl VanillaGenerator {
         let mut world = local.world.borrow_mut();
         world.clear();
         let data = stored(&mut world, &chunk)?;
-        let marked = beside(&data.post_process, pos);
+        let marks = data.post_process.clone();
+        let marked = beside(&marks, pos);
         world.load(pos, data);
         for near in neighbours.iter().map(|n| n.chunk) {
             let at = (near.pos.x, near.pos.z);
@@ -166,6 +168,7 @@ impl VanillaGenerator {
             }
         }
         write_blocks(&mut chunk, &world.promote(pos).ok_or_else(missing)?);
+        fluid_ticks(&world.region().shared.registry, &marks, &mut chunk);
         let data = world.region().chunk(pos).ok_or_else(missing)?;
         saved::block_entities(&mut chunk, data);
         served_heightmaps(&mut chunk, &mut world, pos).ok_or_else(missing)?;
