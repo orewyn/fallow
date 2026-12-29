@@ -18,6 +18,10 @@ use super::panic::Panic;
 use super::pollinate::Pollinate;
 use super::sit::Sit;
 use super::swell::Swell;
+use super::wild::browse::Browse;
+use super::wild::fetch::Fetch;
+use super::wild::nap::Nap;
+use super::wild::pounce::Pounce;
 use super::{Animal, Body, stroll::Stroll, tempt::Tempt};
 
 /// The blocks within which a player frightens a rabbit, and a shy one.
@@ -25,6 +29,8 @@ const HARE_RANGE: f64 = 8.0;
 const SHY_RANGE: f64 = 16.0;
 /// The speed modifiers of a shy one that runs.
 const SHY_SPEEDS: [f32; 2] = [0.8, 1.33];
+/// The speed modifiers of a wild one that runs.
+const WILD_SPEEDS: [f32; 2] = [1.4, 1.6];
 /// The blocks within which a player draws the eyes of one that swells.
 const SWELLER_LOOK: f64 = 8.0;
 
@@ -52,6 +58,13 @@ pub(super) fn of(animal: &Animal) -> Goals {
         goals.add_boxed(5, Box::new(Flee::new(HARE_RANGE, [hare.flee; 2])));
     } else {
         goals.add_boxed(6, Box::new(FollowParent::new(animal.follow_parent)));
+    }
+    if let Some(wild) = animal.wild {
+        goals.add_boxed(2, Box::new(Flee::from_danger(WILD_SPEEDS)));
+        goals.add_boxed(2, Box::new(Nap));
+        goals.add_boxed(4, Box::new(Fetch::new(wild.eats, 1.2)));
+        goals.add_boxed(5, Box::new(Pounce::new(wild.damage)));
+        goals.add_boxed(6, Box::new(Browse::default()));
     }
     if animal.hive {
         goals.add_boxed(5, Box::new(Pollinate::default()));

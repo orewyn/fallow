@@ -34,6 +34,7 @@ pub const CAT: Animal = Animal {
     curls: false,
     hare: None,
     guards: None,
+    wild: None,
 };
 
 /// An ocelot. Fish wins its trust, and it then stays near players but follows none.

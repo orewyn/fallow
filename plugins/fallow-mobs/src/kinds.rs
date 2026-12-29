@@ -7,8 +7,8 @@ use alloc::vec::Vec;
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT,
-    SHEEP, WOLF,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR,
+    RABBIT, SHEEP, WOLF,
 };
 use crate::behaviour::{
     Amphibian, AmphibianMind, Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind,
@@ -61,6 +61,7 @@ pub const KINDS: [(&str, Kind); 25] = [
     ("cod", Kind::Fish),
     ("cow", Kind::Walks(COW)),
     ("creeper", Kind::Walks(CREEPER)),
+    ("fox", Kind::Walks(FOX)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
     ("magma_cube", Kind::Cube { magma: true }),
@@ -145,6 +146,11 @@ impl Kind {
         if animal.hive {
             forages.extend(animal.food.iter().map(ToString::to_string));
         }
+        let mut wants = Vec::new();
+        if let Some(wild) = animal.wild {
+            forages.extend(wild.bushes.iter().map(ToString::to_string));
+            wants.extend(wild.finds.iter().map(ToString::to_string));
+        }
         let tamed = |wild| animal.fights.map_or(wild, |f| f.tamed_health);
         MobType {
             kind,
@@ -154,6 +160,7 @@ impl Kind {
             rules: rules::of(animal, name),
             leashes: true,
             forages,
+            wants,
             ..MobType::default()
         }
     }

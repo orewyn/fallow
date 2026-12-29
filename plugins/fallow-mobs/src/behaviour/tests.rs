@@ -35,6 +35,7 @@ const ANIMAL: Animal = Animal {
     lays: false,
     hare: None,
     guards: None,
+    wild: None,
     tamed_by: None,
     shy: false,
     curls: false,

@@ -30,6 +30,7 @@ orewyn::export!(
     plugin::Cod,
     plugin::Cow,
     plugin::Creeper,
+    plugin::Fox,
     plugin::GlowSquid,
     plugin::Goat,
     plugin::MagmaCube,
@@ -53,6 +54,7 @@ mod animals;
 pub mod axolotls;
 mod behaviour;
 pub mod hives;
+mod kin;
 mod kinds;
 mod monsters;
 mod rules;
@@ -61,13 +63,12 @@ mod strays;
 mod trade;
 
 pub use animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT,
-    SHEEP, WOLF,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, FOX,
 };
 pub use behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile,
-    Mind, Notes, SquidMind, Tames, call_packs, morning_gifts,
+    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild,
 };
+pub use kin::Kin;
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, ZOMBIE};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};

@@ -4,7 +4,9 @@
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{Breeding, Grazing, Laying, MobRules, Shearing, Taming};
+use orewyn::chunks::mobs::{
+    Breeding, GearSlot, Grazing, Laying, MobRules, Shearing, SpawnGear, Taming,
+};
 
 use crate::behaviour::Animal;
 
@@ -71,6 +73,15 @@ pub(crate) fn of(animal: Animal, name: &str) -> MobRules {
         laying: (animal.lays || animal.tamed_by.is_some_and(|t| t.gifts))
             .then(|| laying(name))
             .flatten(),
-        gear: Vec::new(),
+        gear: animal.wild.map_or_else(Vec::new, |w| {
+            w.gear
+                .iter()
+                .map(|&(item, one_in)| SpawnGear {
+                    slot: GearSlot::MainHand,
+                    item: item.to_string(),
+                    one_in,
+                })
+                .collect()
+        }),
     }
 }
