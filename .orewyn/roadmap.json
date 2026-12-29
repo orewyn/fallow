@@ -184,7 +184,8 @@
       "summary": "Progress that the game keeps for each player.",
       "items": [
         { "title": "Statistics for moving, mining, crafting and time", "status": "built" },
-        { "title": "The vanilla advancements", "status": "open" },
+        { "title": "The vanilla advancements", "status": "built" },
+        { "title": "Data pack filters and reloads over the plugin's advancements", "status": "open" },
         { "title": "Statistics for damage and falls", "status": "open" }
       ]
     },
