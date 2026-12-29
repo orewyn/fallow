@@ -12,7 +12,9 @@ use fallow_world_gen::running::World;
 
 mod bamboo;
 mod bonemeal;
+mod chorus;
 mod column;
+mod coral;
 mod crop;
 mod cx;
 mod decay;
@@ -20,6 +22,7 @@ mod eggs;
 mod farmland;
 mod minerals;
 mod plants;
+mod speleothem;
 mod spread;
 mod stem;
 mod tree;
@@ -102,6 +105,10 @@ const TABLE: &[(&str, &dyn Growth)] = &[
     ("TurtleEggBlock", &eggs::Turtle),
     ("SnifferEggBlock", &eggs::Sniffer),
     ("FrogspawnBlock", &eggs::Frogspawn),
+    ("ChorusFlowerBlock", &chorus::ChorusFlower),
+    ("BaseCoralPlantTypeBlock", &coral::Coral),
+    ("CoralBlock", &coral::Coral),
+    ("SpeleothemBlock", &speleothem::Speleothem),
 ];
 
 /// The rules of the block of a state; `None` for a block that does not change by itself.

@@ -76,6 +76,11 @@ impl BlockView for View<'_, '_> {
         weather.is_ok_and(|w| w.name() != "clear")
     }
 
+    fn ultrawarm(&self) -> bool {
+        let dimension = self.ctx(|ctx| ctx.dimension(self.world));
+        dimension.is_ok_and(|d| d.ends_with("the_nether"))
+    }
+
     fn game_rules(&self) -> GameRules {
         let mut rules = GameRules::default();
         let vines = SPREAD_VINES.rule();
