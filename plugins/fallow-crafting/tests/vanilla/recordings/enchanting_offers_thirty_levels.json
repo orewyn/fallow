@@ -1,0 +1,25 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-crafting --accept-eula",
+"area": [[-4,-1,-4],[4,2,4]],
+"steps": [
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ []
+],
+"player": [
+ {"level":30,"drops":[["minecraft:diamond_sword",1]]},
+ {"level":30,"drops":[["minecraft:lapis_lazuli",1]]},
+ {"level":30,"screen":[[29,"minecraft:diamond_sword",1,0],[30,"minecraft:lapis_lazuli",3,0]],"data":[[0,0],[1,0],[2,0],[3,0],[4,-1],[5,-1],[6,-1],[7,-1],[8,-1],[9,-1]],"drops":[]},
+ {"level":30,"screen":[[30,"minecraft:lapis_lazuli",3,0]],"data":[[0,0],[1,0],[2,0],[3,0],[4,-1],[5,-1],[6,-1],[7,-1],[8,-1],[9,-1]],"drops":[]},
+ {"level":30,"screen":[[0,"minecraft:diamond_sword",1,0],[30,"minecraft:lapis_lazuli",3,0]],"data":[[0,8],[1,13],[2,30],[3,0],[4,40],[5,35],[6,18],[7,1],[8,2],[9,2]],"drops":[]},
+ {"level":30,"screen":[[0,"minecraft:diamond_sword",1,0]],"data":[[0,8],[1,13],[2,30],[3,0],[4,40],[5,35],[6,18],[7,1],[8,2],[9,2]],"drops":[]},
+ {"level":30,"screen":[[0,"minecraft:diamond_sword",1,0],[1,"minecraft:lapis_lazuli",3,0]],"data":[[0,8],[1,13],[2,30],[3,0],[4,40],[5,35],[6,18],[7,1],[8,2],[9,2]],"drops":[]},
+ {"level":30,"drops":[]}
+]
+}

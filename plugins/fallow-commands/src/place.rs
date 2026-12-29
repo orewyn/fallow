@@ -9,7 +9,6 @@ use fallow_world_gen::place::{Outcome, TemplateOrder};
 use orewyn::blocks::BlockEntity;
 use orewyn::chunks::behaviour::{BlockView, Built, JigsawStart};
 use orewyn::chunks::provider::WorldCtx;
-use orewyn::chunks::tag::binary;
 use orewyn::chunks::{Compound, Tag};
 use orewyn::prelude::*;
 use orewyn::schematic::Entity;
@@ -17,6 +16,7 @@ use orewyn::{data_packs, structures};
 
 use crate::blocks::namespaced;
 use crate::loaded::not_loaded;
+use orewyn::nbt;
 
 /// What `/place` puts into the world.
 #[derive(Debug, Clone, Copy)]
@@ -194,7 +194,7 @@ fn write(ctx: &mut Ctx, world: WorldHandle, built: Built) -> Result<(), Error> {
     let block_entities = block_entities
         .map(|(at, data)| BlockEntity {
             at: at.into(),
-            nbt: binary::write(&data),
+            nbt: nbt::write_unnamed(&data),
         })
         .collect();
     ctx.build(world, blocks, block_entities, false)?;
@@ -215,8 +215,8 @@ fn entity((block, mut data): ([i32; 3], Compound)) -> Option<Entity> {
         _ => block.map(f64::from),
     };
     Some(Entity {
-        pos,
+        pos: pos.into(),
         id,
-        data: binary::write(&data),
+        data: nbt::write_unnamed(&data),
     })
 }

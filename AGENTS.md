@@ -10,7 +10,7 @@ Design: [docs/design/](docs/design/): [the boundary with Orewyn](docs/design/bou
 |---|---|
 | `plugins/fallow-<part>` | One package for each part of the [parts table](docs/design/plugins.md#parts): `orewyn.toml`, `src/plugin.rs` and the rules of the part |
 | `crates/<name>` | Code that two or more plugins share, and nothing else |
-| `plugins/fallow` | The package of every plugin: a manifest with every table, the `plugin.rs` of every part, and its tests |
+| `plugins/fallow` | The package of every plugin: a generated manifest with every table, the `plugin.rs` of every part, and its tests |
 | `examples` | Plugins of another author that link the rules of a part |
 | `xtask` | Developer tasks: `check`, `merge`, the git hooks, benchmarks |
 | `docs` | Design, decisions, context and reference |
@@ -24,6 +24,7 @@ Design: [docs/design/](docs/design/): [the boundary with Orewyn](docs/design/bou
 | All checks | `OREWYN_FULL_CHECK=1 cargo xtask check`, run on the latest main by one thread and by no other ([below](#merging-and-main)) |
 | Merge a pull request | `cargo xtask merge <number>`. Run it right after you open every pull request that is ready, without waiting for CI: it merges, or turns on merge when ready |
 | Check the workflows | `gh actions-lock --verify`, `actionlint` and `zizmor --persona pedantic .github` ([guide](docs/guides/github-actions.md#change-a-workflow)) |
+| Write the manifest of `fallow` (after a change to a part's `orewyn.toml`; a merge conflict in it: keep either side and run this) | `cargo xtask manifest` |
 | Build | `cargo build --workspace` |
 | Build the plugins | `cargo orewyn build` (in the root: every package, in `target/orewyn/`; `fallow.wasm` holds every plugin) |
 | Test a plugin you wrote tests for | `cargo orewyn test` in its folder, which builds the package first. It takes no name yet ([Orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)). A test outside a plugin: `cargo nextest run -p <crate> --test it <new test>` (`--lib` for a unit test) |
@@ -31,6 +32,7 @@ Design: [docs/design/](docs/design/): [the boundary with Orewyn](docs/design/bou
 | Lint | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
 | Licences, advisories (by hand) | `cargo deny check` |
 | Record vanilla for the cases of a part (by hand, accepts the EULA) | `cargo xtask record fallow-<part> --accept-eula` ([guide](docs/guides/recordings.md)) |
+| See the three dimensions with the real client (by hand, accepts the EULA) | `cargo xtask client-check --accept-eula` ([guide](docs/guides/client-check.md)) |
 | Benchmark world generation (by hand) | `cargo xtask bench-world-gen` ([guide](docs/guides/benchmarks.md)) |
 
 ## Rules

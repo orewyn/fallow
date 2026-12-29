@@ -15,6 +15,7 @@ publish = false
 [workspace.dependencies]
 allocation-counter = "0.8.1"
 anyhow = "1.0.105"
+fallow-advancements = { path = "plugins/fallow-advancements", features = ["library"] }
 fallow-blocks = { path = "crates/fallow-blocks" }
 fallow-nbt = { path = "crates/fallow-nbt" }
 fallow-nearby = { path = "crates/fallow-nearby" }
@@ -55,6 +56,9 @@ tracing = { version = "0.1.45", default-features = false }
 # The plugin SDK. Cargo.lock pins the commit; `cargo update -p orewyn-sdk`
 # moves it. Install the `cargo orewyn` of the same commit.
 orewyn = { package = "orewyn-sdk", git = "https://github.com/orewyn/orewyn", default-features = false }
+# The player of `cargo xtask record`, of the same commit as the SDK.
+orewyn-testclient = { git = "https://github.com/orewyn/orewyn" }
+tokio = { version = "1", default-features = false }
 
 # The lint set is part of the coding standards (docs/design/coding-standards.md,
 # ADR-0001). `cargo xtask check` denies every warning, and checks that every

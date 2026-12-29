@@ -2,10 +2,10 @@
 //! player comes near, when it is hurt or when its block goes, flutters to spots near it without a
 //! path, and now and then hangs again from a block that it meets.
 
+use super::block_of;
 use orewyn::chunks::mobs::{Jet, MobAction, MobLooks, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 
 use super::body::distance_sq;
 

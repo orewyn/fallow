@@ -63,7 +63,7 @@ fn it_steers_its_velocity_as_vanillas_bat_does() {
     };
     // A tenth of the way from rest to 0.5 along the ground and 0.7 up or down.
     for (got, full) in [(x, 0.05), (y, 0.07), (z, 0.05)] {
-        assert!((got.abs() - f64::from(full)).abs() < 1.0e-6, "{got}");
+        assert!((got.abs() - full).abs() < 1.0e-6, "{got}");
     }
     assert_eq!(action.drive.flight, None);
 }

@@ -11,9 +11,6 @@ use crate::rules::{Cx, Dice, HORIZONTAL, off};
 use fallow_world_gen::features::State;
 
 /// What bone meal does to one of these blocks; `None` where it does nothing and is kept.
-///
-/// ponytail: a tall flower and a full flower bed drop an item in vanilla, and dropped items
-/// are not built, so they keep the bone meal.
 pub(super) fn decor(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
     let name = cx.w.name(cx.state);
     let below = Side::Down.from(cx.pos);
@@ -32,19 +29,25 @@ pub(super) fn decor(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
         "minecraft:sea_pickle" => pickles(cx, dice),
         "minecraft:shelf_mushroom" => older(cx, "age", 1),
         "minecraft:pink_petals" | "minecraft:wildflowers" => petals(cx),
+        "minecraft:sunflower" | "minecraft:lilac" | "minecraft:rose_bush" | "minecraft:peony" => {
+            Some(one_more(cx))
+        }
         _ => None,
     }
 }
 
 /// One flower more in the block; a full block drops one instead.
 fn petals(cx: Cx<'_>) -> Option<Reaction> {
-    older(cx, "flower_amount", 4).or_else(|| {
-        let item = cx.w.name(cx.state).to_owned();
-        Some(Reaction {
-            spills: vec![(cx.pos, item)],
-            ..Reaction::default()
-        })
-    })
+    older(cx, "flower_amount", 4).or_else(|| Some(one_more(cx)))
+}
+
+/// The item of the block, dropped where it stands.
+fn one_more(cx: Cx<'_>) -> Reaction {
+    let item = cx.w.name(cx.state).to_owned();
+    Reaction {
+        spills: vec![(cx.pos, item)],
+        ..Reaction::default()
+    }
 }
 
 /// A copy on one of the free horizontal neighbours.

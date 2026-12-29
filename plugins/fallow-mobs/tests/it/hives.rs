@@ -76,3 +76,50 @@ fn shears_cut_the_combs_out_of_a_full_hive() {
             assert!(seen.iter().any(|s| s.kind == "item"), "{seen:?}");
         });
 }
+
+/// The arena with a full hive at 2 64 0 and a dispenser with `item` that faces it, which gets
+/// its signal at step 5.
+fn dispensing(item: &str) -> Scenario {
+    apiary()
+        .console(
+            1,
+            "setblock 2 64 0 minecraft:bee_nest[facing=west,honey_level=5]",
+        )
+        .console(
+            1,
+            &format!(
+                "setblock 2 64 1 minecraft:dispenser[facing=north]{{Items:[{{Slot:0b,\
+                 id:\"minecraft:{item}\",count:1}}]}}"
+            ),
+        )
+        .console(5, "setblock 2 64 2 minecraft:redstone_block")
+        .observe_block(20, "alice", 2, 64, 0)
+}
+
+#[test]
+fn a_dispenser_cuts_the_combs_out_of_a_full_hive() {
+    dispensing("shears").steps(25).assert(|view| {
+        let nest = read(view);
+        assert!(nest.contains("honey_level=0"), "{nest}");
+        let seen = view.entities("alice");
+        assert!(seen.iter().any(|s| s.kind == "item"), "{seen:?}");
+    });
+}
+
+#[test]
+fn a_dispenser_takes_the_honey_of_a_full_hive_with_a_bottle() {
+    dispensing("glass_bottle")
+        // Alice opens the dispenser, which shows what it holds now.
+        .at(15, "alice", Action::Use(2, 64, 1, Face::Up))
+        .steps(25)
+        .assert(|view| {
+            let nest = read(view);
+            assert!(nest.contains("honey_level=0"), "{nest}");
+            let shown = view.log().of_kind("inventory");
+            // The client gets item numbers: 1559 is `honey_bottle` in the vanilla data.
+            let honey = shown
+                .iter()
+                .any(|o| o.value.contains("item: 1559, count: 1"));
+            assert!(honey, "{shown:?}");
+        });
+}

@@ -1,7 +1,5 @@
 //! A bat of `fallow:mobs` flies as fast as vanilla's and is heard taking off.
 
-use orewyn::test::prelude::*;
-
 use crate::instance::watched;
 
 /// Vanilla's bat flies about 0.33 blocks a tick along each axis that it steers on, and clients

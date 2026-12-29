@@ -1,0 +1,97 @@
+{
+ "without": [
+  "vanilla:crafting"
+ ],
+ "player": {},
+ "effects": [
+  "speed"
+ ],
+ "blocks": [
+  {
+   "at": [
+    -1,
+    -1,
+    -1
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    -1,
+    -1,
+    0
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    -1,
+    -1,
+    1
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    0,
+    -1,
+    -1
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    0,
+    -1,
+    0
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    0,
+    -1,
+    1
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    1,
+    -1,
+    -1
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    1,
+    -1,
+    0
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    1,
+    -1,
+    1
+   ],
+   "state": "minecraft:iron_block"
+  },
+  {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:beacon{primary_effect:\"minecraft:speed\"}"
+  }
+ ],
+ "steps": [
+  {
+   "do": "step",
+   "ticks": 200
+  }
+ ]
+}

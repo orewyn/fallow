@@ -21,6 +21,7 @@ library = []
 
 [dependencies]
 fallow-blocks.workspace = true
+fallow-nearby.workspace = true
 fallow-world-gen.workspace = true
 orewyn = { workspace = true, features = ["block-plugin"] }
 

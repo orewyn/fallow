@@ -13,6 +13,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 
 | Plugin | Command |
 |---|---|
+| `fallow:commands/attribute` | `/attribute <target> <attribute> get\|base get\|set\|reset\|modifier add\|remove\|value get` |
 | `fallow:commands/bossbar` | `/bossbar add\|remove\|list\|set\|get` |
 | `fallow:commands/clear` | `/clear [players] [item] [count]` |
 | `fallow:commands/clone` | `/clone [from <dimension>] <begin> <end> [to <dimension>] <destination> [strict] [replace\|masked\|filtered <filter>] [force\|move\|normal]` |
@@ -74,6 +75,10 @@ As vanilla, `/place template` takes a structure that a structure block saved fir
 raise-limits = true
 ```
 
+## Attributes
+
+What `/attribute` changes of a player is kept in their player data and given to them again when they join ([ADR-0048](../../docs/adr/ADR-0048-attribute-changes-are-kept-on-the-player.md)).
+
 ## Boss bars
 
 A player who is on a bar sees it again after they join, and the bars are there after a restart. They are kept on the world `orewyn:world`. If your default world has another name, or you want another world, name it in `plugins/fallow.commands.bossbar/config.toml`:
@@ -116,6 +121,10 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 ## Differences
 
+- `/attribute` knows `max_health`, `movement_speed`, `sneaking_speed`, `movement_efficiency`, `water_movement_efficiency`, `jump_strength`, `gravity` and `step_height`, and its value holds the base and the modifiers that plugins and commands added, not those of items and effects.
+- `/attribute` changes only `max_health`, `jump_strength` and `step_height` of a mob, the change of a mob lasts until it unloads, and the reset of a mob does not name the default.
+- `/attribute` holds a base value within the range of the attribute. A player with more than 20 maximum health joins with at most 20 health.
+- A read of `/attribute` sees a change from the next tick.
 - `/random` keeps at most 32 KiB of sequences, a few hundred of them.
 - `/random reset` takes its arguments as free text, so the client does not complete them.
 - Loot tables of Orewyn do not draw from these sequences.

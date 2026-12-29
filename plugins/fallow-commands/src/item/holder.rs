@@ -2,6 +2,7 @@
 
 use alloc::format;
 
+use orewyn::Uuid;
 use orewyn::cmd::Entity;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
@@ -115,7 +116,7 @@ pub(crate) enum Holder {
         held: Vec<(u8, Item)>,
     },
     Mob {
-        uuid: String,
+        uuid: Uuid,
         kind: String,
         /// Empty when the command did not read them.
         worn: Vec<(EquipmentSlot, Item)>,
@@ -129,7 +130,7 @@ impl Holder {
         world: WorldHandle,
         place: &ItemPlace,
         side: Side,
-        read: &[(String, Vec<Tag>)],
+        read: &[(Uuid, Vec<Tag>)],
     ) -> Result<Vec<Self>, Error> {
         match place {
             ItemPlace::Block(at) => Ok(Vec::from([Self::block(ctx, world, *at, side)?])),
@@ -158,7 +159,7 @@ impl Holder {
         })
     }
 
-    fn entity(ctx: &mut Ctx, entity: &Entity, read: &[(String, Vec<Tag>)]) -> Result<Self, Error> {
+    fn entity(ctx: &mut Ctx, entity: &Entity, read: &[(Uuid, Vec<Tag>)]) -> Result<Self, Error> {
         if let Some(player) = entity.player {
             return Ok(Self::Player {
                 player,
@@ -169,7 +170,7 @@ impl Holder {
         }
         let worn = read.iter().find(|r| r.0 == entity.uuid);
         Ok(Self::Mob {
-            uuid: entity.uuid.clone(),
+            uuid: entity.uuid,
             kind: entity.kind.clone(),
             worn: worn.map(|r| nbt::equipment(&r.1)).unwrap_or_default(),
         })
@@ -234,7 +235,7 @@ impl Holder {
                     .filter_map(|(n, item)| Some((worn_at(*n)?, item.clone())))
                     .collect();
                 if !slots.is_empty() {
-                    ctx.equip_any(uuid, &slots)?;
+                    ctx.equip_any(*uuid, &slots)?;
                 }
             }
         }

@@ -1,0 +1,70 @@
+{
+ "without": [
+  "vanilla:crafting"
+ ],
+ "player": {
+  "levels": 30
+ },
+ "ignore": [
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "blocks": [
+  {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:anvil"
+  }
+ ],
+ "steps": [
+  {
+   "do": "give",
+   "item": "minecraft:iron_pickaxe[damage=200]"
+  },
+  {
+   "do": "give",
+   "item": "minecraft:iron_ingot 4"
+  },
+  {
+   "do": "interact",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "do": "click",
+   "slot": 30
+  },
+  {
+   "do": "click",
+   "slot": 0
+  },
+  {
+   "do": "click",
+   "slot": 31
+  },
+  {
+   "do": "click",
+   "slot": 1
+  },
+  {
+   "do": "click",
+   "slot": 2
+  },
+  {
+   "do": "click",
+   "slot": 3
+  },
+  {
+   "do": "close"
+  }
+ ]
+}

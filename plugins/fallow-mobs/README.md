@@ -7,13 +7,17 @@
 
 by Orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks, its block goes or it is hurt, flutters about at vanilla's speed and hangs again. It is heard taking off, unless it was hurt.
+The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks, its block goes or it is hurt, flutters about at vanilla's speed and hangs again. It is heard taking off, unless it was hurt.
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. Orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
+## Axolotls
+
+An axolotl swims, walks on land and goes back to water within 6 blocks. It hunts cod, salmon, pufferfish, tropical fish, squid, glow squid and tadpoles within 8 blocks, then rests for 2,400 ticks. Someone who hurts it in water can make it play dead: it lies still for 200 ticks with Regeneration I. Out of water for 6,000 ticks, it dries out. A bucket of tropical fish breeds it and leaves a water bucket. One baby in 1,200 is blue. A player who kills what an axolotl within 20 blocks fought gets Regeneration I, 100 ticks more each time and at most 2,400, and loses Mining Fatigue.
+
 ## Monsters
 
-A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
+A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It sees as in vanilla: from its eyes to theirs, over a slab or a fence that ends below that line and not through a wall. A polar bear that guards its cubs or hunts foxes sees the same way. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
 
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, lights a creeper on flint and steel, and runs monster spawners. Spawners bring mobs with the minds of this plugin. They move into the part with [#444](https://github.com/orewyn/fallow/issues/444).
 
@@ -43,7 +47,7 @@ hives = true
 
 Set both. With `vanilla:hives` on, the time of each bee counts twice. With `hives` off, no bee goes into a hive and no hive gives honey.
 
-A bee with nectar stays 2,400 ticks and comes out with one level of honey for the hive, sometimes two. One without nectar stays 600 ticks. Bees stay in at night and in rain, and while a full block is before the entrance. A hive takes three bees. Shears cut three combs out of a full hive, and a glass bottle takes its honey. A broken hive still lets its bees out.
+A bee with nectar stays 2,400 ticks and comes out with one level of honey for the hive, sometimes two. One without nectar stays 600 ticks. Bees stay in at night and in rain, and while a full block is before the entrance. A hive takes three bees. Shears cut three combs out of a full hive, and a glass bottle takes its honey, by hand or from a dispenser. A broken hive still lets its bees out.
 
 The bees are in the block entity, under vanilla's `bees` key, so a world that Orewyn or vanilla saved keeps them. The plugin counts the bees of the hives that are at most 10 chunks from a player.
 
@@ -82,7 +86,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `creeper`, `glow_squid`, `goat`, `magma_cube`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `squid`, `tropical_fish`, `wolf` and `zombie`.
+The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `creeper`, `glow_squid`, `goat`, `magma_cube`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `squid`, `tropical_fish`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 
@@ -105,6 +109,8 @@ let pig = GOLD_PIG.mob_type("pig");
 let breeding = Some(Breeding { growth: 1_200, ..BREEDING });
 let quick = MobType { rules: MobRules { breeding, ..pig.rules }, ..pig };
 ```
+
+Monsters and guards find a player only when you pass each batch through `Sights::tell` before the minds choose, with the kind of each type and a closure that traces its rays by `host:rays/query`, as [`examples/horde`](../../examples/horde/src/lib.rs) does. The plugin then requests `host:rays/read`. Without it they go only for whoever hurts them.
 
 A monster is an `Animal` with a `hostile`. These zombies see a player from 64 blocks and do not burn. [`examples/horde`](../../examples/horde/src/lib.rs) is the whole plugin.
 
@@ -135,14 +141,15 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 
 ## What is missing
 
-- A polar bear sees its targets through walls.
+- An axolotl sees its targets through walls.
+- An axolotl hunts no drowned and no guardian, as neither has a body in Orewyn. It swims after its prey faster than in vanilla.
+- Rain does not keep an axolotl wet. A restart or a reload forgets how long each was out of water and how much health it lost.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
 - Of the monsters, only zombies, creepers, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
 - A zombie goes for no villager, golem or turtle ([#243](https://github.com/orewyn/fallow/issues/243)). Monsters are born with no armour or weapon of their own, and the difficulty changes nothing of them ([#250](https://github.com/orewyn/fallow/issues/250)).
-- A monster sees past no slab or fence, and a creeper does not leap.
+- A creeper does not leap.
 - Bees do not sting and grow no crops, and a harvest angers none, with smoke or without ([#276](https://github.com/orewyn/fallow/issues/276)).
-- With `hives = true`, a dispenser takes no honey from a hive ([#410](https://github.com/orewyn/fallow/issues/410)).
 - The plugin assumes vanilla's simulation distance of 10 chunks: the SDK does not tell it the instance's.
 - An angry wolf does not look angry, and a sitting wolf that is hurt stays sitting. Both need Orewyn ([Orewyn#2111](https://github.com/orewyn/orewyn/issues/2111), [Orewyn#2291](https://github.com/orewyn/orewyn/issues/2291)).
 - The anger is in the plugin's memory: a restart or a reload of the plugin calms every wolf.

@@ -5,7 +5,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use orewyn::chunks::Compound;
-use orewyn::chunks::tag::binary;
+use orewyn::nbt;
 
 /// Writes values one after the other.
 #[derive(Default)]
@@ -93,7 +93,7 @@ impl Writer {
     }
 
     pub(crate) fn compound(&mut self, v: &Compound) {
-        let bytes = binary::write(v);
+        let bytes = nbt::write_unnamed(v);
         self.len(bytes.len());
         self.0.extend_from_slice(&bytes);
     }
@@ -206,7 +206,7 @@ impl<'a> Reader<'a> {
 
     pub(crate) fn compound(&mut self) -> Option<Compound> {
         let len = self.len()?;
-        binary::read(self.take(len)?).ok()
+        nbt::read_unnamed(self.take(len)?).ok()
     }
 
     pub(crate) fn list<T, C: FromIterator<T>>(

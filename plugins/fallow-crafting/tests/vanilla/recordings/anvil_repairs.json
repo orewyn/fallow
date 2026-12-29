@@ -1,0 +1,29 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-crafting --accept-eula",
+"area": [[-2,-1,-2],[2,2,2]],
+"steps": [
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ []
+],
+"player": [
+ {"level":30,"drops":[["minecraft:iron_pickaxe",1]]},
+ {"level":30,"drops":[["minecraft:iron_ingot",1]]},
+ {"level":30,"screen":[[30,"minecraft:iron_pickaxe",1,200],[31,"minecraft:iron_ingot",4,0]],"data":[[0,0]],"drops":[]},
+ {"level":30,"screen":[[31,"minecraft:iron_ingot",4,0]],"data":[[0,0]],"drops":[]},
+ {"level":30,"screen":[[0,"minecraft:iron_pickaxe",1,200],[31,"minecraft:iron_ingot",4,0]],"data":[[0,0]],"drops":[]},
+ {"level":30,"screen":[[0,"minecraft:iron_pickaxe",1,200]],"data":[[0,0]],"drops":[]},
+ {"level":30,"screen":[[0,"minecraft:iron_pickaxe",1,200],[1,"minecraft:iron_ingot",4,0],[2,"minecraft:iron_pickaxe",1,0]],"data":[[0,4]],"drops":[]},
+ {"level":26,"screen":[],"data":[[0,0]],"drops":[]},
+ {"level":26,"screen":[[3,"minecraft:iron_pickaxe",1,0]],"data":[[0,0]],"drops":[]},
+ {"level":26,"drops":[]}
+]
+}
