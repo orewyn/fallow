@@ -15,6 +15,8 @@ pub(super) struct Difference {
     /// Whether vanilla has water sources on two or more sides of the block, which is when a
     /// fluid tick makes a source in it.
     pub(super) between_sources: bool,
+    /// Whether the block below is a plant that water washed away.
+    pub(super) on_washed: bool,
     /// Whether vanilla has a bubble column under the block, which a fluid tick made.
     pub(super) over_bubbles: bool,
 }
@@ -41,7 +43,24 @@ impl Difference {
         let alone = self.over_bubbles
             && got.contains("thickness=tip_merge")
             && got.replace("thickness=tip_merge", "thickness=tip") == want;
-        air && fluid || flowed || hardened || bubbled || filled || alone
+        air && fluid || flowed || hardened || bubbled || filled || alone || self.washed_away()
+    }
+
+    /// Whether water between two sources washed a plant away: vanilla has a source where the
+    /// plant was, and air where its upper half was.
+    fn washed_away(&self) -> bool {
+        let got = self.got.as_str();
+        let plant = ["short_grass[", "fern[", "tall_grass[half=lower"]
+            .iter()
+            .any(|plant| {
+                got.strip_prefix("minecraft:")
+                    .is_some_and(|g| g.starts_with(plant))
+            });
+        let lower = plant && self.between_sources && self.want == "minecraft:water[level=0]";
+        let upper = got == "minecraft:tall_grass[half=upper]"
+            && self.on_washed
+            && self.want == "minecraft:air[]";
+        lower || upper
     }
 }
 
@@ -84,6 +103,7 @@ fn only_a_merged_tip_over_bubbles_is_parted_by_a_fluid_tick() {
         got: format!("minecraft:pointed_dripstone[thickness={got}]"),
         want: "minecraft:pointed_dripstone[thickness=tip]".into(),
         between_sources: false,
+        on_washed: false,
         over_bubbles,
     };
     assert!(dripstone("tip_merge", true).by_fluid_ticks());
@@ -98,10 +118,29 @@ fn only_a_block_between_two_sources_is_filled_by_a_fluid_tick() {
         got: format!("minecraft:pointed_dripstone[waterlogged={}]", !waterlogged),
         want: format!("minecraft:pointed_dripstone[waterlogged={waterlogged}]"),
         between_sources,
+        on_washed: false,
         over_bubbles: false,
     };
     assert!(dripstone(true, true).by_fluid_ticks());
     assert!(!dripstone(true, false).by_fluid_ticks());
     // A tick never drains a block.
     assert!(!dripstone(false, true).by_fluid_ticks());
+}
+
+#[test]
+fn only_a_plant_between_two_sources_is_washed_away() {
+    let plant = |got: &str, want: &str, between_sources, on_washed| Difference {
+        at: (0, 0, 0),
+        got: format!("minecraft:{got}"),
+        want: format!("minecraft:{want}"),
+        between_sources,
+        on_washed,
+        over_bubbles: false,
+    };
+    let water = "water[level=0]";
+    assert!(plant("short_grass[]", water, true, false).by_fluid_ticks());
+    assert!(plant("tall_grass[half=upper]", "air[]", false, true).by_fluid_ticks());
+    assert!(!plant("short_grass[]", water, false, false).by_fluid_ticks());
+    assert!(!plant("short_grass[]", "air[]", true, false).by_fluid_ticks());
+    assert!(!plant("tall_grass[half=upper]", "air[]", false, false).by_fluid_ticks());
 }

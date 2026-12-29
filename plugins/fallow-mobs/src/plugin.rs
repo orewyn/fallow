@@ -11,8 +11,8 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Porters, Schools, Strays, Village,
-    bites_with_effects, call_packs, mob_types, morning_gifts, scent, settle_mounts, spawn_lists,
+    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Porters, Schools, Sights, Strays,
+    Village, bites_with_effects, mob_types, morning_gifts, scent, settle_mounts, spawn_lists,
     take_sides,
 };
 use orewyn::blocks::{BlockUse, Level};
@@ -55,11 +55,12 @@ use golems::Golems;
 /// The minds of the mobs, as the contract asks for them.
 #[path = "plugin/minds.rs"]
 mod minds;
+#[path = "plugin/sights.rs"]
+mod sights;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
 pub(crate) use villager::Villager;
-
 #[path = "plugin/foxes.rs"]
 mod foxes;
 use foxes::Foxes;
@@ -91,6 +92,7 @@ pub(crate) struct Mobs {
     schools: Schools,
     puffs: pufferfish::Puffs,
     strays: Strays,
+    sights: Sights,
     axolotls: Axolotls,
     village: Village,
     golems: Golems,

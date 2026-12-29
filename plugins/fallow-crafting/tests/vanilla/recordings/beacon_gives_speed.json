@@ -1,0 +1,12 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-crafting --accept-eula",
+"area": [[-3,-1,-3],[3,2,3]],
+"steps": [
+ []
+],
+"player": [
+ {"level":0,"drops":[]}
+],
+"effects": ["speed"]
+}

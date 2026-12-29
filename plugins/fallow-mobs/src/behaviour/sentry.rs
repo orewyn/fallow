@@ -14,7 +14,7 @@ use orewyn::chunks::mobs::{
 use orewyn::chunks::ticks::TickRandom;
 
 use super::body::distance_sq;
-use super::hunt::sees;
+use super::sight::sees;
 use super::{Animal, Mind};
 
 /// The shortest and the longest anger, in ticks: 20 and 39 seconds.

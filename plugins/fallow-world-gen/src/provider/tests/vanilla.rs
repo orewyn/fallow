@@ -109,6 +109,10 @@ fn differences(chunk: &Chunk, recorded: &Recorded, registry: &BlockRegistry) -> 
                     got: got.map_or_else(|| String::from("nothing"), name),
                     want: name(*want),
                     between_sources: between_sources(&recorded.blocks, index, registry),
+                    // The block below, 256 places back, was between sources as well.
+                    on_washed: index
+                        .checked_sub(256)
+                        .is_some_and(|below| between_sources(&recorded.blocks, below, registry)),
                     over_bubbles: over_bubbles(&recorded.blocks, index, registry),
                 }
             })
@@ -168,6 +172,12 @@ fn chunks_with_trees_across_borders_are_those_of_vanilla() {
 #[test]
 fn icebergs_with_a_hollow_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_icebergs.txt");
+    check(Stem::OVERWORLD, Preset::Normal, text);
+}
+
+#[test]
+fn a_lake_above_the_land_keeps_its_cave_air() {
+    let text = include_str!("../../../tests/recordings/chunks_lake.txt");
     check(Stem::OVERWORLD, Preset::Normal, text);
 }
 

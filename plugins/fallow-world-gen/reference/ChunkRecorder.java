@@ -203,7 +203,11 @@ final class Recording {
         for (int i = 0; i < height * 256; i++) {
             at.set(chunk.getPos().getMinBlockX() + i % 16, minY + i / 256,
                     chunk.getPos().getMinBlockZ() + i / 16 % 16);
-            int id = states.computeIfAbsent(chunk.getBlockState(at), s -> states.size());
+            // Not chunk.getBlockState: it answers air for a section that holds only air blocks,
+            // where the chunk that vanilla saves and sends to players keeps its cave air.
+            BlockState state = chunk.getSection(chunk.getSectionIndex(at.getY()))
+                    .getBlockState(i % 16, at.getY() & 15, i / 16 % 16);
+            int id = states.computeIfAbsent(state, s -> states.size());
             if (id != last && run > 0) {
                 runs.append(' ').append(run).append('*').append(last);
                 run = 0;

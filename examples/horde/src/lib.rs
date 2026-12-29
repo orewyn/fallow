@@ -12,10 +12,11 @@ extern crate alloc;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use fallow_mobs::{Animal, Foods, Hostile, Kind, ZOMBIE, call_packs, spawn_lists};
+use fallow_mobs::{Animal, Foods, Hostile, Kind, Sights, ZOMBIE, call_packs, spawn_lists};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobBatch, Monster};
 use orewyn::mob_provider::{Minds, spawns, types};
+use orewyn::world::host::rays::query;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
@@ -43,6 +44,7 @@ const RUNNER: Kind = Kind::Walks(Animal {
 #[derive(Default)]
 struct Horde {
     minds: Minds,
+    sights: Sights,
 }
 
 #[orewyn::handlers]
@@ -73,6 +75,13 @@ impl Horde {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         // A hurt one calls the others, as far as a vanilla zombie calls.
         call_packs(&mut batch);
+        // Without this they find no player.
+        self.sights.tell(
+            world.slot,
+            &mut batch,
+            |_| Some(RUNNER),
+            |rays| decode(&query::trace(world, &encode(&rays.to_vec())).ok()?),
+        );
         // The host sends the mobs of the types above only.
         self.minds.think(world, &encode(&batch), |_, seed| {
             Some(RUNNER.mind(seed, &Foods::default()))
