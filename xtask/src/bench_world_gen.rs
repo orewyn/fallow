@@ -12,7 +12,7 @@ use compare::Comparison;
 use options::{Options, Server};
 use plan::Timed;
 
-mod build;
+pub(crate) mod build;
 mod compare;
 mod instance;
 mod jars;

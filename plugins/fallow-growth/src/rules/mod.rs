@@ -27,6 +27,7 @@ mod vine;
 
 pub(crate) use bonemeal::bonemeal;
 pub(crate) use cx::{Cx, Dice};
+pub(crate) use eggs::{Nest, Young, hatching_hour};
 pub(crate) use tree::Trees;
 
 /// The rules of one kind of growing block.
@@ -44,6 +45,16 @@ pub(crate) trait Growth: Sync {
     /// The delay of the scheduled tick that the block wants after it or a neighbour changed.
     fn wants_tick(&self, _cx: Cx<'_>) -> Option<u32> {
         None
+    }
+
+    /// `onPlace`: what follows a block of this kind being set.
+    fn placed(&self, _cx: Cx<'_>, _dice: &mut Dice<'_>) -> Reaction {
+        Reaction::default()
+    }
+
+    /// A player or a mob is on the block, which breaks it with one chance in `chance`.
+    fn trampled(&self, _cx: Cx<'_>, _dice: &mut Dice<'_>, _chance: u32) -> Reaction {
+        Reaction::default()
     }
 
     /// `tick`.
@@ -83,6 +94,7 @@ const TABLE: &[(&str, &dyn Growth)] = &[
     ("BuddingAmethystBlock", &minerals::BuddingAmethyst),
     ("TurtleEggBlock", &eggs::Turtle),
     ("SnifferEggBlock", &eggs::Sniffer),
+    ("FrogspawnBlock", &eggs::Frogspawn),
 ];
 
 /// The rules of the block of a state; `None` for a block that does not change by itself.
