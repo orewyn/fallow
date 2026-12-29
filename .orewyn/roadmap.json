@@ -179,6 +179,7 @@
         { "title": "/gamemode, /gamerule and /difficulty", "status": "built" },
         { "title": "/scoreboard, /team and /bossbar", "status": "built" },
         { "title": "/time, /weather and /place", "status": "built" },
+        { "title": "/swing", "status": "built" },
         { "title": "/attribute and /data", "status": "open" },
         { "title": "/advancement and /ride", "status": "open" },
         { "title": "Functions and command blocks", "status": "open" }
