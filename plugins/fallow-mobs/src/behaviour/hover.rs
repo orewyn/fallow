@@ -3,7 +3,7 @@
 //!
 //! `ponytail:` any way from where it is, where vanilla prefers where the bee looks and, far
 //! from its hive or its flower, the way back, and now and then heads for the floor itself.
-//! Upgrade path: hives (fallow#276).
+//! Upgrade path: hives (Fallow#276).
 
 use alloc::vec::Vec;
 

@@ -86,7 +86,7 @@ fn meadow(cx: Cx<'_>, dice: &mut Dice<'_>) -> Reaction {
                         .w
                         .flag(here, fallow_world_gen::features::flag::FULL_COLLISION)
             });
-            // ponytail: vanilla puts a flower of the biome at one place in eight, which orewyn
+            // ponytail: vanilla puts a flower of the biome at one place in eight, which Orewyn
             // did not either. Upgrade path: the flower features of the biome, by its name.
             let here = ctx.region.get(pos[0], pos[1], pos[2]);
             if on_grass && cx.w.flag(here, fallow_world_gen::features::flag::AIR) {

@@ -36,6 +36,8 @@ mod rotate;
 mod scoreboard;
 #[path = "plugin/spawn.rs"]
 mod spawn;
+#[path = "plugin/spread.rs"]
+mod spread;
 #[path = "plugin/talk.rs"]
 mod talk;
 #[path = "plugin/team.rs"]
@@ -179,6 +181,7 @@ pub(crate) use random::RandomCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use scoreboard::ScoreboardCommand;
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
+pub(crate) use spread::SpreadPlayersCommand;
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use team::{TeamCommand, TeamMsgCommand};
 pub(crate) use teleport::TeleportCommand;
