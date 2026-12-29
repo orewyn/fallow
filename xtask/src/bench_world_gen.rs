@@ -1,5 +1,5 @@
-//! `cargo xtask bench-world-gen`: how fast `fallow:world-gen` generates the
-//! overworld in a release instance, over many seeds, and how that and its world compare
+//! `cargo xtask bench-world-gen`: how fast `fallow:world-gen` generates a dimension
+//! in a release instance, over many seeds, and how that and its world compare
 //! with vanilla, Paper and Pumpkin. It builds the instance of the SDK commit in `Cargo.lock`, so
 //! instance and package match, unless `--orewyn` names another checkout.
 
@@ -22,6 +22,7 @@ mod plan;
 pub(crate) mod process;
 mod report;
 mod rival;
+mod square;
 
 /// The generator of Fallow. Any other ID names one that the instance holds itself.
 const FALLOW: &str = "fallow:world-gen";
@@ -54,7 +55,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
                 .iter_mut()
                 .filter(|c| missing.contains(&c.server))
             {
-                comparison.add(&run, defaults, seed, options.size)?;
+                comparison.add(&run, defaults, seed, options.square())?;
             }
         }
     }
