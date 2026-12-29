@@ -1,7 +1,5 @@
-//! The plugin on a real instance. The harness cannot turn off Orewyn's own
-//! counting, so each scenario runs twice, without and with the plugin: with it,
-//! every counter that the plugin counts has to be twice what Orewyn alone
-//! counts. That the two count the same is what the test holds.
+//! The plugin on a real instance. Each scenario runs with Orewyn's counting, and
+//! with it off and the plugin in its place. Both have to count the same.
 //!
 //! `/stat` of `examples/statistics` reads the counters. Each scenario builds its
 //! blocks at step 11 or later: chunks load beside the ticks, and a `setblock`
@@ -22,7 +20,7 @@ fn counted(
 ) -> BTreeMap<String, u32> {
     let mut scenario = scenario.sibling(READER);
     if plugin {
-        scenario = scenario.plugin_under_test();
+        scenario = scenario.without("vanilla:statistics").plugin_under_test();
     }
     for (step, (kind, name)) in (last..).zip(asked) {
         let command = format!("stat {kind} {name}");
@@ -51,16 +49,9 @@ fn counts_as_orewyn(scenario: fn() -> Scenario, last: u64, expected: &[(&str, &s
     let both = counted(scenario(), true, last, &asked);
     for &(kind, name, value) in expected {
         let key = format!("{kind} {name}");
-        assert_eq!(
-            alone.get(&key),
-            Some(&value),
-            "Orewyn alone, {key}: {alone:?}"
-        );
-        assert_eq!(
-            both.get(&key),
-            Some(&(2 * value)),
-            "with the plugin, {key}: {both:?}"
-        );
+        for (who, answers) in [("Orewyn", &alone), ("the plugin", &both)] {
+            assert_eq!(answers.get(&key), Some(&value), "{who}, {key}: {answers:?}");
+        }
     }
 }
 
@@ -132,17 +123,76 @@ fn water_ladders_and_buckets_count_as_orewyn_counts_them() {
     );
 }
 
-fn die() -> Scenario {
+fn fall_and_be_killed() -> Scenario {
     Scenario::new()
         .arena()
         .player("alice")
-        .console(11, "setblock 3 64 3 minecraft:lava")
-        .at(13, "alice", Action::MoveTo(3.5, 64.0, 3.5))
+        .console(11, "give alice minecraft:dirt 3")
+        .console(11, "difficulty normal")
+        .console(11, "time set midnight")
+        .console(11, "gamerule natural_health_regeneration false")
+        // Falls, apart by more than a hurt player is safe, leave one hit of health.
+        .console(12, "tp alice 0.5 72 0.5")
+        .at(15, "alice", Action::MoveTo(0.5, 64.0, 0.5))
+        .console(27, "tp alice 0.5 72 0.5")
+        .at(30, "alice", Action::MoveTo(0.5, 64.0, 0.5))
+        .console(42, "tp alice 0.5 72 0.5")
+        .at(45, "alice", Action::MoveTo(0.5, 64.0, 0.5))
+        .console(57, "tp alice 0.5 69 0.5")
+        .at(60, "alice", Action::MoveTo(0.5, 64.0, 0.5))
+        .console(75, "summon minecraft:zombie 1.5 64 0.5")
 }
 
 #[test]
-fn a_death_counts_as_orewyn_counts_it() {
-    counts_as_orewyn(die, 50, &[("custom", "deaths", 1)]);
+fn a_fall_and_a_death_count_as_orewyn_counts_them() {
+    counts_as_orewyn(
+        fall_and_be_killed,
+        140,
+        &[
+            ("custom", "fall_one_cm", 2900),
+            ("custom", "damage_taken", 200),
+            ("custom", "deaths", 1),
+            ("custom", "drop", 1),
+            ("dropped", "dirt", 3),
+            ("killed_by", "zombie", 1),
+        ],
+    );
+}
+
+fn craft_pot_and_rejoin() -> Scenario {
+    Scenario::new()
+        .arena()
+        // What a player counted is still there after the next join.
+        .keep_players()
+        .player("alice")
+        .console(11, "give alice minecraft:oak_log")
+        .console(11, "setblock 2 64 0 minecraft:crafting_table")
+        .console(11, "setblock -2 64 0 minecraft:flower_pot")
+        .at(13, "alice", Action::Use(2, 64, 0, Face::Up))
+        // The log from the first hotbar slot into the grid, and the planks out.
+        .at(15, "alice", Action::ClickMenu(37))
+        .at(16, "alice", Action::ClickMenu(1))
+        .at(17, "alice", Action::ClickMenu(0))
+        .at(19, "alice", Action::CloseMenu)
+        .console(21, "clear alice")
+        .console(22, "give alice minecraft:poppy")
+        .at(24, "alice", Action::Use(-2, 64, 0, Face::Up))
+        .at(26, "alice", Action::Leave)
+        .at(28, "alice", Action::Join)
+}
+
+#[test]
+fn a_craft_a_potted_flower_and_a_leave_count_as_orewyn_counts_them() {
+    counts_as_orewyn(
+        craft_pot_and_rejoin,
+        40,
+        &[
+            ("crafted", "oak_planks", 4),
+            ("custom", "interact_with_crafting_table", 1),
+            ("custom", "pot_flower", 1),
+            ("custom", "leave_game", 1),
+        ],
+    );
 }
 
 #[test]
@@ -156,13 +206,9 @@ fn time_counts_as_orewyn_counts_it() {
         let (Some(&one), Some(&two)) = (alone.get(&key), both.get(&key)) else {
             panic!("{key}: {alone:?} {both:?}");
         };
-        // Two runs differ by a few ticks, and the plugin counts from the first tick
-        // after the join.
+        // Runs differ by a few ticks: the plugin counts from the tick after the join.
         assert!(one > 40, "{key}: {one}");
-        assert!(
-            (2 * one - 4..=2 * one + 4).contains(&two),
-            "{key}: {one}, {two}"
-        );
+        assert!((one - 4..=one + 4).contains(&two), "{key}: {one}, {two}");
     }
 }
 
@@ -180,7 +226,6 @@ fn pick_up_and_sleep() -> Scenario {
             11,
             "setblock 0 64 5 minecraft:red_bed[part=head,facing=south]",
         )
-        // No monster to keep a player awake.
         .console(11, "difficulty peaceful")
         .console(11, "time set midnight")
         .at(13, "alice", Action::StartDig(2, 64, 0))

@@ -11,7 +11,6 @@ request = [
     "host:clients/read",
     "host:players/read",
     "host:progress/write",
-    "host:registry/read",
     "host:worlds/read",
 ]
 
@@ -32,41 +31,44 @@ react = true
 [plugin.events."orewyn:player/respawn"]
 react = true
 
-[plugin.events."orewyn:player/death"]
-react = true
-
 [plugin.events."orewyn:player/sleep"]
 react = true
 
 [plugin.events."orewyn:player/wake"]
 react = true
 
-[plugin.events."orewyn:player/break-block"]
+[plugin.events."orewyn:player/died"]
 react = true
 
-[plugin.events."orewyn:player/place-block"]
+[plugin.events."orewyn:player/mined"]
 react = true
 
-[plugin.events."orewyn:player/use-bucket"]
+[plugin.events."orewyn:player/used"]
 react = true
 
-[plugin.events."orewyn:player/ignite"]
+[plugin.events."orewyn:player/crafted"]
 react = true
 
-[plugin.events."orewyn:player/consume-item"]
+[plugin.events."orewyn:player/dropped"]
 react = true
 
-[plugin.events."orewyn:player/damage-item"]
+[plugin.events."orewyn:player/picked-up"]
 react = true
 
-[plugin.events."orewyn:player/drop-item"]
+[plugin.events."orewyn:player/broke"]
 react = true
 
-[plugin.events."orewyn:player/pickup-item"]
+[plugin.events."orewyn:player/interacted"]
 react = true
 
-[plugin.events."orewyn:player/container-craft"]
+[plugin.events."orewyn:player/fell"]
 react = true
 
-[plugin.events."orewyn:player/container-open"]
+[plugin.events."orewyn:player/hurt"]
+react = true
+
+[plugin.events."orewyn:player/hit"]
+react = true
+
+[plugin.events."orewyn:player/quit"]
 react = true

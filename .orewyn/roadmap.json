@@ -185,7 +185,8 @@
       "items": [
         { "title": "Statistics for moving, mining, crafting and time", "status": "built" },
         { "title": "The vanilla advancements", "status": "open" },
-        { "title": "Statistics for damage and falls", "status": "open" }
+        { "title": "Statistics for damage and falls", "status": "built" },
+        { "title": "Statistics for drops, kills and what a player uses", "status": "built" }
       ]
     },
     {
