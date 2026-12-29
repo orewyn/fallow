@@ -4,6 +4,8 @@
 // Paths, as `plugins/fallow` includes this file by one too.
 #[path = "plugin/attribute.rs"]
 mod attribute;
+#[path = "plugin/advancement.rs"]
+mod advancement;
 #[path = "plugin/biomes.rs"]
 mod biomes;
 #[path = "plugin/blocks.rs"]
@@ -166,6 +168,7 @@ impl GameRuleCommand {
 }
 
 pub(crate) use attribute::AttributeCommand;
+pub(crate) use advancement::AdvancementCommand;
 pub(crate) use biomes::FillBiomeCommand;
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use bossbar::BossBarCommand;

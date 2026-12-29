@@ -22,6 +22,7 @@ mod plugin;
 #[cfg(not(feature = "library"))]
 orewyn::export!(
     plugin::AttributeCommand,
+    plugin::AdvancementCommand,
     plugin::BossBarCommand,
     plugin::ClearCommand,
     plugin::CloneCommand,
@@ -65,6 +66,7 @@ orewyn::export!(
 );
 
 mod attribute;
+mod advancement;
 mod biomes;
 mod blocks;
 mod bossbar;
@@ -100,6 +102,7 @@ mod weather;
 mod worldborder;
 
 pub use attribute::{AttributeAnswer, AttributeRequest, AttributeStore, attribute};
+pub use advancement::{AdvancementAction, AdvancementScope, change_advancements, change_criterion};
 pub use biomes::{BiomeFill, fill_biome};
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
