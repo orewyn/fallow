@@ -82,6 +82,8 @@ record "$recorded/chunks_overworld.txt" overworld 4242 -2 -2 4
 record "$recorded/chunks_forest.txt" overworld 12345 5 -3 2
 # Icebergs with a hollow cut out of them, beside an ocean.
 record "$recorded/chunks_icebergs.txt" overworld 4242 -41 -25 2
+# A lake that leaves cave air above the land, alone in its section.
+record "$recorded/chunks_lake.txt" overworld 12345 -147 35 1
 record "$recorded/chunks_nether.txt" nether 4242 -1 -1 2
 record "$recorded/chunks_end.txt" end 4242 80 -76 2
 # The End's main island, with one of its obsidian pillars.
