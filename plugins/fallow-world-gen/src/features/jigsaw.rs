@@ -9,7 +9,9 @@ use serde_json::Value;
 use super::feature::Ctx;
 use super::library::Library;
 use super::placed::place_placed;
-use super::template::{PlaceRandom, Placement, Processor, Template, parse_processors, place};
+use super::template::{
+    Marks, PlaceRandom, Placement, Processor, Template, parse_processors, place,
+};
 use crate::data::DataError;
 use crate::structure::piece::{Site, StructurePiece};
 use crate::structure::{BBox, Element, ElementKind, Piece, saved_jigsaw};
@@ -85,6 +87,7 @@ fn place_element(ctx: &mut Ctx<'_>, element: &Element, spot: &Spot) -> Result<bo
                 reference: spot.site.pivot,
                 random: PlaceRandom::Position,
                 keep_jigsaws: spot.keep_jigsaws,
+                marks: Marks::Nothing,
                 ..Placement::new(spot.piece.rotation, &settings.processors)
             };
             place(ctx, &loaded, spot.piece.position, &placement)
