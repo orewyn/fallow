@@ -7,8 +7,8 @@
 name: Check
 
 on:
+  # To any branch, so that every pull request of a stack is checked.
   pull_request:
-    branches: [main]
     # A draft runs no check. `closed` and `converted_to_draft` run none either,
     # but they end the run that goes on: see concurrency.
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
@@ -150,6 +150,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+      # Only the change of the pull request itself counts, also when it goes to the
+      # branch of another one. The commit checked out is its merge into that branch.
+      - name: Compare with the branch that the pull request goes to
+        if: github.event_name == 'pull_request'
+        run: git update-ref refs/remotes/origin/main HEAD^1
       # Fails when actions.lock does not match what the workflows use.
       - uses: github/gh-actions-lock@verify/v0.5.1
       - run: .github/scripts/install-tool.sh actionlint zizmor deny
@@ -237,6 +242,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+      # Only the change of the pull request itself counts, also when it goes to the
+      # branch of another one. The commit checked out is its merge into that branch.
+      - name: Compare with the branch that the pull request goes to
+        if: github.event_name == 'pull_request'
+        run: git update-ref refs/remotes/origin/main HEAD^1
       - run: .github/scripts/install-tool.sh nextest
       - uses: actions/setup-java@v6.3.0
         with:
