@@ -8,9 +8,9 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
-use fallow_mobs::hives::{Hives, harvest};
+use fallow_mobs::hives::{Hives, harvest, harvest_from_dispenser};
 use fallow_mobs::{EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists};
-use orewyn::blocks::{BlockUse, Level};
+use orewyn::blocks::{BlockUse, DispenseCost, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::cmd::Ran;
@@ -132,6 +132,24 @@ impl Mobs {
         harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey: {e}"));
             false
+        })
+    }
+
+    #[orewyn::dispensed]
+    fn dispense_honey(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _facing: u8,
+        item: &str,
+    ) -> Option<DispenseCost> {
+        if !self.keeps_hives {
+            return None;
+        }
+        harvest_from_dispenser(ctx, level, at, item).unwrap_or_else(|e| {
+            ctx.warn(format!("could not take the honey for a dispenser: {e}"));
+            None
         })
     }
 }

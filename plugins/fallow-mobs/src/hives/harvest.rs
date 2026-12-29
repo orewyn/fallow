@@ -1,6 +1,7 @@
 //! Taking the honey of a full hive.
 
 use fallow_nearby::hear;
+use orewyn::blocks::{DispenseCost, Level};
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
@@ -36,19 +37,16 @@ pub fn harvest(
     at: BlockPos,
     item: &str,
 ) -> Result<bool, Error> {
-    let shears = item == "minecraft:shears";
-    if !shears && item != "minecraft:glass_bottle" {
+    let Some(tool_kind) = Kind::of(item) else {
         return Ok(false);
-    }
+    };
     let world = ctx.world_of(player)?;
     let Some(state) = ctx.block(world, at)? else {
         return Ok(false);
     };
-    let state = ctx.block_state_name(state)?;
-    let Some(hive) = Hive::parse(&state).filter(|h| h.honey == FULL) else {
+    let Some(emptied) = emptied(ctx, state)? else {
         return Ok(false);
     };
-    let emptied = ctx.block_state(&hive.with_honey(0))?;
     ctx.set_blocks(world, &[(at, emptied)], true)?;
     let tool = Tool {
         player,
@@ -58,31 +56,108 @@ pub fn harvest(
         },
         creative: ctx.game_mode(player)? == GameMode::Creative,
     };
-    let centre = Vec3::new(
-        f64::from(at.x) + 0.5,
-        f64::from(at.y) + 0.5,
-        f64::from(at.z) + 0.5,
-    );
-    let name = if shears {
-        cut(ctx, world, centre, tool)?;
-        "minecraft:block.beehive.shear"
-    } else {
-        fill(ctx, tool)?;
-        "minecraft:item.bottle.fill"
-    };
-    let sound = Sound::new(name).category(SoundCategory::Block);
-    hear(ctx, world, centre, &sound)?;
+    match tool_kind {
+        Kind::Shears => {
+            drop_combs(ctx, world, centre(at))?;
+            wear(ctx, tool)?;
+        }
+        Kind::Bottle => fill(ctx, tool)?,
+    }
+    sound(ctx, world, at, tool_kind)?;
     Ok(true)
 }
 
-/// Drops the combs and wears the shears.
-fn cut(ctx: &mut Ctx, world: WorldHandle, centre: Vec3, tool: Tool) -> Result<(), Error> {
+/// A dispenser that faces the block at `at` gives out `item`: shears cut the combs out of a
+/// full hive, a glass bottle takes its honey. `None` when it is neither, and the dispenser
+/// goes on as for any block.
+///
+/// # Errors
+///
+/// When the host refuses a read or a change.
+pub fn harvest_from_dispenser(
+    ctx: &mut Ctx,
+    level: &mut Level<'_>,
+    at: BlockPos,
+    item: &str,
+) -> Result<Option<DispenseCost>, Error> {
+    let Some(tool) = Kind::of(item) else {
+        return Ok(None);
+    };
+    let Some(state) = level.get(at) else {
+        return Ok(None);
+    };
+    let Some(emptied) = emptied(ctx, state)? else {
+        return Ok(None);
+    };
+    level.set(at, emptied)?;
+    let world = level.world();
+    let cost = match tool {
+        Kind::Shears => {
+            drop_combs(ctx, world, centre(at))?;
+            DispenseCost::Damage(1)
+        }
+        Kind::Bottle => DispenseCost::Becomes("minecraft:honey_bottle".into()),
+    };
+    sound(ctx, world, at, tool)?;
+    Ok(Some(cost))
+}
+
+/// What takes the honey.
+#[derive(Clone, Copy)]
+enum Kind {
+    Shears,
+    Bottle,
+}
+
+impl Kind {
+    fn of(item: &str) -> Option<Self> {
+        match item {
+            "minecraft:shears" => Some(Self::Shears),
+            "minecraft:glass_bottle" => Some(Self::Bottle),
+            _ => None,
+        }
+    }
+}
+
+/// The state of a full hive of `state` without its honey; `None` for any other block.
+fn emptied(ctx: &mut Ctx, state: BlockState) -> Result<Option<BlockState>, Error> {
+    let name = ctx.block_state_name(state)?;
+    match Hive::parse(&name).filter(|h| h.honey == FULL) {
+        Some(hive) => ctx.block_state(&hive.with_honey(0)).map(Some),
+        None => Ok(None),
+    }
+}
+
+fn centre(at: BlockPos) -> Vec3 {
+    Vec3::new(
+        f64::from(at.x) + 0.5,
+        f64::from(at.y) + 0.5,
+        f64::from(at.z) + 0.5,
+    )
+}
+
+/// Lets those near hear the tool take the honey.
+fn sound(ctx: &mut Ctx, world: WorldHandle, at: BlockPos, tool: Kind) -> Result<(), Error> {
+    let name = match tool {
+        Kind::Shears => "minecraft:block.beehive.shear",
+        Kind::Bottle => "minecraft:item.bottle.fill",
+    };
+    let sound = Sound::new(name).category(SoundCategory::Block);
+    hear(ctx, world, centre(at), &sound)
+}
+
+fn drop_combs(ctx: &mut Ctx, world: WorldHandle, centre: Vec3) -> Result<(), Error> {
     for comb in 0..COMBS {
         let mut random = Random::seeded(ctx.tick(), comb, 0);
         let mut side = || (random.unit() - 0.5) * 0.2;
         let velocity = Vec3::new(side(), 0.2, side());
         ctx.spawn_item(world, centre, velocity, &Item::new("honeycomb"), 10)?;
     }
+    Ok(())
+}
+
+/// Wears the shears of a player.
+fn wear(ctx: &mut Ctx, tool: Tool) -> Result<(), Error> {
     if tool.creative {
         return Ok(());
     }

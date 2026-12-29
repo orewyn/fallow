@@ -14,7 +14,7 @@ mod harvest;
 mod keeper;
 mod rules;
 
-pub use harvest::harvest;
+pub use harvest::{harvest, harvest_from_dispenser};
 pub use keeper::Hives;
 pub use rules::{
     Bee, FULL, Hive, ROOM, WITH_NECTAR, WITHOUT_NECTAR, advance, bees, door, honey_after, stays_in,
