@@ -1,4 +1,4 @@
-# ADR-0560. The portals plugin runs travel
+# ADR-0562. The portals plugin runs travel
 
 ## Context
 
