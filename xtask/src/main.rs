@@ -3,6 +3,7 @@
 
 mod bench_world_gen;
 mod check;
+mod client_check;
 mod commit_msg;
 mod hooks;
 mod merge;
@@ -27,6 +28,9 @@ tasks:
                         build the tests once and split them into shards, for CI
   test-times <run id>   record how long the tests took in a run on GitHub, to
                         balance the shards
+  client-check --accept-eula [--settle SECONDS] [step...]
+                        the real client visits the three dimensions of fallow:world-gen and
+                        keeps a screenshot of each step (docs/guides/client-check.md)
   merge <number>        squash merge a pull request once its checks pass, unless main
                         is failing
   main <status | red <reason> | green>
@@ -52,6 +56,7 @@ fn main() -> Result<()> {
         "check" => check::run(rest),
         "shards" => check::shards::run(rest),
         "test-times" => check::shards::times::record(rest),
+        "client-check" => client_check::run(rest),
         "merge" => merge::run(rest),
         "bench-world-gen" => bench_world_gen::run(rest),
         "main" => merge::main_state(rest),

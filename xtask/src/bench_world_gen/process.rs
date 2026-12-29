@@ -28,7 +28,7 @@ impl Drop for Process {
 
 impl Process {
     /// Starts `command`, whose output goes to `log`.
-    pub(super) fn start(command: &mut Command, log: &Path) -> Result<Self> {
+    pub(crate) fn start(command: &mut Command, log: &Path) -> Result<Self> {
         let log = File::create(log)?;
         let child = command
             .stdin(Stdio::piped())
@@ -69,7 +69,7 @@ impl Process {
     }
 
     /// The next line of the log that holds one of `wanted`.
-    pub(super) fn wait_for_any(&mut self, wanted: &[&str]) -> Result<String> {
+    pub(crate) fn wait_for_any(&mut self, wanted: &[&str]) -> Result<String> {
         let found = self.next_where(|line| {
             let hit = wanted.iter().any(|w| line.contains(w));
             // A generator that traps too often is turned off, and no chunk follows.
@@ -80,7 +80,7 @@ impl Process {
     }
 
     /// The next line of the log that holds `wanted`.
-    pub(super) fn wait_for(&mut self, wanted: &str) -> Result<String> {
+    pub(crate) fn wait_for(&mut self, wanted: &str) -> Result<String> {
         self.wait_for_any(&[wanted])
     }
 

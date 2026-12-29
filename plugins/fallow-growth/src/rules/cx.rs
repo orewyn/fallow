@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::{Cause, Change, Reaction, TickRandom};
 
-use super::Trees;
+use super::{Nest, Trees};
 use fallow_world_gen::features::{State, can_survive, flag};
 use fallow_world_gen::running::World;
 
@@ -14,6 +14,7 @@ use fallow_world_gen::running::World;
 pub(crate) struct Cx<'a> {
     pub w: World<'a>,
     pub trees: &'a Trees,
+    pub nest: &'a Nest,
     pub pos: Pos,
     pub state: State,
 }
