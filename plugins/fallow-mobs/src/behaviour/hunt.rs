@@ -1,9 +1,9 @@
-//! Going for a player on sight, as vanilla does. orewyn picks no target for the mobs of a
+//! Going for a player on sight, as vanilla does. Orewyn picks no target for the mobs of a
 //! plugin, so the mind looks for one: the nearest player that it sees within its range, or who
 //! hit it. It forgets one that it has not seen for 3 seconds.
 //!
 //! `ponytail:` players only. A zombie goes for no villager, golem or turtle. Upgrade path:
-//! the mobs of `near` as targets (fallow#243).
+//! the mobs of `near` as targets (Fallow#243).
 
 use alloc::vec::Vec;
 

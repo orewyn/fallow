@@ -1,4 +1,4 @@
-//! The example on a real instance. orewyn counts too, so what the example adds
+//! The example on a real instance. Orewyn counts too, so what the example adds
 //! stands on top of what every player has.
 
 use orewyn::test::prelude::*;

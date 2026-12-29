@@ -4,7 +4,7 @@
 //!
 //! `ponytail:` a bed counts whether a villager has claimed it or not, so five beds that
 //! players put down bring cats too. Upgrade path: count claimed homes once villagers claim them
-//! (fallow#249). A cat appears at the height of the player, as in vanilla.
+//! (Fallow#249). A cat appears at the height of the player, as in vanilla.
 
 use alloc::collections::BTreeSet;
 use alloc::format;

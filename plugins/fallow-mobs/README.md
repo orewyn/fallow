@@ -1,15 +1,15 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-mobs
 
-by orewyn
+by Orewyn
 
-The part `fallow-mobs`: what vanilla's animals, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
+The part `fallow-mobs`: what vanilla's animals, bats, bees, fish, squid and first [monsters](#monsters) want, and how villagers trade. The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). A bat hangs under a full block, flies off when a player comes within 4 blocks or hurts it, flutters about and hangs again.
 
-The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. orewyn keeps the body: health, damage, the drops of a death, saving and paths.
+The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. Orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
 ## Monsters
 
@@ -31,7 +31,7 @@ A world that uses it cannot turn it off while it runs.
 
 ## Hives
 
-The plugin runs beehives and bee nests in place of orewyn when you turn orewyn's off and say so:
+The plugin runs beehives and bee nests in place of Orewyn when you turn Orewyn's off and say so:
 
 ```toml
 [plugins]
@@ -45,29 +45,29 @@ Set both. With `vanilla:hives` on, the time of each bee counts twice. With `hive
 
 A bee with nectar stays 2,400 ticks and comes out with one level of honey for the hive, sometimes two. One without nectar stays 600 ticks. Bees stay in at night and in rain, and while a full block is before the entrance. A hive takes three bees. Shears cut three combs out of a full hive, and a glass bottle takes its honey. A broken hive still lets its bees out.
 
-The bees are in the block entity, under vanilla's `bees` key, so a world that orewyn or vanilla saved keeps them. The plugin counts the bees of the hives that are at most 10 chunks from a player.
+The bees are in the block entity, under vanilla's `bees` key, so a world that Orewyn or vanilla saved keeps them. The plugin counts the bees of the hives that are at most 10 chunks from a player.
 
 ## Villagers trade
 
-The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Turn orewyn's trade off, or both answer a use:
+The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Turn Orewyn's trade off, or both answer a use:
 
 ```toml
 [plugins]
 "vanilla:trading" = false
 ```
 
-A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, gives the advancements `adventure/trade` and `adventure/trade_at_world_height` and levels the villager up. `"fallow:mobs/villager" = false` turns the trade off.
+A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or Orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, gives the advancements `adventure/trade` and `adventure/trade_at_world_height` and levels the villager up. `"fallow:mobs/villager" = false` turns the trade off.
 
-As in orewyn:
+As in Orewyn:
 
 - No offer is restocked, demand is not worked out again, and gossip and the hero effect move no price.
 - A trade that runs a loot function, such as an enchanted book or a map, is left out.
 
-Not as in orewyn:
+Not as in Orewyn:
 
-- The level badge of a villager changes for a player who already sees it only when it comes into view again ([orewyn#2415](https://github.com/orewyn/orewyn/issues/2415)).
+- The level badge of a villager changes for a player who already sees it only when it comes into view again ([Orewyn#2415](https://github.com/orewyn/orewyn/issues/2415)).
 - The offers come from the vanilla data, not from a data pack.
-- An advancement of a data pack with a `villager_trade` trigger is not given ([orewyn#2408](https://github.com/orewyn/orewyn/issues/2408)).
+- An advancement of a data pack with a `villager_trade` trigger is not given ([Orewyn#2408](https://github.com/orewyn/orewyn/issues/2408)).
 
 ## Which mobs appear
 
@@ -138,12 +138,12 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 - A polar bear sees its targets through walls.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
-- A bat takes off without a sound, and it flies slower than in vanilla. Both need orewyn.
+- A bat takes off without a sound, and it flies slower than in vanilla. Both need Orewyn.
 - Of the monsters, only zombies, creepers, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
 - A zombie goes for no villager, golem or turtle ([#243](https://github.com/orewyn/fallow/issues/243)). Monsters are born with no armour or weapon of their own, and the difficulty changes nothing of them ([#250](https://github.com/orewyn/fallow/issues/250)).
 - A monster sees past no slab or fence, and a creeper does not leap.
 - Bees do not sting and grow no crops, and a harvest angers none, with smoke or without ([#276](https://github.com/orewyn/fallow/issues/276)).
 - With `hives = true`, a dispenser takes no honey from a hive ([#410](https://github.com/orewyn/fallow/issues/410)).
 - The plugin assumes vanilla's simulation distance of 10 chunks: the SDK does not tell it the instance's.
-- An angry wolf does not look angry, and a sitting wolf that is hurt stays sitting. Both need orewyn ([orewyn#2111](https://github.com/orewyn/orewyn/issues/2111), [orewyn#2291](https://github.com/orewyn/orewyn/issues/2291)).
+- An angry wolf does not look angry, and a sitting wolf that is hurt stays sitting. Both need Orewyn ([Orewyn#2111](https://github.com/orewyn/orewyn/issues/2111), [Orewyn#2291](https://github.com/orewyn/orewyn/issues/2291)).
 - The anger is in the plugin's memory: a restart or a reload of the plugin calms every wolf.

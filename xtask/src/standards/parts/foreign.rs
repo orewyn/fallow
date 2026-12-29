@@ -1,4 +1,4 @@
-//! fallow depends on orewyn and on no other product built on it
+//! Fallow depends on Orewyn and on no other product built on it
 //! (`docs/design/boundary.md`). A manifest names a direct dependency; the lock
 //! file also names those that a dependency brings.
 
@@ -11,7 +11,7 @@ use toml::{Table, Value};
 use crate::standards::{deps, read};
 use crate::workspace::Member;
 
-/// Reports each dependency on another orewyn product.
+/// Reports each dependency on another Orewyn product.
 pub(super) fn check(root: &Path, members: &[Member], problems: &mut Vec<String>) -> Result<()> {
     let workspace = read(&root.join("Cargo.toml"))?;
     let shared = workspace
@@ -59,7 +59,7 @@ fn locked(lock: &Table) -> impl Iterator<Item = String> {
         })
 }
 
-/// Whether `url` is a repository of orewyn other than orewyn itself.
+/// Whether `url` is a repository of Orewyn other than Orewyn itself.
 fn is_other_product(url: &str) -> bool {
     let url = url.to_ascii_lowercase();
     let Some((_, rest)) = url.split_once("github.com") else {

@@ -1,6 +1,6 @@
-//! The plugin on a real instance. The harness cannot turn off orewyn's own
+//! The plugin on a real instance. The harness cannot turn off Orewyn's own
 //! counting, so each scenario runs twice, without and with the plugin: with it,
-//! every counter that the plugin counts has to be twice what orewyn alone
+//! every counter that the plugin counts has to be twice what Orewyn alone
 //! counts. That the two count the same is what the test holds.
 //!
 //! `/stat` of `examples/statistics` reads the counters. Each scenario builds its
@@ -43,7 +43,7 @@ fn counted(
     answers
 }
 
-/// Both runs, and the check that the plugin counts what orewyn counts.
+/// Both runs, and the check that the plugin counts what Orewyn counts.
 #[track_caller]
 fn counts_as_orewyn(scenario: fn() -> Scenario, last: u64, expected: &[(&str, &str, u32)]) {
     let asked: Vec<_> = expected.iter().map(|&(k, n, _)| (k, n)).collect();
@@ -54,7 +54,7 @@ fn counts_as_orewyn(scenario: fn() -> Scenario, last: u64, expected: &[(&str, &s
         assert_eq!(
             alone.get(&key),
             Some(&value),
-            "orewyn alone, {key}: {alone:?}"
+            "Orewyn alone, {key}: {alone:?}"
         );
         assert_eq!(
             both.get(&key),
