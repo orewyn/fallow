@@ -1,0 +1,38 @@
+{
+ "without": [
+  "vanilla:crafting"
+ ],
+ "player": {},
+ "blocks": [
+  {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:soul_campfire"
+  }
+ ],
+ "steps": [
+  {
+   "do": "give",
+   "item": "minecraft:beef"
+  },
+  {
+   "do": "interact",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "do": "step",
+   "ticks": 300
+  },
+  {
+   "do": "step",
+   "ticks": 400
+  }
+ ]
+}

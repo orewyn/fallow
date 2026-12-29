@@ -17,8 +17,6 @@ It also claims the brewing stand, the furnace, the blast furnace, the smoker, th
 
 Furnaces and campfires ask the instance for its recipes first, so those that other plugins add with `host:recipes` cook too and win over vanilla's ([ADR-0026](../../docs/adr/ADR-0026-claimed-furnaces-ask-the-instance-first.md)). [`examples/crafting`](../../examples/crafting) adds one.
 
-**Beacons and conduits do not reach the plugin yet.** Orewyn drops a claim of either block up to commit `09a6ec0a` (its table of claims holds 14 of its 16 hooks), so Orewyn still runs both. The handlers take over, with no change here, on an instance that keeps the claims.
-
 A player gets what Orewyn gives in a station that no plugin claims, but for these differences:
 
 - A vanilla cooking recipe that another plugin removes still cooks.
@@ -29,7 +27,7 @@ A player gets what Orewyn gives in a station that no plugin claims, but for thes
 - An enchanting button that has a cost but no enchantment to give is empty.
 - A grindstone gives between half and all of the lowest cost of the removed enchantments, as vanilla does, where Orewyn always gives half.
 
-[`tests/vanilla`](tests/vanilla) holds furnaces, blast furnaces, smokers and brewing stands to [recordings](../../docs/guides/recordings.md) of the vanilla server. No recording covers the other stations: the recorder has no player and reads only the stacks of containers.
+[`tests/vanilla`](tests/vanilla) holds the stations to [recordings](../../docs/guides/recordings.md) of the vanilla server: furnaces, blast furnaces, smokers, brewing stands, both campfires, the anvil, the smithing table, what the enchanting table offers, beacons and conduits. No recording covers taking an enchantment, a beacon's screen, the grindstone, the loom or the cartography table.
 
 ## Run the plugin
 
