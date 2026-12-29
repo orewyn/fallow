@@ -10,10 +10,10 @@ use anyhow::{Context, Result, ensure};
 use crate::check::cargo;
 
 /// The files that every run of an instance needs.
-pub(super) struct Built {
-    pub(super) instance: PathBuf,
-    pub(super) package: PathBuf,
-    pub(super) data: PathBuf,
+pub(crate) struct Built {
+    pub(crate) instance: PathBuf,
+    pub(crate) package: PathBuf,
+    pub(crate) data: PathBuf,
 }
 
 const INSTANCE: [&str; 2] = ["--bin", "orewyn"];
@@ -27,7 +27,7 @@ const CARGO_OREWYN: [&str; 5] = [
 
 /// Builds the instance of the orewyn checkout `orewyn`, and the package with the
 /// `cargo orewyn` of `sdk`, the checkout that the generator is compiled against.
-pub(super) fn build(root: &Path, sdk: &Path, orewyn: &Path) -> Result<Built> {
+pub(crate) fn build(root: &Path, sdk: &Path, orewyn: &Path) -> Result<Built> {
     let pinned = root.join("target/bench-instance");
     let target = if sdk == orewyn {
         pinned.clone()
