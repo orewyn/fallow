@@ -9,9 +9,8 @@
 //! [`examples/statistics`](https://github.com/orewyn/fallow/tree/main/examples/statistics)
 //! is a plugin that uses it.
 //!
-//! What the SDK does not tell a plugin is not counted: the
-//! [README](https://github.com/orewyn/fallow/tree/main/plugins/fallow-statistics)
-//! lists it.
+//! The [README](https://github.com/orewyn/fallow/tree/main/plugins/fallow-statistics)
+//! lists which function counts what.
 //!
 //! A statistic that is added shows from the end of the tick: a read in the same
 //! handler still sees the old value.
@@ -32,10 +31,10 @@ mod counter;
 mod travel;
 
 pub use acts::{
-    broke, bucket, consumed, crafted, dropped, ignited, mined, opened, picked_up, placed,
+    broke, crafted, dropped, fell, hit, hurt, interacted, mined, picked_up, quit, used,
 };
 pub use counter::Counter;
-pub use travel::{Move, Surface, opened_counter, travel};
+pub use travel::{Move, Surface, travel};
 
 use orewyn::prelude::*;
 

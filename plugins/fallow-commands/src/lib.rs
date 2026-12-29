@@ -63,6 +63,7 @@ orewyn::export!(
     plugin::SetWorldSpawnCommand,
     plugin::SpawnPointCommand,
     plugin::SpreadPlayersCommand,
+    plugin::SwingCommand,
     plugin::WeatherCommand,
     plugin::WorldBorderCommand,
 );
@@ -86,6 +87,7 @@ mod give;
 mod harm;
 mod item;
 mod kept;
+mod living;
 mod loaded;
 mod loot;
 mod place;
@@ -97,6 +99,7 @@ mod sound;
 mod spawn;
 mod spread;
 mod sprint;
+mod swing;
 mod talk;
 mod team;
 mod teleport;
@@ -137,6 +140,7 @@ pub use sound::{PlayedSound, play_to, stop_for};
 pub use spawn::{set_spawn_point, set_world_spawn};
 pub use spread::{SpreadJob, SpreadRequest};
 pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
+pub use swing::{SWING_ANIMATION, SWING_TICKS, swing};
 pub use talk::{sender_name, tell_everyone, whisper};
 pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 pub use teleport::{Destination, teleport};

@@ -2678,43 +2678,46 @@ react = true
 [plugin.events."orewyn:player/respawn"]
 react = true
 
-[plugin.events."orewyn:player/death"]
-react = true
-
 [plugin.events."orewyn:player/sleep"]
 react = true
 
 [plugin.events."orewyn:player/wake"]
 react = true
 
-[plugin.events."orewyn:player/break-block"]
+[plugin.events."orewyn:player/died"]
 react = true
 
-[plugin.events."orewyn:player/place-block"]
+[plugin.events."orewyn:player/mined"]
 react = true
 
-[plugin.events."orewyn:player/use-bucket"]
+[plugin.events."orewyn:player/used"]
 react = true
 
-[plugin.events."orewyn:player/ignite"]
+[plugin.events."orewyn:player/crafted"]
 react = true
 
-[plugin.events."orewyn:player/consume-item"]
+[plugin.events."orewyn:player/dropped"]
 react = true
 
-[plugin.events."orewyn:player/damage-item"]
+[plugin.events."orewyn:player/picked-up"]
 react = true
 
-[plugin.events."orewyn:player/drop-item"]
+[plugin.events."orewyn:player/broke"]
 react = true
 
-[plugin.events."orewyn:player/pickup-item"]
+[plugin.events."orewyn:player/interacted"]
 react = true
 
-[plugin.events."orewyn:player/container-craft"]
+[plugin.events."orewyn:player/fell"]
 react = true
 
-[plugin.events."orewyn:player/container-open"]
+[plugin.events."orewyn:player/hurt"]
+react = true
+
+[plugin.events."orewyn:player/hit"]
+react = true
+
+[plugin.events."orewyn:player/quit"]
 react = true
 
 [[plugin]]
@@ -2940,7 +2943,7 @@ react = true
 id = "fallow:loot"
 version = "0.1.0"
 
-# Read the block and its entity, roll the table, write the items, and say why not.
+# Claim the containers, and say why a call failed.
 [plugin.permissions]
 request = [
     "host:advancements/read",
@@ -2989,8 +2992,54 @@ request = [
     "host:worlds/read",
 ]
 
-[plugin.events."orewyn:player/container-open"]
-react = true
+# What fills a container that still has its loot table: the blocks, and the
+# carts and boats with a chest.
+[plugin.blocks]
+"minecraft:chest" = ["loot"]
+"minecraft:trapped_chest" = ["loot"]
+"minecraft:copper_chest" = ["loot"]
+"minecraft:exposed_copper_chest" = ["loot"]
+"minecraft:weathered_copper_chest" = ["loot"]
+"minecraft:oxidized_copper_chest" = ["loot"]
+"minecraft:waxed_copper_chest" = ["loot"]
+"minecraft:waxed_exposed_copper_chest" = ["loot"]
+"minecraft:waxed_weathered_copper_chest" = ["loot"]
+"minecraft:waxed_oxidized_copper_chest" = ["loot"]
+"minecraft:barrel" = ["loot"]
+"minecraft:dispenser" = ["loot"]
+"minecraft:dropper" = ["loot"]
+"minecraft:hopper" = ["loot"]
+"minecraft:crafter" = ["loot"]
+"minecraft:decorated_pot" = ["loot"]
+"minecraft:shulker_box" = ["loot"]
+"minecraft:white_shulker_box" = ["loot"]
+"minecraft:orange_shulker_box" = ["loot"]
+"minecraft:magenta_shulker_box" = ["loot"]
+"minecraft:light_blue_shulker_box" = ["loot"]
+"minecraft:yellow_shulker_box" = ["loot"]
+"minecraft:lime_shulker_box" = ["loot"]
+"minecraft:pink_shulker_box" = ["loot"]
+"minecraft:gray_shulker_box" = ["loot"]
+"minecraft:light_gray_shulker_box" = ["loot"]
+"minecraft:cyan_shulker_box" = ["loot"]
+"minecraft:purple_shulker_box" = ["loot"]
+"minecraft:blue_shulker_box" = ["loot"]
+"minecraft:brown_shulker_box" = ["loot"]
+"minecraft:green_shulker_box" = ["loot"]
+"minecraft:red_shulker_box" = ["loot"]
+"minecraft:black_shulker_box" = ["loot"]
+"minecraft:chest_minecart" = ["loot"]
+"minecraft:hopper_minecart" = ["loot"]
+"minecraft:oak_chest_boat" = ["loot"]
+"minecraft:spruce_chest_boat" = ["loot"]
+"minecraft:birch_chest_boat" = ["loot"]
+"minecraft:jungle_chest_boat" = ["loot"]
+"minecraft:acacia_chest_boat" = ["loot"]
+"minecraft:dark_oak_chest_boat" = ["loot"]
+"minecraft:mangrove_chest_boat" = ["loot"]
+"minecraft:cherry_chest_boat" = ["loot"]
+"minecraft:pale_oak_chest_boat" = ["loot"]
+"minecraft:bamboo_chest_raft" = ["loot"]
 
 [[plugin]]
 id = "fallow:fishing"
@@ -3594,6 +3643,58 @@ request = [
 
 [[plugin]]
 id = "fallow:commands/spreadplayers"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/swing"
 version = "0.1.0"
 
 [plugin.permissions]
