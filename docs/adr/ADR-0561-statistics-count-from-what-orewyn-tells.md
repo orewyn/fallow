@@ -1,4 +1,4 @@
-# ADR-0560. Statistics are counted from the events that tell what a player did
+# ADR-0561. Statistics are counted from the events that tell what a player did
 
 Status: accepted. Replaces what [ADR-0010](ADR-0010-statistics-count-from-events.md) says about acts and about what stays at zero.
 
