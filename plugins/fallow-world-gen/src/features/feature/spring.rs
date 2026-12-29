@@ -90,9 +90,7 @@ impl Spring {
         if rocks != self.rock_count || holes != self.hole_count {
             return false;
         }
-        ctx.region.set(x, y, z, self.block);
-        // ponytail: vanilla also schedules a fluid tick, which runs after the chunk is promoted.
-        // Upgrade path: keep pending ticks on the chunk when promotion is implemented.
+        ctx.region.set_ticking(x, y, z, self.block);
         true
     }
 }
