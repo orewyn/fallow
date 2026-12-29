@@ -30,6 +30,8 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/fill` | `/fill <from> <to> <block> [mode\|replace [filter]]` |
 | `fallow:commands/fillbiome` | `/fillbiome <from> <to> <biome> [replace <filter>]` |
 | `fallow:commands/setblock` | `/setblock <pos> <block> [mode]` |
+| `fallow:commands/forceload` | `/forceload add\|remove <from> [to]`, `/forceload remove all`, `/forceload query [at]` |
+| `fallow:commands/locate` | `/locate structure\|biome\|poi <name>` |
 | `fallow:commands/gamemode` | `/gamemode <mode> [players]` |
 | `fallow:commands/give` | `/give <players> <item> [count]` |
 | `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
@@ -50,6 +52,10 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/stopsound` | `/stopsound <players> [source] [sound]` |
 | `fallow:commands/team` | `/team add\|remove\|empty\|join\|leave\|list\|modify` |
 | `fallow:commands/teammsg` | `/teammsg`, `/tm <message>` |
+| `fallow:commands/spectate` | `/spectate [target] [player]` |
+| `fallow:commands/summon` | `/summon <mob>\|lightning_bolt [pos] [data]` |
+| `fallow:commands/tag` | `/tag <targets> add\|remove <name>`, `/tag <targets> list` |
+| `fallow:commands/waypoint` | `/waypoint list`, `/waypoint modify <player> color <color>\|hex <hex>\|reset`, `/waypoint modify <player> style set <style>\|reset` |
 | `fallow:commands/teleport` | `/teleport`, `/tp` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
 | `fallow:commands/spreadplayers` | `/spreadplayers <center> <spreadDistance> <maxRange> [under <maxHeight>] <respectTeams> <targets>` |
@@ -202,6 +208,11 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - A `/tick` command sees the changes of another one only from the next tick, so two in one function do not see each other.
 
 - `/playsound` has no `min-volume`, and does not say when a player is too far to hear.
+
+- `/summon` makes mobs and lightning only, and a skeleton horse that is summoned as a trap gets no tags.
+- `/locate` answers a few ticks later, so `execute store` and functions do not get what it found. It does not say the ID of the structure that it found for a tag.
+- `/spectate` takes any entity that a selector finds, and says nothing more when the player cannot see it.
+- `/waypoint list` also names a player who is hidden from you.
 
 - `/give` takes an item without components.
 - Taking points or levels with `/experience` leaves the total of points, which the death screen shows as the score, as it was ([Orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
