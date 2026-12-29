@@ -52,6 +52,7 @@ orewyn::export!(
     advancements::Advancements,
     archaeology::Archaeology,
     commands::BossBarCommand,
+    commands::AttributeCommand,
     commands::ClearCommand,
     commands::CloneCommand,
     commands::DamageCommand,
