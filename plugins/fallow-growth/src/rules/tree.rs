@@ -2,7 +2,9 @@
 
 pub(super) mod plot;
 
+use alloc::string::String;
 use alloc::sync::Arc;
+use alloc::vec::Vec;
 
 use orewyn::chunks::behaviour::Side;
 use orewyn::chunks::ticks::Reaction;
@@ -10,8 +12,8 @@ use orewyn::chunks::ticks::Reaction;
 use super::{Cx, Dice, Growth, off, set};
 use fallow_world_gen::features::Library;
 
-/// The tree features of world generation.
-pub(crate) struct Trees(pub(crate) Arc<Library>);
+/// The features of world generation, and the name of each biome by the host's ID.
+pub(crate) struct Trees(pub(crate) Arc<Library>, pub(crate) Vec<String>);
 
 /// The features of one kind of sapling, with their weights.
 struct Grower {

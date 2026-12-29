@@ -8,6 +8,7 @@ use alloc::collections::BTreeMap;
 use alloc::sync::Arc;
 use alloc::{string::String, vec::Vec};
 
+use orewyn::chunks::tag;
 use orewyn::chunks::{BlockRegistry, Compound, Tag};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -242,7 +243,7 @@ fn new_block_entity(entry: &Value) -> Result<Option<Compound>, DataError> {
     if entry.is_null() {
         return Ok(None);
     }
-    match Tag::from_json(entry) {
+    match tag::from_json(entry) {
         Some(Tag::Compound(data)) => Ok(Some(data)),
         _ => Err(DataError::invalid("block_entities.json")),
     }

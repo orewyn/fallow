@@ -2,6 +2,10 @@
 //! command is a plugin of its own, so an admin turns one off by its ID.
 
 // Paths, as `plugins/fallow` includes this file by one too.
+#[path = "plugin/advancement.rs"]
+mod advancement;
+#[path = "plugin/attribute.rs"]
+mod attribute;
 #[path = "plugin/biomes.rs"]
 mod biomes;
 #[path = "plugin/blocks.rs"]
@@ -10,6 +14,8 @@ mod blocks;
 mod bossbar;
 #[path = "plugin/clone.rs"]
 mod clone;
+#[path = "plugin/data.rs"]
+mod data;
 #[path = "plugin/enchant.rs"]
 mod enchant;
 #[path = "plugin/experience.rs"]
@@ -30,12 +36,18 @@ mod place;
 mod players;
 #[path = "plugin/random.rs"]
 mod random;
+#[path = "plugin/ride.rs"]
+mod ride;
 #[path = "plugin/rotate.rs"]
 mod rotate;
 #[path = "plugin/scoreboard.rs"]
 mod scoreboard;
 #[path = "plugin/spawn.rs"]
 mod spawn;
+#[path = "plugin/spread.rs"]
+mod spread;
+#[path = "plugin/swing.rs"]
+mod swing;
 #[path = "plugin/talk.rs"]
 mod talk;
 #[path = "plugin/team.rs"]
@@ -161,10 +173,13 @@ impl GameRuleCommand {
     }
 }
 
+pub(crate) use advancement::AdvancementCommand;
+pub(crate) use attribute::AttributeCommand;
 pub(crate) use biomes::FillBiomeCommand;
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
+pub(crate) use data::DataCommand;
 pub(crate) use enchant::EnchantCommand;
 pub(crate) use experience::ExperienceCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
@@ -176,9 +191,12 @@ pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
 };
 pub(crate) use random::RandomCommand;
+pub(crate) use ride::RideCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use scoreboard::ScoreboardCommand;
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
+pub(crate) use spread::SpreadPlayersCommand;
+pub(crate) use swing::SwingCommand;
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use team::{TeamCommand, TeamMsgCommand};
 pub(crate) use teleport::TeleportCommand;

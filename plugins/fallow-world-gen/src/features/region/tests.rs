@@ -123,3 +123,20 @@ fn a_hanging_propagule_survives_under_mangrove_leaves() {
     assert!(can_survive(&region, hanging, [1, 70, 1]));
     assert!(!can_survive(&region, hanging, [1, 60, 1]));
 }
+
+/// Vanilla leaves air, not water, where a lichen under water loses its last face: ocean
+/// structures that take a lichen's support away leave that one air block.
+#[test]
+fn a_lichen_under_water_that_loses_its_support_leaves_air() {
+    let shared = shared();
+    let air = shared.registry.default_state("minecraft:air").unwrap();
+    let lichen = shared
+        .registry
+        .parse("minecraft:glow_lichen[down=true,waterlogged=true]")
+        .unwrap();
+    let mut region = air_region(shared);
+    region.set(1, 71, 1, lichen);
+    region.mark(1, 71, 1);
+    promote(&mut region, (0, 0));
+    assert_eq!(region.get(1, 71, 1), air);
+}

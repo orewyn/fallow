@@ -26,7 +26,7 @@ sdk=${manifest%/crates/*}
 # An extraction is for one Minecraft version and records a hash of its own
 # sources, which extraction.rs lists. Data with another hash is refused.
 model=$sdk/crates/orewyn-model/src
-version=$(sed -n 's/^pub const VERSION_NAME: &str = "\(.*\)";$/\1/p' "$model/version.rs")
+version=$(sed -n 's/^name = "\(.*\)"$/\1/p' "$sdk/schema/java/version.toml")
 stamp=$(cd "$model" && sed -n 's|^ *"\(\.\./.*\)",$|\1|p' extraction.rs | xargs cat | sha256sum | cut -d ' ' -f 1)
 recorded=vanilla/${version:?}/extraction.sha256
 if [ "$(cat "$kept/$recorded" 2>/dev/null)" != "$stamp" ]; then

@@ -21,7 +21,7 @@ pub(crate) fn looks_at_frame(
         libm::cos(yaw) * libm::cos(pitch) * reach,
     );
     // A world without physics traces no ray: the eye is thrown there.
-    let Ok(hits) = ctx.trace(world, &[Ray::new(eyes.into(), (eyes + way).into())]) else {
+    let Ok(hits) = ctx.trace(world, &[Ray::new(eyes, eyes + way)]) else {
         return false;
     };
     let Some(Some(RayHit::Block(hit))) = hits.into_iter().next() else {

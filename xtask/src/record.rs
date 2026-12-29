@@ -13,8 +13,11 @@ use crate::sdk::{sdk_checkout, vanilla_data};
 use crate::workspace_root;
 use server::Server;
 
+mod act;
 mod containers;
+mod items;
 mod play;
+mod player;
 pub(crate) mod region;
 mod server;
 mod write;
@@ -37,8 +40,10 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     let version = version(&sdk)?;
     let jar = sdk.join(format!(".cache/server-{version}.jar"));
     let java = std::env::var("JAVA").unwrap_or_else(|_| "java".to_owned());
-    let report = sdk.join(format!("data/vanilla/{version}/reports/blocks.json"));
-    let defaults = region::Defaults::read(&report)?;
+    let reports = play::Reports {
+        defaults: region::Defaults::read(&sdk, &version)?,
+        names: items::Names::read(&sdk, &version)?,
+    };
     fs::create_dir_all(tests.join("recordings"))?;
     for path in cases {
         let name = path.file_name().context("a case without a name")?;
@@ -47,7 +52,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
         // A world of its own for each case, so that nothing of another is left in it.
         let folder = root.join("target/record");
         let mut server = Server::start(&java, &jar, &folder)?;
-        let played = play::play(&mut server, &defaults, &case)?;
+        let played = play::play(&mut server, &reports, &case)?;
         server.stop()?;
         let command = format!("cargo xtask record {part} --accept-eula");
         let text = write::recording(&version, &command, &played);

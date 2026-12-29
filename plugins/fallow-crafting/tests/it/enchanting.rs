@@ -1,4 +1,4 @@
-//! The rules over the extracted data: the offers are the ones that orewyn's own table
+//! The rules over the extracted data: the offers are the ones that Orewyn's own table
 //! gives for the same item, seed and bookshelves.
 
 #![allow(clippy::unwrap_used, clippy::panic, reason = "a test fails loudly")]

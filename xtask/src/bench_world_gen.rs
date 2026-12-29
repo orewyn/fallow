@@ -1,10 +1,8 @@
-//! `cargo xtask bench-world-gen`: how fast `fallow:world-gen` generates the
-//! overworld in a release instance, over many seeds, and how that and its world compare
+//! `cargo xtask bench-world-gen`: how fast `fallow:world-gen` generates a dimension
+//! in a release instance, over many seeds, and how that and its world compare
 //! with vanilla, Paper and Pumpkin. It builds the instance of the SDK commit in `Cargo.lock`, so
 //! instance and package match, unless `--orewyn` names another checkout.
 
-use std::fs;
-use std::io::Write as _;
 use std::path::Path;
 
 use anyhow::Result;
@@ -13,20 +11,20 @@ use crate::workspace_root;
 use compare::Comparison;
 use options::{Options, Server};
 use plan::Timed;
-use report::Sample;
 
-mod build;
+pub(crate) mod build;
 mod compare;
 mod instance;
 mod jars;
 mod options;
 mod parity;
 mod plan;
-mod process;
+pub(crate) mod process;
 mod report;
 mod rival;
+mod square;
 
-/// The generator of fallow. Any other ID names one that the instance holds itself.
+/// The generator of Fallow. Any other ID names one that the instance holds itself.
 const FALLOW: &str = "fallow:world-gen";
 
 pub(crate) fn run(args: &[String]) -> Result<()> {
@@ -57,7 +55,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
                 .iter_mut()
                 .filter(|c| missing.contains(&c.server))
             {
-                comparison.add(&run, defaults, seed, options.size)?;
+                comparison.add(&run, defaults, seed, options.square())?;
             }
         }
     }
@@ -95,7 +93,7 @@ fn time(
     let sample = server.measure(options, &run.join(name), seed)?;
     if !known {
         eprintln!("{name} {sample}");
-        append(&server.results, &sample)?;
+        report::append(&server.results, &sample.json())?;
         server.samples.push(sample);
     }
     Ok(())
@@ -129,13 +127,4 @@ fn summarise(timed: &[Timed], comparisons: &[Comparison], seeds: &[u64]) {
             comparison.total(seeds)
         );
     }
-}
-
-fn append(results: &Path, sample: &Sample) -> Result<()> {
-    let mut file = fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(results)?;
-    writeln!(file, "{}", sample.json())?;
-    Ok(())
 }

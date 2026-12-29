@@ -12,6 +12,11 @@ pub(crate) struct Fire {
 
 #[orewyn::handlers(id = "fallow:fire")]
 impl Fire {
+    #[orewyn::tick]
+    fn watch(&mut self, ctx: &mut Ctx) {
+        self.rules.watch(ctx);
+    }
+
     #[orewyn::scheduled_tick]
     fn burn(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         self.rules.scheduled_tick(ctx, level, at);

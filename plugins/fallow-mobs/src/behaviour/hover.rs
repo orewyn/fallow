@@ -3,12 +3,12 @@
 //!
 //! `ponytail:` any way from where it is, where vanilla prefers where the bee looks and, far
 //! from its hive or its flower, the way back, and now and then heads for the floor itself.
-//! Upgrade path: hives (fallow#276).
+//! Upgrade path: hives (Fallow#276).
 
 use alloc::vec::Vec;
 
+use super::block_of;
 use orewyn::chunks::mobs::MobWorld;
-use orewyn::mobs::block_of;
 use orewyn::mobs::goals::{Flag, Flags, Goal};
 
 use super::{Body, Wanted};

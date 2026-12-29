@@ -2,12 +2,12 @@
 //! their tags.
 //!
 //! `ponytail:` a trade that runs a loot function, such as an enchanted book, dyed leather or a
-//! map, is left out, so a level may draw fewer offers than vanilla's, as in orewyn. Upgrade
+//! map, is left out, so a level may draw fewer offers than vanilla's, as in Orewyn. Upgrade
 //! path: run the function with `host:loot`.
 
 use alloc::format;
 
-use fallow_nbt::data_from_json;
+use fallow_nbt::from_json;
 use fallow_tags::Tags;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
@@ -137,7 +137,7 @@ fn stack(value: &Value) -> Option<Tag> {
         (String::from("count"), Tag::Int(i32::try_from(count).ok()?)),
     ]);
     if let Some(components) = value.get("components") {
-        stack.insert("components".into(), data_from_json(components)?);
+        stack.insert("components".into(), from_json(components)?);
     }
     Some(Tag::Compound(stack))
 }

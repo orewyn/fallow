@@ -1,16 +1,16 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="docs/brand/fallow-wordmark-on-light.svg" width="360">
+  <img alt="Fallow" src="docs/brand/fallow-wordmark-on-light.svg" width="360">
 </picture>
 
-# fallow
+# Fallow
 
-fallow adds vanilla survival features to [orewyn](https://github.com/orewyn/orewyn). It is a set of optional plugins.
+Fallow adds vanilla survival features to [Orewyn](https://github.com/orewyn/orewyn). It is a set of optional plugins.
 
-orewyn is modular and does not have many vanilla features by default. Install all of fallow for a survival world, or only the parts that you need.
+Orewyn is modular and does not have many vanilla features by default. Install all of Fallow for a survival world, or only the parts that you need.
 
 > [!NOTE]
-> fallow is an early preview. Many parts are not complete.
+> Fallow is an early preview. Many parts are not complete.
 
 ## What works
 
@@ -18,9 +18,10 @@ orewyn is modular and does not have many vanilla features by default. Install al
 |---|---|
 | [World generation](docs/design/plugins.md#the-generator) | The vanilla overworld, Nether and End |
 | [Growth](plugins/fallow-growth), [fire](plugins/fallow-fire), [copper](plugins/fallow-copper) | Crops, trees, decay, spreading fire and copper ageing |
-| [Mobs](plugins/fallow-mobs) | Zombies and creepers that hunt players, slimes and magma cubes, animals, fish and squid that appear, wander, follow food and swim, bees that fill hives, hives that give honey, bats that hang in caves, polar bears that guard their cubs, cats and ocelots that fish wins over, and villagers that trade |
+| [Mobs](plugins/fallow-mobs) | Zombies, husks and creepers that hunt players, slimes and magma cubes, animals, fish and squid that appear, axolotls that hunt and play dead, wander, follow food and swim, fish that school and pufferfish that puff up, bees that fill hives, hives that give honey, bats that hang in caves, polar bears that guard their cubs, cats and ocelots that fish wins over, foxes that sleep, hunt and carry what they find, sniffers that dig up ancient seeds, horses, donkeys and mules that are tamed by riding, copper golems that sort items, iron golems that defend villagers, snow golems that throw snowballs, and villagers that sleep, meet at the bell, hide from zombies and trade |
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, eyes of ender and the exits of end gateways |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
+| [Advancements](plugins/fallow-advancements) | The vanilla advancements and their rewards |
 | [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces, campfires, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits |
 | [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule`, `/weather` and `/team` |
 
@@ -28,16 +29,16 @@ Each part has a README that lists what is missing. See [all parts](docs/design/p
 
 ## Build
 
-You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer for tests, and an [orewyn instance](https://github.com/orewyn/orewyn#run-orewyn).
+You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer for tests, and an [Orewyn instance](https://github.com/orewyn/orewyn#run-orewyn).
 
-1. Get fallow.
+1. Get Fallow.
 
    ```sh
    git clone https://github.com/orewyn/fallow.git
    cd fallow
    ```
 
-2. Install the plugin tool from the orewyn commit that `Cargo.lock` pins.
+2. Install the plugin tool from the Orewyn commit that `Cargo.lock` pins.
 
    ```sh
    rev=$(grep -m1 -o 'github.com/orewyn/orewyn#[0-9a-f]*' Cargo.lock | cut -d'#' -f2)
@@ -83,20 +84,20 @@ You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer f
 
 3. Restart the instance. The log names each plugin that starts.
 
-Some parts replace rules that orewyn has. The README of each of these parts gives the setting that turns off the orewyn rule.
+Some parts replace rules that Orewyn has. The README of each of these parts gives the setting that turns off the Orewyn rule.
 
 For one part only, copy `fallow-<part>.wasm` from the same folder. Do not install `fallow.wasm` and a part together.
 
 ## Contribute
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to make a change.
-- [What belongs in fallow](docs/design/boundary.md).
+- [What belongs in Fallow](docs/design/boundary.md).
 - [SECURITY.md](SECURITY.md): how to report a security flaw.
 
 ## Licence and contact
 
-The fallow code has the [MIT licence](LICENSE).
+The Fallow code has the [MIT licence](LICENSE).
 
-The fallow contributors publish fallow. Write to [hello@orewyn.com](mailto:hello@orewyn.com).
+The Fallow contributors publish Fallow. Write to [hello@orewyn.com](mailto:hello@orewyn.com).
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

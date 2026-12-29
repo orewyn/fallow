@@ -136,7 +136,7 @@ fn biomes() -> Result<Biomes, DataError> {
 impl Data {
     /// Whether light gets from a block of `above` into the top of a block of `below`.
     // ponytail: a full block takes all the light unless it is glass, and the lower block is
-    // not looked at. Upgrade path: read light properties as orewyn does.
+    // not looked at. Upgrade path: read light properties as Orewyn does.
     #[must_use]
     pub fn lets_light_in(&self, _below: u32, above: u32) -> bool {
         let glass = self

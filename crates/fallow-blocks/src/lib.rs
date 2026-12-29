@@ -53,7 +53,7 @@ impl BlockView for View<'_, '_> {
     fn sky_darken(&self) -> u8 {
         let time = self.ctx(|ctx| ctx.world_time(self.world)).unwrap_or(0);
         // ponytail: day or night only, without dusk, dawn and weather. Upgrade path: the
-        // darkening that orewyn applies.
+        // darkening that Orewyn applies.
         if (12_769..23_216).contains(&(time % 24_000)) {
             11
         } else {
@@ -74,6 +74,11 @@ impl BlockView for View<'_, '_> {
     fn raining(&self) -> bool {
         let weather = self.ctx(|ctx| ctx.weather(self.world));
         weather.is_ok_and(|w| w.name() != "clear")
+    }
+
+    fn ultrawarm(&self) -> bool {
+        let dimension = self.ctx(|ctx| ctx.dimension(self.world));
+        dimension.is_ok_and(|d| d.ends_with("the_nether"))
     }
 
     fn game_rules(&self) -> GameRules {

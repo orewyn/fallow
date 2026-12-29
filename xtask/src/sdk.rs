@@ -20,14 +20,14 @@ pub(crate) fn vanilla_data(root: &Path) -> Result<()> {
     link_data(root, &sdk)
 }
 
-/// Extracts `data/vanilla/` into the orewyn checkout `sdk` when it has none that is finished.
+/// Extracts `data/vanilla/` into the Orewyn checkout `sdk` when it has none that is finished.
 pub(crate) fn extract(sdk: &Path) -> Result<()> {
     if extracted(sdk) {
         return Ok(());
     }
     cargo(
         sdk,
-        "vanilla data of orewyn (once for each commit)",
+        "vanilla data of Orewyn (once for each commit)",
         &["xtask", "extract-data"],
     )
 }

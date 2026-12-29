@@ -1,4 +1,4 @@
-//! A plugin with a shop of its own, which takes the trade rules of fallow and not the plugin
+//! A plugin with a shop of its own, which takes the trade rules of Fallow and not the plugin
 //! `fallow:mobs/villager`. `/shop <x> <y> <z>` puts a shopkeeper there, who sells what a
 //! novice farmer of the game sells.
 #![no_std]

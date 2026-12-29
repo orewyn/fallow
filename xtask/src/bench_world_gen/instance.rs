@@ -1,14 +1,9 @@
 //! One world in a fresh instance: its config and the `pregenerate` run over the
 //! console.
-#![allow(
-    clippy::disallowed_types,
-    reason = "a native developer tool that times a process, not a plugin"
-)]
 
 use std::fs;
 use std::path::Path;
 use std::process::Command;
-use std::time::Instant;
 
 use anyhow::{Result, ensure};
 
@@ -16,12 +11,13 @@ use super::FALLOW;
 use super::build::Built;
 use super::process::Process;
 use super::report::Sample;
+use super::square::Square;
 
-/// The world to generate: `size` by `size` chunks.
+/// The world to generate: the chunks of `square`.
 pub(super) struct World<'a> {
     pub(super) generator: &'a str,
     pub(super) seed: u64,
-    pub(super) size: u32,
+    pub(super) square: Square,
     pub(super) threads: u64,
 }
 
@@ -29,9 +25,10 @@ fn config(data: &Path, world: &World) -> String {
     let World {
         generator,
         seed,
+        square,
         threads,
-        ..
     } = *world;
+    let dimension = square.dimension.id();
     let limits = if generator == FALLOW {
         concat!(
             "[plugins.\"fallow:world-gen\"]\nraise-limits = true\n",
@@ -55,6 +52,7 @@ dir = "plugins"
 
 {limits}
 [worlds."orewyn:world"]
+type = "{dimension}"
 generator = "{generator}"
 lighting = "vanilla:lighting"
 storage = "vanilla:anvil"
@@ -68,7 +66,7 @@ spawn = [0.5, 80.0, 0.5]
 
 /// Generates `world` in a new instance in `folder`, which is emptied first.
 pub(super) fn measure(built: &Built, folder: &Path, world: &World) -> Result<Sample> {
-    let World { seed, size, .. } = *world;
+    let World { seed, square, .. } = *world;
     if folder.exists() {
         fs::remove_dir_all(folder)?;
     }
@@ -83,31 +81,16 @@ pub(super) fn measure(built: &Built, folder: &Path, world: &World) -> Result<Sam
         .args(["--config", "orewyn.toml"]);
     let mut instance = Process::start(&mut command, &folder.join("instance.log"))?;
     instance.wait_for("listening")?;
-    // Around the block where four chunks meet, the square that ends one block
-    // short on each side covers `size` chunks in each direction.
-    let radius = size * 8 - 1;
-    let centre = size * 8;
-    let cpu_before = instance.cpu_seconds()?;
-    let started = Instant::now();
-    instance.command(&format!("pregenerate start {radius} {centre} {centre}"))?;
-    let finished = instance.wait_for("Finished pregenerating")?;
-    let seconds = started.elapsed().as_secs_f64();
-    let cpu_seconds = instance.cpu_seconds()? - cpu_before;
-    let peak_mib = instance.peak_mib()?;
-    let chunks = u64::from(size) * u64::from(size);
-    ensure!(
-        finished.contains(&format!("{chunks} of {chunks} chunks")) && !finished.contains("failed"),
-        "not every chunk was generated: {finished}"
-    );
-    let stopping = Instant::now();
-    instance.stop()?;
-    Ok(Sample {
-        seed,
-        chunks,
-        seconds,
-        cpu_seconds,
-        peak_mib,
-        stop_seconds: stopping.elapsed().as_secs_f64(),
+    let (centre, radius, chunks) = (square.centre(), square.radius(), square.chunks());
+    Sample::measure(&mut instance, seed, |instance| {
+        instance.command(&format!("pregenerate start {radius} {centre} {centre}"))?;
+        let finished = instance.wait_for("Finished pregenerating")?;
+        ensure!(
+            finished.contains(&format!("{chunks} of {chunks} chunks"))
+                && !finished.contains("failed"),
+            "not every chunk was generated: {finished}"
+        );
+        Ok(chunks)
     })
 }
 
@@ -115,7 +98,8 @@ pub(super) fn measure(built: &Built, folder: &Path, world: &World) -> Result<Sam
 mod tests {
     use std::path::Path;
 
-    use super::{FALLOW, World, config};
+    use super::super::square::Dimension;
+    use super::{FALLOW, Square, World, config};
 
     /// The instance did not start: a plugin stays off until the config approves what it asks for.
     #[test]
@@ -128,10 +112,15 @@ mod tests {
             &World {
                 generator: FALLOW,
                 seed: 1,
-                size: 2,
+                square: Square {
+                    dimension: Dimension::Nether,
+                    from: 0,
+                    size: 2,
+                },
                 threads: 0,
             },
         );
+        assert!(written.contains("type = \"minecraft:the_nether\""));
         assert!(asked.clone().count() > 0);
         for permission in asked {
             assert!(written.contains(permission), "{permission}");

@@ -1,9 +1,18 @@
 //! The integration tests of the part, linked into one binary.
 
+mod axolotls;
+mod bat;
 mod cats;
+mod fish;
+mod foxes;
+mod golems;
 mod hives;
 mod instance;
+mod iron_golems;
 mod monsters;
+mod mounts;
 mod rules;
 mod strays;
 mod trading;
+mod villagers;
+mod wolves;

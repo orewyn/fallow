@@ -3,15 +3,14 @@
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it. Each function takes one event
 //! of the SDK and adds what vanilla's counters take from it; [`Counter`] holds
-//! what moves and time need. orewyn stores and shows the statistics, so an
-//! instance that uses this turns orewyn's own counting off with
+//! what moves and time need. Orewyn stores and shows the statistics, so an
+//! instance that uses this turns Orewyn's own counting off with
 //! `[plugins] "vanilla:statistics" = false`, or each act counts twice.
 //! [`examples/statistics`](https://github.com/orewyn/fallow/tree/main/examples/statistics)
 //! is a plugin that uses it.
 //!
-//! What the SDK does not tell a plugin is not counted: the
-//! [README](https://github.com/orewyn/fallow/tree/main/plugins/fallow-statistics)
-//! lists it.
+//! The [README](https://github.com/orewyn/fallow/tree/main/plugins/fallow-statistics)
+//! lists which function counts what.
 //!
 //! A statistic that is added shows from the end of the tick: a read in the same
 //! handler still sees the old value.
@@ -32,10 +31,10 @@ mod counter;
 mod travel;
 
 pub use acts::{
-    broke, bucket, consumed, crafted, dropped, ignited, mined, opened, picked_up, placed,
+    broke, crafted, dropped, fell, hit, hurt, interacted, mined, picked_up, quit, used,
 };
 pub use counter::Counter;
-pub use travel::{Move, Surface, opened_counter, travel};
+pub use travel::{Move, Surface, travel};
 
 use orewyn::prelude::*;
 

@@ -1,0 +1,73 @@
+{
+ "without": [
+  "vanilla:crafting"
+ ],
+ "player": {},
+ "blocks": [
+  {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:smithing_table"
+  }
+ ],
+ "steps": [
+  {
+   "do": "give",
+   "item": "minecraft:netherite_upgrade_smithing_template"
+  },
+  {
+   "do": "give",
+   "item": "minecraft:diamond_sword[damage=10]"
+  },
+  {
+   "do": "give",
+   "item": "minecraft:netherite_ingot"
+  },
+  {
+   "do": "interact",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "do": "click",
+   "slot": 31
+  },
+  {
+   "do": "click",
+   "slot": 0
+  },
+  {
+   "do": "click",
+   "slot": 32
+  },
+  {
+   "do": "click",
+   "slot": 1
+  },
+  {
+   "do": "click",
+   "slot": 33
+  },
+  {
+   "do": "click",
+   "slot": 2
+  },
+  {
+   "do": "click",
+   "slot": 3
+  },
+  {
+   "do": "click",
+   "slot": 4
+  },
+  {
+   "do": "close"
+  }
+ ]
+}

@@ -6,6 +6,7 @@ use std::thread;
 use anyhow::{Context, Result, bail, ensure};
 
 use super::FALLOW;
+use super::square::{Dimension, Square};
 
 /// A server to time.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,9 +38,9 @@ impl Server {
 pub(super) struct Options {
     /// The servers, in the order in which they are timed.
     pub(super) servers: Vec<Server>,
-    /// The generator of fallow's world.
+    /// The generator of Fallow's world.
     pub(super) generator: String,
-    /// Another orewyn checkout to take the instance from.
+    /// Another Orewyn checkout to take the instance from.
     pub(super) orewyn: Option<PathBuf>,
     /// The first seed; the others follow it.
     pub(super) first_seed: u64,
@@ -47,11 +48,15 @@ pub(super) struct Options {
     pub(super) seeds: u64,
     /// The side of the square of chunks of each world.
     pub(super) size: u32,
+    /// The dimension of each world.
+    dimension: Dimension,
+    /// The chunk in x and z where the square starts.
+    from: u32,
     /// `tick.generation-threads` of the instance; 0 is its default.
     pub(super) threads: u64,
     /// The chunk worker threads of Paper.
     pub(super) java_workers: u64,
-    /// Whether fallow's blocks and biomes are compared with the Java servers'.
+    /// Whether Fallow's blocks and biomes are compared with the Java servers'.
     pub(super) parity: bool,
     accept_eula: bool,
 }
@@ -66,6 +71,8 @@ impl Options {
             first_seed: 1,
             seeds: 50,
             size: 32,
+            dimension: Dimension::default(),
+            from: 0,
             threads: 0,
             java_workers: cores,
             parity: false,
@@ -104,9 +111,20 @@ impl Options {
             "--first-seed" => self.first_seed = number()?,
             "--seeds" => self.seeds = number()?,
             "--size" => self.size = u32::try_from(number()?)?,
+            "--dimension" => self.dimension = Dimension::parse(value)?,
+            "--from" => self.from = u32::try_from(number()?)?,
             _ => bail!("unknown option {flag}"),
         }
         Ok(())
+    }
+
+    /// The chunks that each world has generated.
+    pub(super) fn square(&self) -> Square {
+        Square {
+            dimension: self.dimension,
+            from: self.from,
+            size: self.size,
+        }
     }
 
     fn check(&self) -> Result<()> {
@@ -117,6 +135,11 @@ impl Options {
             "--size is an even number of chunks"
         );
         ensure!(self.seeds > 0, "--seeds is at least 1");
+        // Pumpkin's config turns its Nether and End off, and only the overworld was run.
+        ensure!(
+            self.dimension == Dimension::Overworld || !self.servers.contains(&Server::Pumpkin),
+            "pumpkin is compared in the overworld alone"
+        );
         let java = |s: &Server| matches!(s, Server::Vanilla | Server::Paper);
         ensure!(
             !self.servers.iter().any(java) || self.accept_eula,
@@ -125,7 +148,7 @@ impl Options {
         );
         ensure!(
             !self.parity || (self.servers.len() > 1 && self.servers.contains(&Server::Fallow)),
-            "--parity compares fallow with other servers: --server fallow,vanilla"
+            "--parity compares Fallow with other servers: --server fallow,vanilla"
         );
         Ok(())
     }
@@ -151,5 +174,8 @@ mod tests {
         assert!(parse("--server paper --parity --accept-eula").is_none());
         assert!(parse("--seeds 5 --size 64").is_some());
         assert!(parse("--size 3").is_none());
+        assert!(parse("--dimension nether --from 128").is_some());
+        assert!(parse("--dimension sky").is_none());
+        assert!(parse("--server fallow,pumpkin --dimension end").is_none());
     }
 }

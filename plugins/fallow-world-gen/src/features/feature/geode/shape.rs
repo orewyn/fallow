@@ -1,6 +1,7 @@
 //! The points that shape a geode, and the layers they make.
 
 use super::Geode;
+use crate::features::Dir;
 use crate::features::feature::Ctx;
 use crate::features::registry::flag;
 use crate::math::Float as _;
@@ -139,8 +140,12 @@ impl Geode {
             crack += pull(pos, point, self.crack_offset) + jitter;
         }
         if shape.has_crack && crack >= shape.crack_threshold {
-            // ponytail: fluids next to the crack get no tick. Upgrade path: scheduled ticks.
             self.safe_set(ctx, pos, 0);
+            // Vanilla schedules a tick of each fluid beside the crack.
+            for dir in Dir::ALL {
+                let [x, y, z] = dir.from(pos);
+                ctx.region.mark_fluid(x, y, z);
+            }
         } else if density >= inner {
             self.inner_cell(ctx, pos, crystals);
         } else {

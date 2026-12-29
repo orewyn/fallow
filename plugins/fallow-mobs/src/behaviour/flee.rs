@@ -6,7 +6,7 @@
 
 use alloc::vec::Vec;
 
-use orewyn::mobs::block_of;
+use super::block_of;
 use orewyn::mobs::goals::{Flag, Flags, Goal};
 
 use super::{Body, Wanted};
@@ -21,14 +21,25 @@ const HEIGHT: f64 = 3.0;
 const RADIUS: [i32; 2] = [16, 7];
 const TRIES: usize = 10;
 
+/// What a [`Flee`] runs from.
+#[derive(Clone, Copy)]
+enum Source {
+    /// Any player that frightens.
+    Players,
+    /// The danger that a wild one senses.
+    Danger,
+    /// The mobs that its kind shuns.
+    Shunned,
+}
+
 pub(super) struct Flee {
     /// The blocks within which a player frightens.
     range: f64,
     /// The speed modifiers with a player farther than [`CLOSE`] and nearer.
     speeds: [f32; 2],
     from: [f64; 3],
-    /// It runs from the mobs that its kind shuns, and not from players.
-    shuns: bool,
+    /// What it runs from.
+    source: Source,
 }
 
 impl Flee {
@@ -37,14 +48,22 @@ impl Flee {
             range,
             speeds,
             from: [0.0; 3],
-            shuns: false,
+            source: Source::Players,
+        }
+    }
+
+    /// Runs from what its [`Woods`](super::wild::Woods) say is a danger.
+    pub(super) const fn from_danger(speeds: [f32; 2]) -> Self {
+        Self {
+            source: Source::Danger,
+            ..Self::new(0.0, speeds)
         }
     }
 
     /// Running at `speed` from the mobs that its kind shuns.
     pub(super) const fn feared(speed: f32) -> Self {
         let mut flee = Self::new(SHUNNED, [speed; 2]);
-        flee.shuns = true;
+        flee.source = Source::Shunned;
         flee
     }
 }
@@ -57,14 +76,17 @@ impl Goal<Body> for Flee {
     fn can_use(&mut self, body: &mut Body) -> bool {
         let y = body.feet[1];
         let level = |at: [f64; 3]| (at[1] - y).abs() <= HEIGHT;
-        let near = if self.shuns {
-            let close = |at: [f64; 3]| body.distance_sq(at) <= self.range * self.range;
-            let shunned = body.feared.iter().copied();
-            let shunned = shunned.filter(|&at| close(at) && level(at));
-            shunned.min_by(|&a, &b| body.distance_sq(a).total_cmp(&body.distance_sq(b)))
-        } else {
-            body.nearest(self.range, |p| !body.tamed && !p.harmless && level(p.feet))
-                .map(|p| p.feet)
+        let near = match self.source {
+            Source::Danger => body.woods.danger,
+            Source::Shunned => {
+                let close = |at: [f64; 3]| body.distance_sq(at) <= self.range * self.range;
+                let shunned = body.feared.iter().copied();
+                let shunned = shunned.filter(|&at| close(at) && level(at));
+                shunned.min_by(|&a, &b| body.distance_sq(a).total_cmp(&body.distance_sq(b)))
+            }
+            Source::Players => body
+                .nearest(self.range, |p| !body.tamed && !p.harmless && level(p.feet))
+                .map(|p| p.feet),
         };
         near.map(|at| self.from = at).is_some()
     }

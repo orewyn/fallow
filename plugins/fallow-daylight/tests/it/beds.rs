@@ -77,3 +77,36 @@ fn a_charged_anchor_outside_the_nether_explodes() {
             );
         });
 }
+
+#[test]
+fn a_monster_near_the_bed_keeps_a_player_awake() {
+    let night = bedroom()
+        .console(2, "time set night")
+        .console(3, "summon zombie 8 64 0 {NoAI:1b}");
+    click_bed(night, 8)
+        .at(60, "alice", Action::Command("time query daytime".into()))
+        .steps(64)
+        .assert(|view| {
+            assert!(
+                heard(view, "block.minecraft.bed.not_safe"),
+                "{:?}",
+                said(view)
+            );
+            let t = times(view);
+            assert!(t[0] >= 13_000, "still night: {t:?}");
+        });
+}
+
+#[test]
+fn a_monster_far_above_the_bed_does_not() {
+    let night = bedroom()
+        .console(2, "time set night")
+        .console(3, "summon zombie 3 72 0 {NoAI:1b,NoGravity:1b}");
+    click_bed(night, 8).steps(16).assert(|view| {
+        assert!(
+            !heard(view, "block.minecraft.bed.not_safe"),
+            "{:?}",
+            said(view)
+        );
+    });
+}

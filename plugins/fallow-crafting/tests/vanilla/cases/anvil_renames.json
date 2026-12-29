@@ -1,0 +1,62 @@
+{
+ "without": [
+  "vanilla:crafting"
+ ],
+ "player": {
+  "levels": 30
+ },
+ "ignore": [
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "blocks": [
+  {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:anvil"
+  }
+ ],
+ "steps": [
+  {
+   "do": "give",
+   "item": "minecraft:diamond_sword"
+  },
+  {
+   "do": "interact",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "do": "click",
+   "slot": 30
+  },
+  {
+   "do": "click",
+   "slot": 0
+  },
+  {
+   "do": "type",
+   "text": "Sting"
+  },
+  {
+   "do": "click",
+   "slot": 2
+  },
+  {
+   "do": "click",
+   "slot": 3
+  },
+  {
+   "do": "close"
+  }
+ ]
+}

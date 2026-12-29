@@ -6,7 +6,6 @@ use alloc::string::ToString as _;
 
 use fallow_world_gen::features::{State, flag};
 use orewyn::chunks::behaviour::{BlockView, Pos, Side};
-use orewyn::chunks::game_rules::FIRE_SPREAD_RADIUS_AROUND_PLAYER;
 use orewyn::chunks::ticks::{Cause, Change, Reaction, TickPriority, TickRandom};
 
 use crate::fire::Burning;
@@ -28,13 +27,6 @@ impl BlockView for Pending<'_> {
     }
 }
 
-/// Whether `fire_spread_radius_around_player` stops fire: no flame ages, burns or catches.
-// ponytail: only 0 is applied; a positive radius burns wherever blocks tick. Upgrade path: the
-// view says how near the nearest player is.
-pub(crate) fn fire_is_off(w: &World<'_>) -> bool {
-    w.view.game_rules().int(FIRE_SPREAD_RADIUS_AROUND_PLAYER) == 0
-}
-
 /// Whether rain falls on a block or beside it.
 fn near_rain(w: &World<'_>, pos: Pos) -> bool {
     let beside = [Side::West, Side::East, Side::North, Side::South];
@@ -53,7 +45,7 @@ pub(crate) fn tick(
         ticks: vec![(pos, delay(random.next_below(10)), TickPriority::Normal)],
         ..Reaction::default()
     };
-    if fire_is_off(w) {
+    if !burning.spreads {
         return reaction;
     }
     let below = w.get(Side::Down.from(pos));

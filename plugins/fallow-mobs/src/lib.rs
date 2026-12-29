@@ -22,17 +22,25 @@ mod plugin;
 orewyn::export!(
     plugin::Mobs,
     plugin::Armadillo,
+    plugin::Axolotl,
     plugin::Bat,
     plugin::Bee,
     plugin::Cat,
     plugin::Chicken,
     plugin::Cod,
+    plugin::CopperGolem,
     plugin::Cow,
-    plugin::Creeper,
+    plugin::Fox,
+    plugin::Donkey,
     plugin::GlowSquid,
     plugin::Goat,
+    plugin::Horse,
+    plugin::Creeper,
+    plugin::Husk,
+    plugin::IronGolem,
     plugin::MagmaCube,
     plugin::Mooshroom,
+    plugin::Mule,
     plugin::Ocelot,
     plugin::Pig,
     plugin::PolarBear,
@@ -41,6 +49,8 @@ orewyn::export!(
     plugin::Salmon,
     plugin::Sheep,
     plugin::Slime,
+    plugin::Sniffer,
+    plugin::SnowGolem,
     plugin::Squid,
     plugin::TropicalFish,
     plugin::Villager,
@@ -49,28 +59,41 @@ orewyn::export!(
 );
 
 mod animals;
+pub mod axolotls;
 mod behaviour;
+mod burrow;
 mod foods;
+mod golems;
 pub mod hives;
+mod kin;
 mod kinds;
 mod monsters;
+mod porters;
 mod rules;
 mod spawns;
 mod strays;
 mod trade;
+mod village;
 
 pub use animals::{
-    ARMADILLO, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP,
-    WOLF,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
+    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
 };
 pub use behaviour::{
-    Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, SquidMind, Tames,
-    call_packs, morning_gifts,
+    Activity, Amphibian, AmphibianMind, Animal, Bed, Clash, CubeMind, DYES, DoorMove, Fights,
+    FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Mind, Notes, Schools, Sentry, SentryMind,
+    Sights, SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives, bites_with_effects,
+    call_packs, morning_gifts, settle_mounts, take_sides,
 };
+pub use burrow::{Egg, Eggs, scent};
 pub use foods::Foods;
+pub use golems::{IRON_GOLEM, SNOW_GOLEM};
+pub use kin::Kin;
 pub use kinds::{KINDS, Kind, mob_types};
-pub use monsters::{CREEPER, ZOMBIE};
+pub use monsters::{CREEPER, HUSK, ZOMBIE};
+pub use porters::{Order, Porters};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};
+pub use village::Village;

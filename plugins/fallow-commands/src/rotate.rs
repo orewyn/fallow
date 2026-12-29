@@ -17,7 +17,7 @@ pub enum Turn<'a> {
     Facing(Vec3),
     /// Towards an entity: its eyes when `eyes`, else its feet.
     // ponytail: only a standing player has eyes here; read the eye height once the SDK has it
-    // (orewyn#2102).
+    // (Orewyn#2102).
     FacingEntity(&'a Entity, bool),
 }
 
@@ -57,7 +57,7 @@ pub fn rotate(ctx: &mut Ctx, target: &Entity, turn: Turn<'_>) -> Result<Text, Er
     };
     match target.player {
         Some(player) => ctx.teleport(player, target.position, look)?,
-        None => ctx.turn_any(&target.uuid, look)?,
+        None => ctx.turn_any(target.uuid, look)?,
     }
     let name = called(ctx, target)?;
     Ok(text!("Rotated {name}"))

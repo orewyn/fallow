@@ -34,12 +34,12 @@ impl Timed {
                 let world = World {
                     generator: &options.generator,
                     seed,
-                    size: options.size,
+                    square: options.square(),
                     threads: options.threads,
                 };
                 instance::measure(built, folder, &world)
             }
-            Run::Rival(rival) => rival.measure(folder, seed, options.size),
+            Run::Rival(rival) => rival.measure(folder, seed, options.square()),
         }
         .with_context(|| format!("seed {seed}, log in {}", folder.display()))
     }
@@ -65,8 +65,7 @@ pub(super) fn prepare(root: &Path, options: &Options) -> Result<(Vec<Timed>, Pat
                 rival(&folder, options, server, &sdk)?
             }
         };
-        let size = options.size;
-        let results = folder.join(format!("{name}-{size}x{size}.jsonl"));
+        let results = folder.join(format!("{name}-{}.jsonl", options.square().name()));
         let samples = report::read(&results)?;
         Ok(Timed {
             server,

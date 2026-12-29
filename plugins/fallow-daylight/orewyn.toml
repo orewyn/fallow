@@ -12,6 +12,7 @@ request = [
     "host:blocks/write",
     "host:clients/read",
     "host:display/write",
+    "host:entities/read",
     "host:inventory/write",
     "host:log/write",
     "host:players/change",
