@@ -13,6 +13,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -70,6 +71,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -115,9 +117,11 @@ request = [
     "host:worlds/read",
 ]
 
-# What it needs only to run the hives, when its config says `hives = true`.
+# The players, by whose UUID a fox knows whom it trusts.
 [plugin.queries.players]
-read = ["host:player/position"]
+read = ["host:player/profile", "host:player/position"]
+
+# What it needs only to run the hives, when its config says `hives = true`.
 
 [plugin.events."orewyn:world/chunk-loaded"]
 
@@ -125,6 +129,8 @@ read = ["host:player/position"]
 [plugin.blocks]
 "minecraft:bee_nest" = ["placing", "random-tick", "use", "dispense"]
 "minecraft:beehive" = ["placing", "random-tick", "use", "dispense"]
+# A rung bell, which villagers hear.
+"minecraft:bell" = ["use"]
 
 [plugin.events."orewyn:player/wake"]
 react = true
@@ -135,12 +141,20 @@ react = true
 [plugin.events."orewyn:world/entity-death"]
 react = true
 
+# Whom the owners of pets hit, and the swings between players.
+[plugin.events."orewyn:player/attack"]
+react = true
+
+# A villager that dies leaves its bed free.
+# The golems of a village take offence at a player who hits a villager.
+
 [[plugin]]
 id = "fallow:mobs/armadillo"
 version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -192,6 +206,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -243,6 +258,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -294,6 +310,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -345,6 +362,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -396,6 +414,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -447,6 +466,59 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/copper_golem"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -498,6 +570,59 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/donkey"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -549,6 +674,59 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/fox"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -600,6 +778,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -651,6 +830,163 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/horse"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/husk"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/iron_golem"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -702,6 +1038,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -753,6 +1090,59 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/mule"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -804,6 +1194,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -855,6 +1246,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -906,6 +1298,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -957,6 +1350,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1008,6 +1402,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1059,6 +1454,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1110,6 +1506,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1161,6 +1558,111 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/sniffer"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/snow_golem"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1212,6 +1714,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1263,6 +1766,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1316,6 +1820,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1380,6 +1885,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1431,6 +1937,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1482,6 +1989,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1642,6 +2150,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1707,6 +2216,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1806,6 +2316,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -1973,6 +2484,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2048,6 +2560,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2102,6 +2615,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2212,6 +2726,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2277,6 +2792,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2358,6 +2874,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2429,6 +2946,7 @@ version = "0.1.0"
 # Claim the containers, and say why a call failed.
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2529,6 +3047,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2585,6 +3104,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2642,6 +3162,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2701,6 +3222,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2752,6 +3274,59 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/advancement"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2806,6 +3381,7 @@ react = true
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2863,6 +3439,7 @@ react = true
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2914,6 +3491,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -2965,6 +3543,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3016,6 +3595,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3067,6 +3647,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3118,6 +3699,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3169,6 +3751,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3220,6 +3803,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3271,6 +3855,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3322,6 +3907,59 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/data"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3373,6 +4011,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3424,6 +4063,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3475,6 +4115,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3526,6 +4167,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3577,6 +4219,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3628,6 +4271,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3679,6 +4323,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3730,6 +4375,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3781,6 +4427,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3832,6 +4479,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3883,6 +4531,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3934,6 +4583,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -3991,6 +4641,7 @@ react = true
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4042,6 +4693,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4093,6 +4745,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4144,6 +4797,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4195,6 +4849,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4246,6 +4901,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4297,6 +4953,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4348,6 +5005,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4399,6 +5057,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4450,6 +5109,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4501,6 +5161,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4552,6 +5213,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4603,6 +5265,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4654,6 +5317,59 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:commands/ride"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4705,6 +5421,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4756,6 +5473,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",
@@ -4812,6 +5530,7 @@ hard-deadline-ms = 1000
 
 [plugin.permissions]
 request = [
+    "host:advancements/read",
     "host:advancements/write",
     "host:blocks/behaviour",
     "host:blocks/read",

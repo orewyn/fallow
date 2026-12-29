@@ -18,7 +18,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 |---|---|
 | [World generation](docs/design/plugins.md#the-generator) | The vanilla overworld, Nether and End |
 | [Growth](plugins/fallow-growth), [fire](plugins/fallow-fire), [copper](plugins/fallow-copper) | Crops, trees, decay, spreading fire and copper ageing |
-| [Mobs](plugins/fallow-mobs) | Zombies and creepers that hunt players, slimes and magma cubes, animals, fish and squid that appear, axolotls that hunt and play dead, wander, follow food and swim, bees that fill hives, hives that give honey, bats that hang in caves, polar bears that guard their cubs, cats and ocelots that fish wins over, and villagers that trade |
+| [Mobs](plugins/fallow-mobs) | Zombies, husks and creepers that hunt players, slimes and magma cubes, animals, fish and squid that appear, axolotls that hunt and play dead, wander, follow food and swim, fish that school and pufferfish that puff up, bees that fill hives, hives that give honey, bats that hang in caves, polar bears that guard their cubs, cats and ocelots that fish wins over, foxes that sleep, hunt and carry what they find, sniffers that dig up ancient seeds, horses, donkeys and mules that are tamed by riding, copper golems that sort items, iron golems that defend villagers, snow golems that throw snowballs, and villagers that sleep, meet at the bell, hide from zombies and trade |
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, eyes of ender and the exits of end gateways |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
 | [Advancements](plugins/fallow-advancements) | The vanilla advancements and their rewards |

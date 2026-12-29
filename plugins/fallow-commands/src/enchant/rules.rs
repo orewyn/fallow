@@ -19,7 +19,6 @@ pub(super) struct Enchantment {
     id: String,
     pub(super) rules: Rules,
     enchantments: Tags,
-    items: Tags,
 }
 
 /// The rules of the enchantment `id`.
@@ -49,14 +48,10 @@ impl Enchantment {
         let mut enchantments = Tags::default();
         let named: Vec<_> = rules.exclusive_set.iter().collect();
         fill(&mut enchantments, "enchantment", &named)?;
-        let mut items = Tags::default();
-        let named: Vec<_> = rules.supported_items.iter().collect();
-        fill(&mut items, "item", &named)?;
         Ok(Self {
             id: id.into(),
             rules,
             enchantments,
-            items,
         })
     }
 
@@ -72,11 +67,9 @@ impl Enchantment {
     }
 
     /// Whether the item can have the enchantment beside those that it has.
-    fn fits(&self, item: &str, has: &BTreeMap<String, Tag>) -> Result<bool, Error> {
-        if !self
-            .items
-            .any_holds(self.rules.supported_items.iter(), item)
-        {
+    fn fits(&self, ctx: &mut Ctx, item: &str, has: &BTreeMap<String, Tag>) -> Result<bool, Error> {
+        let supported = &self.rules.supported_items;
+        if !supported.holds_as(item, |tag| ctx.item_tagged(item, tag))? {
             return Ok(false);
         }
         for other in has.keys() {
@@ -99,12 +92,17 @@ impl Enchantment {
     }
 
     /// The item with the enchantment at `level`, or `None` when it cannot have it.
-    pub(super) fn put_on(&self, item: &Stack, level: u32) -> Result<Option<Stack>, Error> {
+    pub(super) fn put_on(
+        &self,
+        ctx: &mut Ctx,
+        item: &Stack,
+        level: u32,
+    ) -> Result<Option<Stack>, Error> {
         let mut has = match item.get(ENCHANTMENTS) {
             Some(Tag::Compound(has)) => has.clone(),
             _ => BTreeMap::new(),
         };
-        if !self.fits(item.id(), &has)? {
+        if !self.fits(ctx, item.id(), &has)? {
             return Ok(None);
         }
         if level == 0 {

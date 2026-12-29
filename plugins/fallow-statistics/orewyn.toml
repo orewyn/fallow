@@ -11,6 +11,7 @@ request = [
     "host:clients/read",
     "host:players/read",
     "host:progress/write",
+    "host:registry/read",
     "host:worlds/read",
 ]
 

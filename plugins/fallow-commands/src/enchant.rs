@@ -133,7 +133,7 @@ impl EnchantJob {
         let Some(item) = holder.get(MAIN_HAND) else {
             return Ok(Err(Refused::Itemless(holder.name())));
         };
-        let Some(item) = self.enchantment.put_on(&item, self.request.level)? else {
+        let Some(item) = self.enchantment.put_on(ctx, &item, self.request.level)? else {
             let id = item.id();
             let named = item.name_text().unwrap_or_else(|| id.into());
             return Ok(Err(Refused::Incompatible(named)));

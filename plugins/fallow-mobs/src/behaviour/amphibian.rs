@@ -5,6 +5,7 @@
 //! prey. Upgrade paths: the sight of mobs as a sense, and vanilla's swimming by the tick.
 
 use alloc::boxed::Box;
+use alloc::string::ToString;
 use alloc::sync::Arc;
 use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
@@ -112,8 +113,14 @@ impl AmphibianMind {
     #[must_use]
     pub fn new(kind: Amphibian, seed: u64) -> Self {
         let mut goals: GoalSelector<Body, dyn Goal<Body> + Send> = GoalSelector::default();
-        goals.add_boxed(3, Box::new(Breed::new(IDLE)));
-        goals.add_boxed(4, Box::new(Tempt::new(kind.food, FOLLOW)));
+        goals.add_boxed(3, Box::new(Breed::new(IDLE, false)));
+        goals.add_boxed(
+            4,
+            Box::new(Tempt::new(
+                kind.food.iter().map(ToString::to_string).collect(),
+                FOLLOW,
+            )),
+        );
         goals.add_boxed(6, Box::new(FollowParent::new(KEEP_UP)));
         goals.add_boxed(8, Box::new(Stroll::every(IDLE, SWIM)));
         Self {

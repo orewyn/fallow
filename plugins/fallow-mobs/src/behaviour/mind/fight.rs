@@ -1,6 +1,8 @@
 //! Whom one animal goes for, and how it shows that.
 
-use orewyn::chunks::mobs::{MobLooks, MobSenses, MobTarget};
+use alloc::vec::Vec;
+
+use orewyn::chunks::mobs::{MobAttack, MobHit, MobLooks, MobSenses, MobTarget};
 
 use super::super::guard::Watch;
 use super::Mind;
@@ -17,6 +19,13 @@ impl Mind {
         let angry = self.grudge.as_mut().filter(|_| !calm);
         let angry = angry.map_or(MobTarget::Keep, |g| g.tick(senses, random));
         let watched = self.guard.as_mut().and_then(|g| g.tick(senses));
+        // One that hunts goes for its prey, and lets go of it when it stops.
+        if let Some(prey) = self.body.woods.hunting {
+            return MobTarget::Entity(prey);
+        }
+        if self.wild.is_some() && senses.target.is_some() {
+            return MobTarget::Nobody;
+        }
         match (angry, watched) {
             (MobTarget::Entity(_), _) | (_, None) => angry,
             (_, Some(id)) => MobTarget::Entity(id),
@@ -31,5 +40,25 @@ impl Mind {
         }
         self.standing = Some(rears);
         MobLooks::default().flag("standing", rears)
+    }
+
+    /// Its bite, or the harder or softer one of a pounce.
+    pub(super) fn attack(&self, bites: bool) -> Option<MobAttack> {
+        let pounce = self.body.woods.bite.map(|damage| {
+            MobAttack::Hit(MobHit {
+                damage,
+                effects: Vec::new(),
+            })
+        });
+        pounce.or_else(|| bites.then_some(MobAttack::Bite))
+    }
+
+    /// Lies down to sleep or gets up when its goals say so.
+    pub(super) fn doze(&mut self, looks: MobLooks) -> MobLooks {
+        if self.dozing == self.body.woods.asleep {
+            return looks;
+        }
+        self.dozing = self.body.woods.asleep;
+        looks.flag("sleeping", self.dozing)
     }
 }

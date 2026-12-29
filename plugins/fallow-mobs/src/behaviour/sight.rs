@@ -9,7 +9,8 @@ use alloc::vec::Vec;
 
 use alloc::collections::BTreeMap;
 
-use orewyn::chunks::mobs::{MobBatch, MobNear, MobSense, MobSenses};
+use super::block_of;
+use orewyn::chunks::mobs::{MobBatch, MobNear, MobSense, MobSenses, MobWorld};
 use orewyn::rays::{Blocks, Ray, RayHit, Shape};
 
 use super::body::distance_sq;
@@ -59,7 +60,7 @@ impl Sights {
                 continue;
             }
             for (other, eyes) in
-                kind_of(&mob.kind).map_or_else(Vec::new, |kind| wanted(batch, mob, kind))
+                kind_of(&mob.kind).map_or_else(Vec::new, |kind| wanted(batch, mob, &kind))
             {
                 let senses = batch.senses(mob);
                 let [x, y, z] = senses.feet;
@@ -85,8 +86,8 @@ impl Sights {
 }
 
 /// Those that the mob could go for, each marked, with the height of its eyes.
-fn wanted(batch: &MobBatch, mob: &MobSense, kind: Kind) -> Vec<(MobNear, f64)> {
-    let (range, hunts): (f64, &[&str]) = match kind {
+fn wanted(batch: &MobBatch, mob: &MobSense, kind: &Kind) -> Vec<(MobNear, f64)> {
+    let (range, hunts): (f64, &[&str]) = match *kind {
         Kind::Cube { .. } => (CUBE.follow_range, &[]),
         Kind::Walks(animal) => match (animal.hostile, animal.guards) {
             (Some(hostile), _) => (hostile.monster.follow_range, &[]),
@@ -133,4 +134,25 @@ pub(super) fn remembered(senses: &MobSenses<'_>, at: [f64; 3], left: u32) -> Opt
     } else {
         left.checked_sub(1)
     }
+}
+
+/// The blocks between two looks along a line of sight.
+const SIGHT_STEP: f64 = 0.5;
+
+/// Whether no solid block is between `from` and `to`.
+///
+/// `ponytail:` a block is solid as a whole, so it sees past no slab or fence. Upgrade path:
+/// the traced rays of `Sights`, for golems too.
+pub(super) fn sees(world: &dyn MobWorld, from: [f64; 3], to: [f64; 3]) -> bool {
+    let long = libm::sqrt(distance_sq(from, to));
+    let mut walked = SIGHT_STEP;
+    while walked < long {
+        let part = walked / long;
+        let at = [0, 1, 2].map(|i| from[i] + (to[i] - from[i]) * part);
+        if world.solid(block_of(at)) {
+            return false;
+        }
+        walked += SIGHT_STEP;
+    }
+    true
 }

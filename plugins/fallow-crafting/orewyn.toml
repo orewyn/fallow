@@ -12,6 +12,7 @@ request = [
     "host:log/write",
     "host:recipes/read",
     "host:recipes/write",
+    "host:registry/read",
     "host:vanilla-data/read",
 ]
 

@@ -200,3 +200,33 @@ fn a_polar_bear_without_a_cub_leaves_a_player_alone() {
         );
     });
 }
+
+#[test]
+fn a_sniffer_digs_up_a_seed() {
+    watched()
+        .console(1, "fill -8 63 -8 24 63 8 minecraft:dirt")
+        .console(2, "summon minecraft:sniffer 12.5 64 0.5")
+        .steps(900)
+        .assert(|view| {
+            let seen = view.entities("alice");
+            let dropped = seen.iter().any(|s| s.kind == "item");
+            assert!(dropped, "{seen:?}");
+        });
+}
+
+#[test]
+fn two_sniffers_fed_torchflower_seeds_give_one_egg() {
+    watched()
+        .console(1, "gamemode survival alice")
+        .console(1, "give alice minecraft:torchflower_seeds 2")
+        .console(2, "summon minecraft:sniffer 2.5 64 0.5")
+        .at(5, "alice", Action::UseEntity("sniffer".into()))
+        // The second appears nearer to alice than the first.
+        .console(6, "summon minecraft:sniffer 0.5 64 1.5")
+        .at(10, "alice", Action::UseEntity("sniffer".into()))
+        .steps(400)
+        .assert(|view| {
+            let seen = view.entities("alice");
+            assert!(seen.iter().any(|s| s.kind == "item"), "{seen:?}");
+        });
+}

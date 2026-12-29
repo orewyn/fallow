@@ -4,7 +4,7 @@
 
 mod plugin;
 
-use fallow_fishing::{Line, Sign, Spot, Surroundings, is_open_water, velocity};
+use fallow_fishing::{Line, Sign, Spot, Surroundings, counts_as_fish, is_open_water, velocity};
 use orewyn::random::Random;
 
 const POOL: Surroundings = Surroundings {
@@ -85,4 +85,12 @@ fn a_block_is_told_by_its_name() {
 fn a_catch_flies_towards_its_player_and_up() {
     let [x, y, z] = velocity([4.0, 63.0, 0.0], [0.0, 63.0, 0.0]);
     assert!((x + 0.4).abs() < 1e-9 && (y - 0.16).abs() < 1e-9 && z.abs() < 1e-9);
+}
+
+#[test]
+fn a_catch_is_a_fish_when_the_merged_tag_holds_it() {
+    let packs =
+        |item: &str, tag: &str| Ok::<_, ()>(tag == "minecraft:fishes" && item == "pack:eel");
+    assert_eq!(counts_as_fish("pack:eel", packs), Ok(true));
+    assert_eq!(counts_as_fish("minecraft:stick", packs), Ok(false));
 }
