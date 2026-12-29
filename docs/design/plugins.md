@@ -9,7 +9,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow` | all of the below | Every part in one package | |
 | `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, and `fallow:mobs/<name>` for each mob | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
-| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
+| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, chorus, dripstone and amethyst growing, coral dying, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
 | `fallow-sculk` | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
@@ -36,7 +36,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces Orewyn's rule for those blocks with no `[plugins]` key; Orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
 
-[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does.
+[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does. [`examples/greenhouse`](../../examples/greenhouse) is a plugin of another author made from its library.
 
 [`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what Orewyn still does.
 
