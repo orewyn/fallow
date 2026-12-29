@@ -2920,11 +2920,16 @@ request = [
     "host:worlds/read",
 ]
 
-# Where each player stands, to throw from there and to tell who is near.
+# Where each player stands and who it is, to throw from there, to tell who is near and to
+# move a traveller.
 [plugin.queries.players]
-read = ["host:player/position"]
+read = ["host:player/position", "host:player/profile"]
 
 [plugin.events."orewyn:player/use-item"]
+react = true
+
+# A player in a portal travels.
+[plugin.events."orewyn:player/portal"]
 react = true
 
 # Fire that lights a frame, a portal that stands only in a whole one, and the frames of an

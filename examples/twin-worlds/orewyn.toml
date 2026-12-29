@@ -1,0 +1,11 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:twin-worlds"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:worlds/read"]
+
+[plugin.events."orewyn:player/portal"]
+decide = { to = ["set"] }

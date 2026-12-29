@@ -143,7 +143,8 @@
         { "title": "End portal frames and eyes of ender", "status": "built" },
         { "title": "Thrown eyes find strongholds", "status": "built" },
         { "title": "End gateway exits", "status": "built" },
-        { "title": "Building the partner portal from the plugin", "status": "open" }
+        { "title": "Building the partner portal from the plugin", "status": "built" },
+        { "title": "Entities through Nether and end portals", "status": "open" }
       ]
     },
     {

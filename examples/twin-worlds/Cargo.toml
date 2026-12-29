@@ -1,0 +1,19 @@
+[package]
+name = "fallow-example-twin-worlds"
+description = "An example plugin that links the portals of an overworld, a Nether and an End."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# A plugin is a WebAssembly component (cdylib); the rlib lets `cargo test` link it.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+orewyn = { workspace = true, features = ["world-plugin"] }
+
+[lints]
+workspace = true
