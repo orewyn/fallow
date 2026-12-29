@@ -5,7 +5,6 @@ use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::{Cause, Reaction};
 
 use super::{Cx, Dice, Growth, off};
-use fallow_world_gen::features::flag;
 
 /// Whether light reaches the top of a block of `state` under `above`.
 fn lit_from(cx: Cx<'_>, state: u32, above: u32) -> bool {
@@ -42,7 +41,7 @@ impl Growth for Grass {
         for _ in 0..4 {
             let to = off(cx.pos, dice.around(1), dice.around(2) - 1, dice.around(1));
             let above = cx.at(Side::Up.from(to));
-            let water = cx.w.flag(above, flag::FLUID) && !cx.w.flag(above, flag::LAVA);
+            let water = cx.w.holds_fluid(above, "water");
             if cx.w.name(cx.at(to)) == base && stays(cx, fresh, to) && !water {
                 let grass = cx.set_flag(fresh, "snowy", cx.w.tagged(above, "snow"));
                 out.changes

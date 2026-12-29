@@ -10,8 +10,6 @@ const BREWING: &str = "data/minecraft/recipe/brewing";
 const RECIPES: &str = "data/minecraft/recipe";
 /// Where the enchantments are.
 const ENCHANTMENTS: &str = "data/minecraft/enchantment";
-/// Where every tag is, by registry.
-const TAGS: &str = "data/minecraft/tags";
 /// Where the default components of every item are.
 const ITEMS: &str = "reports/items";
 /// Where the component types are listed.
@@ -19,12 +17,6 @@ const REGISTRIES: &str = "reports/registries.json";
 
 fn bad(name: &str, why: &fallow_crafting::Error) -> Error {
     Error::from(alloc::format!("{name}: {why}"))
-}
-
-/// The file of the tag `tag`, with its `#`, of `registry`.
-fn tag_file(registry: &str, tag: &str) -> Result<Vec<u8>, Error> {
-    let name = tag.trim_start_matches("#minecraft:");
-    vanilla_data::read(&alloc::format!("{TAGS}/{registry}/{name}.json"))
 }
 
 /// The members of the tag `tag`, with its `#`, of the items, as the data packs merged them.
@@ -89,13 +81,10 @@ fn tags(ctx: &mut Ctx, table: &mut Enchanting) -> Result<(), Error> {
                 let members = item_tag(ctx, &tag)?;
                 table.set_tag(registry, &tag, members);
             }
-            // `ponytail:` the host has no tags of enchantments, so these are vanilla's.
-            // Upgrade path: a `host:registry` call that knows that registry.
             Registry::Enchantment => {
-                let file = tag_file("enchantment", &tag)?;
-                table
-                    .add_tag(registry, &tag, &file)
-                    .map_err(|e| bad(&tag, &e))?;
+                let name = tag.trim_start_matches('#');
+                let members = ctx.registry_tag(TagRegistry::Enchantment, name)?;
+                table.set_tag(registry, &tag, members);
             }
         }
     }

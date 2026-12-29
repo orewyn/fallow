@@ -163,7 +163,9 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
 
-- `/fillbiome` changes at most 32768 biomes in one command, also when `max_block_modifications` is higher. Its `#` filter reads the tags of vanilla's data, not those of a data pack. A position outside the world answers "That position is not loaded".
+- `/fillbiome` changes at most 32768 biomes in one command, also when `max_block_modifications` is higher. Its `#` filter follows the biome tags of the data packs. A position outside the world answers "That position is not loaded".
+
+- `/ride` takes a player or an entity as the rider and as the vehicle. A selector does not find a minecart, boat or armor stand ([orewyn#2734](https://github.com/orewyn/orewyn/issues/2734)), but `dismount` takes a rider off a boat. It seats no spectator. It does not see that a player sits in a minecart ([orewyn#2753](https://github.com/orewyn/orewyn/issues/2753)).
 
 - `/ride` takes a player or an entity as the rider and as the vehicle. A selector does not find a minecart, boat or armor stand ([orewyn#2734](https://github.com/orewyn/orewyn/issues/2734)), but `dismount` takes a rider off a boat. It seats no spectator. It does not see that a player sits in a minecart ([orewyn#2753](https://github.com/orewyn/orewyn/issues/2753)).
 
@@ -219,6 +221,6 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/experience` reads the bar as the last tick left it, so of two changes of levels or two takes in the same tick only the last counts ([Orewyn#2099](https://github.com/orewyn/orewyn/issues/2099)).
 
-- `/enchant` knows the enchantments, levels and enchantment tags of vanilla's data, not those of a data pack. The items that an enchantment supports follow the item tags of the data packs. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
+- `/enchant` knows the enchantments and levels of vanilla's data, not those of a data pack. The items that an enchantment supports and its exclusive set follow the item and enchantment tags of the data packs. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
 
 - `/effect` and `/gamemode` act on players only, not on mobs ([Orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).

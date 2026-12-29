@@ -11,7 +11,7 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::ops::Deref;
 
-use orewyn::prelude::BiomeClimate;
+use orewyn::prelude::{BiomeClimate, TagRegistry};
 
 use crate::biome::BiomeTemperature;
 use crate::data::{DataError, WorldgenData};
@@ -35,17 +35,20 @@ pub struct Data {
 }
 
 impl Data {
-    /// Reads the data that the host gives the plugin, with the block tags as `merged` names
-    /// them, which the world's data packs may extend (see
+    /// Reads the data that the host gives the plugin, with the block and fluid tags as `merged`
+    /// names them, which the world's data packs may extend (see
     /// [`Tags::follow`](crate::features::Tags::follow)).
     ///
     /// # Errors
     /// When the data is missing or malformed.
-    pub fn load(merged: impl FnMut(&str) -> Option<Vec<String>>) -> Result<Self, DataError> {
+    pub fn load(
+        mut merged: impl FnMut(TagRegistry, &str) -> Option<Vec<String>>,
+    ) -> Result<Self, DataError> {
         // A library of its own: the generator's, which `library_of` keeps, has the file tags.
         let dir = PathBuf::from("");
         let mut shared = Shared::load(&dir)?;
-        shared.follow(merged);
+        shared.follow(|tag| merged(TagRegistry::Block, tag));
+        shared.follow_fluids(|tag| merged(TagRegistry::Fluid, tag));
         let lib = Arc::new(Library::new(Arc::new(shared), WorldgenData::new(&dir)));
         let air = lib
             .shared

@@ -1,6 +1,6 @@
 //! What the rules read of the running world.
 
-use crate::features::{Level, State, StateRegistry, Tags, flag};
+use crate::features::{Level, State, StateRegistry, Tags, flag, fluid_name};
 use orewyn::chunks::behaviour::{BlockView, Pos, Side};
 
 use crate::running::Data;
@@ -117,6 +117,13 @@ impl World<'_> {
     #[must_use]
     pub fn tagged(&self, state: State, tag: &str) -> bool {
         self.data.blocks.contains(tag, self.name(state))
+    }
+
+    /// Whether a state holds a fluid of a fluid tag.
+    #[must_use]
+    pub fn holds_fluid(&self, state: State, tag: &str) -> bool {
+        fluid_name(self.data.registry.flags(state))
+            .is_some_and(|fluid| self.data.fluids.contains(tag, fluid))
     }
 
     /// Whether two states are of the same block.

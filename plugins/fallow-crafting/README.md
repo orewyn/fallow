@@ -11,7 +11,7 @@ The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, 
 
 ## The plugin
 
-`fallow:crafting` turns on vanilla's recipes of the crafting grid (dyeing and repairing included) and of the stonecutter, so they work with `vanilla:crafting` off. They stay vanilla's recipes, which another plugin can remove or replace. It needs `host:recipes/write` for that. Where a recipe names an item tag, or the enchanting table a block tag, the plugin takes the tag as the data packs of the world merged it. Tags of enchantments are still vanilla's.
+`fallow:crafting` turns on vanilla's recipes of the crafting grid (dyeing and repairing included) and of the stonecutter, so they work with `vanilla:crafting` off. They stay vanilla's recipes, which another plugin can remove or replace. It needs `host:recipes/write` for that. Where a recipe names an item tag, or the enchanting table, the anvil or the grindstone a block or enchantment tag, the plugin takes the tag as the data packs of the world merged it.
 
 It also claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the grindstone, the loom, the cartography table, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. Orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, the patterns of a loom, the maps that a table scales, copies or locks, and a beacon's pyramid, beam and screen and a conduit's water and frame.
 
