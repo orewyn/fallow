@@ -24,7 +24,7 @@
         { "title": "Temples, huts, igloos and ruined portals", "status": "built" },
         { "title": "Loot in structure chests", "status": "built" },
         { "title": "Double chests in woodland mansions", "status": "open" },
-        { "title": "/locate by structure tag", "status": "open" },
+        { "title": "/locate by structure tag", "status": "built" },
         { "title": "Loot in the same slots as vanilla", "status": "open" }
       ]
     },
