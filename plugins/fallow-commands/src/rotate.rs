@@ -17,7 +17,7 @@ pub enum Turn<'a> {
     Facing(Vec3),
     /// Towards an entity: its eyes when `eyes`, else its feet.
     // ponytail: only a standing player has eyes here; read the eye height once the SDK has it
-    // (orewyn#2102).
+    // (Orewyn#2102).
     FacingEntity(&'a Entity, bool),
 }
 

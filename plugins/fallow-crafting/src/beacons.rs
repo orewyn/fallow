@@ -1,5 +1,5 @@
 //! What beacons and conduits give, and to whom, as in vanilla. The pyramid, the beam, the
-//! water and the frame are orewyn's: it tells the layers and the frame blocks.
+//! water and the frame are Orewyn's: it tells the layers and the frame blocks.
 
 use alloc::vec::Vec;
 

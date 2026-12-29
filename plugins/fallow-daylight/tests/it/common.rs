@@ -1,4 +1,4 @@
-//! An arena where `fallow:daylight` has taken the place of orewyn's day and sleep.
+//! An arena where `fallow:daylight` has taken the place of Orewyn's day and sleep.
 
 use orewyn::test::prelude::*;
 
