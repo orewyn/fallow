@@ -63,3 +63,26 @@ fn a_vine_drops_its_top_face_under_a_bottom_stair() {
     region.set(0, 71, 0, stone);
     assert_eq!(update_shape(&region, top, [0, 70, 0], Dir::West), top);
 }
+
+/// The lower layer of a pale moss carpet stands on any block, and the upper layer only on a
+/// lower one. A tree that puts leaves where the lower layer was leaves no upper layer.
+#[test]
+fn a_moss_carpet_stands_only_where_vanilla_lets_it() {
+    let mut region = air_region(shared());
+    let [air, carpet, stone] = [
+        "minecraft:air",
+        "minecraft:pale_moss_carpet",
+        "minecraft:stone",
+    ]
+    .map(|name| state(&region, name));
+    let low = region.shared.registry.with(carpet, "south", "low");
+    let upper = region.shared.registry.with(low, "bottom", "false");
+    assert!(!can_survive(&region, carpet, [0, 70, 0]));
+    region.set(0, 69, 0, stone);
+    assert!(can_survive(&region, carpet, [0, 70, 0]));
+    region.set(0, 70, 1, stone);
+    region.set(0, 69, 0, low);
+    assert!(can_survive(&region, upper, [0, 70, 0]));
+    region.set(0, 69, 0, stone);
+    assert_eq!(update_shape(&region, upper, [0, 70, 0], Dir::Down), air);
+}

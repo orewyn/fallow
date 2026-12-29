@@ -33,7 +33,7 @@ pub enum DamageFrom<'a> {
 /// When there is no target, or a handle is gone.
 pub fn kill(ctx: &mut Ctx, targets: &[Entity]) -> Result<Text, Error> {
     for target in targets {
-        ctx.kill_any(&target.uuid)?;
+        ctx.kill_any(target.uuid)?;
     }
     match targets {
         [] => Err(Error::from(String::from("No entity was found"))),
@@ -82,13 +82,13 @@ pub fn damage(
             "Target is invulnerable to the given damage type",
         )));
     }
-    let (uuid, hit) = (&target.uuid, amount.min(MOST));
+    let (uuid, hit) = (target.uuid, amount.min(MOST));
     match from {
         DamageFrom::Nowhere => ctx.damage_any(uuid, kind, hit)?,
         DamageFrom::Place(at) => ctx.damage_any_at(uuid, kind, hit, at)?,
         DamageFrom::Entity(by, cause) => {
-            let cause = cause.map(|c| c.uuid.as_str());
-            ctx.damage_any_by(uuid, kind, hit, &by.uuid, cause)?;
+            let cause = cause.map(|c| c.uuid);
+            ctx.damage_any_by(uuid, kind, hit, by.uuid, cause)?;
         }
     }
     let name = called(ctx, target)?;

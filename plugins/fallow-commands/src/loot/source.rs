@@ -2,6 +2,7 @@
 
 use alloc::format;
 
+use orewyn::Uuid;
 use orewyn::cmd::Entity;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
@@ -49,16 +50,16 @@ fn hand(tool: Option<&str>) -> Option<u16> {
 }
 
 /// The entity and the path of the data to read before the roll.
-pub(super) fn needed(request: &LootRequest) -> Option<(&str, &'static str)> {
+pub(super) fn needed(request: &LootRequest) -> Option<(Uuid, &'static str)> {
     match &request.source {
         LootSource::Kill(entity) => {
             let by_data = BY_DATA.contains(&entity.kind.as_str());
-            by_data.then_some((entity.uuid.as_str(), ""))
+            by_data.then_some((entity.uuid, ""))
         }
         LootSource::Mine { tool, .. } | LootSource::Fish { tool, .. } => {
             let slot = hand(tool.as_deref())?;
             let mob = request.executor.as_ref()?;
-            holder::wears(mob, &[slot]).then_some((mob.uuid.as_str(), "equipment"))
+            holder::wears(mob, &[slot]).then_some((mob.uuid, "equipment"))
         }
         LootSource::Table(_) => None,
     }
@@ -77,7 +78,7 @@ fn held(
     };
     let none = || Error::new("Entity can't hold any items");
     let executor = executor.ok_or_else(none)?;
-    let read = Vec::from([(executor.uuid.clone(), data.to_vec())]);
+    let read = Vec::from([(executor.uuid, data.to_vec())]);
     let place = ItemPlace::Entities(Vec::from([executor.clone()]));
     let holders = Holder::of(ctx, world, &place, Side::Source, &read)?;
     let holder = holders.first().filter(|h| h.has(slot)).ok_or_else(none)?;

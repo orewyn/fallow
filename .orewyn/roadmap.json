@@ -38,6 +38,7 @@
         { "title": "Fish, squid and bats", "status": "built" },
         { "title": "Polar bears and armadillos", "status": "built" },
         { "title": "Zombies and creepers hunt players", "status": "built" },
+        { "title": "Hunting mobs see as in vanilla", "status": "built" },
         { "title": "Slimes and magma cubes", "status": "built" },
         { "title": "Villagers trade", "status": "built" },
         { "title": "Skeletons, spiders and witches", "status": "open" },
@@ -184,7 +185,8 @@
       "summary": "Progress that the game keeps for each player.",
       "items": [
         { "title": "Statistics for moving, mining, crafting and time", "status": "built" },
-        { "title": "The vanilla advancements", "status": "open" },
+        { "title": "The vanilla advancements", "status": "built" },
+        { "title": "Data pack filters and reloads over the plugin's advancements", "status": "open" },
         { "title": "Statistics for damage and falls", "status": "open" }
       ]
     },

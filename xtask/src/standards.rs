@@ -14,6 +14,8 @@ mod speed;
 mod test_layout;
 mod unused;
 
+pub(crate) use parts::write_manifest;
+
 use std::fs;
 use std::path::Path;
 

@@ -11,9 +11,9 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists,
+    AXOLOTL, AmphibianMind, EVERY, Kind, Sights, Strays, mob_types, morning_gifts, spawn_lists,
 };
-use orewyn::blocks::{BlockUse, Level};
+use orewyn::blocks::{BlockUse, DispenseCost, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::cmd::Ran;
@@ -26,13 +26,25 @@ use orewyn::world::host::types::handles::WorldHandle as Handle;
 #[path = "plugin/axolotls.rs"]
 mod axolotls;
 /// The trade of villagers.
+#[path = "plugin/dispense.rs"]
+mod dispense;
+#[path = "plugin/sights.rs"]
+mod sights;
+#[path = "plugin/switches.rs"]
+mod switches;
 #[path = "plugin/villager.rs"]
 mod villager;
+pub(crate) use switches::{
+    Armadillo, Axolotl, Bat, Bee, Cat, Chicken, Cod, Cow, Creeper, GlowSquid, Goat, MagmaCube,
+    Mooshroom, Ocelot, Pig, PolarBear, Pufferfish, Rabbit, Salmon, Sheep, Slime, Squid,
+    TropicalFish, Wolf, Zombie,
+};
 pub(crate) use villager::Villager;
 
 // The type that `provides` implements the contract on: `export!` defines it at the root of
 // the crate.
 use crate::__OrewynExports;
+use dispense::dispensed;
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:mobs")]
@@ -48,6 +60,7 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     strays: Strays,
+    sights: Sights,
     axolotls: Axolotls,
 }
 
@@ -151,6 +164,24 @@ impl Mobs {
             false
         })
     }
+
+    #[orewyn::dispensed]
+    fn dispense_honey(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _facing: u8,
+        item: &str,
+    ) -> Option<DispenseCost> {
+        if !self.keeps_hives {
+            return None;
+        }
+        dispensed(ctx, level, at, item).unwrap_or_else(|e| {
+            ctx.warn(format!("could not take the honey for a dispenser: {e}"));
+            None
+        })
+    }
 }
 
 #[orewyn::provides("orewyn:mobs/api@0.1")]
@@ -177,7 +208,7 @@ impl Mobs {
 
     fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
-        call_packs(&mut batch);
+        sights::before_minds(&mut self.sights, world, &mut batch);
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let swimmers = &mut self.axolotls;
@@ -204,44 +235,3 @@ impl Mobs {
         Ok(encode(&chosen))
     }
 }
-
-/// The plugins that turn one mob on, each with its struct.
-macro_rules! switches {
-    ($($name:ident = $id:literal),* $(,)?) => {$(
-        /// A switch of one mob.
-        #[orewyn::plugin(id = $id)]
-        #[derive(Default)]
-        pub(crate) struct $name;
-
-        #[orewyn::handlers(id = $id)]
-        impl $name {}
-    )*};
-}
-
-switches!(
-    Armadillo = "fallow:mobs/armadillo",
-    Axolotl = "fallow:mobs/axolotl",
-    Bat = "fallow:mobs/bat",
-    Bee = "fallow:mobs/bee",
-    Cat = "fallow:mobs/cat",
-    Chicken = "fallow:mobs/chicken",
-    Cod = "fallow:mobs/cod",
-    Cow = "fallow:mobs/cow",
-    Creeper = "fallow:mobs/creeper",
-    GlowSquid = "fallow:mobs/glow_squid",
-    Goat = "fallow:mobs/goat",
-    MagmaCube = "fallow:mobs/magma_cube",
-    Mooshroom = "fallow:mobs/mooshroom",
-    Ocelot = "fallow:mobs/ocelot",
-    Pig = "fallow:mobs/pig",
-    PolarBear = "fallow:mobs/polar_bear",
-    Pufferfish = "fallow:mobs/pufferfish",
-    Rabbit = "fallow:mobs/rabbit",
-    Salmon = "fallow:mobs/salmon",
-    Sheep = "fallow:mobs/sheep",
-    Slime = "fallow:mobs/slime",
-    Squid = "fallow:mobs/squid",
-    TropicalFish = "fallow:mobs/tropical_fish",
-    Wolf = "fallow:mobs/wolf",
-    Zombie = "fallow:mobs/zombie",
-);

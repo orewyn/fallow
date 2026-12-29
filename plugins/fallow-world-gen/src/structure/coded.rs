@@ -156,6 +156,8 @@ impl Frame {
         ctx.region.set(at[0], at[1], at[2], state);
         if marks {
             ctx.region.mark(at[0], at[1], at[2]);
+        } else {
+            ctx.region.mark_fluid(at[0], at[1], at[2]);
         }
     }
 

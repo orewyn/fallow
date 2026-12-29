@@ -34,6 +34,7 @@ mod mind;
 mod pack;
 mod panic;
 mod pollinate;
+mod sight;
 mod sit;
 mod squid;
 mod stroll;
@@ -52,6 +53,7 @@ pub use guard::Guard;
 pub use hostile::Hostile;
 pub use mind::Mind;
 pub use pack::call_packs;
+pub use sight::Sights;
 pub use squid::SquidMind;
 
 use body::{Body, SEEN};
@@ -164,4 +166,11 @@ enum Wanted {
     Hover(Vec<([i32; 3], i32)>),
     /// At once to the first of these blocks that it can stand on.
     Teleport(Vec<[i32; 3]>),
+}
+
+/// The block in which `position` is, as the coordinates that [`MobWorld`] takes.
+///
+/// [`MobWorld`]: orewyn::chunks::mobs::MobWorld
+fn block_of(position: impl Into<orewyn::Vec3>) -> [i32; 3] {
+    orewyn::mobs::block_of(position).into()
 }

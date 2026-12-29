@@ -2,10 +2,9 @@
 //! place of `vanilla:trading`, which the instance turns off. It holds no rule: those are in
 //! the library.
 
-use alloc::format;
-
 use fallow_mobs::{Merchant, draw};
 use fallow_nearby::{feet, hear};
+use orewyn::Uuid;
 use orewyn::data::EntityName;
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
@@ -28,7 +27,7 @@ const MOST: usize = 1024;
 struct Used {
     player: PlayerHandle,
     world: String,
-    uuid: u128,
+    uuid: Uuid,
     at: Vec3,
 }
 
@@ -42,10 +41,6 @@ pub(crate) struct Villager {
     asked: Vec<(Ticket, Used)>,
     /// The trade screens that are open.
     open: Vec<(Used, Merchant)>,
-}
-
-fn target(uuid: u128) -> String {
-    format!("{uuid:032x}")
 }
 
 /// How far from a villager a player can stand and still use it. A use out of reach is
@@ -63,15 +58,15 @@ fn villager_sound(ctx: &mut Ctx, used: &Used, name: &str) -> Result<(), Error> {
     hear(ctx, world, used.at, &sound)
 }
 
-fn keep(ctx: &mut Ctx, uuid: u128, merchant: &Merchant) -> Result<(), Error> {
-    ctx.merge_data_tag(DataTarget::Entity(&target(uuid)), "", merchant.saved())
+fn keep(ctx: &mut Ctx, uuid: Uuid, merchant: &Merchant) -> Result<(), Error> {
+    ctx.merge_data_tag(DataTarget::Entity(uuid), "", merchant.saved())
 }
 
 /// Adds the offers of `level` to the villager's.
 fn learn(ctx: &mut Ctx, used: &Used, merchant: &mut Merchant, level: u32) -> Result<(), Error> {
     // The low half of the UUID tells the villagers apart.
     #[expect(clippy::cast_possible_truncation, reason = "a seed")]
-    let mut random = ctx.random(used.uuid as u64 ^ SALT ^ u64::from(level));
+    let mut random = ctx.random(used.uuid.0 as u64 ^ SALT ^ u64::from(level));
     let drawn = draw(merchant, level, vanilla_data::read, &mut random)?;
     merchant.offers.get_or_insert_default().extend(drawn);
     Ok(())
@@ -191,7 +186,7 @@ impl Villager {
         {
             return Ok(());
         }
-        let ticket = ctx.fetch_data(DataTarget::Entity(&target(villager.uuid)), "")?;
+        let ticket = ctx.fetch_data(DataTarget::Entity(villager.uuid), "")?;
         if self.asked.len() >= MOST {
             self.asked.remove(0);
         }

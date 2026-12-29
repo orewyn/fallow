@@ -2,10 +2,9 @@
 
 use orewyn::chunks::mobs::{MobAction, MobSenses, MobWorld};
 use orewyn::chunks::paths::{PathMode, PathQuery};
-use orewyn::mobs::block_of;
 
 use super::super::way::{FOLLOW_RANGE, Path, STUCK};
-use super::super::{Body, Wanted, ground};
+use super::super::{Body, Wanted, block_of, ground};
 
 /// The `movement_speed` on land: the attribute of 1 at vanilla's modifier.
 const LAND: f32 = 0.15;

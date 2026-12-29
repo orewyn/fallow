@@ -3,7 +3,7 @@
 
 use alloc::vec::Vec;
 
-use orewyn::mobs::block_of;
+use super::block_of;
 use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 
 use super::{Body, Wanted};

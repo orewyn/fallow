@@ -1,16 +1,15 @@
 //! What one that guards its young goes for without being hurt, as vanilla does: a player near it
 //! and one of its babies, and the mobs that it hunts.
-//!
-//! `ponytail:` it sees through walls, where vanilla needs a line of sight. Upgrade path: the
-//! sight of players and mobs as mobs' senses.
+//! It goes for one that it sees, and forgets one that it has not seen for 3 seconds.
 
 use orewyn::chunks::mobs::MobSenses;
 
 use super::body::distance_sq;
 use super::grudge::may_go_for;
+use super::sight::{MEMORY, remembered, seen};
 
 /// The blocks within which a player is too near a baby's guard.
-const PLAYER: f64 = 10.0;
+pub(super) const PLAYER: f64 = 10.0;
 /// The blocks to the sides, and up and down, within which a baby is guarded.
 const BABY: [f64; 2] = [8.0, 4.0];
 /// How far it runs after a player before it lets them go: its `follow_range`.
@@ -29,7 +28,8 @@ pub struct Guard {
 #[derive(Debug)]
 pub(super) struct Watch {
     guard: Guard,
-    at: Option<u128>,
+    /// The player or mob and the ticks left.
+    at: Option<(u128, u32)>,
 }
 
 impl Watch {
@@ -45,11 +45,14 @@ impl Watch {
     pub(super) fn tick(&mut self, senses: &MobSenses<'_>) -> Option<u128> {
         let feet = senses.feet;
         let near = |at: [f64; 3], range: f64| distance_sq(feet, at) <= range * range;
-        let player = |id: u128, range: f64| {
-            let found = senses.players.iter().find(|p| p.id == id);
-            found.is_some_and(|p| near(p.feet, range)) && may_go_for(senses, id)
-        };
-        let kept = self.at.filter(|&id| player(id, KEEPS));
+        let player = |id: u128| senses.players.iter().find(|p| p.id == id);
+        let kept = self.at.and_then(|(id, left)| {
+            let at = match player(id) {
+                Some(p) => (near(p.feet, KEEPS) && may_go_for(senses, id)).then_some(p.feet),
+                None => senses.near.iter().find(|m| m.id == id).map(|m| m.feet),
+            };
+            Some((id, remembered(senses, at?, left)?))
+        });
         let [side, height] = BABY;
         let guards = !senses.baby
             && senses.peers.iter().any(|p| {
@@ -57,17 +60,22 @@ impl Watch {
                 p.baby && p.id != senses.id && far(0) <= side && far(1) <= height && far(2) <= side
             });
         let comes = || {
-            let nearest = senses.players.iter().filter(|p| player(p.id, PLAYER));
-            nearest
+            seen(senses, |kind| kind == "player")
+                .filter(|p| near(p.feet, PLAYER) && may_go_for(senses, p.id))
                 .min_by(|a, b| distance_sq(feet, a.feet).total_cmp(&distance_sq(feet, b.feet)))
-                .map(|p| p.id)
+                .map(|p| (p.id, MEMORY))
         };
         // The mobs near come nearest first.
         let prey = || {
             let hunted = |kind: &str| self.guard.hunts.contains(&kind);
-            senses.near.iter().find(|m| hunted(&m.kind)).map(|m| m.id)
+            seen(senses, hunted).next().map(|m| (m.id, MEMORY))
         };
-        self.at = kept.or_else(|| guards.then(comes).flatten());
-        self.at.or_else(prey)
+        // A player near its young comes before its prey.
+        self.at = kept
+            .filter(|&(id, _)| player(id).is_some())
+            .or_else(|| guards.then(comes).flatten())
+            .or(kept)
+            .or_else(prey);
+        self.at.map(|(id, _)| id)
     }
 }

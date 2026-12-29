@@ -8,11 +8,11 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
+use super::block_of;
 use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::paths::{PathMode, PathQuery};
 use orewyn::chunks::physics::{BUOYANCY, Drive};
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 use orewyn::mobs::goals::{Flag, Flags, Goal, GoalSelector, is_full_tick};
 
 use super::head::Head;

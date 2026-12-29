@@ -23,7 +23,7 @@ impl Picked {
         Ok(match entity.player {
             Some(player) => Self::named(&ctx.player_name(player)?),
             None => Self {
-                holder: entity.uuid.clone(),
+                holder: entity.uuid.to_string(),
                 called: entity.kind.clone(),
             },
         })

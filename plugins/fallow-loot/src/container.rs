@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 
 use fallow_nbt::from_json;
 use orewyn::loot::LootStack;
-use orewyn::nbt::{self, Tag};
+use orewyn::nbt::{self, Compound, Tag};
 use orewyn::random::Random;
 use serde_json::Value;
 
@@ -60,7 +60,7 @@ pub struct Unfilled {
     /// The loot seed; 0 when the block entity names none.
     pub seed: i64,
     /// The entries of the block entity without the two.
-    rest: Vec<(String, Tag)>,
+    rest: Compound,
 }
 
 impl Unfilled {
@@ -68,13 +68,8 @@ impl Unfilled {
     /// it names no loot table.
     #[must_use]
     pub fn read(bytes: &[u8]) -> Option<Self> {
-        let Tag::Compound(mut rest) = nbt::read_unnamed(bytes).ok()? else {
-            return None;
-        };
-        let mut take = |name: &str| {
-            let at = rest.iter().position(|(n, _)| n == name)?;
-            Some(rest.remove(at).1)
-        };
+        let mut rest = nbt::read_unnamed(bytes).ok()?;
+        let mut take = |name: &str| rest.remove(name);
         let Tag::String(table) = take("LootTable")? else {
             return None;
         };
@@ -86,8 +81,7 @@ impl Unfilled {
     /// `slots` slots, and without the loot table.
     #[must_use]
     pub fn filled(mut self, stacks: Vec<LootStack>, slots: u8, random: &mut Random) -> Vec<u8> {
-        let at = self.rest.iter().position(|(n, _)| n == "Items");
-        let mut items = match at.map(|i| self.rest.remove(i).1) {
+        let mut items = match self.rest.remove("Items") {
             Some(Tag::List(items)) => items,
             _ => Vec::new(),
         };
@@ -99,16 +93,14 @@ impl Unfilled {
         let free = (0..slots).filter(|s| !taken(*s)).collect();
         let placed = place(stacks, free, random);
         items.extend(placed.into_iter().map(|(slot, s)| item(slot, s)));
-        self.rest.push((String::from("Items"), Tag::List(items)));
-        let mut out = Vec::from([10]);
-        nbt::write_payload(&Tag::Compound(self.rest), &mut out);
-        out
+        self.rest.insert(String::from("Items"), Tag::List(items));
+        nbt::write_unnamed(&self.rest)
     }
 }
 
 /// One entry of the `Items` list of a container.
 fn item(slot: u8, stack: LootStack) -> Tag {
-    let mut entries = Vec::from([
+    let mut entries = Compound::from([
         ("Slot".into(), Tag::Byte(i8::from_le_bytes([slot]))),
         ("id".into(), Tag::String(stack.item)),
         (
@@ -120,7 +112,7 @@ fn item(slot: u8, stack: LootStack) -> Tag {
     if let Some(Tag::Compound(c)) = components.as_ref().and_then(from_json)
         && !c.is_empty()
     {
-        entries.push(("components".into(), Tag::Compound(c)));
+        entries.insert("components".into(), Tag::Compound(c));
     }
     Tag::Compound(entries)
 }

@@ -59,11 +59,10 @@ impl Trials {
         if entity.plugin != "fallow:trials" {
             return;
         }
-        if let Some(gear) = self.mobs.gear.remove(&entity.number) {
-            let uuid = alloc::format!("{:032x}", entity.uuid);
-            if let Err(e) = ctx.equip_any(&uuid, &gear) {
-                ctx.warn(alloc::format!("a trial mob keeps no gear: {e}"));
-            }
+        if let Some(gear) = self.mobs.gear.remove(&entity.number)
+            && let Err(e) = ctx.equip_any(entity.uuid, &gear)
+        {
+            ctx.warn(alloc::format!("a trial mob keeps no gear: {e}"));
         }
     }
 }

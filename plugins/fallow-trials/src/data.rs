@@ -5,7 +5,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use fallow_nbt::{from_json, to_json};
-use orewyn::nbt::Tag;
+use orewyn::nbt::{Compound, Tag};
 use serde_json::Value;
 
 /// A mob of the fight.
@@ -51,8 +51,8 @@ const KEYS: [&str; 8] = [
 impl Spawner {
     /// Reads the state of a block entity. What it lacks is at its start.
     #[must_use]
-    pub fn read(entity: &[(String, Tag)]) -> Self {
-        let get = |key: &str| entity.iter().find(|(n, _)| n == key).map(|(_, t)| t);
+    pub fn read(entity: &Compound) -> Self {
+        let get = |key: &str| entity.get(key);
         let time = |key: &str| {
             let v = get(key).and_then(Tag::int).unwrap_or(0);
             u64::try_from(v).unwrap_or(0)
@@ -62,7 +62,7 @@ impl Spawner {
             _ => Vec::new(),
         };
         let mobs = match get("fallow:mobs") {
-            Some(Tag::Ints(numbers)) => numbers.iter().map(|&n| saved_mob(n)).collect(),
+            Some(Tag::IntArray(numbers)) => numbers.iter().map(|&n| saved_mob(n)).collect(),
             _ => Vec::new(),
         };
         Self {
@@ -80,10 +80,12 @@ impl Spawner {
     }
 
     /// Puts the state into a block entity and keeps its other keys.
-    pub fn write(&self, entity: &mut Vec<(String, Tag)>) {
-        entity.retain(|(name, _)| !KEYS.contains(&name.as_str()));
+    pub fn write(&self, entity: &mut Compound) {
+        entity.retain(|name, _| !KEYS.contains(&name.as_str()));
         let long = |v: u64| Tag::Long(i64::try_from(v).unwrap_or(i64::MAX));
-        let mut put = |key: &str, tag: Tag| entity.push((key.to_string(), tag));
+        let mut put = |key: &str, tag: Tag| {
+            entity.insert(key.to_string(), tag);
+        };
         let players = self.players.iter().map(|&u| uuid_tag(u)).collect();
         put("registered_players", Tag::List(players));
         put("cooldown_ends_at", long(self.cooldown_ends_at));
@@ -100,7 +102,7 @@ impl Spawner {
             .mobs
             .iter()
             .map(|m| i32::from_le_bytes(m.number.to_le_bytes()));
-        put("fallow:mobs", Tag::Ints(numbers.collect()));
+        put("fallow:mobs", Tag::IntArray(numbers.collect()));
     }
 }
 
@@ -115,11 +117,11 @@ fn saved_mob(number: i32) -> Mob {
 fn uuid_tag(uuid: u128) -> Tag {
     let bytes = uuid.to_be_bytes();
     let words = bytes.as_chunks::<4>().0;
-    Tag::Ints(words.iter().map(|w| i32::from_be_bytes(*w)).collect())
+    Tag::IntArray(words.iter().map(|w| i32::from_be_bytes(*w)).collect())
 }
 
 fn uuid_of(tag: &Tag) -> Option<u128> {
-    let Tag::Ints(words) = tag else {
+    let Tag::IntArray(words) = tag else {
         return None;
     };
     let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_be_bytes()).collect();
@@ -128,9 +130,7 @@ fn uuid_of(tag: &Tag) -> Option<u128> {
 
 #[cfg(test)]
 mod tests {
-    use alloc::vec::Vec;
-
-    use orewyn::nbt::Tag;
+    use orewyn::nbt::{Compound, Tag};
     use serde_json::json;
 
     use super::{Mob, Spawner};
@@ -150,9 +150,9 @@ mod tests {
             spawn_data: Some(json!({"entity": {"id": "minecraft:zombie"}})),
             ejecting_loot_table: Some("minecraft:spawners/trial_chamber/key".into()),
         };
-        let mut entity = Vec::from([("required_player_range".into(), Tag::Int(9))]);
+        let mut entity = Compound::from([("required_player_range".into(), Tag::Int(9))]);
         spawner.write(&mut entity);
         assert_eq!(Spawner::read(&entity), spawner);
-        assert!(entity.iter().any(|(n, _)| n == "required_player_range"));
+        assert!(entity.contains_key("required_player_range"));
     }
 }

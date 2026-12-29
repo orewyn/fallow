@@ -66,7 +66,7 @@ pub use animals::{
 };
 pub use behaviour::{
     Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile,
-    Mind, Notes, SquidMind, Tames, call_packs, morning_gifts,
+    Mind, Notes, Sights, SquidMind, Tames, call_packs, morning_gifts,
 };
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, ZOMBIE};
