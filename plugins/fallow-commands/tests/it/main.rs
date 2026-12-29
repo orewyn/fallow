@@ -13,6 +13,7 @@ mod item;
 mod loot;
 mod place;
 mod random;
+mod ride;
 mod rotate;
 mod scoreboard;
 mod spawn;

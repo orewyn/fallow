@@ -35,6 +35,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/item` | `/item replace\|fill\|override block <pos>\|entity <targets> <slot> with <item> [count]`, `/item replace\|fill\|override ... from block <pos>\|entity <sources> <slot> [modifier]`, `/item modify block <pos>\|entity <targets> <slot> <modifier>` |
 | `fallow:commands/me` | `/me <action>` |
 | `fallow:commands/msg` | `/msg`, `/tell`, `/w <players> <message>` |
+| `fallow:commands/ride` | `/ride <target> mount <vehicle>\|dismount` |
 | `fallow:commands/rotate` | `/rotate <target> <yaw> <pitch>\|facing <pos>\|facing entity <entity> [feet\|eyes]` |
 | `fallow:commands/say` | `/say <message>` |
 | `fallow:commands/scoreboard` | `/scoreboard objectives add\|remove\|list\|modify\|setdisplay`, `/scoreboard players list\|get\|set\|add\|remove\|reset\|enable\|operation` |
@@ -147,6 +148,8 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
 
 - `/fillbiome` changes at most 32768 biomes in one command, also when `max_block_modifications` is higher. Its `#` filter reads the tags of vanilla's data, not those of a data pack. A position outside the world answers "That position is not loaded".
+
+- `/ride` takes a player or an entity as the rider and as the vehicle. A selector does not find a minecart, boat or armor stand ([orewyn#2734](https://github.com/orewyn/orewyn/issues/2734)), but `dismount` takes a rider off a boat. It seats no spectator. It does not see that a player sits in a minecart ([orewyn#2753](https://github.com/orewyn/orewyn/issues/2753)).
 
 - `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([Orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
 

@@ -74,6 +74,7 @@ orewyn::export!(
     commands::PlaceCommand,
     commands::PlaySoundCommand,
     commands::RandomCommand,
+    commands::RideCommand,
     commands::RotateCommand,
     commands::SayCommand,
     commands::SeedCommand,
