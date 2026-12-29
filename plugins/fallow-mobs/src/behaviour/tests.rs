@@ -15,6 +15,7 @@ mod cats;
 mod curl;
 mod eggs;
 mod family;
+mod flit;
 mod graze;
 mod guard;
 mod hare;

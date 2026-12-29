@@ -83,6 +83,7 @@ orewyn::export!(
     commands::SetWorldSpawnCommand,
     commands::SpawnPointCommand,
     commands::SpreadPlayersCommand,
+    commands::SwingCommand,
     commands::WeatherCommand,
     commands::WorldBorderCommand,
     copper::Copper,

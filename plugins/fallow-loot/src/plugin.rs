@@ -1,7 +1,7 @@
 //! The plugin `fallow:loot`, which this package and `plugins/fallow` compile.
-//! The rules are in the rest of this package.
 
-use fallow_loot::fill_chest;
+use orewyn::blocks::{ContainerFill, Level};
+use orewyn::loot::ContainerLoot;
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -10,14 +10,22 @@ pub(crate) struct Loot;
 
 #[orewyn::handlers(id = "fallow:loot")]
 impl Loot {
-    /// A chest of a structure gets its loot when a player opens it, and no
-    /// other plugin cancels that.
-    #[orewyn::react("orewyn:player/container-open")]
-    #[allow(clippy::unused_self, reason = "the SDK calls a handler on the plugin")]
-    fn opened(&mut self, ctx: &mut Ctx, r: &Reaction<'_, PlayerContainerOpen>) {
-        let world = ctx.world(r.world);
-        if let Err(why) = world.and_then(|w| fill_chest(ctx, w, r.event.block)) {
-            ctx.warn(why.message());
-        }
+    /// A container gets the loot of its own table and seed, with the luck of
+    /// who opened it, as vanilla fills it. The instance rolls it, spreads it
+    /// over the slots and gives the advancement trigger.
+    #[orewyn::fill_loot]
+    #[allow(
+        clippy::unused_self,
+        clippy::unnecessary_wraps,
+        reason = "the SDK gives the signature of the handler"
+    )]
+    fn fill(
+        &mut self,
+        _: &mut Ctx,
+        _: &mut Level<'_>,
+        _: BlockPos,
+        fill: &ContainerFill,
+    ) -> Option<ContainerLoot> {
+        Some(fill.asked.clone())
     }
 }
