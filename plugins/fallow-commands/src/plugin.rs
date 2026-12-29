@@ -14,6 +14,8 @@ mod blocks;
 mod bossbar;
 #[path = "plugin/clone.rs"]
 mod clone;
+#[path = "plugin/data.rs"]
+mod data;
 #[path = "plugin/enchant.rs"]
 mod enchant;
 #[path = "plugin/experience.rs"]
@@ -175,6 +177,7 @@ pub(crate) use biomes::FillBiomeCommand;
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
+pub(crate) use data::DataCommand;
 pub(crate) use enchant::EnchantCommand;
 pub(crate) use experience::ExperienceCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};

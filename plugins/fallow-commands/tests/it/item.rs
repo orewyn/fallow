@@ -6,7 +6,7 @@ use crate::commands::{assert_said, said, two_players};
 
 /// Runs each line as alice, ten steps apart, and looks at what alice and bob read.
 pub(crate) fn run(lines: &[&str], console: &[&str], check: impl FnOnce(&str, &str)) {
-    let mut scenario = two_players();
+    let mut scenario = two_players().keep_players();
     let mut step = 10;
     for line in console {
         scenario = scenario.console(step, line);
