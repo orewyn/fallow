@@ -42,6 +42,7 @@ orewyn::export!(
     plugin::PlaceCommand,
     plugin::PlaySoundCommand,
     plugin::RandomCommand,
+    plugin::RideCommand,
     plugin::RotateCommand,
     plugin::SayCommand,
     plugin::ScoreboardCommand,
@@ -82,6 +83,7 @@ mod loaded;
 mod loot;
 mod place;
 mod random;
+mod ride;
 mod rotate;
 mod score;
 mod sound;
@@ -115,6 +117,7 @@ pub use kept::kept_world;
 pub use loot::{LootJob, LootRequest, LootSource, LootTarget};
 pub use place::{Placing, place};
 pub use random::{RandomRange, Seeding, Sequences};
+pub use ride::{dismount, mount};
 pub use rotate::{Turn, rotate};
 pub use score::{Counted, Modify, Operation, Picked, ScoreOp, ScoreStore, slot};
 pub use sound::{PlayedSound, play_to, stop_for};

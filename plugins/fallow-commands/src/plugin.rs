@@ -30,6 +30,8 @@ mod place;
 mod players;
 #[path = "plugin/random.rs"]
 mod random;
+#[path = "plugin/ride.rs"]
+mod ride;
 #[path = "plugin/rotate.rs"]
 mod rotate;
 #[path = "plugin/scoreboard.rs"]
@@ -176,6 +178,7 @@ pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
 };
 pub(crate) use random::RandomCommand;
+pub(crate) use ride::RideCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use scoreboard::ScoreboardCommand;
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
