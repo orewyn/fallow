@@ -27,6 +27,8 @@ The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraf
 
 CI runs only on a pull request that is ready. On a draft every job is skipped but `Result`, which fails: a skipped job counts as passed, and it would stay the answer for that commit while the run of the ready pull request starts. Marking a draft ready starts the run, and turning a pull request into a draft ends the one that goes on. The merge queue is not affected, as a draft cannot enter it.
 
+A pull request of a stack, whose base is another branch, runs the same checks, and they judge only its own change ([ADR-0051](../adr/ADR-0051-stacked-pull-requests-are-checked.md)). When the one below it has merged, GitHub points it at main, and its `Result` stays. The merge queue then checks it on top of main.
+
 A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs. `Result` runs in pull requests and in a merge queue, not after a merge.
 
 Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow after a change that everything depends on. [`trim-built.sh`](../../.github/scripts/trim-built.sh) first drops the compiler's state of the build before the last, which nothing reads. Main starts from nothing when its build has grown past 16 GB. It keeps a build only from a job that passed. The nightly run restores no build.

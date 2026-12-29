@@ -1,5 +1,5 @@
 //! The anger of one that fights back, as vanilla does: whoever hurts it is its target for 20 to
-//! 39 seconds. orewyn picks no target for the mobs of a plugin, so the mind keeps the anger.
+//! 39 seconds. Orewyn picks no target for the mobs of a plugin, so the mind keeps the anger.
 //!
 //! `ponytail:` only players make it angry, and it keeps no anger over a restart or a reload of
 //! the plugin. Upgrade paths: a mob of `near` as a target, and a component on the entity.

@@ -48,7 +48,7 @@ fn shown(view: &View, player: &str, property: &str) -> bool {
 
 #[test]
 fn a_beaten_wave_pays_and_rests() {
-    // `/kill` is fallow's; orewyn keeps `/setblock`, which takes block data.
+    // `/kill` is Fallow's; Orewyn keeps `/setblock`, which takes block data.
     let mut scenario = arena(&["Ann"], ZOMBIES)
         .sibling("fallow-commands")
         .without("fallow:commands/setblock");

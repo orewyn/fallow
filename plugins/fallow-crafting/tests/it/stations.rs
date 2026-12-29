@@ -21,7 +21,7 @@ fn saw(view: &View, item: &str) -> bool {
         .any(|seen| seen.value.contains(&stack))
 }
 
-/// With `vanilla:crafting` off, orewyn's own campfire cooks nothing.
+/// With `vanilla:crafting` off, Orewyn's own campfire cooks nothing.
 #[test]
 fn a_campfire_cooks_what_the_plugin_says() {
     Scenario::new()
@@ -78,8 +78,8 @@ fn has_effect(scenario: Scenario, step: u64, effect: &str) {
         });
 }
 
-// Up to orewyn b8045d70 a claim of a beacon or a conduit is dropped, so orewyn's own blocks
-// answer these two. When orewyn keeps the claims, the plugin's handlers do, and the beacon
+// Up to Orewyn b8045d70 a claim of a beacon or a conduit is dropped, so Orewyn's own blocks
+// answer these two. When Orewyn keeps the claims, the plugin's handlers do, and the beacon
 // test can turn `vanilla:crafting` off.
 
 #[test]

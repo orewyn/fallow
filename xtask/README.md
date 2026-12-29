@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # xtask
 
-by orewyn
+by Orewyn
 
 Developer tasks, run with `cargo xtask <task>`.
 

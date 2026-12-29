@@ -63,7 +63,7 @@ pub(crate) fn feature(
     name: &str,
     (at, seed): ([i32; 3], i64),
 ) -> Result<Outcome, DataError> {
-    // ponytail: the features of data packs are not read, as in orewyn's `/place`.
+    // ponytail: the features of data packs are not read, as in Orewyn's `/place`.
     if !name.starts_with("minecraft:") {
         return Ok(Outcome::Unknown);
     }

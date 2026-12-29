@@ -1,25 +1,22 @@
 //! A server that is driven over its console, and what its process used, read from `/proc`.
-#![allow(
-    clippy::disallowed_types,
-    reason = "a native developer tool that times a process, not a plugin"
-)]
 
 use std::fs::{self, File};
 use std::io::{BufRead as _, BufReader, Lines, Write as _};
 use std::path::Path;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 
 /// The clock ticks of `/proc/<pid>/stat` in a second, fixed by the Linux ABI.
 const TICKS_PER_SECOND: f64 = 100.0;
 
 /// A running server. Dropping it kills the process.
-pub(super) struct Process {
+pub(crate) struct Process {
     child: Child,
     console: ChildStdin,
     output: Lines<BufReader<ChildStdout>>,
-    log: File,
+    /// Where each line that is read goes.
+    log: Option<File>,
 }
 
 impl Drop for Process {
@@ -33,12 +30,17 @@ impl Process {
     /// Starts `command`, whose output goes to `log`.
     pub(super) fn start(command: &mut Command, log: &Path) -> Result<Self> {
         let log = File::create(log)?;
-        let mut child = command
+        let child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(log.try_clone()?)
             .spawn()
             .with_context(|| format!("starting {}", command.get_program().display()))?;
+        Self::new(child, Some(log))
+    }
+
+    /// Drives `child`, whose input and output are pipes.
+    pub(crate) fn new(mut child: Child, log: Option<File>) -> Result<Self> {
         let console = child.stdin.take().context("no console")?;
         let output = child.stdout.take().context("no output")?;
         Ok(Self {
@@ -49,18 +51,32 @@ impl Process {
         })
     }
 
-    /// The next line of the log that holds one of `wanted`.
-    pub(super) fn wait_for_any(&mut self, wanted: &[&str]) -> Result<String> {
+    /// The next line of the log that `found` accepts, none when the server ended.
+    pub(crate) fn next_where(
+        &mut self,
+        mut found: impl FnMut(&str) -> Result<bool>,
+    ) -> Result<Option<String>> {
         for line in &mut self.output {
             let line = line?;
-            writeln!(self.log, "{line}")?;
-            if wanted.iter().any(|w| line.contains(w)) {
-                return Ok(line);
+            if let Some(log) = &mut self.log {
+                writeln!(log, "{line}")?;
             }
-            // A generator that traps too often is turned off, and no chunk follows.
-            ensure!(!line.contains("a chunk step failed"), "{line}");
+            if found(&line)? {
+                return Ok(Some(line));
+            }
         }
-        bail!("the server ended before it said {wanted:?}")
+        Ok(None)
+    }
+
+    /// The next line of the log that holds one of `wanted`.
+    pub(super) fn wait_for_any(&mut self, wanted: &[&str]) -> Result<String> {
+        let found = self.next_where(|line| {
+            let hit = wanted.iter().any(|w| line.contains(w));
+            // A generator that traps too often is turned off, and no chunk follows.
+            ensure!(hit || !line.contains("a chunk step failed"), "{line}");
+            Ok(hit)
+        })?;
+        found.with_context(|| format!("the server ended before it said {wanted:?}"))
     }
 
     /// The next line of the log that holds `wanted`.
@@ -68,21 +84,17 @@ impl Process {
         self.wait_for_any(&[wanted])
     }
 
-    pub(super) fn command(&mut self, line: &str) -> Result<()> {
+    pub(crate) fn command(&mut self, line: &str) -> Result<()> {
         writeln!(self.console, "{line}")?;
         Ok(())
     }
 
-    /// Stops the server and waits until it has saved and ended.
-    pub(super) fn stop(&mut self) -> Result<()> {
+    /// Stops the server and waits until it has saved and ended; `unclean` is the error when
+    /// it failed.
+    pub(crate) fn stop(&mut self, unclean: &'static str) -> Result<()> {
         self.command("stop")?;
-        for line in &mut self.output {
-            writeln!(self.log, "{}", line?)?;
-        }
-        ensure!(
-            self.child.wait()?.success(),
-            "the server did not stop cleanly"
-        );
+        self.next_where(|_| Ok(false))?;
+        ensure!(self.child.wait()?.success(), unclean);
         Ok(())
     }
 
