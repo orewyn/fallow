@@ -14,8 +14,11 @@ use crate::workspace::Member;
 
 mod exports;
 mod foreign;
+mod manifest;
 #[cfg(test)]
 mod tests;
+
+pub(crate) use manifest::write as write_manifest;
 
 /// The package with every part.
 const ALL: &str = "plugins/fallow/";
@@ -31,6 +34,12 @@ pub(super) fn check(root: &Path, members: &[Member], problems: &mut Vec<String>)
     let needs = needs(&read("docs/design/plugins.md")?);
     layout(&needs, members, problems);
     dependencies(&needs, members, problems);
+    let all = read(&format!("{ALL}orewyn.toml"))?;
+    if all != manifest::generate(root)? {
+        problems.push(format!(
+            "{ALL}orewyn.toml is not what the parts' manifests give: run `cargo xtask manifest`"
+        ));
+    }
     let mut manifests = BTreeMap::new();
     for part in needs.keys() {
         let path = format!("plugins/{part}/orewyn.toml");
@@ -38,8 +47,6 @@ pub(super) fn check(root: &Path, members: &[Member], problems: &mut Vec<String>)
             manifests.insert(path.clone(), read(&path)?);
         }
     }
-    let all = read(&format!("{ALL}orewyn.toml"))?;
-    union(&manifests, &all, problems)?;
     let all_lib = read(&format!("{ALL}src/lib.rs"))?;
     included(&needs, &all_lib, problems);
     manifests.insert(format!("{ALL}orewyn.toml"), all);
@@ -52,13 +59,22 @@ pub(super) fn check(root: &Path, members: &[Member], problems: &mut Vec<String>)
     foreign::check(root, members, problems)
 }
 
-/// Reads the parts table: the first cell names the part, the last the parts it
-/// needs.
+/// Reads the parts table.
 fn needs(doc: &str) -> Needs {
+    rows(doc).into_iter().collect()
+}
+
+/// The rows of the parts table, in its order: the first cell names the part, the
+/// last the parts it needs.
+fn rows(doc: &str) -> Vec<(String, BTreeSet<String>)> {
     doc.lines()
         .filter_map(|line| {
             let cells: Vec<&str> = line.trim().strip_prefix('|')?.split('|').collect();
-            let part = *named_parts(cells.first()?).first()?;
+            // Only a cell that is a name: other tables name folders of parts.
+            let first = cells.first()?.trim();
+            let part = *named_parts(first)
+                .first()
+                .filter(|p| first.starts_with(&format!("`{p}`")))?;
             // The text after the last `|` is an empty cell.
             let needed = cells.get(cells.len().checked_sub(2)?)?;
             let needed = named_parts(needed).into_iter().map(str::to_owned);
@@ -149,50 +165,6 @@ fn dependencies(needs: &Needs, members: &[Member], problems: &mut Vec<String>) {
     }
 }
 
-/// The package `fallow` has exactly the tables of the parts' packages, but that each asks for
-/// the permissions of all of them: its component holds the imports of every part, and the
-/// instance refuses a plugin whose component imports what it did not ask for.
-fn union(
-    manifests: &BTreeMap<String, String>,
-    all: &str,
-    problems: &mut Vec<String>,
-) -> Result<()> {
-    let mut left = tables(all).with_context(|| format!("parsing {ALL}orewyn.toml"))?;
-    let mut parts = BTreeMap::new();
-    for (path, text) in manifests {
-        for (id, table) in tables(text).with_context(|| format!("parsing {path}"))? {
-            parts.insert(id, (path, table));
-        }
-    }
-    let asked: BTreeSet<String> = parts.values().flat_map(|(_, t)| requested(t)).collect();
-    for (id, table) in &mut left {
-        if requested(table) != asked {
-            problems.push(format!(
-                "{ALL}orewyn.toml: {id} must request the permissions of every part: {asked:?}"
-            ));
-        }
-        forget_request(table);
-    }
-    for (id, (path, mut table)) in parts {
-        forget_request(&mut table);
-        match left.remove(&id) {
-            Some(other) if other == table => {}
-            Some(_) => problems.push(format!(
-                "{ALL}orewyn.toml: the table of {id} differs from the one in {path}"
-            )),
-            None => problems.push(format!(
-                "{ALL}orewyn.toml: add the table of {id} from {path}"
-            )),
-        }
-    }
-    for id in left.keys() {
-        problems.push(format!(
-            "{ALL}orewyn.toml: no part's plugin has the table of {id}"
-        ));
-    }
-    Ok(())
-}
-
 /// The `[[plugin]]` tables of a manifest, by ID.
 fn tables(text: &str) -> Result<BTreeMap<String, Value>> {
     let manifest: Table = toml::from_str(text)?;
@@ -221,19 +193,6 @@ fn requested(table: &Value) -> BTreeSet<String> {
         .flatten()
         .filter_map(|v| v.as_str().map(str::to_owned))
         .collect()
-}
-
-/// Takes the requested permissions out of a table, and `permissions` if nothing is left.
-fn forget_request(table: &mut Value) {
-    let Some(table) = table.as_table_mut() else {
-        return;
-    };
-    if let Some(permissions) = table.get_mut("permissions").and_then(Value::as_table_mut) {
-        permissions.remove("request");
-        if permissions.is_empty() {
-            table.remove("permissions");
-        }
-    }
 }
 
 /// The package `fallow` compiles the `plugin.rs` of every part.

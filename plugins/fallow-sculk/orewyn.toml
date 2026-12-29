@@ -1,6 +1,0 @@
-# The plugin of the part `fallow-sculk`. `plugins/fallow/orewyn.toml` repeats each
-# table, which `cargo xtask check` enforces.
-
-[[plugin]]
-id = "fallow:sculk"
-version = "0.1.0"

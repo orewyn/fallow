@@ -12,12 +12,10 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
-| `fallow-sculk` | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
 | `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
-| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
 | `fallow-portals` | `fallow:portals` | Lighting and building portals, finding the partner, end gateways, eyes of ender | |
@@ -25,10 +23,11 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-fishing` | `fallow:fishing` | Bites and catches | |
 | `fallow-maps` | `fallow:maps` | Maps that draw the land, treasure and explorer maps | |
 | `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
-| `fallow-archaeology` | `fallow:archaeology` | Brushing suspicious sand and gravel | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | `fallow-world-gen` |
 
 `fallow-growth` and `fallow-fire` link the block states, the tree features and the view of a running world of `fallow-world-gen`, not its plugin, so each still runs alone. `fallow-redstone` links its data files in the same way. `fallow-commands` links what `/place` places: the features, structure templates, jigsaw pools and structures. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
+
+[`fallow-advancements`](../../plugins/fallow-advancements) adds vanilla's advancements under their vanilla names, in place of Orewyn's tree, which `[plugins] "vanilla:advancements" = false` turns off; Orewyn awards them and gives their rewards. [`examples/story`](../../examples/story) adds one tab with its library.
 
 [`fallow-statistics`](../../plugins/fallow-statistics) replaces Orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; it counts from the events that tell what a player did ([ADR-0560](../adr/ADR-0560-statistics-count-from-what-orewyn-tells.md)).
 
@@ -57,6 +56,16 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin replaces Orewyn's fish that bite, which `[plugins] "vanilla:fishing" = false` turns off, and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
 
 [`fallow-maps`](../../plugins/fallow-maps) gives a player a new map for a used empty map, which Orewyn does not do. The land on it is not drawn yet ([#317](https://github.com/orewyn/fallow/issues/317)).
+
+## Parts to come
+
+A part gets its package and its row above in the change that brings its first rules. Until then it costs no file and `fallow` has no ID for it ([ADR-0055](../adr/ADR-0055-the-manifest-of-every-part-is-generated.md)).
+
+| ID | Will hold | Needs |
+|---|---|---|
+| `fallow:sculk` | Spreading sculk, sensors, shriekers | |
+| `fallow:recipe-book` | Unlocking recipes | |
+| `fallow:archaeology` | Brushing suspicious sand and gravel | |
 
 ## Keys
 
@@ -91,7 +100,7 @@ Each generation thread runs its own copy of the plugin, and the copies repeat no
 | 4 (default) | 5 s | 16 s | 382 MiB |
 | 1 | 15 s | 15 s | 257 MiB |
 
-The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
+The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). Its `orewyn.toml` is generated from the parts' manifests, in the order of the parts table: change a part's `orewyn.toml`, then run `cargo xtask manifest`. `cargo xtask check` refuses a manifest that is out of date. [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 
 - The tables of the package `fallow` request the permissions of every part, because one component holds the imports of all of them.
 - A part whose rules others link has the feature `library`, which leaves its plugin out. A package can export its plugin once, so a plugin that links the rules takes that feature.

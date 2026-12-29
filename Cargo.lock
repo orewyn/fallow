@@ -908,6 +908,7 @@ dependencies = [
 name = "fallow"
 version = "0.0.1"
 dependencies = [
+ "fallow-advancements",
  "fallow-commands",
  "fallow-copper",
  "fallow-crafting",
@@ -932,13 +933,7 @@ name = "fallow-advancements"
 version = "0.0.1"
 dependencies = [
  "orewyn-sdk",
-]
-
-[[package]]
-name = "fallow-archaeology"
-version = "0.0.1"
-dependencies = [
- "orewyn-sdk",
+ "serde_json",
 ]
 
 [[package]]
@@ -1089,6 +1084,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-story"
+version = "0.0.1"
+dependencies = [
+ "fallow-advancements",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-structure-block"
 version = "0.0.1"
 dependencies = [
@@ -1204,13 +1207,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallow-recipe-book"
-version = "0.0.1"
-dependencies = [
- "orewyn-sdk",
-]
-
-[[package]]
 name = "fallow-recorded"
 version = "0.0.1"
 dependencies = [
@@ -1226,13 +1222,6 @@ dependencies = [
  "libm",
  "orewyn-sdk",
  "serde_json",
-]
-
-[[package]]
-name = "fallow-sculk"
-version = "0.0.1"
-dependencies = [
- "orewyn-sdk",
 ]
 
 [[package]]

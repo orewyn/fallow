@@ -16,6 +16,7 @@ mod biomes;
 mod budget;
 mod cost;
 mod features;
+mod fluid_ticks;
 mod order;
 mod vanilla;
 

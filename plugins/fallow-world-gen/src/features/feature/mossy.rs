@@ -3,7 +3,7 @@
 
 use crate::features::predicate::Dir;
 use crate::features::region::Region;
-use crate::features::registry::{State, flag};
+use crate::features::registry::{State, StateRegistry, flag};
 use crate::random::RandomSource;
 
 const CARPET: &str = "minecraft:pale_moss_carpet";
@@ -64,6 +64,17 @@ pub fn updated(region: &Region, mut state: State, pos: [i32; 3], create_sides: b
         state = region.shared.registry.with(state, property, value);
     }
     state
+}
+
+/// Whether the carpet stands on `support`: the lower layer on any block, the upper one only on a
+/// lower one.
+pub fn stands(registry: &StateRegistry, state: State, support: State) -> bool {
+    let is_base = |state| registry.get(state, "bottom") == Some("true");
+    if is_base(state) {
+        !registry.has(support, flag::AIR)
+    } else {
+        registry.block_index(support) == registry.block_index(state) && is_base(support)
+    }
 }
 
 /// Whether the carpet has any face.

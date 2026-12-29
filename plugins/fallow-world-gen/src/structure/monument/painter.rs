@@ -81,11 +81,11 @@ impl<'a, 'c> Painter<'a, 'c> {
         self.walk(from, to, |p, at| p.put(mat, at));
     }
 
-    /// Places one block. No block of a monument turns, is marked or is protected.
+    /// Places one block. No block of a monument turns or is protected.
     pub(super) fn put(&mut self, mat: Mat, at: Pos) {
         let at @ [x, y, z] = self.frame.world(at);
         if self.site.chunk_box.contains(at) {
-            self.ctx.region.set(x, y, z, self.states[mat.0]);
+            self.ctx.region.set_ticking(x, y, z, self.states[mat.0]);
         }
     }
 
@@ -141,7 +141,7 @@ impl<'a, 'c> Painter<'a, 'c> {
                 return;
             }
             let mat = if y >= SEA_LEVEL { AIR } else { WATER };
-            p.ctx.region.set(x, y, z, p.states[mat.0]);
+            p.ctx.region.set_ticking(x, y, z, p.states[mat.0]);
         });
     }
 

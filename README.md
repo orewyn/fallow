@@ -21,6 +21,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Mobs](plugins/fallow-mobs) | Zombies and creepers that hunt players, slimes and magma cubes, animals, fish and squid that appear, axolotls that hunt and play dead, wander, follow food and swim, bees that fill hives, hives that give honey, bats that hang in caves, polar bears that guard their cubs, cats and ocelots that fish wins over, and villagers that trade |
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, eyes of ender and the exits of end gateways |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
+| [Advancements](plugins/fallow-advancements) | The vanilla advancements and their rewards |
 | [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces, campfires, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits |
 | [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule`, `/weather` and `/team` |
 

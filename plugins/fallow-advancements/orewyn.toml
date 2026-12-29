@@ -4,3 +4,14 @@
 [[plugin]]
 id = "fallow:advancements"
 version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/write",
+    "host:data-packs/read",
+    "host:log/write",
+    "host:vanilla-data/read",
+]
+
+# Vanilla's tree is added here, in the first tick and after each reload.
+[plugin.events."orewyn:advancement/load"]
