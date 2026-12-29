@@ -14,7 +14,6 @@ use orewyn::chunks::mobs::{
 };
 use orewyn::chunks::physics::{BUOYANCY, Drive};
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 use orewyn::mobs::goals::{Goal, GoalSelector, is_full_tick};
 
 use super::breed::Breed;
@@ -22,7 +21,7 @@ use super::follow_parent::FollowParent;
 use super::head::Head;
 use super::stroll::Stroll;
 use super::tempt::Tempt;
-use super::{Body, Wanted};
+use super::{Body, Wanted, block_of};
 
 mod hunt;
 mod way;

@@ -4,7 +4,7 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use orewyn::nbt::Tag;
+use orewyn::nbt::{Compound, Tag};
 
 /// The bees that a hive holds.
 pub const ROOM: usize = 3;
@@ -119,7 +119,7 @@ impl Bee {
 
 /// The bees in the block entity `entity` of a hive, in their order.
 #[must_use]
-pub fn bees(entity: &Tag) -> Vec<Bee> {
+pub fn bees(entity: &Compound) -> Vec<Bee> {
     match entity.get(BEES) {
         Some(Tag::List(list)) => list.iter().map(Bee::of).collect(),
         _ => Vec::new(),
@@ -127,12 +127,8 @@ pub fn bees(entity: &Tag) -> Vec<Bee> {
 }
 
 /// Adds `ticks` to the time inside of each bee of the block entity `entity`.
-pub fn advance(entity: &mut Tag, ticks: u32) {
-    let Tag::Compound(entries) = entity else {
-        return;
-    };
-    let list = entries.iter_mut().find(|(name, _)| name == BEES);
-    let Some((_, Tag::List(list))) = list else {
+pub fn advance(entity: &mut Compound, ticks: u32) {
+    let Some(Tag::List(list)) = entity.get_mut(BEES) else {
         return;
     };
     for bee in list {
@@ -140,9 +136,8 @@ pub fn advance(entity: &mut Tag, ticks: u32) {
         let Tag::Compound(bee) = bee else {
             continue;
         };
-        bee.retain(|(name, _)| name != TICKS);
         let inside = Tag::Int(i32::try_from(inside).unwrap_or(i32::MAX));
-        bee.push((TICKS.into(), inside));
+        bee.insert(TICKS.into(), inside);
     }
 }
 

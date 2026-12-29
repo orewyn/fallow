@@ -54,6 +54,8 @@ mod spectate;
 mod spread;
 #[path = "plugin/summon.rs"]
 mod summon;
+#[path = "plugin/swing.rs"]
+mod swing;
 #[path = "plugin/tag.rs"]
 mod tag;
 #[path = "plugin/talk.rs"]
@@ -210,6 +212,7 @@ pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use spectate::SpectateCommand;
 pub(crate) use spread::SpreadPlayersCommand;
 pub(crate) use summon::SummonCommand;
+pub(crate) use swing::SwingCommand;
 pub(crate) use tag::TagCommand;
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
 pub(crate) use team::{TeamCommand, TeamMsgCommand};

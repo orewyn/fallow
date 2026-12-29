@@ -40,7 +40,7 @@ impl AttributeCommand {
 impl AttributeCommand {
     #[orewyn::react("orewyn:player/join")]
     fn joined(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerJoin>) {
-        if let Err(why) = self.kept.joined(ctx, r.event.player, &r.event.uuid) {
+        if let Err(why) = self.kept.joined(ctx, r.event.player, r.event.uuid) {
             ctx.warn(why.message());
         }
     }

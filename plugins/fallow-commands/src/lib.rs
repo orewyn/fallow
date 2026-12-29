@@ -63,6 +63,7 @@ orewyn::export!(
     plugin::SetWorldSpawnCommand,
     plugin::SpawnPointCommand,
     plugin::SpreadPlayersCommand,
+    plugin::SwingCommand,
     plugin::ForceLoadCommand,
     plugin::LocateCommand,
     plugin::SpectateCommand,
@@ -93,6 +94,7 @@ mod give;
 mod harm;
 mod item;
 mod kept;
+mod living;
 mod loaded;
 mod locate;
 mod loot;
@@ -107,6 +109,7 @@ mod spectate;
 mod spread;
 mod sprint;
 mod summon;
+mod swing;
 mod tag;
 mod talk;
 mod team;
@@ -121,7 +124,7 @@ pub use advancement::{AdvancementAction, AdvancementScope, change_advancements, 
 pub use attribute::{AttributeAnswer, AttributeRequest, AttributeStore, attribute};
 pub use biomes::{BiomeFill, fill_biome};
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
-pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
+pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore};
 pub use clear::{clear_items, clear_said};
 pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
 pub use common::Said;
@@ -153,6 +156,7 @@ pub use spectate::spectate;
 pub use spread::{SpreadJob, SpreadRequest};
 pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
 pub use summon::summon;
+pub use swing::{SWING_ANIMATION, SWING_TICKS, swing};
 pub use tag::{TagChange, change_tag, list_tags};
 pub use talk::{sender_name, tell_everyone, whisper};
 pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};

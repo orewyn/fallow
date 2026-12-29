@@ -2,8 +2,8 @@
 //! then a claim of the nearest that nobody holds. One villager asks at a time.
 
 use alloc::collections::BTreeMap;
-use alloc::format;
 
+use orewyn::Uuid;
 use orewyn::chunks::mobs::MobSense;
 use orewyn::mobs::block_of;
 use orewyn::prelude::*;
@@ -73,7 +73,7 @@ impl Claims {
             ticket,
             number: mob.number,
             uuid: mob.id,
-            from,
+            from: from.into(),
             world,
             point,
             since: now,
@@ -88,7 +88,7 @@ impl Claims {
         let Some(at) = asking.rest.pop() else {
             return Ok(());
         };
-        asking.ticket = ctx.claim_point(asking.world, &format!("{:032x}", asking.uuid), at)?;
+        asking.ticket = ctx.claim_point(asking.world, Uuid(asking.uuid), at)?;
         asking.claimed = Some(at);
         self.asking = Some(asking);
         Ok(())

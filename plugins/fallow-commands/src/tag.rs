@@ -32,14 +32,14 @@ pub fn change_tag(
     let add = change == TagChange::Add;
     let mut changed = 0;
     for target in targets {
-        let has = ctx.tags_any(&target.uuid)?.iter().any(|t| t == tag);
+        let has = ctx.tags_any(target.uuid)?.iter().any(|t| t == tag);
         if has == add {
             continue;
         }
         if add {
-            ctx.add_tag_any(&target.uuid, tag)?;
+            ctx.add_tag_any(target.uuid, tag)?;
         } else {
-            ctx.remove_tag_any(&target.uuid, tag)?;
+            ctx.remove_tag_any(target.uuid, tag)?;
         }
         changed += 1;
     }
@@ -71,7 +71,7 @@ pub fn change_tag(
 pub fn list_tags(ctx: &mut Ctx, targets: &[Entity]) -> Result<Said, Error> {
     let mut all = BTreeSet::new();
     for target in targets {
-        all.extend(ctx.tags_any(&target.uuid)?);
+        all.extend(ctx.tags_any(target.uuid)?);
     }
     let count = all.len();
     let names = all.into_iter().collect::<Vec<String>>().join(", ");

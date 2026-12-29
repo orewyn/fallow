@@ -1,8 +1,8 @@
 //! One animal from tick to tick: its goals, the path that it walks and where its head points.
 
+use super::block_of;
 use orewyn::chunks::mobs::{ClickAnswer, MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
-use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
 
 use super::anger::Jaws;

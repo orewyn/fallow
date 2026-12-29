@@ -2,13 +2,12 @@
 //! they never had, and the fluids and leaves where their terrain meets new terrain are ticked,
 //! as blending marks them.
 
-use alloc::borrow::ToOwned as _;
 use alloc::vec::Vec;
 use orewyn::chunks::provider::OldChunk;
-use orewyn::chunks::ticks::{SavedTick, TickPriority};
-use orewyn::chunks::{BlockPos, Chunk, HeightmapKind, Status};
+use orewyn::chunks::{Chunk, HeightmapKind, Status};
 
 use super::VanillaGenerator;
+use super::ticks::{add, tick};
 use crate::features::{Region, fluid_name};
 
 /// Whether the old chunk still lacks its features.
@@ -70,33 +69,15 @@ impl VanillaGenerator {
             let Some(state) = chunk.block(x, y, z) else {
                 continue;
             };
-            let tick = |name: &str, delay| SavedTick {
-                pos: BlockPos { x, y, z },
-                name: name.to_owned(),
-                delay,
-                priority: TickPriority::from_value(0),
-            };
             let name = registry.name(state);
             if region.shared.blocks.contains("leaves", name) {
-                blocks.push(tick(name, 1));
+                blocks.push(tick([x, y, z], name, 1));
             }
             if let Some(fluid) = fluid_name(registry.flags(state)) {
-                fluids.push(tick(fluid, 0));
+                fluids.push(tick([x, y, z], fluid, 0));
             }
         }
-        // The corners of two new sides are marked twice, and vanilla keeps one tick.
-        for (ticks, list) in [
-            (blocks, &mut chunk.ticks.blocks),
-            (fluids, &mut chunk.ticks.fluids),
-        ] {
-            for tick in ticks {
-                if !list
-                    .iter()
-                    .any(|t| t.pos == tick.pos && t.name == tick.name)
-                {
-                    list.push(tick);
-                }
-            }
-        }
+        add(&mut chunk.ticks.blocks, blocks);
+        add(&mut chunk.ticks.fluids, fluids);
     }
 }

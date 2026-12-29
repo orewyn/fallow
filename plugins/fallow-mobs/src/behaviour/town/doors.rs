@@ -3,7 +3,6 @@
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::MobWorld;
-use orewyn::mobs::block_of;
 
 /// How far ahead of its feet it finds a door in its way.
 const AHEAD: f64 = 0.8;
@@ -53,7 +52,7 @@ impl Doors {
             feet[1],
             feet[2] + libm::cos(turn) * AHEAD,
         ];
-        let [x, y, z] = block_of(ahead);
+        let [x, y, z] = <[i32; 3]>::from(orewyn::mobs::block_of(ahead));
         if !world.wooden_door([x, y, z]) {
             return;
         }

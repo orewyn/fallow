@@ -140,7 +140,7 @@ fn a_bear_looks_for_those_that_it_sees_and_not_through_a_wall() {
             sights.tell(0, &mut batch, Kind::of, |rays| {
                 Some(
                     rays.iter()
-                        .map(|ray| walled.then(|| wall(ray.to)))
+                        .map(|ray| walled.then(|| wall(ray.to.into())))
                         .collect(),
                 )
             });
@@ -152,9 +152,9 @@ fn a_bear_looks_for_those_that_it_sees_and_not_through_a_wall() {
 /// A hit on a block of a wall.
 fn wall(point: [f64; 3]) -> RayHit {
     RayHit::Block(BlockHit {
-        pos: [3, 64, 0],
+        pos: [3, 64, 0].into(),
         face: Side::West,
-        point,
+        point: point.into(),
         state: 1,
     })
 }

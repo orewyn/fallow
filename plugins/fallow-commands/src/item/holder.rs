@@ -2,63 +2,14 @@
 
 use alloc::format;
 
+use orewyn::Uuid;
 use orewyn::cmd::Entity;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
 use super::{ItemPlace, nbt, slots};
+use crate::living::bare;
 use crate::loaded::check_loaded;
-
-/// The entity types of vanilla that wear and hold nothing.
-const BARE: [&str; 37] = [
-    "area_effect_cloud",
-    "arrow",
-    "block_display",
-    "breeze_wind_charge",
-    "dragon_fireball",
-    "egg",
-    "end_crystal",
-    "ender_pearl",
-    "evoker_fangs",
-    "experience_bottle",
-    "experience_orb",
-    "eye_of_ender",
-    "falling_block",
-    "fireball",
-    "firework_rocket",
-    "fishing_bobber",
-    "glow_item_frame",
-    "interaction",
-    "item",
-    "item_display",
-    "item_frame",
-    "leash_knot",
-    "lightning_bolt",
-    "lingering_potion",
-    "llama_spit",
-    "marker",
-    "ominous_item_spawner",
-    "painting",
-    "shulker_bullet",
-    "small_fireball",
-    "snowball",
-    "spectral_arrow",
-    "splash_potion",
-    "text_display",
-    "tnt",
-    "trident",
-    "wind_charge",
-];
-
-/// The other types without equipment: every boat and minecart, and the skull of a wither.
-fn bare(kind: &str) -> bool {
-    let kind = kind.strip_prefix("minecraft:").unwrap_or(kind);
-    BARE.contains(&kind)
-        || kind == "wither_skull"
-        || ["boat", "raft", "minecart"]
-            .iter()
-            .any(|end| kind.ends_with(end))
-}
 
 /// The equipment slot of a mob that has the number `number`.
 fn worn_at(number: u16) -> Option<EquipmentSlot> {
@@ -115,7 +66,7 @@ pub(crate) enum Holder {
         held: Vec<(u8, Item)>,
     },
     Mob {
-        uuid: String,
+        uuid: Uuid,
         kind: String,
         /// Empty when the command did not read them.
         worn: Vec<(EquipmentSlot, Item)>,
@@ -129,7 +80,7 @@ impl Holder {
         world: WorldHandle,
         place: &ItemPlace,
         side: Side,
-        read: &[(String, Vec<Tag>)],
+        read: &[(Uuid, Vec<Tag>)],
     ) -> Result<Vec<Self>, Error> {
         match place {
             ItemPlace::Block(at) => Ok(Vec::from([Self::block(ctx, world, *at, side)?])),
@@ -158,7 +109,7 @@ impl Holder {
         })
     }
 
-    fn entity(ctx: &mut Ctx, entity: &Entity, read: &[(String, Vec<Tag>)]) -> Result<Self, Error> {
+    fn entity(ctx: &mut Ctx, entity: &Entity, read: &[(Uuid, Vec<Tag>)]) -> Result<Self, Error> {
         if let Some(player) = entity.player {
             return Ok(Self::Player {
                 player,
@@ -169,7 +120,7 @@ impl Holder {
         }
         let worn = read.iter().find(|r| r.0 == entity.uuid);
         Ok(Self::Mob {
-            uuid: entity.uuid.clone(),
+            uuid: entity.uuid,
             kind: entity.kind.clone(),
             worn: worn.map(|r| nbt::equipment(&r.1)).unwrap_or_default(),
         })
@@ -234,7 +185,7 @@ impl Holder {
                     .filter_map(|(n, item)| Some((worn_at(*n)?, item.clone())))
                     .collect();
                 if !slots.is_empty() {
-                    ctx.equip_any(uuid, &slots)?;
+                    ctx.equip_any(*uuid, &slots)?;
                 }
             }
         }

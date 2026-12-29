@@ -5,6 +5,7 @@ use alloc::format;
 use fallow_mobs::AXOLOTL;
 use fallow_mobs::axolotls::{Axolotls, DRY_DAMAGE, PLAYS_DEAD};
 use fallow_nearby::feet;
+use orewyn::Uuid;
 use orewyn::prelude::*;
 
 /// How far from the axolotl the player can be whom it helps.
@@ -29,8 +30,7 @@ fn bare(name: &str) -> &str {
 /// Hurts those that are out of water too long.
 pub(super) fn dry_out(ctx: &mut Ctx, dry: Vec<u128>) {
     for uuid in dry {
-        let uuid = format!("{uuid:032x}");
-        if let Err(e) = ctx.damage_any(&uuid, "minecraft:dry_out", DRY_DAMAGE) {
+        if let Err(e) = ctx.damage_any(Uuid(uuid), "minecraft:dry_out", DRY_DAMAGE) {
             ctx.warn(format!("could not dry an axolotl out: {e}"));
         }
     }
@@ -42,12 +42,12 @@ pub(super) fn hurt(ctx: &mut Ctx, axolotls: &mut Axolotls, event: &EntityDamage)
     if bare(&event.entity.kind) != "axolotl" || !by_someone {
         return;
     }
-    if !axolotls.hurt(event.entity.uuid, event.damage, AXOLOTL.health) {
+    if !axolotls.hurt(event.entity.uuid.0, event.damage, AXOLOTL.health) {
         return;
     }
-    let uuid = format!("{:032x}", event.entity.uuid);
     let ticks = i32::try_from(PLAYS_DEAD).unwrap_or(i32::MAX);
-    if let Err(e) = ctx.add_effect_any(&uuid, "minecraft:regeneration", 0, ticks, true) {
+    if let Err(e) = ctx.add_effect_any(event.entity.uuid, "minecraft:regeneration", 0, ticks, true)
+    {
         ctx.warn(format!("could not heal an axolotl: {e}"));
     }
 }
@@ -65,7 +65,7 @@ fn reward(ctx: &mut Ctx, player: PlayerHandle) -> Result<(), Error> {
 
 /// A player who kills what an axolotl near them fought gets its help.
 pub(super) fn killed(ctx: &mut Ctx, axolotls: &mut Axolotls, event: &EntityDeath) {
-    let near = axolotls.fought(event.entity.uuid);
+    let near = axolotls.fought(event.entity.uuid.0);
     let Some(player) = event.killer.filter(|_| !near.is_empty()) else {
         return;
     };

@@ -6,10 +6,9 @@
 //! nobody opened. [`examples/loot`](https://github.com/orewyn/fallow/tree/main/examples/loot)
 //! is a plugin that uses it.
 //!
-//! The plugin needs the permissions `host:blocks/read`, `host:blocks/write` and
-//! `host:loot/write`, and `vanilla:loot = false` under `[plugins]`, so that
-//! Orewyn does not fill the same chests itself. What differs from vanilla is
-//! in the [README](https://github.com/orewyn/fallow/tree/main/plugins/fallow-loot).
+//! The plugin claims the loot of every container, so Orewyn asks it before one
+//! is first used. What differs from vanilla is in the
+//! [README](https://github.com/orewyn/fallow/tree/main/plugins/fallow-loot).
 //!
 //! ```
 //! use fallow_loot::fill_chest;
@@ -27,19 +26,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-extern crate alloc;
-
-// `plugin.rs` names the rules as the package `fallow`, which compiles it too, does.
-#[cfg(not(feature = "library"))]
-extern crate self as fallow_loot;
-
 #[cfg(not(feature = "library"))]
 mod plugin;
 
 mod chest;
-mod container;
-mod place;
 
 pub use chest::fill_chest;
-pub use container::{Unfilled, slots, twin};
-pub use place::place;

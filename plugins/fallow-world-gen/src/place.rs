@@ -10,7 +10,7 @@ use alloc::string::{String, ToString as _};
 use orewyn::chunks::Dimension;
 use orewyn::chunks::behaviour::{BlockView, Built, JigsawStart};
 use orewyn::chunks::provider::WorldCtx;
-use orewyn::nbt::{self, gzip};
+use orewyn::nbt::{self, Tag, gzip};
 
 use crate::contract::Generators;
 use crate::data::DataError;
@@ -108,7 +108,9 @@ impl Generators {
         let json = match file {
             Some(file) => {
                 let bytes = gzip::inflate(file, MAX_UNPACKED).map_err(|e| e.to_string())?;
-                json::template(&nbt::read(&bytes).map_err(|e| e.to_string())?)
+                json::template(&Tag::Compound(
+                    nbt::read(&bytes).map_err(|e| e.to_string())?,
+                ))
             }
             None if order.template.starts_with("minecraft:") => {
                 match library.data().structure(order.template) {

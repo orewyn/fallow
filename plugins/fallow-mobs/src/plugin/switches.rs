@@ -1,4 +1,4 @@
-//! The switches of the mobs: a plugin without code that only says that its mob is on.
+//! The switches of the mobs: a plugin for each, which the config turns on.
 
 /// The plugins that turn one mob on, each with its struct.
 macro_rules! switches {

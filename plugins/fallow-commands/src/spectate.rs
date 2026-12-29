@@ -29,7 +29,7 @@ pub fn spectate(
         ctx.stop_spectating(player)?;
         return Ok(Text::plain("No longer spectating"));
     };
-    ctx.spectate(player, &target.uuid)?;
+    ctx.spectate(player, target.uuid)?;
     let name = called(ctx, target)?;
     Ok(text!("Now spectating {name}"))
 }

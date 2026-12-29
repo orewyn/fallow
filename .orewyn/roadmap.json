@@ -25,7 +25,8 @@
         { "title": "Loot in structure chests", "status": "built" },
         { "title": "Double chests in woodland mansions", "status": "open" },
         { "title": "/locate by structure tag", "status": "built" },
-        { "title": "Loot in the same slots as vanilla", "status": "open" }
+        { "title": "Loot in the same slots as vanilla", "status": "built" },
+        { "title": "Treasure maps from structure chests", "status": "open" }
       ]
     },
     {
@@ -60,8 +61,12 @@
         { "title": "Leaf decay", "status": "built" },
         { "title": "Budding amethyst", "status": "built" },
         { "title": "Bone meal", "status": "built" },
-        { "title": "Turtle, sniffer and frog eggs", "status": "open" },
-        { "title": "Flowers from bone meal on grass", "status": "built" }
+        { "title": "Turtle, sniffer and frog eggs", "status": "built" },
+        { "title": "Flowers from bone meal on grass", "status": "built" },
+        { "title": "Chorus flowers and dying coral", "status": "built" },
+        { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
+        { "title": "Bone meal from dispensers and plugins", "status": "open" },
+        { "title": "Growth that other plugins can cancel", "status": "open" }
       ]
     },
     {
@@ -174,6 +179,7 @@
         { "title": "/gamemode, /gamerule and /difficulty", "status": "built" },
         { "title": "/scoreboard, /team and /bossbar", "status": "built" },
         { "title": "/time, /weather and /place", "status": "built" },
+        { "title": "/swing", "status": "built" },
         { "title": "/attribute and /data", "status": "open" },
         { "title": "/advancement and /ride", "status": "open" },
         { "title": "/tag, /summon and /locate", "status": "built" },
@@ -188,8 +194,10 @@
       "summary": "Progress that the game keeps for each player.",
       "items": [
         { "title": "Statistics for moving, mining, crafting and time", "status": "built" },
-        { "title": "The vanilla advancements", "status": "open" },
-        { "title": "Statistics for damage and falls", "status": "open" }
+        { "title": "The vanilla advancements", "status": "built" },
+        { "title": "Data pack filters and reloads over the plugin's advancements", "status": "open" },
+        { "title": "Statistics for damage and falls", "status": "built" },
+        { "title": "Statistics for drops, kills and what a player uses", "status": "built" }
       ]
     },
     {

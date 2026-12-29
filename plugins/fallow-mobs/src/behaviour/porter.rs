@@ -2,11 +2,12 @@
 //! The errand is the `target` of its senses, which [`Porters`](crate::Porters) sets before the
 //! minds choose.
 
+use super::block_of;
 use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::paths::{PathMode, PathQuery};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::{Walk, block_of};
+use orewyn::mobs::Walk;
 
 use super::ground;
 

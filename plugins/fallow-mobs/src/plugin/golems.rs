@@ -8,6 +8,7 @@ use alloc::collections::BTreeMap;
 use alloc::format;
 
 use fallow_nearby::feet;
+use orewyn::Uuid;
 use orewyn::chunks::mobs::{ClickAnswer, MobAnswer, MobAttack, MobBatch, MobTarget};
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
@@ -41,10 +42,6 @@ pub(super) struct Golems {
 pub(super) struct Order {
     number: u64,
     answer: ClickAnswer,
-}
-
-fn uuid(id: u128) -> String {
-    format!("{id:032x}")
 }
 
 fn warn(ctx: &mut Ctx, done: Result<(), Error>) {
@@ -188,7 +185,7 @@ impl Golems {
             let [dx, dz] = [at[0] - golem.feet[0], at[2] - golem.feet[2]];
             let long = dx.abs().max(dz.abs()).max(0.001);
             let away = Vec3::new(0.4 * dx / long, 0.5, 0.4 * dz / long);
-            let done = ctx.push_any(&uuid(*target), away);
+            let done = ctx.push_any(Uuid(*target), away);
             warn(ctx, done);
         }
     }

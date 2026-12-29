@@ -5,10 +5,10 @@
 //! `ponytail:` no look at who it meets, no gossip and no hiding place but its bed. Upgrade
 //! path: the gossip of orewyn's villagers-and-raids prompt.
 
+use super::block_of;
 use orewyn::chunks::mobs::{MobAction, MobLooks, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 
 use super::Activity;
 use super::body::distance_sq;

@@ -6,7 +6,7 @@
 
 use alloc::vec::Vec;
 
-use orewyn::mobs::block_of;
+use super::block_of;
 use orewyn::mobs::goals::{Flag, Flags, Goal};
 
 use super::{Body, Wanted};

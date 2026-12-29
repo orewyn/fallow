@@ -1,11 +1,12 @@
 //! One iron golem from tick to tick: what is read of it, and its repair.
 
 use fallow_nearby::hear;
+use orewyn::Uuid;
 use orewyn::chunks::mobs::{ClickAnswer, MobSense};
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
 
-use super::{Order, uuid};
+use super::Order;
 
 /// The health of an iron golem that needs no repair.
 const WHOLE: f32 = 100.0;
@@ -50,7 +51,7 @@ impl Iron {
         self.stale += 1;
         if new || self.stale >= READ_EVERY {
             self.stale = 0;
-            self.asked = Some(ctx.fetch_data(DataTarget::Entity(&uuid(mob.id)), "")?);
+            self.asked = Some(ctx.fetch_data(DataTarget::Entity(Uuid(mob.id)), "")?);
         }
         let ingot = mob
             .clicked
@@ -60,8 +61,8 @@ impl Iron {
             return Ok(());
         };
         for amplifier in REPAIR {
-            let target = uuid(mob.id);
-            ctx.add_effect_any(&target, "minecraft:instant_health", amplifier, 1, false)?;
+            let target = Uuid(mob.id);
+            ctx.add_effect_any(target, "minecraft:instant_health", amplifier, 1, false)?;
         }
         self.health = Some(WHOLE.min(health + 24.0));
         orders.push(Order {

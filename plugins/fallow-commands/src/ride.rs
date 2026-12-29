@@ -39,7 +39,7 @@ fn vehicle_name(ctx: &mut Ctx, world: &str, near: Vec3, uuid: Uuid) -> Result<St
         return Ok(format!("minecraft:{}", mob.kind));
     }
     let placed = ctx.placed_entities(world, near, REACH)?;
-    Ok(match placed.into_iter().find(|p| p.uuid == uuid.0) {
+    Ok(match placed.into_iter().find(|p| p.uuid == uuid) {
         Some(found) => format!("minecraft:{}", found.kind),
         None => format!("{uuid}"),
     })
@@ -59,7 +59,7 @@ fn spectates(ctx: &mut Ctx, entity: &Entity) -> Result<bool, Error> {
 /// When vanilla or the instance does not seat them, with vanilla's message.
 pub fn mount(ctx: &mut Ctx, rider: &Entity, vehicle: &Entity) -> Result<Text, Error> {
     let name = called(ctx, rider)?;
-    let id: Uuid = rider.uuid.parse()?;
+    let id = rider.uuid;
     let seat = ctx.riding_any(id)?;
     if let Some((world, on)) = seat.as_ref().and_then(|s| Some((&s.world, s.vehicle?))) {
         let on = vehicle_name(ctx, world, rider.position, on)?;
@@ -68,7 +68,7 @@ pub fn mount(ctx: &mut Ctx, rider: &Entity, vehicle: &Entity) -> Result<Text, Er
     if vehicle.player.is_some() {
         return Err(Error::from(String::from("Players can't be ridden")));
     }
-    let under: Uuid = vehicle.uuid.parse()?;
+    let under = vehicle.uuid;
     if carries(ctx, id, under)? {
         return Err(Error::from(String::from(
             "Can't mount entity on itself or any of its passengers",
@@ -87,7 +87,7 @@ pub fn mount(ctx: &mut Ctx, rider: &Entity, vehicle: &Entity) -> Result<Text, Er
     if spectates(ctx, rider)? {
         return Err(refused(&name, &onto));
     }
-    ctx.mount_any(&rider.uuid, &vehicle.uuid)?;
+    ctx.mount_any(rider.uuid, vehicle.uuid)?;
     Ok(text!("{name} started riding {onto}"))
 }
 
@@ -98,11 +98,11 @@ pub fn mount(ctx: &mut Ctx, rider: &Entity, vehicle: &Entity) -> Result<Text, Er
 /// When it rides nothing, with vanilla's message.
 pub fn dismount(ctx: &mut Ctx, rider: &Entity) -> Result<Text, Error> {
     let name = called(ctx, rider)?;
-    let seat = ctx.riding_any(rider.uuid.parse()?)?;
+    let seat = ctx.riding_any(rider.uuid)?;
     let Some((world, on)) = seat.and_then(|s| Some((s.world, s.vehicle?))) else {
         return Err(Error::from(format!("{name} is not riding any vehicle")));
     };
     let on = vehicle_name(ctx, &world, rider.position, on)?;
-    ctx.dismount_any(&rider.uuid)?;
+    ctx.dismount_any(rider.uuid)?;
     Ok(text!("{name} stopped riding {on}"))
 }

@@ -9,8 +9,8 @@ use alloc::vec::Vec;
 
 use alloc::collections::BTreeMap;
 
+use super::block_of;
 use orewyn::chunks::mobs::{MobBatch, MobNear, MobSense, MobSenses, MobWorld};
-use orewyn::mobs::block_of;
 use orewyn::rays::{Blocks, Ray, RayHit, Shape};
 
 use super::body::distance_sq;

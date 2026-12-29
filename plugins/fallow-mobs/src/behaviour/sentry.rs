@@ -7,6 +7,7 @@
 
 use crate::foods::Foods;
 use alloc::boxed::Box;
+use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{
     MobAction, MobAttack, MobHit, MobMind, MobProjectile, MobSenses, MobShot, MobTarget, MobWorld,
@@ -157,7 +158,7 @@ impl SentryMind {
                     let damage = least + (most - least) * (part as f32 / 1_000.0);
                     action.attack = Some(MobAttack::Hit(MobHit {
                         damage,
-                        effects: alloc::vec::Vec::new(),
+                        effects: Vec::new(),
                     }));
                 }
             }
@@ -178,6 +179,8 @@ impl SentryMind {
                     at: [at[0], at[1] + AIM[0] + AIM[1] * far, at[2]],
                     speed,
                     spread,
+                    damage: 0.0,
+                    effects: Vec::new(),
                 }));
             }
         }

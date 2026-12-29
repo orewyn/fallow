@@ -59,6 +59,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/teleport` | `/teleport`, `/tp` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
 | `fallow:commands/spreadplayers` | `/spreadplayers <center> <spreadDistance> <maxRange> [under <maxHeight>] <respectTeams> <targets>` |
+| `fallow:commands/swing` | `/swing [targets] [mainhand\|offhand] [none\|whack\|stab] [duration]` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
 | `fallow:commands/spawnpoint` | `/spawnpoint [targets] [position] [rotation]` |
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
@@ -197,6 +198,8 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/team join` and `/team leave` take players who are online and entities, not other names.
 - `/team modify` has no `deathMessageVisibility`, and the client does not complete its options and values ([Orewyn#2397](https://github.com/orewyn/orewyn/issues/2397)).
 - `/team list` and `/team empty` see a `join` or `leave` only from the next tick.
+
+- `/swing` swings also an entity that is in the first half of a swing, which vanilla leaves as it is. Without an animation, it swings as a hit does for 6 ticks.
 
 - `/tick query` has no percentiles of the tick time.
 

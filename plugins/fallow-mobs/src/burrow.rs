@@ -38,7 +38,7 @@ pub fn scent(
             continue;
         }
         let mut random = TickRandom::new(&[mob.seed, calls]);
-        let [x, y, z] = orewyn::mobs::block_of(mob.feet);
+        let [x, y, z] = <[i32; 3]>::from(orewyn::mobs::block_of(mob.feet));
         let places: Vec<[i32; 3]> = (0..PLACES)
             .map(|_| {
                 let mut near = |r: i32| random.next_between(-r, r);

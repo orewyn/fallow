@@ -1,7 +1,6 @@
 //! What a wild hunter senses beyond the other animals, and what its goals answer with.
 
 use orewyn::chunks::mobs::{MobItem, MobNear, MobSenses, MobWorld};
-use orewyn::mobs::block_of;
 
 use super::body::distance_sq;
 
@@ -96,7 +95,7 @@ impl Woods {
                 self.bush = found.flower;
             }
         }
-        let [x, y, z] = block_of(feet);
+        let [x, y, z] = <[i32; 3]>::from(orewyn::mobs::block_of(feet));
         self.sheltered = (1..=ROOF).any(|up: i32| world.solid([x, y + up, z]));
         (self.on_ground, self.yaw) = (senses.on_ground, senses.yaw);
     }

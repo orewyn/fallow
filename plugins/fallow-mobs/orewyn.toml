@@ -49,8 +49,8 @@ read = ["host:player/profile", "host:player/position"]
 
 # The hives that it runs: the honey, and where hives are.
 [plugin.blocks]
-"minecraft:bee_nest" = ["placing", "random-tick", "use"]
-"minecraft:beehive" = ["placing", "random-tick", "use"]
+"minecraft:bee_nest" = ["placing", "random-tick", "use", "dispense"]
+"minecraft:beehive" = ["placing", "random-tick", "use", "dispense"]
 # A rung bell, which villagers hear.
 "minecraft:bell" = ["use"]
 
@@ -63,8 +63,8 @@ react = true
 [plugin.events."orewyn:world/entity-death"]
 react = true
 
-# Whom the owners of pets hit, and who hits them.
-[plugin.events."orewyn:player/damage"]
+# Whom the owners of pets hit, and the swings between players.
+[plugin.events."orewyn:player/attack"]
 react = true
 
 # A villager that dies leaves its bed free.

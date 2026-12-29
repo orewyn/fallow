@@ -3,18 +3,21 @@ use alloc::vec;
 use super::*;
 
 fn bee(ticks: i32, nectar: i8) -> Tag {
-    let data = Tag::Compound(vec![("HasNectar".into(), Tag::Byte(nectar))]);
-    Tag::Compound(vec![
-        ("entity_data".into(), data),
-        (TICKS.into(), Tag::Int(ticks)),
-        (MIN_TICKS.into(), Tag::Int(600)),
-    ])
+    let data = Tag::Compound([("HasNectar".into(), Tag::Byte(nectar))].into());
+    Tag::Compound(
+        [
+            ("entity_data".into(), data),
+            (TICKS.into(), Tag::Int(ticks)),
+            (MIN_TICKS.into(), Tag::Int(600)),
+        ]
+        .into(),
+    )
 }
 
 #[test]
 fn the_time_inside_grows_until_a_bee_is_due() {
     let list = Tag::List(vec![bee(590, 1), bee(0, 0)]);
-    let mut entity = Tag::Compound(vec![(BEES.into(), list)]);
+    let mut entity = Compound::from([(BEES.into(), list)]);
     advance(&mut entity, 20);
     let inside = bees(&entity);
     let seen: Vec<_> = inside.iter().map(|b| (b.ticks, b.nectar)).collect();
