@@ -22,6 +22,7 @@ pub struct Growth {
 enum Hook {
     Random,
     Scheduled,
+    Shape,
     BoneMeal,
     Placed,
     /// One chance in this many to break.
@@ -37,6 +38,11 @@ impl Growth {
     /// A scheduled tick.
     pub fn scheduled_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         self.run(ctx, level, at, Hook::Scheduled);
+    }
+
+    /// A change beside the block.
+    pub fn shape_changed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.run(ctx, level, at, Hook::Shape);
     }
 
     /// A block was set.
@@ -119,6 +125,7 @@ impl Growth {
                 .filter(|r| r.ticks(&cx.w, cx.state))
                 .map(|r| r.random(cx, &mut dice)),
             Hook::Scheduled => rules::rules(&cx.w, cx.state).map(|r| r.scheduled(cx, &mut dice)),
+            Hook::Shape => rules::rules(&cx.w, cx.state).map(|r| r.shaped(cx)),
             Hook::Placed => rules::rules(&cx.w, cx.state).map(|r| r.placed(cx, &mut dice)),
             Hook::Trampled(chance) => {
                 rules::rules(&cx.w, cx.state).map(|r| r.trampled(cx, &mut dice, chance))

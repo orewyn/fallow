@@ -15,13 +15,16 @@ pub(super) struct Difference {
     /// Whether vanilla has water sources on two or more sides of the block, which is when a
     /// fluid tick makes a source in it.
     pub(super) between_sources: bool,
+    /// Whether vanilla has a bubble column under the block, which a fluid tick made.
+    pub(super) over_bubbles: bool,
 }
 
 impl Difference {
     /// Whether vanilla's fluid ticks made the difference: they run after generation, so water
     /// and lava have flowed (into air, or over plants), lava that water reached has hardened
-    /// into obsidian, water over magma or soul sand has become a bubble column, and water
-    /// between two sources has filled a block that holds water.
+    /// into obsidian, water over magma or soul sand has become a bubble column, water
+    /// between two sources has filled a block that holds water, and a merged tip over a new
+    /// bubble column has seen that it has no partner.
     pub(super) fn by_fluid_ticks(&self) -> bool {
         let (got, want) = (self.got.as_str(), self.want.as_str());
         let air = got.starts_with("minecraft:air[") || got.starts_with("minecraft:cave_air[");
@@ -35,7 +38,10 @@ impl Difference {
         let filled = self.between_sources
             && got.contains("waterlogged=false")
             && got.replace("waterlogged=false", "waterlogged=true") == want;
-        air && fluid || flowed || hardened || bubbled || filled
+        let alone = self.over_bubbles
+            && got.contains("thickness=tip_merge")
+            && got.replace("thickness=tip_merge", "thickness=tip") == want;
+        air && fluid || flowed || hardened || bubbled || filled || alone
     }
 }
 
@@ -65,6 +71,26 @@ pub(super) fn between_sources(blocks: &[u32], index: usize, registry: &BlockRegi
         >= 2
 }
 
+/// Whether the block under `index` is a bubble column.
+pub(super) fn over_bubbles(blocks: &[u32], index: usize, registry: &BlockRegistry) -> bool {
+    let below = index.checked_sub(256).and_then(|below| blocks.get(below));
+    below.and_then(|&id| registry.block_name(id)) == Some("minecraft:bubble_column")
+}
+
+#[test]
+fn only_a_merged_tip_over_bubbles_is_parted_by_a_fluid_tick() {
+    let dripstone = |got: &str, over_bubbles| Difference {
+        at: (0, 0, 0),
+        got: format!("minecraft:pointed_dripstone[thickness={got}]"),
+        want: "minecraft:pointed_dripstone[thickness=tip]".into(),
+        between_sources: false,
+        over_bubbles,
+    };
+    assert!(dripstone("tip_merge", true).by_fluid_ticks());
+    assert!(!dripstone("tip_merge", false).by_fluid_ticks());
+    assert!(!dripstone("frustum", true).by_fluid_ticks());
+}
+
 #[test]
 fn only_a_block_between_two_sources_is_filled_by_a_fluid_tick() {
     let dripstone = |waterlogged: bool, between_sources| Difference {
@@ -72,6 +98,7 @@ fn only_a_block_between_two_sources_is_filled_by_a_fluid_tick() {
         got: format!("minecraft:pointed_dripstone[waterlogged={}]", !waterlogged),
         want: format!("minecraft:pointed_dripstone[waterlogged={waterlogged}]"),
         between_sources,
+        over_bubbles: false,
     };
     assert!(dripstone(true, true).by_fluid_ticks());
     assert!(!dripstone(true, false).by_fluid_ticks());

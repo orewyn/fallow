@@ -61,6 +61,12 @@ pub(crate) trait Growth: Sync {
     fn scheduled(&self, _cx: Cx<'_>, _dice: &mut Dice<'_>) -> Reaction {
         Reaction::default()
     }
+
+    /// `updateShape`: what a change beside the block does to it. Only for a block that claims
+    /// `shape`, which takes this from Orewyn.
+    fn shaped(&self, _cx: Cx<'_>) -> Reaction {
+        Reaction::default()
+    }
 }
 
 /// Java classes and their rules. The first class that a block is of wins.
@@ -73,6 +79,7 @@ const TABLE: &[(&str, &dyn Growth)] = &[
     ("CocoaBlock", &crop::Cocoa),
     ("SweetBerryBushBlock", &crop::SweetBerry),
     ("StemBlock", &stem::Stem),
+    ("AttachedStemBlock", &stem::Attached),
     ("FarmlandBlock", &farmland::Farmland),
     ("PathBlock", &farmland::Path),
     ("SugarCaneBlock", &column::SugarCane),
