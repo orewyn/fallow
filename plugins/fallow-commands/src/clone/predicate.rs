@@ -3,11 +3,12 @@
 
 use alloc::format;
 
-use orewyn::chunks::tag::{Tag, binary};
+use orewyn::chunks::tag::Tag;
 use orewyn::prelude::*;
 
 use super::{CloneFilter, Kind};
 use crate::blocks::namespaced;
+use orewyn::nbt;
 
 /// What a block must be.
 enum Block {
@@ -108,7 +109,7 @@ impl BlockPredicate {
         let has = |wanted: &String| properties.split(',').any(|p| p == wanted);
         let data = self.nbt.as_ref().is_none_or(|wanted| {
             entity
-                .and_then(|nbt| binary::read(nbt).ok())
+                .and_then(|nbt| nbt::read_unnamed(nbt).ok())
                 .is_some_and(|held| holds(&Tag::Compound(held), wanted))
         });
         Ok(named && self.properties.iter().all(has) && data)

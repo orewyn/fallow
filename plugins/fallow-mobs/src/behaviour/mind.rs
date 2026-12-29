@@ -1,8 +1,8 @@
 //! One animal from tick to tick: its goals, the path that it walks and where its head points.
 
+use super::block_of;
 use orewyn::chunks::mobs::{MobAction, MobAttack, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
-use orewyn::mobs::block_of;
 use orewyn::mobs::goals::is_full_tick;
 
 use super::anger::Jaws;
@@ -161,7 +161,7 @@ impl MobMind for Mind {
             drive.speed *= self.baby_speed;
         }
         let door = self.breach.tick(&senses, world, yaw, walks);
-        let target = self.target(&senses, world);
+        let target = self.target(&senses);
         let looks = self.rear();
         MobAction {
             target,

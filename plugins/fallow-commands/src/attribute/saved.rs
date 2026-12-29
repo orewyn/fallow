@@ -3,6 +3,7 @@
 
 use alloc::collections::BTreeMap;
 
+use orewyn::Uuid;
 use orewyn::players::{AttributeModifier, ModifierOperation};
 use orewyn::prelude::*;
 
@@ -23,7 +24,7 @@ type Changes = BTreeMap<String, Kept>;
 /// the end of the tick, so the changes of one tick are read back from here.
 #[derive(Debug, Default)]
 pub struct AttributeStore {
-    players: BTreeMap<String, Changes>,
+    players: BTreeMap<Uuid, Changes>,
 }
 
 const OPERATIONS: [ModifierOperation; 3] = [
@@ -85,8 +86,8 @@ fn write(changes: &Changes) -> DataValue {
 impl AttributeStore {
     /// The changes of the player, read from the player data when first needed. An instance
     /// that does not keep players has none, and keeps them here until it stops.
-    fn of(&mut self, ctx: &Ctx, uuid: &str) -> &mut Changes {
-        self.players.entry(uuid.to_string()).or_insert_with(|| {
+    fn of(&mut self, ctx: &Ctx, uuid: Uuid) -> &mut Changes {
+        self.players.entry(uuid).or_insert_with(|| {
             let data = ctx.player_data(uuid).ok();
             let kept = data.and_then(|d| d.get(KEY));
             kept.as_ref().map(read).unwrap_or_default()
@@ -97,7 +98,7 @@ impl AttributeStore {
     pub(super) fn keep(
         &mut self,
         ctx: &mut Ctx,
-        uuid: &str,
+        uuid: Uuid,
         attribute: &str,
         change: impl FnOnce(&mut Kept),
     ) {
@@ -115,8 +116,8 @@ impl AttributeStore {
     /// # Errors
     ///
     /// When the handle is stale.
-    pub fn joined(&mut self, ctx: &mut Ctx, player: PlayerHandle, uuid: &str) -> Result<(), Error> {
-        self.players.remove(uuid);
+    pub fn joined(&mut self, ctx: &mut Ctx, player: PlayerHandle, uuid: Uuid) -> Result<(), Error> {
+        self.players.remove(&uuid);
         for (name, kept) in self.of(ctx, uuid).clone() {
             if let Some(base) = kept.base {
                 ctx.set_attribute(player, &name, base)?;

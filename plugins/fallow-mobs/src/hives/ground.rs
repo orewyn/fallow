@@ -2,7 +2,7 @@
 
 use fallow_nearby::feet;
 use orewyn::blocks::BlockEntity;
-use orewyn::nbt::{self, Tag};
+use orewyn::nbt::{self, Compound};
 use orewyn::prelude::*;
 
 /// The world and the chunk of each player.
@@ -44,10 +44,9 @@ pub(super) fn write(
     ctx: &mut Ctx,
     world: WorldHandle,
     at: [i32; 3],
-    entity: &Tag,
+    entity: &Compound,
 ) -> Result<(), Error> {
-    let mut bytes = Vec::from([10]);
-    nbt::write_payload(entity, &mut bytes);
+    let bytes = nbt::write_unnamed(entity);
     let block = BlockEntity {
         at: at.into(),
         nbt: bytes,

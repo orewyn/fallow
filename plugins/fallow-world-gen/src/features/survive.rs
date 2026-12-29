@@ -3,6 +3,9 @@
 //! The rules follow the Java class of each block (`block_classes.json`). A class without a rule
 //! survives anywhere, as vanilla's default does.
 
+mod other;
+
+use self::other::carpet_or_hanging_holds;
 use super::pos::below;
 use super::predicate::Dir;
 use super::region::Region;
@@ -124,7 +127,7 @@ fn may_place_on(region: &dyn Level, block: State, support: State, support_pos: [
 
 /// `state.canSurvive(level, pos)`.
 #[must_use]
-// complexity: 23, from before the limit (#1446)
+// complexity: 22, from before the limit (#1446)
 pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
     let reg = region.states();
     let get = |p: [i32; 3]| region.at(p);
@@ -175,9 +178,6 @@ pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
         let above = get([pos[0], pos[1] + 1, pos[2]]);
         return is_tag(region, "supports_hanging_mangrove_propagule", above);
     }
-    if reg.is_class(state, "CarpetBlock") {
-        return !reg.has(support, flag::AIR);
-    }
     if reg.is_class(state, "SeaPickleBlock") {
         // ponytail: a partial collision shape that reaches the top of its block counts only
         // when its face is sturdy. Upgrade path: a top face flag in the data of `extract-data`.
@@ -186,7 +186,7 @@ pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
     if reg.is_class(state, "VegetationBlock") {
         return may_place_on(region, state, support, b);
     }
-    true
+    carpet_or_hanging_holds(region, state, support, pos)
 }
 
 fn sugar_cane(region: &dyn Level, state: State, support: State, b: [i32; 3]) -> bool {

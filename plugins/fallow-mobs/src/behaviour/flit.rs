@@ -1,15 +1,11 @@
 //! A flier that rests upside down under a block, as the bat of vanilla 26.4.1: it wakes when a
 //! player comes near, when it is hurt or when its block goes, flutters to spots near it without a
 //! path, and now and then hangs again from a block that it meets.
-//!
-//! `ponytail:` it flies by the input of its drive, so it speeds up more slowly than vanilla's and
-//! reaches about two thirds of the speed. Upgrade path: a velocity of `MobAction`, as jets have.
-//! It takes off without a sound. Upgrade path: the level event 1025 from a mind.
 
-use orewyn::chunks::mobs::{MobAction, MobLooks, MobMind, MobSenses, MobWorld};
+use super::block_of;
+use orewyn::chunks::mobs::{Jet, MobAction, MobLooks, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 
 use super::body::distance_sq;
 
@@ -22,8 +18,16 @@ const HANGS: u32 = 100;
 const REACHED: f64 = 2.0;
 /// The walking speed, which counts only as it takes off from a floor.
 const SPEED: f32 = 0.1;
-/// How hard it climbs and sinks, against 1 ahead.
-const CLIMB: f32 = 0.7;
+/// The speed that it steers each axis towards: east, up and south.
+const CRUISE: [f64; 3] = [0.5, 0.7, 0.5];
+/// The part of the gap to that speed that it closes in a tick.
+const STEERS: f64 = 0.1;
+/// What it keeps of its climb or sink from one tick to the next.
+const KEEPS: f64 = 0.6;
+/// The input ahead.
+const AHEAD: f32 = 0.5;
+/// The level event of its takeoff.
+const TAKEOFF: i32 = 1025;
 
 /// The mind of one flier that rests under blocks.
 #[derive(Debug)]
@@ -66,8 +70,9 @@ impl FlitMind {
         !senses.hurt && world.solid(above) && !senses.players.iter().any(|p| near(p.feet))
     }
 
-    /// The yaw and the drive towards its spot, which it first chooses anew if it must.
-    fn fly(&mut self, feet: [f64; 3], world: &dyn MobWorld) -> (f32, Drive) {
+    /// The velocity of the next tick towards its spot, which it first chooses anew if it must.
+    fn fly(&mut self, senses: &MobSenses<'_>, world: &dyn MobWorld) -> [f64; 3] {
+        let feet = senses.feet;
         let middle =
             |[x, y, z]: [i32; 3]| [f64::from(x) + 0.5, f64::from(y) + 0.1, f64::from(z) + 0.5];
         let kept = self.spot.filter(|&spot| {
@@ -83,17 +88,12 @@ impl FlitMind {
             [x + dx, y + self.random.next_between(-2, 3), z + dz]
         });
         self.spot = Some(spot);
-        let [dx, dy, dz] = core::array::from_fn(|i| middle(spot)[i] - feet[i]);
-        #[expect(clippy::cast_possible_truncation, reason = "degrees")]
-        let yaw = -(libm::atan2(dx, dz).to_degrees()) as f32;
-        let climb = if dy > 0.0 { CLIMB } else { -CLIMB };
-        let drive = Drive {
-            ahead: 1.0,
-            speed: SPEED,
-            flight: Some(climb),
-            ..Drive::HOVER
-        };
-        (yaw, drive)
+        let [x, y, z] = senses.velocity;
+        let was = [x, y * KEEPS, z];
+        core::array::from_fn(|i| {
+            let way = (middle(spot)[i] - feet[i]).signum();
+            was[i] + (way * CRUISE[i] - was[i]) * STEERS
+        })
     }
 }
 
@@ -116,9 +116,20 @@ impl MobMind for FlitMind {
             }
             self.spot = None;
         } else {
-            self.hangs = None;
-            let (yaw, drive) = self.fly(senses.feet, world);
-            (action.yaw, action.head, action.drive) = (yaw, [yaw, 0.0], drive);
+            // A hurt one takes off without a sound, as in vanilla.
+            let took_off = self.hangs.take().is_some() && !senses.hurt;
+            action.level_event = took_off.then_some(TAKEOFF);
+            let velocity = self.fly(&senses, world);
+            #[expect(clippy::cast_possible_truncation, reason = "degrees")]
+            let yaw = -(libm::atan2(velocity[0], velocity[2]).to_degrees()) as f32;
+            (action.yaw, action.head) = (yaw, [yaw, 0.0]);
+            action.jet = Some(Jet::Push(velocity));
+            // Gravity pulls it, as vanilla's.
+            action.drive = Drive {
+                ahead: AHEAD,
+                speed: SPEED,
+                ..Drive::default()
+            };
         }
         let resting = self.hangs.is_some();
         if self.shown != Some(resting) {

@@ -2,7 +2,7 @@
 
 use fallow_trials::{Block, FullConfig, Phase, Spawner, block_of, tick};
 use orewyn::blocks::BlockEntity;
-use orewyn::nbt::{self, Tag};
+use orewyn::nbt::{self, Compound, Tag};
 use orewyn::prelude::*;
 
 use super::Mobs;
@@ -60,7 +60,7 @@ pub(super) struct Known {
     spawner: Spawner,
     config: FullConfig,
     /// The block entity, whose other keys stay.
-    entity: Vec<(String, Tag)>,
+    entity: Compound,
 }
 
 /// Adds the spawners of the chunks around some of the players. Each player's
@@ -101,24 +101,20 @@ pub(super) fn spawners(ctx: &mut Ctx, people: &[Person], known: &mut Vec<Known>)
 impl Known {
     /// Reads the spawner again if something else gave it other settings.
     fn refresh(&mut self, found: &BlockEntity, now: u64) {
-        let Ok(Tag::Compound(fresh)) = nbt::read_unnamed(&found.nbt) else {
+        let Ok(fresh) = nbt::read_unnamed(&found.nbt) else {
             return;
         };
-        let differs = SETTINGS.iter().any(|key| {
-            let get = |of: &[(String, Tag)]| of.iter().find(|(n, _)| n == key).cloned();
-            get(&self.entity) != get(&fresh)
-        });
+        let differs = SETTINGS
+            .iter()
+            .any(|key| self.entity.get(*key) != fresh.get(*key));
         if differs && let Some(new) = Self::read(self.world, found, now) {
             *self = new;
         }
     }
 
     fn read(world: WorldHandle, found: &BlockEntity, now: u64) -> Option<Self> {
-        let Tag::Compound(entity) = nbt::read_unnamed(&found.nbt).ok()? else {
-            return None;
-        };
-        let id = entity.iter().find(|(n, _)| n == "id")?;
-        if !matches!(&id.1, Tag::String(id) if id == ID) {
+        let entity = nbt::read_unnamed(&found.nbt).ok()?;
+        if !matches!(entity.get("id")?, Tag::String(id) if id == ID) {
             return None;
         }
         Some(Self {
@@ -165,8 +161,7 @@ impl Known {
             ctx.set_blocks(self.world, &[(self.at, state)], false)?;
         }
         self.spawner.write(&mut self.entity);
-        let mut nbt = Vec::from([10]);
-        nbt::write_payload(&Tag::Compound(self.entity.clone()), &mut nbt);
+        let nbt = nbt::write_unnamed(&self.entity);
         let at = self.at.into();
         ctx.set_block_entities(self.world, &[BlockEntity { at, nbt }])
     }

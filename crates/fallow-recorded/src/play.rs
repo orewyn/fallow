@@ -7,20 +7,36 @@ use orewyn::test::prelude::*;
 
 use crate::case::{Blocks, Case, Pos, Seen, sorted, world};
 use crate::items::{self, Items};
-use crate::script::{Look, PLAYER, SETTLE, Script};
+use crate::player;
+use crate::script::{self, Look, PLAYER, SETTLE, Script};
 
 /// The scenario of a case, and when it looks: after the setup and after each step of the
 /// case.
 fn scenario(case: &Case) -> (Scenario, Vec<Look>) {
     let start = Scenario::new().plugin_under_test().arena().player(PLAYER);
     let start = case.without.iter().fold(start, |s, part| s.without(part));
+    // Orewyn has no command that gives levels: the plugin `fallow:commands` does. Its own
+    // `/give` takes no components, so Orewyn's answers.
+    let levels = case.player.as_ref().and_then(|p| p["levels"].as_u64());
+    let start = if levels.is_some() {
+        start
+            .sibling("fallow-commands")
+            .without("fallow:commands/give")
+    } else {
+        start
+    };
+    // Only an operator may take effects from itself.
+    let start = if case.effects.is_empty() {
+        start
+    } else {
+        start.operator(PLAYER, 2)
+    };
     let mut script = Script {
         scenario: Some(start),
         step: 1,
     };
     script.console("gamerule random_tick_speed 0");
-    script.console(&format!("gamemode creative {PLAYER}"));
-    script.console(&format!("tp {PLAYER} 0.5 64 -3.5"));
+    script::enter(&mut script, case);
     script.wait(SETTLE);
     for (at, state) in &case.setup {
         let [x, y, z] = world(*at);
@@ -31,6 +47,7 @@ fn scenario(case: &Case) -> (Scenario, Vec<Look>) {
         script.act(action);
         looks.push(script.observe(case));
     }
+    script::clear_effects(&mut script, case);
     let steps = script.step;
     (script.scenario.unwrap().steps(steps), looks)
 }
@@ -64,8 +81,12 @@ pub(crate) fn play(case: &Case, item_id: &dyn Fn(&str) -> i32) -> Vec<String> {
     let (scenario, looks) = scenario(case);
     let mut blocks = Vec::new();
     let mut held = Vec::new();
-    scenario.assert(|view| (blocks, held) = seen(view, case, &looks));
-    let wrong = differences(case, &blocks);
+    let mut wrong = Vec::new();
+    scenario.assert(|view| {
+        (blocks, held) = seen(view, case, &looks);
+        wrong = player::differences(view, case, &looks, item_id);
+    });
+    wrong.extend(differences(case, &blocks));
     if !wrong.is_empty() {
         return wrong;
     }
@@ -91,7 +112,8 @@ pub(crate) fn play(case: &Case, item_id: &dyn Fn(&str) -> i32) -> Vec<String> {
 
 fn differences(case: &Case, seen: &[Blocks]) -> Vec<String> {
     let mut want = seen[0].clone();
-    for (at, state) in &case.setup {
+    // A position that the case ignores is placed, and not looked at.
+    for (at, state) in case.setup.iter().filter(|(at, _)| case.area.contains(at)) {
         let got = want.get(at);
         // The case may leave properties of a state out, which then have their defaults.
         let name = state.split(['[', '{']).next().unwrap();

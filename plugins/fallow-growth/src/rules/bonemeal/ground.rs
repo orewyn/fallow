@@ -4,10 +4,8 @@ use orewyn::chunks::behaviour::Side;
 use orewyn::chunks::ticks::Reaction;
 
 use super::featured;
-use crate::rules::tree::plot;
+use super::meadow::meadow;
 use crate::rules::{Cx, Dice, off};
-use fallow_world_gen::features::place_placed;
-use fallow_world_gen::random::RandomSource;
 
 /// The blocks that spread plants around themselves.
 pub(super) fn ground(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
@@ -60,40 +58,4 @@ fn nylium(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
         (false, false) => return None,
     };
     Some(cx.grow(vec![(cx.pos, cx.default_of(block))]))
-}
-
-/// 128 short walks over grass, each ending in a tuft of grass.
-fn meadow(cx: Cx<'_>, dice: &mut Dice<'_>) -> Reaction {
-    let library = &cx.trees.0;
-    let Ok(tuft) = library.placed("minecraft:grass_bonemeal") else {
-        return Reaction::default();
-    };
-    let above = Side::Up.from(cx.pos);
-    let seed = dice.0.next_u64().cast_signed();
-    let grass = cx.default_of("minecraft:grass_block");
-    let blocks = plot::run(cx, library, above, &[], seed, |ctx| {
-        for attempt in 0..128 {
-            let mut pos = above;
-            let on_grass = (0..attempt / 16).all(|_| {
-                let dx = ctx.random.next_int_bounded(3) - 1;
-                let dy = (ctx.random.next_int_bounded(3) - 1) * ctx.random.next_int_bounded(3) / 2;
-                pos = off(pos, dx, dy, ctx.random.next_int_bounded(3) - 1);
-                let below = Side::Down.from(pos);
-                let ground = ctx.region.get(below[0], below[1], below[2]);
-                let here = ctx.region.get(pos[0], pos[1], pos[2]);
-                cx.w.same_block(ground, grass)
-                    && !cx
-                        .w
-                        .flag(here, fallow_world_gen::features::flag::FULL_COLLISION)
-            });
-            // ponytail: vanilla puts a flower of the biome at one place in eight, which Orewyn
-            // did not either. Upgrade path: the flower features of the biome, by its name.
-            let here = ctx.region.get(pos[0], pos[1], pos[2]);
-            if on_grass && cx.w.flag(here, fallow_world_gen::features::flag::AIR) {
-                place_placed(ctx, &tuft, pos, None);
-            }
-        }
-        true
-    });
-    cx.grow_any(blocks)
 }

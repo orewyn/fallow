@@ -64,7 +64,7 @@ impl<'a> Around<'a> {
             .trace(self.world, &[ray])
             .map(|mut hits| hits.pop())
         {
-            Ok(Some(Some(RayHit::Block(hit)))) => hit.pos == self.at,
+            Ok(Some(Some(RayHit::Block(hit)))) => hit.pos == self.at.into(),
             // A world without physics cannot say, so nothing hides.
             _ => true,
         }

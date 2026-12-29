@@ -1,9 +1,9 @@
-//! Pumpkin and melon stems, and the fruit beside them.
+//! Pumpkin and melon stems, attached or not, and the fruit beside them.
 
 use orewyn::chunks::behaviour::Side;
 use orewyn::chunks::ticks::Reaction;
 
-use super::{Cx, Dice, Growth, HORIZONTAL, crop, side_name};
+use super::{Cx, Dice, Growth, HORIZONTAL, crop, set, side_name};
 
 pub(crate) struct Stem;
 
@@ -40,4 +40,36 @@ fn fruit(cx: Cx<'_>, dice: &mut Dice<'_>) -> Reaction {
         (place, cx.default_of(&format!("minecraft:{kind}"))),
         (cx.pos, cx.w.with(attached, "facing", side_name(side))),
     ])
+}
+
+/// A stem that is turned toward its fruit.
+pub(crate) struct Attached;
+
+impl Growth for Attached {
+    fn shaped(&self, cx: Cx<'_>) -> Reaction {
+        let kind = cx.w.name(cx.state).trim_start_matches("minecraft:");
+        let kind = kind
+            .trim_start_matches("attached_")
+            .trim_end_matches("_stem");
+        let ground = cx.at(Side::Down.from(cx.pos));
+        if !cx.w.tagged(ground, &format!("supports_{kind}_stem")) {
+            return Reaction {
+                breaks: vec![cx.pos],
+                ..Reaction::default()
+            };
+        }
+        let facing = cx.w.prop(cx.state, "facing");
+        let Some(side) = HORIZONTAL.into_iter().find(|s| side_name(*s) == facing) else {
+            return Reaction::default();
+        };
+        let fruit = cx.default_of(&format!("minecraft:{kind}"));
+        // A fruit in a chunk that is not loaded is not gone.
+        match cx.w.view.state(side.from(cx.pos)) {
+            Some(beside) if !cx.w.same_block(beside, fruit) => {
+                let stem = cx.default_of(&format!("minecraft:{kind}_stem"));
+                set(vec![(cx.pos, cx.set_number(stem, "age", 7))])
+            }
+            _ => Reaction::default(),
+        }
+    }
 }

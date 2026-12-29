@@ -7,8 +7,8 @@
 
 use alloc::vec::Vec;
 
+use super::block_of;
 use orewyn::chunks::mobs::MobWorld;
-use orewyn::mobs::block_of;
 use orewyn::mobs::goals::{Flag, Flags, Goal};
 
 use super::{Body, Wanted};

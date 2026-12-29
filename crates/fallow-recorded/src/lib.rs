@@ -15,6 +15,7 @@ use serde_json::Value;
 mod case;
 mod items;
 mod play;
+mod player;
 mod script;
 
 use case::Case;

@@ -1,5 +1,5 @@
-//! The rules of the distance counters and of the counters of opened blocks, as
-//! vanilla has them. They make no host call.
+//! The rules of the distance counters, as vanilla has them. They make no host
+//! call.
 
 use orewyn::prelude::Stance;
 
@@ -138,46 +138,4 @@ fn ground(stance: Stance) -> &'static str {
     } else {
         "minecraft:walk_one_cm"
     }
-}
-
-/// The counter of opening the screen of a block, by the block's name.
-///
-/// ```
-/// use fallow_statistics::opened_counter;
-///
-/// assert_eq!(opened_counter("minecraft:barrel[open=false]"), Some("minecraft:open_barrel"));
-/// assert_eq!(opened_counter("minecraft:stone"), None);
-/// ```
-#[must_use]
-pub fn opened_counter(state: &str) -> Option<&'static str> {
-    let block = state.split_once('[').map_or(state, |(block, _)| block);
-    let block = block.strip_prefix("minecraft:")?;
-    if block.ends_with("shulker_box") {
-        return Some("minecraft:open_shulker_box");
-    }
-    Some(match block {
-        "chest" => "minecraft:open_chest",
-        // Every copper chest, whatever its age and wax.
-        b if b.ends_with("copper_chest") => "minecraft:open_chest",
-        "trapped_chest" => "minecraft:trigger_trapped_chest",
-        "ender_chest" => "minecraft:open_enderchest",
-        "barrel" => "minecraft:open_barrel",
-        "crafting_table" => "minecraft:interact_with_crafting_table",
-        "furnace" => "minecraft:interact_with_furnace",
-        "blast_furnace" => "minecraft:interact_with_blast_furnace",
-        "smoker" => "minecraft:interact_with_smoker",
-        "hopper" => "minecraft:inspect_hopper",
-        "dispenser" => "minecraft:inspect_dispenser",
-        "dropper" => "minecraft:inspect_dropper",
-        "brewing_stand" => "minecraft:interact_with_brewingstand",
-        "beacon" => "minecraft:interact_with_beacon",
-        "anvil" | "chipped_anvil" | "damaged_anvil" => "minecraft:interact_with_anvil",
-        "grindstone" => "minecraft:interact_with_grindstone",
-        "smithing_table" => "minecraft:interact_with_smithing_table",
-        "loom" => "minecraft:interact_with_loom",
-        "cartography_table" => "minecraft:interact_with_cartography_table",
-        "stonecutter" => "minecraft:interact_with_stonecutter",
-        "lectern" => "minecraft:interact_with_lectern",
-        _ => return None,
-    })
 }

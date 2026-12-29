@@ -7,7 +7,8 @@
 
 by Orewyn
 
-The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst, turtle and sniffer eggs, frogspawn, and bone meal. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Growth`.
+The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst,
+chorus flowers, coral dying out of water, pointed dripstone, sulfur spikes and icicles, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can [link `Growth`](#use-it-from-another-plugin).
 
 ## Run the plugin
 
@@ -16,6 +17,22 @@ The plugin claims hooks of the blocks, so Orewyn's rules do not run for those. I
 ```toml
 [plugins."fallow:growth"]
 raise-limits = true
+```
+
+Orewyn keeps rules of its own for the hooks that no plugin claims. With `"vanilla:growth" = false` under `[plugins]` and this plugin off, nothing grows.
+
+## Use it from another plugin
+
+Depend on `fallow-growth` with the feature `library`, claim the blocks of your own, and call the hook of `Growth` that matches. [`examples/greenhouse`](../../examples/greenhouse) gives bone meal to what stands on a lapis block:
+
+```rust
+use fallow_growth::Growth;
+
+#[orewyn::use_block]
+fn feed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _used: BlockUse, _item: &str) -> bool {
+    // `self.growth` is a `Growth`, which keeps the vanilla data that it read.
+    self.growth.bone_meal(ctx, level, BlockPos::new(at.x, at.y + 1, at.z))
+}
 ```
 
 ## Eggs
@@ -31,6 +48,9 @@ The plugin summons the young, so orewyn's mobs run them.
 
 - Bone meal on the blocks that also do something else when clicked, such as sweet berry bushes and cave vines, and on those without a `use` claim; bone meal from a dispenser or a plugin.
 - The ticks that a change next to a block schedules, and the breaking of blocks that lose their support.
+- The falling of dripstone, spikes and icicles, and how thick each part of a column is.
+- Filling a cauldron from a drip, in the tick that the stalactite schedules on it.
+- The tree that `grow-tree` of the SDK grows.
 - Copper, which [`fallow-copper`](../fallow-copper) replaces.
 
 ## Held to vanilla
@@ -44,6 +64,9 @@ The plugin summons the young, so orewyn's mobs run them.
 - Turtle eggs hatch at their hour in every dimension.
 - Growth raises no block events, so no plugin can cancel it.
 - Vines and crops see day and night without dusk and dawn.
-- Bone meal on grass places no flowers of the biome.
+- Bone meal on grass places no flowers of a biome from a data pack, and a data pack that
+  changes the feature tag `can_spawn_from_bone_meal` is not followed.
 - A grass block is covered by any full block but glass.
 - Bone meal is taken in creative too.
+- A drip stops only at a full block, where vanilla also stops at a part that covers the middle,
+  such as a slab.

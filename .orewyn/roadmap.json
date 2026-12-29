@@ -11,7 +11,7 @@
         { "title": "Ores and trees", "status": "built" },
         { "title": "Large biomes, amplified and single biome presets", "status": "built" },
         { "title": "Water and air near ocean structures", "status": "open" },
-        { "title": "Plants and vines in a few places", "status": "open" }
+        { "title": "Plants and vines in a few places", "status": "built" }
       ]
     },
     {
@@ -24,8 +24,9 @@
         { "title": "Temples, huts, igloos and ruined portals", "status": "built" },
         { "title": "Loot in structure chests", "status": "built" },
         { "title": "Double chests in woodland mansions", "status": "open" },
-        { "title": "/locate by structure tag", "status": "open" },
-        { "title": "Loot in the same slots as vanilla", "status": "open" }
+        { "title": "/locate by structure tag", "status": "built" },
+        { "title": "Loot in the same slots as vanilla", "status": "built" },
+        { "title": "Treasure maps from structure chests", "status": "open" }
       ]
     },
     {
@@ -38,6 +39,7 @@
         { "title": "Fish, squid and bats", "status": "built" },
         { "title": "Polar bears and armadillos", "status": "built" },
         { "title": "Zombies and creepers hunt players", "status": "built" },
+        { "title": "Hunting mobs see as in vanilla", "status": "built" },
         { "title": "Slimes and magma cubes", "status": "built" },
         { "title": "Villagers trade", "status": "built" },
         { "title": "Skeletons, spiders and witches", "status": "open" },
@@ -59,8 +61,12 @@
         { "title": "Leaf decay", "status": "built" },
         { "title": "Budding amethyst", "status": "built" },
         { "title": "Bone meal", "status": "built" },
-        { "title": "Turtle, sniffer and frog eggs", "status": "open" },
-        { "title": "Flowers from bone meal on grass", "status": "open" }
+        { "title": "Turtle, sniffer and frog eggs", "status": "built" },
+        { "title": "Flowers from bone meal on grass", "status": "built" },
+        { "title": "Chorus flowers and dying coral", "status": "built" },
+        { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
+        { "title": "Bone meal from dispensers and plugins", "status": "open" },
+        { "title": "Growth that other plugins can cancel", "status": "open" }
       ]
     },
     {
@@ -173,6 +179,7 @@
         { "title": "/gamemode, /gamerule and /difficulty", "status": "built" },
         { "title": "/scoreboard, /team and /bossbar", "status": "built" },
         { "title": "/time, /weather and /place", "status": "built" },
+        { "title": "/swing", "status": "built" },
         { "title": "/attribute and /data", "status": "open" },
         { "title": "/advancement and /ride", "status": "open" },
         { "title": "Functions and command blocks", "status": "open" }
@@ -183,8 +190,10 @@
       "summary": "Progress that the game keeps for each player.",
       "items": [
         { "title": "Statistics for moving, mining, crafting and time", "status": "built" },
-        { "title": "The vanilla advancements", "status": "open" },
-        { "title": "Statistics for damage and falls", "status": "open" }
+        { "title": "The vanilla advancements", "status": "built" },
+        { "title": "Data pack filters and reloads over the plugin's advancements", "status": "open" },
+        { "title": "Statistics for damage and falls", "status": "built" },
+        { "title": "Statistics for drops, kills and what a player uses", "status": "built" }
       ]
     },
     {
