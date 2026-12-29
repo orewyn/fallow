@@ -11,7 +11,7 @@ use crate::animals::{
     WOLF,
 };
 use crate::behaviour::{Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind};
-use crate::monsters::{CREEPER, CUBE, ZOMBIE};
+use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
 use crate::rules::{self, SHEARED};
 
 /// The `max_health` of a fish, a squid and a bat.
@@ -47,7 +47,7 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 24] = [
+pub const KINDS: [(&str, Kind); 25] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
@@ -58,6 +58,7 @@ pub const KINDS: [(&str, Kind); 24] = [
     ("creeper", Kind::Walks(CREEPER)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
+    ("husk", Kind::Walks(HUSK)),
     ("magma_cube", Kind::Cube { magma: true }),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
     ("ocelot", Kind::Walks(OCELOT)),

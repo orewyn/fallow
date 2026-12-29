@@ -31,6 +31,7 @@ orewyn::export!(
     plugin::Creeper,
     plugin::GlowSquid,
     plugin::Goat,
+    plugin::Husk,
     plugin::MagmaCube,
     plugin::Mooshroom,
     plugin::Ocelot,
@@ -63,11 +64,11 @@ pub use animals::{
     WOLF,
 };
 pub use behaviour::{
-    Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, SquidMind, Tames,
-    call_packs, morning_gifts,
+    Animal, CubeMind, Fights, FishMind, FlitMind, Gives, Guard, Hare, Hostile, Mind, SquidMind,
+    Tames, any_gives, bites_with_effects, call_packs, morning_gifts,
 };
 pub use kinds::{KINDS, Kind, mob_types};
-pub use monsters::{CREEPER, ZOMBIE};
+pub use monsters::{CREEPER, HUSK, ZOMBIE};
 pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};

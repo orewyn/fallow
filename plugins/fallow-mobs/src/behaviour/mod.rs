@@ -30,6 +30,7 @@ mod lay;
 mod leash;
 mod look;
 mod mind;
+mod on_hit;
 mod pack;
 mod panic;
 mod pollinate;
@@ -49,6 +50,7 @@ pub use gift::morning_gifts;
 pub use guard::Guard;
 pub use hostile::Hostile;
 pub use mind::Mind;
+pub use on_hit::{Gives, any_gives, bites_with_effects};
 pub use pack::call_packs;
 pub use squid::SquidMind;
 

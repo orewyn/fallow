@@ -111,6 +111,7 @@ orewyn::export!(
     mobs::Creeper,
     mobs::GlowSquid,
     mobs::Goat,
+    mobs::Husk,
     mobs::MagmaCube,
     mobs::Mooshroom,
     mobs::Ocelot,

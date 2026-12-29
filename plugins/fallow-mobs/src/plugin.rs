@@ -9,13 +9,18 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{
+    EVERY, Kind, Strays, any_gives, bites_with_effects, call_packs, mob_types, morning_gifts,
+    spawn_lists,
+};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
+use orewyn::mobs::block_of;
 use orewyn::prelude::*;
+use orewyn::world::host::worlds::read;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
@@ -158,7 +163,7 @@ impl Mobs {
         Ok(spawns(&spawn_lists()))
     }
 
-    fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
         self.calls = self.calls.wrapping_add(1);
@@ -166,18 +171,33 @@ impl Mobs {
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             Kind::of(name).map(|kind| kind.mind(seed))
         })?;
-        if givers.is_empty() && !self.keeps_hives {
+        // The answers are decoded only when something changes them.
+        if givers.is_empty() && !self.keeps_hives && !any_gives(&batch) {
             return Ok(answers);
         }
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
         }
+        bites_with_effects(&batch, &mut chosen, |feet| difficulty_at(ctx, world, feet));
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
         Ok(encode(&chosen))
     }
+}
+
+/// The local difficulty of the chunk of `feet`, or 0 when the instance does not say.
+fn difficulty_at(ctx: &mut Ctx, world: Handle, feet: [f64; 3]) -> f32 {
+    let at = BlockPos::from(block_of(feet));
+    let asked = read::id(world)
+        .map_err(Error::from)
+        .and_then(|name| ctx.world(&name))
+        .and_then(|world| ctx.local_difficulty(world, at));
+    asked.unwrap_or_else(|e| {
+        ctx.warn(format!("could not read the local difficulty: {e}"));
+        0.0
+    })
 }
 
 /// The plugins that turn one mob on, each with its struct.
@@ -204,6 +224,7 @@ switches!(
     Creeper = "fallow:mobs/creeper",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
+    Husk = "fallow:mobs/husk",
     MagmaCube = "fallow:mobs/magma_cube",
     Mooshroom = "fallow:mobs/mooshroom",
     Ocelot = "fallow:mobs/ocelot",
