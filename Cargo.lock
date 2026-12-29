@@ -5347,10 +5347,12 @@ dependencies = [
  "anyhow",
  "fastnbt",
  "flate2",
+ "orewyn-testclient",
  "proc-macro2",
  "serde_json",
  "sha2 0.11.3",
  "syn 2.0.119",
+ "tokio",
  "toml",
 ]
 

@@ -17,6 +17,7 @@ mod notes;
 mod query;
 mod random;
 mod shared;
+mod write;
 
 pub use changes::ChunkChanges;
 use chunks::Chunks;
@@ -194,37 +195,6 @@ impl Region {
     pub fn can_write(&self, x: i32, z: i32) -> bool {
         self.writes_anywhere
             || (x >> 4).abs_diff(self.center.0) <= 1 && (z >> 4).abs_diff(self.center.1) <= 1
-    }
-
-    /// False when the position cannot be written.
-    pub fn set(&mut self, x: i32, y: i32, z: i32, state: State) -> bool {
-        if !self.can_write(x, z) {
-            return false;
-        }
-        if !self.in_height(y) {
-            return true;
-        }
-        let shared = &*self.shared;
-        let extent = self.extent;
-        let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) else {
-            return false;
-        };
-        let at = index(extent.min_y, x, y, z);
-        let old = chunk.write(at, state);
-        let same_block = shared.registry.block_index(old) == shared.registry.block_index(state);
-        // A block keeps its entity (a chest its loot) when only its state changes.
-        if !same_block {
-            chunk.replace_block_entity([x, y, z], shared.registry.new_block_entity(state));
-        }
-        update_final_heights(chunk, shared, extent, [x & 15, y, z & 15], state);
-        true
-    }
-
-    /// Marks a position to update when the chunk becomes full.
-    pub fn mark(&mut self, x: i32, y: i32, z: i32) {
-        if let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) {
-            chunk.post_process.push([x, y, z]);
-        }
     }
 
     /// The biome name at a block position.

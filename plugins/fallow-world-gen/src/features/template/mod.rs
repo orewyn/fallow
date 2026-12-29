@@ -19,7 +19,7 @@ use serde_json::Value;
 
 pub(super) use place::place;
 pub(super) use processor::{Processor, parse_processors};
-pub(super) use settings::{PlaceRandom, Placement};
+pub(super) use settings::{Marks, PlaceRandom, Placement};
 
 use super::blockset::parse_state;
 use super::library::Library;

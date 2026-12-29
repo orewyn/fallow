@@ -186,7 +186,18 @@ pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
     if reg.is_class(state, "VegetationBlock") {
         return may_place_on(region, state, support, b);
     }
-    true
+    hanging_holds(region, state, pos)
+}
+
+/// What hangs from the block above. Any other block stays.
+fn hanging_holds(region: &dyn Level, state: State, [x, y, z]: [i32; 3]) -> bool {
+    let reg = region.states();
+    if !reg.is_class(state, "SporeBlossomBlock") {
+        return true;
+    }
+    let here = region.at([x, y, z]);
+    let wet = reg.has(here, flag::FLUID) && !reg.has(here, flag::LAVA);
+    center_sturdy(region, region.at([x, y + 1, z]), Dir::Down) && !wet
 }
 
 fn sugar_cane(region: &dyn Level, state: State, support: State, b: [i32; 3]) -> bool {
