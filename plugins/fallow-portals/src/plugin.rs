@@ -1,10 +1,13 @@
 //! The plugin `fallow:portals`, which this package and `plugins/fallow` compile.
 
 use orewyn::blocks::Level;
+use orewyn::events::Value;
 use orewyn::prelude::*;
 
 /// The timer that runs every tick while the exit of a gateway is looked for.
 const GATEWAYS: &str = "gateways";
+/// The timer that runs every tick while a player travels.
+const TRAVELS: &str = "travels";
 
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:portals")]
@@ -48,6 +51,31 @@ impl Portals {
         self.rules.located(ctx, reply);
     }
 
+    #[orewyn::react("orewyn:player/portal")]
+    fn travel(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerPortal>) {
+        let event = r.event;
+        // The world that the plugins settled on.
+        let to = match r.values("to") {
+            [Value::Str(to)] => to,
+            _ => &event.to,
+        };
+        if to.is_empty() {
+            return;
+        }
+        let began = self
+            .rules
+            .travel(ctx, event.player, event.portal, event.block, to)
+            .and_then(|began| if began { ctx.every(TRAVELS, 1) } else { Ok(()) });
+        if let Err(e) = began {
+            ctx.warn(format!("could not travel through a portal: {e}"));
+        }
+    }
+
+    #[orewyn::points_found]
+    fn partners(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<BlockPos>>) {
+        self.rules.points_found(ctx, reply);
+    }
+
     #[orewyn::react("orewyn:world/gateway")]
     fn gateway(&mut self, ctx: &mut Ctx, r: &Reaction<GatewayEntry>) {
         let began = self
@@ -70,6 +98,12 @@ impl Portals {
     #[orewyn::timer]
     fn timed(&mut self, ctx: &mut Ctx, name: &str) {
         self.rules.fly(ctx, name);
+        if name == TRAVELS
+            && !self.rules.seek_travels(ctx)
+            && let Err(e) = ctx.cancel(TRAVELS)
+        {
+            ctx.warn(format!("could not stop the timer: {e}"));
+        }
         if name == GATEWAYS
             && !self.rules.seek_exits(ctx)
             && let Err(e) = ctx.cancel(GATEWAYS)

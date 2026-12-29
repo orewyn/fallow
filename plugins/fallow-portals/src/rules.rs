@@ -9,6 +9,7 @@ use orewyn::prelude::*;
 
 use crate::gateway::Search;
 use crate::throw::Throws;
+use crate::travel::Travel;
 
 /// Vanilla's rules of portals.
 #[derive(Default)]
@@ -19,6 +20,8 @@ pub struct Portals {
     pub(crate) throws: Throws,
     /// The end gateways whose exit is being looked for.
     pub(crate) searches: Vec<Search>,
+    /// The players on their way through a portal.
+    pub(crate) travels: Vec<Travel>,
 }
 
 impl Portals {
