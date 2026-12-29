@@ -27,6 +27,7 @@ tasks:
   client-check --accept-eula [--settle SECONDS] [step...]
                         the real client visits the three dimensions of fallow:world-gen and
                         keeps a screenshot of each step (docs/guides/client-check.md)
+  manifest              write plugins/fallow/orewyn.toml from the manifests of the parts
   merge <number>        squash merge a pull request once its checks pass, unless main
                         is failing
   main <status | red <reason> | green>
@@ -51,6 +52,7 @@ fn main() -> Result<()> {
     match task {
         "check" => check::run(rest),
         "client-check" => client_check::run(rest),
+        "manifest" => standards::write_manifest(&workspace_root()),
         "merge" => merge::run(rest),
         "bench-world-gen" => bench_world_gen::run(rest),
         "main" => merge::main_state(rest),
