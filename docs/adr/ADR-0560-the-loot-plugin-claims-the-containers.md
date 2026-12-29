@@ -1,4 +1,4 @@
-# ADR-0054. The loot plugin claims the containers
+# ADR-0560. The loot plugin claims the containers
 
 Status: accepted
 

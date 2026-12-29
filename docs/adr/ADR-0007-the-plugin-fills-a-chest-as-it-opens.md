@@ -1,6 +1,6 @@
 # ADR-0007. The plugin fills a chest as it opens
 
-Status: superseded by [ADR-0054](ADR-0054-the-loot-plugin-claims-the-containers.md)
+Status: superseded by [ADR-0560](ADR-0560-the-loot-plugin-claims-the-containers.md)
 
 ## Context
 
