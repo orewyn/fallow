@@ -9,6 +9,7 @@ use orewyn::chunks::paths::{FoundPath, PathQuery};
 
 use super::{Animal, Mind};
 
+mod amphibian;
 mod anger;
 mod cats;
 mod curl;

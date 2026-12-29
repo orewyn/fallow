@@ -3,6 +3,7 @@
 
 use alloc::vec::Vec;
 
+mod amphibian;
 mod anger;
 mod body;
 mod breach;
@@ -42,6 +43,7 @@ mod tempt;
 mod tests;
 mod way;
 
+pub use amphibian::{Amphibian, AmphibianMind, Notes};
 pub use cube::CubeMind;
 pub use fish::FishMind;
 pub use flit::FlitMind;
