@@ -1,6 +1,6 @@
 //! Moving a piece to the ground before it is placed.
 //!
-//! Vanilla keeps the height on the piece, as the first chunk that asks finds it. orewyn keeps it in
+//! Vanilla keeps the height on the piece, as the first chunk that asks finds it. Orewyn keeps it in
 //! the chunks that the piece meets ([`crate::features::Region::note`]), so that it
 //! depends on the order of decoration as vanilla's does and on nothing else.
 

@@ -38,9 +38,9 @@ impl Server {
 pub(super) struct Options {
     /// The servers, in the order in which they are timed.
     pub(super) servers: Vec<Server>,
-    /// The generator of fallow's world.
+    /// The generator of Fallow's world.
     pub(super) generator: String,
-    /// Another orewyn checkout to take the instance from.
+    /// Another Orewyn checkout to take the instance from.
     pub(super) orewyn: Option<PathBuf>,
     /// The first seed; the others follow it.
     pub(super) first_seed: u64,
@@ -56,7 +56,7 @@ pub(super) struct Options {
     pub(super) threads: u64,
     /// The chunk worker threads of Paper.
     pub(super) java_workers: u64,
-    /// Whether fallow's blocks and biomes are compared with the Java servers'.
+    /// Whether Fallow's blocks and biomes are compared with the Java servers'.
     pub(super) parity: bool,
     accept_eula: bool,
 }
@@ -148,7 +148,7 @@ impl Options {
         );
         ensure!(
             !self.parity || (self.servers.len() > 1 && self.servers.contains(&Server::Fallow)),
-            "--parity compares fallow with other servers: --server fallow,vanilla"
+            "--parity compares Fallow with other servers: --server fallow,vanilla"
         );
         Ok(())
     }

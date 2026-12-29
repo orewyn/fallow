@@ -24,7 +24,7 @@ mod report;
 mod rival;
 mod square;
 
-/// The generator of fallow. Any other ID names one that the instance holds itself.
+/// The generator of Fallow. Any other ID names one that the instance holds itself.
 const FALLOW: &str = "fallow:world-gen";
 
 pub(crate) fn run(args: &[String]) -> Result<()> {

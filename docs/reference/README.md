@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # Reference
 
-by orewyn
+by Orewyn
 
 Facts to look up: config keys, commands, formats, protocols and APIs. One topic per file.
 

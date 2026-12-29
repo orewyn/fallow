@@ -23,7 +23,7 @@ pub(crate) fn fetch(folder: &Path) -> Result<PathBuf> {
         return Ok(program);
     }
     eprintln!("building Pumpkin, which takes a while");
-    // Pumpkin is built with the latest stable Rust, not with fallow's toolchain.
+    // Pumpkin is built with the latest stable Rust, not with Fallow's toolchain.
     let status = Command::new("rustup")
         .args(["run", "stable", "cargo", "install", "--locked"])
         .args(["--git", "https://github.com/Pumpkin-MC/Pumpkin"])

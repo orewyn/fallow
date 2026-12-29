@@ -1,13 +1,13 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-trials
 
-by orewyn
+by Orewyn
 
-The part `fallow-trials`: the plugin `fallow:trials` and the rules of trial spawners, as vanilla has them. It is `no_std` on the orewyn SDK.
+The part `fallow-trials`: the plugin `fallow:trials` and the rules of trial spawners, as vanilla has them. It is `no_std` on the Orewyn SDK.
 
 A plugin of yours links the rules alone with the feature `library`, which leaves `fallow:trials` out:
 
@@ -33,11 +33,11 @@ It needs a world with physics, and the vanilla data that the instance extracted.
 | Vanilla | This plugin | Why |
 |---|---|---|
 | The mobs fight | They stand still | Monsters have no mind yet ([#10](https://github.com/orewyn/fallow/issues/10)) |
-| Baby zombies are small, slimes have sizes | Zombies are adult, slimes keep the size that orewyn gives them | `spawn_mob` takes no entity data |
-| Equipped gear never drops | The drop of gear follows orewyn | No call sets the drop chance |
+| Baby zombies are small, slimes have sizes | Zombies are adult, slimes keep the size that Orewyn gives them | `spawn_mob` takes no entity data |
+| Equipped gear never drops | The drop of gear follows Orewyn | No call sets the drop chance |
 | An item hovers before it drops | It falls at once | |
 | A spawner with `required_player_range` over 16 wakes from that far | It wakes from about 16 blocks | Only the chunks around a player are searched |
-| Spawn eggs set the mob | orewyn refuses the egg | |
+| Spawn eggs set the mob | Orewyn refuses the egg | |
 | Particles of spawning and the omen | Sounds only | |
 | Glass does not hide a player or a place to spawn at | It does | The host traces collision shapes |
 

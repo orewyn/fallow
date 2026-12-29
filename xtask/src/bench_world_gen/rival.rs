@@ -1,4 +1,4 @@
-//! One world in a fresh server that fallow is compared with: vanilla with `/forceload`,
+//! One world in a fresh server that Fallow is compared with: vanilla with `/forceload`,
 //! Paper with Chunky, or Pumpkin with `/forceload`.
 
 use std::fs;

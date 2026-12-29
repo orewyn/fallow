@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/brand/fallow-wordmark-on-dark.svg">
-  <img alt="fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
+  <img alt="Fallow" src="../../docs/brand/fallow-wordmark-on-light.svg" width="160">
 </picture>
 
 # fallow-crafting
 
-by orewyn
+by Orewyn
 
 The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, smelting, enchanting table, anvil, smithing table, grindstone, loom, cartography table, beacons and conduits. With the feature `library` it exports no plugin, so any plugin can link it.
 
@@ -13,21 +13,21 @@ The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, 
 
 `fallow:crafting` turns on vanilla's recipes of the crafting grid (dyeing and repairing included) and of the stonecutter, so they work with `vanilla:crafting` off. They stay vanilla's recipes, which another plugin can remove or replace. It needs `host:recipes/write` for that.
 
-It also claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the grindstone, the loom, the cartography table, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, the patterns of a loom, the maps that a table scales, copies or locks, and a beacon's pyramid, beam and screen and a conduit's water and frame.
+It also claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the grindstone, the loom, the cartography table, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. Orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, the patterns of a loom, the maps that a table scales, copies or locks, and a beacon's pyramid, beam and screen and a conduit's water and frame.
 
 Furnaces and campfires ask the instance for its recipes first, so those that other plugins add with `host:recipes` cook too and win over vanilla's ([ADR-0026](../../docs/adr/ADR-0026-claimed-furnaces-ask-the-instance-first.md)). [`examples/crafting`](../../examples/crafting) adds one.
 
-**Beacons and conduits do not reach the plugin yet.** orewyn drops a claim of either block up to commit `09a6ec0a` (its table of claims holds 14 of its 16 hooks), so orewyn still runs both. The handlers take over, with no change here, on an instance that keeps the claims.
+**Beacons and conduits do not reach the plugin yet.** Orewyn drops a claim of either block up to commit `09a6ec0a` (its table of claims holds 14 of its 16 hooks), so Orewyn still runs both. The handlers take over, with no change here, on an instance that keeps the claims.
 
-A player gets what orewyn gives in a station that no plugin claims, but for these differences:
+A player gets what Orewyn gives in a station that no plugin claims, but for these differences:
 
 - A vanilla cooking recipe that another plugin removes still cooks.
 - A smithing table knows vanilla's recipes only, not those that other plugins add. It takes any item in any slot, and what it makes unlocks no recipe advancement.
-- An anvil that is too expensive for a survival player shows no result and no cost, where orewyn shows the cost.
-- An enchanting button names the enchantment that is first by ID, not one that the seed picks, and names none on a book. orewyn reads the name from the item that the plugin answers.
+- An anvil that is too expensive for a survival player shows no result and no cost, where Orewyn shows the cost.
+- An enchanting button names the enchantment that is first by ID, not one that the seed picks, and names none on a book. Orewyn reads the name from the item that the plugin answers.
 - An enchanted book keeps the book's name, lore, custom data and repair cost, and drops its other components.
 - An enchanting button that has a cost but no enchantment to give is empty.
-- A grindstone gives between half and all of the lowest cost of the removed enchantments, as vanilla does, where orewyn always gives half.
+- A grindstone gives between half and all of the lowest cost of the removed enchantments, as vanilla does, where Orewyn always gives half.
 
 [`tests/vanilla`](tests/vanilla) holds furnaces, blast furnaces, smokers and brewing stands to [recordings](../../docs/guides/recordings.md) of the vanilla server. No recording covers the other stations: the recorder has no player and reads only the stacks of containers.
 

@@ -8,7 +8,7 @@
 //!
 //! The plugin needs the permissions `host:blocks/read`, `host:blocks/write` and
 //! `host:loot/write`, and `vanilla:loot = false` under `[plugins]`, so that
-//! orewyn does not fill the same chests itself. What differs from vanilla is
+//! Orewyn does not fill the same chests itself. What differs from vanilla is
 //! in the [README](https://github.com/orewyn/fallow/tree/main/plugins/fallow-loot).
 //!
 //! ```

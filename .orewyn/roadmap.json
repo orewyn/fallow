@@ -1,0 +1,201 @@
+{
+  "product": "fallow",
+  "areas": [
+    {
+      "title": "World generation",
+      "summary": "The vanilla overworld, Nether and End, block for block.",
+      "items": [
+        { "title": "Overworld terrain, caves and biomes", "status": "built" },
+        { "title": "Nether", "status": "built" },
+        { "title": "The End", "status": "built" },
+        { "title": "Ores and trees", "status": "built" },
+        { "title": "Large biomes, amplified and single biome presets", "status": "built" },
+        { "title": "Water and air near ocean structures", "status": "open" },
+        { "title": "Plants and vines in a few places", "status": "open" }
+      ]
+    },
+    {
+      "title": "Structures",
+      "summary": "Villages, temples and everything else to find.",
+      "items": [
+        { "title": "Villages, outposts and ancient cities", "status": "built" },
+        { "title": "Monuments, shipwrecks and strongholds", "status": "built" },
+        { "title": "Fortresses, bastions and end cities", "status": "built" },
+        { "title": "Temples, huts, igloos and ruined portals", "status": "built" },
+        { "title": "Loot in structure chests", "status": "built" },
+        { "title": "Double chests in woodland mansions", "status": "open" },
+        { "title": "/locate by structure tag", "status": "open" },
+        { "title": "Loot in the same slots as vanilla", "status": "open" }
+      ]
+    },
+    {
+      "title": "Mobs",
+      "summary": "Animals, monsters and villagers.",
+      "items": [
+        { "title": "Farm animals stroll, breed and grow", "status": "built" },
+        { "title": "Wolves, cats and ocelots", "status": "built" },
+        { "title": "Bees and hives", "status": "built" },
+        { "title": "Fish, squid and bats", "status": "built" },
+        { "title": "Polar bears and armadillos", "status": "built" },
+        { "title": "Zombies and creepers hunt players", "status": "built" },
+        { "title": "Slimes and magma cubes", "status": "built" },
+        { "title": "Villagers trade", "status": "built" },
+        { "title": "Skeletons, spiders and witches", "status": "open" },
+        { "title": "Pillagers, patrols and raids", "status": "open" },
+        { "title": "Phantoms and guardians", "status": "open" },
+        { "title": "Nether mobs", "status": "open" },
+        { "title": "Horses, donkeys and mules", "status": "open" },
+        { "title": "Villager jobs and schedules", "status": "open" },
+        { "title": "The dragon fight", "status": "open" }
+      ]
+    },
+    {
+      "title": "Farming and growth",
+      "summary": "Everything that grows, and what decays.",
+      "items": [
+        { "title": "Crops, stems and sugar cane", "status": "built" },
+        { "title": "Saplings and trees", "status": "built" },
+        { "title": "Grass, vines, kelp and bamboo", "status": "built" },
+        { "title": "Leaf decay", "status": "built" },
+        { "title": "Budding amethyst", "status": "built" },
+        { "title": "Bone meal", "status": "built" },
+        { "title": "Turtle, sniffer and frog eggs", "status": "open" },
+        { "title": "Flowers from bone meal on grass", "status": "open" }
+      ]
+    },
+    {
+      "title": "Fire and copper",
+      "summary": "Fire that spreads, copper that ages.",
+      "items": [
+        { "title": "Fire ages, spreads and burns blocks away", "status": "built" },
+        { "title": "Lava sets things alight", "status": "built" },
+        { "title": "Copper ages", "status": "built" },
+        { "title": "TNT primed by fire", "status": "open" },
+        { "title": "Waxing and scraping copper", "status": "open" },
+        { "title": "Fire only near players, by the game rule", "status": "open" }
+      ]
+    },
+    {
+      "title": "Redstone",
+      "summary": "Circuits and contraptions.",
+      "items": [
+        { "title": "Dust, torches, repeaters and comparators", "status": "built" },
+        { "title": "Levers, buttons and pressure plates", "status": "built" },
+        { "title": "Observers, lamps and copper bulbs", "status": "built" },
+        { "title": "Doors, trapdoors and fence gates", "status": "built" },
+        { "title": "Powered rails", "status": "built" },
+        { "title": "Pistons", "status": "open" },
+        { "title": "Hoppers, droppers, dispensers and crafters", "status": "open" },
+        { "title": "Minecarts and detector rails", "status": "open" },
+        { "title": "Note blocks and bells", "status": "open" },
+        { "title": "TNT", "status": "open" },
+        { "title": "Tripwire, targets and daylight detectors", "status": "open" }
+      ]
+    },
+    {
+      "title": "Crafting and stations",
+      "summary": "Every block with a screen that makes something.",
+      "items": [
+        { "title": "Crafting and stonecutter recipes", "status": "built" },
+        { "title": "Furnaces, smokers and campfires", "status": "built" },
+        { "title": "Brewing stands", "status": "built" },
+        { "title": "Enchanting tables", "status": "built" },
+        { "title": "Anvils and grindstones", "status": "built" },
+        { "title": "Smithing tables", "status": "built" },
+        { "title": "Looms and cartography tables", "status": "built" },
+        { "title": "Beacons and conduits", "status": "open" },
+        { "title": "The recipe book", "status": "open" }
+      ]
+    },
+    {
+      "title": "Hunger",
+      "summary": "Food, healing and starving.",
+      "items": [
+        { "title": "What costs food", "status": "built" },
+        { "title": "What food feeds", "status": "built" },
+        { "title": "Healing by food", "status": "built" },
+        { "title": "Starving", "status": "built" },
+        { "title": "Exhaustion kept across a rejoin", "status": "open" }
+      ]
+    },
+    {
+      "title": "Day, weather and sleep",
+      "summary": "Time passes and the sky changes.",
+      "items": [
+        { "title": "The day cycle", "status": "built" },
+        { "title": "Rain and thunder", "status": "built" },
+        { "title": "Beds and skipping the night", "status": "built" },
+        { "title": "Respawn anchors", "status": "built" },
+        { "title": "Monsters near a bed keep a player awake", "status": "open" }
+      ]
+    },
+    {
+      "title": "Portals",
+      "summary": "The ways between dimensions.",
+      "items": [
+        { "title": "Lighting Nether portals", "status": "built" },
+        { "title": "End portal frames and eyes of ender", "status": "built" },
+        { "title": "Thrown eyes find strongholds", "status": "built" },
+        { "title": "End gateway exits", "status": "built" },
+        { "title": "Building the partner portal from the plugin", "status": "open" }
+      ]
+    },
+    {
+      "title": "Fishing and maps",
+      "summary": "Rods and paper.",
+      "items": [
+        { "title": "Bites and catches", "status": "built" },
+        { "title": "Treasure in open water", "status": "built" },
+        { "title": "A new map from an empty map", "status": "built" },
+        { "title": "Land drawn on maps", "status": "open" },
+        { "title": "Treasure and explorer maps", "status": "open" }
+      ]
+    },
+    {
+      "title": "Trials",
+      "summary": "Trial chambers.",
+      "items": [
+        { "title": "Trial spawners", "status": "built" },
+        { "title": "Waves that grow with the players", "status": "built" },
+        { "title": "Rewards", "status": "built" },
+        { "title": "Ominous trials", "status": "built" },
+        { "title": "Vaults and trial keys", "status": "open" },
+        { "title": "Mobs that fight back", "status": "open" }
+      ]
+    },
+    {
+      "title": "Commands",
+      "summary": "The vanilla commands that change a game.",
+      "items": [
+        { "title": "/give, /clear and /item", "status": "built" },
+        { "title": "/fill, /setblock and /clone", "status": "built" },
+        { "title": "/effect, /enchant and /experience", "status": "built" },
+        { "title": "/gamemode, /gamerule and /difficulty", "status": "built" },
+        { "title": "/scoreboard, /team and /bossbar", "status": "built" },
+        { "title": "/time, /weather and /place", "status": "built" },
+        { "title": "/attribute and /data", "status": "open" },
+        { "title": "/advancement and /ride", "status": "open" },
+        { "title": "Functions and command blocks", "status": "open" }
+      ]
+    },
+    {
+      "title": "Advancements and statistics",
+      "summary": "Progress that the game keeps for each player.",
+      "items": [
+        { "title": "Statistics for moving, mining, crafting and time", "status": "built" },
+        { "title": "The vanilla advancements", "status": "open" },
+        { "title": "Statistics for damage and falls", "status": "open" }
+      ]
+    },
+    {
+      "title": "Sculk and archaeology",
+      "summary": "The deep dark and the brush.",
+      "items": [
+        { "title": "Spreading sculk", "status": "open" },
+        { "title": "Sensors and shriekers", "status": "open" },
+        { "title": "The warden", "status": "open" },
+        { "title": "Brushing suspicious sand and gravel", "status": "open" }
+      ]
+    }
+  ]
+}
