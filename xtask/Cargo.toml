@@ -14,10 +14,12 @@ proc-macro2 = "its span-locations give syn the lines"
 anyhow.workspace = true
 fastnbt.workspace = true
 flate2.workspace = true
+orewyn-testclient.workspace = true
 proc-macro2 = { workspace = true, features = ["span-locations"] }
 serde_json.workspace = true
 sha2.workspace = true
 syn = { workspace = true, features = ["full", "visit"] }
+tokio = { workspace = true, features = ["rt", "time"] }
 toml.workspace = true
 
 [lints]

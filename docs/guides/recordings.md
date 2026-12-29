@@ -66,7 +66,45 @@ Give a furnace its `cooking_total_time` (200 ticks, or 100 for a blast furnace o
 
 The recording holds the slot, item and count of each stack after each step. The test opens the screen of each container and compares. It does not see components, so it cannot tell one potion from another. The test's ticks run on while it looks, about 35 ticks for each look, so count them and keep each look well away from the tick in which the station finishes.
 
-The recorder has no player and reads only the stacks of containers, so it records furnaces and brewing stands. It cannot see what a campfire drops or what a beacon or conduit gives.
+## Players
+
+A case that only a player can play names one: its `gamemode` (`survival` without it) and its `levels`. The recorder then joins the vanilla server with the SDK's test client, and the player stands four blocks north of the origin.
+
+```json
+{
+  "player": {"levels": 30},
+  "blocks": [{"at": [0, 0, 0], "state": "minecraft:anvil"}],
+  "ignore": [[0, 0, 0]],
+  "steps": [
+    {"do": "give", "item": "minecraft:diamond_sword"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "click", "slot": 30},
+    {"do": "click", "slot": 0},
+    {"do": "type", "text": "Sting"},
+    {"do": "click", "slot": 2},
+    {"do": "close"}
+  ]
+}
+```
+
+| Step | Does |
+|---|---|
+| `{"do": "give", "item"}` | Gives the player a stack, written as for `/give` with an optional count |
+| `{"do": "interact", "at"}` | The player right-clicks the top of the block with what it holds |
+| `{"do": "click", "slot"}` | Left-clicks a slot of the open screen |
+| `{"do": "type", "text"}` | Types in the name field of an anvil |
+| `{"do": "close"}` | Closes the screen |
+| `{"do": "tp", "to"}` | Puts the player in the middle of a block |
+
+After each step the recording holds the player's experience level, the stacks of the open screen with their damage, and after a `step` the items that dropped. A test compares the same. It does not compare names, enchantments or other components.
+
+| Key | Means |
+|---|---|
+| `data` | The properties of the screen to compare, such as the cost of an enchanting button. The others are not compared, since many are random |
+| `effects` | Effects to look for at the end of the case, such as `speed` |
+| `ignore` | Positions that are not compared, such as an anvil, which may wear |
+
+The SDK's harness cannot press a button of a screen or choose a beacon's powers. No case can yet take an enchantment or set a beacon by its screen.
 
 ## Run the cases
 

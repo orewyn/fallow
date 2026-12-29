@@ -1,0 +1,35 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-crafting --accept-eula",
+"area": [[-2,-1,-2],[2,2,2]],
+"steps": [
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ []
+],
+"player": [
+ {"level":0,"drops":[["minecraft:netherite_upgrade_smithing_template",1]]},
+ {"level":0,"drops":[["minecraft:diamond_sword",1]]},
+ {"level":0,"drops":[["minecraft:netherite_ingot",1]]},
+ {"level":0,"screen":[[31,"minecraft:netherite_upgrade_smithing_template",1,0],[32,"minecraft:diamond_sword",1,10],[33,"minecraft:netherite_ingot",1,0]],"data":[[0,0]],"drops":[]},
+ {"level":0,"screen":[[32,"minecraft:diamond_sword",1,10],[33,"minecraft:netherite_ingot",1,0]],"data":[[0,0]],"drops":[]},
+ {"level":0,"screen":[[0,"minecraft:netherite_upgrade_smithing_template",1,0],[32,"minecraft:diamond_sword",1,10],[33,"minecraft:netherite_ingot",1,0]],"data":[[0,0]],"drops":[]},
+ {"level":0,"screen":[[0,"minecraft:netherite_upgrade_smithing_template",1,0],[33,"minecraft:netherite_ingot",1,0]],"data":[[0,0]],"drops":[]},
+ {"level":0,"screen":[[0,"minecraft:netherite_upgrade_smithing_template",1,0],[1,"minecraft:diamond_sword",1,10],[33,"minecraft:netherite_ingot",1,0]],"data":[[0,0]],"drops":[]},
+ {"level":0,"screen":[[0,"minecraft:netherite_upgrade_smithing_template",1,0],[1,"minecraft:diamond_sword",1,10]],"data":[[0,0]],"drops":[]},
+ {"level":0,"screen":[[0,"minecraft:netherite_upgrade_smithing_template",1,0],[1,"minecraft:diamond_sword",1,10],[2,"minecraft:netherite_ingot",1,0],[3,"minecraft:netherite_sword",1,10]],"data":[[0,0]],"drops":[]},
+ {"level":0,"screen":[],"data":[[0,0]],"drops":[]},
+ {"level":0,"screen":[[4,"minecraft:netherite_sword",1,10]],"data":[[0,0]],"drops":[]},
+ {"level":0,"drops":[]}
+]
+}

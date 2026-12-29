@@ -1,6 +1,7 @@
 //! The vanilla server, on a flat world of its own, driven over its console.
 
 use std::fs;
+use std::net::{SocketAddr, TcpListener};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -11,7 +12,7 @@ use crate::bench_world_gen::process::Process;
 
 /// A flat world, offline, on a free port, that does not pause while nobody is on it.
 const PROPERTIES: &str = "level-type=minecraft\\:flat\nlevel-seed=1\nonline-mode=false\n\
-    server-ip=127.0.0.1\nserver-port=0\npause-when-empty-seconds=-1\n\
+    server-ip=127.0.0.1\nwhite-list=false\npause-when-empty-seconds=-1\n\
     generate-structures=false\nview-distance=2\nsimulation-distance=2\n";
 
 /// Lines that the console answers to a command that it did not understand or could not do.
@@ -26,6 +27,7 @@ const REFUSALS: [&str; 4] = [
 pub(super) struct Server {
     process: Process,
     world: PathBuf,
+    address: SocketAddr,
     sent: u64,
 }
 
@@ -36,7 +38,10 @@ impl Server {
         }
         fs::create_dir_all(folder)?;
         fs::write(folder.join("eula.txt"), "eula=true\n")?;
-        fs::write(folder.join("server.properties"), PROPERTIES)?;
+        // The server does not say which port it took for 0, so one is found for it.
+        let address = TcpListener::bind(("127.0.0.1", 0))?.local_addr()?;
+        let properties = format!("{PROPERTIES}server-port={}\n", address.port());
+        fs::write(folder.join("server.properties"), properties)?;
         let child = Command::new(java)
             .current_dir(folder)
             .arg("-jar")
@@ -49,6 +54,7 @@ impl Server {
         let mut server = Self {
             process: Process::new(child, None)?,
             world: folder.join("world"),
+            address,
             sent: 0,
         };
         server.wait_for("Done (")?;
@@ -75,6 +81,11 @@ impl Server {
 
     /// Runs a command and returns once the server has done it; fails when it refused it.
     pub(super) fn run(&mut self, command: &str) -> Result<()> {
+        self.ask(command).map(drop)
+    }
+
+    /// As [`Self::run`], and returns what the server said meanwhile.
+    pub(super) fn ask(&mut self, command: &str) -> Result<Vec<String>> {
         self.sent += 1;
         let marker = format!("recorded-{}", self.sent);
         self.process.command(&format!("{command}\nsay {marker}"))?;
@@ -83,7 +94,11 @@ impl Server {
             .iter()
             .find(|line| REFUSALS.iter().any(|r| line.contains(r)));
         ensure!(refused.is_none(), "{command}: {refused:?}");
-        Ok(())
+        Ok(said)
+    }
+
+    pub(super) fn address(&self) -> SocketAddr {
+        self.address
     }
 
     /// Steps the frozen game by `ticks`.

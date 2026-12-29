@@ -7,6 +7,8 @@ use anyhow::{Context, Result, bail};
 use serde_json::Value;
 
 use super::containers::{Held, held};
+use super::items::Names;
+use super::player::{self, Player};
 use super::region::{Defaults, World};
 use super::server::Server;
 
@@ -30,6 +32,16 @@ pub(super) struct Played {
     pub(super) steps: Vec<Seen>,
     /// What the containers held after each step: position, slot, item and count.
     pub(super) items: Vec<Vec<Held>>,
+    /// What the case's player saw after each step; empty for a case without one.
+    pub(super) player: Vec<Value>,
+    /// Which of the case's effects the player has at its end.
+    pub(super) effects: Option<Vec<String>>,
+}
+
+/// What Mojang's reports say, which reading vanilla needs.
+pub(super) struct Reports {
+    pub(super) defaults: Defaults,
+    pub(super) names: Names,
 }
 
 /// The server and what reading its world needs.
@@ -38,7 +50,8 @@ struct Run<'a> {
     defaults: &'a Defaults,
 }
 
-pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Result<Played> {
+pub(super) fn play(server: &mut Server, reports: &Reports, case: &Value) -> Result<Played> {
+    let defaults = &reports.defaults;
     let blocks = list(case, "blocks")?;
     let steps = list(case, "steps")?;
     let area = area(blocks, steps)?;
@@ -59,6 +72,8 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
     for block in blocks {
         set(server, position(block, "at")?, text(block, "state")?)?;
     }
+    let player = case.get("player");
+    let mut player = player.map(|p| join(server, p)).transpose()?;
     let mut run = Run { server, defaults };
     let mut now = read(&mut run, area)?;
     // A case may leave its containers out.
@@ -68,11 +83,15 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
     };
     let mut seen = Vec::new();
     let mut items = Vec::new();
+    let mut looks = Vec::new();
     for step in steps {
         seen.push(if text(step, "do")? == "random" {
             Seen::Outcomes(tries(&mut run, step, area, &now)?)
         } else {
-            act(run.server, step)?;
+            match &mut player {
+                Some(player) => act_as(run.server, player, step)?,
+                None => act(run.server, step)?,
+            }
             let after = read(&mut run, area)?;
             let changes = changes(&now, &after);
             now = after;
@@ -81,12 +100,68 @@ pub(super) fn play(server: &mut Server, defaults: &Defaults, case: &Value) -> Re
         if !containers.is_empty() {
             items.push(held(run.server, run.defaults, &containers)?);
         }
+        if let Some(player) = &mut player {
+            looks.push(player.look(&reports.names)?);
+        }
     }
+    let effects = case
+        .get("effects")
+        .map(|list| effects(run.server, serde_json::from_value(list.clone())?))
+        .transpose()?;
     Ok(Played {
         area,
         steps: seen,
         items,
+        player: looks,
+        effects,
     })
+}
+
+/// Lets the player of a case in, where the tests put theirs.
+fn join(server: &mut Server, player: &Value) -> Result<Player> {
+    let joined = Player::join(server.address())?;
+    let mode = player["gamemode"].as_str().unwrap_or("survival");
+    let name = player::NAME;
+    server.run(&format!("gamemode {mode} {name}"))?;
+    // Ground to stand on, or vanilla takes the player for one that flies and kicks it.
+    server.run("setblock 0 63 -4 stone strict")?;
+    server.run(&format!("tp {name} 0.5 64 -3.5"))?;
+    if let Some(levels) = player["levels"].as_u64() {
+        server.run(&format!("experience add {name} {levels} levels"))?;
+    }
+    server.step(5)?;
+    Ok(joined)
+}
+
+/// One step of a case with a player. The server takes what the player sends while it steps.
+fn act_as(server: &mut Server, player: &mut Player, step: &Value) -> Result<()> {
+    let name = player::NAME;
+    match text(step, "do")? {
+        "give" => server.run(&format!("give {name} {}", text(step, "item")?))?,
+        "tp" => {
+            let [x, y, z] = world(position(step, "to")?);
+            let [x, z] = [x, z].map(|v| f64::from(v) + 0.5);
+            server.run(&format!("tp {name} {x} {y} {z}"))?;
+        }
+        "use" => bail!("a case with a player gives it the item and clicks the block with it"),
+        _ => {
+            if !player.act(step, || Ok(world(position(step, "at")?)))? {
+                return act(server, step);
+            }
+        }
+    }
+    server.step(5)
+}
+
+/// Which of `effects` the player has.
+fn effects(server: &mut Server, effects: Vec<String>) -> Result<Vec<String>> {
+    let name = player::NAME;
+    let said = server.ask(&format!("data get entity {name} active_effects"))?;
+    let said = said.join("\n");
+    Ok(effects
+        .into_iter()
+        .filter(|effect| said.contains(&format!("\"minecraft:{effect}\"")))
+        .collect())
 }
 
 /// The corners of what a case names, two blocks wider, down to the floor.

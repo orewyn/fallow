@@ -1,0 +1,178 @@
+{
+ "without": [
+  "vanilla:crafting"
+ ],
+ "player": {
+  "levels": 30
+ },
+ "data": [
+  2
+ ],
+ "blocks": [
+  {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:enchanting_table"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    -2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    -1
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    1
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    -2,
+    0,
+    2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    -1,
+    0,
+    -2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    -1,
+    0,
+    2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    0,
+    0,
+    -2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    0,
+    0,
+    2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    1,
+    0,
+    -2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    1,
+    0,
+    2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    2,
+    0,
+    -2
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    2,
+    0,
+    -1
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    2,
+    0,
+    0
+   ],
+   "state": "minecraft:bookshelf"
+  },
+  {
+   "at": [
+    2,
+    0,
+    1
+   ],
+   "state": "minecraft:bookshelf"
+  }
+ ],
+ "steps": [
+  {
+   "do": "give",
+   "item": "minecraft:diamond_sword"
+  },
+  {
+   "do": "give",
+   "item": "minecraft:lapis_lazuli 3"
+  },
+  {
+   "do": "interact",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "do": "click",
+   "slot": 29
+  },
+  {
+   "do": "click",
+   "slot": 0
+  },
+  {
+   "do": "click",
+   "slot": 30
+  },
+  {
+   "do": "click",
+   "slot": 1
+  },
+  {
+   "do": "close"
+  }
+ ]
+}
