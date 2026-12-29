@@ -13,7 +13,7 @@ It holds the vanilla world generator. It is `no_std` on the orewyn SDK. A plugin
 
 ## Run it
 
-Each generation thread takes its share of the work ([numbers](../../docs/design/plugins.md#the-generator)).
+Leave `tick.generation-threads` at its default, `0`, which is one thread for each core. Each thread takes its share of the work, and adds to the memory that the instance uses. Set fewer threads when the instance shares the machine, has a CPU quota or is short of memory ([numbers](../../docs/design/plugins.md#the-generator)).
 
 ## Use it from another plugin
 

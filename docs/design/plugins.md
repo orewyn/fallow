@@ -84,7 +84,7 @@ spawn = [0.5, 80.0, 0.5]
 
 One plugin fills all three dimensions, because an instance takes one plugin that provides `orewyn:world-gen/api`. The dimension type of a world says which one it is. [`examples/mushroom-world`](../../examples/mushroom-world) is a generator of another author made from the library. The plugin follows the world's `structures` setting and preset (`large_biomes`, `amplified`, `single_biome_surface` and flat change the overworld only), finds the spawn point, answers `/locate` and `/place structure` (another plugin places features and structures with the library, as [`examples/grove`](../../examples/grove) does), and blends new terrain with the chunks of an older version. The plugin asks for 512 MiB, so set `raise-limits = true` for it. It makes a chunk in three steps, `carvers`, `features` and `full`: decoration writes into the chunks around, in the order in which chunks are asked for and up to 2 by 2 chunks in one call ([ADR-0032](../adr/ADR-0032-served-chunks-are-decorated-in-the-order-they-are-asked-for.md)).
 
-Each generation thread runs its own copy of the plugin, and the copies repeat no work: with more threads a chunk costs about the same CPU time. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`):
+Each generation thread runs its own copy of the plugin, and the copies repeat no work: with more threads a chunk costs about the same CPU time. So leave `tick.generation-threads` at its default, and set fewer only to save memory or to leave cores free. Pregenerating 1,024 chunks on 4 vCPU (seed 1, `vanilla:anvil`, `vanilla:lighting`):
 
 | `tick.generation-threads` | Wall time | CPU time | Peak memory of the instance |
 |---|---|---|---|
