@@ -55,7 +55,7 @@ fn load() -> Result<Engine, String> {
     Ok(Engine { live, blocks })
 }
 
-/// What orewyn's `redstone_shape` and `instrument` answer for the flags of a state.
+/// What Orewyn's `redstone_shape` and `instrument` answer for the flags of a state.
 fn shape(flags: u64) -> Shape {
     let sturdy = [flag::STURDY_SHIFT, flag::RIGID_SHIFT, flag::CENTER_SHIFT]
         .into_iter()

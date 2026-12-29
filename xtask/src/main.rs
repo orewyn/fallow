@@ -27,8 +27,8 @@ tasks:
   client-check --accept-eula [--settle SECONDS] [step...]
                         the real client visits the three dimensions of fallow:world-gen and
                         keeps a screenshot of each step (docs/guides/client-check.md)
-  merge <number>        squash merge a pull request, through the merge queue when main
-                        has one, unless main is failing
+  merge <number>        squash merge a pull request once its checks pass, unless main
+                        is failing
   main <status | red <reason> | green>
                         say whether main passes the full check; red pauses merges
   bench-world-gen [--server fallow,vanilla,paper,pumpkin] [--parity] [--accept-eula] [--seeds N]

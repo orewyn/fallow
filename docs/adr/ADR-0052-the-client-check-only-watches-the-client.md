@@ -8,7 +8,7 @@
 
 `cargo xtask client-check` runs the client of Mojang on a virtual display and drives it not at all. It joins by its quick play argument, and the instance moves it with commands over its console. The pictures are taken from the display. A person judges them.
 
-No program of fallow runs inside the client.
+No program of Fallow runs inside the client.
 
 ## Consequences
 

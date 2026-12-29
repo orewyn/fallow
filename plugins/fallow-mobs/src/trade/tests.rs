@@ -9,7 +9,7 @@ fn compound<const N: usize>(entries: [(&str, Tag); N]) -> Tag {
     Tag::Compound(entries.map(|(k, v)| (k.into(), v)).into_iter().collect())
 }
 
-/// A farmer as vanilla and orewyn save one, with `offers` or none yet.
+/// A farmer as vanilla and Orewyn save one, with `offers` or none yet.
 fn farmer(offers: Option<&[Tag]>) -> Tag {
     let data = compound([("profession", Tag::String("minecraft:farmer".into()))]);
     match offers {

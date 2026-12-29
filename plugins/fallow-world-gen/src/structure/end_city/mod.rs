@@ -82,7 +82,7 @@ impl TemplateType for EndCity {
         data.insert("OW".to_owned(), Tag::Byte(i8::from(self.overwrite)));
     }
 
-    // ponytail: the shulkers of `Sentry` markers are a mob, which orewyn does not have yet.
+    // ponytail: the shulkers of `Sentry` markers are a mob, which Orewyn does not have yet.
     // They go here with it (issue 224).
     fn marker(&self, ctx: &mut Ctx<'_>, site: &Site, piece: &TemplatePiece, name: &str, at: Pos) {
         if name.starts_with("Elytra") && site.chunk_box.contains(at) {

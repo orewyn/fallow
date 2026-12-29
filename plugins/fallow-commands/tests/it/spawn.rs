@@ -1,5 +1,5 @@
 //! What `/spawnpoint` answers. The harness sends no respawn request, so where the player then
-//! appears is orewyn's to test.
+//! appears is Orewyn's to test.
 
 use crate::commands::{assert_said, said, two_players, typed};
 

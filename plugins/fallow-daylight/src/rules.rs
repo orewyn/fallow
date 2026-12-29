@@ -1,4 +1,4 @@
-//! The day and the weather of worlds, as orewyn runs them, with its timers of the weather.
+//! The day and the weather of worlds, as Orewyn runs them, with its timers of the weather.
 
 use alloc::collections::BTreeMap;
 
