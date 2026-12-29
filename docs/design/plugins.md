@@ -9,7 +9,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow` | all of the below | Every part in one package | |
 | `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, and `fallow:mobs/<name>` for each mob | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
-| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, leaf decay, bone meal | `fallow-world-gen` |
+| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, coral, dripstone and amethyst growing, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
 | `fallow-sculk` | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
