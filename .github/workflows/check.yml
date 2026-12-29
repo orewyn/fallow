@@ -183,8 +183,9 @@ jobs:
       needs.gate.outputs.tests == 'true' && github.event_name != 'schedule'
     concurrency: changed-${{ github.event_name == 'push' && 'main' || github.run_id }}
     runs-on: ubuntu-24.04
-    # A push runs every test, which takes longer than an hour.
-    timeout-minutes: ${{ github.event_name == 'push' && 180 || 60 }}
+    # A push runs every test, and a pull request that moves the SDK runs nearly every one:
+    # both take longer than an hour.
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:

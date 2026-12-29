@@ -57,7 +57,7 @@ pub fn rotate(ctx: &mut Ctx, target: &Entity, turn: Turn<'_>) -> Result<Text, Er
     };
     match target.player {
         Some(player) => ctx.teleport(player, target.position, look)?,
-        None => ctx.turn_any(&target.uuid, look)?,
+        None => ctx.turn_any(target.uuid, look)?,
     }
     let name = called(ctx, target)?;
     Ok(text!("Rotated {name}"))

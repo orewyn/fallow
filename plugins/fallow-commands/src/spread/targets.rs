@@ -1,5 +1,6 @@
 //! The entities of one `/spreadplayers`: which position each takes, and how it is moved.
 
+use orewyn::Uuid;
 use orewyn::cmd::Entity;
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
@@ -11,7 +12,7 @@ enum Mover {
     Player(PlayerHandle),
     /// Anything else, with the rotation that it keeps, once that is read.
     Other {
-        uuid: String,
+        uuid: Uuid,
         ticket: Ticket,
         look: Option<Rotation>,
     },
@@ -65,8 +66,8 @@ impl Targets {
             movers.push(match target.player {
                 Some(player) => Mover::Player(player),
                 None => Mover::Other {
-                    uuid: target.uuid.clone(),
-                    ticket: ctx.fetch_data(DataTarget::Entity(&target.uuid), "Rotation")?,
+                    uuid: target.uuid,
+                    ticket: ctx.fetch_data(DataTarget::Entity(target.uuid), "Rotation")?,
                     look: None,
                 },
             });
@@ -120,7 +121,7 @@ impl Targets {
                 &Mover::Player(player) => drop(ctx.move_player_to(player, world, spots[at])),
                 Mover::Other { uuid, look, .. } => {
                     ctx.teleport_any(
-                        uuid,
+                        *uuid,
                         world,
                         spots[at],
                         look.unwrap_or(Rotation::new(0.0, 0.0)),

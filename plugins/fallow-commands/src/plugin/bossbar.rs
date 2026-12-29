@@ -1,6 +1,6 @@
 //! `/bossbar`.
 
-use fallow_commands::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
+use fallow_commands::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore};
 use orewyn::cmd::Entity;
 use orewyn::prelude::*;
 
@@ -36,13 +36,13 @@ fn viewers(targets: &[Entity]) -> Result<Vec<BarViewer>, Error> {
     targets
         .iter()
         .map(|entity| {
-            let player = entity.player.zip(uuid_bytes(&entity.uuid));
-            let (player, uuid) = player.ok_or_else(|| {
+            let player = entity.player.ok_or_else(|| {
                 Error::new(
                     "Only players may be affected by this command, but the provided selector \
                      includes entities",
                 )
             })?;
+            let uuid = entity.uuid.0.to_be_bytes();
             Ok(BarViewer { player, uuid })
         })
         .collect()
@@ -80,12 +80,9 @@ impl BossBarCommand {
 impl BossBarCommand {
     #[orewyn::react("orewyn:player/join")]
     fn joined(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerJoin>) {
-        let Some(uuid) = uuid_bytes(&r.event.uuid) else {
-            return;
-        };
         let viewer = BarViewer {
             player: r.event.player,
-            uuid,
+            uuid: r.event.uuid.0.to_be_bytes(),
         };
         if let Err(why) = self.bars.joined(ctx, viewer) {
             ctx.warn(why.message());

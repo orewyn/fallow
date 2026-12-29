@@ -8,12 +8,12 @@ use alloc::string::ToString as _;
 use alloc::vec::Vec;
 
 use orewyn::chunks::provider::ENTITIES_KEY;
-use orewyn::chunks::tag::binary;
 use orewyn::chunks::{
     BlockEntity, BlockPos, Chunk, Compound, Tag, hanging_middle, hanging_rotation,
 };
 
 use crate::features::{ChunkData, StructureEntity};
+use orewyn::nbt;
 
 mod structures;
 pub(super) use structures::structures;
@@ -24,7 +24,7 @@ pub(super) fn block_entities(chunk: &mut Chunk, data: &ChunkData) {
         .block_entities()
         .map(|([x, y, z], data)| {
             let pos = BlockPos { x, y, z };
-            let nbt = binary::write(data);
+            let nbt = nbt::write_unnamed(data);
             (pos, BlockEntity { pos, nbt })
         })
         .collect();
@@ -40,7 +40,7 @@ pub(super) fn entities(chunk: &mut Chunk, data: &ChunkData) -> Result<(), String
     let mut saved = if chunk.opaque.is_empty() {
         Compound::new()
     } else {
-        binary::read(&chunk.opaque).map_err(|e| e.to_string())?
+        nbt::read_unnamed(&chunk.opaque).map_err(|e| e.to_string())?
     };
     let mut list = match saved.remove(ENTITIES_KEY) {
         Some(Tag::List(list)) => list,
@@ -48,7 +48,7 @@ pub(super) fn entities(chunk: &mut Chunk, data: &ChunkData) -> Result<(), String
     };
     list.extend(data.entities().iter().map(|e| Tag::Compound(entity_nbt(e))));
     saved.insert(ENTITIES_KEY.into(), Tag::List(list));
-    chunk.opaque = binary::write(&saved);
+    chunk.opaque = nbt::write_unnamed(&saved);
     Ok(())
 }
 

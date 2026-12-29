@@ -123,8 +123,8 @@ read = ["host:player/position"]
 
 # The hives that it runs: the honey, and where hives are.
 [plugin.blocks]
-"minecraft:bee_nest" = ["placing", "random-tick", "use"]
-"minecraft:beehive" = ["placing", "random-tick", "use"]
+"minecraft:bee_nest" = ["placing", "random-tick", "use", "dispense"]
+"minecraft:beehive" = ["placing", "random-tick", "use", "dispense"]
 
 [plugin.events."orewyn:player/wake"]
 react = true

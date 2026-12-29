@@ -108,18 +108,6 @@ impl Bars {
     }
 }
 
-/// The bytes of a UUID written as text.
-#[must_use]
-pub fn uuid_bytes(uuid: &str) -> Option<[u8; 16]> {
-    let mut digits = uuid.chars().filter(|c| *c != '-').map(|c| c.to_digit(16));
-    let mut out = [0; 16];
-    for byte in &mut out {
-        let (high, low) = (digits.next()??, digits.next()??);
-        *byte = u8::try_from(high * 16 + low).ok()?;
-    }
-    digits.next().is_none().then_some(out)
-}
-
 /// The boss bars of one plugin. It reads them from their world when first asked, and holds
 /// them: a write reaches the world at the end of the tick, so two commands of one tick could
 /// not both read it.
@@ -168,17 +156,5 @@ impl BossBarStore {
         ctx.set_world_data(world, self.key, saved::write(&bars))?;
         self.loaded = Some(bars);
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::uuid_bytes;
-
-    #[test]
-    fn a_uuid_is_sixteen_bytes() {
-        let bytes = uuid_bytes("00112233-4455-6677-8899-aabbccddeeff");
-        assert_eq!(bytes.map(|b| (b[0], b[1], b[15])), Some((0, 0x11, 0xff)));
-        assert_eq!(uuid_bytes("0011"), None);
     }
 }

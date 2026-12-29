@@ -212,7 +212,7 @@ impl LiveBlocks for RedstoneLive {
         pos: Pos,
         point: [f64; 3],
         arrow: bool,
-    ) -> bool {
+    ) -> Option<u8> {
         self.engine
             .projectile_hit(&mut self.host(level), pos.into(), point, arrow)
     }

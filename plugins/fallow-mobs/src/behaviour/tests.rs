@@ -52,7 +52,7 @@ struct Floor {
 impl MobWorld for Floor {
     fn find_path(&mut self, query: &PathQuery) -> Option<FoundPath> {
         let target = query.targets[0];
-        self.asked.push(target);
+        self.asked.push(target.into());
         Some(FoundPath {
             nodes: vec![target],
             target,
@@ -94,6 +94,10 @@ fn alone() -> MobSenses<'static> {
         sees_target: false,
         ignited: false,
         feared: &[],
+        resting: false,
+        note: None,
+        jukebox: None,
+        velocity: [0.0; 3],
         leash: None,
         hurt: false,
         attacked: false,

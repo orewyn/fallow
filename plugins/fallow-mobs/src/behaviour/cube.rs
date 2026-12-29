@@ -4,10 +4,10 @@
 //!
 //! `ponytail:` it jumps no higher in lava. Upgrade path: lava in the senses of a mind.
 
+use super::block_of;
 use orewyn::chunks::mobs::{MobAction, MobAttack, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 
 use super::hunt::Hunt;
 

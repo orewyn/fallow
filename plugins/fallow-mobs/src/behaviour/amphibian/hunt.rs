@@ -1,8 +1,8 @@
 //! Whom an amphibian goes for, and when it bites them.
 
 use orewyn::chunks::mobs::{MobSenses, MobTarget, MobWorld};
-use orewyn::mobs::block_of;
 
+use super::super::block_of;
 use super::super::body::distance_sq;
 use super::Amphibian;
 

@@ -1,10 +1,10 @@
 //! Rolling up, as `ArmadilloScareDetected` and `ArmadilloBallUp` of 26.4.1: danger is
 //! remembered for a while, and the mob rolls up, hides and unrolls as that memory fades.
 
+use super::block_of;
 use orewyn::chunks::mobs::{Curl, MobAction, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
-use orewyn::mobs::block_of;
 
 use super::Mind;
 

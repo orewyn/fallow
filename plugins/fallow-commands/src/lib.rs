@@ -102,7 +102,7 @@ mod worldborder;
 pub use attribute::{AttributeAnswer, AttributeRequest, AttributeStore, attribute};
 pub use biomes::{BiomeFill, fill_biome};
 pub use blocks::{Area, BlockMode, Fill, fill, set_block};
-pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore, uuid_bytes};
+pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore};
 pub use clear::{clear_items, clear_said};
 pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
 pub use common::Said;
