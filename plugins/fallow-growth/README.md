@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Growth`. Where vanilla goes by a block tag, such as what a crop can stand on, the rules follow the tags of the world's data packs. The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more.
+The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Growth`.
 
 ## Run the plugin
 
