@@ -14,6 +14,7 @@ mod cats;
 mod curl;
 mod eggs;
 mod family;
+mod flit;
 mod graze;
 mod guard;
 mod hare;
@@ -114,6 +115,7 @@ fn alone() -> MobSenses<'static> {
         held: None,
         items: &[],
         hurt_by: None,
+        velocity: [0.0; 3],
     }
 }
 
