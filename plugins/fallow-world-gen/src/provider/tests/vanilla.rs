@@ -172,6 +172,12 @@ fn icebergs_with_a_hollow_are_those_of_vanilla() {
 }
 
 #[test]
+fn a_lake_above_the_land_keeps_its_cave_air() {
+    let text = include_str!("../../../tests/recordings/chunks_lake.txt");
+    check(Stem::OVERWORLD, Preset::Normal, text);
+}
+
+#[test]
 fn nether_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_nether.txt");
     check(Stem::NETHER, Preset::Normal, text);

@@ -25,7 +25,7 @@ A chunk takes three steps: `carvers`, `features`, which also writes into the chu
 
 ## Vanilla recordings
 
-The tests compare the generator, block for block, with the chunks in [`tests/recordings/`](tests/recordings/) of all three dimensions of the presets `large_biomes`, `amplified` and `single_biome_surface`, and of icebergs with a hollow, which record what a Minecraft 26.4.1 world holds when its chunks are decorated in the order in which an instance decorates chunks asked for together: tiles of 2 by 2 in four turns, and x then z in a tile. After a change to that order, or to record other chunks, run [`reference/record-chunks.sh`](reference/record-chunks.sh).
+The tests compare the generator, block for block, with the chunks in [`tests/recordings/`](tests/recordings/) of all three dimensions of the presets `large_biomes`, `amplified` and `single_biome_surface`, and of icebergs with a hollow and of a lake above the land, which record what a Minecraft 26.4.1 world holds when its chunks are decorated in the order in which an instance decorates chunks asked for together: tiles of 2 by 2 in four turns, and x then z in a tile. The recorder reads each block from the chunk section, as vanilla saves it. `getBlockState` of vanilla answers air for a section that holds only air blocks, also where the section holds cave air. After a change to that order, or to record other chunks, run [`reference/record-chunks.sh`](reference/record-chunks.sh).
 
 Without `data/vanilla` the tests fail: `cargo xtask check` extracts it first.
 
