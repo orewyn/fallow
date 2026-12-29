@@ -9,13 +9,14 @@
 )]
 
 use fallow_mobs::hives::{Hives, harvest};
-use fallow_mobs::{EVERY, Kind, Strays, call_packs, mob_types, morning_gifts, spawn_lists};
+use fallow_mobs::{EVERY, Kind, Sights, Strays, call_packs, mob_types, morning_gifts, spawn_lists};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::cmd::Ran;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::prelude::*;
+use orewyn::world::host::rays::query;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
@@ -42,6 +43,7 @@ pub(crate) struct Mobs {
     /// `vanilla:hives`.
     keeps_hives: bool,
     strays: Strays,
+    sights: Sights,
 }
 
 /// The most beds that wait for a batch of their world.
@@ -161,6 +163,10 @@ impl Mobs {
     fn think(&mut self, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         call_packs(&mut batch);
+        self.sights.tell(world.slot, &mut batch, Kind::of, |rays| {
+            // It takes the permission `host:rays/read`, and fails in a world without physics.
+            decode(&query::trace(world, &encode(&rays.to_vec())).ok()?)
+        });
         self.calls = self.calls.wrapping_add(1);
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {

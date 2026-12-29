@@ -63,8 +63,8 @@ pub use animals::{
     WOLF,
 };
 pub use behaviour::{
-    Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, SquidMind, Tames,
-    call_packs, morning_gifts,
+    Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Sights, SquidMind,
+    Tames, call_packs, morning_gifts,
 };
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, ZOMBIE};

@@ -13,7 +13,7 @@ The plugin chooses what each mob does, which animals appear where and the rules 
 
 ## Monsters
 
-A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
+A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It sees as in vanilla: from its eyes to theirs, over a slab or a fence that ends below that line and not through a wall. A polar bear that guards its cubs or hunts foxes sees the same way. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
 
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, lights a creeper on flint and steel, and runs monster spawners. Spawners bring mobs with the minds of this plugin. They move into the part with [#444](https://github.com/orewyn/fallow/issues/444).
 
@@ -106,6 +106,8 @@ let breeding = Some(Breeding { growth: 1_200, ..BREEDING });
 let quick = MobType { rules: MobRules { breeding, ..pig.rules }, ..pig };
 ```
 
+Monsters and guards find a player only when you pass each batch through `Sights::tell` before the minds choose, with the kind of each type and a closure that traces its rays by `host:rays/query`, as [`examples/horde`](../../examples/horde/src/lib.rs) does. The plugin then requests `host:rays/read`. Without it they go only for whoever hurts them.
+
 A monster is an `Animal` with a `hostile`. These zombies see a player from 64 blocks and do not burn. [`examples/horde`](../../examples/horde/src/lib.rs) is the whole plugin.
 
 ```rust,ignore
@@ -135,13 +137,12 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 
 ## What is missing
 
-- A polar bear sees its targets through walls.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need Orewyn.
 - Of the monsters, only zombies, creepers, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
 - A zombie goes for no villager, golem or turtle ([#243](https://github.com/orewyn/fallow/issues/243)). Monsters are born with no armour or weapon of their own, and the difficulty changes nothing of them ([#250](https://github.com/orewyn/fallow/issues/250)).
-- A monster sees past no slab or fence, and a creeper does not leap.
+- A creeper does not leap.
 - Bees do not sting and grow no crops, and a harvest angers none, with smoke or without ([#276](https://github.com/orewyn/fallow/issues/276)).
 - With `hives = true`, a dispenser takes no honey from a hive ([#410](https://github.com/orewyn/fallow/issues/410)).
 - The plugin assumes vanilla's simulation distance of 10 chunks: the SDK does not tell it the instance's.
