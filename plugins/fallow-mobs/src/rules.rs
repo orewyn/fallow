@@ -50,6 +50,7 @@ pub fn laying(name: &str) -> Option<Laying> {
         "armadillo" => ("armadillo_shed", "entity.armadillo.scute_drop"),
         "cat" => ("cat_morning_gift", ""),
         "chicken" => ("chicken_lay", "entity.chicken.egg"),
+        "sniffer" => ("sniffer_digging", "entity.sniffer.drop_seed"),
         _ => return None,
     };
     Some(Laying {
@@ -71,7 +72,7 @@ pub(crate) fn of(animal: Animal, name: &str, foods: &Foods) -> MobRules {
         wild_young: false,
         shearing: shearing(name),
         grazing: animal.grazes.then_some(GRAZING),
-        laying: (animal.lays || animal.tamed_by.is_some_and(|t| t.gifts))
+        laying: (animal.lays || animal.digs || animal.tamed_by.is_some_and(|t| t.gifts))
             .then(|| laying(name))
             .flatten(),
         gear: animal.wild.map_or_else(Vec::new, |w| {

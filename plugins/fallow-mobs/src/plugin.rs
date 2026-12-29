@@ -11,8 +11,8 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Foods, Kind, Schools, Strays, call_packs, mob_types,
-    morning_gifts, spawn_lists,
+    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Schools, Strays, call_packs, mob_types,
+    morning_gifts, scent, spawn_lists,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -30,6 +30,9 @@ mod axolotls;
 /// What pufferfish sound like.
 #[path = "plugin/pufferfish.rs"]
 mod pufferfish;
+/// What a mob that digs does with the blocks, and the drop of an egg.
+#[path = "plugin/burrow.rs"]
+mod burrow;
 /// The trade of villagers.
 #[path = "plugin/villager.rs"]
 mod villager;
@@ -55,6 +58,7 @@ pub(crate) struct Mobs {
     /// Counts the mornings' gifts apart.
     calls: u64,
     hives: Hives,
+    eggs: Eggs,
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
@@ -209,6 +213,12 @@ impl Mobs {
         self.foxes.before(world, &mut batch);
         self.schools.lead(&mut batch);
         self.calls = self.calls.wrapping_add(1);
+        let found = burrow::world(ctx, world);
+        if let Ok(at) = found {
+            scent(&mut batch, self.calls, |places| {
+                burrow::diggable(ctx, at, places)
+            });
+        }
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let swimmers = &mut self.axolotls;
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
@@ -222,6 +232,10 @@ impl Mobs {
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
+        }
+        let eggs: Vec<Egg> = self.eggs.take(&batch, &mut chosen, self.calls);
+        if let Err(e) = found.and_then(|at| burrow::drop_eggs(ctx, at, &eggs)) {
+            ctx.warn(format!("could not drop an egg: {e}"));
         }
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
@@ -269,6 +283,7 @@ switches!(
     Salmon = "fallow:mobs/salmon",
     Sheep = "fallow:mobs/sheep",
     Slime = "fallow:mobs/slime",
+    Sniffer = "fallow:mobs/sniffer",
     Squid = "fallow:mobs/squid",
     TropicalFish = "fallow:mobs/tropical_fish",
     Wolf = "fallow:mobs/wolf",

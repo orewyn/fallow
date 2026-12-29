@@ -7,8 +7,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
 
 use crate::animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR,
-    RABBIT, SHEEP, WOLF,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, SNIFFER,
 };
 use crate::behaviour::{
     Amphibian, AmphibianMind, Animal, CubeMind, FishMind, FlitMind, Mind, SquidMind,
@@ -79,6 +78,7 @@ pub const KINDS: [(&str, Kind); 25] = [
     ("salmon", Kind::Fish { school: 5 }),
     ("sheep", Kind::Walks(SHEEP)),
     ("slime", Kind::Cube { magma: false }),
+    ("sniffer", Kind::Walks(SNIFFER)),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish { school: 8 }),
     ("wolf", Kind::Walks(WOLF)),

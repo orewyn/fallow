@@ -8,6 +8,7 @@ use orewyn::mobs::goals::{Goal, GoalSelector};
 
 use super::anger::Attack;
 use super::breed::Breed;
+use super::dig::Dig;
 use super::flee::Flee;
 use super::follow_owner::FollowOwner;
 use super::follow_parent::FollowParent;
@@ -67,6 +68,9 @@ pub(super) fn of(animal: &Animal, food: Vec<String>) -> Goals {
         goals.add_boxed(4, Box::new(Fetch::new(wild.eats, 1.2)));
         goals.add_boxed(5, Box::new(Pounce::new(wild.damage)));
         goals.add_boxed(6, Box::new(Browse::default()));
+    }
+    if animal.digs {
+        goals.add_boxed(6, Box::new(Dig::default()));
     }
     if animal.hive {
         goals.add_boxed(5, Box::new(Pollinate::default()));

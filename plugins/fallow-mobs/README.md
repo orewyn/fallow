@@ -86,7 +86,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `creeper`, `fox`, `glow_squid`, `goat`, `magma_cube`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `squid`, `tropical_fish`, `wolf` and `zombie`.
+The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `cow`, `creeper`, `fox`, `glow_squid`, `goat`, `magma_cube`, `mooshroom`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `squid`, `tropical_fish`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 
@@ -135,6 +135,8 @@ A type that your plugin does not list in `types` has no rules in your world: she
 
 `Schools` keeps the schools of fish. A plugin with cod or salmon passes each batch through `Schools::lead` before the minds choose, or no fish follows another. A pufferfish makes no sound of itself: play them from the `puff_state` and the `attack` of its answers.
 
+An `Animal` with `digs` or `egg` needs two calls in `think`, because a mind sees no block but its ground and drops no item: `scent` tells the mobs that dig of a place before the minds choose, and `Eggs::take` takes the babies out of the answers and says where an egg drops.
+
 The module `hives` holds the rules of hives. `Hives` runs them for the plugin that calls it, `harvest` takes the honey of a full hive, and `Hive`, `bees`, `advance`, `stays_in`, `door` and `honey_after` ask the instance nothing. [`examples/apiary`](../../examples/apiary) reads a hive with them.
 
 `Merchant` reads the trade in the data of any entity, `draw` gives the offers of a job and level, `Merchant::menu` makes the trade screen and `Merchant::take` counts a trade. [`examples/trading`](../../examples/trading/src/lib.rs) runs a shop with them.
@@ -148,6 +150,8 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 - A fox does not crouch, show its pounce or stick its face in the snow, and it does not eat what it carries. All need orewyn.
 - A fox sleeps only under a block, not in any shade, wakes in rain, and picks berries only in a world with a player.
 - The nearest player with something in hand counts as the one who fed a fox.
+- A sniffer shows no sniffing or digging pose ([orewyn#2596](https://github.com/orewyn/orewyn/issues/2596)). A restart forgets the places that it dug at.
+- A sniffer egg that two sniffers leave counts no statistic, the parents keep their hearts and the egg drops without its sound ([orewyn#2597](https://github.com/orewyn/orewyn/issues/2597)). Eggs do not hatch yet ([#235](https://github.com/orewyn/fallow/issues/235)).
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
 - A bat takes off without a sound, and it flies slower than in vanilla. Both need Orewyn.

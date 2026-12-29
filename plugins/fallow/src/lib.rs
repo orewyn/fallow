@@ -127,6 +127,7 @@ orewyn::export!(
     mobs::Salmon,
     mobs::Sheep,
     mobs::Slime,
+    mobs::Sniffer,
     mobs::Squid,
     mobs::TropicalFish,
     mobs::Villager,

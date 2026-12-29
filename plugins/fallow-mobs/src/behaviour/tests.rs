@@ -14,6 +14,7 @@ mod amphibian;
 mod anger;
 mod cats;
 mod curl;
+mod dig;
 mod eggs;
 mod family;
 mod graze;
@@ -36,6 +37,8 @@ const ANIMAL: Animal = Animal {
     follow_parent: 1.25,
     feeds: &["minecraft:wheat"],
     lays: false,
+    digs: false,
+    egg: None,
     hare: None,
     guards: None,
     wild: None,

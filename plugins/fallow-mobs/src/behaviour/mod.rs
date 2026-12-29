@@ -10,6 +10,7 @@ mod breach;
 mod breed;
 mod cube;
 mod curl;
+mod dig;
 mod fish;
 mod flee;
 mod flit;
@@ -100,6 +101,10 @@ pub struct Animal {
     pub grazes: bool,
     /// Whether a grown one lays an egg, or sheds what its kind sheds, from time to time.
     pub lays: bool,
+    /// Whether it sniffs out places, digs there and drops what its laying rule says.
+    pub digs: bool,
+    /// The item that two of them drop in place of a baby.
+    pub egg: Option<&'static str>,
     /// Whether it rolls up when it is scared, and panics only at its surroundings.
     pub curls: bool,
     /// What a rabbit does that the others do not.
