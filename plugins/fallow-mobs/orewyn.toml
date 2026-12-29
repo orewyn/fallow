@@ -61,9 +61,6 @@ react = true
 react = true
 
 # Whom the owners of pets hit, and who hits them.
-[plugin.events."orewyn:world/entity-damage"]
-react = true
-
 [plugin.events."orewyn:player/damage"]
 react = true
 
@@ -332,6 +329,37 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:mobs/donkey"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:mobs/creeper"
 version = "0.1.0"
 
@@ -462,6 +490,37 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:mobs/horse"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:mobs/magma_cube"
 version = "0.1.0"
 
@@ -517,6 +576,37 @@ request = [
     "host:nbt/read",
     "host:nbt/write",
     "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:settings/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+[[plugin]]
+id = "fallow:mobs/mule"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:commands/run",
+    "host:display/write",
+    "host:entities/write",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
     "host:players/read",
     "host:players/state",
     "host:progress/write",
@@ -999,3 +1089,4 @@ request = [
     "host:settings/read",
     "host:vanilla-data/read",
     "host:worlds/read",
+]

@@ -41,6 +41,7 @@ mod school;
 mod side;
 mod sit;
 mod squid;
+mod steed;
 mod stroll;
 mod swell;
 mod tempt;
@@ -63,6 +64,8 @@ pub use school::Schools;
 pub use side::{Clash, Foe, take_sides};
 pub use squid::SquidMind;
 pub use wild::Wild;
+pub(crate) use steed::mind as steed_mind;
+pub use steed::{Steed, settle_mounts};
 
 pub(crate) use body::distance_sq;
 use body::{Body, SEEN};

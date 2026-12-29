@@ -23,6 +23,7 @@ mod hare;
 mod puff;
 mod schools;
 mod pets;
+mod steed;
 
 const ANIMAL: Animal = Animal {
     hostile: None,

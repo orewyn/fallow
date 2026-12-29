@@ -4,17 +4,22 @@ use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
+use orewyn::chunks::mobs::{MobMind, MobRules, MobType, Mount};
 
 use crate::animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, SNIFFER,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, FOX, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, SNIFFER, DONKEY, HORSE, MULE,
 };
 use crate::behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, SquidMind,
+    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, SquidMind, Steed,
+    steed_mind,
 };
 use crate::foods::Foods;
 use crate::monsters::{CREEPER, CUBE, ZOMBIE};
 use crate::rules::{self, BREEDING, SHEARED};
+
+/// The item that saddles a mount, and what a mount of no values of its own moves and jumps at.
+const SADDLE: &str = "minecraft:saddle";
+const MOUNT_PACE: (f64, f64) = (0.225, 0.7);
 
 /// The `max_health` of a fish, a squid and a bat.
 const FISH_HEALTH: f32 = 3.0;
@@ -46,6 +51,8 @@ pub enum Kind {
     Flits,
     /// One that swims and walks, such as an axolotl.
     Amphibious(Amphibian),
+    /// A horse, donkey or mule: an animal that is tamed by riding.
+    Rides(Steed),
     /// A slime, or a magma cube when `magma`.
     Cube {
         /// It is a magma cube.
@@ -55,7 +62,7 @@ pub enum Kind {
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 25] = [
+pub const KINDS: [(&str, Kind); 28] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
@@ -66,10 +73,13 @@ pub const KINDS: [(&str, Kind); 25] = [
     ("cow", Kind::Walks(COW)),
     ("creeper", Kind::Walks(CREEPER)),
     ("fox", Kind::Walks(FOX)),
+    ("donkey", Kind::Rides(DONKEY)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
+    ("horse", Kind::Rides(HORSE)),
     ("magma_cube", Kind::Cube { magma: true }),
     ("mooshroom", Kind::Walks(MOOSHROOM)),
+    ("mule", Kind::Rides(MULE)),
     ("ocelot", Kind::Walks(OCELOT)),
     ("pig", Kind::Walks(PIG)),
     ("polar_bear", Kind::Walks(POLAR_BEAR)),
@@ -106,6 +116,7 @@ impl Kind {
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
             Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
+            Self::Rides(mount) => steed_mind(mount, seed),
             Self::Cube { magma } => Box::new(CubeMind::new(magma, seed)),
         }
     }
@@ -117,6 +128,9 @@ impl Kind {
         let kind = name.to_string();
         if let Self::Amphibious(amphibian) = self {
             return swimmer(amphibian, kind);
+        }
+        if let Self::Rides(mount) = self {
+            return mount_type(mount, name);
         }
         if let Self::Cube { .. } = self {
             return MobType {
@@ -189,6 +203,35 @@ fn swimmer(amphibian: Amphibian, kind: String) -> MobType {
             ..MobRules::default()
         },
         leashes: true,
+        ..MobType::default()
+    }
+}
+
+/// What a mob provider answers for the type `name` of a mount.
+fn mount_type(of: Steed, name: &str) -> MobType {
+    let (speed, jump) = of.pace.unwrap_or(MOUNT_PACE);
+    let strings = |items: &[&str]| items.iter().map(ToString::to_string).collect();
+    MobType {
+        kind: name.to_string(),
+        eats: strings(of.animal.feeds),
+        health: of.animal.health.map(|most| (most, most)),
+        rules: MobRules {
+            breeding: (!of.crosses.is_empty()).then_some(rules::BREEDING),
+            // A foal has no owner until a rider tames it.
+            wild_young: true,
+            ..MobRules::default()
+        },
+        leashes: true,
+        mount: Some(Mount {
+            seats: 1,
+            saddle: Some(SADDLE.to_string()),
+            speed,
+            jump,
+            breaks_in: true,
+            wears: strings(of.wears),
+            chest: of.chest,
+            ..Mount::default()
+        }),
         ..MobType::default()
     }
 }

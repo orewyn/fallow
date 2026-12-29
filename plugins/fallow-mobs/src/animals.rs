@@ -12,6 +12,7 @@ mod bee;
 mod cat;
 mod fox;
 mod sniffer;
+mod equine;
 mod wolf;
 
 pub use axolotl::AXOLOTL;
@@ -20,6 +21,7 @@ pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
 pub use fox::FOX;
 pub use sniffer::SNIFFER;
+pub use equine::{DONKEY, HORSE, MULE};
 pub use wolf::WOLF;
 
 /// An armadillo. It rolls up when scared and sheds a scute now and then.

@@ -7,6 +7,7 @@ mod fish;
 mod hives;
 mod instance;
 mod monsters;
+mod mounts;
 mod rules;
 mod strays;
 mod trading;

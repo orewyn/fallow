@@ -29,12 +29,14 @@ orewyn::export!(
     plugin::Chicken,
     plugin::Cod,
     plugin::Cow,
-    plugin::Creeper,
-    plugin::Fox,
+    plugin::Fox, plugin::Donkey,
     plugin::GlowSquid,
     plugin::Goat,
+    plugin::Horse,
+    plugin::Creeper,
     plugin::MagmaCube,
     plugin::Mooshroom,
+    plugin::Mule,
     plugin::Ocelot,
     plugin::Pig,
     plugin::PolarBear,
@@ -66,10 +68,10 @@ mod strays;
 mod trade;
 
 pub use animals::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, FOX, SNIFFER,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, GOAT, MOOSHROOM, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, WOLF, FOX, SNIFFER, DONKEY, HORSE, MULE,
 };
 pub use behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild, Schools, Clash, DYES, Foe, take_sides,
+    Amphibian, AmphibianMind, Animal, CubeMind, Fights, FishMind, FlitMind, Guard, Hare, Hostile, Mind, Notes, SquidMind, Tames, call_packs, morning_gifts, Wild, Schools, Clash, DYES, Foe, take_sides, Steed, settle_mounts,
 };
 pub use kin::Kin;
 pub use foods::Foods;

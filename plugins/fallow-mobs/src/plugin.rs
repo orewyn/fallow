@@ -12,7 +12,7 @@ use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
     AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Schools, Strays, call_packs, mob_types,
-    morning_gifts, scent, spawn_lists, take_sides,
+    morning_gifts, scent, settle_mounts, spawn_lists, take_sides,
 };
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::db::{decode, encode};
@@ -230,6 +230,7 @@ impl Mobs {
         self.foxes.before(world, &mut batch);
         self.schools.lead(&mut batch);
         take_sides(&mut batch, &self.sides.take());
+        settle_mounts(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let found = burrow::world(ctx, world);
         if let Ok(at) = found {
@@ -289,10 +290,13 @@ switches!(
     Cow = "fallow:mobs/cow",
     Creeper = "fallow:mobs/creeper",
     Fox = "fallow:mobs/fox",
+    Donkey = "fallow:mobs/donkey",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
+    Horse = "fallow:mobs/horse",
     MagmaCube = "fallow:mobs/magma_cube",
     Mooshroom = "fallow:mobs/mooshroom",
+    Mule = "fallow:mobs/mule",
     Ocelot = "fallow:mobs/ocelot",
     Pig = "fallow:mobs/pig",
     PolarBear = "fallow:mobs/polar_bear",
