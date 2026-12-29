@@ -1,7 +1,7 @@
 //! The monsters of vanilla 26.4.1 that the part runs, each as the numbers that differ.
 //!
 //! `ponytail:` they are born with no armour of their own and leave the difficulty out, a zombie
-//! calls no reinforcements and does not drown. Upgrade path: fallow#250 and fallow#286.
+//! calls no reinforcements and does not drown. Upgrade path: Fallow#250 and Fallow#286.
 
 use orewyn::chunks::mobs::Monster;
 

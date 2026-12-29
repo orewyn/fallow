@@ -58,7 +58,7 @@ impl Mobs {
 
     #[orewyn::start]
     fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
-        // Only on request: orewyn runs the hives unless `vanilla:hives` is off, and both
+        // Only on request: Orewyn runs the hives unless `vanilla:hives` is off, and both
         // at once would count the time of each bee twice.
         self.keeps_hives = ctx.setting_as("hives") == Some(true);
         if self.keeps_hives {

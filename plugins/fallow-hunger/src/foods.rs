@@ -1,5 +1,5 @@
 //! What the food and drink of vanilla feeds.
-//! orewyn gives the effects itself.
+//! Orewyn gives the effects itself.
 
 use crate::FoodData;
 

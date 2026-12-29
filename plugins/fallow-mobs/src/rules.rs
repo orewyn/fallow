@@ -1,5 +1,5 @@
 //! The rules of the bodies of vanilla 26.4.1's mobs: how they breed, are tamed and sheared,
-//! graze and lay. orewyn keeps the bodies, and does what these say.
+//! graze and lay. Orewyn keeps the bodies, and does what these say.
 
 use alloc::string::ToString;
 use alloc::vec::Vec;

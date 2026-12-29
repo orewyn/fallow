@@ -1,4 +1,4 @@
-//! A plugin that takes the counting of fallow and not the plugin
+//! A plugin that takes the counting of Fallow and not the plugin
 //! `fallow:statistics`: a parkour course that counts the jumps and distances of
 //! who runs it, and nothing else. `/course` starts a run, and
 //! `/stat <kind> <name>` tells a statistic.

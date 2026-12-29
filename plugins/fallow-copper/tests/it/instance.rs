@@ -1,4 +1,4 @@
-//! What a player sees: copper that the plugin claims ages, which no rule of orewyn then does.
+//! What a player sees: copper that the plugin claims ages, which no rule of Orewyn then does.
 
 use orewyn::test::prelude::*;
 
