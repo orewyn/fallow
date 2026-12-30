@@ -1,0 +1,23 @@
+[package]
+name = "fallow-example-sparks"
+description = "An example plugin whose magma block throws sparks with the library of fallow-fire."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# A plugin is a WebAssembly component (cdylib); the rlib lets `cargo test` link it.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fallow-fire.workspace = true
+orewyn = { workspace = true, features = ["block-plugin"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
+
+[lints]
+workspace = true

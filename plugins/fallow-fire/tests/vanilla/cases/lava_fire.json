@@ -1,0 +1,13 @@
+{
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:lava[level=0]"},
+    {"at": [0, 2, 0], "state": "minecraft:oak_planks"},
+    {"at": [1, 0, 0], "state": "minecraft:oak_planks"},
+    {"at": [-1, 0, 0], "state": "minecraft:stone"},
+    {"at": [0, 0, -1], "state": "minecraft:stone"},
+    {"at": [0, 0, 1], "state": "minecraft:stone"}
+  ],
+  "steps": [
+    {"do": "random", "at": [0, 0, 0], "times": 4000}
+  ]
+}
