@@ -119,7 +119,7 @@ In a world that names `fallow:mobs`, a villager walks about by day, meets at a b
 Not as in vanilla:
 
 - A villager has no job yet ([#249](https://github.com/orewyn/fallow/issues/249)), so it does not work, and it does not breed, gossip or summon golems.
-- Only a player's use rings the bell for them: not an arrow or redstone.
+- Only a player's use rings the bell for them: not an arrow or redstone. The plugin rings a bell that a projectile hits, on the sides that it swings to.
 - A player can trade with a sleeping villager, and a villager does not stop to trade.
 - After a restart a villager takes the nearest bed and bell again, which may be others.
 - The hours and beds do not come from a data pack.

@@ -1,0 +1,74 @@
+# The plugin of the part `fallow-block-uses`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:block-uses"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/read",
+    "host:display/write",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:players/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:worlds/read",
+]
+
+# Where the player stands, to tell whether a punched egg is in reach.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+# A punch at a dragon egg is cancelled, so that the core does not dig it.
+[plugin.events."orewyn:player/dig"]
+sets = ["cancel"]
+
+# The dragon egg and every flower pot, empty or full.
+[plugin.blocks]
+"minecraft:dragon_egg" = ["use"]
+"minecraft:flower_pot" = ["use"]
+"minecraft:potted_acacia_sapling" = ["use"]
+"minecraft:potted_allium" = ["use"]
+"minecraft:potted_azalea_bush" = ["use"]
+"minecraft:potted_azure_bluet" = ["use"]
+"minecraft:potted_bamboo" = ["use"]
+"minecraft:potted_birch_sapling" = ["use"]
+"minecraft:potted_blue_orchid" = ["use"]
+"minecraft:potted_brown_mushroom" = ["use"]
+"minecraft:potted_cactus" = ["use"]
+"minecraft:potted_cherry_sapling" = ["use"]
+"minecraft:potted_closed_eyeblossom" = ["use"]
+"minecraft:potted_cornflower" = ["use"]
+"minecraft:potted_crimson_fungus" = ["use"]
+"minecraft:potted_crimson_roots" = ["use"]
+"minecraft:potted_dandelion" = ["use"]
+"minecraft:potted_dark_oak_sapling" = ["use"]
+"minecraft:potted_dead_bush" = ["use"]
+"minecraft:potted_fern" = ["use"]
+"minecraft:potted_flowering_azalea_bush" = ["use"]
+"minecraft:potted_golden_dandelion" = ["use"]
+"minecraft:potted_jungle_sapling" = ["use"]
+"minecraft:potted_lily_of_the_valley" = ["use"]
+"minecraft:potted_mangrove_propagule" = ["use"]
+"minecraft:potted_oak_sapling" = ["use"]
+"minecraft:potted_open_eyeblossom" = ["use"]
+"minecraft:potted_orange_tulip" = ["use"]
+"minecraft:potted_oxeye_daisy" = ["use"]
+"minecraft:potted_pale_oak_sapling" = ["use"]
+"minecraft:potted_pink_tulip" = ["use"]
+"minecraft:potted_poplar_sapling" = ["use"]
+"minecraft:potted_poppy" = ["use"]
+"minecraft:potted_red_mushroom" = ["use"]
+"minecraft:potted_red_tulip" = ["use"]
+"minecraft:potted_spruce_sapling" = ["use"]
+"minecraft:potted_torchflower" = ["use"]
+"minecraft:potted_warped_fungus" = ["use"]
+"minecraft:potted_warped_roots" = ["use"]
+"minecraft:potted_white_tulip" = ["use"]
+"minecraft:potted_wither_rose" = ["use"]

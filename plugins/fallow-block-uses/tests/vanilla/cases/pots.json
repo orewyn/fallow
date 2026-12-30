@@ -1,0 +1,25 @@
+{
+  "player": {},
+  "blocks": [
+    {"at": [-1, 0, 0], "state": "minecraft:flower_pot"},
+    {"at": [0, 0, 0], "state": "minecraft:flower_pot"},
+    {"at": [1, 0, 0], "state": "minecraft:flower_pot"}
+  ],
+  "steps": [
+    {"do": "interact", "at": [-1, 0, 0]},
+    {"do": "give", "item": "minecraft:azalea"},
+    {"do": "interact", "at": [-1, 0, 0]},
+    {"do": "give", "item": "minecraft:flowering_azalea"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "interact", "at": [-1, 0, 0]},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "interact", "at": [-1, 0, 0]},
+    {"do": "give", "item": "minecraft:poppy"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "give", "item": "minecraft:stone"},
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "interact", "at": [1, 0, 0]}
+  ]
+}
