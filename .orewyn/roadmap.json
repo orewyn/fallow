@@ -203,6 +203,17 @@
       ]
     },
     {
+      "title": "Clicking blocks",
+      "summary": "What a click on a block does.",
+      "items": [
+        { "title": "Flower pots and the dragon egg", "status": "built" },
+        { "title": "Cakes and carved pumpkins", "status": "open" },
+        { "title": "Composters", "status": "open" },
+        { "title": "Cauldrons", "status": "open" },
+        { "title": "Stripping, tilling, paths and dousing with tools", "status": "open" }
+      ]
+    },
+    {
       "title": "Operator tools",
       "summary": "What an operator in creative changes by hand.",
       "items": [

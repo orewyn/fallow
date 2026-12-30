@@ -1,0 +1,23 @@
+//! The part `fallow-block-uses`: the plugin `fallow:block-uses`, what clicks on blocks do as in
+//! vanilla. So far flower pots and the dragon egg.
+//!
+//! With the feature `library` it exports no plugin, so any plugin can link it.
+#![no_std]
+#![forbid(unsafe_code)]
+
+extern crate alloc;
+
+// `plugin.rs` names the rules as the package `fallow`, which compiles it too, does.
+#[cfg(not(feature = "library"))]
+extern crate self as fallow_block_uses;
+
+#[cfg(not(feature = "library"))]
+mod plugin;
+
+mod egg;
+mod pots;
+mod uses;
+
+pub use egg::jump;
+pub use pots::{potted, potted_item, use_pot};
+pub use uses::BlockUses;
