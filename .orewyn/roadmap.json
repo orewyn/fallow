@@ -66,6 +66,8 @@
         { "title": "Turtle, sniffer and frog eggs", "status": "built" },
         { "title": "Flowers from bone meal on grass", "status": "built" },
         { "title": "Chorus flowers and dying coral", "status": "built" },
+        { "title": "Projectiles break chorus flowers and dripstone and chime amethyst", "status": "built" },
+        { "title": "Projectiles ring bells", "status": "built" },
         { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
         { "title": "Bone meal from dispensers and plugins", "status": "open" },
         { "title": "Growth that other plugins can cancel", "status": "open" }
@@ -76,6 +78,7 @@
       "summary": "Fire that spreads, copper that ages.",
       "items": [
         { "title": "Fire ages, spreads and burns blocks away", "status": "built" },
+        { "title": "Burning projectiles light TNT and candles", "status": "built" },
         { "title": "Lava sets things alight", "status": "built" },
         { "title": "Copper ages", "status": "built" },
         { "title": "TNT primed by fire", "status": "open" },
@@ -112,7 +115,7 @@
         { "title": "Anvils and grindstones", "status": "built" },
         { "title": "Smithing tables", "status": "built" },
         { "title": "Looms and cartography tables", "status": "built" },
-        { "title": "Beacons and conduits", "status": "open" },
+        { "title": "Beacons and conduits", "status": "built" },
         { "title": "The recipe book", "status": "open" }
       ]
     },
@@ -144,6 +147,7 @@
         { "title": "Rain and thunder", "status": "built" },
         { "title": "Beds and skipping the night", "status": "built" },
         { "title": "Respawn anchors", "status": "built" },
+        { "title": "Dispensers charge respawn anchors", "status": "built" },
         { "title": "Monsters near a bed keep a player awake", "status": "open" }
       ]
     },

@@ -12,6 +12,7 @@ mod instance;
 mod iron_golems;
 mod monsters;
 mod mounts;
+mod projectiles;
 mod rules;
 mod strays;
 mod trading;
