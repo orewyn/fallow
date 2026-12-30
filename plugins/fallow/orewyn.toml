@@ -2787,6 +2787,70 @@ react = true
 react = true
 
 [[plugin]]
+id = "fallow:totem"
+version = "0.1.0"
+# Its totem takes the place of the one of Orewyn.
+replaces = ["vanilla:totem"]
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+# A tick system runs only for a plugin with a query.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+[plugin.events."orewyn:player/death"]
+decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+[plugin.events."orewyn:world/entity-death"]
+decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+[[plugin]]
 id = "fallow:daylight"
 version = "0.1.0"
 

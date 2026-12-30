@@ -114,6 +114,14 @@
       ]
     },
     {
+      "title": "Totems of undying",
+      "summary": "A totem in either hand saves from death.",
+      "items": [
+        { "title": "Players and mobs that hold a totem live", "status": "built" },
+        { "title": "Totems that a command or plugin gives to other items", "status": "open" }
+      ]
+    },
+    {
       "title": "Hunger",
       "summary": "Food, healing and starving.",
       "items": [
