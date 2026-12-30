@@ -1,0 +1,17 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:restless-gold"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:log/write",
+    "host:registry/read",
+]
+
+[plugin.blocks]
+"minecraft:gold_block" = ["use"]

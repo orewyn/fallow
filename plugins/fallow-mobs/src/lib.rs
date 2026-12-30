@@ -95,7 +95,7 @@ pub use kin::Kin;
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, HUSK, ZOMBIE};
 pub use porters::{Order, Porters};
-pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
+pub use rules::{BREEDING, GRAZING, SHEARED, brushing, laying, shearing};
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};

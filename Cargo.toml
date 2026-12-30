@@ -19,6 +19,7 @@ fallow-advancements = { path = "plugins/fallow-advancements", features = ["libra
 fallow-blocks = { path = "crates/fallow-blocks" }
 fallow-nbt = { path = "crates/fallow-nbt" }
 fallow-nearby = { path = "crates/fallow-nearby" }
+fallow-block-uses = { path = "plugins/fallow-block-uses", features = ["library"] }
 fallow-commands = { path = "plugins/fallow-commands", features = ["library"] }
 fallow-copper = { path = "plugins/fallow-copper", features = ["library"] }
 fallow-daylight = { path = "plugins/fallow-daylight", features = ["library"] }
