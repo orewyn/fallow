@@ -1,6 +1,13 @@
 //! The recorded circuit cases of vanilla in `tests/vanilla`, each played on an instance of its
 //! own with the plugin, and compared on every tick.
 
+#![allow(
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::unreachable,
+    reason = "a test fails loudly"
+)]
+
 mod case;
 mod play;
 mod queries;
@@ -18,7 +25,10 @@ use std::thread;
 /// A case that passes must leave the list.
 const UNCLAIMED: &[(&str, &str)] = &[
     ("bell_powered", "bells"),
-    ("comparator_reads_containers", "comparators that read containers"),
+    (
+        "comparator_reads_containers",
+        "comparators that read containers",
+    ),
     ("detector_rail", "detector rails and carts"),
     ("lamp_trapdoor_gate_tnt", "TNT"),
     ("lectern_pages", "lecterns"),
@@ -75,7 +85,14 @@ fn every_recorded_circuit_matches_vanilla_on_every_tick() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/vanilla");
     let mut names: Vec<String> = fs::read_dir(root.join("cases"))
         .unwrap()
-        .map(|e| e.unwrap().path().file_stem().unwrap().to_string_lossy().into_owned())
+        .map(|e| {
+            e.unwrap()
+                .path()
+                .file_stem()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
         .collect();
     names.sort();
     assert!(!names.is_empty(), "no cases");

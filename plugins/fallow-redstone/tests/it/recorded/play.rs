@@ -71,7 +71,10 @@ fn act(case: &Case, scenario: Scenario, action: &Value) -> Scenario {
         "break" => scenario.console(step, &setblock(case, at, "minecraft:air")),
         "use" => scenario.at(step, PLAYER, Action::Use(x, y, z, Face::Up)),
         "enter" => (0..action["count"].as_u64().unwrap_or(1)).fold(scenario, |s, _| {
-            s.console(step, &format!("summon minecraft:armor_stand {x}.5 {y} {z}.5"))
+            s.console(
+                step,
+                &format!("summon minecraft:armor_stand {x}.5 {y} {z}.5"),
+            )
         }),
         "leave" => scenario.console(
             step,

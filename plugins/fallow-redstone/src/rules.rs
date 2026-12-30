@@ -49,10 +49,10 @@ pub struct Rules {
 /// # Errors
 /// When the data is missing or malformed.
 pub fn vanilla(data: &str) -> Result<(RedstoneLive, BlockRegistry), String> {
-    load(PathBuf::from(data)).map(|engine| (engine.live, engine.blocks))
+    load(&PathBuf::from(data)).map(|engine| (engine.live, engine.blocks))
 }
 
-fn load(root: PathBuf) -> Result<Engine, String> {
+fn load(root: &PathBuf) -> Result<Engine, String> {
     let report = read_to_string(root.join("reports/blocks.json"))?;
     let blocks = BlockRegistry::from_report(&report).map_err(|e| format!("{e}"))?;
     let flags = read_to_string(root.join("reports/block_flags.json"))?;
@@ -86,7 +86,7 @@ impl Rules {
     /// # Errors
     /// When the data is missing or malformed.
     pub fn start(&mut self) -> Result<(), Error> {
-        self.engine = Some(load(PathBuf::from("")).map_err(Error::new)?);
+        self.engine = Some(load(&PathBuf::from("")).map_err(Error::new)?);
         Ok(())
     }
 

@@ -7,8 +7,7 @@ use std::path::PathBuf;
 use fallow_redstone::redstone::RedstoneLive;
 use orewyn::chunks::BlockRegistry;
 use orewyn::chunks::behaviour::{
-    BlockLevel, BlockView, Effect, Flags, Moving, Pos as At, Pressing, Side, TorchToggles,
-    TouchBox,
+    BlockLevel, BlockView, Effect, Flags, Moving, Pos as At, Pressing, Side, TorchToggles, TouchBox,
 };
 use orewyn::chunks::ticks::TickPriority;
 use serde_json::Value;
@@ -51,17 +50,20 @@ impl Rules {
     pub(crate) fn answer(&self, kind: &str, at: Pos, seen: &Seen) -> Value {
         match kind {
             "state" => seen[&at].clone().into(),
-            "moving" if !seen[&at].starts_with("minecraft:moving_piston") => Value::Null,
-            "moving" => seen[&at].clone().into(),
+            // No piston moves without the core's rules, so a moving block is only told apart.
+            "moving" => {
+                let moving = seen[&at].starts_with("minecraft:moving_piston");
+                moving.then(|| seen[&at].clone()).into()
+            }
             // The output of a comparator is the power of the dust in front of it.
             "output" => power(&seen[&toward(at, "east", 1)]).into(),
             "signal" => {
                 let mut level = Still { rules: self, seen };
-                self.live.best_neighbor_signal(&mut level, at.into()).into()
+                self.live.best_neighbor_signal(&mut level, at).into()
             }
             "quasi" => {
                 let mut level = Still { rules: self, seen };
-                self.live.has_quasi_signal(&mut level, at.into()).into()
+                self.live.has_quasi_signal(&mut level, at).into()
             }
             other => panic!("unknown watch {other}"),
         }
@@ -79,7 +81,7 @@ impl Rules {
 }
 
 fn power(dust: &str) -> u8 {
-    let (_, power) = dust.split_once("power=").expect("dust in front");
+    let (_, power) = dust.split_once("power=").unwrap();
     let end = power.find([',', ']']).unwrap();
     power[..end].parse().unwrap()
 }

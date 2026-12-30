@@ -38,9 +38,7 @@ impl Case {
 
     /// The position in the arena of a position in the files.
     pub(crate) fn at(&self, value: &Value) -> Pos {
-        std::array::from_fn(|i| {
-            i32::try_from(value[i].as_i64().unwrap()).unwrap() + self.offset[i]
-        })
+        std::array::from_fn(|i| i32::try_from(value[i].as_i64().unwrap()).unwrap() + self.offset[i])
     }
 
     pub(crate) fn list(&self, key: &str) -> &[Value] {
