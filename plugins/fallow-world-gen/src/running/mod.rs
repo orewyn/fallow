@@ -44,7 +44,7 @@ impl Data {
     pub fn load(
         mut merged: impl FnMut(TagRegistry, &str) -> Option<Vec<String>>,
     ) -> Result<Self, DataError> {
-        // A library of its own: the generator's, which `library_of` keeps, has the file tags.
+        // A library of its own: the one that `library_of` keeps may have other tags.
         let dir = PathBuf::from("");
         let mut shared = Shared::load(&dir)?;
         shared.follow(|tag| merged(TagRegistry::Block, tag));

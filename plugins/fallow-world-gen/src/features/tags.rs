@@ -37,12 +37,28 @@ impl Tags {
     /// Takes the members of each tag from `merged`, which is asked for it as
     /// `minecraft:<name>` and answers with the tags of the world's packs, nested tags in
     /// place. A tag that it does not know stays as the file has it.
+    ///
+    /// The members that the file has too keep its order, which draws depend on.
+    // ponytail: the host names the members by name, not in the order of the packs, so what
+    // a pack adds comes last. Upgrade path: a host call that keeps the order of the tag.
     pub fn follow(&mut self, mut merged: impl FnMut(&str) -> Option<Vec<String>>) {
-        for (name, set) in &mut self.sets {
-            if let Some(members) = merged(&format!("minecraft:{name}")) {
-                *set = members.iter().cloned().collect();
-                self.raw.insert(name.clone(), members);
-            }
+        let names: Vec<String> = self.sets.keys().cloned().collect();
+        // Every order is that of the files, so all are taken before any tag changes.
+        let orders: Vec<Vec<String>> = names
+            .iter()
+            .map(|name| self.ordered(name).into_iter().map(str::to_owned).collect())
+            .collect();
+        for (name, mut order) in names.into_iter().zip(orders) {
+            let Some(members) = merged(&format!("minecraft:{name}")) else {
+                continue;
+            };
+            let set: BTreeSet<String> = members.into_iter().collect();
+            order.retain(|member| set.contains(member));
+            let file: BTreeSet<&String> = order.iter().collect();
+            let added: Vec<String> = set.iter().filter(|m| !file.contains(m)).cloned().collect();
+            order.extend(added);
+            self.raw.insert(name.clone(), order);
+            self.sets.insert(name, set);
         }
     }
 
@@ -128,16 +144,19 @@ mod tests {
 
     #[test]
     fn a_tag_that_a_pack_extends_holds_the_new_block() {
-        let file = BTreeSet::from(["minecraft:sand".to_owned()]);
+        let list = |names: &[&str]| names.iter().map(|n| (*n).to_owned()).collect::<Vec<_>>();
+        let file = list(&["minecraft:sand", "minecraft:gravel"]);
         let mut tags = Tags {
-            sets: BTreeMap::from([("sand".to_owned(), file)]),
-            raw: BTreeMap::new(),
+            sets: BTreeMap::from([("sand".to_owned(), file.iter().cloned().collect())]),
+            raw: BTreeMap::from([("sand".to_owned(), file)]),
         };
-        tags.follow(|tag| {
-            let merged = ["minecraft:sand", "minecraft:clay"];
-            (tag == "minecraft:sand").then(|| merged.map(str::to_owned).into())
-        });
+        // The instance names the members by name, not in the order of the file.
+        let merged = list(&["minecraft:clay", "minecraft:gravel", "minecraft:sand"]);
+        tags.follow(|tag| (tag == "minecraft:sand").then(|| merged.clone()));
         assert!(tags.contains("minecraft:sand", "minecraft:clay"));
-        assert_eq!(tags.ordered("sand"), ["minecraft:sand", "minecraft:clay"]);
+        assert_eq!(
+            tags.ordered("sand"),
+            ["minecraft:sand", "minecraft:gravel", "minecraft:clay"]
+        );
     }
 }

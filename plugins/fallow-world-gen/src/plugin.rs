@@ -24,6 +24,7 @@ use fallow_world_gen::contract::Generators;
 use orewyn::chunks::ChunkPos;
 use orewyn::chunks::provider::{OldChunk, OldChunks};
 use orewyn::old_chunks;
+use orewyn::prelude::Ctx;
 use orewyn::world::host::types::handles::WorldHandle;
 
 /// The plugin of the part.
@@ -39,6 +40,12 @@ pub(crate) struct WorldGen {
 impl WorldGen {}
 
 impl WorldGen {
+    /// Has the generators go by the block tags of the data packs.
+    fn follow(&mut self, ctx: &mut Ctx) -> Result<(), String> {
+        self.generators
+            .follow_tags(|tag| ctx.block_tag(tag).map_err(|e| e.message().into()))
+    }
+
     /// Gives the generators the old chunks of `world`, on its first call.
     fn blend(&mut self, world: WorldHandle, about: &[u8]) -> Result<(), String> {
         if self.blended.insert((world.slot, world.generation)) {
@@ -83,12 +90,14 @@ impl WorldGen {
 
     fn generate(
         &mut self,
+        ctx: &mut Ctx,
         world: WorldHandle,
         about: Vec<u8>,
         chunk: Vec<u8>,
         status: u8,
         neighbours: Vec<u8>,
     ) -> Result<Vec<u8>, String> {
+        self.follow(ctx)?;
         self.blend(world, &about)?;
         self.generators
             .generate(&about, &chunk, status, &neighbours)
@@ -98,7 +107,13 @@ impl WorldGen {
         self.generators.dimension_types(&about)
     }
 
-    fn spawn(&mut self, _world: WorldHandle, about: Vec<u8>) -> Result<Vec<u8>, String> {
+    fn spawn(
+        &mut self,
+        ctx: &mut Ctx,
+        _world: WorldHandle,
+        about: Vec<u8>,
+    ) -> Result<Vec<u8>, String> {
+        self.follow(ctx)?;
         self.generators.spawn(&about)
     }
 }
@@ -111,12 +126,14 @@ impl WorldGen {
 impl WorldGen {
     fn generate_tile(
         &mut self,
+        ctx: &mut Ctx,
         world: WorldHandle,
         about: Vec<u8>,
         region: Vec<u8>,
         status: u8,
         centres: Vec<u8>,
     ) -> Result<Vec<u8>, String> {
+        self.follow(ctx)?;
         self.blend(world, &about)?;
         self.generators
             .generate_tile(&about, &region, status, &centres)
@@ -132,6 +149,7 @@ impl WorldGen {
 impl WorldGen {
     fn find(
         &mut self,
+        ctx: &mut Ctx,
         _world: WorldHandle,
         about: Vec<u8>,
         biome: bool,
@@ -140,11 +158,13 @@ impl WorldGen {
         y: i32,
         z: i32,
     ) -> Result<Vec<u8>, String> {
+        self.follow(ctx)?;
         self.generators.find(&about, biome, &sought, [x, y, z])
     }
 
     fn locate(
         &mut self,
+        ctx: &mut Ctx,
         _world: WorldHandle,
         about: Vec<u8>,
         structure: String,
@@ -153,12 +173,14 @@ impl WorldGen {
         z: i32,
         radius: i32,
     ) -> Result<Vec<u8>, String> {
+        self.follow(ctx)?;
         self.generators
             .locate(&about, &structure, [x, y, z], radius)
     }
 
     fn place_area(
         &mut self,
+        ctx: &mut Ctx,
         _world: WorldHandle,
         about: Vec<u8>,
         structure: String,
@@ -166,11 +188,13 @@ impl WorldGen {
         y: i32,
         z: i32,
     ) -> Result<Vec<u8>, String> {
+        self.follow(ctx)?;
         self.generators.place_area(&about, &structure, [x, y, z])
     }
 
     fn place(
         &mut self,
+        ctx: &mut Ctx,
         _world: WorldHandle,
         about: Vec<u8>,
         structure: String,
@@ -179,6 +203,7 @@ impl WorldGen {
         z: i32,
         around: Vec<u8>,
     ) -> Result<Vec<u8>, String> {
+        self.follow(ctx)?;
         self.generators
             .place(&about, &structure, [x, y, z], &around)
     }

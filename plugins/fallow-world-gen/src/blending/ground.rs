@@ -5,7 +5,7 @@ use alloc::string::String;
 use alloc::string::ToString as _;
 use alloc::vec::Vec;
 
-use crate::features::{Tags, flag, library_of};
+use crate::features::{flag, library_of};
 
 /// The blocks that count as surface.
 const SURFACE: [&str; 11] = [
@@ -32,7 +32,7 @@ impl Ground {
     pub(super) fn load(vanilla_dir: &Path) -> Result<Self, String> {
         let library = library_of(vanilla_dir).map_err(|e| e.to_string())?;
         let registry = &library.shared.registry;
-        let tags = Tags::load(vanilla_dir, "block");
+        let tags = &library.shared.blocks;
         let (mut ground, mut surface) = (Vec::new(), Vec::new());
         for state in 0..u32::try_from(registry.len()).unwrap_or(0) {
             let name = registry.name(state);

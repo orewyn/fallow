@@ -8,9 +8,9 @@ version = "0.1.0"
 "orewyn:world-gen/api" = "0.2"
 "orewyn:world-gen/tiles" = "0.2"
 
-# The generator reads the vanilla data.
+# The generator reads the vanilla data and the tags of the data packs.
 [plugin.permissions]
-request = ["host:vanilla-data/read"]
+request = ["host:registry/read", "host:vanilla-data/read"]
 
 [plugin.limits]
 memory-mib = 512

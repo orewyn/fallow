@@ -13,12 +13,13 @@ use orewyn::chunks::codec::{
 use orewyn::chunks::provider::{NeighbourRef, WorldCtx, WorldGenerator as _};
 use orewyn::chunks::{BiomeRegistry, BlockRegistry, Chunk, Status};
 
-use crate::features::block_report;
+use crate::features::{Library, block_report};
 use crate::fs::{PathBuf, read_to_string};
 use crate::provider::VanillaGenerator;
 use crate::stem::Stem;
 
 mod searches;
+mod tags;
 
 /// The dimension types that the generators fill, one on each line.
 pub const DIMENSION_TYPES: &str = "minecraft:overworld\nminecraft:the_nether\nminecraft:the_end";
@@ -35,6 +36,9 @@ pub struct Generators {
     registries: Option<(Arc<BlockRegistry>, BiomeRegistry)>,
     /// The generator of each stem, by its ID.
     made: BTreeMap<&'static str, VanillaGenerator>,
+    /// The library with the block tags of the data packs, once [`Self::follow_tags`] has
+    /// read it. Holding it makes it the one of every generator.
+    library: Option<Arc<Library>>,
 }
 
 impl Generators {
