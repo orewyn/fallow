@@ -10,7 +10,7 @@
 
 mod chest;
 mod golem;
-mod load;
+pub(crate) mod load;
 mod statue;
 mod trip;
 mod weather;

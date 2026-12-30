@@ -19,4 +19,4 @@ mod ground;
 pub mod redstone;
 mod rules;
 
-pub use rules::Rules;
+pub use rules::{Rules, vanilla};

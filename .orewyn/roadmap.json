@@ -34,6 +34,7 @@
       "summary": "Animals, monsters and villagers.",
       "items": [
         { "title": "Farm animals stroll, breed and grow", "status": "built" },
+        { "title": "Milk, stew, scutes and sulfur cubes from mobs", "status": "built" },
         { "title": "Wolves, cats and ocelots", "status": "built" },
         { "title": "Bees and hives", "status": "built" },
         { "title": "Fish, squid and bats", "status": "built" },
@@ -90,6 +91,7 @@
       "summary": "Circuits and contraptions.",
       "items": [
         { "title": "Dust, torches, repeaters and comparators", "status": "built" },
+        { "title": "Circuits match vanilla on every tick", "status": "open" },
         { "title": "Levers, buttons and pressure plates", "status": "built" },
         { "title": "Observers, lamps and copper bulbs", "status": "built" },
         { "title": "Doors, trapdoors and fence gates", "status": "built" },
@@ -123,6 +125,7 @@
       "items": [
         { "title": "What costs food", "status": "built" },
         { "title": "What food feeds", "status": "built" },
+        { "title": "The effects of food and drink", "status": "built" },
         { "title": "Healing by food", "status": "built" },
         { "title": "Starving", "status": "built" },
         { "title": "Exhaustion kept across a rejoin", "status": "open" }

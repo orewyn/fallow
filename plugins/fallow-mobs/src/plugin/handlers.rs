@@ -44,7 +44,8 @@ impl Mobs {
     }
 
     #[orewyn::data_read]
-    fn read(&mut self, _: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+    fn read(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        self.handwork.read(ctx, reply);
         self.foxes.read(reply);
         self.porters.read(reply);
         self.golems.read(reply);

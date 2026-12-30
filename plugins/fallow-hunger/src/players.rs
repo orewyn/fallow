@@ -19,13 +19,17 @@ struct Player {
 /// The hunger of every player of one plugin. Orewyn keeps health, food and saturation;
 /// this keeps the rest, in memory.
 #[derive(Debug, Default)]
-pub struct Hunger(BTreeMap<PlayerHandle, Player>);
+pub struct Hunger {
+    players: BTreeMap<PlayerHandle, Player>,
+    /// Meals with an effect so far, so that each one rolls its own chance.
+    rolled: u64,
+}
 
 impl Hunger {
     /// The player is in `world`. Call it when a player enters a world, and from the other
     /// events of a player, so that one is known after a reload.
     pub fn entered(&mut self, player: PlayerHandle, world: &str) {
-        let known = self.0.entry(player).or_default();
+        let known = self.players.entry(player).or_default();
         if known.world != world {
             known.world = String::from(world);
         }
@@ -33,13 +37,13 @@ impl Hunger {
 
     /// The player left the instance.
     pub fn left(&mut self, player: PlayerHandle) {
-        self.0.remove(&player);
+        self.players.remove(&player);
     }
 
     /// What `orewyn:player/exertion` says the player spent.
     pub fn exertion(&mut self, world: &str, event: &PlayerExertion) {
         self.entered(event.player, world);
-        if let Some(player) = self.0.get_mut(&event.player) {
+        if let Some(player) = self.players.get_mut(&event.player) {
             player.exhaustion = (player.exhaustion + event.total()).min(40.0);
         }
     }
@@ -48,9 +52,26 @@ impl Hunger {
     /// [`Hunger::tick`].
     pub fn consumed(&mut self, world: &str, event: &PlayerConsumeItem) {
         self.entered(event.player, world);
-        if let (Some(player), Some(meal)) = (self.0.get_mut(&event.player), food(&event.item)) {
+        if let (Some(player), Some(meal)) = (self.players.get_mut(&event.player), food(&event.item))
+        {
             player.meals.push(meal);
         }
+    }
+
+    /// Gives, takes or clears the effects of what `orewyn:player/consume-item` says the
+    /// player finished. The manifest claims those foods in `[plugin.items]`.
+    ///
+    /// # Errors
+    ///
+    /// The handle is stale, or `host:players/change` is missing.
+    pub fn effects(&mut self, ctx: &mut Ctx, event: &PlayerConsumeItem) -> Result<(), Error> {
+        let Some(effect) = food(&event.item).and_then(|food| food.effect) else {
+            return Ok(());
+        };
+        self.rolled += 1;
+        #[expect(clippy::cast_possible_truncation, reason = "a number in 0..1")]
+        let roll = ctx.random(self.rolled).unit() as f32;
+        effect.apply(ctx, event.player, roll)
     }
 
     /// One tick: every player eats, spends, heals and starves.
@@ -60,7 +81,7 @@ impl Hunger {
     /// A permission is missing: `host:players/state`, `host:players/change`,
     /// `host:worlds/read` or `host:clients/read`.
     pub fn tick(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
-        for (&handle, player) in &mut self.0 {
+        for (&handle, player) in &mut self.players {
             // A stale handle: the player leaves in this tick.
             let Ok(vitals) = ctx.vitals(handle) else {
                 continue;
