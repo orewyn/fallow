@@ -1,6 +1,7 @@
 //! A plugin that grows an oak and buries diamond ore under it, with the features of vanilla's
 //! generator. It links `fallow:world-gen` as a library, and what `/place` writes into the
-//! world from `fallow:commands`, without the plugin of either.
+//! world from `fallow:commands`, without the plugin of either. It also asks for the tree of a
+//! sapling, which the plugin that claims `grow-tree` of it grows.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -37,5 +38,23 @@ impl Grove {
             cmd.succeed(ctx, said);
         }
         Ok(())
+    }
+
+    /// Grows the tree of the sapling, azalea or mushroom at once
+    #[orewyn::command("sapling <pos:block_pos>", level = 2)]
+    #[allow(clippy::unused_self, reason = "the SDK calls a command as a method")]
+    fn sapling(&mut self, ctx: &mut Ctx, cmd: &Command, pos: BlockPos) -> Result<(), Error> {
+        let world = ctx.world(cmd.world())?;
+        ctx.grow_tree(world, pos)?;
+        Ok(())
+    }
+
+    #[orewyn::grew]
+    #[allow(clippy::unused_self, reason = "the SDK calls a handler as a method")]
+    fn grew(&mut self, ctx: &mut Ctx, reply: &Answer<bool>) {
+        let said = format!("grew: {:?}", reply.result);
+        if let Err(e) = ctx.send_message_for_all(said) {
+            ctx.warn(format!("could not tell what grew: {e}"));
+        }
     }
 }

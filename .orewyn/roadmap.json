@@ -57,6 +57,7 @@
       "items": [
         { "title": "Crops, stems and sugar cane", "status": "built" },
         { "title": "Saplings and trees", "status": "built" },
+        { "title": "Trees that other plugins ask for", "status": "built" },
         { "title": "Grass, vines, kelp and bamboo", "status": "built" },
         { "title": "Leaf decay", "status": "built" },
         { "title": "Budding amethyst", "status": "built" },

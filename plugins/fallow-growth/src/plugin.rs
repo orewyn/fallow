@@ -56,6 +56,11 @@ impl Growth {
         self.rules.fallen_on(ctx, level, at, who);
     }
 
+    #[orewyn::grow_tree]
+    fn tree(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
+        self.rules.grow_tree(ctx, level, at)
+    }
+
     #[orewyn::bone_meal]
     fn meal(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
         self.rules.bone_meal(ctx, level, at)
