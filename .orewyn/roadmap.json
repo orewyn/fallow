@@ -69,8 +69,8 @@
         { "title": "Projectiles break chorus flowers and dripstone and chime amethyst", "status": "built" },
         { "title": "Projectiles ring bells", "status": "built" },
         { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
-        { "title": "Bone meal from dispensers and plugins", "status": "open" },
-        { "title": "Growth that other plugins can cancel", "status": "open" }
+        { "title": "Bone meal from dispensers and plugins", "status": "built" },
+        { "title": "Growth that other plugins can cancel", "status": "built" }
       ]
     },
     {
