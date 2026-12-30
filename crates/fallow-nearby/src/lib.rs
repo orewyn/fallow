@@ -81,6 +81,29 @@ pub fn feet(ctx: &Ctx, player: PlayerHandle) -> Option<Vec3> {
     Some(Vec3::new(x, y, z))
 }
 
+/// How far from the eyes Orewyn lets a hand reach a block.
+const REACH: f64 = 6.0;
+// ponytail: those of a standing player. Upgrade path: the pose in the position row.
+const EYES: f64 = 1.62;
+
+/// Whether the block at `at` is in reach of the player's eyes.
+#[must_use]
+pub fn reaches(ctx: &Ctx, player: PlayerHandle, at: BlockPos) -> bool {
+    let Some(feet) = feet(ctx, player) else {
+        return false;
+    };
+    let off = |eye: f64, low: i32| {
+        let low = f64::from(low);
+        (low - eye).max(eye - low - 1.0).max(0.0)
+    };
+    let (dx, dy, dz) = (
+        off(feet.x, at.x),
+        off(feet.y + EYES, at.y),
+        off(feet.z, at.z),
+    );
+    dx * dx + dy * dy + dz * dz <= REACH * REACH
+}
+
 /// x, y and z of a position row: the world, then the three from byte 8, then yaw and pitch.
 fn place(row: [u8; 40]) -> [f64; 3] {
     [0, 1, 2].map(|i| f64::from_le_bytes(core::array::from_fn(|b| row[8 + 8 * i + b])))
