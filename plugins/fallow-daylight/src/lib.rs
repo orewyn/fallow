@@ -12,6 +12,7 @@
 //! ```
 //!
 //! [`Sleep`] runs beds: call [`Sleep::use_block`] from a `use` claim of the beds and the anchor,
+//! [`Sleep::dispensed`] from a `dispense` claim of the anchor,
 //! [`Sleep::tick`] once a tick, and [`Sleep::entered`] and [`Sleep::left`] as players come and go.
 #![no_std]
 #![forbid(unsafe_code)]

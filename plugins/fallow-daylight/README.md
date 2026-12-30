@@ -26,7 +26,7 @@ With each, turn off Orewyn's own, else both run:
 "vanilla:sleep" = false
 ```
 
-With `sleep`, the plugin claims the use of every bed and of the respawn anchor: it sets respawn points, charges anchors, blows up beds and anchors in the wrong dimension, lays players down at night unless a monster is near the bed (8 blocks across and 5 up or down; never for a player in creative mode), counts them as `players_sleeping_percentage` says, and skips to the morning.
+With `sleep`, the plugin claims the use of every bed and of the respawn anchor, and what a dispenser gives out at an anchor: it sets respawn points, charges anchors, also with the glowstone of a dispenser, blows up beds and anchors in the wrong dimension, lays players down at night unless a monster is near the bed (8 blocks across and 5 up or down; never for a player in creative mode), counts them as `players_sleeping_percentage` says, and skips to the morning.
 
 ## What Orewyn still does
 

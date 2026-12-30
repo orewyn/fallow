@@ -22,6 +22,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, travel through them, eyes of ender and the exits of end gateways |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
 | [Operator tools](plugins/fallow-operator-tools) | The debug stick and the levels of light blocks |
+| [Block uses](plugins/fallow-block-uses) | Flower pots and the dragon egg |
 | [Advancements](plugins/fallow-advancements) | The vanilla advancements and their rewards |
 | [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces, campfires, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits |
 | [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule`, `/weather` and `/team` |

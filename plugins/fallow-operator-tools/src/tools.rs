@@ -2,7 +2,7 @@
 
 use alloc::collections::BTreeMap;
 
-use fallow_nearby::feet;
+use fallow_nearby::reaches;
 use orewyn::chunks::BlockRegistry;
 use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::prelude::*;
@@ -13,12 +13,8 @@ const STICK: &str = "minecraft:debug_stick";
 const LIGHT: &str = "minecraft:light";
 /// The component in which the stick remembers a property for each block.
 const STATE: &str = "minecraft:debug_stick_state";
-/// How far from the eyes Orewyn lets a hand reach a block.
-const REACH: f64 = 6.0;
 /// The slot of the player's inventory in which the hotbar starts.
 const HOTBAR: u8 = 36;
-// ponytail: those of a standing player. Upgrade path: the pose in the position row.
-const EYES: f64 = 1.62;
 
 /// A click that the plugin took.
 #[derive(Debug, Clone, Copy)]
@@ -218,21 +214,4 @@ fn say<const N: usize>(
 ) -> Result<(), Error> {
     let key = alloc::format!("item.minecraft.debug_stick.{what}");
     ctx.action_bar(player, Text::translate(key, with.map(Text::plain)))
-}
-
-/// Whether the block is in reach of the player's eyes.
-fn reaches(ctx: &mut Ctx, player: PlayerHandle, at: BlockPos) -> bool {
-    let Some(feet) = feet(ctx, player) else {
-        return false;
-    };
-    let off = |eye: f64, low: i32| {
-        let low = f64::from(low);
-        (low - eye).max(eye - low - 1.0).max(0.0)
-    };
-    let (dx, dy, dz) = (
-        off(feet.x, at.x),
-        off(feet.y + EYES, at.y),
-        off(feet.z, at.z),
-    );
-    dx * dx + dy * dy + dz * dz <= REACH * REACH
 }

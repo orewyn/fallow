@@ -1,0 +1,39 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-block-uses --accept-eula",
+"area": [[-3,-1,-2],[3,2,2]],
+"steps": [
+ [],
+ [],
+ [[-1,0,0,"minecraft:potted_azalea_bush"]],
+ [],
+ [[0,0,0,"minecraft:potted_flowering_azalea_bush"]],
+ [[-1,0,0,"minecraft:flower_pot"]],
+ [],
+ [[1,0,0,"minecraft:potted_azalea_bush"]],
+ [[0,0,0,"minecraft:flower_pot"]],
+ [[-1,0,0,"minecraft:potted_flowering_azalea_bush"]],
+ [],
+ [[0,0,0,"minecraft:potted_poppy"]],
+ [],
+ [[1,0,0,"minecraft:flower_pot"]],
+ []
+],
+"player": [
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[["minecraft:azalea",1]]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[["minecraft:flowering_azalea",1]]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[["minecraft:poppy",1]]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[["minecraft:stone",1]]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]}
+]
+}

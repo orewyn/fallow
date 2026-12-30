@@ -131,8 +131,8 @@ read = ["host:player/profile", "host:player/position"]
 [plugin.blocks]
 "minecraft:bee_nest" = ["placing", "random-tick", "use", "dispense"]
 "minecraft:beehive" = ["placing", "random-tick", "use", "dispense"]
-# A rung bell, which villagers hear.
-"minecraft:bell" = ["use"]
+# A rung bell, which villagers hear, and one that a projectile rings.
+"minecraft:bell" = ["projectile-hit", "use"]
 
 [plugin.events."orewyn:player/wake"]
 react = true
@@ -2082,6 +2082,8 @@ hard-deadline-ms = 1000
 [plugin.blocks]
 "minecraft:acacia_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:acacia_sapling" = ["grow-tree", "random-tick", "use"]
+"minecraft:amethyst_block" = ["projectile-hit"]
+"minecraft:amethyst_cluster" = ["projectile-hit"]
 "minecraft:attached_melon_stem" = ["shape"]
 "minecraft:attached_pumpkin_stem" = ["shape"]
 "minecraft:azalea" = ["grow-tree", "use"]
@@ -2101,14 +2103,14 @@ hard-deadline-ms = 1000
 "minecraft:bubble_coral_block" = ["scheduled-tick"]
 "minecraft:bubble_coral_fan" = ["scheduled-tick"]
 "minecraft:bubble_coral_wall_fan" = ["scheduled-tick"]
-"minecraft:budding_amethyst" = ["random-tick"]
+"minecraft:budding_amethyst" = ["projectile-hit", "random-tick"]
 "minecraft:cactus" = ["random-tick", "scheduled-tick"]
 "minecraft:carrots" = ["random-tick", "use"]
 "minecraft:cave_vines" = ["random-tick", "scheduled-tick"]
 "minecraft:cave_vines_plant" = ["scheduled-tick"]
 "minecraft:cherry_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:cherry_sapling" = ["grow-tree", "random-tick", "use"]
-"minecraft:chorus_flower" = ["random-tick"]
+"minecraft:chorus_flower" = ["projectile-hit", "random-tick"]
 "minecraft:cocoa" = ["random-tick", "use"]
 "minecraft:crimson_nylium" = ["random-tick", "use"]
 "minecraft:dark_oak_leaves" = ["random-tick", "scheduled-tick"]
@@ -2135,9 +2137,11 @@ hard-deadline-ms = 1000
 "minecraft:jungle_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:kelp" = ["random-tick", "scheduled-tick"]
 "minecraft:kelp_plant" = ["scheduled-tick"]
+"minecraft:large_amethyst_bud" = ["projectile-hit"]
 "minecraft:lilac" = ["use"]
 "minecraft:mangrove_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:mangrove_propagule" = ["grow-tree", "random-tick", "use"]
+"minecraft:medium_amethyst_bud" = ["projectile-hit"]
 "minecraft:melon_stem" = ["random-tick", "use"]
 "minecraft:moss_block" = ["use"]
 "minecraft:mycelium" = ["random-tick"]
@@ -2151,7 +2155,7 @@ hard-deadline-ms = 1000
 "minecraft:pale_oak_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:peony" = ["use"]
 "minecraft:pitcher_crop" = ["random-tick", "use"]
-"minecraft:pointed_dripstone" = ["random-tick"]
+"minecraft:pointed_dripstone" = ["projectile-hit", "random-tick"]
 "minecraft:poplar_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:potatoes" = ["random-tick", "use"]
 "minecraft:pumpkin_stem" = ["random-tick", "use"]
@@ -2159,12 +2163,13 @@ hard-deadline-ms = 1000
 "minecraft:red_poplar_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:rose_bush" = ["use"]
 "minecraft:short_grass" = ["use"]
+"minecraft:small_amethyst_bud" = ["projectile-hit"]
 "minecraft:sniffer_egg" = ["placing", "scheduled-tick"]
 "minecraft:snow" = ["random-tick"]
 "minecraft:spruce_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:spruce_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:sugar_cane" = ["random-tick", "scheduled-tick"]
-"minecraft:sulfur_spike" = ["random-tick"]
+"minecraft:sulfur_spike" = ["projectile-hit", "random-tick"]
 "minecraft:sunflower" = ["use"]
 "minecraft:sweet_berry_bush" = ["random-tick"]
 "minecraft:torchflower_crop" = ["random-tick", "use"]
@@ -2248,6 +2253,42 @@ read = ["host:player/position"]
 [plugin.blocks]
 "minecraft:fire" = ["scheduled-tick"]
 "minecraft:lava" = ["random-tick"]
+# What a burning projectile lights.
+"minecraft:tnt" = ["projectile-hit"]
+"minecraft:candle" = ["projectile-hit"]
+"minecraft:white_candle" = ["projectile-hit"]
+"minecraft:orange_candle" = ["projectile-hit"]
+"minecraft:magenta_candle" = ["projectile-hit"]
+"minecraft:light_blue_candle" = ["projectile-hit"]
+"minecraft:yellow_candle" = ["projectile-hit"]
+"minecraft:lime_candle" = ["projectile-hit"]
+"minecraft:pink_candle" = ["projectile-hit"]
+"minecraft:gray_candle" = ["projectile-hit"]
+"minecraft:light_gray_candle" = ["projectile-hit"]
+"minecraft:cyan_candle" = ["projectile-hit"]
+"minecraft:purple_candle" = ["projectile-hit"]
+"minecraft:blue_candle" = ["projectile-hit"]
+"minecraft:brown_candle" = ["projectile-hit"]
+"minecraft:green_candle" = ["projectile-hit"]
+"minecraft:red_candle" = ["projectile-hit"]
+"minecraft:black_candle" = ["projectile-hit"]
+"minecraft:candle_cake" = ["projectile-hit"]
+"minecraft:white_candle_cake" = ["projectile-hit"]
+"minecraft:orange_candle_cake" = ["projectile-hit"]
+"minecraft:magenta_candle_cake" = ["projectile-hit"]
+"minecraft:light_blue_candle_cake" = ["projectile-hit"]
+"minecraft:yellow_candle_cake" = ["projectile-hit"]
+"minecraft:lime_candle_cake" = ["projectile-hit"]
+"minecraft:pink_candle_cake" = ["projectile-hit"]
+"minecraft:gray_candle_cake" = ["projectile-hit"]
+"minecraft:light_gray_candle_cake" = ["projectile-hit"]
+"minecraft:cyan_candle_cake" = ["projectile-hit"]
+"minecraft:purple_candle_cake" = ["projectile-hit"]
+"minecraft:blue_candle_cake" = ["projectile-hit"]
+"minecraft:brown_candle_cake" = ["projectile-hit"]
+"minecraft:green_candle_cake" = ["projectile-hit"]
+"minecraft:red_candle_cake" = ["projectile-hit"]
+"minecraft:black_candle_cake" = ["projectile-hit"]
 
 [[plugin]]
 id = "fallow:copper"
@@ -2924,7 +2965,112 @@ request = [
 "minecraft:red_bed" = ["use"]
 "minecraft:black_bed" = ["use"]
 "minecraft:straw_bed" = ["use"]
-"minecraft:respawn_anchor" = ["use"]
+"minecraft:respawn_anchor" = ["use", "dispense"]
+
+[[plugin]]
+id = "fallow:block-uses"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:items/behaviour",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+# Where the player stands, to tell whether a punched egg is in reach.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+# A punch at a dragon egg is cancelled, so that the core does not dig it.
+[plugin.events."orewyn:player/dig"]
+sets = ["cancel"]
+
+# The dragon egg and every flower pot, empty or full.
+[plugin.blocks]
+"minecraft:dragon_egg" = ["use"]
+"minecraft:flower_pot" = ["use"]
+"minecraft:potted_acacia_sapling" = ["use"]
+"minecraft:potted_allium" = ["use"]
+"minecraft:potted_azalea_bush" = ["use"]
+"minecraft:potted_azure_bluet" = ["use"]
+"minecraft:potted_bamboo" = ["use"]
+"minecraft:potted_birch_sapling" = ["use"]
+"minecraft:potted_blue_orchid" = ["use"]
+"minecraft:potted_brown_mushroom" = ["use"]
+"minecraft:potted_cactus" = ["use"]
+"minecraft:potted_cherry_sapling" = ["use"]
+"minecraft:potted_closed_eyeblossom" = ["use"]
+"minecraft:potted_cornflower" = ["use"]
+"minecraft:potted_crimson_fungus" = ["use"]
+"minecraft:potted_crimson_roots" = ["use"]
+"minecraft:potted_dandelion" = ["use"]
+"minecraft:potted_dark_oak_sapling" = ["use"]
+"minecraft:potted_dead_bush" = ["use"]
+"minecraft:potted_fern" = ["use"]
+"minecraft:potted_flowering_azalea_bush" = ["use"]
+"minecraft:potted_golden_dandelion" = ["use"]
+"minecraft:potted_jungle_sapling" = ["use"]
+"minecraft:potted_lily_of_the_valley" = ["use"]
+"minecraft:potted_mangrove_propagule" = ["use"]
+"minecraft:potted_oak_sapling" = ["use"]
+"minecraft:potted_open_eyeblossom" = ["use"]
+"minecraft:potted_orange_tulip" = ["use"]
+"minecraft:potted_oxeye_daisy" = ["use"]
+"minecraft:potted_pale_oak_sapling" = ["use"]
+"minecraft:potted_pink_tulip" = ["use"]
+"minecraft:potted_poplar_sapling" = ["use"]
+"minecraft:potted_poppy" = ["use"]
+"minecraft:potted_red_mushroom" = ["use"]
+"minecraft:potted_red_tulip" = ["use"]
+"minecraft:potted_spruce_sapling" = ["use"]
+"minecraft:potted_torchflower" = ["use"]
+"minecraft:potted_warped_fungus" = ["use"]
+"minecraft:potted_warped_roots" = ["use"]
+"minecraft:potted_white_tulip" = ["use"]
+"minecraft:potted_wither_rose" = ["use"]
 
 [[plugin]]
 id = "fallow:operator-tools"
@@ -2951,6 +3097,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
