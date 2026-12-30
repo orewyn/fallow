@@ -1,7 +1,6 @@
 //! The plugin `fallow:growth`, which this package and `plugins/fallow` compile.
 
 use orewyn::blocks::Level;
-use orewyn::chunks::behaviour::BONE_MEAL;
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -57,26 +56,8 @@ impl Growth {
         self.rules.fallen_on(ctx, level, at, who);
     }
 
-    #[orewyn::use_block]
-    fn meal(
-        &mut self,
-        ctx: &mut Ctx,
-        level: &mut Level<'_>,
-        at: BlockPos,
-        used: orewyn::blocks::BlockUse,
-        item: &str,
-    ) -> bool {
-        let player = used.player;
-        if item != "minecraft:bone_meal" || !self.rules.bone_meal(ctx, level, at) {
-            return false;
-        }
-        // ponytail: taken also in creative. Upgrade path: ask the player's game mode.
-        if let Err(e) = ctx.take_items(player, item, 1) {
-            ctx.warn(format!("could not take the bone meal: {e}"));
-        }
-        if let Err(e) = level.effect(at, BONE_MEAL, 15) {
-            ctx.warn(format!("could not show the bone meal: {e}"));
-        }
-        true
+    #[orewyn::bone_meal]
+    fn meal(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
+        self.rules.bone_meal(ctx, level, at)
     }
 }

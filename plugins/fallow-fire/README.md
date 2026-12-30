@@ -31,5 +31,4 @@ Where fire can stay, soul fire, and lighting with flint and steel, fire charges,
 ## Differences
 
 - The players are where they were at the last tick of the plugin.
-- Fire raises no block events, so no plugin can cancel it.
 - TNT that burns is not primed.

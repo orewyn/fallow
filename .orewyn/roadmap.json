@@ -65,8 +65,8 @@
         { "title": "Flowers from bone meal on grass", "status": "built" },
         { "title": "Chorus flowers and dying coral", "status": "built" },
         { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
-        { "title": "Bone meal from dispensers and plugins", "status": "open" },
-        { "title": "Growth that other plugins can cancel", "status": "open" }
+        { "title": "Bone meal from dispensers and plugins", "status": "built" },
+        { "title": "Growth that other plugins can cancel", "status": "built" }
       ]
     },
     {

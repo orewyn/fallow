@@ -20,5 +20,8 @@ request = [
     "host:worlds/read",
 ]
 
+[plugin.events."orewyn:block/grow"]
+sets = ["cancel"]
+
 [plugin.blocks]
 "minecraft:lapis_block" = ["use"]
