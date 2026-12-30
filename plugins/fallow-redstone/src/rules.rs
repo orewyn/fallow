@@ -45,8 +45,8 @@ pub struct Rules {
 
 fn load() -> Result<Engine, String> {
     let root = PathBuf::from("");
-    let report = read_to_string(root.join("reports/blocks.json"))?;
-    let blocks = BlockRegistry::from_report(&report).map_err(|e| format!("{e}"))?;
+    // The instance holds the registry: parsing the block report takes ten times as long.
+    let blocks = orewyn::vanilla_data::block_registry().map_err(|e| format!("{e}"))?;
     let flags = read_to_string(root.join("reports/block_flags.json"))?;
     let flags: Vec<u64> = serde_json::from_str(&flags).map_err(|e| format!("{e}"))?;
     let live = RedstoneLive::new(&blocks, |state| {
