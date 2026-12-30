@@ -154,17 +154,33 @@ fn compare(got: &Blocks, want: &Blocks) -> Vec<String> {
         .collect()
 }
 
+/// A state with the age of a flame taken out. The test's flames tick on while it looks, and
+/// vanilla's stand still.
+fn ageless(state: &str) -> String {
+    match state.split_once("age=") {
+        Some((before, after)) if state.starts_with("minecraft:fire[") => {
+            let rest = after.trim_start_matches(|c: char| c.is_ascii_digit());
+            format!("{before}age=0{rest}")
+        }
+        _ => state.to_owned(),
+    }
+}
+
 /// After many random ticks each block is as before or as in some outcome of vanilla, and
 /// where vanilla changed something, something changed.
 fn strange(before: &Blocks, got: &Blocks, outcomes: &[Blocks]) -> Vec<String> {
-    let mut allowed: BTreeMap<Pos, Vec<&String>> = BTreeMap::new();
+    let mut allowed: BTreeMap<Pos, Vec<String>> = BTreeMap::new();
     for (at, state) in outcomes.iter().flatten() {
-        allowed.entry(*at).or_default().push(state);
+        allowed.entry(*at).or_default().push(ageless(state));
     }
     let mut wrong: Vec<String> = got
         .iter()
         .filter(|(at, state)| before.get(*at) != Some(*state))
-        .filter(|(at, state)| !allowed.get(*at).is_some_and(|a| a.contains(state)))
+        .filter(|(at, state)| {
+            !allowed
+                .get(*at)
+                .is_some_and(|a| a.contains(&ageless(state)))
+        })
         .map(|(at, state)| format!("{at:?} became {state}, which vanilla never had"))
         .collect();
     if !allowed.is_empty() && got == before {
