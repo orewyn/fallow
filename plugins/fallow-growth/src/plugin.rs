@@ -1,5 +1,6 @@
 //! The plugin `fallow:growth`, which this package and `plugins/fallow` compile.
 
+use orewyn::blocks::ItemCost;
 use orewyn::blocks::{Level, Strike, StrikeOutcome};
 use orewyn::chunks::behaviour::BONE_MEAL;
 use orewyn::prelude::*;
@@ -82,10 +83,10 @@ impl Growth {
         at: BlockPos,
         used: orewyn::blocks::BlockUse,
         item: &str,
-    ) -> bool {
+    ) -> Option<ItemCost> {
         let player = used.player;
         if item != "minecraft:bone_meal" || !self.rules.bone_meal(ctx, level, at) {
-            return false;
+            return None;
         }
         // ponytail: taken also in creative. Upgrade path: ask the player's game mode.
         if let Err(e) = ctx.take_items(player, item, 1) {
@@ -94,6 +95,6 @@ impl Growth {
         if let Err(e) = level.effect(at, BONE_MEAL, 15) {
             ctx.warn(format!("could not show the bone meal: {e}"));
         }
-        true
+        Some(ItemCost::Keep)
     }
 }

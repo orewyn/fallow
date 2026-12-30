@@ -1,6 +1,6 @@
 //! A respawn anchor: the click of a player and the glowstone of a dispenser.
 
-use orewyn::blocks::{DispenseCost, Level};
+use orewyn::blocks::{ItemCost, Level};
 use orewyn::prelude::*;
 
 use super::beds::{explode, property};
@@ -57,7 +57,7 @@ impl Sleep {
         level: &mut Level<'_>,
         at: BlockPos,
         item: &str,
-    ) -> Option<DispenseCost> {
+    ) -> Option<ItemCost> {
         if item != "minecraft:glowstone" {
             return None;
         }
@@ -65,7 +65,7 @@ impl Sleep {
             report(ctx, Err(e));
             false
         });
-        charged.then_some(DispenseCost::UseOne)
+        charged.then_some(ItemCost::UseOne)
     }
 
     pub(super) fn anchor(

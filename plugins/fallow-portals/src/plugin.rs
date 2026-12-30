@@ -1,5 +1,6 @@
 //! The plugin `fallow:portals`, which this package and `plugins/fallow` compile.
 
+use orewyn::blocks::ItemCost;
 use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
@@ -35,9 +36,10 @@ impl Portals {
         at: BlockPos,
         used: orewyn::blocks::BlockUse,
         item: &str,
-    ) -> bool {
+    ) -> Option<ItemCost> {
         let player = used.player;
-        self.rules.use_frame(ctx, level, at, player, item)
+        let taken = self.rules.use_frame(ctx, level, at, player, item);
+        taken.then_some(ItemCost::Keep)
     }
 
     #[orewyn::react("orewyn:player/use-item")]

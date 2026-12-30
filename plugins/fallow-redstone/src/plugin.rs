@@ -1,5 +1,6 @@
 //! The plugin `fallow:redstone`, which this package and `plugins/fallow` compile.
 
+use orewyn::blocks::ItemCost;
 use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
@@ -50,8 +51,9 @@ impl Redstone {
         at: BlockPos,
         _used: orewyn::blocks::BlockUse,
         _item: &str,
-    ) -> bool {
-        self.rules.use_block(ctx, level, at)
+    ) -> Option<ItemCost> {
+        let taken = self.rules.use_block(ctx, level, at);
+        taken.then_some(ItemCost::Keep)
     }
 
     #[orewyn::entity_inside]
