@@ -58,7 +58,7 @@ impl OperatorTools {
     /// A click that sneaks with an item in hand uses the item and not the block, so it places
     /// against a light as against any block.
     // ponytail: a block with a use of its own, such as a lever, is not used by a click with
-    // the stick either. Upgrade path: a hook after the block's own use.
+    // the stick either. Upgrade path: a hook after the block's own use (orewyn/orewyn#3405).
     pub fn use_on_block(&mut self, ctx: &mut Ctx, event: &PlayerUseOnBlock) -> bool {
         if event.hand != Hand::Main {
             return false;

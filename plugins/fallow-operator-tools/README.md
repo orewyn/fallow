@@ -20,4 +20,4 @@ The plugin `fallow:operator-tools` cancels the clicks that it takes, so Orewyn d
 
 ## What differs from vanilla
 
-A block with a use of its own, such as a lever or a chest, is not used by a right click with the debug stick: the click changes the block instead. A plugin cannot yet act after the block's own use.
+A block with a use of its own, such as a lever or a chest, is not used by a right click with the debug stick: the click changes the block instead. A plugin cannot yet act after the block's own use ([Orewyn#3405](https://github.com/orewyn/orewyn/issues/3405)).
