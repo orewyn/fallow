@@ -96,6 +96,7 @@
         { "title": "Observers, lamps and copper bulbs", "status": "built" },
         { "title": "Doors, trapdoors and fence gates", "status": "built" },
         { "title": "Powered rails", "status": "built" },
+        { "title": "Blocks set by command keep the state they were given", "status": "built" },
         { "title": "Pistons", "status": "open" },
         { "title": "Hoppers, droppers, dispensers and crafters", "status": "open" },
         { "title": "Minecarts and detector rails", "status": "open" },
