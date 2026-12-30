@@ -1,8 +1,7 @@
-//! What a change can break, for `cargo xtask check --changed`: the crates to
-//! lint and the crates to test. A crate that depends on a changed one is linted
-//! but not tested (docs/adr/ADR-0034-the-full-suite-runs-nightly.md). The rules only
-//! look at paths, so the same change always gives the same selection. A path no
-//! rule knows lints every crate and tests none.
+//! What a change can break, for `cargo xtask check --changed` and
+//! `cargo xtask shards`: the crates to lint, and the tests to run
+//! (`impact.rs`). The rules only read the change and the code, so the same
+//! change always gives the same selection.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -10,11 +9,13 @@ use std::process::Command;
 
 use anyhow::{Result, ensure};
 
+use super::impact::{self, Tested};
 use crate::workspace::Member;
 
 /// Paths that no build or test reads.
-const STATIC_ONLY: [&str; 6] = [
+const STATIC_ONLY: [&str; 7] = [
     ".claude/",
+    ".github/ISSUE_TEMPLATE/",
     ".githooks/",
     "docs/",
     ".gitignore",
@@ -26,8 +27,8 @@ const STATIC_ONLY: [&str; 6] = [
 pub(super) struct Selection<'a> {
     /// The crates to lint.
     pub(super) lint: Vec<&'a Member>,
-    /// The crates whose test suites run; `None` is every crate.
-    pub(super) tests: Option<Vec<&'a Member>>,
+    /// The tests to run.
+    pub(super) tests: Vec<Tested<'a>>,
 }
 
 impl<'a> Selection<'a> {
@@ -35,12 +36,8 @@ impl<'a> Selection<'a> {
     pub(super) fn full(members: &'a [Member]) -> Self {
         Self {
             lint: members.iter().collect(),
-            tests: None,
+            tests: members.iter().map(Tested::whole).collect(),
         }
-    }
-
-    pub(super) fn tests_anything(&self) -> bool {
-        self.tests.as_ref().is_none_or(|t| !t.is_empty())
     }
 }
 
@@ -52,33 +49,18 @@ pub(super) fn since_main<'a>(root: &Path, members: &'a [Member]) -> Result<Selec
     changed.push_str(&git(root, &["ls-files", "--others", "--exclude-standard"])?);
     let changed: Vec<&str> = changed.lines().collect();
     let lint = select(&changed, members);
-    let tests = changed_members(&changed, members);
+    let tests = impact::tested(&changed, members, &impact::test_files(root, members)?);
     eprintln!(
         "check: {} changed files; lint {:?}; test {:?}",
         changed.len(),
         names_of(&lint),
-        names_of(&tests)
+        tests.iter().map(|t| &t.member.name).collect::<Vec<_>>()
     );
-    Ok(Selection {
-        lint,
-        tests: Some(tests),
-    })
+    Ok(Selection { lint, tests })
 }
 
 fn names_of<'a>(members: &[&'a Member]) -> Vec<&'a str> {
     members.iter().map(|m| m.name.as_str()).collect()
-}
-
-/// The members that hold a changed path. A document changes no behaviour.
-fn changed_members<'a>(changed: &[&str], members: &'a [Member]) -> Vec<&'a Member> {
-    members
-        .iter()
-        .filter(|m| {
-            changed
-                .iter()
-                .any(|path| path.starts_with(&m.dir) && !is_markdown(path))
-        })
-        .collect()
 }
 
 /// Where to compare from. Without `origin/main` only what is not committed
@@ -100,14 +82,26 @@ fn git(root: &Path, args: &[&str]) -> Result<String> {
 /// The members to lint: the ones that hold a changed path and every member that
 /// depends on one of those.
 fn select<'a>(changed: &[&str], members: &'a [Member]) -> Vec<&'a Member> {
-    let mut reached = BTreeSet::new();
+    let mut owners = BTreeSet::new();
     for path in changed {
         if let Some(owner) = members.iter().find(|m| path.starts_with(&m.dir)) {
-            reached.insert(owner.name.as_str());
+            owners.insert(owner.name.as_str());
         } else if !is_static(path) {
             return members.iter().collect();
         }
     }
+    let reached = dependents(owners, members);
+    members
+        .iter()
+        .filter(|m| reached.contains(m.name.as_str()))
+        .collect()
+}
+
+/// `reached` and every member that depends on one of them, directly or not.
+pub(super) fn dependents<'a>(
+    mut reached: BTreeSet<&'a str>,
+    members: &'a [Member],
+) -> BTreeSet<&'a str> {
     loop {
         let more: Vec<&str> = members
             .iter()
@@ -116,22 +110,18 @@ fn select<'a>(changed: &[&str], members: &'a [Member]) -> Vec<&'a Member> {
             .map(|m| m.name.as_str())
             .collect();
         if more.is_empty() {
-            break;
+            return reached;
         }
         reached.extend(more);
     }
-    members
-        .iter()
-        .filter(|m| reached.contains(m.name.as_str()))
-        .collect()
 }
 
-fn is_static(path: &str) -> bool {
+pub(super) fn is_static(path: &str) -> bool {
     let top_level_document = !path.contains('/') && is_markdown(path);
     top_level_document || STATIC_ONLY.iter().any(|prefix| path.starts_with(prefix))
 }
 
-fn is_markdown(path: &str) -> bool {
+pub(super) fn is_markdown(path: &str) -> bool {
     Path::new(path).extension().is_some_and(|e| e == "md")
 }
 
@@ -155,17 +145,6 @@ mod tests {
         let members = members();
         let selected = select(changed, &members);
         selected.iter().map(|m| m.name.clone()).collect()
-    }
-
-    #[test]
-    fn only_a_changed_crate_is_tested() {
-        let members = members();
-        let changed = [
-            "crates/core/src/lib.rs",
-            "crates/tool/README.md",
-            "Cargo.lock",
-        ];
-        assert_eq!(names_of(&changed_members(&changed, &members)), ["core"]);
     }
 
     #[test]

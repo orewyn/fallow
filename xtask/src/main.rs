@@ -20,10 +20,14 @@ const USAGE: &str = "usage: cargo xtask <task>
 
 tasks:
   check [--changed] [--fast | --tests]
-                        --changed: lint what differs from origin/main and run the test suites of
-                        the changed crates and plugins; --fast: no tests; --tests: only the
+                        --changed: lint what differs from origin/main and run the tests that the
+                        change can break; --fast: no tests; --tests: only the
                         tests. Without --changed it is the full check, which
                         needs OREWYN_FULL_CHECK=1 (the thread that watches main). Installs the git hooks
+  shards [--changed] --out <folder>
+                        build the tests once and split them into shards, for CI
+  test-times <run id>   record how long the tests took in a run on GitHub, to
+                        balance the shards
   client-check --accept-eula [--settle SECONDS] [step...]
                         the real client visits the three dimensions of fallow:world-gen and
                         keeps a screenshot of each step (docs/guides/client-check.md)
@@ -51,6 +55,8 @@ fn main() -> Result<()> {
         .map_or(("", &[][..]), |(t, r)| (t.as_str(), r));
     match task {
         "check" => check::run(rest),
+        "shards" => check::shards::run(rest),
+        "test-times" => check::shards::times::record(rest),
         "client-check" => client_check::run(rest),
         "manifest" => standards::write_manifest(&workspace_root()),
         "merge" => merge::run(rest),

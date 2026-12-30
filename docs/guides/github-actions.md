@@ -1,6 +1,6 @@
 # GitHub Actions
 
-Pull requests and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. [`codeql.yml`](../../.github/workflows/codeql.yml) looks each day for security flaws in the code of main. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md), [ADR-0020](../adr/ADR-0020-only-the-tests-of-the-change-block-a-merge.md) and [ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md).
+Pull requests and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. [`codeql.yml`](../../.github/workflows/codeql.yml) looks each day for security flaws in the code of main. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md), [ADR-0020](../adr/ADR-0020-only-the-tests-of-the-change-block-a-merge.md), [ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md) and [ADR-0044](../adr/ADR-0044-pull-requests-test-their-change-in-shards.md).
 
 ## Merging
 
@@ -10,15 +10,36 @@ A pull request merges when `Result` passed on its last commit. There is no merge
 
 | Job | What it does |
 |---|---|
-| Gate | Refuses a pull request from a fork or a draft, and decides whether the change needs tests: a change to documents that no test reads does not |
+| Gate | Refuses a pull request from a fork, a draft or one that conflicts with main, and decides whether the change needs tests: a change to documents that no test reads does not |
 | Lint | `actions.lock` against the workflows, `actionlint` and `zizmor` on them, `cargo deny` without the advisories, `cargo xtask check --fast` (in a pull request with `--changed`), and the title of the pull request, which becomes the commit |
-| Tests of the change | `cargo xtask check --changed --tests`: the whole test suite of each changed crate and plugin. On main it runs every test, and the build is kept for pull requests to start from |
-| Result | Passes when Lint and Tests of the change passed. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
-| Full suite | Every test, in the nightly run |
+| Build the tests | `cargo xtask shards`: builds the plugins and the tests, and splits them into [shards](#the-shards). A pull request takes [the tests of its change](#which-tests-run), main and the night every test. On main it keeps the build for pull requests to start from |
+| Tests (n of m) | One shard |
+| Stop a run that cannot merge | In a pull request, when Lint failed: cancels the run |
+| Result | Passes when Lint and the tests passed. It is the only job that can block a merge: the ruleset of main requires it and no other ([ADR-0033](../adr/ADR-0033-a-merge-waits-for-the-result-check.md)) |
 
 A merge of documents that no test reads starts no job on main but Gate.
 
-Every test runs on main after each push of code, and once a night, also without a new commit, and when someone starts the workflow by hand. No pull request runs it ([ADR-0559](../adr/ADR-0559-pull-requests-merge-without-a-queue-and-main-runs-every-test.md)). So a change that breaks a test of a crate or plugin that it did not touch shows on main after the merge.
+Every test runs on main after each push of code, and once a night, also without a new commit, and when someone starts the workflow by hand. No pull request runs it ([ADR-0559](../adr/ADR-0559-pull-requests-merge-without-a-queue-and-main-runs-every-test.md)). So a test that a pull request did not select shows on main after the merge.
+
+## Which tests run
+
+In a pull request, `xtask` reads them from the change and the code ([`impact.rs`](../../xtask/src/check/impact.rs)):
+
+| Changed | Tests that run |
+|---|---|
+| Code or manifest of a package | Every test of that package, of each package that depends on it, and of each package whose tests name one of those, as `.sibling("fallow-world-gen")` does |
+| A module of `tests/it` that no other module uses | That module |
+| Anything else under `tests/` | Every test of that package |
+| A document | None |
+| Any other path, such as `Cargo.lock` or a workflow | Every test |
+
+## The shards
+
+`cargo xtask shards` lists the selected tests and gives each the time in `.config/test-times.toml`. Tests that take less than two minutes together run in the job that built them. More are split into one shard for each five minutes, eight at most, longest test first ([`plan.rs`](../../xtask/src/check/shards/plan.rs)). [`run-shard.sh`](../../.github/scripts/run-shard.sh) runs one from the built tests, without compiling.
+
+A pull request runs at most four shards at once, and its first failed test ends them. On main and at night every test runs.
+
+After many tests were added or changed speed, write the times again from a run of every test: `cargo xtask test-times <run id>`.
 
 The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft, or when the SDK changed how it extracts it.
 
@@ -28,7 +49,7 @@ A pull request of a stack, whose base is another branch, runs the same checks, a
 
 A new push to a pull request ends its older run, and so does its merge. On main a job waits only for the same job of an earlier commit, and of those that wait only the latest runs. `Result` runs in pull requests, not after a merge.
 
-Lint and Tests of the change start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow after a change that everything depends on. [`trim-built.sh`](../../.github/scripts/trim-built.sh) first drops the compiler's state of the build before the last, which nothing reads. Main starts from nothing when its build has grown past 16 GB. It keeps a build only from a job that passed. The nightly run restores no build.
+Lint and Build the tests start from the build of main, which main keeps in a cache named by its commit. [`keep-built.sh`](../../.github/scripts/keep-built.sh) gives each file that did not change the time it had at that build, so cargo compiles only the others again. They are slow after a change that everything depends on. [`trim-built.sh`](../../.github/scripts/trim-built.sh) first drops the compiler's state of the build before the last, which nothing reads. Main starts from nothing when its build has grown past 16 GB. It keeps a build only from a job that passed. The nightly run restores no build.
 
 [`toolchain.sh`](../../.github/scripts/toolchain.sh) names the toolchain of `rust-toolchain.toml` in `RUSTUP_TOOLCHAIN`. A dependency can carry a toolchain file of its own, which would otherwise pick the compiler for that crate.
 
