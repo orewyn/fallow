@@ -94,31 +94,35 @@ pub(super) fn measure(built: &Built, folder: &Path, world: &World) -> Result<Sam
     })
 }
 
+/// The permissions that the manifest of `fallow:world-gen` requests.
+#[cfg(test)]
+pub(crate) fn requested() -> Vec<String> {
+    let manifest = include_str!("../../../plugins/fallow-world-gen/orewyn.toml");
+    let manifest = toml::from_str::<toml::Table>(manifest).unwrap_or_default();
+    let request = manifest.get("plugin").and_then(|plugins| {
+        plugins
+            .get(0)?
+            .get("permissions")?
+            .get("request")?
+            .as_array()
+    });
+    let asked = request.into_iter().flatten();
+    asked
+        .filter_map(|permission| permission.as_str().map(String::from))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::Path;
 
     use super::super::square::Dimension;
-    use super::{FALLOW, Square, World, config};
+    use super::{FALLOW, Square, World, config, requested};
 
     /// The instance did not start: a plugin stays off until the config approves what it asks for.
     #[test]
     fn the_config_approves_every_permission_of_the_plugin() {
-        let manifest = include_str!("../../../plugins/fallow-world-gen/orewyn.toml");
-        let manifest = toml::from_str::<toml::Table>(manifest).unwrap_or_default();
-        let request = manifest.get("plugin").and_then(|plugins| {
-            plugins
-                .get(0)?
-                .get("permissions")?
-                .get("request")?
-                .as_array()
-        });
-        let asked: Vec<&str> = request
-            .into_iter()
-            .flatten()
-            .filter_map(toml::Value::as_str)
-            .collect();
-        // `client-check` writes the same line.
+        let asked = requested();
         let written = config(
             Path::new("data"),
             &World {
@@ -135,7 +139,7 @@ mod tests {
         assert!(written.contains("type = \"minecraft:the_nether\""));
         assert!(!asked.is_empty());
         for permission in asked {
-            assert!(written.contains(permission), "{permission}");
+            assert!(written.contains(&permission), "{permission}");
         }
     }
 }
