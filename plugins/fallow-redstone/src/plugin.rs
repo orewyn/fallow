@@ -58,8 +58,8 @@ impl Redstone {
         at: BlockPos,
         _used: orewyn::blocks::BlockUse,
         _item: &str,
-    ) -> bool {
-        self.rules.use_block(ctx, level, at)
+    ) -> Option<orewyn::blocks::ItemCost> {
+        self.rules.use_block(ctx, level, at).then_some(orewyn::blocks::ItemCost::Keep)
     }
 
     #[orewyn::entity_inside]
