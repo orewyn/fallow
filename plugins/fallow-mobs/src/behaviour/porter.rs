@@ -3,10 +3,12 @@
 //! minds choose.
 
 use super::block_of;
+use super::body::within_box;
 use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::paths::{PathMode, PathQuery};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
+use orewyn::chunks::{BlockPos, Vec3};
 use orewyn::mobs::Walk;
 
 use super::ground;
@@ -25,8 +27,8 @@ const STROLL: u32 = 90;
 const RADIUS: i32 = 2;
 
 /// Whether a mob at `feet` can reach into the block whose bottom centre is `to`.
-pub(crate) fn reaches(feet: [f64; 3], to: [f64; 3]) -> bool {
-    (0..3).all(|i| libm::fabs(feet[i] - to[i]) <= 1.5)
+pub(crate) fn reaches(feet: Vec3, to: Vec3) -> bool {
+    within_box(feet - to, 1.5, 1.5)
 }
 
 /// The mind of one that carries.
@@ -34,7 +36,7 @@ pub(crate) struct PorterMind {
     random: TickRandom,
     walk: Option<Walk>,
     /// Where the walk leads, and the ticks since it was found.
-    leads: Option<([i32; 3], u32)>,
+    leads: Option<(BlockPos, u32)>,
 }
 
 impl core::fmt::Debug for PorterMind {
@@ -55,16 +57,16 @@ impl PorterMind {
     }
 
     /// A block within [`RADIUS`] that it can stand on.
-    fn stroll(&mut self, feet: [f64; 3], world: &dyn MobWorld) -> Option<[i32; 3]> {
-        let [x, y, z] = block_of(feet);
+    fn stroll(&mut self, feet: Vec3, world: &dyn MobWorld) -> Option<BlockPos> {
+        let BlockPos { x, y, z } = block_of(feet);
         let mut side = || {
             let span = RADIUS.unsigned_abs() * 2 + 1;
             i32::try_from(self.random.next_below(span)).map_or(0, |n| n - RADIUS)
         };
-        ground::standing(world, [x + side(), y, z + side()])
+        ground::standing(world, [x + side(), y, z + side()].into())
     }
 
-    fn path(&mut self, senses: &MobSenses<'_>, world: &mut dyn MobWorld, to: [i32; 3]) {
+    fn path(&mut self, senses: &MobSenses<'_>, world: &mut dyn MobWorld, to: BlockPos) {
         let [width, height, _] = senses.size;
         let mut query = PathQuery::new(0, PathMode::Walk, senses.feet, width, height, to);
         (query.follow_range, query.can_float) = (FOLLOW_RANGE, true);

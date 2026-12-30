@@ -9,7 +9,7 @@ const MELTS: f32 = 1.0;
 const SNOWS: f32 = 0.8;
 /// Below this temperature it snows where it rains.
 const FREEZES: f32 = 0.15;
-fn block_of(at: [f64; 3]) -> BlockPos {
+fn block_of(at: Vec3) -> BlockPos {
     orewyn::mobs::block_of(at)
 }
 

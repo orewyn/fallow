@@ -2,6 +2,8 @@
 //! and one of its babies, and the mobs that it hunts.
 //! It goes for one that it sees, and forgets one that it has not seen for 3 seconds.
 
+use super::body::within_box;
+use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::MobSenses;
 
 use super::body::distance_sq;
@@ -44,7 +46,7 @@ impl Watch {
     /// The player or mob that it goes for in this tick.
     pub(super) fn tick(&mut self, senses: &MobSenses<'_>) -> Option<u128> {
         let feet = senses.feet;
-        let near = |at: [f64; 3], range: f64| distance_sq(feet, at) <= range * range;
+        let near = |at: Vec3, range: f64| distance_sq(feet, at) <= range * range;
         let player = |id: u128| senses.players.iter().find(|p| p.id == id);
         let kept = self.at.and_then(|(id, left)| {
             let at = match player(id) {
@@ -55,10 +57,10 @@ impl Watch {
         });
         let [side, height] = BABY;
         let guards = !senses.baby
-            && senses.peers.iter().any(|p| {
-                let far = |i: usize| (p.feet[i] - feet[i]).abs();
-                p.baby && p.id != senses.id && far(0) <= side && far(1) <= height && far(2) <= side
-            });
+            && senses
+                .peers
+                .iter()
+                .any(|p| p.baby && p.id != senses.id && within_box(p.feet - feet, side, height));
         let comes = || {
             seen(senses, |kind| kind == "player")
                 .filter(|p| near(p.feet, PLAYER) && may_go_for(senses, p.id))

@@ -30,7 +30,7 @@ struct Asking {
     /// The number of the villager, its UUID and where it stood.
     number: u64,
     uuid: u128,
-    from: [i32; 3],
+    from: BlockPos,
     world: WorldHandle,
     point: Point,
     since: u64,
@@ -73,7 +73,7 @@ impl Claims {
             ticket,
             number: mob.number,
             uuid: mob.id,
-            from: from.into(),
+            from,
             world,
             point,
             since: now,
@@ -103,7 +103,7 @@ impl Claims {
             return Ok(());
         };
         asking.rest = reply.result.clone()?;
-        let [x, y, z] = asking.from;
+        let BlockPos { x, y, z } = asking.from;
         asking.rest.sort_by_key(|p| {
             let off = [p.x - x, p.y - y, p.z - z].map(i64::from);
             core::cmp::Reverse(off.iter().map(|v| v * v).sum::<i64>())
@@ -128,12 +128,12 @@ impl Claims {
         };
         let at = [at.x, at.y, at.z];
         match asking.point {
-            Point::Bell => villager.mind.bell = Some(at),
+            Point::Bell => villager.mind.bell = Some(at.into()),
             // The next look at it finds which way it lies.
             Point::Bed => {
                 villager.checks = 0;
                 villager.mind.bed = Some(Bed {
-                    head: at,
+                    head: at.into(),
                     facing: [1, 0],
                     free: false,
                 });

@@ -1,6 +1,7 @@
 //! The way of one animal: the path that a goal asked for, and the steps along it.
 
 use alloc::borrow::ToOwned;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use orewyn::chunks::mobs::{MobSenses, MobWorld};
 use orewyn::chunks::paths::{FoundPath, PathMode, PathQuery};
@@ -20,7 +21,7 @@ const REPATH: u32 = 10;
 pub(super) struct Path {
     pub(super) walk: Walk,
     pub(super) speed: f32,
-    target: [i32; 3],
+    target: BlockPos,
     /// Whether it leads to someone, and not to a place of a stroll.
     follows: bool,
     pub(super) age: u32,
@@ -28,7 +29,7 @@ pub(super) struct Path {
 
 impl Path {
     /// The walk of `found`, which leads to the place `target`.
-    pub(super) fn new(found: &FoundPath, speed: f32, target: [i32; 3]) -> Self {
+    pub(super) fn new(found: &FoundPath, speed: f32, target: BlockPos) -> Self {
         Self {
             walk: Walk::new(found),
             speed,
@@ -86,7 +87,7 @@ impl Mind {
     }
 
     /// Where a goal asked to jump to, if there is a place to stand.
-    pub(super) fn jump(&mut self, world: &dyn MobWorld) -> Option<[f64; 3]> {
+    pub(super) fn jump(&mut self, world: &dyn MobWorld) -> Option<Vec3> {
         let Some(Wanted::Teleport(places)) = &self.body.wanted else {
             return None;
         };

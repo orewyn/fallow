@@ -19,7 +19,10 @@ impl Sides {
         }
         if let Some(at) = feet(ctx, owner) {
             let owner = [at.x, at.y, at.z];
-            self.0.push(Clash { owner, foe });
+            self.0.push(Clash {
+                owner: owner.into(),
+                foe,
+            });
         }
     }
 
@@ -41,7 +44,7 @@ impl Sides {
         };
         for (owner, other) in [(attacker, victim), (victim, attacker)] {
             if let Some(at) = feet(ctx, other) {
-                self.keep(ctx, owner, Foe::Player([at.x, at.y, at.z]));
+                self.keep(ctx, owner, Foe::Player([at.x, at.y, at.z].into()));
             }
         }
     }

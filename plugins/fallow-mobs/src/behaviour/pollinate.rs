@@ -4,6 +4,7 @@
 //! `ponytail:` it holds still at the flower, where vanilla's hovers about it and hums.
 //! Upgrade path: the sound of pollination and the hover offsets.
 
+use orewyn::chunks::BlockPos;
 use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 
 use super::{Body, Wanted};
@@ -57,16 +58,16 @@ impl Goal<Body> for Pollinate {
     }
 
     fn tick(&mut self, body: &mut Body) {
-        let Some([x, y, z]) = body.hive.flower else {
+        let Some(BlockPos { x, y, z }) = body.hive.flower else {
             return;
         };
         self.ticks += 1;
         let at = [f64::from(x) + 0.5, f64::from(y) + ABOVE, f64::from(z) + 0.5];
-        if body.distance_sq(at) <= NEAR * NEAR {
+        if body.distance_sq(at.into()) <= NEAR * NEAR {
             self.gathered += 1;
             body.wanted = Some(Wanted::Stay);
         } else {
-            body.wanted = Some(Wanted::Follow(at, 1.2));
+            body.wanted = Some(Wanted::Follow(at.into(), 1.2));
         }
         if self.gathered >= reduced_tick_delay(LONG_ENOUGH) {
             body.hive.gathered = true;

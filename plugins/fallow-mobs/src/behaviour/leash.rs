@@ -3,13 +3,14 @@
 
 use super::Wanted;
 use super::body::distance_sq;
+use orewyn::chunks::Vec3;
 
 /// How near the mob comes to its holder.
 const NEAR: f64 = 2.0;
 /// The speed modifier of following a leash.
 const SPEED: f32 = 1.0;
 
-pub(super) fn wanted(feet: [f64; 3], holder: [f64; 3]) -> Wanted {
+pub(super) fn wanted(feet: Vec3, holder: Vec3) -> Wanted {
     if distance_sq(feet, holder) > NEAR * NEAR {
         Wanted::Follow(holder, SPEED)
     } else {

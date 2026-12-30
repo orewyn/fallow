@@ -1,5 +1,6 @@
 //! The way of one townsfolk: a path, and the steps along it.
 
+use orewyn::chunks::BlockPos;
 use orewyn::chunks::mobs::{MobSenses, MobWorld};
 use orewyn::chunks::paths::{PathMode, PathQuery};
 use orewyn::chunks::physics::Drive;
@@ -19,7 +20,7 @@ const AGAIN: u32 = 40;
 struct Path {
     walk: Walk,
     speed: f32,
-    target: [i32; 3],
+    target: BlockPos,
     age: u32,
 }
 
@@ -47,7 +48,7 @@ impl Walker {
         &mut self,
         senses: &MobSenses<'_>,
         world: &mut dyn MobWorld,
-        target: [i32; 3],
+        target: BlockPos,
         speed: f32,
     ) {
         let [width, height, _] = senses.size;
@@ -67,7 +68,7 @@ impl Walker {
         &mut self,
         senses: &MobSenses<'_>,
         world: &mut dyn MobWorld,
-        target: [i32; 3],
+        target: BlockPos,
         speed: f32,
     ) {
         self.wait = self.wait.saturating_sub(1);
@@ -86,7 +87,7 @@ impl Walker {
         &mut self,
         senses: &MobSenses<'_>,
         world: &mut dyn MobWorld,
-        mut targets: impl Iterator<Item = [i32; 3]>,
+        mut targets: impl Iterator<Item = BlockPos>,
         speed: f32,
     ) {
         if !senses.on_ground {

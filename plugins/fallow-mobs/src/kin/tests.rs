@@ -1,4 +1,5 @@
 use alloc::vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::mobs::MobAction;
 
@@ -11,7 +12,7 @@ fn fox(number: u64, x: f64, baby: bool) -> MobSense {
         number,
         id: u128::from(number),
         kind: "fox".into(),
-        feet: [x, 64.0, 0.5],
+        feet: [x, 64.0, 0.5].into(),
         baby,
         ..MobSense::default()
     }
@@ -21,7 +22,7 @@ fn batch(mobs: Vec<MobSense>) -> MobBatch {
     MobBatch {
         players: vec![MobPlayer {
             id: ALICE,
-            feet: [0.5, 64.0, 0.5],
+            feet: [0.5, 64.0, 0.5].into(),
             eye_y: 65.6,
             held: [None, None],
             frightening: false,
@@ -38,7 +39,7 @@ fn a_fox_is_frightened_by_a_player_who_does_not_sneak() {
     Kin::default().alarm(&mut near, &[ALICE]);
     assert_eq!(near.mobs[0].threat, None);
     Kin::default().alarm(&mut near, &[]);
-    assert_eq!(near.mobs[0].threat, Some([0.5, 64.0, 0.5]));
+    assert_eq!(near.mobs[0].threat, Some(Vec3::new(0.5, 64.0, 0.5)));
 }
 
 #[test]

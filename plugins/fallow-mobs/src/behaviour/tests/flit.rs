@@ -1,16 +1,17 @@
 //! A bat under the floor of the hand-drawn world, which is a ceiling from below.
 
+use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::{Jet, MobAction, MobMind, MobSenses};
 
 use super::{Floor, MobPlayer, alone, holding};
 use crate::behaviour::FlitMind;
 
 /// Feet that hang under the block at y = 62.
-const HANGING: [f64; 3] = [0.5, 61.1, 0.5];
+const HANGING: Vec3 = Vec3::new(0.5, 61.1, 0.5);
 /// Feet with no block above, as when the block of a hanging bat goes.
-const OPEN: [f64; 3] = [0.5, 64.1, 0.5];
+const OPEN: Vec3 = Vec3::new(0.5, 64.1, 0.5);
 
-fn tick(mind: &mut FlitMind, feet: [f64; 3], players: &[MobPlayer], hurt: bool) -> MobAction {
+fn tick(mind: &mut FlitMind, feet: Vec3, players: &[MobPlayer], hurt: bool) -> MobAction {
     let senses = MobSenses {
         feet,
         size: [0.5, 0.9, 0.45],
@@ -58,7 +59,7 @@ fn it_steers_its_velocity_as_vanillas_bat_does() {
 
     let action = tick(&mut mind, OPEN, &[], false);
 
-    let Some(Jet::Push([x, y, z])) = action.jet else {
+    let Some(Jet::Push(Vec3 { x, y, z })) = action.jet else {
         panic!("no velocity: {action:?}");
     };
     // A tenth of the way from rest to 0.5 along the ground and 0.7 up or down.

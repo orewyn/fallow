@@ -2,6 +2,7 @@
 //! food that differ. Nothing here names a mob.
 
 use alloc::vec::Vec;
+use orewyn::chunks::{BlockPos, Vec3};
 
 mod amphibian;
 mod anger;
@@ -79,8 +80,8 @@ pub use steed::{Steed, settle_mounts};
 pub use town::{Bed, DoorMove, Townsfolk};
 pub use wild::Wild;
 
-pub(crate) use body::distance_sq;
 use body::{Body, SEEN};
+pub(crate) use body::{block_centre, distance_sq};
 
 /// What differs between the animals.
 #[derive(Debug, Clone, Copy)]
@@ -196,21 +197,21 @@ pub struct Fights {
 #[derive(Debug, Clone, PartialEq)]
 enum Wanted {
     /// The first of these blocks that it can stand on, near its own.
-    Stroll(Vec<[i32; 3]>, f32),
+    Stroll(Vec<BlockPos>, f32),
     /// The feet of someone.
-    Follow([f64; 3], f32),
+    Follow(Vec3, f32),
     /// Nowhere: stop.
     Stay,
     /// Through the air to the place that these stand for: each a block and the most
     /// blocks above its ground.
-    Hover(Vec<([i32; 3], i32)>),
+    Hover(Vec<(BlockPos, i32)>),
     /// At once to the first of these blocks that it can stand on.
-    Teleport(Vec<[i32; 3]>),
+    Teleport(Vec<BlockPos>),
 }
 
 /// The block in which `position` is, as the coordinates that [`MobWorld`] takes.
 ///
 /// [`MobWorld`]: orewyn::chunks::mobs::MobWorld
-fn block_of(position: impl Into<orewyn::Vec3>) -> [i32; 3] {
-    orewyn::mobs::block_of(position).into()
+fn block_of(position: impl Into<Vec3>) -> BlockPos {
+    orewyn::mobs::block_of(position)
 }

@@ -25,7 +25,7 @@ pub(super) fn turn(
     ctx: &mut Ctx,
     world: WorldHandle,
     mob: &MobSense,
-) -> Result<Option<[f64; 3]>, Error> {
+) -> Result<Option<Vec3>, Error> {
     if !golem.weather.is_some_and(Weather::done) {
         return Ok(None);
     }
@@ -62,7 +62,7 @@ pub(super) fn turn(
         let entity = [("id".into(), id), ("components".into(), components)]
             .into_iter()
             .collect();
-        crate::hives::write_entity(ctx, world, at.into(), &entity)?;
+        crate::hives::write_entity(ctx, world, at, &entity)?;
     }
     Golem::hear(ctx, world, mob.feet, "entity.copper_golem_become_statue")?;
     ctx.remove_any(Uuid(mob.id))?;

@@ -28,7 +28,7 @@ impl Puffs {
             if mob.kind != "pufferfish" {
                 continue;
             }
-            let [x, y, z] = mob.feet;
+            let Vec3 { x, y, z } = mob.feet;
             let at = Vec3 { x, y, z };
             let state = match answer.action.looks.values().get("puff_state") {
                 Some(&Tag::Int(state)) => Some(state),

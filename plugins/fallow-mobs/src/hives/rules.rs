@@ -3,6 +3,7 @@
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
+use orewyn::chunks::BlockPos;
 
 use orewyn::nbt::{Compound, Tag};
 
@@ -60,12 +61,12 @@ impl<'a> Hive<'a> {
 
 /// The block before the entrance of a hive at `at` that faces `facing`.
 #[must_use]
-pub fn door([x, y, z]: [i32; 3], facing: &str) -> [i32; 3] {
+pub fn door(BlockPos { x, y, z }: BlockPos, facing: &str) -> BlockPos {
     match facing {
-        "south" => [x, y, z + 1],
-        "west" => [x - 1, y, z],
-        "east" => [x + 1, y, z],
-        _ => [x, y, z - 1],
+        "south" => [x, y, z + 1].into(),
+        "west" => [x - 1, y, z].into(),
+        "east" => [x + 1, y, z].into(),
+        _ => [x, y, z - 1].into(),
     }
 }
 

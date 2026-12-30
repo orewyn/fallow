@@ -1,5 +1,6 @@
 //! Whom an amphibian goes for, and when it bites them.
 
+use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::{MobSenses, MobTarget, MobWorld};
 
 use super::super::block_of;
@@ -52,7 +53,7 @@ impl Hunt {
         kind: &Amphibian,
         senses: &MobSenses<'_>,
         world: &dyn MobWorld,
-    ) -> (MobTarget, Option<[f64; 3]>, bool) {
+    ) -> (MobTarget, Option<Vec3>, bool) {
         self.rest = self.rest.saturating_sub(1);
         self.wait = self.wait.saturating_sub(1);
         let was = self.prey;
@@ -74,9 +75,9 @@ impl Hunt {
             return (target, None, false);
         };
         let near = f64::from(senses.size[0]) / 2.0 + REACH;
-        let reaches = (to[0] - senses.feet[0]).abs() < near
-            && (to[2] - senses.feet[2]).abs() < near
-            && (to[1] - senses.feet[1]).abs() < 1.0;
+        let reaches = (to.x - senses.feet.x).abs() < near
+            && (to.z - senses.feet.z).abs() < near
+            && (to.y - senses.feet.y).abs() < 1.0;
         self.short = if reaches { 0 } else { self.short + 1 };
         let bites = reaches && self.wait == 0;
         if bites {

@@ -5,6 +5,7 @@
 //! `ponytail:` players only. A zombie goes for no villager, golem or turtle. Upgrade path:
 //! the mobs of `near` as targets (Fallow#243).
 
+use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::{MobSenses, MobTarget};
 
 use super::body::distance_sq;
@@ -48,7 +49,7 @@ impl Hunt {
 
     /// The nearest player that it sees within its range.
     fn look(senses: &MobSenses<'_>) -> Option<u128> {
-        let far = |at: [f64; 3]| distance_sq(senses.feet, at);
+        let far = |at: Vec3| distance_sq(senses.feet, at);
         seen(senses, |kind| kind == "player")
             .filter(|p| may_go_for(senses, p.id))
             .min_by(|a, b| far(a.feet).total_cmp(&far(b.feet)))

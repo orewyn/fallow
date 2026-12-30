@@ -4,10 +4,10 @@ use orewyn::chunks::mobs::MobBatch;
 use orewyn::prelude::*;
 
 use super::{CHECK, Villager};
-use crate::behaviour::{Bed, DoorMove};
+use crate::behaviour::{Bed, DoorMove, block_centre};
 
 /// The bed whose head is at `head`, and whether someone lies in it.
-fn bed_at(ctx: &mut Ctx, world: WorldHandle, head: [i32; 3]) -> Result<Option<(Bed, bool)>, Error> {
+fn bed_at(ctx: &mut Ctx, world: WorldHandle, head: BlockPos) -> Result<Option<(Bed, bool)>, Error> {
     let Some(state) = ctx.block(world, head)? else {
         return Ok(None);
     };
@@ -33,7 +33,7 @@ fn bed_at(ctx: &mut Ctx, world: WorldHandle, head: [i32; 3]) -> Result<Option<(B
 fn set_property(
     ctx: &mut Ctx,
     world: WorldHandle,
-    at: [i32; 3],
+    at: BlockPos,
     property: &str,
     value: bool,
 ) -> Result<(), Error> {
@@ -72,10 +72,11 @@ impl Villager {
             return Ok(());
         };
         // Its bed is its own: only a player who lies in it keeps it out.
-        let head = found.head.map(f64::from);
+        let head = found.head;
         let player_there = batch.players.iter().any(|p| {
-            let (dx, dz) = (p.feet[0] - head[0] - 0.5, p.feet[2] - head[2] - 0.5);
-            dx * dx + dz * dz < 1.0 && (p.feet[1] - head[1]).abs() < 1.0
+            let dx = p.feet.x - f64::from(head.x) - 0.5;
+            let dz = p.feet.z - f64::from(head.z) - 0.5;
+            dx * dx + dz * dz < 1.0 && (p.feet.y - f64::from(head.y)).abs() < 1.0
         });
         self.mind.bed = Some(Bed {
             free: self.lies || !occupied || !player_there,
@@ -108,10 +109,9 @@ impl Villager {
             // One sound for the two halves.
             if n % 2 == 0 {
                 let what = if door.open { "open" } else { "close" };
-                let [x, y, z] = door.at.map(|v| f64::from(v) + 0.5);
                 let sound = Sound::new(&alloc::format!("minecraft:block.wooden_door.{what}"))
                     .category(SoundCategory::Block);
-                fallow_nearby::hear(ctx, world, Vec3::new(x, y, z), &sound)?;
+                fallow_nearby::hear(ctx, world, block_centre(door.at), &sound)?;
             }
         }
         Ok(())

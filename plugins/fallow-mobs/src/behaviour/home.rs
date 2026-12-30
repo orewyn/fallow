@@ -4,6 +4,7 @@
 //! `ponytail:` it remembers no hive beyond its last look, and no list of hives that it
 //! cannot reach. Upgrade path: `hive_pos` of the mob and vanilla's blacklist.
 
+use orewyn::chunks::{BlockPos, Vec3};
 use orewyn::mobs::goals::{Flag, Flags, Goal};
 
 use super::{Body, Wanted};
@@ -37,8 +38,8 @@ impl Goal<Body> for Home {
         let Some(home) = body.hive.home else {
             return;
         };
-        let [x, y, z] = home.door.map(f64::from);
-        let door = [x + 0.5, y + 0.2, z + 0.5];
+        let BlockPos { x, y, z } = home.door;
+        let door = Vec3::new(f64::from(x) + 0.5, f64::from(y) + 0.2, f64::from(z) + 0.5);
         if body.distance_sq(door) <= ENTER * ENTER {
             body.hive.enter = Some(home.hive);
             body.hive.home = None;

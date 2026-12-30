@@ -2,6 +2,7 @@
 
 use crate::Foods;
 use alloc::vec::Vec;
+use orewyn::chunks::BlockPos;
 
 use orewyn::chunks::mobs::{MobAction, MobPlayer, MobSenses};
 
@@ -57,7 +58,8 @@ fn it_rests_between_hops() {
 #[test]
 fn it_runs_away_from_a_player_and_not_from_one_in_creative_mode() {
     let mut player = holding("minecraft:stick", 6.5);
-    let away = |&[x, _, z]: &[i32; 3]| i64::from(x - 6).pow(2) + i64::from(z).pow(2) > 36;
+    let away =
+        |&BlockPos { x, z, .. }: &BlockPos| i64::from(x - 6).pow(2) + i64::from(z).pow(2) > 36;
     let mut floor = Floor::default();
     run(&mut floor, core::slice::from_ref(&player), 2_000);
     assert!(!floor.asked.is_empty());
@@ -79,9 +81,13 @@ fn its_food_keeps_it_from_running() {
 
     run(&mut floor, &[holding("minecraft:wheat", 6.5)], 100);
 
-    assert!(floor.asked.contains(&[6, 63, 0]), "{:?}", floor.asked);
     assert!(
-        floor.asked.iter().all(|&at| at == [6, 63, 0]),
+        floor.asked.contains(&BlockPos::new(6, 63, 0)),
+        "{:?}",
+        floor.asked
+    );
+    assert!(
+        floor.asked.iter().all(|&at| at == [6, 63, 0].into()),
         "{:?}",
         floor.asked
     );

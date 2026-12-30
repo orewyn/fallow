@@ -36,7 +36,7 @@ pub struct Order {
     number: u64,
     looks: MobLooks,
     answer: Option<ClickAnswer>,
-    throws: Option<[f64; 3]>,
+    throws: Option<Vec3>,
     keeps: bool,
 }
 
