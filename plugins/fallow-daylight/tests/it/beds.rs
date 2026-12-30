@@ -110,3 +110,36 @@ fn a_monster_far_above_the_bed_does_not() {
         );
     });
 }
+
+/// Powers the dispenser at 3 64 0 once from each of these steps on.
+fn pulses(scenario: Scenario, steps: impl IntoIterator<Item = u64>) -> Scenario {
+    steps.into_iter().fold(scenario, |scenario, step| {
+        scenario
+            .console(step, "setblock 4 64 0 minecraft:redstone_block")
+            .console(step + 6, "setblock 4 64 0 minecraft:air")
+    })
+}
+
+#[test]
+fn a_dispenser_charges_an_anchor_up_to_four() {
+    let scenario = rested("sleep")
+        .console(1, "setblock 2 64 0 minecraft:respawn_anchor")
+        .console(
+            1,
+            "setblock 3 64 0 minecraft:dispenser[facing=west]\
+             {Items:[{Slot:0b,id:\"minecraft:glowstone\",count:6}]}",
+        );
+    // One pulse more than the anchor takes, then three at an empty one: only the two
+    // glowstone that the full anchor left are there for it.
+    let scenario = pulses(scenario, [5, 17, 29, 41, 53])
+        .observe_block(66, "alice", 2, 64, 0)
+        .console(68, "setblock 2 64 0 minecraft:respawn_anchor");
+    pulses(scenario, [72, 84, 96])
+        .observe_block(110, "alice", 2, 64, 0)
+        .steps(114)
+        .assert(|view| {
+            let blocks = view.blocks("alice");
+            assert!(blocks[0].contains("charges=4"), "{blocks:?}");
+            assert!(blocks[1].contains("charges=2"), "{blocks:?}");
+        });
+}

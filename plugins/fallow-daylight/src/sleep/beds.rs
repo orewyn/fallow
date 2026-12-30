@@ -5,11 +5,8 @@ use orewyn::prelude::*;
 
 use super::{Sleep, monsters, report, say};
 
-/// The most charges an anchor holds.
-const FULL: u8 = 4;
-
 /// The value of a property in a name such as `minecraft:red_bed[facing=north,part=foot]`.
-fn property<'a>(name: &'a str, key: &str) -> Option<&'a str> {
+pub(super) fn property<'a>(name: &'a str, key: &str) -> Option<&'a str> {
     let inside = name.split_once('[')?.1.trim_end_matches(']');
     inside
         .split(',')
@@ -36,7 +33,11 @@ pub(super) fn dark(ctx: &Ctx, world: WorldHandle) -> Result<bool, Error> {
     })
 }
 
-fn explode(ctx: &mut Ctx, level: &mut Level<'_>, blocks: &[BlockPos]) -> Result<(), Error> {
+pub(super) fn explode(
+    ctx: &mut Ctx,
+    level: &mut Level<'_>,
+    blocks: &[BlockPos],
+) -> Result<(), Error> {
     let air = ctx.block_state("minecraft:air")?;
     for &at in blocks {
         level.set(at, air)?;
@@ -44,7 +45,7 @@ fn explode(ctx: &mut Ctx, level: &mut Level<'_>, blocks: &[BlockPos]) -> Result<
     let Some(at) = blocks.first() else {
         return Ok(());
     };
-    let centre = [at.x, at.y, at.z].map(|v| f64::from(v) + 0.5);
+    let centre = centre(*at);
     let blast = Explosion {
         power: 5.0,
         fire: true,
@@ -129,37 +130,8 @@ impl Sleep {
         Ok(())
     }
 
-    fn anchor(
-        &mut self,
-        ctx: &mut Ctx,
-        level: &mut Level<'_>,
-        at: BlockPos,
-        player: PlayerHandle,
-        (name, item): (&str, &str),
-    ) -> Result<bool, Error> {
-        let charges: u8 = property(name, "charges")
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(0);
-        if item == "minecraft:glowstone" && charges < FULL {
-            let next = format!("minecraft:respawn_anchor[charges={}]", charges + 1);
-            let next = ctx.block_state(&next)?;
-            level.set(at, next)?;
-            self.anchor_sound(ctx, player, at, "charge")?;
-            if ctx.game_mode(player)? != GameMode::Creative {
-                ctx.take_items(player, item, 1)?;
-            }
-        } else if charges == 0 {
-            return Ok(false);
-        } else if ctx.dimension(level.world())? == "minecraft:the_nether" {
-            self.point(ctx, player, level.world(), at)?;
-        } else {
-            explode(ctx, level, &[at])?;
-        }
-        Ok(true)
-    }
-
     /// Keeps a respawn point, and says so when it is another than before.
-    fn point(
+    pub(super) fn point(
         &mut self,
         ctx: &mut Ctx,
         player: PlayerHandle,
@@ -180,26 +152,5 @@ impl Sleep {
         }
         // In the chat, as vanilla says it, and not above the hotbar.
         ctx.tell(player, Text::translate("block.minecraft.set_spawn", []))
-    }
-
-    /// The sound `block.respawn_anchor.<what>` for the players of the clicker's world.
-    fn anchor_sound(
-        &self,
-        ctx: &mut Ctx,
-        clicker: PlayerHandle,
-        at: BlockPos,
-        what: &str,
-    ) -> Result<(), Error> {
-        let sound = Sound::new(&format!("minecraft:block.respawn_anchor.{what}"))
-            .category(SoundCategory::Block)
-            .seed(ctx.tick().cast_signed());
-        let centre = [at.x, at.y, at.z].map(|v| f64::from(v) + 0.5);
-        let here = self.players.get(&clicker);
-        for (&player, world) in &self.players {
-            if Some(world) == here {
-                ctx.play_sound(player, &sound, centre)?;
-            }
-        }
-        Ok(())
     }
 }

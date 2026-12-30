@@ -133,6 +133,7 @@
         { "title": "Rain and thunder", "status": "built" },
         { "title": "Beds and skipping the night", "status": "built" },
         { "title": "Respawn anchors", "status": "built" },
+        { "title": "Dispensers charge respawn anchors", "status": "built" },
         { "title": "Monsters near a bed keep a player awake", "status": "open" }
       ]
     },
