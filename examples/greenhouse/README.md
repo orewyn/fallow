@@ -12,4 +12,6 @@ let taken = self
 
 It returns whether the block takes bone meal. The other calls are `random_tick`, `scheduled_tick`, `shape_changed`, `placed`, `stepped_on` and `fallen_on`, one for each block hook.
 
+What `fallow:growth` grows raises `orewyn:block/grow`. The plugin cancels it where a sponge lies two blocks below, in the default world.
+
 Its manifest asks for the vanilla data, which the rules read, and for 512 MiB.

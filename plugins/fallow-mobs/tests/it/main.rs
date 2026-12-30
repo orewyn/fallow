@@ -14,6 +14,7 @@ mod monsters;
 mod mounts;
 mod projectiles;
 mod rules;
+mod spawners;
 mod strays;
 mod trading;
 mod villagers;

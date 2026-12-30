@@ -925,6 +925,7 @@ dependencies = [
  "fallow-portals",
  "fallow-redstone",
  "fallow-statistics",
+ "fallow-totem",
  "fallow-trials",
  "fallow-world-gen",
  "orewyn-sdk",
@@ -1027,6 +1028,14 @@ name = "fallow-example-daylight"
 version = "0.0.1"
 dependencies = [
  "fallow-daylight",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-dungeon"
+version = "0.0.1"
+dependencies = [
+ "fallow-mobs",
  "orewyn-sdk",
 ]
 
@@ -1288,6 +1297,13 @@ version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "fallow-totem"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
 ]
 
 [[package]]

@@ -1,0 +1,23 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:dungeon"
+version = "0.1.0"
+
+# What the spawners of the library ask for.
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:clients/read",
+    "host:display/write",
+    "host:entities/read",
+    "host:entities/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+    "host:registry/read",
+    "host:worlds/read",
+]
+
+[plugin.blocks]
+"minecraft:spawner" = ["block-entity-tick"]
