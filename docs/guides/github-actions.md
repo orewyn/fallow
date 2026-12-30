@@ -1,6 +1,6 @@
 # GitHub Actions
 
-Pull requests and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. [`codeql.yml`](../../.github/workflows/codeql.yml) looks each day for security flaws in the code of main. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md), [ADR-0020](../adr/ADR-0020-only-the-tests-of-the-change-block-a-merge.md), [ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md) and [ADR-0044](../adr/ADR-0044-pull-requests-test-their-change-in-shards.md).
+Pull requests and main are checked by [`check.yml`](../../.github/workflows/check.yml). [`advisories.yml`](../../.github/workflows/advisories.yml) looks each day for a security advisory among the dependencies. [`codeql.yml`](../../.github/workflows/codeql.yml) looks each day for security flaws in the code of main. [`release.yml`](../../.github/workflows/release.yml) makes a [release](#releases) once a week. Why they are built this way: [ADR-0015](../adr/ADR-0015-github-actions-check-pull-requests.md), [ADR-0020](../adr/ADR-0020-only-the-tests-of-the-change-block-a-merge.md), [ADR-0034](../adr/ADR-0034-the-full-suite-runs-nightly.md) and [ADR-0044](../adr/ADR-0044-pull-requests-test-their-change-in-shards.md).
 
 ## Merging
 
@@ -54,6 +54,30 @@ Lint and Build the tests start from the build of main, which main keeps in a cac
 [`toolchain.sh`](../../.github/scripts/toolchain.sh) names the toolchain of `rust-toolchain.toml` in `RUSTUP_TOOLCHAIN`. A dependency can carry a toolchain file of its own, which would otherwise pick the compiler for that crate.
 
 GitHub keeps 10 GB of caches for a repository and deletes the others by last use. So main keeps only its newest build: `Delete older builds` deletes the rest. It is the only job of the check that may write, and it runs no code of the repository.
+
+## Releases
+
+[`release.yml`](../../.github/workflows/release.yml) makes a GitHub release each Friday at 01:00 in London, in winter and summer time. GitHub can start it some minutes late. A week without a change has no release.
+
+**The commit.** It takes the newest commit of main whose tests passed in [`check.yml`](../../.github/workflows/check.yml). When main is broken, that is an older one, and what came after waits for the next release.
+
+**The version.** [`release.sh`](../../.github/scripts/release.sh) reads the labels of the pull requests merged since the last release, as they are at that moment. The biggest change decides:
+
+| Change | In v0 | After v1 |
+|---|---|---|
+| Label `breaking` | Minor | Major |
+| Label `feature` | Patch | Minor |
+| Any other label, or none | Patch | Patch |
+
+No label takes v0 to v1. To make the first v1 release, add a file `VERSION` to the root of the repository that holds `1`. The next release is then v1.0.0, whatever changed. After it the file means nothing, so delete it.
+
+**The notes.** One line for each commit: its title, and a link to its pull request. A commit without a pull request links to itself.
+
+**The files.** `fallow.wasm`, which holds every part, the package of each part as `fallow-<part>.wasm`, and `SHA256SUMS`. The examples are not released. A package is WebAssembly, so one file runs on every system that Orewyn runs on. The versions in the plugin manifests are not those of the release.
+
+**By hand.** **Actions**, **Release**, **Run workflow** makes a release of main at once. With *dry run* it builds everything and publishes nothing: the version and the notes are in the summary of the run, and the files are its artifacts. A run on another branch is always a dry run.
+
+When a run fails, nothing is published. Start it again by hand after the fix. GitHub can refuse a release of an older commit when a workflow changed after it: start it again once the tests of the newest commit have passed.
 
 ## Before the repository is public
 
