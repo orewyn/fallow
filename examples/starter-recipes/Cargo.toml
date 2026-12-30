@@ -1,0 +1,23 @@
+[package]
+name = "fallow-example-starter-recipes"
+description = "An example plugin that gives a new player some recipes with the library of fallow-recipe-book."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# A plugin is a WebAssembly component (cdylib); the rlib lets `cargo test` link it.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fallow-recipe-book.workspace = true
+orewyn = { workspace = true, features = ["world-plugin"] }
+
+[dev-dependencies]
+orewyn = { workspace = true, features = ["test"] }
+
+[lints]
+workspace = true

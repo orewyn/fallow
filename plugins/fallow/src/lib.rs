@@ -35,6 +35,8 @@ mod mobs;
 mod operator_tools;
 #[path = "../../fallow-portals/src/plugin.rs"]
 mod portals;
+#[path = "../../fallow-recipe-book/src/plugin.rs"]
+mod recipe_book;
 #[path = "../../fallow-redstone/src/plugin.rs"]
 mod redstone;
 #[path = "../../fallow-statistics/src/plugin.rs"]
@@ -144,6 +146,7 @@ orewyn::export!(
     mobs::Zombie,
     operator_tools::OperatorTools,
     portals::Portals,
+    recipe_book::RecipeBook,
     redstone::Redstone,
     statistics::Statistics,
     trials::Trials,

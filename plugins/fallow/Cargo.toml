@@ -31,6 +31,7 @@ fallow-mobs.workspace = true
 fallow-operator-tools.workspace = true
 fallow-nearby.workspace = true
 fallow-portals.workspace = true
+fallow-recipe-book.workspace = true
 fallow-redstone.workspace = true
 fallow-statistics.workspace = true
 fallow-trials.workspace = true
