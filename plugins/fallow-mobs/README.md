@@ -19,7 +19,21 @@ An axolotl swims, walks on land and goes back to water within 6 blocks. It hunts
 
 A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It sees as in vanilla: from its eyes to theirs, over a slab or a fence that ends below that line and not through a wall. A polar bear that guards its cubs or hunts foxes sees the same way. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. A husk is a zombie that the sun does not burn. Its bite also gives hunger, for 7 seconds for each whole point of local difficulty. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
 
-The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, lights a creeper on flint and steel, and runs monster spawners. Spawners bring mobs with the minds of this plugin. They move into the part with [#444](https://github.com/orewyn/fallow/issues/444).
+The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, and lights a creeper on flint and steel. `fallow:mobs/spawners` runs the [monster spawners](#monster-spawners).
+
+## Monster spawners
+
+`fallow:mobs/spawners` runs every monster spawner in place of Orewyn, as soon as the plugin is installed. It needs no setting. To give the spawners back to Orewyn:
+
+```toml
+[plugins]
+"fallow:mobs/spawners" = false
+```
+
+A spawner works while a living player who is no spectator is within its range and the game rule `spawner_blocks_work` holds. It keeps the settings of its block entity, such as `SpawnData`, `SpawnPotentials`, `Delay` and `MaxNearbyEntities`. Orewyn applies the spawn rules of each type, owns and saves the mobs, and gives a spawner the mob of a spawn egg.
+
+Two things differ from Orewyn's spawners. A spawner at its limit draws its next delay also where no place would fit, and a spawner in an unloaded chunk keeps its count only until the next start.
+
 ## Horses, donkeys and mules
 
 - A wild one throws its rider off and runs about until it gives in. Each throw makes it likelier to give in the next time, and it always does by the twentieth.
@@ -187,6 +201,17 @@ An `Animal` with `digs` or `egg` needs two calls in `think`, because a mind sees
 A `Townsfolk` is the mind of a mob that lives by the time of day: you give it its bed, its bell, its `Activity` and what it runs from, and carry out its `door_moves`. A `Village` does all of that for the villagers of a plugin's worlds.
 
 The module `hives` holds the rules of hives. `Hives` runs them for the plugin that calls it, `harvest` takes the honey of a full hive, and `Hive`, `bees`, `advance`, `stays_in`, `door` and `honey_after` ask the instance nothing. [`examples/apiary`](../../examples/apiary) reads a hive with them.
+
+The module `spawners`, of the feature `spawners`, runs monster spawners for the plugin that calls it. The plugin claims their tick in its manifest, `"minecraft:spawner" = ["block-entity-tick"]`, and asks for the permissions that `Spawners` names:
+
+```rust
+#[orewyn::block_entity_tick]
+fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result<(), Error> {
+    self.spawners.tick(ctx, level, at)
+}
+```
+
+[`examples/dungeon`](../../examples/dungeon) is such a plugin.
 
 `Merchant` reads the trade in the data of any entity, `draw` gives the offers of a job and level, `Merchant::menu` makes the trade screen and `Merchant::take` counts a trade. [`examples/trading`](../../examples/trading/src/lib.rs) runs a shop with them.
 

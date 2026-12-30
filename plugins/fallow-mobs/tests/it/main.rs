@@ -12,6 +12,7 @@ mod iron_golems;
 mod monsters;
 mod mounts;
 mod rules;
+mod spawners;
 mod strays;
 mod trading;
 mod villagers;

@@ -27,7 +27,7 @@ fallow-fishing.workspace = true
 fallow-growth.workspace = true
 fallow-hunger.workspace = true
 fallow-loot.workspace = true
-fallow-mobs.workspace = true
+fallow-mobs = { workspace = true, features = ["spawners"] }
 fallow-nearby.workspace = true
 fallow-portals.workspace = true
 fallow-redstone.workspace = true

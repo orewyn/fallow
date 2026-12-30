@@ -21,6 +21,7 @@ mod plugin;
 #[cfg(not(feature = "library"))]
 orewyn::export!(
     plugin::Mobs,
+    plugin::MonsterSpawners,
     plugin::Armadillo,
     plugin::Axolotl,
     plugin::Bat,
@@ -70,6 +71,9 @@ mod kinds;
 mod monsters;
 mod porters;
 mod rules;
+// The blocks of a hook are only there in a plugin that claims blocks.
+#[cfg(any(not(feature = "library"), feature = "spawners"))]
+pub mod spawners;
 mod spawns;
 mod strays;
 mod trade;
