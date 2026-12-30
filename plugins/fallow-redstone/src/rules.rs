@@ -41,6 +41,9 @@ pub struct Rules {
     engine: Option<Engine>,
     /// The plugin runs in every world, and a position says nothing of which.
     memory: BTreeMap<WorldHandle, Memory>,
+    /// Where a player is placing a block, until its hook runs.
+    // ponytail: the event names no world. Upgrade path: the hook says who placed the block.
+    by_hand: BTreeSet<Pos>,
 }
 
 /// The circuit rules over the vanilla data in `data`, a `data/vanilla/<version>` folder, for who
@@ -129,9 +132,15 @@ impl Rules {
         self.run(ctx, level, |_, g| g.reshape(at.into(), &Side::SHAPE_ORDER));
     }
 
+    /// A player is about to place a block at `at`.
+    pub fn placing_by_hand(&mut self, at: BlockPos) {
+        self.by_hand.insert(at.into());
+    }
+
     /// The block was set in place of `old`.
     pub fn placed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
-        self.run(ctx, level, |e, g| g.placed(e, at.into(), old.0));
+        let by_hand = self.by_hand.remove(&Pos::from(at));
+        self.run(ctx, level, |e, g| g.placed(e, at.into(), old.0, by_hand));
     }
 
     /// The block of `old` is gone.

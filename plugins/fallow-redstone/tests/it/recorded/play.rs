@@ -11,8 +11,8 @@ use super::queries::{self, Rules, Seen};
 const PLAYER: &str = "alice";
 /// The step in which the player goes under the case.
 const ENTER: u64 = 1;
-/// The step in which the blocks are placed, once the player has the chunks.
-const LAY: u64 = 12;
+/// The step in which the floor is placed, once the player has the chunks.
+const FLOOR: u64 = 12;
 
 /// What the plugin is asked to play that the harness has no way to do.
 fn unplayable(case: &Case) -> Option<String> {
@@ -47,22 +47,33 @@ fn setblock(case: &Case, at: &Value, state: &str) -> String {
     format!("setblock {x} {y} {z} {state}")
 }
 
-fn lay(case: &Case, mut scenario: Scenario) -> Scenario {
-    for block in case.list("blocks") {
-        let [x, y, z] = case.at(&block["at"]);
+/// Every block of the case: where it goes and its state.
+fn laid(case: &Case) -> impl Iterator<Item = (Pos, &str)> {
+    case.list("blocks").iter().flat_map(|block| {
+        let at = case.at(&block["at"]);
         let state = block["state"].as_str().unwrap();
         let count = block["count"].as_i64().unwrap_or(1);
         let direction = block["toward"].as_str().unwrap_or("east");
-        for i in 0..i32::try_from(count).unwrap() {
-            let [x, y, z] = toward([x, y, z], direction, i);
-            scenario = scenario.console(LAY, &format!("setblock {x} {y} {z} {state}"));
-        }
-    }
-    scenario
+        (0..i32::try_from(count).unwrap()).map(move |i| (toward(at, direction, i), state))
+    })
 }
 
-fn act(case: &Case, scenario: Scenario, action: &Value) -> Scenario {
-    let step = LAY + action["tick"].as_u64().unwrap();
+/// Places the floor at once, and then one block in every other step, so that the hook of each
+/// runs before the next is there, as vanilla's does within the call that places it. The second
+/// value is the step of tick 0.
+fn lay(case: &Case, mut scenario: Scenario) -> (Scenario, u64) {
+    let mut step = FLOOR;
+    for ([x, y, z], state) in laid(case) {
+        if state != "minecraft:stone" {
+            step += 2;
+        }
+        scenario = scenario.console(step, &format!("setblock {x} {y} {z} {state}"));
+    }
+    (scenario, step + 2)
+}
+
+fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario {
+    let step = start + action["tick"].as_u64().unwrap();
     let at = &action["at"];
     let [x, y, z] = case.at(at);
     let state = || action["state"].as_str().unwrap();
@@ -99,8 +110,8 @@ fn stand(case: &Case) -> String {
     format!("tp {PLAYER} {} 64 {}", middle(0), middle(2))
 }
 
-fn scenario(case: &Case) -> Scenario {
-    let mut scenario = Scenario::new()
+fn scenario(case: &Case) -> (Scenario, u64) {
+    let scenario = Scenario::new()
         .plugin_under_test()
         .arena()
         .every_tick()
@@ -109,28 +120,28 @@ fn scenario(case: &Case) -> Scenario {
         .player(PLAYER)
         .console(ENTER, "gamerule random_tick_speed 0")
         .console(ENTER, &stand(case));
-    scenario = lay(case, scenario);
+    let (mut scenario, start) = lay(case, scenario);
     scenario = case
         .list("actions")
         .iter()
-        .fold(scenario, |s, action| act(case, s, action));
+        .fold(scenario, |s, action| act(case, s, start, action));
     let looked = looked_at(case);
     for tick in 1..=case.ticks() {
         for &[x, y, z] in &looked {
-            scenario = scenario.observe_block(LAY + tick, PLAYER, x, y, z);
+            scenario = scenario.observe_block(start + tick, PLAYER, x, y, z);
         }
     }
-    scenario.steps(LAY + case.ticks() + 1)
+    (scenario.steps(start + case.ticks() + 1), start)
 }
 
 /// What the player saw after each tick.
-fn seen(view: &View) -> BTreeMap<u64, Seen> {
+fn seen(view: &View, start: u64) -> BTreeMap<u64, Seen> {
     let mut seen: BTreeMap<u64, Seen> = BTreeMap::new();
     for observation in view.log().of_kind("block") {
         let (at, state) = observation.value.split_once(' ').unwrap();
         let mut at = at.split(',').map(|v| v.parse::<i32>().unwrap());
         let at: Pos = std::array::from_fn(|_| at.next().unwrap());
-        let tick = observation.step - LAY;
+        let tick = observation.step - start;
         seen.entry(tick).or_default().insert(at, sorted(state));
     }
     seen
@@ -145,8 +156,9 @@ pub(crate) fn difference(case: &Case, rules: &Rules) -> Option<String> {
     let ticks = case.recording["ticks"].as_array().unwrap();
     assert_eq!(ticks.len() as u64, case.ticks() + 1, "a stale recording");
     let mut wrong = None;
-    scenario(case).assert(|view| {
-        let seen = seen(view);
+    let (scenario, start) = scenario(case);
+    scenario.assert(|view| {
+        let seen = seen(view, start);
         // Tick 0 of a recording is the setup before any tick, which no player is told apart.
         wrong = ticks.iter().zip(0u64..).skip(1).find_map(|(want, tick)| {
             let here = &seen[&tick];

@@ -38,6 +38,14 @@ impl Redstone {
         self.rules.placed(ctx, level, at, old);
     }
 
+    #[orewyn::on("orewyn:player/place-block")]
+    fn placing(&mut self, _: &mut Ctx, event: &PlayerPlaceBlock) -> Decisions<PlayerPlaceBlock> {
+        for update in &event.updates {
+            self.rules.placing_by_hand(update.block);
+        }
+        Decisions::default()
+    }
+
     #[orewyn::removed]
     fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
         self.rules.removed(ctx, level, at, old);
