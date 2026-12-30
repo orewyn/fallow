@@ -9,6 +9,7 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail, ensure};
 
 use crate::bench_world_gen::build::Built;
+use crate::bench_world_gen::instance::APPROVED;
 use crate::bench_world_gen::process::Process;
 
 /// The name of the player that the client joins as.
@@ -30,8 +31,7 @@ fn config(data: &Path, port: u16) -> String {
         "data-dir = \"{}\"\nbind = \"127.0.0.1\"\nport = {port}\nonline-mode = false\n\n\
          [plugins]\ndir = \"plugins\"\n\n\
          [plugins.\"fallow:world-gen\"]\nraise-limits = true\n\
-         permissions.approved = [\"host:cache/use\", \"host:old-chunks/read\", \
-         \"host:vanilla-data/read\"]\n\n\
+         {APPROVED}\n\n\
          [worlds]\ndefault = \"orewyn:overworld\"\n\n{}{}{}",
         data.display(),
         world("overworld", "overworld"),
@@ -133,12 +133,23 @@ mod tests {
     use std::path::Path;
 
     use super::{config, found};
+    use crate::bench_world_gen::instance::requested;
 
     #[test]
     fn the_position_of_a_locate_answer_is_read() {
         let answer = "The nearest minecraft:village is at [-112, ~, 304] (324 blocks away)";
         assert_eq!(found(answer).ok(), Some([-112, 304]));
         assert!(found("Could not find a structure").is_err());
+    }
+
+    #[test]
+    fn the_config_approves_every_permission_of_the_plugin() {
+        let written = config(Path::new("data"), 1);
+        let asked = requested();
+        assert!(!asked.is_empty());
+        for permission in asked {
+            assert!(written.contains(&permission), "{permission}");
+        }
     }
 
     #[test]

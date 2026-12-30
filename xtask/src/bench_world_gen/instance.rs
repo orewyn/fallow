@@ -21,6 +21,10 @@ pub(super) struct World<'a> {
     pub(super) threads: u64,
 }
 
+/// What a config approves for `fallow:world-gen`, so that the plugin starts.
+pub(crate) const APPROVED: &str = "permissions.approved = [\"host:cache/use\", \
+    \"host:old-chunks/read\", \"host:registry/read\", \"host:vanilla-data/read\"]";
+
 fn config(data: &Path, world: &World) -> String {
     let World {
         generator,
@@ -30,13 +34,9 @@ fn config(data: &Path, world: &World) -> String {
     } = *world;
     let dimension = square.dimension.id();
     let limits = if generator == FALLOW {
-        concat!(
-            "[plugins.\"fallow:world-gen\"]\nraise-limits = true\n",
-            "permissions.approved = [\"host:cache/use\", \"host:old-chunks/read\", ",
-            "\"host:vanilla-data/read\"]\n",
-        )
+        format!("[plugins.\"fallow:world-gen\"]\nraise-limits = true\n{APPROVED}\n")
     } else {
-        ""
+        String::new()
     };
     format!(
         r#"data-dir = "{}"
@@ -94,19 +94,35 @@ pub(super) fn measure(built: &Built, folder: &Path, world: &World) -> Result<Sam
     })
 }
 
+/// The permissions that the manifest of `fallow:world-gen` requests.
+#[cfg(test)]
+pub(crate) fn requested() -> Vec<String> {
+    let manifest = include_str!("../../../plugins/fallow-world-gen/orewyn.toml");
+    let manifest = toml::from_str::<toml::Table>(manifest).unwrap_or_default();
+    let request = manifest.get("plugin").and_then(|plugins| {
+        plugins
+            .get(0)?
+            .get("permissions")?
+            .get("request")?
+            .as_array()
+    });
+    let asked = request.into_iter().flatten();
+    asked
+        .filter_map(|permission| permission.as_str().map(String::from))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::Path;
 
     use super::super::square::Dimension;
-    use super::{FALLOW, Square, World, config};
+    use super::{FALLOW, Square, World, config, requested};
 
     /// The instance did not start: a plugin stays off until the config approves what it asks for.
     #[test]
     fn the_config_approves_every_permission_of_the_plugin() {
-        let manifest = include_str!("../../../plugins/fallow-world-gen/orewyn.toml");
-        let request = manifest.lines().find(|line| line.starts_with("request = "));
-        let asked = request.unwrap_or_default().split('"').skip(1).step_by(2);
+        let asked = requested();
         let written = config(
             Path::new("data"),
             &World {
@@ -121,9 +137,9 @@ mod tests {
             },
         );
         assert!(written.contains("type = \"minecraft:the_nether\""));
-        assert!(asked.clone().count() > 0);
+        assert!(!asked.is_empty());
         for permission in asked {
-            assert!(written.contains(permission), "{permission}");
+            assert!(written.contains(&permission), "{permission}");
         }
     }
 }
