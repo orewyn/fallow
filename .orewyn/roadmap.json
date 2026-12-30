@@ -86,6 +86,7 @@
       "summary": "Circuits and contraptions.",
       "items": [
         { "title": "Dust, torches, repeaters and comparators", "status": "built" },
+        { "title": "Circuits match vanilla on every tick", "status": "open" },
         { "title": "Levers, buttons and pressure plates", "status": "built" },
         { "title": "Observers, lamps and copper bulbs", "status": "built" },
         { "title": "Doors, trapdoors and fence gates", "status": "built" },
