@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::behaviour::{BlockView, Built};
 use orewyn::chunks::provider::{Found, NeighbourRef, OldChunks, Sought, WorldCtx, WorldGenerator};
-use orewyn::chunks::{Chunk, ChunkPos, Preset, Status, StatusPlan, Step};
+use orewyn::chunks::{BlockPos, Chunk, ChunkPos, Preset, Status, StatusPlan, Step};
 
 use super::{LOCAL, VanillaGenerator, spawn, steps};
 use crate::stem::Stem;
@@ -96,14 +96,14 @@ impl WorldGenerator for VanillaGenerator {
         &self,
         world: &WorldCtx,
         sought: Sought<'_>,
-        from: [i32; 3],
+        from: BlockPos,
     ) -> Result<Option<Found>, String> {
         if let Some(other) = self.of(world) {
             return other.find(world, sought, from);
         }
         match sought {
-            Sought::Structure(name) => self.find_structure(world, name, from),
-            Sought::Biome(name) => self.find_biome(world, name, from),
+            Sought::Structure(name) => self.find_structure(world, name, from.into()),
+            Sought::Biome(name) => self.find_biome(world, name, from.into()),
         }
     }
 
@@ -111,41 +111,43 @@ impl WorldGenerator for VanillaGenerator {
         &self,
         world: &WorldCtx,
         structure: &str,
-        from: [i32; 3],
+        from: BlockPos,
         radius: i32,
-    ) -> Result<Option<[i32; 3]>, String> {
+    ) -> Result<Option<BlockPos>, String> {
         if let Some(other) = self.of(world) {
             return other.locate_structure(world, structure, from, radius);
         }
-        self.locate(world, structure, from, radius)
+        Ok(self
+            .locate(world, structure, from.into(), radius)?
+            .map(BlockPos::from))
     }
 
     fn place_area(
         &self,
         world: &WorldCtx,
         structure: &str,
-        at: [i32; 3],
+        at: BlockPos,
     ) -> Result<Option<(ChunkPos, ChunkPos)>, String> {
         if let Some(other) = self.of(world) {
             return other.place_area(world, structure, at);
         }
-        self.area(world, structure, at)
+        self.area(world, structure, at.into())
     }
 
     fn place_structure(
         &self,
         world: &WorldCtx,
         structure: &str,
-        at: [i32; 3],
+        at: BlockPos,
         view: &dyn BlockView,
     ) -> Result<Option<Built>, String> {
         if let Some(other) = self.of(world) {
             return other.place_structure(world, structure, at, view);
         }
-        self.place(world, structure, at, view)
+        self.place(world, structure, at.into(), view)
     }
 
-    fn spawn(&self, world: &WorldCtx) -> Option<(i32, i32, i32)> {
+    fn spawn(&self, world: &WorldCtx) -> Option<BlockPos> {
         if let Some(other) = self.of(world) {
             return other.spawn(world);
         }
@@ -154,7 +156,7 @@ impl WorldGenerator for VanillaGenerator {
         // its generator would stay for the life of the process with nothing to make.
         LOCAL.lock().remove(&self.key(world.seed, world.structures));
         match found {
-            Ok(found) => found,
+            Ok(found) => found.map(|(x, y, z)| BlockPos::new(x, y, z)),
             Err(e) => {
                 tracing::error!(
                     minecraft.world.id = %self.stem.id,

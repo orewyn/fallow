@@ -50,7 +50,7 @@ impl Apiary {
         };
         ctx.tell(
             player,
-            &format!(
+            format!(
                 "hive {}: honey {}, bees {inside}, {stay}",
                 self.asked, hive.honey
             ),

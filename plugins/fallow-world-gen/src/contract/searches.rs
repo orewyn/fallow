@@ -67,7 +67,7 @@ impl Generators {
         } else {
             Sought::Structure(sought)
         };
-        let found = made.find(&world, sought, from)?;
+        let found = made.find(&world, sought, from.into())?;
         Ok(encode_found(found.as_ref()))
     }
 
@@ -83,8 +83,8 @@ impl Generators {
         radius: i32,
     ) -> Result<Vec<u8>, String> {
         let (world, made) = self.asked(about)?;
-        let at = made.locate_structure(&world, structure, from, radius)?;
-        Ok(encode_spawn(at.map(|[x, y, z]| (x, y, z))))
+        let at = made.locate_structure(&world, structure, from.into(), radius)?;
+        Ok(encode_spawn(at))
     }
 
     /// The chunks that a start of `structure` at `at` covers, as `encode_area` writes them.
@@ -98,7 +98,11 @@ impl Generators {
         at: [i32; 3],
     ) -> Result<Vec<u8>, String> {
         let (world, made) = self.asked(about)?;
-        Ok(encode_area(made.place_area(&world, structure, at)?))
+        Ok(encode_area(made.place_area(
+            &world,
+            structure,
+            at.into(),
+        )?))
     }
 
     /// That start over the chunks of `around`, as `encode_built` writes it.
@@ -115,7 +119,7 @@ impl Generators {
         let chunks = decode_chunks(around).map_err(|e| e.to_string())?;
         let (world, made) = self.asked(about)?;
         let around = Snapshot::new(chunks.into_iter().map(Arc::new), &world.dimension);
-        let built = made.place_copied(&world, structure, at, &around)?;
+        let built = made.place_copied(&world, structure, at.into(), &around)?;
         Ok(encode_built(built.as_ref()))
     }
 }

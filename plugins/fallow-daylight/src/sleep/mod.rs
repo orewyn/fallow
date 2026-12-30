@@ -38,7 +38,7 @@ fn say(ctx: &mut Ctx, player: PlayerHandle, key: &str) {
 
 fn say_with(ctx: &mut Ctx, player: PlayerHandle, key: &str, numbers: &[u32]) {
     let numbers = numbers.iter().map(|n| Text::plain(n.to_string()));
-    if let Err(e) = ctx.action_bar(player, &Text::translate(key, numbers)) {
+    if let Err(e) = ctx.action_bar(player, Text::translate(key, numbers)) {
         ctx.warn(format!("could not tell a player: {e}"));
     }
 }

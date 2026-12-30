@@ -89,7 +89,7 @@ impl VanillaGenerator {
         region_blocks(chunk, heights, air, &world, &data)?;
         convert::biomes(chunk, data.biomes(), &self.biomes)?;
         chunk.prime_heightmaps(&self.blocks);
-        chunk.opaque.clear();
+        chunk.opaque.make_mut().clear();
         if let Some(near) = self.saved(local, world.terrain(), pos, None)? {
             saved::structures(chunk, &near)?;
         }
@@ -173,7 +173,7 @@ impl VanillaGenerator {
         saved::block_entities(&mut chunk, data);
         served_heightmaps(&mut chunk, &mut world, pos).ok_or_else(missing)?;
         let data = world.region().chunk(pos).ok_or_else(missing)?;
-        chunk.opaque.clear();
+        chunk.opaque.make_mut().clear();
         if let Some(near) = self.saved(local, world.terrain(), pos, Some(data))? {
             saved::structures(&mut chunk, &near)?;
         }

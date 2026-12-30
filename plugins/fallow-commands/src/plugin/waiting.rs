@@ -68,7 +68,7 @@ impl<J: Job> Waiting<J> {
         };
         match sender {
             // The player can have left since.
-            Some(player) => drop(ctx.tell_styled(player, &said)),
+            Some(player) => drop(ctx.tell(player, &said)),
             None => ctx.info(said.plain_text()),
         }
     }

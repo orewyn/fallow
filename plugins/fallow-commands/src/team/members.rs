@@ -125,9 +125,9 @@ impl TeamStore {
                 continue;
             }
             if sender.player == Some(player) {
-                ctx.tell_styled(player, &text!("-> ").then(line.clone()))?;
+                ctx.tell(player, text!("-> ").then(line.clone()))?;
             } else {
-                ctx.tell_styled(player, &line)?;
+                ctx.tell(player, &line)?;
             }
             heard += 1;
         }

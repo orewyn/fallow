@@ -58,6 +58,6 @@ impl Spots {
             || "no bite".into(),
             |ticks| format!("a bite after {ticks} ticks"),
         );
-        ctx.tell(player, &format!("{water}, {fish}"))
+        ctx.tell(player, format!("{water}, {fish}"))
     }
 }

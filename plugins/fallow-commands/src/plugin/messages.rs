@@ -23,7 +23,7 @@ impl TellRawCommand {
     ) -> Result<(), Error> {
         let message = ctx.parse_text(message)?;
         for &player in who {
-            ctx.tell_styled(player, &message)?;
+            ctx.tell(player, &message)?;
         }
         Ok(())
     }

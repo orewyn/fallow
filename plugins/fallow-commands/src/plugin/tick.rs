@@ -37,7 +37,7 @@ impl TickCommand {
         ctx.info(report.plain_text());
         if let Sprinter::Player(player) = sprinter {
             // The player can have left since.
-            drop(ctx.tell_styled(player, &report));
+            drop(ctx.tell(player, &report));
         }
     }
 

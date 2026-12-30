@@ -5,6 +5,7 @@ use alloc::string::ToString as _;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
+use orewyn::chunks::ChunkPos;
 use orewyn::chunks::structures::{
     ChunkStructures, JigsawPiece, PieceJunction, SavedPiece, StructureStart,
 };
@@ -31,18 +32,25 @@ pub fn chunk_structures(
             let pieces: Option<Vec<SavedPiece>> = s.pieces.iter().map(|p| p.save()).collect();
             Some(StructureStart {
                 id: id(s).clone(),
-                chunk: s.chunk,
+                chunk: ChunkPos {
+                    x: s.chunk.0,
+                    z: s.chunk.1,
+                },
                 pieces: pieces?,
             })
         })
         .collect();
-    let mut references: BTreeMap<&str, Vec<(i32, i32)>> = BTreeMap::new();
+    let mut references: BTreeMap<&str, Vec<ChunkPos>> = BTreeMap::new();
     // Each saved piece is dropped at once: only whether all of them save matters here.
     for start in near
         .iter()
         .filter(|s| !s.pieces.is_empty() && s.pieces.iter().all(|p| p.save().is_some()))
     {
-        references.entry(id(start)).or_default().push(start.chunk);
+        let (x, z) = start.chunk;
+        references
+            .entry(id(start))
+            .or_default()
+            .push(ChunkPos { x, z });
     }
     ChunkStructures {
         starts,
@@ -58,14 +66,14 @@ pub(crate) fn jigsaw(p: &Piece) -> JigsawPiece {
     let ([x0, y0, z0], [x1, y1, z1]) = (p.bbox.min, p.bbox.max);
     JigsawPiece {
         bounding_box: [x0, y0, z0, x1, y1, z1],
-        position: p.position,
+        position: p.position.into(),
         rotation: p.rotation.saved_name(),
         ground_level_delta: p.ground_level_delta,
         junctions: p
             .junctions
             .iter()
             .map(|j| PieceJunction {
-                source: [j.x, j.ground_y, j.z],
+                source: [j.x, j.ground_y, j.z].into(),
                 delta_y: j.delta_y,
                 rigid: j.other_rigid,
             })
