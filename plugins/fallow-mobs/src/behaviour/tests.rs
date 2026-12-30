@@ -111,6 +111,7 @@ fn alone() -> MobSenses<'static> {
         velocity: [0.0; 3],
         leash: None,
         hurt: false,
+        pushed: false,
         variant: None,
         attacked: false,
         curled: false,

@@ -2384,7 +2384,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "orewyn"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -2411,11 +2411,13 @@ dependencies = [
  "orewyn-database",
  "orewyn-datapack",
  "orewyn-edge",
+ "orewyn-host",
  "orewyn-kernel",
  "orewyn-linear",
  "orewyn-model",
  "orewyn-net",
  "orewyn-polar",
+ "orewyn-prepared",
  "orewyn-protocol",
  "orewyn-registry",
  "orewyn-schematic",
@@ -2425,8 +2427,8 @@ dependencies = [
  "orewyn-telemetry",
  "orewyn-testclient",
  "png",
+ "postcard",
  "prometheus",
- "rayon",
  "rcgen",
  "reqwest",
  "rmp-serde",
@@ -2436,6 +2438,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
  "sqlx",
  "tempfile",
  "thiserror",
@@ -2449,7 +2452,6 @@ dependencies = [
  "tracing-opentelemetry",
  "tracing-subscriber",
  "uuid",
- "wasmtime",
  "xxhash-rust",
  "zip",
  "zstd",
@@ -2458,7 +2460,7 @@ dependencies = [
 [[package]]
 name = "orewyn-anvil"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "flate2",
  "orewyn-behaviour",
@@ -2476,7 +2478,7 @@ dependencies = [
 [[package]]
 name = "orewyn-behaviour"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "imbl",
  "md-5",
@@ -2494,7 +2496,7 @@ dependencies = [
 [[package]]
 name = "orewyn-codegen"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "anyhow",
  "serde",
@@ -2505,7 +2507,7 @@ dependencies = [
 [[package]]
 name = "orewyn-config"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "orewyn-model",
  "orewyn-shared",
@@ -2522,7 +2524,7 @@ dependencies = [
 [[package]]
 name = "orewyn-contracts"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "anyhow",
  "orewyn-model",
@@ -2540,7 +2542,7 @@ dependencies = [
 [[package]]
 name = "orewyn-database"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "futures-util",
  "orewyn-config",
@@ -2561,7 +2563,7 @@ dependencies = [
 [[package]]
 name = "orewyn-datapack"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "regex",
  "serde_json",
@@ -2572,7 +2574,7 @@ dependencies = [
 [[package]]
 name = "orewyn-edge"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -2595,9 +2597,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "orewyn-host"
+version = "0.0.1"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
+dependencies = [
+ "opentelemetry",
+ "opentelemetry_sdk",
+ "orewyn-config",
+ "orewyn-contracts",
+ "orewyn-database",
+ "orewyn-datapack",
+ "orewyn-kernel",
+ "orewyn-model",
+ "orewyn-registry",
+ "orewyn-shared",
+ "orewyn-storage",
+ "orewyn-telemetry",
+ "png",
+ "rayon",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "tracing-opentelemetry",
+ "uuid",
+ "wasmtime",
+ "xxhash-rust",
+]
+
+[[package]]
 name = "orewyn-kernel"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "arc-swap",
  "getrandom 0.4.4",
@@ -2624,7 +2655,7 @@ dependencies = [
 [[package]]
 name = "orewyn-linear"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "orewyn-storage",
  "tracing",
@@ -2634,7 +2665,7 @@ dependencies = [
 [[package]]
 name = "orewyn-macros"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2646,7 +2677,7 @@ dependencies = [
 [[package]]
 name = "orewyn-model"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "anyhow",
  "imbl",
@@ -2669,7 +2700,7 @@ dependencies = [
 [[package]]
 name = "orewyn-nbt"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "libm",
  "miniz_oxide 0.9.1",
@@ -2679,7 +2710,7 @@ dependencies = [
 [[package]]
 name = "orewyn-net"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "aes",
  "aws-lc-rs",
@@ -2709,12 +2740,13 @@ dependencies = [
  "tracing",
  "uuid",
  "x25519-dalek",
+ "x509-parser",
 ]
 
 [[package]]
 name = "orewyn-polar"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "orewyn-model",
  "orewyn-shared",
@@ -2722,9 +2754,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "orewyn-prepared"
+version = "0.0.1"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
+dependencies = [
+ "orewyn-storage",
+ "sha2 0.11.3",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "orewyn-protocol"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "anyhow",
  "orewyn-codegen",
@@ -2737,7 +2780,7 @@ dependencies = [
 [[package]]
 name = "orewyn-random"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "md-5",
 ]
@@ -2745,7 +2788,7 @@ dependencies = [
 [[package]]
 name = "orewyn-registry"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "orewyn-model",
  "orewyn-storage",
@@ -2755,7 +2798,7 @@ dependencies = [
 [[package]]
 name = "orewyn-schematic"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "orewyn-anvil",
  "orewyn-model",
@@ -2766,7 +2809,7 @@ dependencies = [
 [[package]]
 name = "orewyn-sdk"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "orewyn",
  "orewyn-macros",
@@ -2779,7 +2822,7 @@ dependencies = [
 [[package]]
 name = "orewyn-shared"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "dlmalloc",
  "libm",
@@ -2793,7 +2836,7 @@ dependencies = [
 [[package]]
 name = "orewyn-slime"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "orewyn-anvil",
  "orewyn-model",
@@ -2804,7 +2847,7 @@ dependencies = [
 [[package]]
 name = "orewyn-storage"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "flate2",
  "libdeflater",
@@ -2821,7 +2864,7 @@ dependencies = [
 [[package]]
 name = "orewyn-telemetry"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "hyper",
  "opentelemetry",
@@ -2834,11 +2877,12 @@ dependencies = [
 [[package]]
 name = "orewyn-testclient"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "aws-lc-rs",
  "base64 0.22.1",
  "num-bigint",
+ "orewyn-model",
  "orewyn-net",
  "orewyn-protocol",
  "orewyn-shared",
@@ -2852,7 +2896,7 @@ dependencies = [
 [[package]]
 name = "orewyn-witgen"
 version = "0.0.1"
-source = "git+https://github.com/orewyn/orewyn#04d93afed77260ff107ab0ebbe27395ebca1af68"
+source = "git+https://github.com/orewyn/orewyn#2411038cae253c234afe61dd073aec529106f079"
 dependencies = [
  "anyhow",
  "wit-bindgen-core",

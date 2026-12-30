@@ -129,7 +129,7 @@ fn a_creeper_walks_up_to_a_player_and_blows_up() {
         .assert(|view| {
             let said = view.messages("alice");
             let seen = view.entities("alice");
-            let blown = killed(&said, "death.attack.explosion", "Creeper");
+            let blown = killed(&said, "death.attack.explosion.player", "Creeper");
             assert!(blown, "{said:?} {seen:?}");
         });
 }

@@ -3,6 +3,7 @@
 
 use crate::math::Float as _;
 use crate::math::java;
+use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::string::ToString as _;
 use alloc::vec::Vec;
@@ -27,7 +28,8 @@ pub(super) fn block_entities(chunk: &mut Chunk, data: &ChunkData) {
             let nbt = nbt::write_unnamed(data);
             (pos, BlockEntity { pos, nbt })
         })
-        .collect();
+        .collect::<BTreeMap<_, _>>()
+        .into();
 }
 
 /// Adds the entities that structures placed to `chunk`: chest minecarts, item frames, armour
@@ -48,7 +50,7 @@ pub(super) fn entities(chunk: &mut Chunk, data: &ChunkData) -> Result<(), String
     };
     list.extend(data.entities().iter().map(|e| Tag::Compound(entity_nbt(e))));
     saved.insert(ENTITIES_KEY.into(), Tag::List(list));
-    chunk.opaque = nbt::write_unnamed(&saved);
+    chunk.opaque = nbt::write_unnamed(&saved).into();
     Ok(())
 }
 
@@ -121,9 +123,9 @@ fn item_frame(block: [i32; 3], facing: u8, item: &str) -> Compound {
     let stack = compound([("id", Tag::String(item.into())), ("count", Tag::Int(1))]);
     let mut nbt = entity(
         "minecraft:item_frame",
-        hanging_middle(block, facing, [1, 1]),
+        <[f64; 3]>::from(hanging_middle(block.into(), facing, [1, 1])),
     );
-    nbt.insert("Rotation".into(), rotation(hanging_rotation(facing)));
+    nbt.insert("Rotation".into(), rotation(hanging_rotation(facing).into()));
     nbt.insert("block_pos".into(), Tag::IntArray(block.to_vec()));
     nbt.insert("Facing".into(), Tag::Byte(facing.cast_signed()));
     nbt.insert("Item".into(), Tag::Compound(stack));

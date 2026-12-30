@@ -28,7 +28,7 @@ pub(in crate::provider) fn structures(
         .references
         .iter()
         .map(|(id, chunks)| {
-            let packed = chunks.iter().map(|&(x, z)| packed(x, z)).collect();
+            let packed = chunks.iter().map(|at| packed(at.x, at.z)).collect();
             (id.clone(), Tag::LongArray(packed))
         })
         .collect();
@@ -58,8 +58,8 @@ fn start_nbt(start: &StructureStart) -> Compound {
         })
         .collect();
     compound([
-        ("ChunkX", Tag::Int(start.chunk.0)),
-        ("ChunkZ", Tag::Int(start.chunk.1)),
+        ("ChunkX", Tag::Int(start.chunk.x)),
+        ("ChunkZ", Tag::Int(start.chunk.z)),
         ("references", Tag::Int(0)),
         ("Children", Tag::List(pieces)),
     ])
@@ -68,7 +68,7 @@ fn start_nbt(start: &StructureStart) -> Compound {
 fn jigsaw_nbt(piece: &JigsawPiece) -> Compound {
     let element = serde_json::from_str(&piece.element).unwrap_or(Value::Null);
     let junctions = piece.junctions.iter().map(junction_nbt).collect();
-    let [x, y, z] = piece.position;
+    let [x, y, z] = <[i32; 3]>::from(piece.position);
     compound([
         ("id", Tag::String("minecraft:jigsaw".into())),
         ("BB", Tag::IntArray(piece.bounding_box.to_vec())),
@@ -96,7 +96,7 @@ fn coded_nbt(piece: &CodedPiece) -> Compound {
 }
 
 fn junction_nbt(junction: &PieceJunction) -> Tag {
-    let [x, ground_y, z] = junction.source;
+    let [x, ground_y, z] = <[i32; 3]>::from(junction.source);
     let projection = if junction.rigid {
         "rigid"
     } else {

@@ -21,7 +21,7 @@ pub fn sender_name(ctx: &mut Ctx, player: Option<PlayerHandle>) -> Result<String
 pub fn tell_everyone(ctx: &mut Ctx, line: &str) -> Result<(), Error> {
     let line = text!("{line}");
     for player in ctx.online_players()? {
-        ctx.tell_styled(player, &line)?;
+        ctx.tell(player, &line)?;
     }
     Ok(())
 }
@@ -34,6 +34,6 @@ pub fn tell_everyone(ctx: &mut Ctx, line: &str) -> Result<(), Error> {
 pub fn whisper(ctx: &mut Ctx, from: &str, to: PlayerHandle, message: &str) -> Result<Text, Error> {
     let name = ctx.player_name(to)?;
     let line = format!("{from} whispers to you: {message}");
-    ctx.tell_styled(to, &text!("{line}"))?;
+    ctx.tell(to, text!("{line}"))?;
     Ok(text!("You whisper to {name}: {message}"))
 }

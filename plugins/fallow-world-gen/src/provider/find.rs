@@ -6,6 +6,7 @@ use alloc::string::String;
 use alloc::string::ToString as _;
 use alloc::vec::Vec;
 
+use orewyn::chunks::BlockPos;
 use orewyn::chunks::provider::{Found, WorldCtx};
 
 use super::VanillaGenerator;
@@ -49,7 +50,7 @@ impl VanillaGenerator {
                 .map_err(|e| format!("{}: {e}", self.stem.id))?;
             Ok(found.map(|(id, at)| Found {
                 id: id.to_owned(),
-                at,
+                at: at.into(),
             }))
         })?
     }
@@ -97,7 +98,7 @@ fn closest(
             if wanted.contains(&*biome) {
                 return Some(Found {
                     id: biome.to_string(),
-                    at: [bx, by, bz],
+                    at: BlockPos::new(bx, by, bz),
                 });
             }
         }

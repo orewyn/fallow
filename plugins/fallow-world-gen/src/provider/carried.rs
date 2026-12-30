@@ -31,6 +31,6 @@ pub(super) fn keep(chunk: &mut Chunk, data: &ChunkData) -> Result<(), String> {
     let mut saved = opaque(chunk)?;
     let bytes = data.carried().into_iter().map(u8::cast_signed).collect();
     saved.insert(KEY.into(), Tag::ByteArray(bytes));
-    chunk.opaque = nbt::write_unnamed(&saved);
+    chunk.opaque = nbt::write_unnamed(&saved).into();
     Ok(())
 }

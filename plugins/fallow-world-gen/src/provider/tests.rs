@@ -5,8 +5,8 @@ use alloc::sync::Arc;
 
 use orewyn::chunks::provider::{WorldCtx, WorldGenerator};
 use orewyn::chunks::{
-    BiomeRegistry, BlockRegistry, Chunk, ChunkPos, Dimension, Formats, HeightmapKind, Status,
-    Strategy,
+    BiomeRegistry, BlockPos, BlockRegistry, Chunk, ChunkPos, Dimension, Formats, HeightmapKind,
+    Status, Strategy,
 };
 
 use super::{Served, VanillaGenerator};
@@ -130,7 +130,7 @@ fn name_at(c: &Chunk, blocks: &BlockRegistry, x: i32, y: i32, z: i32) -> String 
 fn the_spawn_stands_on_dry_ground() {
     let (g, blocks, _) = setup();
     let world = world(1, true);
-    let (x, y, z) = g.spawn(&world).expect("a spawn");
+    let BlockPos { x, y, z } = g.spawn(&world).expect("a spawn");
     let chunk = serve_one(&g, &world, (x >> 4, z >> 4));
     assert_eq!(name_at(&chunk, &blocks, x, y, z), "minecraft:air");
     assert_ne!(name_at(&chunk, &blocks, x, y - 1, z), "minecraft:air");
@@ -163,7 +163,7 @@ fn a_nether_chunk_has_bedrock_twice_a_lava_sea_and_a_spawn_under_the_roof() {
         }
     }
     assert!(lava, "the sea below y 32");
-    let (x, y, z) = g.spawn(&world).expect("a spawn");
+    let BlockPos { x, y, z } = g.spawn(&world).expect("a spawn");
     assert!(y < 127, "under the roof, not on it");
     let chunk = generate(x >> 4, z >> 4);
     assert_eq!(name_at(&chunk, &blocks, x, y, z), "minecraft:air");

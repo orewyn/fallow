@@ -179,7 +179,7 @@ impl Sleep {
             self.anchor_sound(ctx, player, block, "set_spawn")?;
         }
         // In the chat, as vanilla says it, and not above the hotbar.
-        ctx.tell_styled(player, &Text::translate("block.minecraft.set_spawn", []))
+        ctx.tell(player, Text::translate("block.minecraft.set_spawn", []))
     }
 
     /// The sound `block.respawn_anchor.<what>` for the players of the clicker's world.

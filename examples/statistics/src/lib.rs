@@ -63,6 +63,6 @@ impl Parkour {
             return ctx.tell(player, "No such kind.");
         };
         let value = ctx.statistic(player, kind, name)?;
-        ctx.tell(player, &format!("{} {name} {value}", kind.name()))
+        ctx.tell(player, format!("{} {name} {value}", kind.name()))
     }
 }
