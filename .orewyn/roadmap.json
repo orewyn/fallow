@@ -110,7 +110,7 @@
         { "title": "Anvils and grindstones", "status": "built" },
         { "title": "Smithing tables", "status": "built" },
         { "title": "Looms and cartography tables", "status": "built" },
-        { "title": "Beacons and conduits", "status": "open" },
+        { "title": "Beacons and conduits", "status": "built" },
         { "title": "The recipe book", "status": "open" }
       ]
     },
