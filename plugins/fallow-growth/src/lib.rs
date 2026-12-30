@@ -17,5 +17,7 @@ mod plugin;
 
 mod growth;
 mod rules;
+mod struck;
 
 pub use growth::Growth;
+pub use struck::struck;
