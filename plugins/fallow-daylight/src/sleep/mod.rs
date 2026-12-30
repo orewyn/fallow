@@ -1,5 +1,6 @@
 //! Beds, respawn anchors and the night that is skipped, as Orewyn runs them.
 
+mod anchor;
 mod beds;
 mod monsters;
 mod night;
