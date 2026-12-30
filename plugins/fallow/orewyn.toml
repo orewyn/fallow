@@ -2449,6 +2449,9 @@ memory-mib = 512
 # The first call reads the vanilla data.
 hard-deadline-ms = 1000
 
+# A block that a player places takes its state from its surroundings.
+[plugin.events."orewyn:player/place-block"]
+
 # Circuits: every block that reacts to a signal (README.md says what stays in Orewyn).
 [plugin.blocks]
 "minecraft:acacia_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
