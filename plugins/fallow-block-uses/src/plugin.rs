@@ -1,6 +1,6 @@
 //! The plugin `fallow:block-uses`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{BlockUse, Level};
+use orewyn::blocks::{BlockUse, ItemCost, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -20,13 +20,16 @@ impl BlockUses {
         at: BlockPos,
         used: BlockUse,
         item: &str,
-    ) -> bool {
-        self.rules
-            .use_block(ctx, level.world(), at, &used, item)
-            .unwrap_or_else(|e| {
-                ctx.warn(format!("could not use a block: {e}"));
-                false
-            })
+    ) -> Option<ItemCost> {
+        let took = {
+            self.rules
+                .use_block(ctx, level.world(), at, &used, item)
+                .unwrap_or_else(|e| {
+                    ctx.warn(format!("could not use a block: {e}"));
+                    false
+                })
+        };
+        took.then_some(ItemCost::Keep)
     }
 
     #[orewyn::on("orewyn:player/dig")]

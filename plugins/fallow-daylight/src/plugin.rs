@@ -1,6 +1,6 @@
 //! The plugin `fallow:daylight`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{DispenseCost, Level};
+use orewyn::blocks::{ItemCost, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -50,10 +50,14 @@ impl Daylight {
         at: BlockPos,
         used: orewyn::blocks::BlockUse,
         item: &str,
-    ) -> bool {
-        let player = used.player;
-        // Only on request, as the day: else Orewyn's beds answer the click.
-        ctx.setting_as("sleep") == Some(true) && self.sleep.use_block(ctx, level, at, player, item)
+    ) -> Option<ItemCost> {
+        let took = {
+            let player = used.player;
+            // Only on request, as the day: else Orewyn's beds answer the click.
+            ctx.setting_as("sleep") == Some(true)
+                && self.sleep.use_block(ctx, level, at, player, item)
+        };
+        took.then_some(ItemCost::Keep)
     }
 
     #[orewyn::dispensed]
@@ -65,7 +69,7 @@ impl Daylight {
         at: BlockPos,
         _facing: u8,
         item: &str,
-    ) -> Option<DispenseCost> {
+    ) -> Option<ItemCost> {
         // Only with the plugin's beds and anchors: else Orewyn's own rule runs.
         if ctx.setting_as("sleep") != Some(true) {
             return None;

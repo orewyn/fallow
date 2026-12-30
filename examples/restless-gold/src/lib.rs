@@ -5,7 +5,7 @@
 
 extern crate alloc;
 
-use orewyn::blocks::{BlockUse, Level};
+use orewyn::blocks::{BlockUse, ItemCost, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the example.
@@ -24,10 +24,13 @@ impl RestlessGold {
         at: BlockPos,
         _used: BlockUse,
         _item: &str,
-    ) -> bool {
-        fallow_block_uses::jump(ctx, level.world(), at).unwrap_or_else(|e| {
-            ctx.warn(format!("could not move the gold: {e}"));
-            false
-        })
+    ) -> Option<ItemCost> {
+        let took = {
+            fallow_block_uses::jump(ctx, level.world(), at).unwrap_or_else(|e| {
+                ctx.warn(format!("could not move the gold: {e}"));
+                false
+            })
+        };
+        took.then_some(ItemCost::Keep)
     }
 }
