@@ -45,10 +45,26 @@ pub(super) fn brewing() -> Result<Brewing, Error> {
     Ok(brewing)
 }
 
+/// The cooking and smithing tables, read the first time a furnace or a smithing table asks
+/// for them: reading every recipe file takes most of what a start would.
+#[derive(Default)]
+pub(super) struct Recipes(Option<(Smelting, Smithing)>);
+
+impl Recipes {
+    /// The tables. Data that does not read is said once, and leaves them empty.
+    pub(super) fn get(&mut self, ctx: &mut Ctx) -> &mut (Smelting, Smithing) {
+        self.0.get_or_insert_with(|| {
+            recipes(ctx).unwrap_or_else(|why| {
+                ctx.warn(why.message());
+                Default::default()
+            })
+        })
+    }
+}
+
 /// Every cooking and smithing recipe of the data, the item tags that they name, as the data
-/// packs merged them, and the component types. It reads each recipe file once for both, as
-/// the start of the plugin has a deadline.
-pub(super) fn recipes(ctx: &mut Ctx) -> Result<(Smelting, Smithing), Error> {
+/// packs merged them, and the component types. It reads each recipe file once for both.
+fn recipes(ctx: &mut Ctx) -> Result<(Smelting, Smithing), Error> {
     let mut smelting = Smelting::default();
     let mut smithing = Smithing::default();
     each_recipe(|name, file| {

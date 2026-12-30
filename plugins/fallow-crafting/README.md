@@ -31,7 +31,7 @@ A player gets what Orewyn gives in a station that no plugin claims, but for thes
 
 ## Run the plugin
 
-The plugin reads the vanilla data when it starts, so it needs raised limits. With the instance's limits it can trap at the start.
+The plugin reads the brewing recipes and the enchantments when it starts. It reads every other recipe file once, the first time a furnace or a smithing table needs one. Both reads need raised limits: with the instance's limits a call can trap.
 
 ```toml
 [plugins."fallow:crafting"]

@@ -3,7 +3,7 @@
 //! enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and
 //! conduits, and it turns on vanilla's grid and stonecutter recipes.
 
-use fallow_crafting::{Brewing, Enchanting, Furnace, Smelting, Smithing};
+use fallow_crafting::{Brewing, Enchanting, Furnace};
 use orewyn::blocks::{
     Beacon, Brewed, Charted, EnchantOffer, Forged, Forging, Gift, Ground, Level, Nearby, Smelted,
 };
@@ -20,9 +20,8 @@ const BREW_TICKS: u16 = 400;
 #[derive(Default)]
 pub(crate) struct Crafting {
     brewing: Brewing,
-    smelting: Smelting,
+    recipes: load::Recipes,
     enchanting: Enchanting,
-    smithing: Smithing,
 }
 
 #[orewyn::handlers(id = "fallow:crafting")]
@@ -30,7 +29,6 @@ impl Crafting {
     #[orewyn::start]
     fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
         self.brewing = load::brewing()?;
-        (self.smelting, self.smithing) = load::recipes(ctx)?;
         self.enchanting = load::enchantments(ctx)?;
         Ok(())
     }
@@ -80,7 +78,10 @@ impl Crafting {
             ctx.warn(why.message());
             None
         });
-        added.or_else(|| self.smelting.smelted(furnace, input.id()))
+        added.or_else(|| {
+            let (smelting, _) = self.recipes.get(ctx);
+            smelting.smelted(furnace, input.id())
+        })
     }
 
     #[orewyn::smith]
@@ -91,10 +92,11 @@ impl Crafting {
         _: BlockPos,
         items: &[Option<Item>; 3],
     ) -> Option<Item> {
+        let (_, smithing) = self.recipes.get(ctx);
         if let [_, _, Some(addition)] = items {
-            load::learn_material(ctx, &mut self.smithing, addition.id());
+            load::learn_material(ctx, smithing, addition.id());
         }
-        self.smithing.smith(items)
+        smithing.smith(items)
     }
 
     #[orewyn::forge]
