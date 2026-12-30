@@ -6,6 +6,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::StatusEffect;
 use orewyn::chunks::mobs::{MobAction, MobAttack, MobHit, MobLooks, MobSenses, MobTarget};
@@ -126,14 +127,14 @@ impl Puff {
 /// The players within `players` of its box, and the mobs within `mobs` that are no water
 /// animals.
 fn near(senses: &MobSenses<'_>, players: [f64; 2], mobs: [f64; 2]) -> Vec<u128> {
-    let within = |feet: [f64; 3], [side, up]: [f64; 2]| {
+    let within = |feet: Vec3, [side, up]: [f64; 2]| {
         let [width, height, _] = senses.size.map(f64::from);
         let reach = width / 2.0 + side + HALF_WIDTH;
-        let [x, y, z] = senses.feet;
-        (feet[0] - x).abs() <= reach
-            && (feet[2] - z).abs() <= reach
-            && feet[1] <= y + height + up
-            && feet[1] + HEIGHT >= y - up
+        let Vec3 { x, y, z } = senses.feet;
+        (feet.x - x).abs() <= reach
+            && (feet.z - z).abs() <= reach
+            && feet.y <= y + height + up
+            && feet.y + HEIGHT >= y - up
     };
     let people = senses.players.iter().filter(|p| !p.harmless);
     let others = senses.near.iter();

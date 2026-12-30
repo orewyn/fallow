@@ -4,7 +4,7 @@ use alloc::boxed::Box;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobMind, MobRules, MobType};
+use orewyn::chunks::mobs::{MobHealth, MobMind, MobRules, MobType};
 
 use crate::animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
@@ -21,6 +21,14 @@ use crate::rules::{self, SHEARED};
 
 mod list;
 mod shapes;
+
+/// The health of a type that is no stronger when tamed.
+const fn health(most: f32) -> MobHealth {
+    MobHealth {
+        wild: most,
+        tamed: most,
+    }
+}
 
 /// The item that saddles a mount, and what a mount of no values of its own moves and jumps at.
 const SADDLE: &str = "minecraft:saddle";
@@ -132,7 +140,7 @@ impl Kind {
         if let Self::Cube { .. } = self {
             return MobType {
                 kind,
-                health: Some((CUBE_HEALTH, CUBE_HEALTH)),
+                health: Some(health(CUBE_HEALTH)),
                 bite: Some(CUBE_DAMAGE),
                 monster: Some(CUBE),
                 ..MobType::default()
@@ -151,7 +159,7 @@ impl Kind {
             };
             return MobType {
                 kind,
-                health: Some((health, health)),
+                health: Some(self::health(health)),
                 leashes: matches!(self, Self::Carries),
                 clicks: match self {
                     Self::Carries => GOLEM_CLICKS.map(ToString::to_string).to_vec(),
@@ -163,7 +171,7 @@ impl Kind {
         if let Some(hostile) = animal.hostile {
             return MobType {
                 kind,
-                health: animal.health.map(|health| (health, health)),
+                health: animal.health.map(health),
                 bite: animal.fights.map(|f| f.damage),
                 monster: Some(hostile.monster),
                 swells: hostile.swells.is_some(),
@@ -183,7 +191,10 @@ impl Kind {
         MobType {
             kind,
             eats: foods.items(animal.feeds),
-            health: animal.health.map(|wild| (wild, tamed(wild))),
+            health: animal.health.map(|wild| MobHealth {
+                wild,
+                tamed: tamed(wild),
+            }),
             bite: animal.fights.map(|f| f.damage),
             rules: rules::of(animal, name, foods),
             leashes: true,
@@ -216,7 +227,7 @@ pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
         // A villager has no mind, but it can be hurt, which angers the iron golems.
         .chain(core::iter::once(MobType {
             kind: "villager".to_string(),
-            health: Some((VILLAGER_HEALTH, VILLAGER_HEALTH)),
+            health: Some(health(VILLAGER_HEALTH)),
             ..MobType::default()
         }))
         .collect()

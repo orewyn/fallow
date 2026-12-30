@@ -1,6 +1,7 @@
 //! The call of a hurt mob to its kind, as vanilla does. A mind sees one mob only, so this
 //! reads the whole batch before the minds choose.
 
+use super::body::within_box;
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobBatch, MobSense};
@@ -16,14 +17,11 @@ const GUARD_CALL: [f64; 2] = [20.0, 10.0];
 /// Whether `other` comes when `victim` calls: a calm one of its kind near it, and for a tamed
 /// victim one of the same owner.
 fn comes(victim: &MobSense, other: &MobSense, [side, height]: [f64; 2]) -> bool {
-    let far = |i: usize| (other.feet[i] - victim.feet[i]).abs();
     other.number != victim.number
         && other.kind == victim.kind
         && other.target.is_none()
         && other.hurt_by.is_none()
-        && far(0) <= side
-        && far(1) <= height
-        && far(2) <= side
+        && within_box(other.feet - victim.feet, side, height)
         && victim.owner.is_none_or(|owner| other.owner == Some(owner))
 }
 

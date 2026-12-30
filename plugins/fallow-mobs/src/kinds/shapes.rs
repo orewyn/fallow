@@ -4,7 +4,7 @@ use alloc::string::{String, ToString};
 
 use orewyn::chunks::mobs::{MobRules, MobType, Mount};
 
-use super::{MOUNT_PACE, SADDLE};
+use super::{MOUNT_PACE, SADDLE, health};
 use crate::behaviour::{Amphibian, Sentry, Steed};
 use crate::rules::{self, BREEDING};
 
@@ -13,7 +13,7 @@ pub(super) fn swimmer(amphibian: Amphibian, kind: String) -> MobType {
     MobType {
         kind,
         eats: amphibian.food.iter().map(ToString::to_string).collect(),
-        health: Some((amphibian.health, amphibian.health)),
+        health: Some(health(amphibian.health)),
         bite: Some(amphibian.damage),
         rules: MobRules {
             breeding: Some(BREEDING),
@@ -31,7 +31,7 @@ pub(super) fn mount_type(of: &Steed, name: &str) -> MobType {
     MobType {
         kind: name.to_string(),
         eats: strings(of.animal.feeds),
-        health: of.animal.health.map(|most| (most, most)),
+        health: of.animal.health.map(health),
         rules: MobRules {
             breeding: (!of.crosses.is_empty()).then_some(BREEDING),
             // A foal has no owner until a rider tames it.
@@ -56,7 +56,7 @@ pub(super) fn mount_type(of: &Steed, name: &str) -> MobType {
 /// What a mob provider answers for the type `name` of a mob that watches over a place.
 pub(super) fn watcher(sentry: &Sentry, name: &str) -> MobType {
     MobType {
-        health: sentry.body.health.map(|health| (health, health)),
+        health: sentry.body.health.map(health),
         rules: MobRules {
             shearing: rules::shearing(name),
             ..MobRules::default()

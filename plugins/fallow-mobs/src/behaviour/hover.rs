@@ -6,6 +6,7 @@
 //! Upgrade path: hives (Fallow#276).
 
 use alloc::vec::Vec;
+use orewyn::chunks::BlockPos;
 
 use super::block_of;
 use orewyn::chunks::mobs::MobWorld;
@@ -39,11 +40,11 @@ impl Goal<Body> for Hover {
     }
 
     fn start(&mut self, body: &mut Body) {
-        let [x, y, z] = block_of(body.feet);
+        let BlockPos { x, y, z } = block_of(body.feet);
         let targets = (0..TRIES)
             .map(|_| {
                 let mut near = |r: i32| body.random.next_between(-r, r);
-                let at = [x + near(SIDE), y, z + near(SIDE)];
+                let at = BlockPos::new(x + near(SIDE), y, z + near(SIDE));
                 (at, body.random.next_between(1, HEIGHT))
             })
             .collect::<Vec<_>>();
@@ -57,20 +58,25 @@ impl Goal<Body> for Hover {
 }
 
 /// The place in the air that the first good one of `targets` stands for.
-pub(super) fn spot(world: &dyn MobWorld, targets: &[([i32; 3], i32)]) -> Option<[i32; 3]> {
-    let air = |x, y, z| !world.solid([x, y, z]) && !world.water([x, y, z]);
-    let above_ground = targets.iter().find_map(|&([x, y, z], height)| {
+pub(super) fn spot(world: &dyn MobWorld, targets: &[(BlockPos, i32)]) -> Option<BlockPos> {
+    let air = |x, y, z| {
+        let at = BlockPos::new(x, y, z);
+        !world.solid(at) && !world.water(at)
+    };
+    let above_ground = targets.iter().find_map(|&(BlockPos { x, y, z }, height)| {
         let ground = (y - DEPTH..y + DEPTH)
             .rev()
-            .find(|&at| world.solid([x, at, z]) && air(x, at + 1, z))?;
+            .find(|&at| world.solid(BlockPos::new(x, at, z)) && air(x, at + 1, z))?;
         // Up from the first air, and short of a ceiling.
         let free = ground + 1;
         let above = (free + 1..=free + height).take_while(|&at| air(x, at, z));
-        Some([x, above.last().unwrap_or(free), z])
+        Some(BlockPos::new(x, above.last().unwrap_or(free), z))
     });
     // High up with no ground in reach, it comes down a little.
     above_ground.or_else(|| {
-        let below = targets.iter().map(|&([x, y, z], _)| [x, y - 2, z]);
-        below.into_iter().find(|&[x, y, z]| air(x, y, z))
+        let mut below = targets
+            .iter()
+            .map(|&(at, _)| BlockPos { y: at.y - 2, ..at });
+        below.find(|&BlockPos { x, y, z }| air(x, y, z))
     })
 }

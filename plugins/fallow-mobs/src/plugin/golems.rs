@@ -109,10 +109,8 @@ impl Golems {
             .into_iter()
             .filter_map(|(player, villager)| {
                 let at = feet(ctx, player)?;
-                let same = |p: &[f64; 3]| {
-                    (p[0] - at.x).abs() < 1.0
-                        && (p[1] - at.y).abs() < 1.0
-                        && (p[2] - at.z).abs() < 1.0
+                let same = |p: &Vec3| {
+                    (p.x - at.x).abs() < 1.0 && (p.y - at.y).abs() < 1.0 && (p.z - at.z).abs() < 1.0
                 };
                 let found = batch.players.iter().find(|p| same(&p.feet))?;
                 Some((found.id, villager))
@@ -128,9 +126,9 @@ impl Golems {
                 continue;
             }
             let near = |at: Vec3| {
-                (mob.feet[0] - at.x).abs() <= VILLAGE[0]
-                    && (mob.feet[2] - at.z).abs() <= VILLAGE[0]
-                    && (mob.feet[1] - at.y).abs() <= VILLAGE[1]
+                (mob.feet.x - at.x).abs() <= VILLAGE[0]
+                    && (mob.feet.z - at.z).abs() <= VILLAGE[0]
+                    && (mob.feet.y - at.y).abs() <= VILLAGE[1]
             };
             if let Some(&(by, _)) = offenders.iter().find(|&&(_, at)| near(at)) {
                 mob.hurt_by = Some(by);
@@ -182,7 +180,7 @@ impl Golems {
             let Some(at) = at else {
                 continue;
             };
-            let [dx, dz] = [at[0] - golem.feet[0], at[2] - golem.feet[2]];
+            let [dx, dz] = [at.x - golem.feet.x, at.z - golem.feet.z];
             let long = dx.abs().max(dz.abs()).max(0.001);
             let away = Vec3::new(0.4 * dx / long, 0.5, 0.4 * dz / long);
             let done = ctx.push_any(Uuid(*target), away);

@@ -5,6 +5,7 @@
 //! sight of players as mobs' senses.
 
 use alloc::vec::Vec;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use super::block_of;
 use orewyn::mobs::goals::{Flag, Flags, Goal};
@@ -37,7 +38,7 @@ pub(super) struct Flee {
     range: f64,
     /// The speed modifiers with a player farther than [`CLOSE`] and nearer.
     speeds: [f32; 2],
-    from: [f64; 3],
+    from: Vec3,
     /// What it runs from.
     source: Source,
 }
@@ -47,7 +48,7 @@ impl Flee {
         Self {
             range,
             speeds,
-            from: [0.0; 3],
+            from: Vec3::new(0.0, 0.0, 0.0),
             source: Source::Players,
         }
     }
@@ -74,12 +75,12 @@ impl Goal<Body> for Flee {
     }
 
     fn can_use(&mut self, body: &mut Body) -> bool {
-        let y = body.feet[1];
-        let level = |at: [f64; 3]| (at[1] - y).abs() <= HEIGHT;
+        let y = body.feet.y;
+        let level = |at: Vec3| (at.y - y).abs() <= HEIGHT;
         let near = match self.source {
             Source::Danger => body.woods.danger,
             Source::Shunned => {
-                let close = |at: [f64; 3]| body.distance_sq(at) <= self.range * self.range;
+                let close = |at: Vec3| body.distance_sq(at) <= self.range * self.range;
                 let shunned = body.feared.iter().copied();
                 let shunned = shunned.filter(|&at| close(at) && level(at));
                 shunned.min_by(|&a, &b| body.distance_sq(a).total_cmp(&body.distance_sq(b)))
@@ -97,10 +98,11 @@ impl Goal<Body> for Flee {
 
     fn start(&mut self, body: &mut Body) {
         let from = block_of(self.from);
-        let far =
-            |[a, _, c]: [i32; 3]| i64::from(a - from[0]).pow(2) + i64::from(c - from[2]).pow(2);
+        let far = |BlockPos { x: a, z: c, .. }: BlockPos| {
+            i64::from(a - from.x).pow(2) + i64::from(c - from.z).pow(2)
+        };
         let here = far(block_of(body.feet));
-        let targets: Vec<[i32; 3]> = (0..TRIES * 3)
+        let targets: Vec<BlockPos> = (0..TRIES * 3)
             .map(|_| body.block_near(RADIUS))
             .filter(|&t| far(t) > here)
             .take(TRIES)

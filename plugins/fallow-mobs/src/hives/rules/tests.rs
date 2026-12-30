@@ -33,7 +33,7 @@ fn a_hive_is_read_from_its_state_and_takes_honey() {
     let full = "minecraft:bee_nest[facing=west,honey_level=5]";
     assert_eq!(told, Some(("west", 3, full.into())));
     assert_eq!(Hive::parse("minecraft:chest[facing=west]"), None);
-    assert_eq!(door([1, 2, 3], "west"), [0, 2, 3]);
+    assert_eq!(door([1, 2, 3].into(), "west"), [0, 2, 3].into());
 }
 
 #[test]

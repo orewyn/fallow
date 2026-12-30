@@ -71,9 +71,9 @@ pub(super) fn killed(ctx: &mut Ctx, axolotls: &mut Axolotls, event: &EntityDeath
     };
     let close = |at: Vec3| {
         near.iter().any(|a| {
-            (at.x - a[0]).abs() <= HELPS
-                && (at.y - a[1]).abs() <= HELPS
-                && (at.z - a[2]).abs() <= HELPS
+            (at.x - a.x).abs() <= HELPS
+                && (at.y - a.y).abs() <= HELPS
+                && (at.z - a.z).abs() <= HELPS
         })
     };
     if !feet(ctx, player).is_some_and(close) {

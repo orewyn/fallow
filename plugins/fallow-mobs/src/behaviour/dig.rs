@@ -7,6 +7,7 @@
 //! are saved with it.
 
 use alloc::collections::VecDeque;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 
@@ -41,9 +42,9 @@ pub(super) struct Dig {
     ticks: u32,
     rest: u32,
     /// The place that it goes for, and whether it dug there.
-    place: [i32; 3],
+    place: BlockPos,
     dug: bool,
-    explored: VecDeque<[i32; 3]>,
+    explored: VecDeque<BlockPos>,
 }
 
 fn able(body: &Body) -> bool {
@@ -51,15 +52,15 @@ fn able(body: &Body) -> bool {
 }
 
 /// The feet of a mob that stands on the block `[x, y, z]`.
-fn on_top([x, y, z]: [i32; 3]) -> [f64; 3] {
-    [f64::from(x) + 0.5, f64::from(y) + 1.0, f64::from(z) + 0.5]
+fn on_top(BlockPos { x, y, z }: BlockPos) -> Vec3 {
+    [f64::from(x) + 0.5, f64::from(y) + 1.0, f64::from(z) + 0.5].into()
 }
 
 impl Dig {
     fn there(&self, body: &Body) -> bool {
         let at = on_top(self.place);
-        let [x, y, z] = [0, 1, 2].map(|i| (body.feet[i] - at[i]).abs());
-        x <= NEAR && y <= 1.0 && z <= NEAR
+        let off = body.feet - at;
+        off.x.abs() <= NEAR && off.y.abs() <= 1.0 && off.z.abs() <= NEAR
     }
 
     fn next(&mut self, step: Step) {

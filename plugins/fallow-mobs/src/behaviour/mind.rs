@@ -84,7 +84,7 @@ impl Mind {
         self.body.feet = senses.feet;
         self.body.grazeable = self.grazes && world.grazeable(block_of(senses.feet));
         self.body.graze = None;
-        self.body.eye_y = senses.feet[1] + f64::from(senses.size[2]);
+        self.body.eye_y = senses.feet.y + f64::from(senses.size[2]);
         self.body.walking = self.path.is_some();
         self.body.see(senses.feet, senses.players);
         (self.body.baby, self.body.in_love) = (senses.baby, senses.in_love);

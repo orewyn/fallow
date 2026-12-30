@@ -3,6 +3,7 @@
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use orewyn::chunks::mobs::{MobAnswer, MobBatch, MobForage, MobSense, MobSurroundings};
 use orewyn::chunks::ticks::TickRandom;
@@ -30,7 +31,7 @@ fn animal(mob: &MobSense) -> Option<Animal> {
 pub fn scent(
     batch: &mut MobBatch,
     calls: u64,
-    mut diggable: impl FnMut(&[[i32; 3]]) -> Option<[i32; 3]>,
+    mut diggable: impl FnMut(&[BlockPos]) -> Option<BlockPos>,
 ) {
     for mob in &mut batch.mobs {
         let looks = (calls + mob.number).is_multiple_of(EVERY);
@@ -38,11 +39,11 @@ pub fn scent(
             continue;
         }
         let mut random = TickRandom::new(&[mob.seed, calls]);
-        let [x, y, z] = <[i32; 3]>::from(orewyn::mobs::block_of(mob.feet));
-        let places: Vec<[i32; 3]> = (0..PLACES)
+        let BlockPos { x, y, z } = orewyn::mobs::block_of(mob.feet);
+        let places: Vec<BlockPos> = (0..PLACES)
             .map(|_| {
                 let mut near = |r: i32| random.next_between(-r, r);
-                [x + near(SIDE), y - 1 + near(HEIGHT), z + near(SIDE)]
+                BlockPos::new(x + near(SIDE), y - 1 + near(HEIGHT), z + near(SIDE))
             })
             .collect();
         mob.forage = Some(MobForage {
@@ -59,7 +60,7 @@ pub fn scent(
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Egg {
     /// The feet of the parent.
-    pub at: [f64; 3],
+    pub at: Vec3,
     /// The item, as `namespace:name`.
     pub item: &'static str,
 }

@@ -111,7 +111,7 @@ fn courts(kind: &str) -> Vec<MobAction> {
     let near = vec![MobNear {
         id: 2,
         kind: kind.into(),
-        feet: [1.5, 63.0, 0.5],
+        feet: [1.5, 63.0, 0.5].into(),
         in_love: true,
     }];
     let mut mind = SteedMind::new(&HORSE, 4);

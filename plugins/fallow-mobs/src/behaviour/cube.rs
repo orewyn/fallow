@@ -5,6 +5,7 @@
 //! `ponytail:` it jumps no higher in lava. Upgrade path: lava in the senses of a mind.
 
 use super::block_of;
+use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::{MobAction, MobAttack, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
@@ -44,13 +45,13 @@ pub struct CubeMind {
 
 /// Whether a mob of the `size` whose feet are at `feet` touches a player whose feet are at
 /// `at`.
-fn touches(feet: [f64; 3], size: [f32; 3], at: [f64; 3]) -> bool {
+fn touches(feet: Vec3, size: [f32; 3], at: Vec3) -> bool {
     let [width, height, _] = size.map(f64::from);
     let near = width / 2.0 + REACH + PLAYER[0];
-    (at[0] - feet[0]).abs() < near
-        && (at[2] - feet[2]).abs() < near
-        && at[1] < feet[1] + height
-        && feet[1] < at[1] + PLAYER[1]
+    (at.x - feet.x).abs() < near
+        && (at.z - feet.z).abs() < near
+        && at.y < feet.y + height
+        && feet.y < at.y + PLAYER[1]
 }
 
 impl CubeMind {
@@ -68,11 +69,11 @@ impl CubeMind {
     }
 
     /// Where it faces: at `target`, else the way that it wandered off.
-    fn face(&mut self, feet: [f64; 3], target: Option<[f64; 3]>) -> f32 {
+    fn face(&mut self, feet: Vec3, target: Option<Vec3>) -> f32 {
         self.turns_in = self.turns_in.saturating_sub(1);
         if let Some(at) = target {
             #[expect(clippy::cast_possible_truncation, reason = "an angle in degrees")]
-            let yaw = libm::atan2(at[2] - feet[2], at[0] - feet[0]).to_degrees() as f32;
+            let yaw = libm::atan2(at.z - feet.z, at.x - feet.x).to_degrees() as f32;
             self.way = yaw - 90.0;
         } else if self.turns_in == 0 {
             self.turns_in = TURN + self.random.next_below(TURN_SPREAD);
@@ -101,9 +102,7 @@ impl MobMind for CubeMind {
     fn tick(&mut self, senses: MobSenses<'_>, world: &mut dyn MobWorld) -> MobAction {
         let feet = senses.feet;
         let aim = self.hunt.tick(&senses);
-        let target = senses
-            .target
-            .filter(|at| (at[1] - feet[1]).abs() <= SIGHT_Y);
+        let target = senses.target.filter(|at| (at.y - feet.y).abs() <= SIGHT_Y);
         let yaw = self.face(feet, target);
         let size = libm::roundf(senses.size[0] / SMALLEST);
         let speed = 0.2 + 0.1 * size;

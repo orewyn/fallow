@@ -3,6 +3,7 @@
 use alloc::borrow::ToOwned;
 use alloc::vec;
 use alloc::vec::Vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::mobs::{MobBatch, MobPlayer, MobSense, MobSenses, MobTarget};
 use orewyn::chunks::ticks::TickRandom;
@@ -12,7 +13,7 @@ use super::super::pack::call_packs;
 use super::{alone, holding};
 
 /// The ticks for which `grudge` goes for the player 1 after one hit.
-fn lasts(players: &[MobPlayer], owner: Option<[f64; 3]>, seed: u64) -> usize {
+fn lasts(players: &[MobPlayer], owner: Option<Vec3>, seed: u64) -> usize {
     let mut grudge = Grudge::default();
     let mut random = TickRandom::new(&[seed]);
     let senses = |hurt_by| MobSenses {
@@ -54,7 +55,7 @@ fn wolf(number: u64, x: f64) -> MobSense {
     MobSense {
         number,
         kind: "wolf".to_owned(),
-        feet: [x, 63.0, 0.5],
+        feet: [x, 63.0, 0.5].into(),
         ..MobSense::default()
     }
 }
@@ -83,7 +84,7 @@ fn a_hurt_wolf_calls_the_calm_wolves_near_it() {
 
 #[test]
 fn a_tamed_wolf_calls_only_those_of_its_owner() {
-    let owner = Some([9.5, 63.0, 0.5]);
+    let owner = Some(Vec3::new(9.5, 63.0, 0.5));
     let tamed = |number, owner| MobSense {
         owner,
         ..wolf(number, 0.5)

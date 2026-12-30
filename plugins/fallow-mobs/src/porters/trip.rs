@@ -56,13 +56,13 @@ impl Act {
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Trip {
     Rest { until: u64 },
-    Go { at: [i32; 3], until: u64 },
-    Open { at: [i32; 3], since: u64, act: Act },
+    Go { at: BlockPos, until: u64 },
+    Open { at: BlockPos, since: u64, act: Act },
 }
 
 /// The bottom centre of a block.
-pub(super) fn centre([x, y, z]: [i32; 3]) -> [f64; 3] {
-    [f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5]
+pub(super) fn centre(BlockPos { x, y, z }: BlockPos) -> Vec3 {
+    [f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5].into()
 }
 
 /// Where the errand of `golem` leads it, after it has done what is due in this tick.
@@ -72,7 +72,7 @@ pub(super) fn step(
     world: WorldHandle,
     now: u64,
     mob: &MobSense,
-) -> Result<Option<[f64; 3]>, Error> {
+) -> Result<Option<Vec3>, Error> {
     let want = match mob.held {
         Some(_) => Want::Store,
         None => Want::Source,
@@ -115,7 +115,7 @@ fn choose(
     mob: &MobSense,
     want: Want,
 ) -> Result<(), Error> {
-    let from = <[i32; 3]>::from(orewyn::mobs::block_of(mob.feet));
+    let from = orewyn::mobs::block_of(mob.feet);
     let found = if golem.seen.len() < MOST_SEEN {
         chest::nearest(ctx, world, from, want, &golem.seen)?
     } else {
@@ -140,9 +140,9 @@ fn open(
     world: WorldHandle,
     now: u64,
     mob: &MobSense,
-    at: [i32; 3],
+    at: BlockPos,
 ) -> Result<(), Error> {
-    let chest = ctx.container(world, at.into())?;
+    let chest = ctx.container(world, at)?;
     let act = match &mob.held {
         None if chest.slots.is_empty() => Act::FindsNothing,
         None => Act::Takes,
@@ -170,14 +170,14 @@ fn exchange(
     ctx: &mut Ctx,
     world: WorldHandle,
     mob: &MobSense,
-    at: [i32; 3],
+    at: BlockPos,
 ) -> Result<(), Error> {
-    let chest = ctx.container(world, at.into())?;
+    let chest = ctx.container(world, at)?;
     if mob.held.is_none() {
         let Some((slot, rest, taken)) = load::take(&chest) else {
             return Ok(());
         };
-        ctx.set_container(world, at.into(), &[(slot, rest)])?;
+        ctx.set_container(world, at, &[(slot, rest)])?;
         golem.seen = Vec::new();
         return Golem::hold(ctx, mob.id, Some(taken));
     }
@@ -192,7 +192,7 @@ fn exchange(
     if changed.is_empty() {
         return Ok(());
     }
-    ctx.set_container(world, at.into(), &changed)?;
+    ctx.set_container(world, at, &changed)?;
     if left.is_none() {
         golem.seen = Vec::new();
     }

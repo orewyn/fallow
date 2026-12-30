@@ -13,7 +13,7 @@ impl Mobs {
     #[orewyn::react("orewyn:player/wake")]
     fn got_up(&mut self, _: &mut Ctx, woke: &Reaction<PlayerWake>) {
         if woke.event.reason == WakeReason::Day && self.woken.len() < MOST_WOKEN {
-            self.woken.push(woke.event.bed.into());
+            self.woken.push(woke.event.bed);
         }
     }
 

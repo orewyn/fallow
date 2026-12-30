@@ -1,6 +1,7 @@
 //! What a wild hunter senses beyond the other animals, and what its goals answer with.
 
 use orewyn::chunks::mobs::{MobItem, MobNear, MobSenses, MobWorld};
+use orewyn::chunks::{BlockPos, Vec3};
 
 use super::body::distance_sq;
 
@@ -41,7 +42,7 @@ const TOO_NEAR: f64 = 8.0;
 )]
 pub(in crate::behaviour) struct Woods {
     /// The mob that it runs from: a player who frightens it, or a mob that it shuns.
-    pub(super) danger: Option<[f64; 3]>,
+    pub(super) danger: Option<Vec3>,
     /// The nearest mob that it hunts.
     pub(super) prey: Option<MobNear>,
     /// The nearest loose item that it wants.
@@ -49,7 +50,7 @@ pub(in crate::behaviour) struct Woods {
     /// The item that it carries.
     pub(super) held: Option<alloc::string::String>,
     /// The nearest bush, as last seen.
-    pub(super) bush: Option<[i32; 3]>,
+    pub(super) bush: Option<BlockPos>,
     /// It is day and dry, which a mob that sleeps by day needs.
     pub(super) day: bool,
     /// There is a block above it.
@@ -63,7 +64,7 @@ pub(in crate::behaviour) struct Woods {
     /// It takes this loose item now.
     pub(super) take: Option<u128>,
     /// It throws what it carries towards this point now.
-    pub(super) throw: Option<[f64; 3]>,
+    pub(super) throw: Option<Vec3>,
     /// It bites with this damage now.
     pub(super) bite: Option<f32>,
     /// It leaps now.
@@ -95,8 +96,8 @@ impl Woods {
                 self.bush = found.flower;
             }
         }
-        let [x, y, z] = <[i32; 3]>::from(orewyn::mobs::block_of(feet));
-        self.sheltered = (1..=ROOF).any(|up: i32| world.solid([x, y + up, z]));
+        let BlockPos { x, y, z } = orewyn::mobs::block_of(feet);
+        self.sheltered = (1..=ROOF).any(|up: i32| world.solid([x, y + up, z].into()));
         (self.on_ground, self.yaw) = (senses.on_ground, senses.yaw);
     }
 }

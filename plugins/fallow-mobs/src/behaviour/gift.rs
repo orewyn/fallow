@@ -6,11 +6,12 @@
 //! to where its owner sleeps.
 
 use alloc::vec::Vec;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use orewyn::chunks::mobs::{MobBatch, MobSense};
 use orewyn::chunks::ticks::TickRandom;
 
-use super::body::distance_sq;
+use super::body::{block_centre, distance_sq};
 use crate::kinds::Kind;
 
 /// How near a bed a player who got up from it stands.
@@ -20,7 +21,7 @@ const NEAR: f64 = 10.0;
 /// The mornings in 10 on which it does.
 const IN_TEN: u32 = 7;
 
-fn within(a: [f64; 3], b: [f64; 3], range: f64) -> bool {
+fn within(a: Vec3, b: Vec3, range: f64) -> bool {
     distance_sq(a, b) <= range * range
 }
 
@@ -33,10 +34,10 @@ fn brings(mob: &MobSense) -> bool {
 /// The numbers of the mobs of `batch` that bring a gift now. `woken` holds the beds that a
 /// player got up from in the morning. A bed with a player of the batch beside it is taken out,
 /// so that each morning counts once. `salt` differs from morning to morning.
-pub fn morning_gifts(batch: &MobBatch, woken: &mut Vec<[i32; 3]>, salt: u64) -> Vec<u64> {
+pub fn morning_gifts(batch: &MobBatch, woken: &mut Vec<BlockPos>, salt: u64) -> Vec<u64> {
     let mut givers = Vec::new();
     woken.retain(|&bed| {
-        let bed = bed.map(|axis| f64::from(axis) + 0.5);
+        let bed = block_centre(bed);
         let by_bed = |at| within(at, bed, BY_BED);
         if !batch.players.iter().any(|p| by_bed(p.feet)) {
             return true;

@@ -1,6 +1,7 @@
 //! What the goals of one mob see and ask for.
 
 use alloc::vec::Vec;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use super::block_of;
 use orewyn::chunks::mobs::{Graze, MobHive, MobPeer, MobPlayer};
@@ -12,9 +13,24 @@ use super::wild::Woods;
 /// How far any goal sees players and peers.
 pub(super) const SEEN: f64 = 16.0;
 
+/// The middle of the block `at`.
+pub(crate) fn block_centre(at: BlockPos) -> Vec3 {
+    Vec3::new(
+        f64::from(at.x) + 0.5,
+        f64::from(at.y) + 0.5,
+        f64::from(at.z) + 0.5,
+    )
+}
+
+/// Whether `off` is at most `side` blocks east and south, and `height` up or down.
+pub(super) fn within_box(off: Vec3, side: f64, height: f64) -> bool {
+    off.x.abs() <= side && off.y.abs() <= height && off.z.abs() <= side
+}
+
 /// The square of the distance between `a` and `b`.
-pub(crate) fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
-    (0..3).map(|i| (a[i] - b[i]) * (a[i] - b[i])).sum()
+pub(crate) fn distance_sq(a: Vec3, b: Vec3) -> f64 {
+    let off = a - b;
+    off.x * off.x + off.y * off.y + off.z * off.z
 }
 
 /// What the goals of one mob see and ask for.
@@ -24,7 +40,7 @@ pub(crate) fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
     reason = "independent facts, not a state"
 )]
 pub(super) struct Body {
-    pub(super) feet: [f64; 3],
+    pub(super) feet: Vec3,
     pub(super) eye_y: f64,
     /// The players near it in this tick.
     pub(super) players: Vec<MobPlayer>,
@@ -33,7 +49,7 @@ pub(super) struct Body {
     pub(super) walking: bool,
     pub(super) wanted: Option<Wanted>,
     /// What it looks at.
-    pub(super) look: Option<[f64; 3]>,
+    pub(super) look: Option<Vec3>,
     pub(super) baby: bool,
     pub(super) in_love: bool,
     /// It was hurt a moment ago.
@@ -47,9 +63,9 @@ pub(super) struct Body {
     /// It has an owner, or trusts players.
     pub(super) tamed: bool,
     /// The feet of its owner, when it can follow them.
-    pub(super) owner: Option<[f64; 3]>,
+    pub(super) owner: Option<Vec3>,
     /// The feet of whom it is angry at.
-    pub(super) target: Option<[f64; 3]>,
+    pub(super) target: Option<Vec3>,
     /// It sees whom it goes for.
     pub(super) sees_target: bool,
     /// Its fuse runs.
@@ -57,7 +73,7 @@ pub(super) struct Body {
     /// Something lit its fuse for good.
     pub(super) ignited: bool,
     /// The feet of the mobs that it runs from.
-    pub(super) feared: Vec<[f64; 3]>,
+    pub(super) feared: Vec<Vec3>,
     /// It runs after its target and bites what it reaches.
     pub(super) attacking: bool,
     /// There is grass to eat where it stands.
@@ -78,12 +94,12 @@ pub(super) struct HiveLife {
     pub(super) nectar: bool,
     /// It is night or it rains.
     pub(super) homeward: bool,
-    pub(super) flower: Option<[i32; 3]>,
+    pub(super) flower: Option<BlockPos>,
     pub(super) home: Option<MobHive>,
     /// The ticks since it last had nectar.
     pub(super) without_nectar: u32,
     /// The hive that it goes into in this tick.
-    pub(super) enter: Option<[i32; 3]>,
+    pub(super) enter: Option<BlockPos>,
     /// It gathered nectar in this tick.
     pub(super) gathered: bool,
 }
@@ -92,7 +108,7 @@ impl Body {
     /// A mob that has seen and wants nothing yet.
     pub(super) fn new(random: TickRandom) -> Self {
         Self {
-            feet: [0.0; 3],
+            feet: [0.0; 3].into(),
             eye_y: 0.0,
             players: Vec::new(),
             random,
@@ -122,7 +138,7 @@ impl Body {
     }
 
     /// Takes where its feet are and the players near them.
-    pub(super) fn see(&mut self, feet: [f64; 3], players: &[MobPlayer]) {
+    pub(super) fn see(&mut self, feet: Vec3, players: &[MobPlayer]) {
         self.feet = feet;
         self.players.clear();
         let near = players
@@ -132,10 +148,10 @@ impl Body {
     }
 
     /// A random block at most `side` blocks from its own, and `height` up or down.
-    pub(super) fn block_near(&mut self, [side, height]: [i32; 2]) -> [i32; 3] {
-        let [x, y, z] = block_of(self.feet);
+    pub(super) fn block_near(&mut self, [side, height]: [i32; 2]) -> BlockPos {
+        let BlockPos { x, y, z } = block_of(self.feet);
         let mut near = |r: i32| self.random.next_between(-r, r);
-        [x + near(side), y + near(height), z + near(side)]
+        [x + near(side), y + near(height), z + near(side)].into()
     }
 
     /// Asks to walk at `speed` to one of a few random blocks that [`block_near`](Self::block_near)
@@ -148,7 +164,7 @@ impl Body {
     }
 
     /// The square of the distance from its feet to `to`.
-    pub(super) fn distance_sq(&self, to: [f64; 3]) -> f64 {
+    pub(super) fn distance_sq(&self, to: Vec3) -> f64 {
         distance_sq(self.feet, to)
     }
 

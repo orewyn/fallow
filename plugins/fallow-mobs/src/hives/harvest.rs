@@ -1,5 +1,6 @@
 //! Taking the honey of a full hive.
 
+use crate::behaviour::block_centre;
 use fallow_nearby::hear;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
@@ -57,7 +58,7 @@ pub fn harvest(
     };
     match tool_kind {
         Kind::Shears => {
-            drop_combs(ctx, world, centre(at))?;
+            drop_combs(ctx, world, block_centre(at))?;
             wear(ctx, tool)?;
         }
         Kind::Bottle => fill(ctx, tool)?,
@@ -97,7 +98,7 @@ pub fn harvest_from_dispenser(
     };
     let becomes = match tool {
         Kind::Shears => {
-            drop_combs(ctx, world, centre(at))?;
+            drop_combs(ctx, world, block_centre(at))?;
             None
         }
         Kind::Bottle => Some("minecraft:honey_bottle"),
@@ -132,14 +133,6 @@ fn emptied(ctx: &mut Ctx, state: BlockState) -> Result<Option<BlockState>, Error
     }
 }
 
-fn centre(at: BlockPos) -> Vec3 {
-    Vec3::new(
-        f64::from(at.x) + 0.5,
-        f64::from(at.y) + 0.5,
-        f64::from(at.z) + 0.5,
-    )
-}
-
 /// Lets those near hear the tool take the honey.
 fn sound(ctx: &mut Ctx, world: WorldHandle, at: BlockPos, tool: Kind) -> Result<(), Error> {
     let name = match tool {
@@ -147,7 +140,7 @@ fn sound(ctx: &mut Ctx, world: WorldHandle, at: BlockPos, tool: Kind) -> Result<
         Kind::Bottle => "minecraft:item.bottle.fill",
     };
     let sound = Sound::new(name).category(SoundCategory::Block);
-    hear(ctx, world, centre(at), &sound)
+    hear(ctx, world, block_centre(at), &sound)
 }
 
 fn drop_combs(ctx: &mut Ctx, world: WorldHandle, centre: Vec3) -> Result<(), Error> {

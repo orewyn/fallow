@@ -1,6 +1,8 @@
 //! Walking to a loose item and carrying it off. One that would rather eat than keep what it
 //! holds throws that away for food.
 
+use super::super::body::within_box;
+use orewyn::chunks::Vec3;
 use orewyn::mobs::goals::{Flag, Flags, Goal};
 
 use super::super::{Body, Wanted};
@@ -33,10 +35,10 @@ impl Fetch {
 }
 
 /// The point ahead of a mob that faces `yaw`.
-fn ahead([x, y, z]: [f64; 3], yaw: f32) -> [f64; 3] {
+fn ahead(Vec3 { x, y, z }: Vec3, yaw: f32) -> Vec3 {
     let turned = f64::from(yaw).to_radians();
     let (sin, cos) = (libm::sin(turned), libm::cos(turned));
-    [x - sin * THROW, y, z + cos * THROW]
+    Vec3::new(x - sin * THROW, y, z + cos * THROW)
 }
 
 impl Goal<Body> for Fetch {
@@ -58,8 +60,7 @@ impl Goal<Body> for Fetch {
         };
         let (id, at) = (found.id, found.feet);
         let [side, height] = REACH;
-        let off = |i: usize| (at[i] - body.feet[i]).abs();
-        if off(0) <= side && off(1) <= height && off(2) <= side {
+        if within_box(at - body.feet, side, height) {
             if body.woods.held.is_some() {
                 body.woods.throw = Some(ahead(body.feet, body.woods.yaw));
             }

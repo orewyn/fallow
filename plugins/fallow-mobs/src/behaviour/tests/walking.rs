@@ -23,7 +23,7 @@ fn a_walking_mob_keeps_its_way_while_it_looks_behind() {
         let action = mind.tick(senses, &mut floor);
         yaw = action.yaw;
         if action.drive.ahead > 0.0 {
-            let [x, _, z] = floor.asked.last().copied().unwrap_or_default();
+            let BlockPos { x, z, .. } = floor.asked.last().copied().unwrap_or_default();
             #[allow(clippy::cast_possible_truncation, reason = "an angle fits")]
             let way = libm::atan2(f64::from(z), f64::from(x)).to_degrees() as f32 - 90.0;
             let off = super::super::look::wrap(action.yaw - way);
@@ -39,14 +39,14 @@ fn a_leashed_mob_walks_after_its_holder_and_stays_when_near() {
         let mut mind = Mind::new(ANIMAL, 7, &Foods::default());
         for _ in 0..400 {
             let senses = MobSenses {
-                leash: Some([x, 63.0, 0.5]),
+                leash: Some([x, 63.0, 0.5].into()),
                 ..alone()
             };
             mind.tick(senses, &mut floor);
         }
         // It strolls nowhere else.
         assert!(
-            floor.asked.iter().all(|&at| at == [8, 63, 0]),
+            floor.asked.iter().all(|&at| at == [8, 63, 0].into()),
             "{:?}",
             floor.asked
         );

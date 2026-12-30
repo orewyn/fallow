@@ -73,7 +73,7 @@ impl Iron {
         hear(
             ctx,
             world,
-            Vec3::new(mob.feet[0], mob.feet[1], mob.feet[2]),
+            Vec3::new(mob.feet.x, mob.feet.y, mob.feet.z),
             &sound,
         )
     }

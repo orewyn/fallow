@@ -1,5 +1,7 @@
 //! Where the head of a mob points, and how the body follows it.
 
+use orewyn::chunks::Rotation;
+use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::MobSenses;
 
 use super::look::wrap;
@@ -11,7 +13,7 @@ const HEAD_PITCH: f32 = 40.0;
 
 /// The yaw and pitch of the head from tick to tick.
 #[derive(Debug, Default)]
-pub(super) struct Head(Option<[f32; 2]>);
+pub(super) struct Head(Option<Rotation>);
 
 impl Head {
     /// Turns a step towards `look`, or back to the body at `yaw`. Returns the yaw of the
@@ -20,15 +22,15 @@ impl Head {
     pub(super) fn turn(
         &mut self,
         senses: &MobSenses<'_>,
-        look: Option<[f64; 3]>,
+        look: Option<Vec3>,
         eye_y: f64,
         mut yaw: f32,
         walks: bool,
-    ) -> (f32, [f32; 2]) {
-        let [was, _] = self.0.unwrap_or([yaw, 0.0]);
+    ) -> (f32, Rotation) {
+        let was = self.0.map_or(yaw, |head| head.yaw);
         let (to_yaw, pitch) = look.map_or((yaw, 0.0), |at| {
-            let [x, z] = [at[0] - senses.feet[0], at[2] - senses.feet[2]];
-            let up = at[1] - eye_y;
+            let [x, z] = [at.x - senses.feet.x, at.z - senses.feet.z];
+            let up = at.y - eye_y;
             #[allow(clippy::cast_possible_truncation, reason = "angles in degrees fit")]
             let angles = (
                 libm::atan2(z, x).to_degrees() as f32 - 90.0,
@@ -37,15 +39,15 @@ impl Head {
             angles
         });
         let turn = wrap(to_yaw - was).clamp(-HEAD_SPEED, HEAD_SPEED);
-        let mut head = [wrap(was + turn), pitch.clamp(-HEAD_PITCH, HEAD_PITCH)];
+        let mut head = Rotation::new(wrap(was + turn), pitch.clamp(-HEAD_PITCH, HEAD_PITCH));
         self.0 = Some(head);
-        let neck = wrap(head[0] - yaw);
+        let neck = wrap(head.yaw - yaw);
         if neck.abs() > HEAD_TURN {
             if walks {
-                head[0] = wrap(yaw + HEAD_TURN.copysign(neck));
+                head.yaw = wrap(yaw + HEAD_TURN.copysign(neck));
                 self.0 = Some(head);
             } else {
-                yaw = wrap(head[0] - HEAD_TURN.copysign(neck));
+                yaw = wrap(head.yaw - HEAD_TURN.copysign(neck));
             }
         }
         (yaw, head)

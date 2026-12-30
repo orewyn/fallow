@@ -4,6 +4,7 @@ use crate::Foods;
 use alloc::format;
 use alloc::vec;
 use alloc::vec::Vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::mobs::{
     MobAction, MobBatch, MobLooks, MobMind, MobNear, MobPeer, MobPlayer, MobSense, MobSenses,
@@ -26,13 +27,13 @@ fn seen(kind: &str, id: u128, x: f64) -> MobNear {
         in_love: false,
         id,
         kind: format!("seen:{kind}"),
-        feet: [x, 63.0, 0.5],
+        feet: [x, 63.0, 0.5].into(),
     }
 }
 
 const CUB: MobPeer = MobPeer {
     id: 2,
-    feet: [3.5, 63.0, 0.5],
+    feet: Vec3::new(3.5, 63.0, 0.5),
     baby: true,
     in_love: false,
 };
@@ -90,7 +91,7 @@ fn a_bear_hunts_a_fox() {
         in_love: false,
         id: 9,
         kind: "fox".into(),
-        feet: [5.5, 63.0, 0.5],
+        feet: [5.5, 63.0, 0.5].into(),
     };
     let near = [fox, seen("fox", 9, 5.5)];
     let senses = MobSenses {
@@ -105,7 +106,7 @@ fn a_bear_hunts_a_fox() {
 fn a_bear_stands_before_it_bites_and_comes_down() {
     let mut mind = Mind::new(POLAR_BEAR, 7, &Foods::default());
     let angry = |x: f64| MobSenses {
-        target: Some([x, 63.0, 0.5]),
+        target: Some([x, 63.0, 0.5].into()),
         ..alone()
     };
     // It comes from afar: one whose target is in reach from the start bites at once.
@@ -126,7 +127,7 @@ fn a_bear_looks_for_those_that_it_sees_and_not_through_a_wall() {
     let bear = MobSense {
         kind: "polar_bear".into(),
         size: [1.4, 1.4, 1.2],
-        feet: [0.5, 63.0, 0.5],
+        feet: [0.5, 63.0, 0.5].into(),
         ..MobSense::default()
     };
     for (walled, sees) in [(true, 0), (false, 1)] {
@@ -140,7 +141,7 @@ fn a_bear_looks_for_those_that_it_sees_and_not_through_a_wall() {
             sights.tell(0, &mut batch, Kind::of, |rays| {
                 Some(
                     rays.iter()
-                        .map(|ray| walled.then(|| wall(ray.to.into())))
+                        .map(|ray| walled.then(|| wall(ray.to)))
                         .collect(),
                 )
             });
@@ -150,11 +151,11 @@ fn a_bear_looks_for_those_that_it_sees_and_not_through_a_wall() {
 }
 
 /// A hit on a block of a wall.
-fn wall(point: [f64; 3]) -> RayHit {
+fn wall(point: Vec3) -> RayHit {
     RayHit::Block(BlockHit {
         pos: [3, 64, 0].into(),
         face: Side::West,
-        point: point.into(),
+        point,
         state: 1,
     })
 }

@@ -56,7 +56,7 @@ impl Goal<Body> for Attack {
         let Some(at) = body.target else {
             return;
         };
-        body.look = Some([at[0], at[1] + EYES, at[2]]);
+        body.look = Some([at.x, at.y + EYES, at.z].into());
         body.wanted = Some(Wanted::Follow(at, self.speed));
     }
 }
@@ -97,10 +97,10 @@ impl Jaws {
         };
         let near = width / 2.0 + REACH + PLAYER[0];
         let feet = body.feet;
-        let reaches = (at[0] - feet[0]).abs() < near
-            && (at[2] - feet[2]).abs() < near
-            && at[1] < feet[1] + height
-            && feet[1] < at[1] + PLAYER[1];
+        let reaches = (at.x - feet.x).abs() < near
+            && (at.z - feet.z).abs() < near
+            && at.y < feet.y + height
+            && feet.y < at.y + PLAYER[1];
         // One that rears up and waited in vain waits again.
         if reaches || (self.rears && self.wait == 0) {
             self.wait = COOLDOWN;
