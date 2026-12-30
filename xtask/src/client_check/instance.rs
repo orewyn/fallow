@@ -9,6 +9,7 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail, ensure};
 
 use crate::bench_world_gen::build::Built;
+use crate::bench_world_gen::instance::APPROVED;
 use crate::bench_world_gen::process::Process;
 
 /// The name of the player that the client joins as.
@@ -30,8 +31,7 @@ fn config(data: &Path, port: u16) -> String {
         "data-dir = \"{}\"\nbind = \"127.0.0.1\"\nport = {port}\nonline-mode = false\n\n\
          [plugins]\ndir = \"plugins\"\n\n\
          [plugins.\"fallow:world-gen\"]\nraise-limits = true\n\
-         permissions.approved = [\"host:cache/use\", \"host:old-chunks/read\", \
-         \"host:vanilla-data/read\"]\n\n\
+         {APPROVED}\n\n\
          [worlds]\ndefault = \"orewyn:overworld\"\n\n{}{}{}",
         data.display(),
         world("overworld", "overworld"),

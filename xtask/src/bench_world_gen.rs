@@ -14,7 +14,7 @@ use plan::Timed;
 
 pub(crate) mod build;
 mod compare;
-mod instance;
+pub(crate) mod instance;
 mod jars;
 mod options;
 mod parity;

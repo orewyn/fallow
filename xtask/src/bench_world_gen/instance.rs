@@ -21,6 +21,10 @@ pub(super) struct World<'a> {
     pub(super) threads: u64,
 }
 
+/// What a config approves for `fallow:world-gen`, so that the plugin starts.
+pub(crate) const APPROVED: &str = "permissions.approved = [\"host:cache/use\", \
+    \"host:old-chunks/read\", \"host:registry/read\", \"host:vanilla-data/read\"]";
+
 fn config(data: &Path, world: &World) -> String {
     let World {
         generator,
@@ -30,13 +34,9 @@ fn config(data: &Path, world: &World) -> String {
     } = *world;
     let dimension = square.dimension.id();
     let limits = if generator == FALLOW {
-        concat!(
-            "[plugins.\"fallow:world-gen\"]\nraise-limits = true\n",
-            "permissions.approved = [\"host:cache/use\", \"host:old-chunks/read\", ",
-            "\"host:vanilla-data/read\"]\n",
-        )
+        format!("[plugins.\"fallow:world-gen\"]\nraise-limits = true\n{APPROVED}\n")
     } else {
-        ""
+        String::new()
     };
     format!(
         r#"data-dir = "{}"
@@ -105,8 +105,20 @@ mod tests {
     #[test]
     fn the_config_approves_every_permission_of_the_plugin() {
         let manifest = include_str!("../../../plugins/fallow-world-gen/orewyn.toml");
-        let request = manifest.lines().find(|line| line.starts_with("request = "));
-        let asked = request.unwrap_or_default().split('"').skip(1).step_by(2);
+        let manifest = toml::from_str::<toml::Table>(manifest).unwrap_or_default();
+        let request = manifest.get("plugin").and_then(|plugins| {
+            plugins
+                .get(0)?
+                .get("permissions")?
+                .get("request")?
+                .as_array()
+        });
+        let asked: Vec<&str> = request
+            .into_iter()
+            .flatten()
+            .filter_map(toml::Value::as_str)
+            .collect();
+        // `client-check` writes the same line.
         let written = config(
             Path::new("data"),
             &World {
@@ -121,7 +133,7 @@ mod tests {
             },
         );
         assert!(written.contains("type = \"minecraft:the_nether\""));
-        assert!(asked.clone().count() > 0);
+        assert!(!asked.is_empty());
         for permission in asked {
             assert!(written.contains(permission), "{permission}");
         }
