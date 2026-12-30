@@ -21,15 +21,12 @@ impl BlockUses {
         used: BlockUse,
         item: &str,
     ) -> Option<ItemCost> {
-        let took = {
-            self.rules
-                .use_block(ctx, level.world(), at, &used, item)
-                .unwrap_or_else(|e| {
-                    ctx.warn(format!("could not use a block: {e}"));
-                    false
-                })
-        };
-        took.then_some(ItemCost::Keep)
+        self.rules
+            .use_block(ctx, level.world(), at, &used, item)
+            .unwrap_or_else(|e| {
+                ctx.warn(format!("could not use a block: {e}"));
+                None
+            })
     }
 
     #[orewyn::on("orewyn:player/dig")]

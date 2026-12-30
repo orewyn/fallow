@@ -104,6 +104,7 @@ impl Script {
                 let item = action["item"].as_str().unwrap();
                 self.console(&format!("give {PLAYER} {item}"));
             }
+            "clear" => self.console(&format!("clear {PLAYER}")),
             "tp" => {
                 let [x, y, z] = world(pos(&action["to"]));
                 let [x, z] = [x, z].map(|v| f64::from(v) + 0.5);

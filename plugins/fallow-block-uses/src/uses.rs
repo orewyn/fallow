@@ -3,10 +3,10 @@
 use alloc::collections::BTreeSet;
 
 use fallow_nearby::reaches;
-use orewyn::blocks::BlockUse;
+use orewyn::blocks::{BlockUse, ItemCost};
 use orewyn::prelude::*;
 
-use crate::{jump, use_pot};
+use crate::{jump, use_cauldron, use_pot};
 
 const EGG: &str = "minecraft:dragon_egg";
 
@@ -18,9 +18,10 @@ pub struct BlockUses {
 }
 
 impl BlockUses {
-    /// What a right click on the block at `at` does: a flower pot takes or gives a plant, and a
-    /// dragon egg jumps. Returns whether it took the click. Give it the clicks on the blocks
-    /// that your manifest claims for `use`.
+    /// What a right click on the block at `at` does: a cauldron fills, empties or washes, a
+    /// flower pot takes or gives a plant, and a dragon egg jumps. Returns what the click costs
+    /// the held item, or `None` when it did not take the click. Give it the clicks on the
+    /// blocks that your manifest claims for `use`.
     ///
     /// # Errors
     ///
@@ -32,17 +33,20 @@ impl BlockUses {
         at: BlockPos,
         used: &BlockUse,
         item: &str,
-    ) -> Result<bool, Error> {
+    ) -> Result<Option<ItemCost>, Error> {
+        if let Some(cost) = use_cauldron(ctx, world, at, used, item)? {
+            return Ok(Some(cost));
+        }
         // The off hand is asked only after a click that the main hand did not take.
         if used.hand != Hand::Main {
-            return Ok(false);
+            return Ok(None);
         }
         let Some(state) = ctx.block(world, at)? else {
-            return Ok(false);
+            return Ok(None);
         };
         if ctx.block_state_name(state)? == EGG {
             jump(ctx, world, at)?;
-            return Ok(true);
+            return Ok(Some(ItemCost::Keep));
         }
         use_pot(ctx, world, at, used.player, item)
     }

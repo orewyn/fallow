@@ -18,7 +18,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
-| `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: flower pots and the dragon egg | |
+| `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: cauldrons, flower pots and the dragon egg | |
 | `fallow-operator-tools` | `fallow:operator-tools` | The debug stick, and the click that raises a light block | |
 | `fallow-portals` | `fallow:portals` | Lighting and building portals, finding the partner, end gateways, eyes of ender | |
 | `fallow-loot` | `fallow:loot` | The loot of structure chests | |
@@ -49,7 +49,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what Orewyn still does.
 
-[`fallow-block-uses`](../../plugins/fallow-block-uses) fills flower pots and moves the dragon egg by claiming their clicks and cancelling the punch, with no `[plugins]` key; Orewyn keeps decorated pots and the fall of the egg. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
+[`fallow-block-uses`](../../plugins/fallow-block-uses) fills and washes in cauldrons, fills flower pots and moves the dragon egg by claiming their clicks and cancelling the punch, with no `[plugins]` key; Orewyn keeps decorated pots and the fall of the egg. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
 
 [`fallow-operator-tools`](../../plugins/fallow-operator-tools) runs the debug stick and the click on a light block by cancelling those clicks, which replaces Orewyn's own with no `[plugins]` key.
 
