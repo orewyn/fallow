@@ -971,6 +971,7 @@ dependencies = [
 name = "fallow-copper"
 version = "0.0.1"
 dependencies = [
+ "fallow-recorded",
  "orewyn-sdk",
 ]
 

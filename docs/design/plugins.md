@@ -11,7 +11,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-mobs` | `fallow:mobs`, and `fallow:mobs/<name>` for each mob | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
 | `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, chorus, dripstone and amethyst growing, coral dying, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | `fallow-world-gen` |
-| `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping | |
+| `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, golem statues | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
 | `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
@@ -35,7 +35,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-hunger`](../../plugins/fallow-hunger) replaces Orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)).
 
-[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces Orewyn's rule for those blocks with no `[plugins]` key; Orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
+[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, and poses and wakes copper golem statues by claiming their `use`, which replaces Orewyn's rules for those blocks with no `[plugins]` key; Orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
 
 [`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does. [`examples/greenhouse`](../../examples/greenhouse) is a plugin of another author made from its library.
 
