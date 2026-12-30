@@ -8,7 +8,7 @@
 by Orewyn
 
 The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst,
-chorus flowers, coral dying out of water, pointed dripstone, sulfur spikes and icicles, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can [link `Growth`](#use-it-from-another-plugin). Where vanilla goes by a block or fluid tag, such as what a crop can stand on or what keeps farmland wet, the rules follow the tags of the world's data packs.
+chorus flowers, coral dying out of water, pointed dripstone, sulfur spikes and icicles, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more. It also grows the tree of a sapling, propagule, azalea or mushroom at once, when a plugin asks with `ctx.grow_tree`. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can [link `Growth`](#use-it-from-another-plugin). Where vanilla goes by a block or fluid tag, such as what a crop can stand on or what keeps farmland wet, the rules follow the tags of the world's data packs.
 
 ## Run the plugin
 
@@ -50,7 +50,6 @@ The plugin summons the young, so orewyn's mobs run them.
 - The ticks that a change next to a block schedules, and the breaking of blocks that lose their support.
 - The falling of dripstone, spikes and icicles, and how thick each part of a column is.
 - Filling a cauldron from a drip, in the tick that the stalactite schedules on it.
-- The tree that `grow-tree` of the SDK grows.
 - Copper, which [`fallow-copper`](../fallow-copper) replaces.
 
 ## Held to vanilla

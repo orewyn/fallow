@@ -32,6 +32,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -90,6 +91,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -173,6 +175,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -225,6 +228,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -277,6 +281,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -329,6 +334,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -381,6 +387,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -433,6 +440,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -485,6 +493,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -537,6 +546,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -589,6 +599,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -641,6 +652,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -693,6 +705,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -745,6 +758,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -797,6 +811,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -849,6 +864,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -901,6 +917,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -953,6 +970,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1005,6 +1023,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1057,6 +1076,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1109,6 +1129,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1161,6 +1182,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1213,6 +1235,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1265,6 +1288,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1317,6 +1341,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1369,6 +1394,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1421,6 +1447,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1473,6 +1500,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1525,6 +1553,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1577,6 +1606,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1629,6 +1659,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1681,6 +1712,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1733,6 +1765,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1785,6 +1818,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1839,6 +1873,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1904,6 +1939,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -1956,6 +1992,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2008,6 +2045,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2043,22 +2081,22 @@ hard-deadline-ms = 1000
 # The blocks that grow, spread and decay.
 [plugin.blocks]
 "minecraft:acacia_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:acacia_sapling" = ["random-tick", "use"]
+"minecraft:acacia_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:attached_melon_stem" = ["shape"]
 "minecraft:attached_pumpkin_stem" = ["shape"]
-"minecraft:azalea" = ["use"]
+"minecraft:azalea" = ["grow-tree", "use"]
 "minecraft:azalea_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:bamboo" = ["random-tick", "scheduled-tick", "use"]
 "minecraft:bamboo_sapling" = ["random-tick", "use"]
 "minecraft:beetroots" = ["random-tick", "use"]
 "minecraft:birch_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:birch_sapling" = ["random-tick", "use"]
+"minecraft:birch_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:brain_coral" = ["scheduled-tick"]
 "minecraft:brain_coral_block" = ["scheduled-tick"]
 "minecraft:brain_coral_fan" = ["scheduled-tick"]
 "minecraft:brain_coral_wall_fan" = ["scheduled-tick"]
 "minecraft:brittle_ice" = ["random-tick"]
-"minecraft:brown_mushroom" = ["random-tick", "use"]
+"minecraft:brown_mushroom" = ["grow-tree", "random-tick", "use"]
 "minecraft:bubble_coral" = ["scheduled-tick"]
 "minecraft:bubble_coral_block" = ["scheduled-tick"]
 "minecraft:bubble_coral_fan" = ["scheduled-tick"]
@@ -2069,12 +2107,12 @@ hard-deadline-ms = 1000
 "minecraft:cave_vines" = ["random-tick", "scheduled-tick"]
 "minecraft:cave_vines_plant" = ["scheduled-tick"]
 "minecraft:cherry_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:cherry_sapling" = ["random-tick", "use"]
+"minecraft:cherry_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:chorus_flower" = ["random-tick"]
 "minecraft:cocoa" = ["random-tick", "use"]
 "minecraft:crimson_nylium" = ["random-tick", "use"]
 "minecraft:dark_oak_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:dark_oak_sapling" = ["random-tick", "use"]
+"minecraft:dark_oak_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:dirt_path" = ["random-tick", "scheduled-tick"]
 "minecraft:farmland" = ["random-tick", "scheduled-tick"]
 "minecraft:fern" = ["use"]
@@ -2082,7 +2120,7 @@ hard-deadline-ms = 1000
 "minecraft:fire_coral_block" = ["scheduled-tick"]
 "minecraft:fire_coral_fan" = ["scheduled-tick"]
 "minecraft:fire_coral_wall_fan" = ["scheduled-tick"]
-"minecraft:flowering_azalea" = ["use"]
+"minecraft:flowering_azalea" = ["grow-tree", "use"]
 "minecraft:flowering_azalea_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:frogspawn" = ["placing", "scheduled-tick"]
 "minecraft:frosted_ice" = ["random-tick", "scheduled-tick"]
@@ -2094,37 +2132,37 @@ hard-deadline-ms = 1000
 "minecraft:ice" = ["random-tick"]
 "minecraft:icicle" = ["random-tick"]
 "minecraft:jungle_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:jungle_sapling" = ["random-tick", "use"]
+"minecraft:jungle_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:kelp" = ["random-tick", "scheduled-tick"]
 "minecraft:kelp_plant" = ["scheduled-tick"]
 "minecraft:lilac" = ["use"]
 "minecraft:mangrove_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:mangrove_propagule" = ["random-tick", "use"]
+"minecraft:mangrove_propagule" = ["grow-tree", "random-tick", "use"]
 "minecraft:melon_stem" = ["random-tick", "use"]
 "minecraft:moss_block" = ["use"]
 "minecraft:mycelium" = ["random-tick"]
 "minecraft:nether_wart" = ["random-tick"]
 "minecraft:netherrack" = ["use"]
 "minecraft:oak_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:oak_sapling" = ["random-tick", "use"]
+"minecraft:oak_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:orange_poplar_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:pale_moss_block" = ["use"]
 "minecraft:pale_oak_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:pale_oak_sapling" = ["random-tick", "use"]
+"minecraft:pale_oak_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:peony" = ["use"]
 "minecraft:pitcher_crop" = ["random-tick", "use"]
 "minecraft:pointed_dripstone" = ["random-tick"]
-"minecraft:poplar_sapling" = ["random-tick", "use"]
+"minecraft:poplar_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:potatoes" = ["random-tick", "use"]
 "minecraft:pumpkin_stem" = ["random-tick", "use"]
-"minecraft:red_mushroom" = ["random-tick", "use"]
+"minecraft:red_mushroom" = ["grow-tree", "random-tick", "use"]
 "minecraft:red_poplar_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:rose_bush" = ["use"]
 "minecraft:short_grass" = ["use"]
 "minecraft:sniffer_egg" = ["placing", "scheduled-tick"]
 "minecraft:snow" = ["random-tick"]
 "minecraft:spruce_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:spruce_sapling" = ["random-tick", "use"]
+"minecraft:spruce_sapling" = ["grow-tree", "random-tick", "use"]
 "minecraft:sugar_cane" = ["random-tick", "scheduled-tick"]
 "minecraft:sulfur_spike" = ["random-tick"]
 "minecraft:sunflower" = ["use"]
@@ -2169,6 +2207,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2235,6 +2274,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2335,6 +2375,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2503,6 +2544,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2579,6 +2621,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2634,6 +2677,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2745,6 +2789,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2786,6 +2831,18 @@ react = true
 [plugin.events."orewyn:player/consume-item"]
 react = true
 
+# The foods with an effect: Orewyn gives a claimed item none, so this plugin does.
+[plugin.items]
+"minecraft:chicken" = { ticks = 32, needs-hunger = true }
+"minecraft:enchanted_golden_apple" = { ticks = 32, needs-hunger = false }
+"minecraft:golden_apple" = { ticks = 32, needs-hunger = false }
+"minecraft:honey_bottle" = { ticks = 40, needs-hunger = false }
+"minecraft:milk_bucket" = { ticks = 32, needs-hunger = false }
+"minecraft:poisonous_potato" = { ticks = 32, needs-hunger = true }
+"minecraft:pufferfish" = { ticks = 32, needs-hunger = true }
+"minecraft:rotten_flesh" = { ticks = 32, needs-hunger = true }
+"minecraft:spider_eye" = { ticks = 32, needs-hunger = true }
+
 [[plugin]]
 id = "fallow:totem"
 version = "0.1.0"
@@ -2813,6 +2870,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2875,6 +2933,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -2933,6 +2992,70 @@ request = [
 "minecraft:respawn_anchor" = ["use"]
 
 [[plugin]]
+id = "fallow:operator-tools"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:items/behaviour",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+# Where the player stands, to tell whether the block is in reach.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+# The clicks are cancelled, so that the core does neither of the two.
+[plugin.events."orewyn:player/dig"]
+sets = ["cancel"]
+
+[plugin.events."orewyn:player/use-on-block"]
+sets = ["cancel"]
+
+[[plugin]]
 id = "fallow:portals"
 version = "0.1.0"
 
@@ -2957,6 +3080,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3034,6 +3158,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3135,6 +3260,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3192,6 +3318,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3250,6 +3377,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3310,6 +3438,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3362,6 +3491,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3414,6 +3544,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3466,6 +3597,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3518,6 +3650,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3570,6 +3703,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3622,6 +3756,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3674,6 +3809,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3726,6 +3862,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3781,6 +3918,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3839,6 +3977,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3891,6 +4030,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3943,6 +4083,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -3995,6 +4136,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4047,6 +4189,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4099,6 +4242,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4151,6 +4295,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4203,6 +4348,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4255,6 +4401,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4307,6 +4454,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4359,6 +4507,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4411,6 +4560,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4463,6 +4613,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4515,6 +4666,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4567,6 +4719,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4619,6 +4772,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4671,6 +4825,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4723,6 +4878,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4775,6 +4931,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4827,6 +4984,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4879,6 +5037,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4931,6 +5090,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -4983,6 +5143,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5041,6 +5202,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5093,6 +5255,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5145,6 +5308,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5197,6 +5361,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5249,6 +5414,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5301,6 +5467,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5353,6 +5520,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5405,6 +5573,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5457,6 +5626,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5509,6 +5679,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5561,6 +5732,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5613,6 +5785,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5665,6 +5838,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5717,6 +5891,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5769,6 +5944,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5821,6 +5997,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5873,6 +6050,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",
@@ -5930,6 +6108,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",

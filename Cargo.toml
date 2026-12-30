@@ -31,6 +31,7 @@ fallow-crafting = { path = "plugins/fallow-crafting", features = ["library"] }
 fallow-hunger = { path = "plugins/fallow-hunger", features = ["library"] }
 fallow-loot = { path = "plugins/fallow-loot", features = ["library"] }
 fallow-mobs = { path = "plugins/fallow-mobs", features = ["library"] }
+fallow-operator-tools = { path = "plugins/fallow-operator-tools", features = ["library"] }
 fallow-portals = { path = "plugins/fallow-portals", features = ["library"] }
 fallow-random = { path = "crates/fallow-random" }
 fallow-recorded = { path = "crates/fallow-recorded" }

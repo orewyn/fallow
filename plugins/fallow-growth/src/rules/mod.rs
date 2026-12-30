@@ -28,7 +28,7 @@ mod stem;
 mod tree;
 mod vine;
 
-pub(crate) use bonemeal::bonemeal;
+pub(crate) use bonemeal::{bonemeal, tree_now};
 pub(crate) use cx::{Cx, Dice};
 pub(crate) use eggs::{Nest, Young, hatching_hour};
 pub(crate) use tree::Trees;

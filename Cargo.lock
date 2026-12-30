@@ -920,6 +920,7 @@ dependencies = [
  "fallow-loot",
  "fallow-mobs",
  "fallow-nearby",
+ "fallow-operator-tools",
  "fallow-portals",
  "fallow-redstone",
  "fallow-statistics",
@@ -1085,6 +1086,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-sparks"
+version = "0.0.1"
+dependencies = [
+ "fallow-fire",
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-statistics"
 version = "0.0.1"
 dependencies = [
@@ -1128,6 +1137,7 @@ version = "0.0.1"
 dependencies = [
  "fallow-blocks",
  "fallow-nearby",
+ "fallow-recorded",
  "fallow-world-gen",
  "orewyn-sdk",
 ]
@@ -1199,6 +1209,14 @@ dependencies = [
 name = "fallow-nearby"
 version = "0.0.1"
 dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-operator-tools"
+version = "0.0.1"
+dependencies = [
+ "fallow-nearby",
  "orewyn-sdk",
 ]
 

@@ -34,6 +34,7 @@
       "summary": "Animals, monsters and villagers.",
       "items": [
         { "title": "Farm animals stroll, breed and grow", "status": "built" },
+        { "title": "Milk, stew, scutes and sulfur cubes from mobs", "status": "built" },
         { "title": "Wolves, cats and ocelots", "status": "built" },
         { "title": "Bees and hives", "status": "built" },
         { "title": "Fish, squid and bats", "status": "built" },
@@ -57,6 +58,7 @@
       "items": [
         { "title": "Crops, stems and sugar cane", "status": "built" },
         { "title": "Saplings and trees", "status": "built" },
+        { "title": "Trees that other plugins ask for", "status": "built" },
         { "title": "Grass, vines, kelp and bamboo", "status": "built" },
         { "title": "Leaf decay", "status": "built" },
         { "title": "Budding amethyst", "status": "built" },
@@ -78,7 +80,7 @@
         { "title": "Copper ages", "status": "built" },
         { "title": "TNT primed by fire", "status": "open" },
         { "title": "Waxing and scraping copper", "status": "open" },
-        { "title": "Fire only near players, by the game rule", "status": "open" }
+        { "title": "Fire only near players, by the game rule", "status": "built" }
       ]
     },
     {
@@ -86,6 +88,7 @@
       "summary": "Circuits and contraptions.",
       "items": [
         { "title": "Dust, torches, repeaters and comparators", "status": "built" },
+        { "title": "Circuits match vanilla on every tick", "status": "open" },
         { "title": "Levers, buttons and pressure plates", "status": "built" },
         { "title": "Observers, lamps and copper bulbs", "status": "built" },
         { "title": "Doors, trapdoors and fence gates", "status": "built" },
@@ -127,6 +130,7 @@
       "items": [
         { "title": "What costs food", "status": "built" },
         { "title": "What food feeds", "status": "built" },
+        { "title": "The effects of food and drink", "status": "built" },
         { "title": "Healing by food", "status": "built" },
         { "title": "Starving", "status": "built" },
         { "title": "Exhaustion kept across a rejoin", "status": "open" }
@@ -207,6 +211,15 @@
         { "title": "Data pack filters and reloads over the plugin's advancements", "status": "open" },
         { "title": "Statistics for damage and falls", "status": "built" },
         { "title": "Statistics for drops, kills and what a player uses", "status": "built" }
+      ]
+    },
+    {
+      "title": "Operator tools",
+      "summary": "What an operator in creative changes by hand.",
+      "items": [
+        { "title": "The debug stick", "status": "built" },
+        { "title": "Raising light blocks", "status": "built" },
+        { "title": "Using a lever or chest with the debug stick in hand", "status": "open" }
       ]
     },
     {

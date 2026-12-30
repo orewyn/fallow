@@ -9,6 +9,7 @@ mod hanging;
 mod lichen;
 mod meadow;
 
+use alloc::string::String;
 use orewyn::chunks::behaviour::Pos;
 use orewyn::chunks::ticks::Reaction;
 
@@ -25,7 +26,6 @@ use lichen::lichen;
 /// What bone meal does to the block; `None` where it does nothing and is kept.
 pub(crate) fn bonemeal(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
     let is = |class| cx.w.is(cx.state, class);
-    let name = cx.w.name(cx.state);
     if is("PitcherCropBlock") {
         pitcher(cx)
     } else if is("CropBlock") {
@@ -46,14 +46,9 @@ pub(crate) fn bonemeal(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
         shoot(cx)
     } else if is("BambooStalkBlock") {
         stalk(cx, dice)
-    } else if is("AzaleaBlock") {
-        Some(rolled(dice, 0.45, |dice| {
-            featured(cx, dice, "azalea_tree", cx.pos, &[cx.pos])
-        }))
-    } else if is("MushroomBlock") {
-        let huge = format!("huge_{}", name.trim_start_matches("minecraft:"));
-        Some(rolled(dice, 0.4, |dice| {
-            featured(cx, dice, &huge, cx.pos, &[cx.pos])
+    } else if let Some((feature, chance)) = lone(cx) {
+        Some(rolled(dice, chance, |dice| {
+            featured(cx, dice, &feature, cx.pos, &[cx.pos])
         }))
     } else if is("GlowLichenBlock") {
         lichen(cx, dice)
@@ -62,6 +57,30 @@ pub(crate) fn bonemeal(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
             .or_else(|| decor(cx, dice))
             .or_else(|| hanging(cx, dice))
     }
+}
+
+/// The feature that an azalea or a mushroom grows, and the chance that bone meal grows it.
+fn lone(cx: Cx<'_>) -> Option<(String, f32)> {
+    let is = |class| cx.w.is(cx.state, class);
+    if is("AzaleaBlock") {
+        Some(("azalea_tree".into(), 0.45))
+    } else if is("MushroomBlock") {
+        let name = cx.w.name(cx.state).trim_start_matches("minecraft:");
+        Some((format!("huge_{name}"), 0.4))
+    } else {
+        None
+    }
+}
+
+/// The tree or huge mushroom of the plant at once, with no roll and no light; `None` where
+/// none grows from the block.
+pub(crate) fn tree_now(cx: Cx<'_>, dice: &mut Dice<'_>) -> Option<Reaction> {
+    if let Some((feature, _)) = lone(cx) {
+        return Some(featured(cx, dice, &feature, cx.pos, &[cx.pos]));
+    }
+    let hanging =
+        cx.w.is(cx.state, "MangrovePropaguleBlock") && cx.w.prop(cx.state, "hanging") == "true";
+    (cx.w.is(cx.state, "SaplingBlock") && !hanging).then(|| tree::grow(cx, dice))
 }
 
 fn rolled(

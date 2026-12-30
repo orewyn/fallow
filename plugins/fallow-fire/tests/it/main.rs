@@ -2,3 +2,5 @@
 
 mod instance;
 mod radius;
+mod rain;
+mod recorded;
