@@ -64,6 +64,9 @@ mod sights;
 #[path = "plugin/villager.rs"]
 mod villager;
 pub(crate) use villager::Villager;
+#[path = "plugin/spawners.rs"]
+mod spawners;
+pub(crate) use spawners::MonsterSpawners;
 #[path = "plugin/foxes.rs"]
 mod foxes;
 use foxes::Foxes;

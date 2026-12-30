@@ -41,6 +41,8 @@ mod portals;
 mod redstone;
 #[path = "../../fallow-statistics/src/plugin.rs"]
 mod statistics;
+#[path = "../../fallow-totem/src/plugin.rs"]
+mod totem;
 #[path = "../../fallow-trials/src/plugin.rs"]
 mod trials;
 #[path = "../../fallow-world-gen/src/plugin.rs"]
@@ -110,6 +112,7 @@ orewyn::export!(
     loot::Loot,
     maps::Maps,
     mobs::Mobs,
+    mobs::MonsterSpawners,
     mobs::Armadillo,
     mobs::Axolotl,
     mobs::Bat,
@@ -149,6 +152,7 @@ orewyn::export!(
     portals::Portals,
     redstone::Redstone,
     statistics::Statistics,
+    totem::Totem,
     trials::Trials,
     world_gen::WorldGen,
 );
