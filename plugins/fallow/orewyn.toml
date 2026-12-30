@@ -2992,6 +2992,7 @@ request = [
     "host:instance/read",
     "host:inventory/read",
     "host:inventory/write",
+    "host:items/behaviour",
     "host:log/write",
     "host:loot/write",
     "host:maps/write",

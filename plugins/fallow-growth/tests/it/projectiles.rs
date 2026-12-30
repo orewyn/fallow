@@ -49,7 +49,10 @@ fn a_chorus_flower_stays_while_projectiles_break_nothing() {
 
 #[test]
 fn a_snowball_leaves_dripstone() {
-    leaves(shot("pointed_dripstone", "snowball"), "3,64,0 minecraft:pointed_dripstone");
+    leaves(
+        shot("pointed_dripstone", "snowball"),
+        "3,64,0 minecraft:pointed_dripstone",
+    );
 }
 
 #[test]

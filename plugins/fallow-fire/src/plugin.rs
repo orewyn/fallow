@@ -13,6 +13,7 @@ pub(crate) struct Fire {
 #[orewyn::handlers(id = "fallow:fire")]
 impl Fire {
     #[orewyn::struck]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
     fn hit(
         &mut self,
         ctx: &mut Ctx,

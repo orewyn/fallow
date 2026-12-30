@@ -15,7 +15,9 @@ pub fn struck(
         return StrikeOutcome::Nothing;
     }
     light(ctx, level, at, strike).unwrap_or_else(|e| {
-        ctx.warn(format!("could not light the block that a projectile hit: {e}"));
+        ctx.warn(format!(
+            "could not light the block that a projectile hit: {e}"
+        ));
         StrikeOutcome::Nothing
     })
 }

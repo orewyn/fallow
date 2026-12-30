@@ -33,7 +33,9 @@ pub fn struck(
     let name = match ctx.block_state_name(state) {
         Ok(name) => name,
         Err(e) => {
-            ctx.warn(format!("could not read the block that a projectile hit: {e}"));
+            ctx.warn(format!(
+                "could not read the block that a projectile hit: {e}"
+            ));
             return StrikeOutcome::Nothing;
         }
     };
@@ -82,8 +84,6 @@ fn chime(ctx: &mut Ctx, level: &Level<'_>, at: BlockPos) {
 // The plugin harness cannot throw a trident, so the rule is checked here.
 #[cfg(test)]
 mod tests {
-    use orewyn::Vec3;
-
     use super::*;
 
     #[test]

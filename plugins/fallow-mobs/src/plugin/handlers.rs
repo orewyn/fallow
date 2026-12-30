@@ -156,6 +156,7 @@ impl Mobs {
 
     /// A projectile that hits a bell rings it.
     #[orewyn::struck]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
     fn struck_bell(
         &mut self,
         ctx: &mut Ctx,
@@ -164,7 +165,9 @@ impl Mobs {
         strike: &Strike,
     ) -> StrikeOutcome {
         bell::struck(ctx, level, at, strike).unwrap_or_else(|e| {
-            ctx.warn(format!("could not ring the bell that a projectile hit: {e}"));
+            ctx.warn(format!(
+                "could not ring the bell that a projectile hit: {e}"
+            ));
             StrikeOutcome::Nothing
         })
     }

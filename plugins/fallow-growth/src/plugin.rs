@@ -14,6 +14,7 @@ pub(crate) struct Growth {
 #[orewyn::handlers(id = "fallow:growth")]
 impl Growth {
     #[orewyn::struck]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
     fn hit(
         &mut self,
         ctx: &mut Ctx,
