@@ -1,10 +1,11 @@
 //! What the instance tells `fallow:mobs`: events, timers, answers and uses of blocks.
 
-use orewyn::blocks::{BlockUse, DispenseCost, Level};
+use orewyn::blocks::{BlockUse, DispenseCost, Level, Strike, StrikeOutcome};
 use orewyn::cmd::Ran;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
+use super::bell;
 use super::dispense::dispensed;
 use super::{EVERY, Foods, MOST_WOKEN, Mobs, axolotls, harvest};
 
@@ -43,7 +44,8 @@ impl Mobs {
     }
 
     #[orewyn::data_read]
-    fn read(&mut self, _: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+    fn read(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        self.handwork.read(ctx, reply);
         self.foxes.read(reply);
         self.porters.read(reply);
         self.golems.read(reply);
@@ -149,6 +151,24 @@ impl Mobs {
         harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey: {e}"));
             false
+        })
+    }
+
+    /// A projectile that hits a bell rings it.
+    #[orewyn::struck]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
+    fn struck_bell(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        strike: &Strike,
+    ) -> StrikeOutcome {
+        bell::struck(ctx, level, at, strike).unwrap_or_else(|e| {
+            ctx.warn(format!(
+                "could not ring the bell that a projectile hit: {e}"
+            ));
+            StrikeOutcome::Nothing
         })
     }
 

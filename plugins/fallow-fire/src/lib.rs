@@ -19,5 +19,7 @@ mod fire;
 mod flame;
 mod lava;
 mod spread;
+mod struck;
 
 pub use fire::Fire;
+pub use struck::struck;

@@ -31,6 +31,10 @@ The plugin does not claim these yet:
 
 Opening a door, trapdoor or gate by hand stays with Orewyn too.
 
+## Recorded circuits
+
+`tests/vanilla` holds circuit cases and what vanilla did on every tick. The test `tests/it/recorded` plays each on an instance with the plugin alone and compares every watch. A case that the plugin cannot match is in a list there, and leaves it when it passes.
+
 ## Differences
 
 - Circuits of claimed blocks react in rounds of the same tick, so the order of updates can differ from vanilla's.
@@ -38,4 +42,4 @@ Opening a door, trapdoor or gate by hand stays with Orewyn too.
 - The SDK counts no entities: a plate or a wooden button stays pressed while something touches it, a weighted plate gives 1, and arrows count as any entity.
 - The height of every world is that of the overworld.
 - What the plugin remembers, such as the output of a comparator, is lost on a reload.
-- The recorded vanilla cases of Orewyn do not run against the plugin: the test harness of the SDK cannot run them.
+- Some recorded circuits differ from vanilla today. The test lists each one with its reason.

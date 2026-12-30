@@ -9,6 +9,7 @@ version = "0.1.0"
 request = [
     "host:blocks/behaviour",
     "host:blocks/read",
+    "host:display/write",
     "host:entities/write",
     "host:inventory/write",
     "host:log/write",
@@ -26,6 +27,8 @@ hard-deadline-ms = 1000
 [plugin.blocks]
 "minecraft:acacia_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:acacia_sapling" = ["bone-meal", "grow-tree", "random-tick"]
+"minecraft:amethyst_block" = ["projectile-hit"]
+"minecraft:amethyst_cluster" = ["projectile-hit"]
 "minecraft:attached_melon_stem" = ["shape"]
 "minecraft:attached_pumpkin_stem" = ["shape"]
 "minecraft:azalea" = ["bone-meal", "grow-tree"]
@@ -47,7 +50,7 @@ hard-deadline-ms = 1000
 "minecraft:bubble_coral_block" = ["scheduled-tick"]
 "minecraft:bubble_coral_fan" = ["scheduled-tick"]
 "minecraft:bubble_coral_wall_fan" = ["scheduled-tick"]
-"minecraft:budding_amethyst" = ["random-tick"]
+"minecraft:budding_amethyst" = ["projectile-hit", "random-tick"]
 "minecraft:bush" = ["bone-meal"]
 "minecraft:cactus" = ["random-tick", "scheduled-tick"]
 "minecraft:carrots" = ["bone-meal", "random-tick"]
@@ -55,7 +58,7 @@ hard-deadline-ms = 1000
 "minecraft:cave_vines_plant" = ["bone-meal", "scheduled-tick"]
 "minecraft:cherry_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:cherry_sapling" = ["bone-meal", "grow-tree", "random-tick"]
-"minecraft:chorus_flower" = ["random-tick"]
+"minecraft:chorus_flower" = ["projectile-hit", "random-tick"]
 "minecraft:cocoa" = ["bone-meal", "random-tick"]
 "minecraft:crimson_fungus" = ["bone-meal"]
 "minecraft:crimson_nylium" = ["bone-meal", "random-tick"]
@@ -85,9 +88,11 @@ hard-deadline-ms = 1000
 "minecraft:jungle_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:kelp" = ["bone-meal", "random-tick", "scheduled-tick"]
 "minecraft:kelp_plant" = ["bone-meal", "scheduled-tick"]
+"minecraft:large_amethyst_bud" = ["projectile-hit"]
 "minecraft:lilac" = ["bone-meal"]
 "minecraft:mangrove_leaves" = ["bone-meal", "random-tick", "scheduled-tick"]
 "minecraft:mangrove_propagule" = ["bone-meal", "grow-tree", "random-tick"]
+"minecraft:medium_amethyst_bud" = ["projectile-hit"]
 "minecraft:melon_stem" = ["bone-meal", "random-tick"]
 "minecraft:moss_block" = ["bone-meal"]
 "minecraft:mycelium" = ["random-tick"]
@@ -104,7 +109,7 @@ hard-deadline-ms = 1000
 "minecraft:peony" = ["bone-meal"]
 "minecraft:pink_petals" = ["bone-meal"]
 "minecraft:pitcher_crop" = ["bone-meal", "random-tick"]
-"minecraft:pointed_dripstone" = ["random-tick"]
+"minecraft:pointed_dripstone" = ["projectile-hit", "random-tick"]
 "minecraft:poplar_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:potatoes" = ["bone-meal", "random-tick"]
 "minecraft:pumpkin_stem" = ["bone-meal", "random-tick"]
@@ -117,13 +122,14 @@ hard-deadline-ms = 1000
 "minecraft:shelf_mushroom" = ["bone-meal"]
 "minecraft:short_dry_grass" = ["bone-meal"]
 "minecraft:short_grass" = ["bone-meal"]
+"minecraft:small_amethyst_bud" = ["projectile-hit"]
 "minecraft:small_dripleaf" = ["bone-meal"]
 "minecraft:sniffer_egg" = ["placing", "scheduled-tick"]
 "minecraft:snow" = ["random-tick"]
 "minecraft:spruce_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:spruce_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:sugar_cane" = ["random-tick", "scheduled-tick"]
-"minecraft:sulfur_spike" = ["random-tick"]
+"minecraft:sulfur_spike" = ["projectile-hit", "random-tick"]
 "minecraft:sunflower" = ["bone-meal"]
 "minecraft:sweet_berry_bush" = ["bone-meal", "random-tick"]
 "minecraft:tall_dry_grass" = ["bone-meal"]

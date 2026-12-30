@@ -1,0 +1,30 @@
+{
+"version": "26.4.1",
+"facts": {
+ "minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]": {"conductor":false,"sturdy":66576,"push":"popped","fixed":false,"entity":false},
+ "minecraft:iron_door[facing=east,half=lower,hinge=left,open=true,powered=true]": {"conductor":false,"sturdy":16644,"push":"popped","fixed":false,"entity":false},
+ "minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]": {"conductor":false,"sturdy":66576,"push":"popped","fixed":false,"entity":false},
+ "minecraft:iron_door[facing=east,half=upper,hinge=left,open=true,powered=true]": {"conductor":false,"sturdy":16644,"push":"popped","fixed":false,"entity":false},
+ "minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]": {"conductor":false,"sturdy":66576,"push":"popped","fixed":false,"entity":false},
+ "minecraft:oak_door[facing=east,half=lower,hinge=left,open=true,powered=true]": {"conductor":false,"sturdy":16644,"push":"popped","fixed":false,"entity":false},
+ "minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]": {"conductor":false,"sturdy":66576,"push":"popped","fixed":false,"entity":false},
+ "minecraft:oak_door[facing=east,half=upper,hinge=left,open=true,powered=true]": {"conductor":false,"sturdy":16644,"push":"popped","fixed":false,"entity":false},
+ "minecraft:redstone_block": {"conductor":false,"sturdy":262143,"push":"push_pull","fixed":false,"entity":false},
+ "minecraft:stone": {"conductor":true,"sturdy":262143,"push":"push_pull","fixed":false,"entity":false}
+},
+"ticks": [
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=true,powered=true]",0,true,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=true,powered=true]",0,true,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=true,powered=true]",15,true],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=true,powered=true]",0,true,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=true,powered=true]",15,true],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=true,powered=true]",0,true,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=true,powered=true]",15,true],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=true,powered=true]",0,true,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=true,powered=true]",15,true],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=true,powered=true]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=true,powered=true]",15,true],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false],
+ ["minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false,"minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]","minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",0,false]
+]
+}

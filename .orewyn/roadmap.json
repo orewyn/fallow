@@ -34,6 +34,7 @@
       "summary": "Animals, monsters and villagers.",
       "items": [
         { "title": "Farm animals stroll, breed and grow", "status": "built" },
+        { "title": "Milk, stew, scutes and sulfur cubes from mobs", "status": "built" },
         { "title": "Wolves, cats and ocelots", "status": "built" },
         { "title": "Bees and hives", "status": "built" },
         { "title": "Fish, squid and bats", "status": "built" },
@@ -65,6 +66,8 @@
         { "title": "Turtle, sniffer and frog eggs", "status": "built" },
         { "title": "Flowers from bone meal on grass", "status": "built" },
         { "title": "Chorus flowers and dying coral", "status": "built" },
+        { "title": "Projectiles break chorus flowers and dripstone and chime amethyst", "status": "built" },
+        { "title": "Projectiles ring bells", "status": "built" },
         { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
         { "title": "Bone meal from dispensers and plugins", "status": "built" },
         { "title": "Growth that other plugins can cancel", "status": "built" }
@@ -75,6 +78,7 @@
       "summary": "Fire that spreads, copper that ages.",
       "items": [
         { "title": "Fire ages, spreads and burns blocks away", "status": "built" },
+        { "title": "Burning projectiles light TNT and candles", "status": "built" },
         { "title": "Lava sets things alight", "status": "built" },
         { "title": "Copper ages", "status": "built" },
         { "title": "TNT primed by fire", "status": "open" },
@@ -87,6 +91,7 @@
       "summary": "Circuits and contraptions.",
       "items": [
         { "title": "Dust, torches, repeaters and comparators", "status": "built" },
+        { "title": "Circuits match vanilla on every tick", "status": "open" },
         { "title": "Levers, buttons and pressure plates", "status": "built" },
         { "title": "Observers, lamps and copper bulbs", "status": "built" },
         { "title": "Doors, trapdoors and fence gates", "status": "built" },
@@ -110,7 +115,7 @@
         { "title": "Anvils and grindstones", "status": "built" },
         { "title": "Smithing tables", "status": "built" },
         { "title": "Looms and cartography tables", "status": "built" },
-        { "title": "Beacons and conduits", "status": "open" },
+        { "title": "Beacons and conduits", "status": "built" },
         { "title": "The recipe book", "status": "open" }
       ]
     },
@@ -134,6 +139,7 @@
         { "title": "Rain and thunder", "status": "built" },
         { "title": "Beds and skipping the night", "status": "built" },
         { "title": "Respawn anchors", "status": "built" },
+        { "title": "Dispensers charge respawn anchors", "status": "built" },
         { "title": "Monsters near a bed keep a player awake", "status": "open" }
       ]
     },

@@ -7,18 +7,22 @@
 
 by Orewyn
 
-The part `fallow-fire`: fire that ages, spreads and burns blocks away, and lava that sets things alight. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Fire`. Where vanilla goes by a block tag, such as `#minecraft:infiniburn_overworld`, the rules follow the tags of the world's data packs.
+The part `fallow-fire`: fire that ages, spreads and burns blocks away, lava that sets things alight, and [burning projectiles](#projectiles) that light TNT and candles. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can link `Fire`. Where vanilla goes by a block tag, such as `#minecraft:infiniburn_overworld`, the rules follow the tags of the world's data packs.
 
 [`examples/sparks`](../../examples/sparks) is a plugin of another author made from the library.
 
 ## Run the plugin
 
-The plugin claims the scheduled tick of fire and the random tick of lava, so Orewyn's rules do not run for them. It reads the vanilla data on its first call, so it needs raised limits.
+The plugin claims the scheduled tick of fire, the random tick of lava and the projectile hits of TNT, candles and candle cakes, so Orewyn's rules do not run for them. It reads the vanilla data on its first call, so it needs raised limits.
 
 ```toml
 [plugins."fallow:fire"]
 raise-limits = true
 ```
+
+## Projectiles
+
+A projectile that is on fire primes the TNT that it hits and lights a candle or candle cake that is not under water. A mob's projectile leaves TNT alone while `mob_griefing` is off. A plugin that links the part calls `fallow_fire::struck` from `#[orewyn::struck]` for the blocks that it claims.
 
 ## The spread radius
 

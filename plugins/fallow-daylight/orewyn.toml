@@ -52,4 +52,4 @@ request = [
 "minecraft:red_bed" = ["use"]
 "minecraft:black_bed" = ["use"]
 "minecraft:straw_bed" = ["use"]
-"minecraft:respawn_anchor" = ["use"]
+"minecraft:respawn_anchor" = ["use", "dispense"]

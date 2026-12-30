@@ -1,6 +1,6 @@
 //! The plugin `fallow:growth`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::Level;
+use orewyn::blocks::{Level, Strike, StrikeOutcome};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -12,6 +12,18 @@ pub(crate) struct Growth {
 
 #[orewyn::handlers(id = "fallow:growth")]
 impl Growth {
+    #[orewyn::struck]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
+    fn hit(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        strike: &Strike,
+    ) -> StrikeOutcome {
+        fallow_growth::struck(ctx, level, at, strike)
+    }
+
     #[orewyn::random_tick]
     fn grow(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         self.rules.random_tick(ctx, level, at);

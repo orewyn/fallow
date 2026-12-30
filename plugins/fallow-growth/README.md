@@ -35,6 +35,10 @@ fn feed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _used: Bl
 }
 ```
 
+## Projectiles
+
+The plugin claims the projectile hits of chorus flowers, pointed dripstone, sulfur spikes and amethyst. A projectile breaks a chorus flower, a fast trident breaks dripstone and a sulfur spike, and amethyst chimes. Nothing breaks while `projectiles_can_break_blocks` is off, or for a mob's projectile while `mob_griefing` is off. A plugin that links the part calls `fallow_growth::struck` from `#[orewyn::struck]`.
+
 ## Eggs
 
 - Turtle eggs on sand crack on a random tick, almost always before dawn and seldom at other times, and hatch into baby turtles that keep the eggs' place as their home.
