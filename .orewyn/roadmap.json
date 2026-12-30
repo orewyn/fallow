@@ -202,6 +202,15 @@
       ]
     },
     {
+      "title": "Operator tools",
+      "summary": "What an operator in creative changes by hand.",
+      "items": [
+        { "title": "The debug stick", "status": "built" },
+        { "title": "Raising light blocks", "status": "built" },
+        { "title": "Using a lever or chest with the debug stick in hand", "status": "open" }
+      ]
+    },
+    {
       "title": "Sculk and archaeology",
       "summary": "The deep dark and the brush.",
       "items": [

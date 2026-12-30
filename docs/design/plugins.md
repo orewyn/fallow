@@ -18,6 +18,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
+| `fallow-operator-tools` | `fallow:operator-tools` | The debug stick, and the click that raises a light block | |
 | `fallow-portals` | `fallow:portals` | Lighting and building portals, finding the partner, end gateways, eyes of ender | |
 | `fallow-loot` | `fallow:loot` | The loot of structure chests | |
 | `fallow-fishing` | `fallow:fishing` | Bites and catches | |
@@ -44,6 +45,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 [`fallow-loot`](../../plugins/fallow-loot) fills the containers of structures by claiming their loot, with no `[plugins]` key, so Orewyn asks it before one is first used ([ADR-0560](../adr/ADR-0560-the-loot-plugin-claims-the-containers.md)); Orewyn keeps the loot engine and the drops of broken blocks. [`examples/loot`](../../examples/loot) fills a chest with its library.
 
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what Orewyn still does.
+
+[`fallow-operator-tools`](../../plugins/fallow-operator-tools) runs the debug stick and the click on a light block by cancelling those clicks, which replaces Orewyn's own with no `[plugins]` key.
 
 [`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key, takes players through portals, where it finds or builds the partner portal ([ADR-0562](../adr/ADR-0562-the-portals-plugin-runs-travel.md)), with `[plugins] "vanilla:portals" = false`, throws eyes of ender towards the nearest stronghold ([ADR-0031](../adr/ADR-0031-a-thrown-eye-is-an-entity-of-the-plugin.md)) and gives a new end gateway its exit ([ADR-0030](../adr/ADR-0030-the-exit-of-a-gateway-is-found-over-ticks.md)); Orewyn counts the time in a portal and names the linked world. [`examples/explorer`](../../examples/explorer) rewards a thrown eye and [`examples/twin-worlds`](../../examples/twin-worlds) links worlds.
 
