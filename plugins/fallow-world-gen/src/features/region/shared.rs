@@ -45,4 +45,9 @@ impl Shared {
         self.blocks.follow(merged);
         self.heights = HeightPredicates::new(&self.registry, &self.blocks);
     }
+
+    /// Takes the fluid tags of the world's data packs, as [`Tags::follow`] does.
+    pub fn follow_fluids(&mut self, merged: impl FnMut(&str) -> Option<Vec<String>>) {
+        self.fluids.follow(merged);
+    }
 }

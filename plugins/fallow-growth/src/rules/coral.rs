@@ -6,14 +6,14 @@ use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
 use super::{Cx, Dice, Growth, SIDES};
-use fallow_world_gen::features::{State, flag};
+use fallow_world_gen::features::State;
 use fallow_world_gen::running::World;
 
 pub(crate) struct Coral;
 
 /// Whether the coral at `pos` has water in it or beside it.
 fn wet(cx: Cx<'_>, pos: Pos) -> bool {
-    let water = |s| cx.w.flag(s, flag::FLUID_SOURCE | flag::FLUID) && !cx.w.flag(s, flag::LAVA);
+    let water = |s| cx.w.holds_fluid(s, "water");
     let soaked = |s| water(s) || cx.w.prop(s, "waterlogged") == "true";
     cx.w.prop(cx.state, "waterlogged") == "true"
         || SIDES

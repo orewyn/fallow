@@ -11,11 +11,11 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::ops::Deref;
 
-use orewyn::prelude::BiomeClimate;
+use orewyn::prelude::{BiomeClimate, TagRegistry};
 
 use crate::biome::BiomeTemperature;
-use crate::data::DataError;
-use crate::features::{Library, Shared, flag, read_library};
+use crate::data::{DataError, WorldgenData};
+use crate::features::{Library, Shared, flag};
 use crate::fs::{PathBuf, read_dir, read_to_string};
 
 /// The block states and tags, the features of trees, the biomes and fire.
@@ -35,15 +35,21 @@ pub struct Data {
 }
 
 impl Data {
-    /// Reads the data that the host gives the plugin, with the block tags as `merged` names
-    /// them, which the world's data packs may extend (see
+    /// Reads the data that the host gives the plugin, with the block and fluid tags as `merged`
+    /// names them, which the world's data packs may extend (see
     /// [`Tags::follow`](crate::features::Tags::follow)).
     ///
     /// # Errors
     /// When the data is missing or malformed.
-    pub fn load(merged: impl FnMut(&str) -> Option<Vec<String>>) -> Result<Self, DataError> {
+    pub fn load(
+        mut merged: impl FnMut(TagRegistry, &str) -> Option<Vec<String>>,
+    ) -> Result<Self, DataError> {
         // A library of its own: the one that `library_of` keeps may have other tags.
-        let lib = Arc::new(read_library(&PathBuf::from(""), merged)?);
+        let dir = PathBuf::from("");
+        let mut shared = Shared::load(&dir)?;
+        shared.follow(|tag| merged(TagRegistry::Block, tag));
+        shared.follow_fluids(|tag| merged(TagRegistry::Fluid, tag));
+        let lib = Arc::new(Library::new(Arc::new(shared), WorldgenData::new(&dir)));
         let air = lib
             .shared
             .registry

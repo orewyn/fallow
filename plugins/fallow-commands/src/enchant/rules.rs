@@ -30,24 +30,21 @@ fn read(id: &str) -> Result<Rules, Error> {
     serde_json::from_slice(&file).map_err(|e| Error::from(format!("{path}: {e}")))
 }
 
-/// Reads the tags of `registry` that `named` or a tag of them names.
-fn fill(tags: &mut Tags, registry: &str, named: &[&str]) -> Result<(), Error> {
+/// Takes the enchantment tags that `named` names, as the data packs merged them.
+fn fill(ctx: &mut Ctx, tags: &mut Tags, named: &[&str]) -> Result<(), Error> {
     while let Some(tag) = tags.missing(named.iter().copied()).map(String::from) {
-        let name = tag.trim_start_matches("#minecraft:");
-        let path = format!("data/minecraft/tags/{registry}/{name}.json");
-        let file = vanilla_data::read(&path)?;
-        tags.add(&tag, &file)
-            .map_err(|e| Error::from(format!("{path}: {e}")))?;
+        let name = tag.trim_start_matches('#');
+        tags.insert(&tag, ctx.registry_tag(TagRegistry::Enchantment, name)?);
     }
     Ok(())
 }
 
 impl Enchantment {
-    pub(super) fn load(id: &str) -> Result<Self, Error> {
+    pub(super) fn load(ctx: &mut Ctx, id: &str) -> Result<Self, Error> {
         let rules = read(id)?;
         let mut enchantments = Tags::default();
         let named: Vec<_> = rules.exclusive_set.iter().collect();
-        fill(&mut enchantments, "enchantment", &named)?;
+        fill(ctx, &mut enchantments, &named)?;
         Ok(Self {
             id: id.into(),
             rules,
@@ -83,7 +80,7 @@ impl Enchantment {
             let mut tags = Tags::default();
             let named = rules.exclusive_set.iter();
             let named: Vec<_> = named.chain(self.rules.exclusive_set.iter()).collect();
-            fill(&mut tags, "enchantment", &named)?;
+            fill(ctx, &mut tags, &named)?;
             if !compatible(&tags, (&self.id, &self.rules), (other, &rules)) {
                 return Ok(false);
             }
