@@ -8,6 +8,7 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
+use fallow_mobs::Handwork;
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
@@ -87,6 +88,7 @@ pub(crate) struct Mobs {
     hives: Hives,
     eggs: Eggs,
     porters: Porters,
+    handwork: Handwork,
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,

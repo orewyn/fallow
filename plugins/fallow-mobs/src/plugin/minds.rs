@@ -7,6 +7,7 @@ use super::{
     scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
 };
 use orewyn::chunks::Vec3;
+use orewyn::prelude::WorldHandle;
 
 #[orewyn::provides("orewyn:mobs/api@0.1")]
 #[allow(
@@ -84,6 +85,10 @@ impl Mobs {
         Porters::apply(carried, &mut chosen);
         bites_with_effects(&batch, &mut chosen, |feet| difficulty_at(ctx, world, feet));
         Golems::after(ctx, &batch, orders, &mut chosen);
+        match found_world(ctx, world) {
+            Ok(at) => self.handwork.clicked(ctx, at, &batch, &mut chosen),
+            Err(e) => ctx.warn(format!("could not answer the clicks: {e}")),
+        }
         if self.keeps_hives {
             self.hives.arrive(&batch, &chosen);
         }
@@ -95,13 +100,16 @@ impl Mobs {
     }
 }
 
+/// The world of the handle of the contract.
+fn found_world(ctx: &mut Ctx, world: Handle) -> Result<WorldHandle, Error> {
+    let name = read::id(world).map_err(Error::from)?;
+    ctx.world(&name)
+}
+
 /// The local difficulty of the chunk of `feet`, or 0 when the instance does not say.
 fn difficulty_at(ctx: &mut Ctx, world: Handle, feet: Vec3) -> f32 {
     let at = block_of(feet);
-    let asked = read::id(world)
-        .map_err(Error::from)
-        .and_then(|name| ctx.world(&name))
-        .and_then(|world| ctx.local_difficulty(world, at));
+    let asked = found_world(ctx, world).and_then(|world| ctx.local_difficulty(world, at));
     asked.unwrap_or_else(|e| {
         ctx.warn(format!("could not read the local difficulty: {e}"));
         0.0
