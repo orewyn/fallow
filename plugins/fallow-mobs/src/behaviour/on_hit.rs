@@ -1,6 +1,7 @@
 //! What a bite gives besides its damage, by how hard the place is.
 
 use alloc::vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::StatusEffect;
 use orewyn::chunks::mobs::{MobAnswer, MobAttack, MobBatch, MobHit, MobSense};
@@ -37,7 +38,7 @@ pub fn any_gives(batch: &MobBatch) -> bool {
 pub fn bites_with_effects(
     batch: &MobBatch,
     answers: &mut [MobAnswer],
-    mut difficulty: impl FnMut([f64; 3]) -> f32,
+    mut difficulty: impl FnMut(Vec3) -> f32,
 ) {
     let bites = answers
         .iter_mut()

@@ -6,6 +6,7 @@
 
 use alloc::format;
 use alloc::vec::Vec;
+use orewyn::chunks::Vec3;
 
 use alloc::collections::BTreeMap;
 
@@ -63,9 +64,9 @@ impl Sights {
                 kind_of(&mob.kind).map_or_else(Vec::new, |kind| wanted(batch, mob, &kind))
             {
                 let senses = batch.senses(mob);
-                let [x, y, z] = senses.feet;
+                let Vec3 { x, y, z } = senses.feet;
                 let from = [x, y + f64::from(senses.size[2]), z];
-                let mut ray = Ray::new(from, [other.feet[0], eyes, other.feet[2]]);
+                let mut ray = Ray::new(from, [other.feet.x, eyes, other.feet.z]);
                 ray.blocks = Some(Blocks {
                     shape: Shape::Collision,
                     ..Blocks::default()
@@ -113,7 +114,7 @@ fn wanted(batch: &MobBatch, mob: &MobSense, kind: &Kind) -> Vec<(MobNear, f64)> 
     let prey = prey.filter(|m| hunts.contains(&&*m.kind));
     players
         .map(|p| (marked("player", p.id, p.feet), p.eye_y))
-        .chain(prey.map(|m| (marked(&m.kind, m.id, m.feet), m.feet[1] + PREY_EYES)))
+        .chain(prey.map(|m| (marked(&m.kind, m.id, m.feet), m.feet.y + PREY_EYES)))
         .collect()
 }
 
@@ -128,7 +129,7 @@ pub(super) fn seen<'a>(
 
 /// The ticks that it goes on for its target, whose feet are at `at`: all of them again while
 /// it sees it. `None` when it forgets it.
-pub(super) fn remembered(senses: &MobSenses<'_>, at: [f64; 3], left: u32) -> Option<u32> {
+pub(super) fn remembered(senses: &MobSenses<'_>, at: Vec3, left: u32) -> Option<u32> {
     if senses.sees_target && senses.target == Some(at) {
         Some(MEMORY)
     } else {
@@ -143,12 +144,13 @@ const SIGHT_STEP: f64 = 0.5;
 ///
 /// `ponytail:` a block is solid as a whole, so it sees past no slab or fence. Upgrade path:
 /// the traced rays of `Sights`, for golems too.
-pub(super) fn sees(world: &dyn MobWorld, from: [f64; 3], to: [f64; 3]) -> bool {
+pub(super) fn sees(world: &dyn MobWorld, from: Vec3, to: Vec3) -> bool {
     let long = libm::sqrt(distance_sq(from, to));
     let mut walked = SIGHT_STEP;
     while walked < long {
         let part = walked / long;
-        let at = [0, 1, 2].map(|i| from[i] + (to[i] - from[i]) * part);
+        let off = to - from;
+        let at = from + Vec3::new(off.x * part, off.y * part, off.z * part);
         if world.solid(block_of(at)) {
             return false;
         }

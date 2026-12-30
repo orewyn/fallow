@@ -2,8 +2,10 @@
 //! near it behind a leader, and they follow while the leader is within 11 blocks. A mind sees
 //! no schools, so this reads the whole batch.
 
+use super::body::within_box;
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::mobs::{MobBatch, MobPeer, MobSense};
 use orewyn::chunks::ticks::TickRandom;
@@ -65,7 +67,7 @@ impl Schools {
     }
 
     /// The feet of the leader that `mob` follows now.
-    fn follow(&mut self, batch: &MobBatch, mob: &MobSense, school: usize) -> Option<[f64; 3]> {
+    fn follow(&mut self, batch: &MobBatch, mob: &MobSense, school: usize) -> Option<Vec3> {
         let peers = batch.senses(mob).peers;
         let wait = LOOK + TickRandom::new(&[mob.seed, self.calls]).next_below(LOOK_MORE);
         let size = self.size(peers, mob.id);
@@ -106,7 +108,7 @@ impl Schools {
     fn gather(&mut self, peers: &[MobPeer], mob: &MobSense, school: usize) {
         let near: Vec<u128> = peers
             .iter()
-            .filter(|p| (0..3).all(|i| (p.feet[i] - mob.feet[i]).abs() <= FINDS))
+            .filter(|p| within_box(p.feet - mob.feet, FINDS, FINDS))
             .map(|p| p.id)
             .collect();
         let open = |id: &u128| {

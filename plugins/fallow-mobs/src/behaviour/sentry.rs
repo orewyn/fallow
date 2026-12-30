@@ -8,6 +8,8 @@
 use crate::foods::Foods;
 use alloc::boxed::Box;
 use alloc::vec::Vec;
+use orewyn::chunks::Rotation;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::mobs::{
     MobAction, MobAttack, MobHit, MobMind, MobProjectile, MobSenses, MobShot, MobTarget, MobWorld,
@@ -82,7 +84,7 @@ pub struct SentryMind {
 }
 
 /// Where the feet of the player or the mob `id` are.
-fn feet_of(senses: &MobSenses<'_>, id: u128) -> Option<[f64; 3]> {
+fn feet_of(senses: &MobSenses<'_>, id: u128) -> Option<Vec3> {
     let player = senses.players.iter().find(|p| p.id == id && !p.harmless);
     player.map(|p| p.feet).or_else(|| {
         let mob = senses.near.iter().find(|m| m.id == id);
@@ -112,19 +114,19 @@ impl Watch {
         if let Some((id, _)) = self.grudge {
             return Some(id);
         }
-        let near = |m: &[f64; 3]| distance_sq(senses.feet, *m) <= sentry.range * sentry.range;
+        let near = |m: &Vec3| distance_sq(senses.feet, *m) <= sentry.range * sentry.range;
         let is_foe = |kind: &str| sentry.foes.contains(&kind);
         let kept = self.foe.filter(|&id| {
             let mut mobs = senses.near.iter();
             mobs.any(|m| m.id == id && near(&m.feet))
         });
-        let [x, y, z] = senses.feet;
+        let Vec3 { x, y, z } = senses.feet;
         let eyes = [x, y + f64::from(senses.size[2]), z];
         self.foe = kept.or_else(|| {
             // `near` has the nearest first.
             let seen = senses.near.iter().find(|m| {
-                let at = [m.feet[0], m.feet[1] + 1.0, m.feet[2]];
-                is_foe(&m.kind) && near(&m.feet) && sees(world, eyes, at)
+                let at = [m.feet.x, m.feet.y + 1.0, m.feet.z];
+                is_foe(&m.kind) && near(&m.feet) && sees(world, eyes.into(), at.into())
             });
             seen.map(|m| m.id)
         });
@@ -146,7 +148,7 @@ impl SentryMind {
     }
 
     /// Makes `action` attack the target at `at` as the sentry does.
-    fn strike(&mut self, senses_feet: [f64; 3], sees: bool, at: [f64; 3], action: &mut MobAction) {
+    fn strike(&mut self, senses_feet: Vec3, sees: bool, at: Vec3, action: &mut MobAction) {
         match self.sentry.strikes {
             Strikes::Fling {
                 damage: [least, most],
@@ -172,11 +174,11 @@ impl SentryMind {
                     return;
                 }
                 self.wait = every;
-                let far = libm::hypot(at[0] - senses_feet[0], at[2] - senses_feet[2]);
+                let far = libm::hypot(at.x - senses_feet.x, at.z - senses_feet.z);
                 let [speed, spread] = SHOT;
                 action.attack = Some(MobAttack::Shoot(MobShot {
                     projectile: MobProjectile::Snowball,
-                    at: [at[0], at[1] + AIM[0] + AIM[1] * far, at[2]],
+                    at: [at.x, at.y + AIM[0] + AIM[1] * far, at.z].into(),
                     speed,
                     spread,
                     damage: 0.0,
@@ -189,8 +191,12 @@ impl SentryMind {
 
 impl SentryMind {
     /// Steps straight at a target that is near. The path of a wide mob ends short of its reach.
-    fn close_in(&self, feet: [f64; 3], at: [f64; 3], action: &mut MobAction) {
-        let [dx, dy, dz] = [0, 1, 2].map(|i| at[i] - feet[i]);
+    fn close_in(&self, feet: Vec3, at: Vec3, action: &mut MobAction) {
+        let Vec3 {
+            x: dx,
+            y: dy,
+            z: dz,
+        } = at - feet;
         let far = libm::hypot(dx, dz);
         if !(CLOSE..NEAR).contains(&far) || libm::fabs(dy) > 1.0 {
             return;
@@ -198,7 +204,7 @@ impl SentryMind {
         #[expect(clippy::cast_possible_truncation, reason = "degrees")]
         let yaw = libm::atan2(dz, dx).to_degrees() as f32 - 90.0;
         let speed = self.sentry.body.speed * self.sentry.body.fights.map_or(1.0, |f| f.chase);
-        (action.yaw, action.head) = (yaw, [yaw, 0.0]);
+        (action.yaw, action.head) = (yaw, Rotation::new(yaw, 0.0));
         (action.drive.ahead, action.drive.side) = (speed, 0.0);
         action.drive.speed = speed;
     }

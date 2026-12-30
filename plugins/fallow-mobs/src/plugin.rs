@@ -79,7 +79,7 @@ pub(crate) struct Mobs {
     /// What the tags of the food hold.
     foods: Foods,
     /// The beds that players got up from in the morning, until a batch has them.
-    woken: Vec<[i32; 3]>,
+    woken: Vec<BlockPos>,
     /// The hits of and on players since the last batch.
     sides: Sides,
     /// Counts the mornings' gifts apart.

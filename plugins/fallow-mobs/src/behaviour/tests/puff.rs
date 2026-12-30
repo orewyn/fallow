@@ -11,7 +11,7 @@ fn ticks(mind: &mut FishMind, kind: Option<&str>, ticks: u32) -> alloc::vec::Vec
     let near = kind.map(|kind| MobNear {
         id: 9,
         kind: kind.into(),
-        feet: [1.2, 63.0, 0.5],
+        feet: [1.2, 63.0, 0.5].into(),
         in_love: false,
     });
     let mut floor = Floor::default();

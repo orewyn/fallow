@@ -2,6 +2,7 @@
 //! remembered for a while, and the mob rolls up, hides and unrolls as that memory fades.
 
 use super::block_of;
+use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::{Curl, MobAction, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
@@ -47,12 +48,12 @@ pub(super) struct Curling {
 /// Whether what has its feet at `them` is near enough to scare the mob of `senses`.
 ///
 /// `ponytail:` what scares is taken to be as big as a player. Upgrade path: its own box.
-fn near(senses: &MobSenses<'_>, them: [f64; 3]) -> bool {
+fn near(senses: &MobSenses<'_>, them: Vec3) -> bool {
     let [width, height, _] = senses.size.map(f64::from);
     let side = REACH + f64::midpoint(width, THEIRS[0]);
-    let rise = them[1] - senses.feet[1];
-    (them[0] - senses.feet[0]).abs() < side
-        && (them[2] - senses.feet[2]).abs() < side
+    let rise = them.y - senses.feet.y;
+    (them.x - senses.feet.x).abs() < side
+        && (them.z - senses.feet.z).abs() < side
         && rise < height + HEIGHT
         && rise > -(THEIRS[1] + HEIGHT)
 }

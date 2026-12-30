@@ -3,6 +3,7 @@
 use alloc::borrow::ToOwned;
 use alloc::vec;
 use alloc::vec::Vec;
+use orewyn::chunks::BlockPos;
 
 use orewyn::chunks::mobs::{MobAction, MobMind, MobPlayer, MobSenses, MobWorld};
 use orewyn::chunks::paths::{FoundPath, PathQuery};
@@ -57,13 +58,13 @@ const ANIMAL: Animal = Animal {
 struct Floor {
     flooded: bool,
     grassy: bool,
-    asked: Vec<[i32; 3]>,
+    asked: Vec<BlockPos>,
 }
 
 impl MobWorld for Floor {
     fn find_path(&mut self, query: &PathQuery) -> Option<FoundPath> {
         let target = query.targets[0];
-        self.asked.push(target.into());
+        self.asked.push(target);
         Some(FoundPath {
             nodes: vec![target],
             target,
@@ -73,19 +74,19 @@ impl MobWorld for Floor {
         })
     }
 
-    fn solid(&self, [_, y, _]: [i32; 3]) -> bool {
+    fn solid(&self, BlockPos { y, .. }: BlockPos) -> bool {
         y < 63
     }
 
-    fn water(&self, [_, y, _]: [i32; 3]) -> bool {
+    fn water(&self, BlockPos { y, .. }: BlockPos) -> bool {
         self.flooded && y == 63
     }
 
-    fn grazeable(&self, _: [i32; 3]) -> bool {
+    fn grazeable(&self, _: BlockPos) -> bool {
         self.grassy
     }
 
-    fn wooden_door(&self, _: [i32; 3]) -> bool {
+    fn wooden_door(&self, _: BlockPos) -> bool {
         false
     }
 }
@@ -93,7 +94,7 @@ impl MobWorld for Floor {
 /// A grown animal at the middle of the floor, with no other.
 fn alone() -> MobSenses<'static> {
     MobSenses {
-        feet: [0.5, 63.0, 0.5],
+        feet: [0.5, 63.0, 0.5].into(),
         yaw: 0.0,
         size: [0.9, 1.4, 1.3],
         on_ground: true,
@@ -108,7 +109,7 @@ fn alone() -> MobSenses<'static> {
         resting: false,
         note: None,
         jukebox: None,
-        velocity: [0.0; 3],
+        velocity: [0.0; 3].into(),
         leash: None,
         hurt: false,
         pushed: false,
@@ -149,7 +150,7 @@ fn holding(item: &str, x: f64) -> MobPlayer {
     MobPlayer {
         harmless: false,
         id: 1,
-        feet: [x, 63.0, 0.5],
+        feet: [x, 63.0, 0.5].into(),
         eye_y: 64.62,
         held: [None, Some(item.to_owned())],
         frightening: false,
@@ -164,7 +165,7 @@ fn it_strolls_to_blocks_that_it_can_stand_on() {
 
     assert!(!floor.asked.is_empty());
     assert!(
-        floor.asked.iter().all(|&[_, y, _]| y == 63),
+        floor.asked.iter().all(|&BlockPos { y, .. }| y == 63),
         "{:?}",
         floor.asked
     );
@@ -193,7 +194,11 @@ fn it_heads_for_food_in_the_off_hand_and_not_for_other_things() {
     assert!(floor.asked.is_empty());
 
     ticks(&mut floor, &[holding("minecraft:wheat", 6.5)]);
-    assert!(floor.asked.contains(&[6, 63, 0]), "{:?}", floor.asked);
+    assert!(
+        floor.asked.contains(&BlockPos::new(6, 63, 0)),
+        "{:?}",
+        floor.asked
+    );
 }
 
 #[test]

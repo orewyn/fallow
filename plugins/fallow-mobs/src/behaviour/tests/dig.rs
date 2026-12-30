@@ -3,7 +3,7 @@ use orewyn::chunks::mobs::{MobForage, MobSurroundings};
 use super::*;
 
 /// The ticks at which a mob that is told of `place` and stands on it lays.
-fn finds(place: [i32; 3], ticks: usize) -> Vec<usize> {
+fn finds(place: BlockPos, ticks: usize) -> Vec<usize> {
     let mut mind = Mind::new(
         Animal {
             digs: true,
@@ -31,12 +31,12 @@ fn finds(place: [i32; 3], ticks: usize) -> Vec<usize> {
 
 #[test]
 fn it_digs_once_at_a_place_that_it_remembers() {
-    let found = finds([0, 62, 0], 30_000);
+    let found = finds([0, 62, 0].into(), 30_000);
     assert_eq!(found.len(), 1, "{found:?}");
     assert!(found[0] < 300, "{found:?}");
 }
 
 #[test]
 fn it_digs_nothing_at_a_place_that_it_cannot_get_to() {
-    assert!(finds([8, 62, 8], 2_000).is_empty());
+    assert!(finds([8, 62, 8].into(), 2_000).is_empty());
 }

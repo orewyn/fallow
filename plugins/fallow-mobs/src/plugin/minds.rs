@@ -6,6 +6,7 @@ use super::{
     bites_with_effects, block_of, burrow, decode, encode, format, mob_types, morning_gifts, read,
     scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
 };
+use orewyn::chunks::Vec3;
 
 #[orewyn::provides("orewyn:mobs/api@0.1")]
 #[allow(
@@ -95,7 +96,7 @@ impl Mobs {
 }
 
 /// The local difficulty of the chunk of `feet`, or 0 when the instance does not say.
-fn difficulty_at(ctx: &mut Ctx, world: Handle, feet: [f64; 3]) -> f32 {
+fn difficulty_at(ctx: &mut Ctx, world: Handle, feet: Vec3) -> f32 {
     let at = block_of(feet);
     let asked = read::id(world)
         .map_err(Error::from)

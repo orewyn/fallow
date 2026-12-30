@@ -6,6 +6,7 @@
 //! not, as orewyn does not say which it was (orewyn#2594).
 
 use alloc::vec::Vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::mobs::{MobBatch, MobSense};
 
@@ -21,20 +22,20 @@ pub enum Foe {
     /// The mob of this ID.
     Mob(u128),
     /// The player who stood here.
-    Player([f64; 3]),
+    Player(Vec3),
 }
 
 /// A player hit something, or was hit.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Clash {
     /// Where that player stood.
-    pub owner: [f64; 3],
+    pub owner: Vec3,
     /// Whom their pets go for.
     pub foe: Foe,
 }
 
 /// The player of `batch` who stands nearest to `at`.
-fn player_at(batch: &MobBatch, at: [f64; 3]) -> Option<(u128, [f64; 3])> {
+fn player_at(batch: &MobBatch, at: Vec3) -> Option<(u128, Vec3)> {
     let near = batch
         .players
         .iter()
@@ -50,7 +51,7 @@ fn fights(mob: &MobSense) -> bool {
 /// Tells the pets of each player of `clashes` who their foe is, as if the foe had hit them,
 /// unless something hits them now. A sitting one stays, and none goes for a pet of its owner.
 pub fn take_sides(batch: &mut MobBatch, clashes: &[Clash]) {
-    let mut sides: Vec<([f64; 3], u128)> = Vec::new();
+    let mut sides: Vec<(Vec3, u128)> = Vec::new();
     for clash in clashes {
         let Some((_, owner)) = player_at(batch, clash.owner) else {
             continue;

@@ -4,6 +4,7 @@ use crate::Foods;
 use alloc::borrow::ToOwned;
 use alloc::vec;
 use alloc::vec::Vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::mobs::{
     ClickAnswer, MobBatch, MobClick, MobMind, MobNear, MobPeer, MobSense, MobSenses, MobTarget,
@@ -13,10 +14,10 @@ use super::super::side::{Clash, Foe, take_sides};
 use super::{Floor, Mind, alone, holding};
 use crate::animals::WOLF;
 
-const OWNER: [f64; 3] = [3.5, 63.0, 0.5];
-const OTHER: [f64; 3] = [9.5, 63.0, 0.5];
+const OWNER: Vec3 = Vec3::new(3.5, 63.0, 0.5);
+const OTHER: Vec3 = Vec3::new(9.5, 63.0, 0.5);
 
-fn pet(number: u64, owner: Option<[f64; 3]>) -> MobSense {
+fn pet(number: u64, owner: Option<Vec3>) -> MobSense {
     MobSense {
         number,
         id: 100 + u128::from(number),
@@ -30,16 +31,22 @@ fn pet(number: u64, owner: Option<[f64; 3]>) -> MobSense {
 fn sides(mobs: Vec<MobSense>, foe: Foe) -> Vec<Option<u128>> {
     let other = orewyn::chunks::mobs::MobPlayer {
         id: 2,
-        ..holding("", OTHER[0])
+        ..holding("", OTHER.x)
     };
     let mut batch = MobBatch {
-        players: vec![holding("", OWNER[0]), other],
+        players: vec![holding("", OWNER.x), other],
         mobs,
         ..MobBatch::default()
     };
     // The owner has moved a step since the hit.
-    let owner = [OWNER[0] + 1.0, OWNER[1], OWNER[2]];
-    take_sides(&mut batch, &[Clash { owner, foe }]);
+    let owner = [OWNER.x + 1.0, OWNER.y, OWNER.z];
+    take_sides(
+        &mut batch,
+        &[Clash {
+            owner: owner.into(),
+            foe,
+        }],
+    );
     batch.mobs.iter().map(|m| m.hurt_by).collect()
 }
 
@@ -93,7 +100,7 @@ fn it_goes_for_a_mob_that_is_near_it_but_not_for_a_creeper() {
 
 #[test]
 fn its_owner_dyes_its_collar_and_nobody_else_does() {
-    let players = [holding("", OWNER[0])];
+    let players = [holding("", OWNER.x)];
     let click = MobClick {
         player: 1,
         item: "minecraft:blue_dye".to_owned(),
@@ -122,7 +129,7 @@ fn its_owner_dyes_its_collar_and_nobody_else_does() {
 fn only_a_tamed_wolf_has_a_pup() {
     let peers = [MobPeer {
         id: 2,
-        feet: [1.5, 63.0, 0.5],
+        feet: [1.5, 63.0, 0.5].into(),
         baby: false,
         in_love: true,
     }];

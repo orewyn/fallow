@@ -24,7 +24,7 @@ pub(super) fn players(ctx: &mut Ctx) -> Result<Vec<(WorldHandle, [i32; 2])>, Err
 pub(super) fn state_name(
     ctx: &mut Ctx,
     world: WorldHandle,
-    at: [i32; 3],
+    at: BlockPos,
 ) -> Result<Option<String>, Error> {
     match ctx.block(world, at)? {
         Some(state) => ctx.block_state_name(state).map(Some),
@@ -33,7 +33,7 @@ pub(super) fn state_name(
 }
 
 /// Whether no bee can come out at `at`: it is not loaded or a full block.
-pub(super) fn blocked(ctx: &mut Ctx, world: WorldHandle, at: [i32; 3]) -> Result<bool, Error> {
+pub(super) fn blocked(ctx: &mut Ctx, world: WorldHandle, at: BlockPos) -> Result<bool, Error> {
     match ctx.block(world, at)? {
         Some(state) => Ok(ctx.block_properties(state)?.full_cube),
         None => Ok(true),
@@ -43,13 +43,10 @@ pub(super) fn blocked(ctx: &mut Ctx, world: WorldHandle, at: [i32; 3]) -> Result
 pub(crate) fn write(
     ctx: &mut Ctx,
     world: WorldHandle,
-    at: [i32; 3],
+    at: BlockPos,
     entity: &Compound,
 ) -> Result<(), Error> {
     let bytes = nbt::write_unnamed(entity);
-    let block = BlockEntity {
-        at: at.into(),
-        nbt: bytes,
-    };
+    let block = BlockEntity { at, nbt: bytes };
     ctx.set_block_entities(world, &[block])
 }

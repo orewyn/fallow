@@ -1,6 +1,7 @@
 //! A shy animal: a player who moves fast scares it off its fish until it is tamed.
 
 use crate::Foods;
+use orewyn::chunks::BlockPos;
 use orewyn::chunks::mobs::{MobPlayer, MobSenses};
 
 use super::{ANIMAL, Animal, Floor, Mind, MobMind, alone, holding};
@@ -30,8 +31,8 @@ fn walks(tamed: bool, frightening: bool) -> (bool, bool) {
         mind.tick(senses, &mut floor);
     }
     let first = floor.asked.first().copied();
-    let towards = first == Some([4, 63, 0]);
-    let away = first.is_some_and(|[x, _, z]| (x - 4).pow(2) + z * z > 16);
+    let towards = first == Some([4, 63, 0].into());
+    let away = first.is_some_and(|BlockPos { x, z, .. }| (x - 4).pow(2) + z * z > 16);
     (towards, away)
 }
 

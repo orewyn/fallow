@@ -8,7 +8,7 @@ use orewyn::prelude::*;
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 use orewyn::world::host::worlds::read;
 
-use crate::behaviour::{Activity, Townsfolk};
+use crate::behaviour::{Activity, Townsfolk, block_centre, distance_sq};
 
 mod blocks;
 mod claims;
@@ -47,7 +47,7 @@ struct Villager {
     mind: Townsfolk,
     world: String,
     uuid: u128,
-    feet: [f64; 3],
+    feet: Vec3,
     /// The game time of its last batch.
     seen: u64,
     /// It searched for a bed last, so a bell comes next.
@@ -153,10 +153,9 @@ impl Village {
 
     /// A bell rang at `at`: the villagers who hear it hide.
     pub fn ring(&mut self, world: &str, at: BlockPos) {
-        let at = [at.x, at.y, at.z].map(|v| f64::from(v) + 0.5);
+        let at = block_centre(at);
         for villager in self.villagers.values_mut() {
-            let feet = villager.feet;
-            let far: f64 = (0..3).map(|i| (feet[i] - at[i]) * (feet[i] - at[i])).sum();
+            let far = distance_sq(villager.feet, at);
             if villager.world == world && far <= HEARD * HEARD {
                 villager.mind.alarm = HIDES;
             }

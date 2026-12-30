@@ -20,8 +20,8 @@ const TRUSTED: &str = "Trusted";
 /// The world of a batch, where a mob stands at a bush that it found, and the bush.
 struct Bush {
     world: Handle,
-    at: [i32; 3],
-    by: [f64; 3],
+    at: BlockPos,
+    by: Vec3,
 }
 
 /// What the plugin does for the wild mobs.
@@ -37,7 +37,7 @@ pub(crate) struct Foxes {
     /// The babies whose trust to save.
     born: Vec<(u128, Vec<u128>)>,
     /// The bush that each mob last found. It looks only now and then.
-    found: BTreeMap<u128, [i32; 3]>,
+    found: BTreeMap<u128, BlockPos>,
     bushes: Vec<Bush>,
 }
 
@@ -114,9 +114,9 @@ impl Foxes {
             let Some(at) = found.filter(|_| self.bushes.len() < MOST) else {
                 continue;
             };
-            let off = |i: usize| (f64::from(at[i]) + 0.5 - mob.feet[i]).abs();
+            let off = |block: i32, feet: f64| (f64::from(block) + 0.5 - feet).abs();
             let queued = self.bushes.iter().any(|b| b.at == at);
-            if off(0) <= AT && off(2) <= AT && !queued {
+            if off(at.x, mob.feet.x) <= AT && off(at.z, mob.feet.z) <= AT && !queued {
                 let by = mob.feet;
                 self.bushes.push(Bush { world, at, by });
             }

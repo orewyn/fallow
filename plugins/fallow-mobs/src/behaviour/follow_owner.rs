@@ -2,6 +2,7 @@
 //! 12 it jumps to a place near them.
 
 use alloc::vec::Vec;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use super::block_of;
 use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
@@ -54,7 +55,7 @@ impl Goal<Body> for FollowOwner {
         let teleports = body.distance_sq(owner) >= TELEPORT * TELEPORT;
         if !teleports {
             // A player's eyes are this high.
-            body.look = Some([owner[0], owner[1] + 1.62, owner[2]]);
+            body.look = Some([owner.x, owner.y + 1.62, owner.z].into());
         }
         if self.wait > 0 {
             self.wait -= 1;
@@ -69,15 +70,15 @@ impl Goal<Body> for FollowOwner {
     }
 }
 
-fn places(body: &mut Body, owner: [f64; 3]) -> Vec<[i32; 3]> {
-    let [x, y, z] = block_of(owner);
+fn places(body: &mut Body, owner: Vec3) -> Vec<BlockPos> {
+    let BlockPos { x, y, z } = block_of(owner);
     let mut places = Vec::new();
     for _ in 0..TRIES {
         let dx = body.random.next_between(-3, 3);
         let dz = body.random.next_between(-3, 3);
         if dx.abs() >= 2 || dz.abs() >= 2 {
             let dy = body.random.next_between(-1, 1);
-            places.push([x + dx, y + dy, z + dz]);
+            places.push([x + dx, y + dy, z + dz].into());
         }
     }
     places

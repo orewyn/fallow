@@ -9,9 +9,10 @@ use super::block_of;
 use orewyn::chunks::mobs::{MobAction, MobLooks, MobMind, MobSenses, MobWorld};
 use orewyn::chunks::physics::Drive;
 use orewyn::chunks::ticks::TickRandom;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use super::Activity;
-use super::body::distance_sq;
+use super::body::{block_centre, distance_sq};
 use super::head::Head;
 
 mod bed;
@@ -49,7 +50,7 @@ pub struct Townsfolk {
     /// Its bed.
     pub bed: Option<Bed>,
     /// Its bell.
-    pub bell: Option<[i32; 3]>,
+    pub bell: Option<BlockPos>,
     /// The ticks that it still hides after a bell rang.
     pub alarm: u32,
     asleep: bool,
@@ -92,7 +93,7 @@ impl Townsfolk {
     }
 
     /// Where the nearest thing that it is afraid of is.
-    fn danger(&self, senses: &MobSenses<'_>) -> Option<[f64; 3]> {
+    fn danger(&self, senses: &MobSenses<'_>) -> Option<Vec3> {
         let feared = senses.near.iter().filter(|mob| {
             self.dangers.iter().any(|&(kind, range)| {
                 kind == mob.kind && distance_sq(senses.feet, mob.feet) <= range * range
@@ -104,21 +105,21 @@ impl Townsfolk {
         nearest.or_else(|| senses.threat.filter(|_| senses.hurt))
     }
 
-    fn near(&mut self, at: [i32; 3], [side, height]: [i32; 2]) -> [i32; 3] {
-        let [x, y, z] = at;
+    fn near(&mut self, at: BlockPos, [side, height]: [i32; 2]) -> BlockPos {
+        let BlockPos { x, y, z } = at;
         let mut off = |r: i32| self.random.next_between(-r, r);
-        [x + off(side), y + off(height), z + off(side)]
+        [x + off(side), y + off(height), z + off(side)].into()
     }
 
     /// Runs to a block farther from `from`.
-    fn flee(&mut self, senses: &MobSenses<'_>, world: &mut dyn MobWorld, from: [f64; 3]) {
+    fn flee(&mut self, senses: &MobSenses<'_>, world: &mut dyn MobWorld, from: Vec3) {
         if self.walker.running() {
             return;
         }
         let here = block_of(senses.feet);
-        let far = |at: [i32; 3]| {
-            let [a, _, c] = block_of(from);
-            i64::from(at[0] - a).pow(2) + i64::from(at[2] - c).pow(2)
+        let far = |at: BlockPos| {
+            let BlockPos { x: a, z: c, .. } = block_of(from);
+            i64::from(at.x - a).pow(2) + i64::from(at.z - c).pow(2)
         };
         let mut targets = [here; TRIES];
         for target in &mut targets {
@@ -154,7 +155,7 @@ impl Townsfolk {
                 self.walker.follow(senses, world, bed.head, speed);
             }
             (_, Some(bell), Activity::Meet) if !hides => {
-                let at = bell.map(|v| f64::from(v) + 0.5);
+                let at = block_centre(bell);
                 if distance_sq(senses.feet, at) > MEETING {
                     self.walker.follow(senses, world, bell, speed);
                 } else {
@@ -172,10 +173,11 @@ impl Townsfolk {
             && !senses.hurt
             && self.danger(senses).is_none();
         let bed = self.bed.filter(|bed| tired && bed.free)?;
-        let [x, y, z] = bed.head.map(f64::from);
-        let off = [x + 0.5 - senses.feet[0], z + 0.5 - senses.feet[2]];
+        let head = block_centre(bed.head);
+        let y = f64::from(bed.head.y);
+        let off = [head.x - senses.feet.x, head.z - senses.feet.z];
         let beside =
-            off[0] * off[0] + off[1] * off[1] <= BEDSIDE && (y - senses.feet[1]).abs() < 1.5;
+            off[0] * off[0] + off[1] * off[1] <= BEDSIDE && (y - senses.feet.y).abs() < 1.5;
         (self.asleep || beside).then_some(bed)
     }
 

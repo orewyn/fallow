@@ -4,6 +4,7 @@
 use alloc::collections::BTreeMap;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
+use orewyn::chunks::Vec3;
 
 use orewyn::chunks::mobs::{MobAnswer, MobBatch, MobTarget};
 use orewyn::chunks::ticks::TickRandom;
@@ -26,7 +27,7 @@ const MOST: usize = 4_096;
 struct One {
     notes: Arc<Notes>,
     uuid: u128,
-    at: [f64; 3],
+    at: Vec3,
     /// The ticks out of water.
     dry: u32,
     /// The health that it has lost, as far as this knows.
@@ -68,7 +69,7 @@ impl Axolotls {
         let one = One {
             notes,
             uuid: 0,
-            at: [0.0; 3],
+            at: [0.0; 3].into(),
             dry: 0,
             lost: 0.0,
             fought: None,
@@ -122,7 +123,7 @@ impl Axolotls {
     }
 
     /// Where the axolotls are that fought `prey`. Forgets an axolotl that is `prey` itself.
-    pub fn fought(&mut self, prey: u128) -> Vec<[f64; 3]> {
+    pub fn fought(&mut self, prey: u128) -> Vec<Vec3> {
         self.all.retain(|_, one| one.uuid != prey);
         let fought = self.all.values_mut().filter(|one| one.fought == Some(prey));
         fought

@@ -24,7 +24,7 @@ const NEAR: i32 = 10;
 /// A bee that goes in.
 #[derive(Debug, Clone, Copy)]
 struct Arrival {
-    hive: [i32; 3],
+    hive: BlockPos,
     bee: u128,
     min_ticks: u32,
 }
@@ -35,7 +35,7 @@ struct Arrival {
 /// block entities. A plugin calls [`Hives::tick`] in each tick.
 #[derive(Debug, Default)]
 pub struct Hives {
-    known: BTreeSet<(WorldHandle, [i32; 3])>,
+    known: BTreeSet<(WorldHandle, BlockPos)>,
     arrivals: Vec<Arrival>,
     ticks: u64,
 }
@@ -44,7 +44,7 @@ impl Hives {
     /// Takes note of the hive at `at`, such as one that was just placed. A block that is no
     /// hive is forgotten at the next count.
     pub fn found(&mut self, world: WorldHandle, at: BlockPos) {
-        self.known.insert((world, [at.x, at.y, at.z]));
+        self.known.insert((world, [at.x, at.y, at.z].into()));
     }
 
     /// Takes note of the hives with bees in the chunk `chunk`, which just loaded.
@@ -107,9 +107,9 @@ impl Hives {
     }
 
     fn count(&mut self, ctx: &mut Ctx, players: &[(WorldHandle, [i32; 2])]) -> Result<(), Error> {
-        let mut chunks: BTreeMap<(WorldHandle, [i32; 2]), Vec<[i32; 3]>> = BTreeMap::new();
+        let mut chunks: BTreeMap<(WorldHandle, [i32; 2]), Vec<BlockPos>> = BTreeMap::new();
         for &(world, at) in &self.known {
-            let chunk = [at[0] >> 4, at[2] >> 4];
+            let chunk = [at.x >> 4, at.z >> 4];
             let near = players.iter().any(|&(w, [x, z])| {
                 w == world && (x - chunk[0]).abs() <= NEAR && (z - chunk[1]).abs() <= NEAR
             });
@@ -124,7 +124,9 @@ impl Hives {
                 ctx.weather(world)? != Weather::Clear,
             );
             for at in hives {
-                let entity = entities.iter().find(|e| at == [e.at.x, e.at.y, e.at.z]);
+                let entity = entities
+                    .iter()
+                    .find(|e| at == [e.at.x, e.at.y, e.at.z].into());
                 if !self.count_one(ctx, world, at, entity, stays)? {
                     self.known.remove(&(world, at));
                 }
@@ -138,7 +140,7 @@ impl Hives {
         &self,
         ctx: &mut Ctx,
         world: WorldHandle,
-        at: [i32; 3],
+        at: BlockPos,
         entity: Option<&BlockEntity>,
         stays: bool,
     ) -> Result<bool, Error> {
@@ -161,8 +163,11 @@ impl Hives {
         if stays || !inside.iter().any(Bee::is_due) || blocked(ctx, world, out)? {
             return Ok(true);
         }
-        let to = out.map(f64::from);
-        let to = [to[0] + 0.5, to[1] + 0.2, to[2] + 0.5];
+        let to = Vec3::new(
+            f64::from(out.x) + 0.5,
+            f64::from(out.y) + 0.2,
+            f64::from(out.z) + 0.5,
+        );
         let (mut left, mut honey) = (0, hive.honey);
         for (index, bee) in inside.iter().enumerate().filter(|(_, b)| b.is_due()) {
             let index = u32::try_from(index - left).unwrap_or(u32::MAX);
@@ -184,7 +189,7 @@ impl Hives {
         // A bee thinks only near a player, so its world is one of theirs. A take in a world
         // without the bee does nothing.
         let worlds: BTreeSet<WorldHandle> = players.iter().map(|p| p.0).collect();
-        let mut going: BTreeMap<(WorldHandle, [i32; 3]), usize> = BTreeMap::new();
+        let mut going: BTreeMap<(WorldHandle, BlockPos), usize> = BTreeMap::new();
         for arrival in core::mem::take(&mut self.arrivals) {
             for &world in &worlds {
                 let at = arrival.hive;
@@ -192,11 +197,11 @@ impl Hives {
                 if state.as_deref().and_then(Hive::parse).is_none() {
                     continue;
                 }
-                let chunk = [at[0] >> 4, at[2] >> 4];
+                let chunk = [at.x >> 4, at.z >> 4];
                 let entities = ctx.block_entities(world, &[chunk])?;
                 let inside = entities
                     .iter()
-                    .find(|e| at == [e.at.x, e.at.y, e.at.z])
+                    .find(|e| at == [e.at.x, e.at.y, e.at.z].into())
                     .and_then(|e| nbt::read_unnamed(&e.nbt).ok())
                     .map_or(0, |e| bees(&e).len());
                 let going = going.entry((world, at)).or_default();

@@ -5,6 +5,7 @@
 //! an action. Upgrade path: the no action time of spawned mobs.
 
 use core::f32::consts::{PI, TAU};
+use orewyn::chunks::Vec3;
 
 use super::block_of;
 use orewyn::chunks::mobs::{Jet, MobAction, MobMind, MobSenses, MobWorld};
@@ -27,7 +28,7 @@ pub struct SquidMind {
     beat: f32,
     pace: f32,
     /// The velocity of the next strokes.
-    way: [f64; 3],
+    way: Vec3,
 }
 
 impl SquidMind {
@@ -40,36 +41,37 @@ impl SquidMind {
             random,
             beat: 0.0,
             pace,
-            way: [0.0; 3],
+            way: Vec3::default(),
         }
     }
 
     /// Chooses the velocity of its strokes.
     fn choose(&mut self, senses: &MobSenses<'_>, world: &dyn MobWorld, swims: bool) {
-        let rests = self.way.iter().map(|v| v * v).sum::<f64>() <= 1.0e-5;
+        let rests = length_sq(self.way) <= 1.0e-5;
         if !swims || rests || self.random.next_below(TURNS) == 0 {
             let turn = unit(&mut self.random) * TAU;
             let rise = unit(&mut self.random) * 0.2 - 0.1;
-            let way = [libm::cosf(turn) * 0.2, rise, libm::sinf(turn) * 0.2];
-            self.way = way.map(f64::from);
+            let (x, z) = (libm::cosf(turn) * 0.2, libm::sinf(turn) * 0.2);
+            self.way = Vec3::new(x.into(), rise.into(), z.into());
         }
         if let Some(from) = senses.threat.filter(|_| swims) {
             self.flee(senses.feet, from, world);
         }
     }
 
-    fn flee(&mut self, feet: [f64; 3], from: [f64; 3], world: &dyn MobWorld) {
-        let off: [f64; 3] = core::array::from_fn(|i| feet[i] - from[i]);
-        let far = libm::sqrt(off.iter().map(|v| v * v).sum::<f64>());
-        let at = block_of(core::array::from_fn(|i| feet[i] + off[i]));
+    fn flee(&mut self, feet: Vec3, from: Vec3, world: &dyn MobWorld) {
+        let off = feet - from;
+        let far = libm::sqrt(length_sq(off));
+        let at = block_of(feet + off);
         let water = world.water(at);
         if far >= FEARS || (!water && world.solid(at)) {
             return;
         }
         let speed = FLEE - (far - EASES).max(0.0) / EASES;
-        let mut way = off.map(|v| v * speed / 20.0);
+        let step = |v: f64| v * speed / 20.0;
+        let mut way = Vec3::new(step(off.x), step(off.y), step(off.z));
         if !water {
-            way[1] -= off[1] * speed / 20.0;
+            way.y -= step(off.y);
         }
         self.way = way;
     }
@@ -93,6 +95,10 @@ impl SquidMind {
     }
 }
 
+fn length_sq(of: Vec3) -> f64 {
+    of.x * of.x + of.y * of.y + of.z * of.z
+}
+
 /// From 0 up to 1.
 fn unit(random: &mut TickRandom) -> f32 {
     f32::from(u16::try_from(random.next_below(1000)).unwrap_or_default()) / 1000.0
@@ -104,12 +110,12 @@ fn pace(random: &mut TickRandom) -> f32 {
 }
 
 /// Turns the body a tenth of the way to where it swims.
-fn face(yaw: f32, way: [f64; 3]) -> f32 {
-    if libm::hypot(way[0], way[2]) < 1.0e-5 {
+fn face(yaw: f32, way: Vec3) -> f32 {
+    if libm::hypot(way.x, way.z) < 1.0e-5 {
         return yaw;
     }
     #[expect(clippy::cast_possible_truncation, reason = "degrees")]
-    let wanted = -(libm::atan2(way[0], way[2]).to_degrees()) as f32;
+    let wanted = -(libm::atan2(way.x, way.z).to_degrees()) as f32;
     let off = wrap(wanted - yaw);
     yaw + off * 0.1
 }

@@ -1,6 +1,7 @@
 //! Looking, as vanilla does.
 
 use core::f64::consts::TAU;
+use orewyn::chunks::Vec3;
 
 use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 
@@ -56,7 +57,7 @@ impl Goal<Body> for AtPlayer {
 
     fn tick(&mut self, body: &mut Body) {
         let near = self.who.and_then(|id| body.player(id));
-        body.look = near.map(|p| [p.feet[0], p.eye_y, p.feet[2]]);
+        body.look = near.map(|p| Vec3::new(p.feet.x, p.eye_y, p.feet.z));
         self.ticks = self.ticks.saturating_sub(1);
     }
 }
@@ -96,8 +97,8 @@ impl Goal<Body> for Around {
     }
 
     fn tick(&mut self, body: &mut Body) {
-        let [x, _, z] = body.feet;
-        body.look = Some([x + self.towards[0], body.eye_y, z + self.towards[1]]);
+        let Vec3 { x, z, .. } = body.feet;
+        body.look = Some([x + self.towards[0], body.eye_y, z + self.towards[1]].into());
         self.ticks = self.ticks.saturating_sub(1);
     }
 }

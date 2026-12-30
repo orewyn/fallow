@@ -1,6 +1,7 @@
 //! A baby that stays with a grown animal, as vanilla does: the nearest one within 8 blocks, and 4
 //! up or down, when it is 3 blocks away or more.
 
+use orewyn::chunks::Vec3;
 use orewyn::mobs::goals::{Goal, reduced_tick_delay};
 
 use super::{Body, Wanted};
@@ -34,9 +35,13 @@ impl Goal<Body> for FollowParent {
         if !body.baby {
             return false;
         }
-        let [x, y, z] = body.feet;
+        let Vec3 { x, y, z } = body.feet;
         let parent = body.nearest_peer(|p| {
-            let [px, py, pz] = p.feet;
+            let Vec3 {
+                x: px,
+                y: py,
+                z: pz,
+            } = p.feet;
             !p.baby && (px - x).abs() <= SIDE && (pz - z).abs() <= SIDE && (py - y).abs() <= HEIGHT
         });
         self.parent = parent

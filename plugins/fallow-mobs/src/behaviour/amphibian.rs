@@ -234,7 +234,7 @@ impl MobMind for AmphibianMind {
         let wanted = self.body.wanted.take();
         self.way.plan(wanted, &senses, world, &mut self.body);
         let walks = self.way.steer(&senses, wet, &mut action);
-        let eye_y = senses.feet[1] + f64::from(senses.size[2]);
+        let eye_y = senses.feet.y + f64::from(senses.size[2]);
         let (yaw, head) = self
             .head
             .turn(&senses, self.body.look, eye_y, action.yaw, walks);

@@ -28,7 +28,7 @@ impl Want {
 pub(super) fn is_at(
     ctx: &mut Ctx,
     world: WorldHandle,
-    at: [i32; 3],
+    at: BlockPos,
     want: Want,
 ) -> Result<bool, Error> {
     let Some(state) = ctx.block(world, at)? else {
@@ -45,28 +45,29 @@ pub(super) fn is_at(
 pub(super) fn nearest(
     ctx: &mut Ctx,
     world: WorldHandle,
-    from: [i32; 3],
+    from: BlockPos,
     want: Want,
-    seen: &[[i32; 3]],
-) -> Result<Option<[i32; 3]>, Error> {
+    seen: &[BlockPos],
+) -> Result<Option<BlockPos>, Error> {
     let span = |v: i32| (v - SIDE) >> 4..=(v + SIDE) >> 4;
-    let chunks: Vec<ChunkPos> = span(from[0])
-        .flat_map(|x| span(from[2]).map(move |z| ChunkPos::from([x, z])))
+    let chunks: Vec<ChunkPos> = span(from.x)
+        .flat_map(|x| span(from.z).map(move |z| ChunkPos::from([x, z])))
         .collect();
-    let mut found: Vec<[i32; 3]> = ctx
+    let mut found: Vec<BlockPos> = ctx
         .block_entities(world, &chunks)?
         .into_iter()
         .filter(|e| e.nbt.windows(5).any(|w| w == b"chest"))
         .filter(|e| !e.nbt.windows(4).any(|w| w == b"lock"))
-        .map(|e| [e.at.x, e.at.y, e.at.z])
+        .map(|e| BlockPos::new(e.at.x, e.at.y, e.at.z))
         .filter(|at| {
-            (at[0] - from[0]).abs() <= SIDE
-                && (at[1] - from[1]).abs() <= UP
-                && (at[2] - from[2]).abs() <= SIDE
+            (at.x - from.x).abs() <= SIDE
+                && (at.y - from.y).abs() <= UP
+                && (at.z - from.z).abs() <= SIDE
                 && !seen.contains(at)
         })
         .collect();
-    found.sort_by_key(|at| (0..3).map(|i| (at[i] - from[i]).pow(2)).sum::<i32>());
+    found
+        .sort_by_key(|at| (at.x - from.x).pow(2) + (at.y - from.y).pow(2) + (at.z - from.z).pow(2));
     for at in found {
         if is_at(ctx, world, at, want)? {
             return Ok(Some(at));

@@ -1,5 +1,6 @@
 //! Walking to a berry bush. The plugin picks the berries of one that the mob stands at.
 
+use orewyn::chunks::{BlockPos, Vec3};
 use orewyn::mobs::goals::{Flag, Flags, Goal};
 
 use super::super::{Body, Wanted};
@@ -14,8 +15,8 @@ pub(in crate::behaviour) struct Browse {
     rest: u32,
 }
 
-fn middle([x, y, z]: [i32; 3]) -> [f64; 3] {
-    [f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5]
+fn middle(BlockPos { x, y, z }: BlockPos) -> Vec3 {
+    [f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5].into()
 }
 
 impl Goal<Body> for Browse {
@@ -36,7 +37,7 @@ impl Goal<Body> for Browse {
         let Some(bush) = body.woods.bush.map(middle) else {
             return;
         };
-        let near = (bush[0] - body.feet[0]).abs() <= AT && (bush[2] - body.feet[2]).abs() <= AT;
+        let near = (bush.x - body.feet.x).abs() <= AT && (bush.z - body.feet.z).abs() <= AT;
         if near {
             self.rest = FULL;
         }

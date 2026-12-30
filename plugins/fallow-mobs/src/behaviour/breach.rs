@@ -3,6 +3,7 @@
 //! break doors: zombies of a hard world.
 
 use super::block_of;
+use orewyn::chunks::BlockPos;
 use orewyn::chunks::mobs::{DOOR_BREAKS_IN, DoorStrike, MobSenses, MobWorld};
 
 /// How far ahead of its feet it finds a door in its way.
@@ -13,7 +14,7 @@ const NEAR: f64 = 4.0;
 /// The door that a mob works at.
 #[derive(Debug, Default)]
 pub(super) struct Breach {
-    door: Option<[i32; 3]>,
+    door: Option<BlockPos>,
     ticks: u32,
 }
 
@@ -27,8 +28,8 @@ impl Breach {
         walks: bool,
     ) -> Option<DoorStrike> {
         let feet = senses.feet;
-        let near = |[x, _, z]: [i32; 3]| {
-            let (dx, dz) = (f64::from(x) + 0.5 - feet[0], f64::from(z) + 0.5 - feet[2]);
+        let near = |BlockPos { x, z, .. }: BlockPos| {
+            let (dx, dz) = (f64::from(x) + 0.5 - feet.x, f64::from(z) + 0.5 - feet.z);
             dx * dx + dz * dz <= NEAR
         };
         if let Some(at) = self.door {
@@ -48,9 +49,9 @@ impl Breach {
         }
         let turn = f64::from(yaw).to_radians();
         let ahead = [
-            feet[0] - libm::sin(turn) * AHEAD,
-            feet[1],
-            feet[2] + libm::cos(turn) * AHEAD,
+            feet.x - libm::sin(turn) * AHEAD,
+            feet.y,
+            feet.z + libm::cos(turn) * AHEAD,
         ];
         self.door = Some(block_of(ahead)).filter(|&at| world.wooden_door(at));
         None

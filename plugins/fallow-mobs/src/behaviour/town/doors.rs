@@ -1,6 +1,7 @@
 //! Opening the wooden door in the way, and closing it behind, as vanilla does.
 
 use alloc::vec::Vec;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use orewyn::chunks::mobs::MobWorld;
 
@@ -13,7 +14,7 @@ const BEHIND: f64 = 2.6;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DoorMove {
     /// One half of the door.
-    pub at: [i32; 3],
+    pub at: BlockPos,
     /// Whether it opens.
     pub open: bool,
 }
@@ -21,7 +22,7 @@ pub struct DoorMove {
 /// The door that a mob holds open.
 #[derive(Debug, Default)]
 pub(super) struct Doors {
-    open: Vec<[i32; 3]>,
+    open: Vec<BlockPos>,
     moves: Vec<DoorMove>,
 }
 
@@ -36,9 +37,9 @@ impl Doors {
     }
 
     /// One tick of a mob at `feet` that walks towards `yaw`, or stands with `None`.
-    pub(super) fn pass(&mut self, feet: [f64; 3], yaw: Option<f32>, world: &dyn MobWorld) {
-        let far = |[x, _, z]: &[i32; 3]| {
-            let (dx, dz) = (f64::from(*x) + 0.5 - feet[0], f64::from(*z) + 0.5 - feet[2]);
+    pub(super) fn pass(&mut self, feet: Vec3, yaw: Option<f32>, world: &dyn MobWorld) {
+        let far = |BlockPos { x, z, .. }: &BlockPos| {
+            let (dx, dz) = (f64::from(*x) + 0.5 - feet.x, f64::from(*z) + 0.5 - feet.z);
             dx * dx + dz * dz > BEHIND
         };
         if self.open.first().is_some_and(far) {
@@ -47,18 +48,18 @@ impl Doors {
         let Some(turn) = yaw.map(|yaw| f64::from(yaw).to_radians()) else {
             return;
         };
-        let ahead = [
-            feet[0] - libm::sin(turn) * AHEAD,
-            feet[1],
-            feet[2] + libm::cos(turn) * AHEAD,
-        ];
-        let [x, y, z] = <[i32; 3]>::from(orewyn::mobs::block_of(ahead));
-        if !world.wooden_door([x, y, z]) {
+        let ahead = Vec3::new(
+            feet.x - libm::sin(turn) * AHEAD,
+            feet.y,
+            feet.z + libm::cos(turn) * AHEAD,
+        );
+        let door = orewyn::mobs::block_of(ahead);
+        if !world.wooden_door(door) {
             return;
         }
         self.close();
         // Its own block and the other half.
-        let halves = [y, y + 1, y - 1].map(|y| [x, y, z]);
+        let halves = [door.y, door.y + 1, door.y - 1].map(|y| BlockPos { y, ..door });
         self.open = halves
             .into_iter()
             .filter(|&at| world.wooden_door(at))

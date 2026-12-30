@@ -12,7 +12,7 @@ fn shoal(kind: &str, at: &[f64]) -> MobBatch {
     let ids = 0..at.len() as u64;
     let peers = ids.clone().zip(at).map(|(id, &x)| MobPeer {
         id: id.into(),
-        feet: [x, 0.0, 0.0],
+        feet: [x, 0.0, 0.0].into(),
         baby: false,
         in_love: false,
     });
@@ -21,7 +21,7 @@ fn shoal(kind: &str, at: &[f64]) -> MobBatch {
         seed: id,
         id: id.into(),
         kind: kind.to_string(),
-        feet: [x, 0.0, 0.0],
+        feet: [x, 0.0, 0.0].into(),
         ..MobSense::default()
     });
     MobBatch {

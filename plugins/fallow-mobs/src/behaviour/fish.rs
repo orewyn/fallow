@@ -7,6 +7,7 @@
 
 use alloc::boxed::Box;
 use alloc::vec::Vec;
+use orewyn::chunks::{BlockPos, Vec3};
 
 use super::block_of;
 use orewyn::chunks::mobs::{MobAction, MobMind, MobSenses, MobWorld};
@@ -41,7 +42,7 @@ const TRIES: usize = 10;
 struct Avoid {
     /// Where it may flee to and how fast. Kept until it starts, since what it interrupts
     /// asks the mob to stop first.
-    flight: (Vec<[i32; 3]>, f32),
+    flight: (Vec<BlockPos>, f32),
 }
 
 impl Goal<Body> for Avoid {
@@ -55,12 +56,12 @@ impl Goal<Body> for Avoid {
         };
         let speed = AWAY[usize::from(body.distance_sq(from) < NEAR * NEAR)];
         let feet = body.feet;
-        let targets: Vec<[i32; 3]> = (0..TRIES)
+        let targets: Vec<BlockPos> = (0..TRIES)
             .map(|_| body.block_near(FLEE))
             // Only farther from the player than it is now.
-            .filter(|&[x, _, z]| {
-                let far = |at: [f64; 3]| libm::hypot(at[0] - from[0], at[2] - from[2]);
-                far([f64::from(x) + 0.5, 0.0, f64::from(z) + 0.5]) > far(feet)
+            .filter(|&BlockPos { x, z, .. }| {
+                let far = |at: Vec3| libm::hypot(at.x - from.x, at.z - from.z);
+                far([f64::from(x) + 0.5, 0.0, f64::from(z) + 0.5].into()) > far(feet)
             })
             .collect();
         self.flight = (targets, speed);
@@ -195,7 +196,7 @@ impl MobMind for FishMind {
         let walks = step.is_some();
         let (yaw, mut drive, lift) = step.unwrap_or_else(|| (senses.yaw, Drive::default(), 0.0));
         // Its eyes under water, it holds itself up against its own sinking.
-        let [x, y, z] = senses.feet;
+        let Vec3 { x, y, z } = senses.feet;
         let eyes = block_of([x, y + f64::from(senses.size[2]), z]);
         let buoyancy = if world.water(eyes) { BUOYANCY } else { 0.0 };
         drive.flight = Some(lift + buoyancy);
@@ -228,12 +229,12 @@ mod tests {
         let near = MobPlayer {
             harmless: false,
             id: 1,
-            feet: [3.0, 0.0, 0.0],
+            feet: [3.0, 0.0, 0.0].into(),
             eye_y: 1.6,
             held: [None, None],
             frightening: false,
         };
-        mind.body.see([0.0; 3], &[near]);
+        mind.body.see([0.0; 3].into(), &[near]);
 
         // As the selector takes over: asks, stops the other goal, starts.
         assert!(avoid.can_use(&mut mind.body));

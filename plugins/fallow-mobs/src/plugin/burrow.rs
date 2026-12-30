@@ -16,10 +16,10 @@ pub(super) fn world(ctx: &mut Ctx, handle: Handle) -> Result<WorldHandle, Error>
 }
 
 /// The first of `places` that is diggable and has air above it.
-pub(super) fn diggable(ctx: &mut Ctx, at: WorldHandle, places: &[[i32; 3]]) -> Option<[i32; 3]> {
-    let both: Vec<[i32; 3]> = places
+pub(super) fn diggable(ctx: &mut Ctx, at: WorldHandle, places: &[BlockPos]) -> Option<BlockPos> {
+    let both: Vec<BlockPos> = places
         .iter()
-        .flat_map(|&[x, y, z]| [[x, y, z], [x, y + 1, z]])
+        .flat_map(|&at| [at, BlockPos { y: at.y + 1, ..at }])
         .collect();
     let blocks = ctx.blocks(at, &both).ok()?;
     let found = places
@@ -40,7 +40,7 @@ pub(super) fn diggable(ctx: &mut Ctx, at: WorldHandle, places: &[[i32; 3]]) -> O
 /// Drops each egg where its parent stands.
 pub(super) fn drop_eggs(ctx: &mut Ctx, at: WorldHandle, eggs: &[Egg]) -> Result<(), Error> {
     for egg in eggs {
-        let [x, y, z] = egg.at;
+        let Vec3 { x, y, z } = egg.at;
         ctx.spawn_item(
             at,
             [x, y + 0.5, z],

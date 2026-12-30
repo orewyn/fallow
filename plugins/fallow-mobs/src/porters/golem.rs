@@ -20,7 +20,7 @@ const SALT: u64 = 0x676f_6c65;
 pub(super) struct Golem {
     pub(super) trip: Trip,
     /// The chests that this errand has tried.
-    pub(super) seen: Vec<[i32; 3]>,
+    pub(super) seen: Vec<BlockPos>,
     /// The item that it carries, once its data is read for a chest.
     pub(super) hand: Option<Item>,
     pub(super) asked_hand: Option<Ticket>,
@@ -104,11 +104,11 @@ impl Golem {
     pub(super) fn hear(
         ctx: &mut Ctx,
         world: WorldHandle,
-        feet: [f64; 3],
+        feet: Vec3,
         name: &str,
     ) -> Result<(), Error> {
         let sound = Sound::new(name).category(SoundCategory::Neutral);
-        hear(ctx, world, Vec3::new(feet[0], feet[1], feet[2]), &sound)
+        hear(ctx, world, Vec3::new(feet.x, feet.y, feet.z), &sound)
     }
 
     pub(super) fn hold(ctx: &mut Ctx, id: u128, item: Option<Item>) -> Result<(), Error> {
