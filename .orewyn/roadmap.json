@@ -34,6 +34,7 @@
       "summary": "Animals, monsters and villagers.",
       "items": [
         { "title": "Farm animals stroll, breed and grow", "status": "built" },
+        { "title": "Milk, stew, scutes and sulfur cubes from mobs", "status": "built" },
         { "title": "Wolves, cats and ocelots", "status": "built" },
         { "title": "Bees and hives", "status": "built" },
         { "title": "Fish, squid and bats", "status": "built" },

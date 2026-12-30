@@ -53,7 +53,7 @@ pub(super) fn put(
 }
 
 /// The item of the NBT that a save holds it as.
-pub(super) fn item(tag: &Tag) -> Option<Item> {
+pub(crate) fn item(tag: &Tag) -> Option<Item> {
     let Tag::Compound(entry) = tag else {
         return None;
     };
