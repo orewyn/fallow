@@ -29,7 +29,7 @@ fn anchor_sound(ctx: &Ctx, what: &str) -> Sound {
         .seed(ctx.tick().cast_signed())
 }
 
-fn centre(at: BlockPos) -> [f64; 3] {
+pub(super) fn centre(at: BlockPos) -> [f64; 3] {
     [at.x, at.y, at.z].map(|v| f64::from(v) + 0.5)
 }
 
@@ -94,7 +94,7 @@ impl Sleep {
     }
 
     /// The sound `block.respawn_anchor.<what>` for the players of the clicker's world.
-    fn anchor_sound(
+    pub(super) fn anchor_sound(
         &self,
         ctx: &mut Ctx,
         clicker: PlayerHandle,

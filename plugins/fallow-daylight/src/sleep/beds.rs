@@ -3,6 +3,7 @@
 use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
+use super::anchor::centre;
 use super::{Sleep, monsters, report, say};
 
 /// The value of a property in a name such as `minecraft:red_bed[facing=north,part=foot]`.
