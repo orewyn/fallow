@@ -81,3 +81,18 @@ fn a_player_who_is_no_operator_changes_nothing() {
             assert!(said(view, "bob").is_empty());
         });
 }
+
+#[test]
+fn a_lever_is_used_before_the_stick_changes_it() {
+    placed("ann")
+        .operator("ann", 4)
+        .console(3, "setblock 2 64 0 minecraft:lever[face=floor]")
+        .at(20, "ann", right_click(STAIRS))
+        .assert(|view| {
+            let blocks = view.blocks("ann").join(" ");
+            assert!(
+                blocks.contains("lever[face=floor,facing=north,powered=true]"),
+                "{blocks}"
+            );
+        });
+}

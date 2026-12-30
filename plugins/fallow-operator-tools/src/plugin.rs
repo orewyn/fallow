@@ -29,6 +29,18 @@ impl OperatorTools {
         }
     }
 
+    #[orewyn::on("orewyn:player/use-item-on-block")]
+    fn stick(
+        &mut self,
+        ctx: &mut Ctx,
+        event: &PlayerUseItemOnBlock,
+    ) -> Decisions<PlayerUseItemOnBlock> {
+        match self.rules.use_item_on_block(ctx, event) {
+            Some(cost) => Decisions::new().take(cost),
+            None => Decisions::new(),
+        }
+    }
+
     #[orewyn::tick]
     fn act(&mut self, ctx: &mut Ctx) {
         self.rules.tick(ctx);

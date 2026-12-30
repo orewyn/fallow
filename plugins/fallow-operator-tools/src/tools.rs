@@ -3,6 +3,7 @@
 use alloc::collections::BTreeMap;
 
 use fallow_nearby::reaches;
+use orewyn::blocks::ItemCost;
 use orewyn::chunks::BlockRegistry;
 use orewyn::chunks::tag::{Compound, Tag};
 use orewyn::prelude::*;
@@ -49,27 +50,33 @@ impl OperatorTools {
         true
     }
 
-    /// Takes a right click on a light block or with the stick. Returns whether to cancel it.
+    /// Takes a right click on a light block. Returns whether to cancel it.
     ///
     /// A click that sneaks with an item in hand uses the item and not the block, so it places
     /// against a light as against any block.
-    // ponytail: a block with a use of its own, such as a lever, is not used by a click with
-    // the stick either. Upgrade path: a hook after the block's own use (orewyn/orewyn#3405).
     pub fn use_on_block(&mut self, ctx: &mut Ctx, event: &PlayerUseOnBlock) -> bool {
-        if event.hand != Hand::Main {
+        if event.hand != Hand::Main || event.block_id.as_deref() != Some(LIGHT) {
             return false;
         }
-        let sneaking = || ctx.stance(event.player).is_ok_and(|s| s.sneaking);
-        let click =
-            if event.block_id.as_deref() == Some(LIGHT) && !(event.item.is_some() && sneaking()) {
-                Click::Light
-            } else if event.item.as_deref() == Some(STICK) {
-                Click::Cycle
-            } else {
-                return false;
-            };
-        self.waiting.push((event.player, event.block, click));
+        if event.item.is_some() && ctx.stance(event.player).is_ok_and(|s| s.sneaking) {
+            return false;
+        }
+        self.waiting.push((event.player, event.block, Click::Light));
         true
+    }
+
+    /// Hears a right click with the stick that the block's own use left. Returns what the use
+    /// costs, or `None` for another item or a player who may change nothing.
+    pub fn use_item_on_block(
+        &mut self,
+        ctx: &mut Ctx,
+        event: &PlayerUseItemOnBlock,
+    ) -> Option<ItemCost> {
+        if event.item != STICK || !game_master(ctx, event.player).unwrap_or(false) {
+            return None;
+        }
+        self.waiting.push((event.player, event.block, Click::Cycle));
+        Some(ItemCost::Keep)
     }
 
     /// Does the clicks that wait. Run it in each tick.
@@ -91,11 +98,7 @@ impl OperatorTools {
         at: BlockPos,
         click: Click,
     ) -> Result<(), Error> {
-        // Only a creative operator changes a block, as vanilla's game masters.
-        if ctx.game_mode(player)? != GameMode::Creative
-            || ctx.operator_level(player)? < 2
-            || !reaches(ctx, player, at)
-        {
+        if !game_master(ctx, player)? || !reaches(ctx, player, at) {
             return Ok(());
         }
         let world = ctx.world_of(player)?;
@@ -182,6 +185,12 @@ impl OperatorTools {
         say(ctx, player, "select", [&property, &value])?;
         Ok(None)
     }
+}
+
+/// Whether the player is a creative operator, as vanilla's game masters: only they change a
+/// block.
+fn game_master(ctx: &mut Ctx, player: PlayerHandle) -> Result<bool, Error> {
+    Ok(ctx.game_mode(player)? == GameMode::Creative && ctx.operator_level(player)? >= 2)
 }
 
 /// The property of `block` that the stick remembers.
