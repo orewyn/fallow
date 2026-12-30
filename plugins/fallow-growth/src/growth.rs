@@ -24,6 +24,8 @@ enum Hook {
     Scheduled,
     Shape,
     BoneMeal,
+    /// A plugin asks for the whole tree.
+    Tree,
     Placed,
     /// One chance in this many to break.
     Trampled(u32),
@@ -84,6 +86,11 @@ impl Growth {
         self.run(ctx, level, at, Hook::BoneMeal)
     }
 
+    /// The whole tree or huge mushroom of the block at once; whether one grew.
+    pub fn grow_tree(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
+        self.run(ctx, level, at, Hook::Tree)
+    }
+
     fn run(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, hook: Hook) -> bool {
         if self.data.is_none() {
             match Data::load(|registry, tag| ctx.registry_tag(registry, tag).ok()) {
@@ -121,6 +128,7 @@ impl Growth {
         let mut dice = Dice(&mut random);
         let reaction = match hook {
             Hook::BoneMeal => rules::bonemeal(cx, &mut dice),
+            Hook::Tree => rules::tree_now(cx, &mut dice),
             Hook::Random => rules::rules(&cx.w, cx.state)
                 .filter(|r| r.ticks(&cx.w, cx.state))
                 .map(|r| r.random(cx, &mut dice)),
@@ -134,6 +142,8 @@ impl Growth {
         let Some(mut reaction) = reaction else {
             return false;
         };
+        // A tree without room changes nothing, and its caller hears that.
+        let done = !matches!(hook, Hook::Tree) || !reaction.changes.is_empty();
         for (pos, item) in core::mem::take(&mut reaction.spills) {
             spill(ctx, level, BlockPos::new(pos[0], pos[1], pos[2]), &item);
         }
@@ -141,7 +151,7 @@ impl Growth {
         for young in nest.young.take() {
             summon(ctx, level.world(), &young);
         }
-        true
+        done
     }
 }
 
