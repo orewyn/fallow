@@ -1,6 +1,6 @@
 //! The plugin `fallow:daylight`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::Level;
+use orewyn::blocks::{DispenseCost, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -54,6 +54,23 @@ impl Daylight {
         let player = used.player;
         // Only on request, as the day: else Orewyn's beds answer the click.
         ctx.setting_as("sleep") == Some(true) && self.sleep.use_block(ctx, level, at, player, item)
+    }
+
+    #[orewyn::dispensed]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn charge(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _facing: u8,
+        item: &str,
+    ) -> Option<DispenseCost> {
+        // Only with the plugin's beds and anchors: else Orewyn's own rule runs.
+        if ctx.setting_as("sleep") != Some(true) {
+            return None;
+        }
+        fallow_daylight::Sleep::dispensed(ctx, level, at, item)
     }
 
     #[orewyn::timer]

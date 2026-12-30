@@ -909,6 +909,7 @@ name = "fallow"
 version = "0.0.1"
 dependencies = [
  "fallow-advancements",
+ "fallow-block-uses",
  "fallow-commands",
  "fallow-copper",
  "fallow-crafting",
@@ -935,6 +936,15 @@ version = "0.0.1"
 dependencies = [
  "orewyn-sdk",
  "serde_json",
+]
+
+[[package]]
+name = "fallow-block-uses"
+version = "0.0.1"
+dependencies = [
+ "fallow-nearby",
+ "fallow-recorded",
+ "orewyn-sdk",
 ]
 
 [[package]]
@@ -1081,6 +1091,14 @@ name = "fallow-example-mushroom-world"
 version = "0.0.1"
 dependencies = [
  "fallow-world-gen",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-restless-gold"
+version = "0.0.1"
+dependencies = [
+ "fallow-block-uses",
  "orewyn-sdk",
 ]
 
