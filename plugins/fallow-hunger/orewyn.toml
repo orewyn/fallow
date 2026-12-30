@@ -8,6 +8,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:clients/read",
+    "host:items/behaviour",
     "host:players/change",
     "host:players/read",
     "host:players/state",
@@ -27,3 +28,15 @@ react = true
 
 [plugin.events."orewyn:player/consume-item"]
 react = true
+
+# The foods with an effect: Orewyn gives a claimed item none, so this plugin does.
+[plugin.items]
+"minecraft:chicken" = { ticks = 32, needs-hunger = true }
+"minecraft:enchanted_golden_apple" = { ticks = 32, needs-hunger = false }
+"minecraft:golden_apple" = { ticks = 32, needs-hunger = false }
+"minecraft:honey_bottle" = { ticks = 40, needs-hunger = false }
+"minecraft:milk_bucket" = { ticks = 32, needs-hunger = false }
+"minecraft:poisonous_potato" = { ticks = 32, needs-hunger = true }
+"minecraft:pufferfish" = { ticks = 32, needs-hunger = true }
+"minecraft:rotten_flesh" = { ticks = 32, needs-hunger = true }
+"minecraft:spider_eye" = { ticks = 32, needs-hunger = true }

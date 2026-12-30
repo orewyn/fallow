@@ -1,24 +1,14 @@
 //! Taking the honey of a full hive.
 
 use crate::behaviour::block_centre;
+use crate::tool::{SHEARS, Tool};
 use fallow_nearby::hear;
-use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
 use super::rules::{FULL, Hive};
 
 /// The combs that shears cut out of a full hive.
 const COMBS: u64 = 3;
-/// The durability of shears.
-const SHEARS: u32 = 238;
-
-/// What a player takes the honey with.
-#[derive(Clone, Copy)]
-struct Tool {
-    player: PlayerHandle,
-    slot: u8,
-    creative: bool,
-}
 
 /// A right click of `player` with `item` in `hand` on the block at `at`: shears cut the combs
 /// out of a full hive, a glass bottle takes its honey. `false` when it is neither.
@@ -48,20 +38,13 @@ pub fn harvest(
         return Ok(false);
     };
     ctx.set_blocks(world, &[(at, emptied)], true)?;
-    let tool = Tool {
-        player,
-        slot: match hand {
-            Hand::Off => slot::OFF_HAND,
-            Hand::Main => slot::hotbar(ctx.held_slot(player)?),
-        },
-        creative: ctx.game_mode(player)? == GameMode::Creative,
-    };
+    let tool = Tool::of(ctx, player, hand)?;
     match tool_kind {
         Kind::Shears => {
             drop_combs(ctx, world, block_centre(at))?;
-            wear(ctx, tool)?;
+            tool.wear(ctx, SHEARS, 1)?;
         }
-        Kind::Bottle => fill(ctx, tool)?,
+        Kind::Bottle => tool.fill(ctx, "glass_bottle", Item::new("honey_bottle"))?,
     }
     sound(ctx, world, at, tool_kind)?;
     Ok(true)
@@ -151,49 +134,4 @@ fn drop_combs(ctx: &mut Ctx, world: WorldHandle, centre: Vec3) -> Result<(), Err
         ctx.spawn_item(world, centre, velocity, &Item::new("honeycomb"), 10)?;
     }
     Ok(())
-}
-
-/// Wears the shears of a player.
-fn wear(ctx: &mut Ctx, tool: Tool) -> Result<(), Error> {
-    if tool.creative {
-        return Ok(());
-    }
-    let Some(held) = held(ctx, tool)? else {
-        return Ok(());
-    };
-    // As vanilla's Unbreaking: the wear is left out in all but one of its level and one uses.
-    let level = match held.get("minecraft:enchantments") {
-        Some(Tag::Compound(all)) => match all.get("minecraft:unbreaking") {
-            Some(Tag::Int(level)) => u64::try_from(*level).unwrap_or(0),
-            _ => 0,
-        },
-        _ => 0,
-    };
-    if Random::seeded(ctx.tick(), COMBS, 0).below(level + 1) != 0 {
-        return Ok(());
-    }
-    let used = held.used_durability() + 1;
-    let worn = held.damage(used);
-    ctx.set_slot(tool.player, tool.slot, (used < SHEARS).then_some(&worn))
-}
-
-/// One bottle of the hand becomes a bottle of honey.
-fn fill(ctx: &mut Ctx, tool: Tool) -> Result<(), Error> {
-    let honey = Item::new("honey_bottle");
-    let bottles = held(ctx, tool)?.map_or(0, |i| i.amount());
-    if !tool.creative && bottles == 1 {
-        return ctx.set_slot(tool.player, tool.slot, Some(&honey));
-    }
-    if !tool.creative && bottles > 1 {
-        let left = Item::new("glass_bottle").count(bottles - 1);
-        ctx.set_slot(tool.player, tool.slot, Some(&left))?;
-    }
-    ctx.give_items(tool.player, &[honey])
-}
-
-/// The stack in the hand.
-fn held(ctx: &mut Ctx, tool: Tool) -> Result<Option<Item>, Error> {
-    let inventory = ctx.inventory(tool.player)?;
-    let found = inventory.into_iter().find(|(slot, _)| *slot == tool.slot);
-    Ok(found.map(|(_, item)| item))
 }

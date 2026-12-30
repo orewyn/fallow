@@ -1,0 +1,18 @@
+{
+"version": "26.4.1",
+"facts": {
+ "minecraft:redstone_block": {"conductor":false,"sturdy":262143,"push":"push_pull","fixed":false,"entity":false},
+ "minecraft:stone": {"conductor":true,"sturdy":262143,"push":"push_pull","fixed":false,"entity":false}
+},
+"ticks": [
+ [0,false,0,false],
+ [0,false,0,false],
+ [0,true,0,false],
+ [0,true,0,false],
+ [0,true,15,true],
+ [0,true,15,true],
+ [0,false,15,true],
+ [0,false,15,true],
+ [0,false,15,true]
+]
+}

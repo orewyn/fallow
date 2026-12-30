@@ -33,7 +33,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-statistics`](../../plugins/fallow-statistics) replaces Orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; it counts from the events that tell what a player did ([ADR-0561](../adr/ADR-0561-statistics-count-from-what-orewyn-tells.md)).
 
-[`fallow-hunger`](../../plugins/fallow-hunger) replaces Orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; Orewyn keeps the eating and the effects of food ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)).
+[`fallow-hunger`](../../plugins/fallow-hunger) replaces Orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)).
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces Orewyn's rule for those blocks with no `[plugins]` key; Orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
 

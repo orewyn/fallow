@@ -16,7 +16,25 @@ use orewyn::prelude::*;
 ///
 /// When the host refuses the sound.
 pub fn hear(ctx: &mut Ctx, world: WorldHandle, at: Vec3, sound: &Sound) -> Result<(), Error> {
+    hear_but(ctx, world, at, sound, None)
+}
+
+/// Plays `sound` as [`hear`] does, but not to `except`, whose client played it already.
+///
+/// # Errors
+///
+/// When the host refuses the sound.
+pub fn hear_but(
+    ctx: &mut Ctx,
+    world: WorldHandle,
+    at: Vec3,
+    sound: &Sound,
+    except: Option<PlayerHandle>,
+) -> Result<(), Error> {
     for player in near(ctx, world, at, 16.0) {
+        if Some(player) == except {
+            continue;
+        }
         ctx.play_sound(player, sound, at)?;
     }
     Ok(())

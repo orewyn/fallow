@@ -21,6 +21,6 @@ mod foods;
 mod players;
 
 pub use food::{FoodData, Living, Starve, Travel, peaceful_regeneration};
-pub use foods::{Food, food};
+pub use foods::{Food, FoodEffect, food};
 pub use orewyn::world_settings::Difficulty;
 pub use players::Hunger;

@@ -34,6 +34,21 @@ An iron golem goes for the monsters it sees within 16 blocks, but creepers, and 
 
 A snow golem throws snowballs at monsters within 10 blocks. It leaves snow where the biome is cold, while the game rule `mob_griefing` holds, and melts in hot biomes, rain and water.
 
+## Take from mobs
+
+A player takes these from a mob with the item in hand. A baby gives nothing, but a baby sulfur cube goes into a bucket.
+
+| Item | Mob | What the player gets |
+|---|---|---|
+| Bucket | Cow, mooshroom, goat | Milk |
+| Bowl | Mooshroom | Mushroom stew |
+| Brush | Armadillo | A scute on the ground. The brush loses 16 durability. |
+| Shears | Sulfur cube | Its block |
+| Shears | Copper golem | Its poppy |
+| Bucket | Sulfur cube | The cube in a bucket, with its block, name and age |
+
+Shears on a sheep, bogged, mooshroom or snow golem follow the [shearing rules](#use-the-behaviours-in-your-plugin), which Orewyn carries out. A mob that is [off](#turn-one-mob-off) gives what Orewyn's rules say. A sulfur cube has no switch.
+
 ## Run the plugin
 
 The plugin provides `orewyn:mobs/api`. A world names it in place of `vanilla:mobs`, and it takes the permissions that its manifest asks for. The package is one component with the villager trade and the hives, so each of its plugins requests what all of them need: see [`orewyn.toml`](orewyn.toml).
@@ -208,6 +223,8 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 - Llamas, camels, skeleton and zombie horses stand still.
 - A copper golem does not open the lid of a chest, and golems do not wait for each other at one.
 - Lightning takes no weathering off a copper golem, an empty hand takes nothing from it, and an axe that scrapes it takes no damage.
+- A dispenser with shears or a brush takes from a mob by the rules of Orewyn, not of this part.
+- Shears on a sulfur cube or a copper golem raise no `shear-entity` event, and a scooped sulfur cube counts for no advancement.
 - A golem swings no arm and an iron golem offers no poppy. Both need orewyn.
 - A village is any villager: one hit angers its golems, where vanilla asks for a bad reputation. No golem keeps to a village.
 - An iron golem is not built by a player in this part, and no village spawns one.

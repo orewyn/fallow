@@ -16,6 +16,7 @@ use crate::behaviour::{
 };
 use crate::foods::Foods;
 use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
+use crate::handwork::{self, GOLEM_CLICKS};
 use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
 use crate::rules::{self, SHEARED};
 
@@ -40,17 +41,6 @@ const SQUID_HEALTH: f32 = 10.0;
 const BAT_HEALTH: f32 = 6.0;
 /// The `max_health` of a copper golem.
 const GOLEM_HEALTH: f32 = 12.0;
-/// What a click waxes or scrapes a copper golem with.
-const GOLEM_CLICKS: [&str; 8] = [
-    "minecraft:honeycomb",
-    "minecraft:wooden_axe",
-    "minecraft:stone_axe",
-    "minecraft:copper_axe",
-    "minecraft:iron_axe",
-    "minecraft:golden_axe",
-    "minecraft:diamond_axe",
-    "minecraft:netherite_axe",
-];
 const VILLAGER_HEALTH: f32 = 20.0;
 /// The `max_health` and `attack_damage` of the smallest slime or magma cube. The instance
 /// works out those of the larger ones.
@@ -215,22 +205,36 @@ impl Kind {
 pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
     let run = KINDS.iter().filter(|(name, _)| is_on(name));
     let bodies = SHEARED.iter().filter(|name| !is_on(name));
-    run.map(|(name, kind)| kind.mob_type(name, foods))
-        .chain(bodies.map(|&name| MobType {
-            kind: name.to_string(),
-            rules: MobRules {
-                shearing: rules::shearing(name),
-                ..MobRules::default()
-            },
-            ..MobType::default()
-        }))
-        // A villager has no mind, but it can be hurt, which angers the iron golems.
-        .chain(core::iter::once(MobType {
-            kind: "villager".to_string(),
-            health: Some(health(VILLAGER_HEALTH)),
-            ..MobType::default()
-        }))
-        .collect()
+    run.map(|(name, kind)| {
+        let mut run = kind.mob_type(name, foods);
+        let taken = handwork::clicks(name).iter().map(ToString::to_string);
+        run.clicks.extend(taken);
+        run
+    })
+    .chain(bodies.map(|&name| MobType {
+        kind: name.to_string(),
+        rules: MobRules {
+            shearing: rules::shearing(name),
+            ..MobRules::default()
+        },
+        ..MobType::default()
+    }))
+    // A sulfur cube has no mind, but shears and a bucket take from it.
+    .chain(core::iter::once(MobType {
+        kind: handwork::CUBE.to_string(),
+        clicks: handwork::clicks(handwork::CUBE)
+            .iter()
+            .map(ToString::to_string)
+            .collect(),
+        ..MobType::default()
+    }))
+    // A villager has no mind, but it can be hurt, which angers the iron golems.
+    .chain(core::iter::once(MobType {
+        kind: "villager".to_string(),
+        health: Some(health(VILLAGER_HEALTH)),
+        ..MobType::default()
+    }))
+    .collect()
 }
 
 #[cfg(test)]
