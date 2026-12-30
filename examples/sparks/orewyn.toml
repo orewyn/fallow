@@ -1,0 +1,29 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:sparks"
+version = "0.1.0"
+
+# It reads the vanilla data on its first call.
+[plugin.limits]
+memory-mib = 512
+hard-deadline-ms = 1000
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:clients/read",
+    "host:log/write",
+    "host:players/read",
+    "host:registry/read",
+    "host:vanilla-data/read",
+    "host:worlds/read",
+]
+
+# Where the players are, which `fire_spread_radius_around_player` asks.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+[plugin.blocks]
+"minecraft:magma_block" = ["use"]

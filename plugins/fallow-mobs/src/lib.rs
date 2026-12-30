@@ -65,6 +65,7 @@ mod behaviour;
 mod burrow;
 mod foods;
 mod golems;
+mod handwork;
 pub mod hives;
 mod kin;
 mod kinds;
@@ -76,6 +77,7 @@ mod rules;
 pub mod spawners;
 mod spawns;
 mod strays;
+mod tool;
 mod trade;
 mod village;
 
@@ -92,6 +94,7 @@ pub use behaviour::{
 pub use burrow::{Egg, Eggs, scent};
 pub use foods::Foods;
 pub use golems::{IRON_GOLEM, SNOW_GOLEM};
+pub use handwork::Handwork;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, mob_types};
 pub use monsters::{CREEPER, HUSK, ZOMBIE};

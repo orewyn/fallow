@@ -1,4 +1,4 @@
-# ADR-0563. A plugin of its own claims the spawners
+# ADR-0564. A plugin of its own claims the spawners
 
 ## Context
 

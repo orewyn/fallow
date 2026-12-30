@@ -31,6 +31,8 @@ mod loot;
 mod maps;
 #[path = "../../fallow-mobs/src/plugin.rs"]
 mod mobs;
+#[path = "../../fallow-operator-tools/src/plugin.rs"]
+mod operator_tools;
 #[path = "../../fallow-portals/src/plugin.rs"]
 mod portals;
 #[path = "../../fallow-redstone/src/plugin.rs"]
@@ -141,6 +143,7 @@ orewyn::export!(
     mobs::Villager,
     mobs::Wolf,
     mobs::Zombie,
+    operator_tools::OperatorTools,
     portals::Portals,
     redstone::Redstone,
     statistics::Statistics,

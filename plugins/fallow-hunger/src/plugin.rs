@@ -36,7 +36,9 @@ impl HungerPlugin {
     }
 
     #[orewyn::react("orewyn:player/consume-item")]
-    fn consumed(&mut self, _: &mut Ctx, r: &Reaction<PlayerConsumeItem>) {
+    fn consumed(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerConsumeItem>) {
         self.0.consumed(r.world, r.event);
+        // Fails only for a player who left in this tick.
+        let _ = self.0.effects(ctx, r.event);
     }
 }

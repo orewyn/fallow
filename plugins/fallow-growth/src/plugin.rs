@@ -57,6 +57,11 @@ impl Growth {
         self.rules.fallen_on(ctx, level, at, who);
     }
 
+    #[orewyn::grow_tree]
+    fn tree(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
+        self.rules.grow_tree(ctx, level, at)
+    }
+
     #[orewyn::use_block]
     fn meal(
         &mut self,

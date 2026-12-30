@@ -16,7 +16,7 @@ use super::server::Server;
 /// Where the origin of a case is in the world. The tests play the case at the same place.
 const ORIGIN: [i32; 3] = [0, 64, 0];
 /// The most tries of one random tick that are recorded.
-const TRIES: u64 = 40;
+const TRIES: u64 = 200;
 
 pub(super) type Pos = [i32; 3];
 pub(super) type Blocks = Vec<(Pos, String)>;
@@ -60,6 +60,8 @@ pub(super) fn play(server: &mut Server, reports: &Reports, case: &Value) -> Resu
     for command in [
         "tick freeze".to_owned(),
         "gamerule random_tick_speed 0".to_owned(),
+        // The recorder has no player, so fire would spread nowhere.
+        "gamerule fire_spread_radius_around_player -1".to_owned(),
         format!(
             "forceload add {} {} {} {}",
             low[0], low[2], high[0], high[2]

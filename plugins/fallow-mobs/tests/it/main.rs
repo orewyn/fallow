@@ -6,6 +6,7 @@ mod cats;
 mod fish;
 mod foxes;
 mod golems;
+mod handwork;
 mod hives;
 mod instance;
 mod iron_golems;

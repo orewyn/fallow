@@ -16,6 +16,7 @@ request = [
     "host:data-packs/read",
     "host:display/write",
     "host:entities/write",
+    "host:players/read",
     "host:registry/read",
     "host:structures/read",
     "host:vanilla-data/read",

@@ -43,10 +43,19 @@ pub struct Rules {
     memory: BTreeMap<WorldHandle, Memory>,
 }
 
-fn load() -> Result<Engine, String> {
-    let root = PathBuf::from("");
-    // The instance holds the registry: parsing the block report takes ten times as long.
-    let blocks = orewyn::vanilla_data::block_registry().map_err(|e| format!("{e}"))?;
+/// The circuit rules over the vanilla data in `data`, a `data/vanilla/<version>` folder, for who
+/// asks them without a world, such as a test.
+///
+/// # Errors
+/// When the data is missing or malformed.
+pub fn vanilla(data: &str) -> Result<(RedstoneLive, BlockRegistry), String> {
+    let root = PathBuf::from(data);
+    let report = read_to_string(root.join("reports/blocks.json"))?;
+    let blocks = BlockRegistry::from_report(&report).map_err(|e| format!("{e}"))?;
+    load(&root, blocks).map(|engine| (engine.live, engine.blocks))
+}
+
+fn load(root: &PathBuf, blocks: BlockRegistry) -> Result<Engine, String> {
     let flags = read_to_string(root.join("reports/block_flags.json"))?;
     let flags: Vec<u64> = serde_json::from_str(&flags).map_err(|e| format!("{e}"))?;
     let live = RedstoneLive::new(&blocks, |state| {
@@ -78,7 +87,10 @@ impl Rules {
     /// # Errors
     /// When the data is missing or malformed.
     pub fn start(&mut self) -> Result<(), Error> {
-        self.engine = Some(load().map_err(Error::new)?);
+        // The instance holds the registry: parsing the block report takes ten times as long.
+        let blocks =
+            orewyn::vanilla_data::block_registry().map_err(|e| Error::new(format!("{e}")))?;
+        self.engine = Some(load(&PathBuf::from(""), blocks).map_err(Error::new)?);
         Ok(())
     }
 

@@ -18,7 +18,7 @@ Needs a JDK of Java 25 or newer (`$JAVA` picks the binary) and the network the f
 cargo xtask record fallow-growth --accept-eula
 ```
 
-Each case is played in a vanilla server of its own, on a flat world. Record again when you change a case or when the SDK moves to a new version of Minecraft. Commit the recordings.
+Each case is played in a vanilla server of its own, on a flat world. Fire spreads with no player near: the recorder sets `fire_spread_radius_around_player` to -1. Record again when you change a case or when the SDK moves to a new version of Minecraft. Commit the recordings.
 
 `record`, `check` and `bench-world-gen` extract Minecraft's data into the SDK's checkout. They extract it again when an extraction stopped before its end.
 
@@ -43,9 +43,11 @@ Positions are relative to an origin. Under `y = 0` is stone.
 | `{"do": "use", "item", "against", "face"}` | Uses an item on a face of a block. The recorder has no player: bone meal comes from a dispenser west of the block, which must be free, and any other item must be a block, which is set at the face |
 | `{"do": "break", "at"}` | Breaks the block |
 | `{"do": "step", "ticks"}` | Lets so many ticks pass |
-| `{"do": "random", "at", "times"}` | Random ticks, tried up to 40 times from the same blocks |
+| `{"do": "random", "at", "times"}` | Random ticks, tried up to 200 times from the same blocks |
 
 What a `random` step does is not the same from run to run. The recording holds each different outcome, and the test asks that every block is as before or as in one of them, and that something changed when vanilla changed something. The test ticks for longer than the recorder does, so give such a case blocks that end in a state that more ticks leave alone, such as leaves that decay.
+
+The age of a flame is not compared after a `random` step, since the test's flames tick on while it looks.
 
 ## Containers
 

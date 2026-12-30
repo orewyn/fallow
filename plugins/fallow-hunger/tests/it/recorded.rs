@@ -1,5 +1,5 @@
-//! The recorded cases of vanilla against the rules. The effects of food are Orewyn's, so
-//! only the recordings without them are here, and of effects only hunger.
+//! The recorded cases of vanilla against the rules. The recording has no effects, so only
+//! the cases without them are here, and of effects only hunger.
 
 use std::fs;
 use std::path::Path;
