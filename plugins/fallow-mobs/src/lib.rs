@@ -92,7 +92,7 @@ pub use foods::Foods;
 pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use handwork::Handwork;
 pub use kin::Kin;
-pub use kinds::{KINDS, Kind, mob_types};
+pub use kinds::{KINDS, Kind, is_off, mob_types};
 pub use monsters::{CREEPER, HUSK, ZOMBIE};
 pub use porters::{Order, Porters};
 pub use rules::{BREEDING, GRAZING, SHEARED, brushing, laying, shearing};

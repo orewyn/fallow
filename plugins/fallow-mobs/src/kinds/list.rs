@@ -45,3 +45,9 @@ pub const KINDS: [(&str, Kind); 35] = [
     ("wolf", Kind::Walks(WOLF)),
     ("zombie", Kind::Walks(ZOMBIE)),
 ];
+
+/// Whether the mob of type `name` has a mind here that is off. It is still in a batch when
+/// shears or a brush take from it, and must be left alone.
+pub fn is_off(name: &str, is_on: impl Fn(&str) -> bool) -> bool {
+    !is_on(name) && KINDS.iter().any(|(kind, _)| *kind == name)
+}
