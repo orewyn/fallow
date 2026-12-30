@@ -17,6 +17,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
+| `fallow-totem` | `fallow:totem` | The totem of undying of players and mobs | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
 | `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: flower pots and the dragon egg | |
 | `fallow-operator-tools` | `fallow:operator-tools` | The debug stick, and the click that raises a light block | |
@@ -34,6 +35,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 [`fallow-statistics`](../../plugins/fallow-statistics) replaces Orewyn's counting, which `[plugins] "vanilla:statistics" = false` turns off; it counts from the events that tell what a player did ([ADR-0561](../adr/ADR-0561-statistics-count-from-what-orewyn-tells.md)).
 
 [`fallow-hunger`](../../plugins/fallow-hunger) replaces Orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)).
+
+[`fallow-totem`](../../plugins/fallow-totem) saves players and mobs that hold a totem of undying, and takes the place of Orewyn's totem of players with `replaces = ["vanilla:totem"]`, with no `[plugins]` key ([ADR-0621](../adr/ADR-0621-the-totem-is-a-part-of-its-own.md)).
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, which replaces Orewyn's rule for those blocks with no `[plugins]` key; Orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
 
