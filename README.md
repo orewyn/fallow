@@ -29,9 +29,13 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 
 Each part has a README that lists what is missing. See [all parts](docs/design/plugins.md).
 
+## Get Fallow
+
+Download `fallow.wasm` from the newest [release](https://github.com/orewyn/fallow/releases), which comes out each week, and go to [Install](#install). Use the [Orewyn release](https://github.com/orewyn/orewyn/releases) of the same week.
+
 ## Build
 
-You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer for tests, and an [Orewyn instance](https://github.com/orewyn/orewyn#run-orewyn).
+To build it yourself, you need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer for tests, and an [Orewyn instance](https://github.com/orewyn/orewyn#run-orewyn).
 
 1. Get Fallow.
 
