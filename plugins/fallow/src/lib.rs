@@ -112,6 +112,7 @@ orewyn::export!(
     loot::Loot,
     maps::Maps,
     mobs::Mobs,
+    mobs::MonsterSpawners,
     mobs::Armadillo,
     mobs::Axolotl,
     mobs::Bat,
