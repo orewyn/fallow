@@ -1,6 +1,6 @@
 //! The plugin `fallow:growth`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::Level;
+use orewyn::blocks::{Level, Strike, StrikeOutcome};
 use orewyn::chunks::behaviour::BONE_MEAL;
 use orewyn::prelude::*;
 
@@ -13,6 +13,17 @@ pub(crate) struct Growth {
 
 #[orewyn::handlers(id = "fallow:growth")]
 impl Growth {
+    #[orewyn::struck]
+    fn hit(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        strike: &Strike,
+    ) -> StrikeOutcome {
+        fallow_growth::struck(ctx, level, at, strike)
+    }
+
     #[orewyn::random_tick]
     fn grow(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         self.rules.random_tick(ctx, level, at);

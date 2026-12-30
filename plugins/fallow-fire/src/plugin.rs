@@ -1,6 +1,6 @@
 //! The plugin `fallow:fire`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::Level;
+use orewyn::blocks::{Level, Strike, StrikeOutcome};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -12,6 +12,17 @@ pub(crate) struct Fire {
 
 #[orewyn::handlers(id = "fallow:fire")]
 impl Fire {
+    #[orewyn::struck]
+    fn hit(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        strike: &Strike,
+    ) -> StrikeOutcome {
+        fallow_fire::struck(ctx, level, at, strike)
+    }
+
     #[orewyn::tick]
     fn watch(&mut self, ctx: &mut Ctx) {
         self.rules.watch(ctx);
