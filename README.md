@@ -23,7 +23,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Totem](plugins/fallow-totem) | The totem of undying of players and mobs |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
 | [Operator tools](plugins/fallow-operator-tools) | The debug stick and the levels of light blocks |
-| [Block uses](plugins/fallow-block-uses) | Flower pots and the dragon egg |
+| [Block uses](plugins/fallow-block-uses) | Flower pots, cakes, pumpkins and the dragon egg |
 | [Advancements](plugins/fallow-advancements) | The vanilla advancements and their rewards |
 | [Recipe book](plugins/fallow-recipe-book) | Recipes that unlock as a player finds and crafts things |
 | [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces, campfires, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits |

@@ -1,0 +1,21 @@
+{
+  "player": {"gamemode": "creative"},
+  "blocks": [
+    {"at": [-2, 0, 0], "state": "minecraft:cake"},
+    {"at": [-1, 0, 0], "state": "minecraft:cake[bites=6]"},
+    {"at": [0, 0, 0], "state": "minecraft:candle_cake[lit=true]"},
+    {"at": [1, 0, 0], "state": "minecraft:red_candle_cake"},
+    {"at": [2, 0, 0], "state": "minecraft:cake"}
+  ],
+  "steps": [
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "interact", "at": [-1, 0, 0]},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "step", "ticks": 40},
+    {"do": "give", "item": "minecraft:candle"},
+    {"do": "interact", "at": [2, 0, 0]},
+    {"do": "interact", "at": [-2, 0, 0]}
+  ]
+}

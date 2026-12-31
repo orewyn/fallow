@@ -3,10 +3,10 @@
 use alloc::collections::BTreeSet;
 
 use fallow_nearby::reaches;
-use orewyn::blocks::BlockUse;
+use orewyn::blocks::{BlockUse, ItemCost, Level};
 use orewyn::prelude::*;
 
-use crate::{jump, use_pot};
+use crate::{carve, jump, use_cake, use_pot};
 
 const EGG: &str = "minecraft:dragon_egg";
 
@@ -18,9 +18,10 @@ pub struct BlockUses {
 }
 
 impl BlockUses {
-    /// What a right click on the block at `at` does: a flower pot takes or gives a plant, and a
-    /// dragon egg jumps. Returns whether it took the click. Give it the clicks on the blocks
-    /// that your manifest claims for `use`.
+    /// What a right click on the block at `at` does: a flower pot takes or gives a plant, a
+    /// cake is eaten or gets a candle, shears carve a pumpkin and a dragon egg jumps. Returns
+    /// what it costs the hand, or `None` when it did not take the click. Give it the clicks on
+    /// the blocks that your manifest claims for `use`.
     ///
     /// # Errors
     ///
@@ -28,23 +29,32 @@ impl BlockUses {
     pub fn use_block(
         &mut self,
         ctx: &mut Ctx,
-        world: WorldHandle,
+        level: &mut Level<'_>,
         at: BlockPos,
         used: &BlockUse,
         item: &str,
-    ) -> Result<bool, Error> {
+    ) -> Result<Option<ItemCost>, Error> {
+        let world = level.world();
+        if let Some(cost) = use_cake(ctx, level, at, used, item)? {
+            return Ok(Some(cost));
+        }
+        if let Some(cost) = carve(ctx, world, at, used, item)? {
+            return Ok(Some(cost));
+        }
         // The off hand is asked only after a click that the main hand did not take.
         if used.hand != Hand::Main {
-            return Ok(false);
+            return Ok(None);
         }
         let Some(state) = ctx.block(world, at)? else {
-            return Ok(false);
+            return Ok(None);
         };
         if ctx.block_state_name(state)? == EGG {
             jump(ctx, world, at)?;
-            return Ok(true);
+            return Ok(Some(ItemCost::Keep));
         }
-        use_pot(ctx, world, at, used.player, item)
+        // The pot takes the plant from the hand itself.
+        let took = use_pot(ctx, world, at, used.player, item)?;
+        Ok(took.then_some(ItemCost::Keep))
     }
 
     /// Takes a punch at a dragon egg outside creative mode, which then jumps and is not dug.
