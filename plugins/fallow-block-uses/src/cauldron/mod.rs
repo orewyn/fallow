@@ -25,7 +25,7 @@ enum Content {
 
 impl Content {
     fn of(ctx: &Ctx, state: BlockState) -> Result<Option<Self>, Error> {
-        Ok(match ctx.block_state_name(state)?.as_str() {
+        Ok(match crate::block_name(ctx, state)?.as_str() {
             "minecraft:cauldron" => Some(Self::Empty),
             "minecraft:lava_cauldron" => Some(Self::Lava),
             WATER => Some(Self::Water(level(ctx, WATER, state)?)),
@@ -217,5 +217,5 @@ fn under_water(ctx: &mut Ctx, world: WorldHandle, at: BlockPos) -> Result<bool, 
         return Ok(false);
     };
     // Water, or a block that holds it.
-    Ok(ctx.block_properties(state)?.liquid && ctx.block_state_name(state)? != "minecraft:lava")
+    Ok(ctx.block_properties(state)?.liquid && crate::block_name(ctx, state)? != "minecraft:lava")
 }
