@@ -3,7 +3,11 @@
 use orewyn::test::prelude::*;
 
 fn replacing() -> Scenario {
-    Scenario::new().without("vanilla:recipe-book").arena()
+    // Orewyn holds no vanilla recipes: `fallow:crafting` turns them on.
+    Scenario::new()
+        .without("vanilla:recipe-book")
+        .sibling("fallow-crafting")
+        .arena()
 }
 
 /// What the client of alice heard of its recipe book from step 10 on.

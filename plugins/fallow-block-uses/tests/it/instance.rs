@@ -151,6 +151,7 @@ fn a_hungry_player_eats_a_slice_which_is_counted() {
         .at(40, "ann", Action::Use(x, y, z, Face::Up));
     asks(cake, 50).assert(|view| {
         let blocks = view.blocks("ann").join(" ");
+        eprintln!("DBG {:?}", view.log());
         assert!(blocks.contains("cake[bites=1]"), "{blocks}");
         let said = view.messages("ann").join(" ");
         assert!(said.contains("ann has 1 [seen]"), "{said}");

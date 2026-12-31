@@ -32,7 +32,7 @@ pub fn use_cake(
     let Some(state) = ctx.block(world, at)? else {
         return Ok(None);
     };
-    let block = ctx.block_state_name(state)?;
+    let block = crate::block_name(ctx, state)?;
     let candle_cake = block.ends_with("candle_cake");
     if block != CAKE && !candle_cake {
         return Ok(None);
