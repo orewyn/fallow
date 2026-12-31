@@ -1,6 +1,6 @@
 //! The plugin `fallow:daylight`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{ItemCost, Level};
+use orewyn::blocks::{Dispense, ItemCost, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -67,8 +67,8 @@ impl Daylight {
         at: BlockPos,
         _facing: u8,
         item: &str,
-    ) -> Option<ItemCost> {
-        // Only with the plugin's beds and anchors: else Orewyn's own rule runs.
+    ) -> Option<Dispense> {
+        // Only with the plugin's beds and anchors: else the dispenser goes on as for any block.
         if ctx.setting_as("sleep") != Some(true) {
             return None;
         }

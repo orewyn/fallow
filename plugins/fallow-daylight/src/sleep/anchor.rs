@@ -1,6 +1,6 @@
 //! A respawn anchor: the click of a player and the glowstone of a dispenser.
 
-use orewyn::blocks::{ItemCost, Level};
+use orewyn::blocks::{Dispense, ItemCost, Level};
 use orewyn::prelude::*;
 
 use super::beds::{explode, property};
@@ -33,39 +33,43 @@ pub(super) fn centre(at: BlockPos) -> [f64; 3] {
     [at.x, at.y, at.z].map(|v| f64::from(v) + 0.5)
 }
 
-/// Charges the anchor at `at` if it is one that takes a charge.
-fn charged(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result<bool, Error> {
+/// Charges the anchor at `at` with the glowstone of a dispenser. A full one refuses it.
+/// `None` where there is no anchor.
+fn charged(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result<Option<Dispense>, Error> {
     let Some(state) = level.get(at) else {
-        return Ok(false);
+        return Ok(None);
     };
     let name = ctx.block_state_name(state)?;
+    if !name.starts_with("minecraft:respawn_anchor") {
+        return Ok(None);
+    }
     let charges = charges(&name);
-    if !name.starts_with("minecraft:respawn_anchor") || charges >= FULL {
-        return Ok(false);
+    if charges >= FULL {
+        return Ok(Some(Dispense::Refused));
     }
     charge(ctx, level, at, charges)?;
     let sound = anchor_sound(ctx, "charge");
     ctx.play_sound_at(level.world(), &sound, centre(at))?;
-    Ok(true)
+    Ok(Some(Dispense::Used(ItemCost::UseOne)))
 }
 
 impl Sleep {
-    /// A dispenser gives out `item` at the block at `at`: glowstone charges an anchor. `None`
-    /// leaves the dispenser to go on as for any block.
+    /// A dispenser gives out `item` at the block at `at`: glowstone charges an anchor, and
+    /// stays in the dispenser at a full one. `None` leaves the dispenser to go on as for any
+    /// block.
     pub fn dispensed(
         ctx: &mut Ctx,
         level: &mut Level<'_>,
         at: BlockPos,
         item: &str,
-    ) -> Option<ItemCost> {
+    ) -> Option<Dispense> {
         if item != "minecraft:glowstone" {
             return None;
         }
-        let charged = charged(ctx, level, at).unwrap_or_else(|e| {
+        charged(ctx, level, at).unwrap_or_else(|e| {
             report(ctx, Err(e));
-            false
-        });
-        charged.then_some(ItemCost::UseOne)
+            None
+        })
     }
 
     pub(super) fn anchor(
