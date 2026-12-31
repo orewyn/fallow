@@ -66,6 +66,31 @@ fn a_bucket_takes_a_sulfur_cube_with_its_block() {
     );
 }
 
+#[test]
+fn a_water_bucket_takes_a_cod() {
+    has(holding("water_bucket", "cod", ""), "cod_bucket");
+}
+
+#[test]
+fn a_scooped_cod_counts_for_tactical_fishing() {
+    let scooped = holding("water_bucket", "cod", "");
+    told(scooped, "advancements.husbandry.tactical_fishing.title");
+}
+
+#[test]
+fn a_tropical_fish_keeps_its_looks_in_the_bucket() {
+    // Stripey, orange and blue.
+    let fish = holding("water_bucket", "tropical_fish", "{Variant:184615169}");
+    let looks = "tropical_fish/pattern=stripey,tropical_fish/pattern_color=blue";
+    has(fish, &format!("tropical_fish_bucket[{looks}]"));
+}
+
+#[test]
+fn a_young_axolotl_goes_into_the_bucket_with_its_colour() {
+    let young = holding("water_bucket", "axolotl", "{Age:-24000,Variant:2}");
+    has(young, "axolotl_bucket[axolotl/variant=gold]");
+}
+
 /// Shears `kind` twice: the first use drops what it wears, the second finds nothing, so the
 /// shears lose 1 durability and not 2.
 fn shears_once(kind: &str, data: &str) {
