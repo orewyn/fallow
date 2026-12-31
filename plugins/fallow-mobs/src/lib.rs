@@ -72,6 +72,7 @@ mod kinds;
 mod monsters;
 mod porters;
 mod rules;
+mod shear_gear;
 // The blocks of a hook are only there in a plugin that claims blocks.
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub mod spawners;
@@ -100,6 +101,7 @@ pub use kinds::{KINDS, Kind, is_off, mob_types};
 pub use monsters::{CREEPER, HUSK, ZOMBIE};
 pub use porters::{Order, Porters};
 pub use rules::{BREEDING, GRAZING, SHEARED, brushing, laying, shearing};
+pub use shear_gear::Gear;
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};

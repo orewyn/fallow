@@ -8,7 +8,6 @@
     reason = "the macro `provides` passes every argument of the contract on, the unused ones too"
 )]
 
-use fallow_mobs::Handwork;
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
@@ -16,6 +15,7 @@ use fallow_mobs::{
     Village, bites_with_effects, is_off, mob_types, morning_gifts, scent, settle_mounts,
     spawn_lists, take_sides,
 };
+use fallow_mobs::{Gear, Handwork};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::mob_provider::{Minds, spawns, types};
@@ -92,6 +92,7 @@ pub(crate) struct Mobs {
     eggs: Eggs,
     porters: Porters,
     handwork: Handwork,
+    gear: Gear,
     /// The config says `hives = true`: the plugin runs the hives, in place of
     /// `vanilla:hives`.
     keeps_hives: bool,
