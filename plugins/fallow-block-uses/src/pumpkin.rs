@@ -58,7 +58,11 @@ fn facing_back(ctx: &Ctx, player: PlayerHandle) -> Result<&'static str, Error> {
 
 /// The side against the way that `yaw` looks.
 fn against(yaw: f32) -> &'static str {
-    #[expect(clippy::cast_possible_truncation, reason = "a yaw, in degrees")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "0.5 to 8.5"
+    )]
     let quarter = ((yaw % 360.0 + 360.0) / 90.0 + 0.5) as u32 % 4;
     ["north", "east", "south", "west"][quarter as usize]
 }
