@@ -55,7 +55,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-block-uses`](../../plugins/fallow-block-uses) fills flower pots, eats cakes, carves pumpkins and moves the dragon egg by claiming their clicks and cancelling the punch at the egg, with no `[plugins]` key; Orewyn keeps decorated pots and the fall of the egg. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
 
-[`fallow-operator-tools`](../../plugins/fallow-operator-tools) runs the debug stick and the click on a light block by cancelling those clicks, which replaces Orewyn's own with no `[plugins]` key.
+[`fallow-operator-tools`](../../plugins/fallow-operator-tools) runs the debug stick and the click on a light block by taking those clicks, which replaces Orewyn's own with no `[plugins]` key.
 
 [`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key, takes players through portals, where it finds or builds the partner portal ([ADR-0562](../adr/ADR-0562-the-portals-plugin-runs-travel.md)), with `[plugins] "vanilla:portals" = false`, throws eyes of ender towards the nearest stronghold ([ADR-0031](../adr/ADR-0031-a-thrown-eye-is-an-entity-of-the-plugin.md)) and gives a new end gateway its exit ([ADR-0030](../adr/ADR-0030-the-exit-of-a-gateway-is-found-over-ticks.md)); Orewyn counts the time in a portal and names the linked world. [`examples/explorer`](../../examples/explorer) rewards a thrown eye and [`examples/twin-worlds`](../../examples/twin-worlds) links worlds.
 

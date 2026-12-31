@@ -61,7 +61,6 @@ const DIFFERS: &[(&str, &str)] = &[
     ("rail_junction", "fallow#630"),
     ("rs_latch", "fallow#630"),
     ("torch_clock_burns_out", "fallow#630"),
-    ("zero_tick_pulses", "fallow#630"),
 ];
 
 #[test]

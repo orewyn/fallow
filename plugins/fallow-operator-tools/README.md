@@ -13,11 +13,7 @@ The part `fallow-operator-tools`: what an operator in creative changes by hand. 
 
 ## Run the plugin
 
-The plugin `fallow:operator-tools` cancels the clicks that it takes, so Orewyn does neither and nothing has to be turned off. It runs in every world.
+The plugin `fallow:operator-tools` takes the clicks that are its own, so Orewyn does neither and nothing has to be turned off. It runs in every world.
 
-- **Debug stick.** A left click selects a property of the clicked block. A right click changes its value. Sneak to go backwards. The stick remembers the property for each block. No neighbour is updated and no block breaks.
+- **Debug stick.** A left click selects a property of the clicked block. A right click changes its value. Sneak to go backwards. As in vanilla, a lever, door or chest is used first: to change one, sneak. The stick remembers the property for each block. No neighbour is updated and no block breaks.
 - **Light block.** A click raises the level by one, and 15 turns to 0.
-
-## What differs from vanilla
-
-A block with a use of its own, such as a lever or a chest, is not used by a right click with the debug stick: the click changes the block instead. A plugin cannot yet act after the block's own use ([Orewyn#3405](https://github.com/orewyn/orewyn/issues/3405)).
