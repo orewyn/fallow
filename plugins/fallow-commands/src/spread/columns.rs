@@ -20,15 +20,27 @@ pub(super) struct Heights {
     pub(super) max: i32,
 }
 
+/// The new columns that one tick reads at most. Each reads a whole height of blocks, so that
+/// a wide area read at once passes the hang deadline.
+const COLUMNS_A_TICK: u32 = 256;
+
 /// The columns that are read, and the chunks that are kept loaded to read more.
 #[derive(Debug, Default)]
 pub(super) struct Columns {
     read: BTreeMap<[i32; 2], Landing>,
     kept: BTreeSet<[i32; 2]>,
+    /// The new columns that this tick has tried to read.
+    tried: u32,
 }
 
 impl Columns {
-    /// The landing of the column at `[x, z]`, `None` until its chunk is loaded.
+    /// Allows the reads of another tick.
+    pub(super) const fn next_tick(&mut self) {
+        self.tried = 0;
+    }
+
+    /// The landing of the column at `[x, z]`, `None` until its chunk is loaded and a tick has
+    /// room to read it.
     pub(super) fn landing(
         &mut self,
         ctx: &mut Ctx,
@@ -39,6 +51,10 @@ impl Columns {
         if let Some(&landing) = self.read.get(&[x, z]) {
             return Ok(Some(landing));
         }
+        if self.tried >= COLUMNS_A_TICK {
+            return Ok(None);
+        }
+        self.tried += 1;
         let column = BlockPos::new(x, 0, z);
         let Some(top) = ctx.height(world, HeightKind::WorldSurface, column)? else {
             // A plugin holds only so many chunks. The rest wait until these are read.

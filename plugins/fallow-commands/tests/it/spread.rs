@@ -57,3 +57,13 @@ fn spreadplayers_waits_for_chunks_that_are_not_loaded() {
         );
     });
 }
+
+/// Nothing of the arena is below y 10, so every pass draws new columns. Reading them all in one
+/// tick passes the hang deadline.
+#[test]
+fn spreadplayers_reads_a_wide_area_over_several_ticks() {
+    let lines = ["spreadplayers 0 0 3 100 under 10 false @a"];
+    typed(two_players(), 1, &lines).steps(130).assert(|view| {
+        assert_said(&said(view, "alice"), &["try using spread of at most "]);
+    });
+}

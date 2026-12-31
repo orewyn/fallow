@@ -1,6 +1,6 @@
 //! What players see: a dragon egg that is clicked or punched jumps away, a plant that goes into
-//! a pot and a slice of cake are counted, and shears carve a pumpkin. The recorded cases hold
-//! what the pots, cakes and candles do.
+//! a pot and a slice of cake are counted, shears carve a pumpkin and a water cauldron washes. The
+//! recorded cases hold what the pots, cakes, candles and cauldrons do.
 
 use orewyn::test::prelude::*;
 
@@ -68,6 +68,59 @@ fn a_plant_that_goes_into_a_pot_is_counted() {
             let said = view.messages("ann").join(" ");
             assert!(said.contains("ann has 1 [pots]"), "{said}");
         });
+}
+
+/// Clicks a full water cauldron with `item` in the hand, and counts what `ann` then holds of
+/// `clean`, as `/clear` with a count of 0 does.
+fn washed(item: &str, clean: &str) {
+    let (x, y, z) = BLOCK;
+    let count = format!("clear @s {clean} 0");
+    Scenario::new()
+        .plugin_under_test()
+        .arena()
+        .player("ann")
+        .operator("ann", 4)
+        .console(1, "gamemode survival ann")
+        .console(1, "tp ann 0.5 64 0.5")
+        .console(2, &format!("setblock {x} {y} {z} water_cauldron[level=3]"))
+        .console(3, &format!("give ann {item}"))
+        .at(20, "ann", Action::Use(x, y, z, Face::Up))
+        .at(40, "ann", Action::Command(count))
+        .observe_block(DONE - 1, "ann", x, y, z)
+        .steps(DONE)
+        .assert(|view| {
+            let said = view.messages("ann").join(" ");
+            assert!(said.contains("Found 1 matching item"), "{said}");
+            let blocks = view.blocks("ann").join(" ");
+            assert!(blocks.contains("level=2"), "{blocks}");
+        });
+}
+
+#[test]
+fn washing_takes_the_dye_off_armour() {
+    // The default colour of a leather helmet that carries no dye is none at all.
+    washed(
+        "leather_helmet[dyed_color=11546150,custom_name='Hat']",
+        "leather_helmet[!dyed_color,custom_name='Hat']",
+    );
+}
+
+#[test]
+fn washing_takes_the_top_pattern_off_a_banner() {
+    let bottom = r#"{pattern:"stripe_top",color:"red"}"#;
+    let top = r#"{pattern:"cross",color:"blue"}"#;
+    washed(
+        &format!("white_banner[banner_patterns=[{bottom},{top}]]"),
+        &format!("white_banner[banner_patterns=[{bottom}]]"),
+    );
+}
+
+#[test]
+fn washing_takes_the_colour_off_a_shulker_box_and_keeps_its_name() {
+    washed(
+        "red_shulker_box[custom_name='Tools']",
+        "shulker_box[custom_name='Tools']",
+    );
 }
 
 /// Takes the statistic `key` of ann into the objective `seen`, which `asks` reads back.

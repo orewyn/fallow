@@ -32,6 +32,7 @@ pub(in super::super) fn act_as(
 ) -> Result<()> {
     let name = NAME;
     match text(step, "do")? {
+        "clear" => server.run(&format!("clear {name}"))?,
         "give" => server.run(&format!("give {name} {}", text(step, "item")?))?,
         "tp" => {
             let [x, y, z] = world(position(step, "to")?);
