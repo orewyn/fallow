@@ -37,10 +37,14 @@ mod mobs;
 mod operator_tools;
 #[path = "../../fallow-portals/src/plugin.rs"]
 mod portals;
+#[path = "../../fallow-recipe-book/src/plugin.rs"]
+mod recipe_book;
 #[path = "../../fallow-redstone/src/plugin.rs"]
 mod redstone;
 #[path = "../../fallow-statistics/src/plugin.rs"]
 mod statistics;
+#[path = "../../fallow-totem/src/plugin.rs"]
+mod totem;
 #[path = "../../fallow-trials/src/plugin.rs"]
 mod trials;
 #[path = "../../fallow-world-gen/src/plugin.rs"]
@@ -110,6 +114,7 @@ orewyn::export!(
     loot::Loot,
     maps::Maps,
     mobs::Mobs,
+    mobs::MonsterSpawners,
     mobs::Armadillo,
     mobs::Axolotl,
     mobs::Bat,
@@ -147,8 +152,10 @@ orewyn::export!(
     mobs::Zombie,
     operator_tools::OperatorTools,
     portals::Portals,
+    recipe_book::RecipeBook,
     redstone::Redstone,
     statistics::Statistics,
+    totem::Totem,
     trials::Trials,
     world_gen::WorldGen,
 );

@@ -1,0 +1,16 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:starter-recipes"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:data-packs/read",
+    "host:log/write",
+    "host:progress/write",
+    "host:vanilla-data/read",
+]
+
+[plugin.events."orewyn:player/join"]
+react = true

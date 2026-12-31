@@ -7,8 +7,8 @@
 //! `ponytail:` a brown mooshroom eats no flower, so its stew is never suspicious. Upgrade
 //! path: the food of a mooshroom.
 //!
-//! `ponytail:` a dispenser still takes these by the rules of Orewyn. Upgrade path: a
-//! dispenser that faces a mob asks its plugin.
+//! A dispenser takes from a mob by the [rules](crate::shearing) of its body instead: Orewyn
+//! does what they say.
 //!
 //! `ponytail:` no `shear-entity` event, which only Orewyn raises, and no filled bucket for
 //! advancements. Upgrade path: a custom event of the plugin, and the trigger.

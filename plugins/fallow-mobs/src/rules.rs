@@ -1,11 +1,11 @@
-//! The rules of the bodies of vanilla 26.4.1's mobs: how they breed, are tamed and sheared,
-//! graze and lay. Orewyn keeps the bodies, and does what these say.
+//! The rules of the bodies of vanilla 26.4.1's mobs: how they breed, are tamed, sheared and
+//! brushed, graze and lay. Orewyn keeps the bodies, and does what these say.
 
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{
-    Breeding, GearSlot, Grazing, Laying, MobRules, Shearing, SpawnGear, Taming,
+    Breeding, Brushing, GearSlot, Grazing, Laying, MobRules, Shearing, SpawnGear, Taming, Worn,
 };
 
 use crate::behaviour::Animal;
@@ -33,14 +33,42 @@ pub const GRAZING: Grazing = Grazing {
 const TAMES_ONE_IN: u32 = 3;
 
 /// The types that shears take something from, without `minecraft:`.
-pub const SHEARED: [&str; 4] = ["bogged", "mooshroom", "sheep", "snow_golem"];
+pub const SHEARED: [&str; 6] = [
+    "bogged",
+    "copper_golem",
+    "mooshroom",
+    "sheep",
+    "snow_golem",
+    "sulfur_cube",
+];
 
 /// What shears take from the type `name`; `None` for one that they take nothing from.
 #[must_use]
 pub fn shearing(name: &str) -> Option<Shearing> {
+    // A sulfur cube holds a block in its body, and the antenna of a copper golem, which
+    // may wear a poppy, is its saddle slot.
+    let worn = match name {
+        "sulfur_cube" => Some((GearSlot::Body, None)),
+        "copper_golem" => Some((GearSlot::Saddle, Some("minecraft:poppy".to_string()))),
+        _ => None,
+    };
     SHEARED.contains(&name).then(|| Shearing {
         table: ["minecraft:shearing/", name].concat(),
         becomes: (name == "mooshroom").then(|| "cow".to_string()),
+        worn: worn.map(|(slot, item)| Worn { slot, item }),
+    })
+}
+
+/// The types that a brush takes something from, without `minecraft:`.
+pub(crate) const BRUSHED: [&str; 1] = ["armadillo"];
+
+/// What a brush takes from the type `name`; `None` for one that it takes nothing from.
+#[must_use]
+pub fn brushing(name: &str) -> Option<Brushing> {
+    BRUSHED.contains(&name).then(|| Brushing {
+        item: "minecraft:armadillo_scute".to_string(),
+        sound: "entity.armadillo.brush".to_string(),
+        wear: 16,
     })
 }
 
@@ -72,6 +100,7 @@ pub(crate) fn of(animal: Animal, name: &str, foods: &Foods) -> MobRules {
         // A kitten belongs to the owner of its parents.
         wild_young: false,
         shearing: shearing(name),
+        brushing: brushing(name),
         grazing: animal.grazes.then_some(GRAZING),
         laying: (animal.lays || animal.digs || animal.tamed_by.is_some_and(|t| t.gifts))
             .then(|| laying(name))

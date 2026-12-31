@@ -9,7 +9,7 @@ by Orewyn
 
 The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid, [golems](#golems) and first [monsters](#monsters) want, and how villagers [live](#villagers-live-by-the-time-of-day) and [trade](#villagers-trade). The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. What each animal eats and follows is the item tag that vanilla uses, such as `#minecraft:cow_food`, so a data pack can add to it. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Unless it sits, it goes for what its owner hits and for a player who swings at its owner, but not for a creeper, a ghast or another pet of its owner. Two tamed wolves that eat meat or fish have a pup of the same owner. Its owner dyes its collar. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). Cod and tropical fish swim in schools of up to 8 and salmon in schools of up to 5: a fish with no school gathers the fish near it, and they follow it while it is within 11 blocks. A pufferfish puffs up in two steps when a player or a mob that is no water animal comes within 2 blocks, stings and poisons whom it touches while puffed up, and calms down once it is alone. A bat hangs under a full block, flies off when a player comes within 4 blocks, its block goes or it is hurt, flutters about at vanilla's speed and hangs again. It is heard taking off, unless it was hurt. A horse, donkey or mule is [tamed by riding](#horses-donkeys-and-mules).
 
-The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, grazing and laying. Orewyn keeps the body: health, damage, the drops of a death, saving and paths.
+The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, brushing, grazing and laying. Orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
 ## Axolotls
 
@@ -19,7 +19,21 @@ An axolotl swims, walks on land and goes back to water within 6 blocks. It hunts
 
 A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It sees as in vanilla: from its eyes to theirs, over a slab or a fence that ends below that line and not through a wall. A polar bear that guards its cubs or hunts foxes sees the same way. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. A husk is a zombie that the sun does not burn. Its bite also gives hunger, for 7 seconds for each whole point of local difficulty. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
 
-The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, lights a creeper on flint and steel, and runs monster spawners. Spawners bring mobs with the minds of this plugin. They move into the part with [#444](https://github.com/orewyn/fallow/issues/444).
+The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, and lights a creeper on flint and steel. `fallow:mobs/spawners` runs the [monster spawners](#monster-spawners).
+
+## Monster spawners
+
+`fallow:mobs/spawners` runs every monster spawner in place of Orewyn, as soon as the plugin is installed. It needs no setting. To give the spawners back to Orewyn:
+
+```toml
+[plugins]
+"fallow:mobs/spawners" = false
+```
+
+A spawner works while a living player who is no spectator is within its range and the game rule `spawner_blocks_work` holds. It keeps the settings of its block entity, such as `SpawnData`, `SpawnPotentials`, `Delay` and `MaxNearbyEntities`. Orewyn applies the spawn rules of each type, owns and saves the mobs, and gives a spawner the mob of a spawn egg.
+
+Two things differ from Orewyn's spawners. A spawner at its limit draws its next delay also where no place would fit, and a spawner in an unloaded chunk keeps its count only until the next start.
+
 ## Horses, donkeys and mules
 
 - A wild one throws its rider off and runs about until it gives in. Each throw makes it likelier to give in the next time, and it always does by the twentieth.
@@ -46,6 +60,8 @@ A player takes these from a mob with the item in hand. A baby gives nothing, but
 | Shears | Sulfur cube | Its block |
 | Shears | Copper golem | Its poppy |
 | Bucket | Sulfur cube | The cube in a bucket, with its block, name and age |
+
+A dispenser with shears or a brush takes the same, and what shears take from a sheep, bogged, mooshroom or snow golem.
 
 Shears on a sheep, bogged, mooshroom or snow golem follow the [shearing rules](#use-the-behaviours-in-your-plugin), which Orewyn carries out. A mob that is [off](#turn-one-mob-off) gives what Orewyn's rules say. A sulfur cube has no switch.
 
@@ -138,7 +154,7 @@ A world that uses the plugin spawns by its lists, not by those of the vanilla da
 
 ## Turn one mob off
 
-Each mob has a plugin ID of its own. The change applies at the next start. A mob that is off stands still, and still appears. Shears still take from it.
+Each mob has a plugin ID of its own. The change applies at the next start. A mob that is off stands still, and still appears. Shears and a brush still take from it.
 
 ```toml
 [plugins]
@@ -161,7 +177,7 @@ const GOLD_PIG: Kind = Kind::Walks(Animal {
 
 `mob_types` or `Kind::mob_type` answers `types`, `spawn_lists` answers `spawns` and `Kind::mind` gives each mob its mind. A plugin with horses or their kin passes each batch through `settle_mounts` before the minds choose, or a tamed one can have a foal with a wild one. Each takes `Foods`, what the tags of the food hold: read it with `Foods::read(|tag| ctx.item_tag(tag))`, or give `Foods::default()` when your animals name items only. A plugin with wolves also passes each batch through `call_packs` before the minds choose, or a hurt wolf calls no other. [`examples/herd`](../../examples/herd/src/lib.rs) is the whole plugin. Its pigs appear where vanilla's do, as it keeps only them in the lists.
 
-Each `MobType` carries its `MobRules`. `BREEDING`, `GRAZING`, `shearing` and `laying` are the rules of vanilla, so you can change one and keep the rest. These pigs have babies that are grown after one minute:
+Each `MobType` carries its `MobRules`. `BREEDING`, `GRAZING`, `shearing`, `brushing` and `laying` are the rules of vanilla, so you can change one and keep the rest. These pigs have babies that are grown after one minute:
 
 ```rust,ignore
 let pig = GOLD_PIG.mob_type("pig");
@@ -203,6 +219,17 @@ A `Townsfolk` is the mind of a mob that lives by the time of day: you give it it
 
 The module `hives` holds the rules of hives. `Hives` runs them for the plugin that calls it, `harvest` takes the honey of a full hive, and `Hive`, `bees`, `advance`, `stays_in`, `door` and `honey_after` ask the instance nothing. [`examples/apiary`](../../examples/apiary) reads a hive with them.
 
+The module `spawners`, of the feature `spawners`, runs monster spawners for the plugin that calls it. The plugin claims their tick in its manifest, `"minecraft:spawner" = ["block-entity-tick"]`, and asks for the permissions that `Spawners` names:
+
+```rust
+#[orewyn::block_entity_tick]
+fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result<(), Error> {
+    self.spawners.tick(ctx, level, at)
+}
+```
+
+[`examples/dungeon`](../../examples/dungeon) is such a plugin.
+
 `Merchant` reads the trade in the data of any entity, `draw` gives the offers of a job and level, `Merchant::menu` makes the trade screen and `Merchant::take` counts a trade. [`examples/trading`](../../examples/trading/src/lib.rs) runs a shop with them.
 
 ## What is missing
@@ -223,7 +250,6 @@ The module `hives` holds the rules of hives. `Hives` runs them for the plugin th
 - Llamas, camels, skeleton and zombie horses stand still.
 - A copper golem does not open the lid of a chest, and golems do not wait for each other at one.
 - Lightning takes no weathering off a copper golem, an empty hand takes nothing from it, and an axe that scrapes it takes no damage.
-- A dispenser with shears or a brush takes from a mob by the rules of Orewyn, not of this part.
 - Shears on a sulfur cube or a copper golem raise no `shear-entity` event, and a scooped sulfur cube counts for no advancement.
 - A golem swings no arm and an iron golem offers no poppy. Both need orewyn.
 - A village is any villager: one hit angers its golems, where vanilla asks for a bad reputation. No golem keeps to a village.

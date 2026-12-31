@@ -21,6 +21,7 @@ mod plugin;
 #[cfg(not(feature = "library"))]
 orewyn::export!(
     plugin::Mobs,
+    plugin::MonsterSpawners,
     plugin::Armadillo,
     plugin::Axolotl,
     plugin::Bat,
@@ -71,6 +72,9 @@ mod kinds;
 mod monsters;
 mod porters;
 mod rules;
+// The blocks of a hook are only there in a plugin that claims blocks.
+#[cfg(any(not(feature = "library"), feature = "spawners"))]
+pub mod spawners;
 mod spawns;
 mod strays;
 mod tool;
@@ -92,10 +96,10 @@ pub use foods::Foods;
 pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use handwork::Handwork;
 pub use kin::Kin;
-pub use kinds::{KINDS, Kind, mob_types};
+pub use kinds::{KINDS, Kind, is_off, mob_types};
 pub use monsters::{CREEPER, HUSK, ZOMBIE};
 pub use porters::{Order, Porters};
-pub use rules::{BREEDING, GRAZING, SHEARED, laying, shearing};
+pub use rules::{BREEDING, GRAZING, SHEARED, brushing, laying, shearing};
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};
