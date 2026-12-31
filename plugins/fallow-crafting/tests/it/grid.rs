@@ -1,4 +1,4 @@
-//! Vanilla's recipes in the player's own grid, with `vanilla:crafting` off. The harness
+//! Vanilla's recipes in the player's own grid. The harness
 //! presses no stonecutter button, so no test here cuts stone.
 
 use orewyn::test::{Action, Scenario};
@@ -6,7 +6,7 @@ use orewyn::test::{Action, Scenario};
 use crate::data::item_id;
 
 #[test]
-fn the_grid_makes_vanilla_s_recipes_with_vanilla_crafting_off() {
+fn the_grid_makes_vanilla_s_recipes() {
     // A shaped or shapeless recipe, and dyeing, which `add_recipe` cannot express.
     let planks = format!(
         "(0, Stack {{ item: {}, count: 4,",
@@ -18,7 +18,6 @@ fn the_grid_makes_vanilla_s_recipes_with_vanilla_crafting_off() {
     );
     Scenario::new()
         .plugin_under_test()
-        .without("vanilla:crafting")
         .arena()
         .player("Ann")
         .console(2, "give Ann minecraft:oak_log")

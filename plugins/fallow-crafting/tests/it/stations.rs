@@ -21,12 +21,11 @@ fn saw(view: &View, item: &str) -> bool {
         .any(|seen| seen.value.contains(&stack))
 }
 
-/// With `vanilla:crafting` off, Orewyn's own campfire cooks nothing.
+/// Orewyn has no campfire of its own: only the plugin cooks.
 #[test]
 fn a_campfire_cooks_what_the_plugin_says() {
     Scenario::new()
         .plugin_under_test()
-        .without("vanilla:crafting")
         .arena()
         .player("Ann")
         .console(1, "setblock 2 64 2 minecraft:campfire")
