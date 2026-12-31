@@ -110,27 +110,32 @@ impl<'a, 'l> Ground<'a, 'l> {
         self.memory.seen.insert(pos, front) != Some(front)
     }
 
-    /// The hooks of a block that was set in place of `old`.
-    pub(crate) fn placed(&mut self, engine: &Engine, pos: Pos, old: u32) {
+    /// The hooks of a block that was set in place of `old`. Only a block that a player placed
+    /// takes its state from its surroundings and hears itself, as in vanilla: one that a
+    /// command or a plugin set keeps what it was given.
+    pub(crate) fn placed(&mut self, engine: &Engine, pos: Pos, old: u32, by_hand: bool) {
         let Some(state) = self.mine(pos) else {
             return;
         };
         let blocks = &engine.blocks;
         let new = blocks.block_name(old) != blocks.block_name(state);
-        if new {
+        // Dust connects however it is set.
+        if new && (by_hand || blocks.block_name(state) == Some("minecraft:redstone_wire")) {
             let connected = engine.live.placement_state(self, pos, state);
             if connected != state {
                 self.set(pos, connected, Flags::ALL);
             }
-            if observer(blocks, state)
-                && let Some(front) = facing(blocks, state).and_then(Direction::from_name)
-            {
-                let seen = self.state(front.side().from(pos)).unwrap_or(0);
-                self.memory.seen.insert(pos, seen);
-            }
+        }
+        if new
+            && observer(blocks, state)
+            && let Some(front) = facing(blocks, state).and_then(Direction::from_name)
+        {
+            let seen = self.state(front.side().from(pos)).unwrap_or(0);
+            self.memory.seen.insert(pos, seen);
         }
         engine.live.placed(self, pos, old);
-        if new {
+        engine.live.indirect_shapes(self, pos, state);
+        if new && by_hand {
             engine.live.placed_by(self, pos);
             engine.live.neighbour_changed(self, pos, u32::MAX);
         }

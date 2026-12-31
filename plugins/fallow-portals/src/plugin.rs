@@ -1,6 +1,7 @@
 //! The plugin `fallow:portals`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{ItemCost, Level};
+use orewyn::blocks::ItemCost;
+use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
 /// The timer that runs every tick while the exit of a gateway is looked for.
@@ -36,11 +37,9 @@ impl Portals {
         used: orewyn::blocks::BlockUse,
         item: &str,
     ) -> Option<ItemCost> {
-        let took = {
-            let player = used.player;
-            self.rules.use_frame(ctx, level, at, player, item)
-        };
-        took.then_some(ItemCost::Keep)
+        let player = used.player;
+        let taken = self.rules.use_frame(ctx, level, at, player, item);
+        taken.then_some(ItemCost::Keep)
     }
 
     #[orewyn::react("orewyn:player/use-item")]

@@ -148,11 +148,11 @@ impl Mobs {
         if !self.keeps_hives {
             return None;
         }
-        let took = harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
+        let taken = harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey: {e}"));
             false
         });
-        took.then_some(ItemCost::Keep)
+        taken.then_some(ItemCost::Keep)
     }
 
     /// A projectile that hits a bell rings it.

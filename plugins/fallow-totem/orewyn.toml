@@ -1,0 +1,29 @@
+# The plugin of the part `fallow-totem`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:totem"
+version = "0.1.0"
+# Its totem takes the place of the one of Orewyn.
+replaces = ["vanilla:totem"]
+
+[plugin.permissions]
+request = [
+    "host:entities/any",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+]
+
+# A tick system runs only for a plugin with a query.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+[plugin.events."orewyn:player/death"]
+decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+[plugin.events."orewyn:world/entity-death"]
+decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }

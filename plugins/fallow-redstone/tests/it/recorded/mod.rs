@@ -25,10 +25,6 @@ use std::thread;
 /// A case that passes must leave the list.
 const UNCLAIMED: &[(&str, &str)] = &[
     ("bell_powered", "bells"),
-    (
-        "comparator_reads_containers",
-        "comparators that read containers",
-    ),
     ("detector_rail", "detector rails and carts"),
     ("lamp_trapdoor_gate_tnt", "TNT"),
     ("lectern_pages", "lecterns"),
@@ -59,24 +55,12 @@ const UNCLAIMED: &[(&str, &str)] = &[
 /// The cases of claimed blocks that differ from vanilla today, and the issue that says how.
 /// A case that passes must leave the list.
 const DIFFERS: &[(&str, &str)] = &[
-    ("comparator_clock", "fallow#630"),
-    ("comparator_compare", "fallow#630"),
-    ("comparator_subtract", "fallow#630"),
-    ("copper_bulbs", "fallow#630"),
-    ("dust_steps_and_corners", "fallow#630"),
     ("observer_clock", "fallow#630"),
     ("observer_pulses", "fallow#630"),
-    ("powered_rails", "fallow#630"),
-    ("pressure_plates", "fallow#630"),
+    ("pressure_plates", "no count of entities (orewyn#3447)"),
     ("rail_junction", "fallow#630"),
-    ("repeater_clock", "fallow#630"),
-    ("repeater_delays", "one tick late (orewyn#3402)"),
-    ("repeater_priority", "one tick late (orewyn#3402)"),
     ("rs_latch", "fallow#630"),
-    ("short_pulse_is_stretched", "one tick late (orewyn#3402)"),
-    ("torch_burnout_waits", "fallow#630"),
     ("torch_clock_burns_out", "fallow#630"),
-    ("torch_inverter", "fallow#630"),
     ("zero_tick_pulses", "fallow#630"),
 ];
 

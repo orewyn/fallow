@@ -7,7 +7,8 @@
 extern crate alloc;
 
 use fallow_fire::Fire;
-use orewyn::blocks::{BlockUse, ItemCost, Level};
+use orewyn::blocks::ItemCost;
+use orewyn::blocks::{BlockUse, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the example.
@@ -26,6 +27,7 @@ impl Sparks {
     }
 
     #[orewyn::use_block]
+    #[allow(clippy::unnecessary_wraps, reason = "the signature of the handler")]
     fn throw(
         &mut self,
         ctx: &mut Ctx,
@@ -34,10 +36,7 @@ impl Sparks {
         _used: BlockUse,
         _item: &str,
     ) -> Option<ItemCost> {
-        let took = {
-            self.fire.random_tick(ctx, level, at);
-            true
-        };
-        took.then_some(ItemCost::Keep)
+        self.fire.random_tick(ctx, level, at);
+        Some(ItemCost::Keep)
     }
 }
