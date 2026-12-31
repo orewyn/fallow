@@ -1,0 +1,32 @@
+{
+  "player": {},
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:cauldron"}
+  ],
+  "steps": [
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:lava_bucket"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:glass_bottle"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:bucket"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:powder_snow_bucket"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:water_bucket"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:lava_bucket"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:powder_snow_bucket"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:bucket"},
+    {"do": "interact", "at": [0, 0, 0]}
+  ]
+}

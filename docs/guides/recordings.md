@@ -92,6 +92,7 @@ A case that only a player can play names one: its `gamemode` (`survival` without
 | Step | Does |
 |---|---|
 | `{"do": "give", "item"}` | Gives the player a stack, written as for `/give` with an optional count |
+| `{"do": "clear"}` | Takes everything from the player, so that the next `give` goes into the hand |
 | `{"do": "interact", "at"}` | The player right-clicks the top of the block with what it holds |
 | `{"do": "click", "slot"}` | Left-clicks a slot of the open screen |
 | `{"do": "type", "text"}` | Types in the name field of an anvil |

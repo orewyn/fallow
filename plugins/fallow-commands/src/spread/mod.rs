@@ -1,5 +1,5 @@
 //! `/spreadplayers`, with vanilla's messages. It runs over several ticks when a chunk has to
-//! load, or when the rotation of an entity has to be read.
+//! load, when there are many columns to read, or when the rotation of an entity has to be read.
 
 mod columns;
 mod positions;
@@ -135,6 +135,7 @@ impl SpreadJob {
     pub fn step(&mut self, ctx: &mut Ctx) -> Result<Option<(u32, Text)>, Error> {
         let world = ctx.world(&self.world)?;
         self.steps += 1;
+        self.columns.next_tick();
         let done = self.settle(ctx, world).and_then(|landings| match landings {
             Some(landings) if !self.targets.waits() => self.place(ctx, world, &landings).map(Some),
             _ if self.steps >= STEPS => Err(self.failure()),
