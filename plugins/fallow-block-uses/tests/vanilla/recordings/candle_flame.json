@@ -1,0 +1,15 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-block-uses --accept-eula",
+"area": [[-2,-1,-2],[3,2,2]],
+"steps": [
+ [],
+ [[0,0,0,"minecraft:candle_cake[lit=true]"]],
+ []
+],
+"player": [
+ {"level":0,"drops":[["minecraft:flint_and_steel",1]]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]}
+]
+}

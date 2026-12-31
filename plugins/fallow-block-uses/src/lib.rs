@@ -1,5 +1,5 @@
 //! The part `fallow-block-uses`: the plugin `fallow:block-uses`, what clicks on blocks do as in
-//! vanilla. So far flower pots and the dragon egg.
+//! vanilla. So far flower pots, cakes, pumpkins and the dragon egg.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it.
 #![no_std]
@@ -14,10 +14,14 @@ extern crate self as fallow_block_uses;
 #[cfg(not(feature = "library"))]
 mod plugin;
 
+mod cake;
 mod egg;
 mod pots;
+mod pumpkin;
 mod uses;
 
+pub use cake::use_cake;
 pub use egg::jump;
 pub use pots::{potted, potted_item, use_pot};
+pub use pumpkin::carve;
 pub use uses::BlockUses;
