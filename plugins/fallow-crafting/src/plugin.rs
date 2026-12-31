@@ -71,8 +71,7 @@ impl Crafting {
         let state = level.get(at)?;
         let furnace = Furnace::of(&ctx.block_state_name(state).ok()?)?;
         // The recipes of the instance first, so that those of other plugins work and win
-        // over vanilla's. With `vanilla:crafting` off they hold only what plugins added,
-        // and the data has vanilla's.
+        // over vanilla's, which the instance does not hold: the data has vanilla's.
         let added = ctx.cooking_recipe(furnace.cooker(), input.id());
         let added = added.unwrap_or_else(|why| {
             ctx.warn(why.message());

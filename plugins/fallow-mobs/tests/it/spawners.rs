@@ -8,7 +8,6 @@ use crate::instance::watched;
 /// The arena at noon, in which only spawners make mobs.
 fn arena() -> Scenario {
     watched()
-        .without("vanilla:spawners")
         .console(1, "gamerule spawn_mobs false")
         .console(1, "gamerule advance_time false")
         .console(1, "time set noon")

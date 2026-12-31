@@ -27,3 +27,13 @@ pub use egg::jump;
 pub use pots::{potted, potted_item, use_pot};
 pub use pumpkin::carve;
 pub use uses::BlockUses;
+
+/// The block of `state`, without the properties that its name has.
+fn block_name(
+    ctx: &orewyn::prelude::Ctx,
+    state: orewyn::prelude::BlockState,
+) -> Result<alloc::string::String, orewyn::prelude::Error> {
+    let mut name = ctx.block_state_name(state)?;
+    name.truncate(name.find('[').unwrap_or(name.len()));
+    Ok(name)
+}
