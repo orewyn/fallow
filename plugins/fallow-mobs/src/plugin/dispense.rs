@@ -18,8 +18,8 @@ pub(super) fn dispensed(
         return Ok(None);
     };
     level.set(at, done.emptied)?;
-    let cost = done.becomes.map_or(ItemCost::Damage(1), |item| {
-        ItemCost::Becomes(item.into())
-    });
+    let cost = done
+        .becomes
+        .map_or(ItemCost::Damage(1), |item| ItemCost::Becomes(item.into()));
     Ok(Some(Dispense::Used(cost)))
 }
