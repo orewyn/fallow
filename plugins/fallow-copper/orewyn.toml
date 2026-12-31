@@ -6,9 +6,16 @@ id = "fallow:copper"
 version = "0.1.0"
 
 [plugin.permissions]
-request = ["host:blocks/behaviour", "host:blocks/read", "host:log/write"]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:display/write",
+    "host:entities/write",
+    "host:log/write",
+]
 
-# Every copper block that still ages: not waxed and not oxidized.
+# Every copper block that still ages (not waxed and not oxidized), and the clicks on every
+# golem statue.
 [plugin.blocks]
 "minecraft:copper_block" = ["random-tick"]
 "minecraft:exposed_copper" = ["random-tick"]
@@ -46,9 +53,14 @@ request = ["host:blocks/behaviour", "host:blocks/read", "host:log/write"]
 "minecraft:copper_chest" = ["random-tick"]
 "minecraft:exposed_copper_chest" = ["random-tick"]
 "minecraft:weathered_copper_chest" = ["random-tick"]
-"minecraft:copper_golem_statue" = ["random-tick"]
-"minecraft:exposed_copper_golem_statue" = ["random-tick"]
-"minecraft:weathered_copper_golem_statue" = ["random-tick"]
+"minecraft:copper_golem_statue" = ["random-tick", "use"]
+"minecraft:exposed_copper_golem_statue" = ["random-tick", "use"]
+"minecraft:weathered_copper_golem_statue" = ["random-tick", "use"]
+"minecraft:oxidized_copper_golem_statue" = ["use"]
+"minecraft:waxed_copper_golem_statue" = ["use"]
+"minecraft:waxed_exposed_copper_golem_statue" = ["use"]
+"minecraft:waxed_weathered_copper_golem_statue" = ["use"]
+"minecraft:waxed_oxidized_copper_golem_statue" = ["use"]
 "minecraft:lightning_rod" = ["random-tick"]
 "minecraft:exposed_lightning_rod" = ["random-tick"]
 "minecraft:weathered_lightning_rod" = ["random-tick"]

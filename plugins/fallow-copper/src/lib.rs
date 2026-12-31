@@ -1,4 +1,5 @@
-//! The part `fallow-copper`: the plugin `fallow:copper` and vanilla's ageing of copper.
+//! The part `fallow-copper`: the plugin `fallow:copper` vanilla's ageing of copper
+//! and its golem statues.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it.
 #![no_std]
@@ -14,6 +15,7 @@ extern crate self as fallow_copper;
 mod plugin;
 
 mod ageing;
+mod statue;
 mod world;
 
 pub use ageing::Copper;
