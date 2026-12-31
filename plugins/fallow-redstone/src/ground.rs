@@ -134,6 +134,7 @@ impl<'a, 'l> Ground<'a, 'l> {
             self.memory.seen.insert(pos, seen);
         }
         engine.live.placed(self, pos, old);
+        engine.live.indirect_shapes(self, pos, state);
         if new && by_hand {
             engine.live.placed_by(self, pos);
             engine.live.neighbour_changed(self, pos, u32::MAX);

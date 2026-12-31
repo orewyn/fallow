@@ -55,13 +55,13 @@ const UNCLAIMED: &[(&str, &str)] = &[
 /// The cases of claimed blocks that differ from vanilla today, and the issue that says how.
 /// A case that passes must leave the list.
 const DIFFERS: &[(&str, &str)] = &[
-    ("dust_steps_and_corners", "fallow#630"),
     ("observer_clock", "fallow#630"),
     ("observer_pulses", "fallow#630"),
     ("pressure_plates", "no count of entities (orewyn#3447)"),
     ("rail_junction", "fallow#630"),
     ("rs_latch", "fallow#630"),
     ("torch_clock_burns_out", "fallow#630"),
+    ("zero_tick_pulses", "fallow#630"),
 ];
 
 #[test]

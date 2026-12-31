@@ -32,6 +32,7 @@ fallow-mobs = { workspace = true, features = ["spawners"] }
 fallow-operator-tools.workspace = true
 fallow-nearby.workspace = true
 fallow-portals.workspace = true
+fallow-recipe-book.workspace = true
 fallow-redstone.workspace = true
 fallow-statistics.workspace = true
 fallow-totem.workspace = true

@@ -1,0 +1,22 @@
+# The plugin of the part `fallow-recipe-book`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:recipe-book"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:data-packs/read",
+    "host:log/write",
+    "host:progress/write",
+    "host:vanilla-data/read",
+]
+
+# What a player crafted.
+[plugin.events."orewyn:player/used-recipe"]
+react = true
+
+# What a vanilla advancement rewards.
+[plugin.events."orewyn:advancement/done"]
+react = true

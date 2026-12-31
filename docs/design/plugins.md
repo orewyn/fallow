@@ -25,6 +25,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-loot` | `fallow:loot` | The loot of structure chests | |
 | `fallow-fishing` | `fallow:fishing` | Bites and catches | |
 | `fallow-maps` | `fallow:maps` | Maps that draw the land, treasure and explorer maps | |
+| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
 | `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | `fallow-world-gen` |
 
@@ -66,6 +67,8 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which Orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
 
+[`fallow-recipe-book`](../../plugins/fallow-recipe-book) unlocks a recipe that a player used and what a vanilla advancement rewards, in place of Orewyn's unlocking, which `[plugins] "vanilla:recipe-book" = false` turns off; Orewyn keeps the book, its screen and `limited_crafting`. [`examples/starter-recipes`](../../examples/starter-recipes) gives a new player recipes with its library.
+
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin replaces Orewyn's fish that bite, which `[plugins] "vanilla:fishing" = false` turns off, and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
 
 [`fallow-maps`](../../plugins/fallow-maps) gives a player a new map for a used empty map, which Orewyn does not do. The land on it is not drawn yet ([#317](https://github.com/orewyn/fallow/issues/317)).
@@ -77,7 +80,6 @@ A part gets its package and its row above in the change that brings its first ru
 | ID | Will hold | Needs |
 |---|---|---|
 | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
-| `fallow:recipe-book` | Unlocking recipes | |
 | `fallow:archaeology` | Brushing suspicious sand and gravel | |
 
 ## Keys
