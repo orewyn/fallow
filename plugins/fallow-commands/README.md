@@ -157,7 +157,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/kill` and `/damage` name a mob by its type.
 
 - `/bossbar` does not suggest the IDs of the bars. The bars of an instance are limited to 32 KiB together, about 1,500 places for players on bars.
-- `/spreadplayers` knows the heights of vanilla's dimensions only; another dimension counts as the overworld. It waits a few ticks for a chunk that is not loaded, which it generates, or for the rotation of an entity that is no player; `execute` and functions do not see its result then. After 90 ticks it gives up with vanilla's "Could not spread" message.
+- `/spreadplayers` knows the heights of vanilla's dimensions only; another dimension counts as the overworld. It waits a few ticks for a chunk that is not loaded, which it generates, for a wide area, of which one tick reads 256 columns, or for the rotation of an entity that is no player; `execute` and functions do not see its result then. After 90 ticks it gives up with vanilla's "Could not spread" message.
 
 - `/teleport` moves players only ([Orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
 
