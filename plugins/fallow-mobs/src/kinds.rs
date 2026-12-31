@@ -18,7 +18,7 @@ use crate::foods::Foods;
 use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
 use crate::handwork::{self, GOLEM_CLICKS};
 use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
-use crate::rules::{self, SHEARED};
+use crate::rules::{self, BRUSHED, SHEARED};
 
 mod list;
 mod shapes;
@@ -84,7 +84,7 @@ pub enum Kind {
     Villager,
 }
 
-pub use list::KINDS;
+pub use list::{KINDS, is_off};
 use shapes::{mount_type, swimmer, watcher};
 
 impl Kind {
@@ -155,6 +155,11 @@ impl Kind {
                     Self::Carries => GOLEM_CLICKS.map(ToString::to_string).to_vec(),
                     _ => Vec::new(),
                 },
+                // Shears take the poppy of a copper golem.
+                rules: MobRules {
+                    shearing: rules::shearing(name),
+                    ..MobRules::default()
+                },
                 ..MobType::default()
             };
         };
@@ -199,12 +204,14 @@ impl Kind {
     }
 }
 
-/// What a mob provider answers for `types`: each mob of [`KINDS`] that `is_on`, and the rule
-/// of what shears take from each other type that has one, whether or not its mind is on.
+/// What a mob provider answers for `types`: each mob of [`KINDS`] that `is_on`, and the rules
+/// of what shears and a brush take from each other type that has one, whether or not its mind
+/// is on. A sulfur cube has no mind, and only here answers clicks.
 #[must_use]
 pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
     let run = KINDS.iter().filter(|(name, _)| is_on(name));
-    let bodies = SHEARED.iter().filter(|name| !is_on(name));
+    let runs = |name: &str| !is_off(name, &is_on) && KINDS.iter().any(|(kind, _)| *kind == name);
+    let bodies = SHEARED.iter().chain(&BRUSHED).filter(|name| !runs(name));
     run.map(|(name, kind)| {
         let mut run = kind.mob_type(name, foods);
         let taken = handwork::clicks(name).iter().map(ToString::to_string);
@@ -215,17 +222,17 @@ pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
         kind: name.to_string(),
         rules: MobRules {
             shearing: rules::shearing(name),
+            brushing: rules::brushing(name),
             ..MobRules::default()
         },
-        ..MobType::default()
-    }))
-    // A sulfur cube has no mind, but shears and a bucket take from it.
-    .chain(core::iter::once(MobType {
-        kind: handwork::CUBE.to_string(),
-        clicks: handwork::clicks(handwork::CUBE)
-            .iter()
-            .map(ToString::to_string)
-            .collect(),
+        clicks: if name == handwork::CUBE {
+            handwork::clicks(name)
+                .iter()
+                .map(ToString::to_string)
+                .collect()
+        } else {
+            Vec::new()
+        },
         ..MobType::default()
     }))
     // A villager has no mind, but it can be hurt, which angers the iron golems.
