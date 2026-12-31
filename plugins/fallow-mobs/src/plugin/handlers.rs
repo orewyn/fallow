@@ -1,6 +1,6 @@
 //! What the instance tells `fallow:mobs`: events, timers, answers and uses of blocks.
 
-use orewyn::blocks::{BlockUse, DispenseCost, Level, Strike, StrikeOutcome};
+use orewyn::blocks::{BlockUse, ItemCost, Level, Strike, StrikeOutcome};
 use orewyn::cmd::Ran;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
@@ -139,19 +139,20 @@ impl Mobs {
         at: BlockPos,
         used: BlockUse,
         item: &str,
-    ) -> bool {
+    ) -> Option<ItemCost> {
         match self.hear_bell(ctx, level.world(), at) {
-            Ok(true) => return false,
+            Ok(true) => return None,
             Ok(false) => {}
             Err(e) => ctx.warn(format!("could not hear the bell: {e}")),
         }
         if !self.keeps_hives {
-            return false;
+            return None;
         }
-        harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
+        let taken = harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey: {e}"));
             false
-        })
+        });
+        taken.then_some(ItemCost::Keep)
     }
 
     /// A projectile that hits a bell rings it.
@@ -180,7 +181,7 @@ impl Mobs {
         at: BlockPos,
         _facing: u8,
         item: &str,
-    ) -> Option<DispenseCost> {
+    ) -> Option<ItemCost> {
         if !self.keeps_hives {
             return None;
         }

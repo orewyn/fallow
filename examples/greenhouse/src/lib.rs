@@ -7,6 +7,7 @@
 extern crate alloc;
 
 use fallow_growth::Growth;
+use orewyn::blocks::ItemCost;
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::prelude::*;
 
@@ -28,9 +29,11 @@ impl Greenhouse {
         at: BlockPos,
         _used: BlockUse,
         _item: &str,
-    ) -> bool {
-        self.growth
-            .bone_meal(ctx, level, BlockPos::new(at.x, at.y + 1, at.z))
+    ) -> Option<ItemCost> {
+        let taken = self
+            .growth
+            .bone_meal(ctx, level, BlockPos::new(at.x, at.y + 1, at.z));
+        taken.then_some(ItemCost::Keep)
     }
 
     #[orewyn::on("orewyn:block/grow")]

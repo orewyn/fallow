@@ -118,7 +118,8 @@
         { "title": "Smithing tables", "status": "built" },
         { "title": "Looms and cartography tables", "status": "built" },
         { "title": "Beacons and conduits", "status": "built" },
-        { "title": "The recipe book", "status": "open" }
+        { "title": "The recipe book", "status": "built" },
+        { "title": "Recipe unlocks from a plugin's furnace", "status": "open" }
       ]
     },
     {

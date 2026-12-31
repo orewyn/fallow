@@ -36,6 +36,7 @@ fallow-operator-tools = { path = "plugins/fallow-operator-tools", features = ["l
 fallow-portals = { path = "plugins/fallow-portals", features = ["library"] }
 fallow-random = { path = "crates/fallow-random" }
 fallow-recorded = { path = "crates/fallow-recorded" }
+fallow-recipe-book = { path = "plugins/fallow-recipe-book", features = ["library"] }
 fallow-redstone = { path = "plugins/fallow-redstone", features = ["library"] }
 fallow-statistics = { path = "plugins/fallow-statistics", features = ["library"] }
 fallow-tags = { path = "crates/fallow-tags" }
