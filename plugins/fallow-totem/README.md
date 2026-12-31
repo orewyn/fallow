@@ -13,7 +13,7 @@ With the feature `library` it exports no plugin, so any plugin can link `Totems`
 
 ## Run the plugin
 
-The plugin replaces Orewyn's totem of players (`replaces = ["vanilla:totem"]`), so no `[plugins]` key is needed.
+Orewyn has no totem of its own, so no `[plugins]` key is needed.
 
 ## Differences
 

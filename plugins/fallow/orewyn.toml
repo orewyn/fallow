@@ -2972,7 +2972,6 @@ react = true
 id = "fallow:totem"
 version = "0.1.0"
 # Its totem takes the place of the one of Orewyn.
-replaces = ["vanilla:totem"]
 
 [plugin.permissions]
 request = [
