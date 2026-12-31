@@ -1,0 +1,19 @@
+{
+  "player": {},
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:cauldron"},
+    {"at": [-1, 1, 0], "state": "minecraft:stone"},
+    {"at": [1, 1, 0], "state": "minecraft:stone"},
+    {"at": [0, 1, -1], "state": "minecraft:stone"},
+    {"at": [0, 1, 1], "state": "minecraft:stone"},
+    {"at": [0, 1, 0], "state": "minecraft:water"}
+  ],
+  "steps": [
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:lava_bucket"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:water_bucket"},
+    {"do": "interact", "at": [0, 0, 0]}
+  ]
+}

@@ -1,5 +1,5 @@
 //! What players see: a dragon egg that is clicked or punched jumps away, and a plant that goes
-//! into a pot is counted, and a water cauldron washes. The recorded cases `pots` and `cauldrons`
+//! into a pot is counted, and a water cauldron washes. The recorded cases `pots` and `cauldron_*`
 //! hold what the pots and the cauldrons do.
 
 use orewyn::test::prelude::*;
