@@ -84,7 +84,7 @@ pub enum Kind {
     Villager,
 }
 
-pub use list::KINDS;
+pub use list::{KINDS, is_off};
 use shapes::{mount_type, swimmer, watcher};
 
 impl Kind {
@@ -210,7 +210,7 @@ impl Kind {
 #[must_use]
 pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
     let run = KINDS.iter().filter(|(name, _)| is_on(name));
-    let runs = |name: &str| is_on(name) && KINDS.iter().any(|(kind, _)| *kind == name);
+    let runs = |name: &str| !is_off(name, &is_on) && KINDS.iter().any(|(kind, _)| *kind == name);
     let bodies = SHEARED.iter().chain(&BRUSHED).filter(|name| !runs(name));
     run.map(|(name, kind)| {
         let mut run = kind.mob_type(name, foods);

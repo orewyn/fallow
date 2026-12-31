@@ -3,8 +3,8 @@
 use super::{
     __OrewynExports, AXOLOTL, AmphibianMind, Box, Ctx, Egg, Error, Foods, Golems, Handle, Kind,
     MobAnswer, MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls,
-    bites_with_effects, block_of, burrow, decode, encode, format, mob_types, morning_gifts, read,
-    scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
+    bites_with_effects, block_of, burrow, decode, encode, format, is_off, mob_types, morning_gifts,
+    read, scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
 };
 use orewyn::chunks::Vec3;
 use orewyn::prelude::WorldHandle;
@@ -20,10 +20,7 @@ impl Mobs {
     fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
         self.strays.runs(world.slot, world.generation);
         let on = ctx.running_plugins();
-        let is_on = |name: &str| {
-            on.iter()
-                .any(|id| id.strip_prefix("fallow:mobs/") == Some(name))
-        };
+        let is_on = |name: &str| switched_on(&on, name);
         let foods = Foods::read(|tag| ctx.item_tag(tag)).map_err(|e| e.to_string())?;
         let answer = types(&mob_types(is_on, &foods));
         self.foods = foods;
@@ -39,6 +36,11 @@ impl Mobs {
         sights::before_minds(&mut self.sights, world, &mut batch);
         self.foxes.before(world, &mut batch);
         self.schools.lead(&mut batch);
+        let on = ctx.running_plugins();
+        // A villager stays: the golems of its village look after it.
+        batch
+            .mobs
+            .retain(|m| m.kind == "villager" || !is_off(&m.kind, |name| switched_on(&on, name)));
         take_sides(&mut batch, &self.sides.take());
         settle_mounts(&mut batch);
         self.calls = self.calls.wrapping_add(1);
@@ -114,4 +116,11 @@ fn difficulty_at(ctx: &mut Ctx, world: Handle, feet: Vec3) -> f32 {
         ctx.warn(format!("could not read the local difficulty: {e}"));
         0.0
     })
+}
+
+/// Whether the plugin of the mob `name` is among those that run.
+fn switched_on(running: &[String], name: &str) -> bool {
+    running
+        .iter()
+        .any(|id| id.strip_prefix("fallow:mobs/") == Some(name))
 }
