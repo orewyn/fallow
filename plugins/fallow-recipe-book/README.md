@@ -18,6 +18,8 @@ The plugin `fallow:recipe-book` replaces Orewyn's own unlocking. Turn that off:
 "vanilla:recipe-book" = false
 ```
 
+Orewyn holds no vanilla recipes. Run `fallow:crafting` too, or there is nothing to unlock.
+
 A player unlocks a recipe when:
 
 - they take what the recipe made from a crafting grid or a furnace;

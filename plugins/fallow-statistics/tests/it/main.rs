@@ -167,6 +167,9 @@ fn craft_pot_and_rejoin() -> Scenario {
         .arena()
         // What a player counted is still there after the next join.
         .keep_players()
+        // Orewyn holds no vanilla recipes and no flower pots of its own.
+        .sibling("fallow-crafting")
+        .sibling("fallow-block-uses")
         .player("alice")
         .console(11, "give alice minecraft:oak_log")
         .console(11, "setblock 2 64 0 minecraft:crafting_table")

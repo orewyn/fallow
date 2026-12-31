@@ -1,5 +1,4 @@
 {
-  "without": ["vanilla:crafting"],
   "blocks": [
     {"at": [0, 0, 0], "state": "minecraft:brewing_stand{Items:[{Slot:0b,id:\"minecraft:potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:water\"}}},{Slot:3b,id:\"minecraft:gunpowder\",count:1},{Slot:4b,id:\"minecraft:blaze_powder\",count:1}]}"}
   ],

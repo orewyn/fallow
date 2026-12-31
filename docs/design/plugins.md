@@ -37,7 +37,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-hunger`](../../plugins/fallow-hunger) replaces Orewyn's hunger, which `[plugins] "vanilla:hunger" = false` turns off; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)).
 
-[`fallow-totem`](../../plugins/fallow-totem) saves players and mobs that hold a totem of undying, and takes the place of Orewyn's totem of players with `replaces = ["vanilla:totem"]`, with no `[plugins]` key ([ADR-0621](../adr/ADR-0621-the-totem-is-a-part-of-its-own.md)).
+[`fallow-totem`](../../plugins/fallow-totem) saves players and mobs that hold a totem of undying. Orewyn has no totem of its own, so it needs no `[plugins]` key ([ADR-0621](../adr/ADR-0621-the-totem-is-a-part-of-its-own.md)).
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, and poses and wakes copper golem statues by claiming their `use`, which replaces Orewyn's rules for those blocks with no `[plugins]` key; Orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
 
