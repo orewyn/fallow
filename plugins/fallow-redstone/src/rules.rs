@@ -151,7 +151,11 @@ impl Rules {
             memory.touched.remove(&p);
             memory.seen.remove(&p);
         }
-        self.run(ctx, level, |e, g| e.live.removed(g, p, old.0, false));
+        self.run(ctx, level, |e, g| {
+            e.live.removed(g, p, old.0, false);
+            // Dust one step up or down that pointed at dust here looks again.
+            e.live.indirect_shapes(g, p, old.0);
+        });
     }
 
     /// A player used the block.
