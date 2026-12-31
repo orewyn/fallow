@@ -6,7 +6,7 @@ use fallow_nearby::reaches;
 use orewyn::blocks::{BlockUse, ItemCost, Level};
 use orewyn::prelude::*;
 
-use crate::{carve, jump, use_cake, use_pot};
+use crate::{carve, jump, use_cake, use_cauldron, use_pot};
 
 const EGG: &str = "minecraft:dragon_egg";
 
@@ -18,9 +18,9 @@ pub struct BlockUses {
 }
 
 impl BlockUses {
-    /// What a right click on the block at `at` does: a flower pot takes or gives a plant, a
-    /// cake is eaten or gets a candle, shears carve a pumpkin and a dragon egg jumps. Returns
-    /// what it costs the hand, or `None` when it did not take the click. Give it the clicks on
+    /// What a right click on the block at `at` does: a cauldron fills, empties or washes, a
+    /// flower pot takes or gives a plant, a cake is eaten or gets a candle, shears carve a
+    /// pumpkin and a dragon egg jumps. Returns what it costs the hand, or `None` when it did not take the click. Give it the clicks on
     /// the blocks that your manifest claims for `use`.
     ///
     /// # Errors
@@ -35,6 +35,9 @@ impl BlockUses {
         item: &str,
     ) -> Result<Option<ItemCost>, Error> {
         let world = level.world();
+        if let Some(cost) = use_cauldron(ctx, world, at, used, item)? {
+            return Ok(Some(cost));
+        }
         if let Some(cost) = use_cake(ctx, level, at, used, item)? {
             return Ok(Some(cost));
         }
@@ -52,9 +55,7 @@ impl BlockUses {
             jump(ctx, world, at)?;
             return Ok(Some(ItemCost::Keep));
         }
-        // The pot takes the plant from the hand itself.
-        let took = use_pot(ctx, world, at, used.player, item)?;
-        Ok(took.then_some(ItemCost::Keep))
+        use_pot(ctx, world, at, used.player, item)
     }
 
     /// Takes a punch at a dragon egg outside creative mode, which then jumps and is not dug.

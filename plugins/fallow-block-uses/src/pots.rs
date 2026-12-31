@@ -2,6 +2,7 @@
 
 use alloc::format;
 
+use orewyn::blocks::ItemCost;
 use orewyn::prelude::*;
 
 const EMPTY: &str = "minecraft:flower_pot";
@@ -31,7 +32,7 @@ pub fn potted_item(block: &str) -> Option<String> {
 
 /// What a click of `player` with `item` (empty for an empty hand) does to the flower pot at
 /// `at`: the plant goes in and `pot_flower` is counted, or an empty hand or one with no plant
-/// takes it out. Returns `false` for a block that is no flower pot.
+/// takes it out. Returns what that costs the item, or `None` for a block that is no flower pot.
 ///
 /// # Errors
 ///
@@ -42,22 +43,22 @@ pub fn use_pot(
     at: BlockPos,
     player: PlayerHandle,
     item: &str,
-) -> Result<bool, Error> {
+) -> Result<Option<ItemCost>, Error> {
     let Some(state) = ctx.block(world, at)? else {
-        return Ok(false);
+        return Ok(None);
     };
     let block = ctx.block_state_name(state)?;
     let content = potted_item(&block);
     if block != EMPTY && content.is_none() {
-        return Ok(false);
+        return Ok(None);
     }
     // An item that is no plant has no potted block.
     let plant = ctx.block_state(&potted(item)).ok();
     match (plant, content) {
         (Some(planted), None) => {
             ctx.set_blocks(world, &[(at, planted)], true)?;
-            take_one(ctx, player)?;
             ctx.add_statistic(player, StatKind::Custom, "minecraft:pot_flower", 1)?;
+            return Ok(Some(ItemCost::UseOne));
         }
         (None, Some(content)) => {
             let empty = ctx.block_state(EMPTY)?;
@@ -67,22 +68,7 @@ pub fn use_pot(
         // Nothing is placed against a pot, and a full one takes no second plant.
         (None, None) | (Some(_), Some(_)) => {}
     }
-    Ok(true)
-}
-
-/// Takes one of what the main hand holds, which a creative player keeps.
-fn take_one(ctx: &mut Ctx, player: PlayerHandle) -> Result<(), Error> {
-    if ctx.game_mode(player)? == GameMode::Creative {
-        return Ok(());
-    }
-    let slot = slot::hotbar(ctx.held_slot(player)?);
-    let inventory = ctx.inventory(player)?;
-    let held = inventory.into_iter().find(|(s, _)| *s == slot);
-    let Some((_, held)) = held else {
-        return Ok(());
-    };
-    let left = held.amount().saturating_sub(1);
-    ctx.set_slot(player, slot, (left > 0).then(|| held.count(left)).as_ref())
+    Ok(Some(ItemCost::Keep))
 }
 
 #[cfg(test)]
