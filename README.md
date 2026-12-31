@@ -18,8 +18,9 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 |---|---|
 | [World generation](docs/design/plugins.md#the-generator) | The vanilla overworld, Nether and End |
 | [Growth](plugins/fallow-growth), [fire](plugins/fallow-fire), [copper](plugins/fallow-copper) | Crops, trees, decay, spreading fire and copper ageing |
-| [Mobs](plugins/fallow-mobs) | Zombies, husks and creepers that hunt players, slimes and magma cubes, animals, fish and squid that appear, axolotls that hunt and play dead, wander, follow food and swim, fish that school and pufferfish that puff up, bees that fill hives, hives that give honey, bats that hang in caves, polar bears that guard their cubs, cats and ocelots that fish wins over, foxes that sleep, hunt and carry what they find, sniffers that dig up ancient seeds, horses, donkeys and mules that are tamed by riding, copper golems that sort items, iron golems that defend villagers, snow golems that throw snowballs, and villagers that sleep, meet at the bell, hide from zombies and trade |
+| [Mobs](plugins/fallow-mobs) | Zombies, husks and creepers that hunt players, slimes and magma cubes, animals, fish and squid that appear, axolotls that hunt and play dead, wander, follow food and swim, fish that school and pufferfish that puff up, bees that fill hives, hives that give honey, bats that hang in caves, monster spawners, polar bears that guard their cubs, cats and ocelots that fish wins over, foxes that sleep, hunt and carry what they find, sniffers that dig up ancient seeds, horses, donkeys and mules that are tamed by riding, copper golems that sort items, iron golems that defend villagers, snow golems that throw snowballs, and villagers that sleep, meet at the bell, hide from zombies and trade |
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, travel through them, eyes of ender and the exits of end gateways |
+| [Totem](plugins/fallow-totem) | The totem of undying of players and mobs |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
 | [Operator tools](plugins/fallow-operator-tools) | The debug stick and the levels of light blocks |
 | [Block uses](plugins/fallow-block-uses) | Flower pots and the dragon egg |
@@ -30,9 +31,13 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 
 Each part has a README that lists what is missing. See [all parts](docs/design/plugins.md).
 
+## Get Fallow
+
+Download `fallow.wasm` from the newest [release](https://github.com/orewyn/fallow/releases), which comes out each week, and go to [Install](#install). Use the [Orewyn release](https://github.com/orewyn/orewyn/releases) of the same week.
+
 ## Build
 
-You need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer for tests, and an [Orewyn instance](https://github.com/orewyn/orewyn#run-orewyn).
+To build it yourself, you need [rustup](https://rustup.rs), [Java 25](https://adoptium.net) or newer for tests, and an [Orewyn instance](https://github.com/orewyn/orewyn#run-orewyn).
 
 1. Get Fallow.
 

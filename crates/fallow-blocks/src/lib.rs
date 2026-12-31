@@ -8,12 +8,12 @@ extern crate alloc;
 use alloc::format;
 use core::cell::RefCell;
 
-use orewyn::blocks::Level;
+use orewyn::blocks::{Cause, Level};
 use orewyn::chunks::behaviour::{BlockView, Effect, Pos};
 use orewyn::chunks::game_rules::{
     FIRE_SPREAD_RADIUS_AROUND_PLAYER, GameRules, RuleValue, SPREAD_VINES,
 };
-use orewyn::chunks::ticks::Reaction;
+use orewyn::chunks::ticks::{self, Change, Reaction};
 use orewyn::prelude::*;
 
 /// The block that ticks and the blocks around it, as a `BlockView`.
@@ -104,15 +104,23 @@ pub fn climates(ctx: &mut Ctx) -> Vec<BiomeClimate> {
         .collect()
 }
 
-/// Does what a rule answered. A plugin raises no block events, so what a rule offers as a
-/// change that can be cancelled is set at once.
+/// Does what a rule answered. A change and a decay name their cause, so the host raises the
+/// `orewyn:block/*` event of it, which a plugin can cancel.
 pub fn apply(ctx: &mut Ctx, level: &mut Level<'_>, reaction: Reaction) {
-    let changes = reaction.changes.into_iter().flat_map(|c| c.blocks);
-    for (pos, state) in reaction.blocks.into_iter().chain(changes) {
+    for (pos, state) in reaction.blocks {
         report(ctx, level.set(place(pos), BlockState(state)));
     }
-    for pos in reaction.breaks.into_iter().chain(reaction.decays) {
+    for change in reaction.changes {
+        make(ctx, level, change);
+    }
+    for pos in reaction.breaks {
         report(ctx, level.destroy(place(pos)));
+    }
+    for pos in reaction.decays {
+        // A decay takes the block with its drops, whatever state is given.
+        let at = place(pos);
+        let gone = [(at, BlockState(0))];
+        report(ctx, level.change(Cause::Decay, at, &gone).map(drop));
     }
     for (pos, delay, priority) in reaction.ticks {
         report(ctx, level.schedule(place(pos), delay, priority as i32 - 3));
@@ -122,6 +130,31 @@ pub fn apply(ctx: &mut Ctx, level: &mut Level<'_>, reaction: Reaction) {
             report(ctx, level.effect(place(pos), event, data));
         }
     }
+}
+
+/// Makes the blocks of one change, all or none.
+fn make(ctx: &mut Ctx, level: &mut Level<'_>, change: Change) {
+    let blocks = change.blocks.into_iter();
+    let blocks = blocks.map(|(pos, state)| (place(pos), BlockState(state)));
+    let cause = match change.cause {
+        ticks::Cause::Grow => Cause::Grow,
+        ticks::Cause::Spread => Cause::Spread,
+        ticks::Cause::Burn => Cause::Burn,
+        ticks::Cause::Ignite => Cause::Ignite,
+        ticks::Cause::Fade => Cause::Fade,
+        ticks::Cause::Form => Cause::Form,
+        ticks::Cause::Decay => Cause::Decay,
+        // The SDK has no such cause for a plugin.
+        ticks::Cause::Flow | ticks::Cause::Piston(..) | ticks::Cause::Explosion(_) => {
+            for (at, state) in blocks {
+                report(ctx, level.set(at, state));
+            }
+            return;
+        }
+    };
+    let blocks: Vec<_> = blocks.collect();
+    let from = place(change.from);
+    report(ctx, level.change(cause, from, &blocks).map(drop));
 }
 
 fn report(ctx: &mut Ctx, done: Result<(), Error>) {

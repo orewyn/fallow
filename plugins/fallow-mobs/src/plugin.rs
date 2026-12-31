@@ -13,8 +13,8 @@ use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
     AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Porters, Schools, Sights, Strays,
-    Village, bites_with_effects, mob_types, morning_gifts, scent, settle_mounts, spawn_lists,
-    take_sides,
+    Village, bites_with_effects, is_off, mob_types, morning_gifts, scent, settle_mounts,
+    spawn_lists, take_sides,
 };
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
@@ -64,6 +64,9 @@ mod sights;
 #[path = "plugin/villager.rs"]
 mod villager;
 pub(crate) use villager::Villager;
+#[path = "plugin/spawners.rs"]
+mod spawners;
+pub(crate) use spawners::MonsterSpawners;
 #[path = "plugin/foxes.rs"]
 mod foxes;
 use foxes::Foxes;

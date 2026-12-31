@@ -1,0 +1,131 @@
+# Releases what main holds once a week, and when someone starts the workflow by
+# hand. The labels of the merged pull requests decide the version, and their titles
+# are the notes. The rules: docs/guides/github-actions.md#releases.
+name: Release
+
+on:
+  schedule:
+    # Friday, one o'clock at night.
+    - cron: "0 1 * * 5"
+      timezone: Europe/London
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Build everything and publish nothing
+        type: boolean
+        default: false
+
+# Each job asks for what it needs. Only `publish` may write, and it runs no code
+# of the repository.
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Version and notes
+    # While the repository is private nothing runs, because its minutes are paid.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read # Asks which commit passed its tests.
+      contents: read
+      pull-requests: read # Reads the labels.
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      commit: ${{ steps.plan.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      # A dry run on a branch takes the branch as it is.
+      - name: Decide the version and write the notes
+        id: plan
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          CHECKS: ${{ github.ref == 'refs/heads/main' && 'check.yml' || '' }}
+        run: |
+          .github/scripts/release.sh plan release "$CHECKS" | tee -a "$GITHUB_OUTPUT"
+          if [ -f release/notes.md ]; then cat release/notes.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7.0.2
+        if: steps.plan.outputs.version != ''
+        with:
+          name: notes
+          path: release/notes.md
+          retention-days: 7
+          if-no-files-found: error
+
+  # A package is WebAssembly: one file for every system. fallow.wasm holds every
+  # part, and each part has a package of its own. The examples are not released.
+  build:
+    name: Build the packages
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - run: .github/scripts/toolchain.sh
+      - name: Find the commit of the SDK
+        run: |
+          commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "SDK_COMMIT=$commit" >> "$GITHUB_ENV"
+      - name: The plugin tool
+        run: .github/sdk.sh tool
+      - name: Build the packages
+        run: |
+          for plugin in plugins/*/; do
+            (cd "$plugin" && cargo orewyn build --release)
+          done
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: packages
+          path: target/orewyn/*.wasm
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: [plan, build]
+    if: >-
+      needs.plan.outputs.version != '' && github.ref == 'refs/heads/main' &&
+      !inputs.dry-run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # Makes the tag and the release.
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          path: release
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+        run: |
+          mv release/notes.md .
+          cd release
+          files=(*)
+          if [ -e "${files[0]}" ]; then
+            sha256sum -- "${files[@]}" > SHA256SUMS
+            files+=(SHA256SUMS)
+          else
+            files=()
+          fi
+          gh release create "v$VERSION" --target "$COMMIT" --title "v$VERSION" \
+            --notes-file ../notes.md "${files[@]}"
