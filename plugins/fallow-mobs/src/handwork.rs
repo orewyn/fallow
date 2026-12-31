@@ -1,5 +1,6 @@
 //! What a player takes from a mob with the item in hand: milk and stew, the scute of an
-//! armadillo, a sulfur cube or its block, and the poppy of a copper golem.
+//! armadillo, a sulfur cube or its block, the poppy of a copper golem, and a fish, an
+//! axolotl or a tadpole itself.
 //!
 //! Each item is a click that the type answers, so Orewyn runs no rule of its own for it. A
 //! click says what the item becomes; what needs the data of the mob waits for the answer.
@@ -23,6 +24,7 @@ use orewyn::prelude::*;
 
 use crate::tool::Tool;
 
+mod caught;
 mod taken;
 
 /// The type that only clicks reach: it has no mind here.
@@ -42,6 +44,16 @@ pub(crate) const GOLEM_CLICKS: [&str; 8] = [
 const SHEARS: &str = "minecraft:shears";
 const BUCKET: &str = "minecraft:bucket";
 const BOWL: &str = "minecraft:bowl";
+const WATER_BUCKET: &str = "minecraft:water_bucket";
+/// What a water bucket takes, a baby too.
+const SWIMMERS: [&str; 6] = [
+    "axolotl",
+    "cod",
+    "pufferfish",
+    "salmon",
+    "tadpole",
+    "tropical_fish",
+];
 const BRUSH: &str = "minecraft:brush";
 /// The most asks for data that wait.
 const MOST: usize = 64;
@@ -54,6 +66,7 @@ pub(crate) fn clicks(kind: &str) -> &'static [&'static str] {
         "armadillo" => &[BRUSH],
         "copper_golem" => &[SHEARS],
         CUBE => &[SHEARS, BUCKET],
+        kind if SWIMMERS.contains(&kind) => &[WATER_BUCKET],
         _ => &[],
     }
 }
@@ -66,6 +79,8 @@ enum Deed {
     Poppy,
     Block,
     Scoop,
+    /// A swimmer of the type goes into the water bucket.
+    Catch(&'static str),
 }
 
 /// A click whose mob is being read.
@@ -161,10 +176,16 @@ impl Handwork {
     ) -> Result<Option<ClickAnswer>, Error> {
         let mob = click.mob;
         // A baby gives nothing, but it does go into a bucket.
-        if mob.baby && !(mob.kind == CUBE && item == BUCKET) {
+        let scooped = item == WATER_BUCKET || mob.kind == CUBE && item == BUCKET;
+        if mob.baby && !scooped {
             return Ok(None);
         }
         match (mob.kind.as_str(), item) {
+            (kind, WATER_BUCKET) => {
+                if let Some(kind) = SWIMMERS.into_iter().find(|s| *s == kind) {
+                    self.ask(ctx, click, Deed::Catch(kind))?;
+                }
+            }
             (CUBE, BUCKET) => self.ask(ctx, click, Deed::Scoop)?,
             (CUBE, SHEARS) => self.ask(ctx, click, Deed::Block)?,
             (_, SHEARS) => self.ask(ctx, click, Deed::Poppy)?,

@@ -50,7 +50,7 @@ A snow golem throws snowballs at monsters within 10 blocks. It leaves snow where
 
 ## Take from mobs
 
-A player takes these from a mob with the item in hand. A baby gives nothing, but a baby sulfur cube goes into a bucket.
+A player takes these from a mob with the item in hand. A baby gives nothing, but a baby sulfur cube, axolotl or fish still goes into a bucket.
 
 | Item | Mob | What the player gets |
 |---|---|---|
@@ -60,6 +60,7 @@ A player takes these from a mob with the item in hand. A baby gives nothing, but
 | Shears | Sulfur cube | Its block |
 | Shears | Copper golem | Its poppy |
 | Bucket | Sulfur cube | The cube in a bucket, with its block, name and age |
+| Water bucket | Cod, salmon, pufferfish, tropical fish, axolotl, tadpole | The mob in a bucket, with its name, looks and age |
 
 Shears also take off a mob its saddle, harness, carpet or armour, and earn the advancements for it. Only its owner takes the armour off a wolf. Nothing comes off while the player sneaks, off a ridden mob or a trader, and the curse of binding holds outside creative mode. A leashed mob loses its gear before its lead, and the gear drops one block above its feet.
 
@@ -253,6 +254,7 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A copper golem does not open the lid of a chest, and golems do not wait for each other at one.
 - Lightning takes no weathering off a copper golem, an empty hand takes nothing from it, and an axe that scrapes it takes no damage.
 - Shears on a sulfur cube or a copper golem raise no `shear-entity` event, and a scooped sulfur cube counts for no advancement.
+- A scooped fish, axolotl or tadpole counts for vanilla's advancements only, not for one of a data pack with `filled_bucket`.
 - A golem swings no arm and an iron golem offers no poppy. Both need orewyn.
 - A village is any villager: one hit angers its golems, where vanilla asks for a bad reputation. No golem keeps to a village.
 - An iron golem is not built by a player in this part, and no village spawns one.
