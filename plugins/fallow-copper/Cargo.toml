@@ -23,6 +23,7 @@ library = []
 orewyn = { workspace = true, features = ["block-plugin"] }
 
 [dev-dependencies]
+fallow-recorded = { workspace = true }
 orewyn = { workspace = true, features = ["test"] }
 
 [lints]

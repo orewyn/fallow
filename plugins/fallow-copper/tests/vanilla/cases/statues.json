@@ -1,0 +1,18 @@
+{
+  "player": {"gamemode": "creative"},
+  "blocks": [
+    {"at": [1, 0, 0], "state": "minecraft:copper_golem_statue"},
+    {"at": [2, 0, 0], "state": "minecraft:waxed_oxidized_copper_golem_statue[facing=east]"}
+  ],
+  "steps": [
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "give", "item": "minecraft:stick"},
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "interact", "at": [1, 0, 0]},
+    {"do": "interact", "at": [2, 0, 0]},
+    {"do": "interact", "at": [2, 0, 0]}
+  ]
+}
