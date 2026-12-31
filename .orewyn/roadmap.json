@@ -40,6 +40,7 @@
         { "title": "Fish, squid and bats", "status": "built" },
         { "title": "Polar bears and armadillos", "status": "built" },
         { "title": "Zombies and creepers hunt players", "status": "built" },
+        { "title": "Monster spawners", "status": "built" },
         { "title": "Hunting mobs see as in vanilla", "status": "built" },
         { "title": "Slimes and magma cubes", "status": "built" },
         { "title": "Villagers trade", "status": "built" },
@@ -69,8 +70,8 @@
         { "title": "Projectiles break chorus flowers and dripstone and chime amethyst", "status": "built" },
         { "title": "Projectiles ring bells", "status": "built" },
         { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
-        { "title": "Bone meal from dispensers and plugins", "status": "open" },
-        { "title": "Growth that other plugins can cancel", "status": "open" }
+        { "title": "Bone meal from dispensers and plugins", "status": "built" },
+        { "title": "Growth that other plugins can cancel", "status": "built" }
       ]
     },
     {
@@ -117,7 +118,16 @@
         { "title": "Smithing tables", "status": "built" },
         { "title": "Looms and cartography tables", "status": "built" },
         { "title": "Beacons and conduits", "status": "built" },
-        { "title": "The recipe book", "status": "open" }
+        { "title": "The recipe book", "status": "built" },
+        { "title": "Recipe unlocks from a plugin's furnace", "status": "open" }
+      ]
+    },
+    {
+      "title": "Totems of undying",
+      "summary": "A totem in either hand saves from death.",
+      "items": [
+        { "title": "Players and mobs that hold a totem live", "status": "built" },
+        { "title": "Totems that a command or plugin gives to other items", "status": "open" }
       ]
     },
     {

@@ -1,6 +1,7 @@
 //! The plugin `fallow:block-uses`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{BlockUse, ItemCost, Level};
+use orewyn::blocks::ItemCost;
+use orewyn::blocks::{BlockUse, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the part.

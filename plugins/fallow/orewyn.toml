@@ -149,6 +149,63 @@ react = true
 
 # A villager that dies leaves its bed free.
 # The golems of a village take offence at a player who hits a villager.
+# The monster spawners, in place of those of the instance while it runs.
+
+[[plugin]]
+id = "fallow:mobs/spawners"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:items/behaviour",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[plugin.blocks]
+"minecraft:spawner" = ["block-entity-tick"]
 
 [[plugin]]
 id = "fallow:mobs/armadillo"
@@ -2081,52 +2138,58 @@ hard-deadline-ms = 1000
 # The blocks that grow, spread and decay.
 [plugin.blocks]
 "minecraft:acacia_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:acacia_sapling" = ["grow-tree", "random-tick", "use"]
+"minecraft:acacia_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:amethyst_block" = ["projectile-hit"]
 "minecraft:amethyst_cluster" = ["projectile-hit"]
 "minecraft:attached_melon_stem" = ["shape"]
 "minecraft:attached_pumpkin_stem" = ["shape"]
-"minecraft:azalea" = ["grow-tree", "use"]
+"minecraft:azalea" = ["bone-meal", "grow-tree"]
 "minecraft:azalea_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:bamboo" = ["random-tick", "scheduled-tick", "use"]
-"minecraft:bamboo_sapling" = ["random-tick", "use"]
-"minecraft:beetroots" = ["random-tick", "use"]
+"minecraft:bamboo" = ["bone-meal", "random-tick", "scheduled-tick"]
+"minecraft:bamboo_sapling" = ["bone-meal", "random-tick"]
+"minecraft:beetroots" = ["bone-meal", "random-tick"]
+"minecraft:big_dripleaf" = ["bone-meal"]
+"minecraft:big_dripleaf_stem" = ["bone-meal"]
 "minecraft:birch_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:birch_sapling" = ["grow-tree", "random-tick", "use"]
+"minecraft:birch_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:brain_coral" = ["scheduled-tick"]
 "minecraft:brain_coral_block" = ["scheduled-tick"]
 "minecraft:brain_coral_fan" = ["scheduled-tick"]
 "minecraft:brain_coral_wall_fan" = ["scheduled-tick"]
 "minecraft:brittle_ice" = ["random-tick"]
-"minecraft:brown_mushroom" = ["grow-tree", "random-tick", "use"]
+"minecraft:brown_mushroom" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:bubble_coral" = ["scheduled-tick"]
 "minecraft:bubble_coral_block" = ["scheduled-tick"]
 "minecraft:bubble_coral_fan" = ["scheduled-tick"]
 "minecraft:bubble_coral_wall_fan" = ["scheduled-tick"]
 "minecraft:budding_amethyst" = ["projectile-hit", "random-tick"]
+"minecraft:bush" = ["bone-meal"]
 "minecraft:cactus" = ["random-tick", "scheduled-tick"]
-"minecraft:carrots" = ["random-tick", "use"]
-"minecraft:cave_vines" = ["random-tick", "scheduled-tick"]
-"minecraft:cave_vines_plant" = ["scheduled-tick"]
+"minecraft:carrots" = ["bone-meal", "random-tick"]
+"minecraft:cave_vines" = ["bone-meal", "random-tick", "scheduled-tick"]
+"minecraft:cave_vines_plant" = ["bone-meal", "scheduled-tick"]
 "minecraft:cherry_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:cherry_sapling" = ["grow-tree", "random-tick", "use"]
+"minecraft:cherry_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:chorus_flower" = ["projectile-hit", "random-tick"]
-"minecraft:cocoa" = ["random-tick", "use"]
-"minecraft:crimson_nylium" = ["random-tick", "use"]
+"minecraft:cocoa" = ["bone-meal", "random-tick"]
+"minecraft:crimson_fungus" = ["bone-meal"]
+"minecraft:crimson_nylium" = ["bone-meal", "random-tick"]
 "minecraft:dark_oak_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:dark_oak_sapling" = ["grow-tree", "random-tick", "use"]
+"minecraft:dark_oak_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:dirt_path" = ["random-tick", "scheduled-tick"]
 "minecraft:farmland" = ["random-tick", "scheduled-tick"]
-"minecraft:fern" = ["use"]
+"minecraft:fern" = ["bone-meal"]
 "minecraft:fire_coral" = ["scheduled-tick"]
 "minecraft:fire_coral_block" = ["scheduled-tick"]
 "minecraft:fire_coral_fan" = ["scheduled-tick"]
 "minecraft:fire_coral_wall_fan" = ["scheduled-tick"]
-"minecraft:flowering_azalea" = ["grow-tree", "use"]
+"minecraft:firefly_bush" = ["bone-meal"]
+"minecraft:flowering_azalea" = ["bone-meal", "grow-tree"]
 "minecraft:flowering_azalea_leaves" = ["random-tick", "scheduled-tick"]
 "minecraft:frogspawn" = ["placing", "scheduled-tick"]
 "minecraft:frosted_ice" = ["random-tick", "scheduled-tick"]
-"minecraft:grass_block" = ["random-tick", "use"]
+"minecraft:glow_lichen" = ["bone-meal"]
+"minecraft:grass_block" = ["bone-meal", "random-tick"]
 "minecraft:horn_coral" = ["scheduled-tick"]
 "minecraft:horn_coral_block" = ["scheduled-tick"]
 "minecraft:horn_coral_fan" = ["scheduled-tick"]
@@ -2134,57 +2197,69 @@ hard-deadline-ms = 1000
 "minecraft:ice" = ["random-tick"]
 "minecraft:icicle" = ["random-tick"]
 "minecraft:jungle_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:jungle_sapling" = ["grow-tree", "random-tick", "use"]
-"minecraft:kelp" = ["random-tick", "scheduled-tick"]
-"minecraft:kelp_plant" = ["scheduled-tick"]
+"minecraft:jungle_sapling" = ["bone-meal", "grow-tree", "random-tick"]
+"minecraft:kelp" = ["bone-meal", "random-tick", "scheduled-tick"]
+"minecraft:kelp_plant" = ["bone-meal", "scheduled-tick"]
 "minecraft:large_amethyst_bud" = ["projectile-hit"]
-"minecraft:lilac" = ["use"]
-"minecraft:mangrove_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:mangrove_propagule" = ["grow-tree", "random-tick", "use"]
+"minecraft:lilac" = ["bone-meal"]
+"minecraft:mangrove_leaves" = ["bone-meal", "random-tick", "scheduled-tick"]
+"minecraft:mangrove_propagule" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:medium_amethyst_bud" = ["projectile-hit"]
-"minecraft:melon_stem" = ["random-tick", "use"]
-"minecraft:moss_block" = ["use"]
+"minecraft:melon_stem" = ["bone-meal", "random-tick"]
+"minecraft:moss_block" = ["bone-meal"]
 "minecraft:mycelium" = ["random-tick"]
 "minecraft:nether_wart" = ["random-tick"]
-"minecraft:netherrack" = ["use"]
+"minecraft:netherrack" = ["bone-meal"]
 "minecraft:oak_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:oak_sapling" = ["grow-tree", "random-tick", "use"]
+"minecraft:oak_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:orange_poplar_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:pale_moss_block" = ["use"]
+"minecraft:pale_hanging_moss" = ["bone-meal"]
+"minecraft:pale_moss_block" = ["bone-meal"]
+"minecraft:pale_moss_carpet" = ["bone-meal"]
 "minecraft:pale_oak_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:pale_oak_sapling" = ["grow-tree", "random-tick", "use"]
-"minecraft:peony" = ["use"]
-"minecraft:pitcher_crop" = ["random-tick", "use"]
+"minecraft:pale_oak_sapling" = ["bone-meal", "grow-tree", "random-tick"]
+"minecraft:peony" = ["bone-meal"]
+"minecraft:pink_petals" = ["bone-meal"]
+"minecraft:pitcher_crop" = ["bone-meal", "random-tick"]
 "minecraft:pointed_dripstone" = ["projectile-hit", "random-tick"]
-"minecraft:poplar_sapling" = ["grow-tree", "random-tick", "use"]
-"minecraft:potatoes" = ["random-tick", "use"]
-"minecraft:pumpkin_stem" = ["random-tick", "use"]
-"minecraft:red_mushroom" = ["grow-tree", "random-tick", "use"]
+"minecraft:poplar_sapling" = ["bone-meal", "grow-tree", "random-tick"]
+"minecraft:potatoes" = ["bone-meal", "random-tick"]
+"minecraft:pumpkin_stem" = ["bone-meal", "random-tick"]
+"minecraft:red_mushroom" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:red_poplar_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:rose_bush" = ["use"]
-"minecraft:short_grass" = ["use"]
+"minecraft:rooted_dirt" = ["bone-meal"]
+"minecraft:rose_bush" = ["bone-meal"]
+"minecraft:sea_pickle" = ["bone-meal"]
+"minecraft:seagrass" = ["bone-meal"]
+"minecraft:shelf_mushroom" = ["bone-meal"]
+"minecraft:short_dry_grass" = ["bone-meal"]
+"minecraft:short_grass" = ["bone-meal"]
 "minecraft:small_amethyst_bud" = ["projectile-hit"]
+"minecraft:small_dripleaf" = ["bone-meal"]
 "minecraft:sniffer_egg" = ["placing", "scheduled-tick"]
 "minecraft:snow" = ["random-tick"]
 "minecraft:spruce_leaves" = ["random-tick", "scheduled-tick"]
-"minecraft:spruce_sapling" = ["grow-tree", "random-tick", "use"]
+"minecraft:spruce_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:sugar_cane" = ["random-tick", "scheduled-tick"]
 "minecraft:sulfur_spike" = ["projectile-hit", "random-tick"]
-"minecraft:sunflower" = ["use"]
-"minecraft:sweet_berry_bush" = ["random-tick"]
-"minecraft:torchflower_crop" = ["random-tick", "use"]
+"minecraft:sunflower" = ["bone-meal"]
+"minecraft:sweet_berry_bush" = ["bone-meal", "random-tick"]
+"minecraft:tall_dry_grass" = ["bone-meal"]
+"minecraft:torchflower_crop" = ["bone-meal", "random-tick"]
 "minecraft:tube_coral" = ["scheduled-tick"]
 "minecraft:tube_coral_block" = ["scheduled-tick"]
 "minecraft:tube_coral_fan" = ["scheduled-tick"]
 "minecraft:tube_coral_wall_fan" = ["scheduled-tick"]
 "minecraft:turtle_egg" = ["fall-on", "placing", "random-tick", "step-on"]
-"minecraft:twisting_vines" = ["random-tick", "scheduled-tick"]
-"minecraft:twisting_vines_plant" = ["scheduled-tick"]
+"minecraft:twisting_vines" = ["bone-meal", "random-tick", "scheduled-tick"]
+"minecraft:twisting_vines_plant" = ["bone-meal", "scheduled-tick"]
 "minecraft:vine" = ["random-tick"]
-"minecraft:warped_nylium" = ["random-tick", "use"]
-"minecraft:weeping_vines" = ["random-tick", "scheduled-tick"]
-"minecraft:weeping_vines_plant" = ["scheduled-tick"]
-"minecraft:wheat" = ["random-tick", "use"]
+"minecraft:warped_fungus" = ["bone-meal"]
+"minecraft:warped_nylium" = ["bone-meal", "random-tick"]
+"minecraft:weeping_vines" = ["bone-meal", "random-tick", "scheduled-tick"]
+"minecraft:weeping_vines_plant" = ["bone-meal", "scheduled-tick"]
+"minecraft:wheat" = ["bone-meal", "random-tick"]
+"minecraft:wildflowers" = ["bone-meal"]
 "minecraft:yellow_poplar_leaves" = ["random-tick", "scheduled-tick"]
 
 [[plugin]]
@@ -2888,6 +2963,71 @@ react = true
 "minecraft:spider_eye" = { ticks = 32, needs-hunger = true }
 
 [[plugin]]
+id = "fallow:totem"
+version = "0.1.0"
+# Its totem takes the place of the one of Orewyn.
+replaces = ["vanilla:totem"]
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:items/behaviour",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+# A tick system runs only for a plugin with a query.
+[plugin.queries.players]
+read = ["host:player/position"]
+
+[plugin.events."orewyn:player/death"]
+decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+[plugin.events."orewyn:world/entity-death"]
+decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+[[plugin]]
 id = "fallow:daylight"
 version = "0.1.0"
 
@@ -3439,6 +3579,67 @@ react = true
 
 [plugin.queries.players]
 read = ["host:player/position"]
+
+[[plugin]]
+id = "fallow:recipe-book"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:items/behaviour",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+# What a player crafted.
+[plugin.events."orewyn:player/used-recipe"]
+react = true
+
+# What a vanilla advancement rewards.
+[plugin.events."orewyn:advancement/done"]
+react = true
 
 [[plugin]]
 id = "fallow:trials"

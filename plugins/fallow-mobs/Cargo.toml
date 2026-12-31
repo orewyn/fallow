@@ -18,6 +18,8 @@ public-api = true
 [features]
 # No plugin: for a package that links the behaviours into its own.
 library = []
+# The module `spawners`, for a plugin that claims blocks.
+spawners = []
 
 [dependencies]
 fallow-nbt.workspace = true

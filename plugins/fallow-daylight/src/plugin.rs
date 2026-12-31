@@ -51,13 +51,11 @@ impl Daylight {
         used: orewyn::blocks::BlockUse,
         item: &str,
     ) -> Option<ItemCost> {
-        let took = {
-            let player = used.player;
-            // Only on request, as the day: else Orewyn's beds answer the click.
-            ctx.setting_as("sleep") == Some(true)
-                && self.sleep.use_block(ctx, level, at, player, item)
-        };
-        took.then_some(ItemCost::Keep)
+        let player = used.player;
+        // Only on request, as the day: else Orewyn's beds answer the click.
+        let taken = ctx.setting_as("sleep") == Some(true)
+            && self.sleep.use_block(ctx, level, at, player, item);
+        taken.then_some(ItemCost::Keep)
     }
 
     #[orewyn::dispensed]
