@@ -3,10 +3,10 @@
 use alloc::collections::BTreeSet;
 
 use fallow_nearby::reaches;
-use orewyn::blocks::{BlockUse, ItemCost};
+use orewyn::blocks::{BlockUse, ItemCost, Level};
 use orewyn::prelude::*;
 
-use crate::{jump, use_cauldron, use_pot};
+use crate::{carve, jump, use_cake, use_cauldron, use_pot};
 
 const EGG: &str = "minecraft:dragon_egg";
 
@@ -19,9 +19,9 @@ pub struct BlockUses {
 
 impl BlockUses {
     /// What a right click on the block at `at` does: a cauldron fills, empties or washes, a
-    /// flower pot takes or gives a plant, and a dragon egg jumps. Returns what the click costs
-    /// the held item, or `None` when it did not take the click. Give it the clicks on the
-    /// blocks that your manifest claims for `use`.
+    /// flower pot takes or gives a plant, a cake is eaten or gets a candle, shears carve a
+    /// pumpkin and a dragon egg jumps. Returns what it costs the hand, or `None` when it did not take the click. Give it the clicks on
+    /// the blocks that your manifest claims for `use`.
     ///
     /// # Errors
     ///
@@ -29,12 +29,19 @@ impl BlockUses {
     pub fn use_block(
         &mut self,
         ctx: &mut Ctx,
-        world: WorldHandle,
+        level: &mut Level<'_>,
         at: BlockPos,
         used: &BlockUse,
         item: &str,
     ) -> Result<Option<ItemCost>, Error> {
+        let world = level.world();
         if let Some(cost) = use_cauldron(ctx, world, at, used, item)? {
+            return Ok(Some(cost));
+        }
+        if let Some(cost) = use_cake(ctx, level, at, used, item)? {
+            return Ok(Some(cost));
+        }
+        if let Some(cost) = carve(ctx, world, at, used, item)? {
             return Ok(Some(cost));
         }
         // The off hand is asked only after a click that the main hand did not take.

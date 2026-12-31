@@ -1,0 +1,12 @@
+{
+  "player": {},
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:candle_cake"},
+    {"at": [1, 0, 0], "state": "minecraft:cake"}
+  ],
+  "steps": [
+    {"do": "give", "item": "minecraft:flint_and_steel"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "interact", "at": [1, 0, 0]}
+  ]
+}

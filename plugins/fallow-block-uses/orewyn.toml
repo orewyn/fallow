@@ -12,10 +12,13 @@ request = [
     "host:blocks/write",
     "host:clients/read",
     "host:display/write",
+    "host:entities/write",
     "host:inventory/read",
     "host:inventory/write",
     "host:log/write",
+    "host:players/change",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:worlds/read",
@@ -29,12 +32,31 @@ read = ["host:player/position"]
 [plugin.events."orewyn:player/dig"]
 sets = ["cancel"]
 
-# The cauldrons, the dragon egg and every flower pot, empty or full.
+# Cauldrons, cakes, pumpkins, the dragon egg and every flower pot, empty or full.
 [plugin.blocks]
 "minecraft:cauldron" = ["use"]
 "minecraft:water_cauldron" = ["use"]
 "minecraft:lava_cauldron" = ["use"]
 "minecraft:powder_snow_cauldron" = ["use"]
+"minecraft:cake" = ["use"]
+"minecraft:candle_cake" = ["use"]
+"minecraft:white_candle_cake" = ["use"]
+"minecraft:orange_candle_cake" = ["use"]
+"minecraft:magenta_candle_cake" = ["use"]
+"minecraft:light_blue_candle_cake" = ["use"]
+"minecraft:yellow_candle_cake" = ["use"]
+"minecraft:lime_candle_cake" = ["use"]
+"minecraft:pink_candle_cake" = ["use"]
+"minecraft:gray_candle_cake" = ["use"]
+"minecraft:light_gray_candle_cake" = ["use"]
+"minecraft:cyan_candle_cake" = ["use"]
+"minecraft:purple_candle_cake" = ["use"]
+"minecraft:blue_candle_cake" = ["use"]
+"minecraft:brown_candle_cake" = ["use"]
+"minecraft:green_candle_cake" = ["use"]
+"minecraft:red_candle_cake" = ["use"]
+"minecraft:black_candle_cake" = ["use"]
+"minecraft:pumpkin" = ["use"]
 "minecraft:dragon_egg" = ["use"]
 "minecraft:flower_pot" = ["use"]
 "minecraft:potted_acacia_sapling" = ["use"]

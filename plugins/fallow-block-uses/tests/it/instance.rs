@@ -1,6 +1,6 @@
-//! What players see: a dragon egg that is clicked or punched jumps away, and a plant that goes
-//! into a pot is counted, and a water cauldron washes. The recorded cases `pots` and `cauldron_*`
-//! hold what the pots and the cauldrons do.
+//! What players see: a dragon egg that is clicked or punched jumps away, a plant that goes into
+//! a pot and a slice of cake are counted, shears carve a pumpkin and a water cauldron washes. The
+//! recorded cases hold what the pots, cakes, candles and cauldrons do.
 
 use orewyn::test::prelude::*;
 
@@ -121,4 +121,47 @@ fn washing_takes_the_colour_off_a_shulker_box_and_keeps_its_name() {
         "red_shulker_box[custom_name='Tools']",
         "shulker_box[custom_name='Tools']",
     );
+}
+
+/// Takes the statistic `key` of ann into the objective `seen`, which `asks` reads back.
+fn counted(scenario: Scenario, key: &str) -> Scenario {
+    scenario
+        // Orewyn has no `/scoreboard` and no `/effect`: the plugin `fallow:commands` does.
+        .sibling("fallow-commands")
+        .operator("ann", 4)
+        .console(
+            3,
+            &format!("scoreboard objectives add seen minecraft.custom:minecraft.{key}"),
+        )
+}
+
+fn asks(scenario: Scenario, at: u64) -> Scenario {
+    scenario.at(
+        at,
+        "ann",
+        Action::Command("scoreboard players get ann seen".into()),
+    )
+}
+
+#[test]
+fn a_hungry_player_eats_a_slice_which_is_counted() {
+    let (x, y, z) = BLOCK;
+    let cake = counted(beside("survival", "minecraft:cake"), "eat_cake_slice")
+        .console(4, "effect give ann minecraft:hunger 1 255")
+        .at(40, "ann", Action::Use(x, y, z, Face::Up));
+    asks(cake, 50).assert(|view| {
+        let blocks = view.blocks("ann").join(" ");
+        assert!(blocks.contains("cake[bites=1]"), "{blocks}");
+        let said = view.messages("ann").join(" ");
+        assert!(said.contains("ann has 1 [seen]"), "{said}");
+    });
+}
+
+#[test]
+fn shears_carve_a_pumpkin_towards_the_clicked_side() {
+    let (x, y, z) = BLOCK;
+    let pumpkin = beside("survival", "minecraft:pumpkin")
+        .console(3, "give ann minecraft:shears")
+        .at(20, "ann", Action::Use(x, y, z, Face::West));
+    stays(pumpkin, "carved_pumpkin[facing=west]");
 }

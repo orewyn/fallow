@@ -21,3 +21,9 @@ slow-timeout = { period = "60s", terminate-after = 30 }
 [[profile.default.overrides]]
 filter = "package(=fallow-redstone) & test(=recorded::every_recorded_circuit_matches_vanilla_on_every_tick)"
 slow-timeout = { period = "60s", terminate-after = 30 }
+
+# It plays the recorded cases of pots, cakes, candles and cauldrons, each on an instance of its own,
+# which takes about 9 minutes.
+[[profile.default.overrides]]
+filter = "package(=fallow-block-uses) & test(=recorded::every_recorded_case_matches_vanilla)"
+slow-timeout = { period = "60s", terminate-after = 30 }
