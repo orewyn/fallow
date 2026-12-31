@@ -1,6 +1,6 @@
 //! What the instance tells `fallow:mobs`: events, timers, answers and uses of blocks.
 
-use orewyn::blocks::{BlockUse, ItemCost, Level, Strike, StrikeOutcome};
+use orewyn::blocks::{BlockUse, Dispense, ItemCost, Level, Strike, StrikeOutcome};
 use orewyn::cmd::Ran;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
@@ -181,7 +181,7 @@ impl Mobs {
         at: BlockPos,
         _facing: u8,
         item: &str,
-    ) -> Option<ItemCost> {
+    ) -> Option<Dispense> {
         if !self.keeps_hives {
             return None;
         }

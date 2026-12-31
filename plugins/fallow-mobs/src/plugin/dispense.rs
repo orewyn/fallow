@@ -1,7 +1,7 @@
 //! A dispenser that uses its item on a hive.
 
 use fallow_mobs::hives::harvest_from_dispenser;
-use orewyn::blocks::{ItemCost, Level};
+use orewyn::blocks::{Dispense, ItemCost, Level};
 use orewyn::prelude::*;
 
 /// Takes the honey of the hive at `at` for a dispenser, and says what that costs its item.
@@ -10,7 +10,7 @@ pub(super) fn dispensed(
     level: &mut Level<'_>,
     at: BlockPos,
     item: &str,
-) -> Result<Option<ItemCost>, Error> {
+) -> Result<Option<Dispense>, Error> {
     let Some(state) = level.get(at) else {
         return Ok(None);
     };
@@ -18,7 +18,8 @@ pub(super) fn dispensed(
         return Ok(None);
     };
     level.set(at, done.emptied)?;
-    Ok(Some(done.becomes.map_or(ItemCost::Damage(1), |item| {
-        ItemCost::Becomes(item.into())
-    })))
+    let cost = done
+        .becomes
+        .map_or(ItemCost::Damage(1), |item| ItemCost::Becomes(item.into()));
+    Ok(Some(Dispense::Used(cost)))
 }
