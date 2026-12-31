@@ -8,7 +8,7 @@ use orewyn::chunks::Vec3 as Feet;
 use orewyn::nbt_data::{Compound, DataTarget, Tag};
 use orewyn::prelude::*;
 
-use super::{Asked, BUCKET, Deed, SHEARS};
+use super::{Asked, BUCKET, Deed, SHEARS, WATER_BUCKET, caught};
 use crate::porters::load;
 use crate::tool::{self, Tool};
 
@@ -86,6 +86,7 @@ pub(super) fn read(ctx: &mut Ctx, asked: &Asked, data: &Compound) -> Result<(), 
     let holds = match asked.deed {
         Deed::Bleat => None,
         Deed::Scoop => Some(BUCKET),
+        Deed::Catch(_) => Some(WATER_BUCKET),
         Deed::Poppy | Deed::Block => Some(SHEARS),
     };
     // The player may have changed hands since the click.
@@ -95,6 +96,7 @@ pub(super) fn read(ctx: &mut Ctx, asked: &Asked, data: &Compound) -> Result<(), 
         return Ok(());
     }
     match asked.deed {
+        Deed::Catch(kind) => caught::catch(ctx, asked, kind, data),
         Deed::Bleat => {
             let voice = if flag(data, "IsScreamingGoat") {
                 "screaming."
