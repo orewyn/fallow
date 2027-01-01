@@ -27,6 +27,7 @@ Design: [docs/design/](docs/design/): [the boundary with Orewyn](docs/design/bou
 | Write the manifest of `fallow` (after a change to a part's `orewyn.toml`; a merge conflict in it: keep either side and run this) | `cargo xtask manifest` |
 | Build | `cargo build --workspace` |
 | Build the plugins | `cargo orewyn build` (in the root: every package, in `target/orewyn/`; `fallow.wasm` holds every plugin) |
+| Start built packages in a released Orewyn, as the release does (by hand) | `.github/scripts/smoke.sh <Orewyn release folder> target/orewyn <Orewyn checkout>/data/vanilla` ([guide](docs/guides/github-actions.md#releases)) |
 | Test a plugin you wrote tests for | `cargo orewyn test` in its folder, which builds the package first. It takes no name yet ([Orewyn#1778](https://github.com/orewyn/orewyn/issues/1778)). A test outside a plugin: `cargo nextest run -p <crate> --test it <new test>` (`--lib` for a unit test) |
 | Move the SDK to its latest commit | `cargo update -p orewyn-sdk`, then install `cargo orewyn` of that commit |
 | Lint | `cargo fmt --all --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
