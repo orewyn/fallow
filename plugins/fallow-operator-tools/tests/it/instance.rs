@@ -3,19 +3,19 @@
 
 use orewyn::test::prelude::*;
 
-const STAIRS: (i32, i32, i32) = (2, 64, 0);
-const LIGHT: (i32, i32, i32) = (0, 64, 2);
+pub(crate) const STAIRS: (i32, i32, i32) = (2, 64, 0);
+pub(crate) const LIGHT: (i32, i32, i32) = (0, 64, 2);
 const DONE: u64 = 200;
 
-fn right_click((x, y, z): (i32, i32, i32)) -> Action {
+pub(crate) fn right_click((x, y, z): (i32, i32, i32)) -> Action {
     Action::Use(x, y, z, Face::Up)
 }
 
-fn left_click((x, y, z): (i32, i32, i32)) -> Action {
+pub(crate) fn left_click((x, y, z): (i32, i32, i32)) -> Action {
     Action::StartDig(x, y, z)
 }
 
-fn placed(name: &str) -> Scenario {
+pub(crate) fn placed(name: &str) -> Scenario {
     let (x, y, z) = STAIRS;
     let (lx, ly, lz) = LIGHT;
     Scenario::new()

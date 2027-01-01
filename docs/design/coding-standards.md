@@ -74,6 +74,7 @@ The order of preference for a new rule is: the type system, a lint, a `cargo xta
 ## Determinism
 
 - **lint**: `BTreeMap` and `BTreeSet`, not `HashMap` and `HashSet`, so every run has the same order.
+- **lint**: no `ctx.operator_level`: a plugin declares a named permission and asks `ctx.has_permission`, so that a permission plugin decides (`clippy.toml`).
 - **review**: no clock or unseeded randomness in a result that must repeat.
 
 ## Output

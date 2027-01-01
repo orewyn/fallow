@@ -21,6 +21,11 @@ request = [
     "host:worlds/read",
 ]
 
+# What an operator changes by hand. A permission plugin allows or denies each to single players.
+[plugin.named-permissions]
+"fallow:operator-tools.debug-stick" = 2
+"fallow:operator-tools.light-block" = 2
+
 # Where the player stands, to tell whether the block is in reach.
 [plugin.queries.players]
 read = ["host:player/position"]
