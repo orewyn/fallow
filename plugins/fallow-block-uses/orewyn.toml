@@ -32,8 +32,9 @@ read = ["host:player/position"]
 [plugin.events."orewyn:player/dig"]
 sets = ["cancel"]
 
-# Cauldrons, cakes, pumpkins, the dragon egg and every flower pot, empty or full.
+# Cauldrons, cakes, pumpkins, composters, the dragon egg and every flower pot, empty or full.
 [plugin.blocks]
+"minecraft:composter" = ["use", "compost", "placing", "scheduled-tick"]
 "minecraft:cauldron" = ["use"]
 "minecraft:water_cauldron" = ["use"]
 "minecraft:lava_cauldron" = ["use"]
