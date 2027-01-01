@@ -1,0 +1,41 @@
+{
+  "player": {},
+  "blocks": [
+    {"at": [-2, 0, 0], "state": "minecraft:composter"},
+    {"at": [0, 0, 0], "state": "minecraft:composter[level=6]"},
+    {"at": [2, 0, 0], "state": "minecraft:composter[level=8]"},
+    {"at": [1, 0, 0], "state": "minecraft:composter[level=3]"}
+  ],
+  "steps": [
+    {"do": "give", "item": "minecraft:stone"},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "clear"},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "give", "item": "minecraft:wheat_seeds"},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:pumpkin_pie 10"},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "step", "ticks": 30},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:cake"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "step", "ticks": 30},
+    {"do": "clear"},
+    {"do": "interact", "at": [0, 0, 0]},
+    {"do": "give", "item": "minecraft:stone"},
+    {"do": "interact", "at": [2, 0, 0]},
+    {"do": "clear"},
+    {"do": "give", "item": "minecraft:wheat_seeds"},
+    {"do": "interact", "at": [2, 0, 0]},
+    {"do": "clear"},
+    {"do": "interact", "at": [1, 0, 0]}
+  ]
+}
