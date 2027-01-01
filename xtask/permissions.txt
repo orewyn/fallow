@@ -1,5 +1,8 @@
 fallow:command.advancement
 fallow:command.attribute
+fallow:command.ban
+fallow:command.ban-ip
+fallow:command.banlist
 fallow:command.bossbar.add
 fallow:command.bossbar.get
 fallow:command.bossbar.list
@@ -10,6 +13,7 @@ fallow:command.clone
 fallow:command.clone.from
 fallow:command.damage
 fallow:command.defaultgamemode
+fallow:command.deop
 fallow:command.difficulty
 fallow:command.effect.clear
 fallow:command.effect.give
@@ -30,12 +34,16 @@ fallow:command.help
 fallow:command.item
 fallow:command.item.modify.block
 fallow:command.item.modify.entity
+fallow:command.kick
 fallow:command.kill
 fallow:command.locate.biome
 fallow:command.locate.poi
 fallow:command.locate.structure
 fallow:command.me
 fallow:command.msg
+fallow:command.op
+fallow:command.pardon
+fallow:command.pardon-ip
 fallow:command.place.feature
 fallow:command.place.jigsaw
 fallow:command.place.structure
@@ -98,6 +106,12 @@ fallow:command.waypoint.modify
 fallow:command.weather.clear
 fallow:command.weather.rain
 fallow:command.weather.thunder
+fallow:command.whitelist.add
+fallow:command.whitelist.list
+fallow:command.whitelist.off
+fallow:command.whitelist.on
+fallow:command.whitelist.reload
+fallow:command.whitelist.remove
 fallow:command.worldborder.add
 fallow:command.worldborder.center
 fallow:command.worldborder.damage.amount
