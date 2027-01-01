@@ -1,5 +1,6 @@
 //! The part `fallow-block-uses`: the plugin `fallow:block-uses`, what clicks on blocks do as in
-//! vanilla. So far cauldrons, flower pots, cakes, pumpkins and the dragon egg.
+//! vanilla. So far cauldrons, flower pots, cakes, pumpkins, the dragon egg, and what axes, hoes
+//! and shovels do to blocks.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it.
 #![no_std]
@@ -19,6 +20,7 @@ mod cauldron;
 mod egg;
 mod pots;
 mod pumpkin;
+mod tools;
 mod uses;
 
 pub use cake::use_cake;
@@ -26,6 +28,7 @@ pub use cauldron::use_cauldron;
 pub use egg::jump;
 pub use pots::{potted, potted_item, use_pot};
 pub use pumpkin::carve;
+pub use tools::{ToolChange, douse, tool_change};
 pub use uses::BlockUses;
 
 /// The block of `state`, without the properties that its name has.
