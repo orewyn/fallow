@@ -35,7 +35,7 @@ tracing.workspace = true
 
 [dev-dependencies]
 allocation-counter.workspace = true
-orewyn = { workspace = true, features = ["test"] }
+orewyn = { workspace = true, features = ["plugin", "world-plugin", "block-plugin", "report", "test"] }
 proptest.workspace = true
 
 [lints]

@@ -2,6 +2,7 @@
 
 use orewyn::blocks::ItemCost;
 use orewyn::blocks::Level;
+use orewyn::blocks::Side;
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -24,12 +25,18 @@ impl Redstone {
     }
 
     #[orewyn::neighbour_changed]
-    fn neighbour(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+    fn neighbour(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _source: BlockState,
+    ) {
         self.rules.neighbour_changed(ctx, level, at);
     }
 
     #[orewyn::shape_changed]
-    fn shape(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+    fn shape(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _side: Side) {
         self.rules.shape_changed(ctx, level, at);
     }
 
