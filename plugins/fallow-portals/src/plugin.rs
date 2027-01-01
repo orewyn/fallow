@@ -2,6 +2,7 @@
 
 use orewyn::blocks::ItemCost;
 use orewyn::blocks::Level;
+use orewyn::blocks::Side;
 use orewyn::prelude::*;
 
 /// The timer that runs every tick while the exit of a gateway is looked for.
@@ -24,7 +25,7 @@ impl Portals {
     }
 
     #[orewyn::shape_changed]
-    fn framed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+    fn framed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _side: Side) {
         self.rules.shape_changed(ctx, level, at);
     }
 

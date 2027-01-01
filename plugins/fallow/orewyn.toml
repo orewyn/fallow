@@ -2368,6 +2368,9 @@ read = ["host:player/position"]
 [[plugin]]
 id = "fallow:copper"
 version = "0.1.0"
+# Lowest band: it says what honeycomb or an axe costs on copper, and other plugins say it for
+# other items. Orewyn refuses two plugins of one band that set one field.
+band = "cosmetic"
 
 [plugin.permissions]
 request = [
@@ -3320,9 +3323,6 @@ sets = ["cancel"]
 [[plugin]]
 id = "fallow:operator-tools"
 version = "0.1.0"
-# Operator tools stand above gameplay: it and `fallow:copper` both say what a use of an item
-# costs, for different items, and Orewyn refuses two plugins of one band that set one field.
-band = "admin"
 
 [plugin.permissions]
 request = [

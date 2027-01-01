@@ -57,7 +57,9 @@ GitHub keeps 10 GB of caches for a repository and deletes the others by last use
 
 ## Releases
 
-[`release.yml`](../../.github/workflows/release.yml) makes a GitHub release each Friday at 01:00 in London, in winter and summer time. GitHub can start it some minutes late. A week without a change has no release.
+[`release.yml`](../../.github/workflows/release.yml) makes a GitHub release each Friday at 05:00 in London, in winter and summer time, after Orewyn's release of 01:00. GitHub can start it some minutes late. A week without a change and without a new Orewyn release has no release.
+
+**Orewyn.** A package runs only in the Orewyn whose SDK built it. So the release takes the SDK of the newest [Orewyn release](https://github.com/orewyn/orewyn/releases), whatever `Cargo.lock` pins, and the notes name that release ([ADR-0677](../adr/ADR-0677-a-release-runs-in-the-newest-orewyn-release.md)). Before it publishes, [`smoke.sh`](../../.github/scripts/smoke.sh) starts the program of that Orewyn release with `fallow.wasm`: it must answer a server list ping, and its log must hold no error. When the code needs a newer Orewyn than the release, the build fails: start the release by hand after Orewyn's next one.
 
 **The commit.** It takes the newest commit of main whose tests passed in [`check.yml`](../../.github/workflows/check.yml). When main is broken, that is an older one, and what came after waits for the next release.
 
