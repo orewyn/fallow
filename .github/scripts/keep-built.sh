@@ -7,8 +7,13 @@
 set -eu
 
 # Cargo never deletes what no build needs any more. Past this size, in MB, the
-# build starts from nothing.
-if [ "$(du -sm target 2>/dev/null | cut -f 1)0" -gt 160000 ]; then
+# build starts from nothing. A limit near what a build from nothing takes, 15 to
+# 23 GB here, would delete every build. The log says the size, and the room on the disk.
+size=$(du -sm target 2>/dev/null | cut -f 1)
+echo "the build from the cache is ${size:-0} MB"
+df -h . | tail -n 1
+if [ "${size:-0}" -gt 30000 ]; then
+    echo "which is too large, so this build starts from nothing"
     rm -rf target
 fi
 
