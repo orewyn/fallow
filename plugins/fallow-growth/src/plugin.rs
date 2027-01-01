@@ -1,6 +1,6 @@
 //! The plugin `fallow:growth`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{Level, Strike, StrikeOutcome};
+use orewyn::blocks::{Level, Side, Strike, StrikeOutcome};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -35,7 +35,7 @@ impl Growth {
     }
 
     #[orewyn::shape_changed]
-    fn beside(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+    fn beside(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _: Side) {
         self.rules.shape_changed(ctx, level, at);
     }
 

@@ -55,12 +55,26 @@ const UNCLAIMED: &[(&str, &str)] = &[
 /// The cases of claimed blocks that differ from vanilla today, and the issue that says how.
 /// A case that passes must leave the list.
 const DIFFERS: &[(&str, &str)] = &[
-    ("observer_clock", "fallow#630"),
-    ("observer_pulses", "fallow#630"),
-    ("pressure_plates", "no count of entities (orewyn#3447)"),
-    ("rail_junction", "fallow#630"),
-    ("rs_latch", "fallow#630"),
-    ("torch_clock_burns_out", "fallow#630"),
+    (
+        "comparator_reads_containers",
+        "one tick late after setup (fallow#630)",
+    ),
+    (
+        "observer_clock",
+        "updates run after a set returns (orewyn#3572)",
+    ),
+    (
+        "rail_junction",
+        "setblock names the new block (orewyn#3571)",
+    ),
+    (
+        "rs_latch",
+        "one torch turns off that should stay lit (fallow#630)",
+    ),
+    (
+        "torch_clock_burns_out",
+        "relights out of phase after a burnout (fallow#630)",
+    ),
 ];
 
 #[test]

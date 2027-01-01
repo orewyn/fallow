@@ -58,18 +58,13 @@ fn laid(case: &Case) -> impl Iterator<Item = (Pos, &str)> {
     })
 }
 
-/// Places the floor at once, and then one block in every other step, so that the hook of each
-/// runs before the next is there, as vanilla's does within the call that places it. The second
-/// value is the step of tick 0.
+/// Places every block in one step, in order. Orewyn runs the hooks of each before the next
+/// one is there. The second value is the step of tick 0.
 fn lay(case: &Case, mut scenario: Scenario) -> (Scenario, u64) {
-    let mut step = FLOOR;
     for ([x, y, z], state) in laid(case) {
-        if state != "minecraft:stone" {
-            step += 2;
-        }
-        scenario = scenario.console(step, &format!("setblock {x} {y} {z} {state}"));
+        scenario = scenario.console(FLOOR, &format!("setblock {x} {y} {z} {state}"));
     }
-    (scenario, step + 2)
+    (scenario, FLOOR)
 }
 
 fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario {
@@ -89,7 +84,11 @@ fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario 
         }),
         "leave" => scenario.console(
             step,
-            &format!("kill @e[type=minecraft:armor_stand,x={x},y={y},z={z},distance=..1.5]"),
+            // ponytail: Orewyn's `kill` leaves an armour stand, so they go out of reach instead.
+            // Upgrade path: `kill`, once it takes them.
+            &format!(
+                "tp @e[type=minecraft:armor_stand,x={x},y={y},z={z},distance=..1.5] {x} 200 {z}"
+            ),
         ),
         other => panic!("unplayable action {other}"),
     }
