@@ -18,13 +18,7 @@ run = true
 sleep = true
 ```
 
-With each, turn off Orewyn's own, else both run:
-
-```toml
-[plugins]
-"vanilla:daylight" = false
-"vanilla:sleep" = false
-```
+Orewyn runs no day and puts no player to bed of its own, so without these the time stands still and beds do nothing.
 
 With `sleep`, the plugin claims the use of every bed and of the respawn anchor, and what a dispenser gives out at an anchor: it sets respawn points, charges anchors, also with the glowstone of a dispenser, blows up beds and anchors in the wrong dimension, lays players down at night unless a monster is near the bed (8 blocks across and 5 up or down; never for a player in creative mode), counts them as `players_sleeping_percentage` says, and skips to the morning.
 

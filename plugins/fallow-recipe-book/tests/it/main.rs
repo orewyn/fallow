@@ -4,10 +4,7 @@ use orewyn::test::prelude::*;
 
 fn replacing() -> Scenario {
     // Orewyn holds no vanilla recipes: `fallow:crafting` turns them on.
-    Scenario::new()
-        .without("vanilla:recipe-book")
-        .sibling("fallow-crafting")
-        .arena()
+    Scenario::new().sibling("fallow-crafting").arena()
 }
 
 /// What the client of alice heard of its recipe book from step 10 on.
@@ -28,7 +25,6 @@ fn book(scenario: Scenario) -> Vec<String> {
 /// there, so only the crafting unlocks.
 fn crafting(scenario: Scenario) -> Scenario {
     scenario
-        .without("vanilla:advancements")
         .player("alice")
         .console(10, "setblock 1 63 0 minecraft:crafting_table")
         .console(11, "give alice minecraft:oak_log")

@@ -7,8 +7,6 @@ pub(crate) fn rested(switch: &str) -> Scenario {
     Scenario::new()
         .arena()
         .plugin_under_test()
-        .without("vanilla:daylight")
-        .without("vanilla:sleep")
         .setting("fallow:daylight", switch, "true")
         .player("alice")
         .operator("alice", 4)

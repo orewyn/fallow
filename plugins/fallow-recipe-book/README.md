@@ -11,12 +11,7 @@ The part `fallow-recipe-book`: players unlock vanilla's recipes. With the featur
 
 ## Run the plugin
 
-The plugin `fallow:recipe-book` replaces Orewyn's own unlocking. Turn that off:
-
-```toml
-[plugins]
-"vanilla:recipe-book" = false
-```
+The plugin `fallow:recipe-book` unlocks recipes. Orewyn unlocks none of its own, so it needs no setting.
 
 Orewyn holds no vanilla recipes. Run `fallow:crafting` too, or there is nothing to unlock.
 

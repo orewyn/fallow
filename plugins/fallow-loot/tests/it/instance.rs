@@ -1,13 +1,13 @@
-//! The plugin on a real instance, with `vanilla:loot` off, so that only the
-//! claim fills a container. Each case is compared with vanilla's own fill.
+//! The plugin on a real instance, where only its claim fills a container. Each
+//! case is compared with vanilla's own fill.
 
 use orewyn::test::prelude::*;
 
 const TABLE: &str = "{LootTable:\"minecraft:chests/simple_dungeon\",LootTableSeed:4}";
 
-/// The plugin under test in place of vanilla's loot.
+/// The plugin under test.
 fn plugin() -> Scenario {
-    Scenario::new().plugin_under_test().without("vanilla:loot")
+    Scenario::new().plugin_under_test()
 }
 
 /// The slots of what `alice` sees when she opens `block` at 2 64 0.
@@ -39,8 +39,8 @@ fn an_opened_container_holds_the_loot_of_vanilla_in_the_same_slots() {
 }
 
 #[test]
-fn without_the_plugin_and_vanilla_loot_a_chest_stays_empty() {
-    let shown = opened(Scenario::new().without("vanilla:loot"), "chest");
+fn without_the_plugin_a_chest_stays_empty() {
+    let shown = opened(Scenario::new(), "chest");
     assert!(!shown.contains("Stack"), "{shown}");
 }
 
@@ -67,6 +67,5 @@ fn hopper_gets_loot(scenario: Scenario, command: &str) -> bool {
 fn a_chest_that_nobody_opened_gets_its_loot_when_a_hopper_uses_it() {
     let chest = format!("setblock 2 64 0 minecraft:chest{TABLE}");
     assert!(hopper_gets_loot(plugin(), &chest));
-    let none = Scenario::new().without("vanilla:loot");
-    assert!(!hopper_gets_loot(none, &chest));
+    assert!(!hopper_gets_loot(Scenario::new(), &chest));
 }

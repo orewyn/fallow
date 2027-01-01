@@ -6,7 +6,6 @@ use orewyn::test::{Action, Scenario};
 fn a_fish_bites_a_cast_rod() {
     Scenario::new()
         .plugin_under_test()
-        .without("vanilla:fishing")
         .arena()
         .player("Ann")
         // A pool in the floor, to the south of the player.

@@ -6,7 +6,6 @@ use orewyn::test::Scenario;
 fn a_starving_player_dies_in_an_instance() {
     Scenario::new()
         .plugin_under_test()
-        .without("vanilla:hunger")
         .arena()
         .player("Ann")
         .console(1, "difficulty hard")

@@ -11,12 +11,7 @@ The part `fallow-hunger`: what costs food, what food feeds and does, healing by 
 
 ## Run the plugin
 
-The plugin `fallow:hunger` replaces Orewyn's own hunger. Turn that off.
-
-```toml
-[plugins]
-"vanilla:hunger" = false
-```
+The plugin `fallow:hunger` runs hunger. Orewyn has none of its own, so it needs no setting.
 
 Saved health, food and saturation are kept, because Orewyn still saves them.
 

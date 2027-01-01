@@ -77,8 +77,7 @@ impl Daylight {
 
     #[orewyn::timer]
     fn day(&mut self, ctx: &mut Ctx, _name: &str) {
-        // Only on request: Orewyn's own day runs unless `vanilla:daylight` is off, and both
-        // at once would run it twice.
+        // Only on request, so that a plugin can run a day of its own beside this one.
         if ctx.setting_as("run") == Some(true) {
             self.rules.tick(ctx);
         }
