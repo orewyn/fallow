@@ -1,5 +1,5 @@
-//! The part `fallow-copper`: the plugin `fallow:copper` vanilla's ageing of copper
-//! and its golem statues.
+//! The part `fallow-copper`: the plugin `fallow:copper`, vanilla's ageing, waxing, scraping and
+//! lightning cleaning of copper, and its golem statues.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it.
 #![no_std]
@@ -15,7 +15,10 @@ extern crate self as fallow_copper;
 mod plugin;
 
 mod ageing;
+mod hand;
+mod lightning;
 mod statue;
+mod turn;
 mod world;
 
 pub use ageing::Copper;

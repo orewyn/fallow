@@ -84,7 +84,8 @@
         { "title": "Copper ages", "status": "built" },
         { "title": "Copper golem statues pose and wake", "status": "built" },
         { "title": "TNT primed by fire", "status": "open" },
-        { "title": "Waxing and scraping copper", "status": "open" },
+        { "title": "Waxing and scraping copper", "status": "built" },
+        { "title": "Lightning cleans weathered copper", "status": "built" },
         { "title": "Fire only near players, by the game rule", "status": "built" }
       ]
     },
