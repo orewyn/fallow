@@ -29,11 +29,12 @@ pub(crate) fn check(root: &Path, members: &[Member]) -> Result<()> {
     eprintln!(
         "check: coding standards (lint inheritance, workspace dependencies, file length, function \
          complexity, copied code, unused code, test layout, ADR numbers, parts, \
-         speed of the build)"
+         speed of the build and of the test builds)"
     );
     let mut problems = Vec::new();
     let sources = sources::read(root)?;
     let words = unused::words(&sources);
+    let mut manifests = Vec::new();
     for member in members {
         let dir = root.join(&member.dir);
         let manifest = read(&dir.join("Cargo.toml"))?;
@@ -51,7 +52,9 @@ pub(crate) fn check(root: &Path, members: &[Member]) -> Result<()> {
         lints::check_clippy_file(root, &member.dir, &mut problems)?;
         file_length::check(root, &dir, &mut problems)?;
         test_layout::check(&member.dir, &dir.join("tests"), &mut problems)?;
+        manifests.push((member.name.clone(), manifest));
     }
+    problems.extend(deps::test_features(&manifests));
     complexity::check(&sources, &mut problems)?;
     adr::check(root, &mut problems)?;
     parts::check(root, members, &mut problems)?;

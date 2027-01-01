@@ -17,7 +17,7 @@ fallow-mobs = { workspace = true, features = ["spawners"] }
 orewyn = { workspace = true, features = ["block-plugin"] }
 
 [dev-dependencies]
-orewyn = { workspace = true, features = ["test"] }
+orewyn = { workspace = true, features = ["plugin", "world-plugin", "block-plugin", "report", "test"] }
 
 [lints]
 workspace = true
