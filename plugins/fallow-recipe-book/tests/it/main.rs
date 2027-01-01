@@ -1,4 +1,4 @@
-//! The plugin on a real instance, in place of Orewyn's unlocking.
+//! The plugin on a real instance.
 
 use orewyn::test::prelude::*;
 
@@ -50,12 +50,14 @@ fn crafting_unlocks_the_recipe() {
 
 #[test]
 fn finding_an_item_unlocks_what_its_advancement_rewards() {
-    let heard = book(finding(replacing().plugin_under_test()));
+    // Orewyn has no advancements of its own.
+    let scenario = replacing().plugin_under_test();
+    let heard = book(finding(scenario.sibling("fallow-advancements")));
     assert!(!heard.is_empty(), "nothing was unlocked");
 }
 
 #[test]
-fn without_the_plugin_and_orewyns_nothing_is_unlocked() {
+fn without_the_plugin_nothing_is_unlocked() {
     assert_eq!(book(crafting(replacing())), Vec::<String>::new());
     assert_eq!(book(finding(replacing())), Vec::<String>::new());
 }
