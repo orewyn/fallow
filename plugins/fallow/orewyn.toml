@@ -3252,6 +3252,9 @@ sets = ["cost"]
 [[plugin]]
 id = "fallow:operator-tools"
 version = "0.1.0"
+# Above `gameplay`, so that a click with the debug stick beats a plugin that takes the same
+# use of an item, as `fallow:block-uses` does for tools.
+band = "admin"
 
 [plugin.permissions]
 request = [
