@@ -1,0 +1,18 @@
+//! The plugins `fallow:commands/<name>`. Each command is a plugin of its own, so an admin turns
+//! one off by its ID.
+
+mod bans;
+mod lists;
+
+pub(crate) use bans::{
+    BanCommand, BanIpCommand, BanListCommand, KickCommand, PardonCommand, PardonIpCommand,
+};
+pub(crate) use lists::{DeopCommand, OpCommand, WhitelistCommand};
+
+use orewyn::prelude::*;
+
+/// Who a ban says it is from.
+fn source(ctx: &mut Ctx, cmd: &Command) -> Result<String, Error> {
+    let player = cmd.player().ok();
+    player.map_or_else(|| Ok(String::from("Server")), |p| ctx.player_name(p))
+}
