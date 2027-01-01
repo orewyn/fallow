@@ -9,7 +9,7 @@ const CONTENTS: &str = "minecraft:potion_contents";
 const PLAIN_WATER: &str = "minecraft:water";
 
 /// Whether `stack` is a water bottle.
-pub(super) fn water_potion(item: &str, stack: &Item) -> bool {
+pub(crate) fn water_potion(item: &str, stack: &Item) -> bool {
     // Vanilla also reads a potion written as its name alone.
     let potion = stack.get(CONTENTS).and_then(|contents| match contents {
         Tag::Compound(c) => c.get("potion"),
