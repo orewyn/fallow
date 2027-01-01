@@ -238,7 +238,8 @@
       "items": [
         { "title": "The debug stick", "status": "built" },
         { "title": "Raising light blocks", "status": "built" },
-        { "title": "Using a lever or chest with the debug stick in hand", "status": "built" }
+        { "title": "Using a lever or chest with the debug stick in hand", "status": "built" },
+        { "title": "A permission for the debug stick and one for light blocks", "status": "built" }
       ]
     },
     {
