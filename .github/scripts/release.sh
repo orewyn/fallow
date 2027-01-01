@@ -9,6 +9,7 @@
 #       GITHUB_OUTPUT. Both are empty when nothing changed since the last release.
 #       With a workflow, such as check.yml, it takes the newest commit of main that
 #       passed its tests there, and else the commit that is checked out.
+#       With REBUILD set, a release is made also when nothing changed.
 #
 # The rules are in docs/guides/github-actions.md#releases.
 set -euo pipefail
@@ -91,7 +92,7 @@ plan() { # <folder> [<workflow>]
 
     mkdir -p "$1"
     git log --first-parent --format='%H%x09%s' "$range" > "$1/commits"
-    if [ ! -s "$1/commits" ]; then
+    if [ ! -s "$1/commits" ] && [ -z "${REBUILD:-}" ]; then
         rm "$1/commits"
         echo "Nothing changed since $last." >&2
         printf 'version=\ncommit=\n'
