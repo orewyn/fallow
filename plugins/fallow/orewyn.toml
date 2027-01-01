@@ -3248,7 +3248,7 @@ request = [
     "host:worlds/read",
 ]
 
-# Where the player stands, to tell whether a punched egg is in reach.
+# Where players stand, to tell whether a punched egg is in reach and who hears a tool.
 [plugin.queries.players]
 read = ["host:player/position"]
 
@@ -3256,7 +3256,11 @@ read = ["host:player/position"]
 [plugin.events."orewyn:player/dig"]
 sets = ["cancel"]
 
-# Cauldrons, cakes, pumpkins, the dragon egg and every flower pot, empty or full.
+# An axe, a hoe or a shovel on a block whose own use took nothing.
+[plugin.events."orewyn:player/use-item-on-block"]
+sets = ["cost"]
+
+# Cauldrons, cakes, pumpkins, campfires, the dragon egg and every flower pot, empty or full.
 [plugin.blocks]
 "minecraft:cauldron" = ["use"]
 "minecraft:water_cauldron" = ["use"]
@@ -3281,6 +3285,8 @@ sets = ["cancel"]
 "minecraft:red_candle_cake" = ["use"]
 "minecraft:black_candle_cake" = ["use"]
 "minecraft:pumpkin" = ["use"]
+"minecraft:campfire" = ["use"]
+"minecraft:soul_campfire" = ["use"]
 "minecraft:dragon_egg" = ["use"]
 "minecraft:flower_pot" = ["use"]
 "minecraft:potted_acacia_sapling" = ["use"]
@@ -3326,6 +3332,9 @@ sets = ["cancel"]
 [[plugin]]
 id = "fallow:operator-tools"
 version = "0.1.0"
+# Above `gameplay`, so that a click with the debug stick beats a plugin that takes the same
+# use of an item, as `fallow:block-uses` does for tools.
+band = "admin"
 
 [plugin.permissions]
 request = [
