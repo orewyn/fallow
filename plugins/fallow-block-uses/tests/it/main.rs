@@ -3,3 +3,4 @@
 mod composter;
 mod instance;
 mod recorded;
+mod tools;

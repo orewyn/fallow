@@ -1106,6 +1106,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-permissions"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-restless-gold"
 version = "0.0.1"
 dependencies = [

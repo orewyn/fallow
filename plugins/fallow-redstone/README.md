@@ -33,15 +33,14 @@ Opening a door, trapdoor or gate by hand stays with Orewyn too.
 
 ## Recorded circuits
 
-`tests/vanilla` holds circuit cases and what vanilla did on every tick. The test `tests/it/recorded` plays each on an instance with the plugin alone, sets one block at a time, and compares every watch. A case that the plugin cannot match is in a list there, and leaves it when it passes.
+`tests/vanilla` holds circuit cases and what vanilla did on every tick. The test `tests/it/recorded` plays each on an instance with the plugin alone, sets every block in one step, and compares every watch. A case that the plugin cannot match is in a list there, and leaves it when it passes.
 
 ## Differences
 
 - Circuits of claimed blocks react in rounds of the same tick, so the order of updates can differ from vanilla's.
 - Comparators read no containers, do not read item frames yet, and copper bulbs make no sound.
-- The SDK counts no entities: a plate or a wooden button stays pressed while something touches it, a weighted plate gives 1 (orewyn#3447), and arrows count as any entity.
 - A block takes its state from its surroundings when a player places it, not when a command or a plugin sets it. Redstone dust connects either way.
-- Blocks that are set in the same tick all stand before the hook of the first one runs, so a circuit set at once can start unlike vanilla's (orewyn#3446).
+- The updates of a block that the plugin sets run after its hook returns, so the order of ticks can differ from vanilla's (orewyn#3572).
 - The height of every world is that of the overworld.
 - What the plugin remembers, such as the output of a comparator, is lost on a reload.
 - Some recorded circuits differ from vanilla today. The test lists each one with its reason.

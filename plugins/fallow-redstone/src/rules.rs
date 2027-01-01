@@ -28,10 +28,6 @@ pub(crate) struct Memory {
     pub(crate) scheduled: BTreeSet<Pos>,
     /// The output of each comparator.
     pub(crate) comparators: BTreeMap<Pos, u8>,
-    /// The game time at which an entity last touched a block.
-    pub(crate) touched: BTreeMap<Pos, u64>,
-    /// The state that each observer saw in front of it.
-    pub(crate) seen: BTreeMap<Pos, u32>,
     pub(crate) toggles: TorchToggles,
 }
 
@@ -119,17 +115,29 @@ impl Rules {
         self.run(ctx, level, |e, g| e.live.tick(g, at.into()));
     }
 
-    /// A neighbour changed.
-    pub fn neighbour_changed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
-        // The host names no block that changed.
+    /// A neighbour changed, because of the block of `source`.
+    pub fn neighbour_changed(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        source: BlockState,
+    ) {
         self.run(ctx, level, |e, g| {
-            e.live.neighbour_changed(g, at.into(), u32::MAX);
+            let block = e.live.block_of(source.0);
+            e.live.neighbour_changed(g, at.into(), block);
         });
     }
 
-    /// The shape of a neighbour changed. The host names no side, so each one is asked.
-    pub fn shape_changed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
-        self.run(ctx, level, |_, g| g.reshape(at.into(), &Side::SHAPE_ORDER));
+    /// The shape of the neighbour on `side` changed.
+    pub fn shape_changed(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        side: Side,
+    ) {
+        self.run(ctx, level, |_, g| g.reshape(at.into(), side));
     }
 
     /// A player is about to place a block at `at`.
@@ -148,8 +156,6 @@ impl Rules {
         let p = Pos::from(at);
         if let Some(memory) = self.memory.get_mut(&level.world()) {
             memory.comparators.remove(&p);
-            memory.touched.remove(&p);
-            memory.seen.remove(&p);
         }
         self.run(ctx, level, |e, g| {
             e.live.removed(g, p, old.0, false);
@@ -168,9 +174,6 @@ impl Rules {
 
     /// An entity is in the block.
     pub fn entity_inside(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
-        self.run(ctx, level, |e, g| {
-            g.touch(at.into());
-            e.live.entity_inside(g, at.into());
-        });
+        self.run(ctx, level, |e, g| e.live.entity_inside(g, at.into()));
     }
 }

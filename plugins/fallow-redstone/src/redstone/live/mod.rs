@@ -63,6 +63,12 @@ impl RedstoneLive {
         self
     }
 
+    /// The block of `state`, as [`LiveBlocks::neighbour_changed`] takes it.
+    #[must_use]
+    pub fn block_of(&self, state: u32) -> u32 {
+        self.engine.block_of(state).0
+    }
+
     /// The strongest signal that a neighbour gives `pos`.
     pub fn best_neighbor_signal(&self, level: &mut dyn BlockLevel, pos: Pos) -> u8 {
         self.engine

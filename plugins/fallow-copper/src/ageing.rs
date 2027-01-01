@@ -6,10 +6,11 @@ use alloc::format;
 use orewyn::blocks::Level;
 use orewyn::prelude::*;
 
+use crate::hand::Turn;
 use crate::world::{Cx, Names};
 
 /// The copper blocks that age, without their age.
-const FAMILIES: &[&str] = &[
+pub(crate) const FAMILIES: &[&str] = &[
     "copper_block",
     "cut_copper",
     "chiseled_copper",
@@ -28,7 +29,7 @@ const FAMILIES: &[&str] = &[
 ];
 
 /// The age of a copper block that is not waxed, 0 to 3, and its family.
-fn age_of(name: &str) -> Option<(u8, &'static str)> {
+pub(crate) fn age_of(name: &str) -> Option<(u8, &'static str)> {
     let name = name.strip_prefix("minecraft:")?;
     let (age, rest) = [(1, "exposed_"), (2, "weathered_"), (3, "oxidized_")]
         .iter()
@@ -45,7 +46,7 @@ fn age_of(name: &str) -> Option<(u8, &'static str)> {
 }
 
 /// The block of a family at an age.
-fn block_of(age: u8, family: &str) -> String {
+pub(crate) fn block_of(age: u8, family: &str) -> String {
     let prefix = ["", "exposed_", "weathered_", "oxidized_"];
     let prefix = prefix.get(usize::from(age)).copied().unwrap_or("");
     let family = if age > 0 && family == "copper_block" {
@@ -100,6 +101,7 @@ fn chance(random: &mut Random, chance: f32) -> bool {
 #[derive(Default)]
 pub struct Copper {
     names: Names,
+    pub(crate) waiting: Vec<Turn>,
 }
 
 impl Copper {

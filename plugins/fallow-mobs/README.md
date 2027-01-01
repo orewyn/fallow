@@ -62,6 +62,8 @@ A player takes these from a mob with the item in hand. A baby gives nothing, but
 | Bucket | Sulfur cube | The cube in a bucket, with its block, name and age |
 | Water bucket | Cod, salmon, pufferfish, tropical fish, axolotl, tadpole | The mob in a bucket, with its name, looks and age |
 
+Shears also take off a mob its saddle, harness, carpet or armour, and earn the advancements for it. Only its owner takes the armour off a wolf. Nothing comes off while the player sneaks, off a ridden mob or a trader, and the curse of binding holds outside creative mode. A leashed mob loses its gear before its lead, and the gear drops one block above its feet.
+
 A dispenser with shears or a brush takes the same, and what shears take from a sheep, bogged, mooshroom or snow golem.
 
 Shears on a sheep, bogged, mooshroom or snow golem follow the [shearing rules](#use-the-behaviours-in-your-plugin), which Orewyn carries out. A mob that is [off](#turn-one-mob-off) gives what Orewyn's rules say. A sulfur cube has no switch.

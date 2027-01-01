@@ -1,8 +1,8 @@
 //! A copper golem statue: a click changes its pose, and an axe wakes the golem of a statue that
 //! has not weathered. The rules are those of vanilla 26.4.1.
 //!
-//! Honeycomb that waxes a statue and an axe that scrapes or unwaxes it are not taken, so
-//! Orewyn's rules for copper do that.
+//! Honeycomb that waxes a statue and an axe that scrapes or unwaxes it are not taken here: the
+//! click goes on, and [`Copper::use_item_on_block`] hears it.
 
 use alloc::format;
 
@@ -10,19 +10,12 @@ use orewyn::blocks::{ItemCost, Level};
 use orewyn::prelude::*;
 
 use crate::Copper;
+use crate::turn::property;
 
 /// The statue that wakes: neither weathered nor waxed.
 const FRESH: &str = "minecraft:copper_golem_statue";
 /// The poses in the order that clicks cycle them.
 const POSES: [&str; 4] = ["standing", "sitting", "running", "star"];
-
-/// The value of a property in the text of a state.
-fn property<'a>(state: &'a str, key: &str) -> Option<&'a str> {
-    let (_, properties) = state.strip_suffix(']')?.split_once('[')?;
-    properties
-        .split(',')
-        .find_map(|p| p.strip_prefix(key)?.strip_prefix('='))
-}
 
 fn pose(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, state: &str) -> Result<(), Error> {
     let now = property(state, "copper_golem_pose").unwrap_or_default();

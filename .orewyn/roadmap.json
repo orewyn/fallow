@@ -35,6 +35,7 @@
       "items": [
         { "title": "Farm animals stroll, breed and grow", "status": "built" },
         { "title": "Milk, stew, scutes and sulfur cubes from mobs", "status": "built" },
+        { "title": "Shears take saddles and armour off mobs", "status": "built" },
         { "title": "Wolves, cats and ocelots", "status": "built" },
         { "title": "Bees and hives", "status": "built" },
         { "title": "Fish, squid and bats", "status": "built" },
@@ -84,7 +85,8 @@
         { "title": "Copper ages", "status": "built" },
         { "title": "Copper golem statues pose and wake", "status": "built" },
         { "title": "TNT primed by fire", "status": "open" },
-        { "title": "Waxing and scraping copper", "status": "open" },
+        { "title": "Waxing and scraping copper", "status": "built" },
+        { "title": "Lightning cleans weathered copper", "status": "built" },
         { "title": "Fire only near players, by the game rule", "status": "built" }
       ]
     },
@@ -229,7 +231,7 @@
         { "title": "Cakes and carved pumpkins", "status": "built" },
         { "title": "Composters", "status": "built" },
         { "title": "Cauldrons", "status": "built" },
-        { "title": "Stripping, tilling, paths and dousing with tools", "status": "open" }
+        { "title": "Stripping, tilling, paths and dousing with tools", "status": "built" }
       ]
     },
     {
@@ -238,7 +240,8 @@
       "items": [
         { "title": "The debug stick", "status": "built" },
         { "title": "Raising light blocks", "status": "built" },
-        { "title": "Using a lever or chest with the debug stick in hand", "status": "built" }
+        { "title": "Using a lever or chest with the debug stick in hand", "status": "built" },
+        { "title": "A permission for the debug stick and one for light blocks", "status": "built" }
       ]
     },
     {

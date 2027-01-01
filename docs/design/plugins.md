@@ -11,7 +11,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-mobs` | `fallow:mobs`, `fallow:mobs/<name>` for each mob, and `fallow:mobs/spawners` | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
 | `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, chorus, dripstone and amethyst growing, coral dying, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight | `fallow-world-gen` |
-| `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, golem statues | |
+| `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, lightning cleaning, golem statues | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
 | `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
@@ -19,7 +19,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
 | `fallow-totem` | `fallow:totem` | The totem of undying of players and mobs | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
-| `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: cauldrons, flower pots, cakes, pumpkins, composters and the dragon egg | |
+| `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: cauldrons, flower pots, cakes, pumpkins, composters, the dragon egg and tools on blocks | |
 | `fallow-operator-tools` | `fallow:operator-tools` | The debug stick, and the click that raises a light block | |
 | `fallow-portals` | `fallow:portals` | Lighting and building portals, finding the partner, end gateways, eyes of ender | |
 | `fallow-loot` | `fallow:loot` | The loot of structure chests | |
@@ -39,7 +39,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-totem`](../../plugins/fallow-totem) saves players and mobs that hold a totem of undying. Orewyn has no totem of its own, so it needs no `[plugins]` key ([ADR-0621](../adr/ADR-0621-the-totem-is-a-part-of-its-own.md)).
 
-[`fallow-copper`](../../plugins/fallow-copper) ages copper by claiming its random ticks, and poses and wakes copper golem statues by claiming their `use`, which replaces Orewyn's rules for those blocks with no `[plugins]` key; Orewyn keeps waxing, scraping and lightning, which the plugin does not claim yet.
+[`fallow-copper`](../../plugins/fallow-copper) ages copper, waxes it from a dispenser, cleans it under lightning and poses and wakes copper golem statues by claiming their hooks, and waxes and scrapes by hand through `orewyn:player/use-item-on-block`, with no `[plugins]` key ([ADR-0661](../adr/ADR-0661-copper-changes-in-the-tick-after-the-click.md)).
 
 [`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does. [`examples/greenhouse`](../../examples/greenhouse) is a plugin of another author made from its library.
 
@@ -53,7 +53,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what Orewyn still does.
 
-[`fallow-block-uses`](../../plugins/fallow-block-uses) fills and washes in cauldrons, fills flower pots, eats cakes, carves pumpkins, fills composters by hand and hopper, and moves the dragon egg by claiming their clicks and cancelling the punch at the egg, with no `[plugins]` key; Orewyn keeps decorated pots, the fall of the egg and the hopper that takes bone meal out of a composter. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
+[`fallow-block-uses`](../../plugins/fallow-block-uses) fills and washes in cauldrons, fills flower pots, eats cakes, carves pumpkins, fills composters by hand and hopper, and moves the dragon egg by claiming their clicks and cancelling the punch at the egg, and strips, tills, flattens and douses by taking the use of an axe, hoe or shovel, with no `[plugins]` key; Orewyn keeps decorated pots the fall of the egg and the hopper that takes bone meal out of a composter. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
 
 [`fallow-operator-tools`](../../plugins/fallow-operator-tools) runs the debug stick and the click on a light block by taking those clicks, which replaces Orewyn's own with no `[plugins]` key.
 

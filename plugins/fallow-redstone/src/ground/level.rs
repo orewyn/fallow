@@ -47,7 +47,7 @@ impl BlockLevel for Ground<'_, '_> {
     fn shape_update(&mut self, pos: Pos, side: Side) {
         if self.depth < DEPTH {
             self.depth += 1;
-            self.reshape(pos, &[side]);
+            self.reshape(pos, side);
             self.depth -= 1;
         }
     }
@@ -98,10 +98,11 @@ impl BlockLevel for Ground<'_, '_> {
         self.memory.comparators.insert(pos, output);
     }
 
-    /// The SDK counts no entities: one is on a block that was touched in the last two ticks.
-    fn entities_on(&self, pos: Pos, _area: TouchBox, _kind: Pressing) -> u32 {
-        let touched = self.memory.touched.get(&pos);
-        u32::from(touched.is_some_and(|&at| self.time.saturating_sub(at) <= 2))
+    fn entities_on(&self, pos: Pos, area: TouchBox, kind: Pressing) -> u32 {
+        let mut level = self.level.borrow_mut();
+        // Fails only without `host:entities/read`, which the manifest requests.
+        let n = level.entities_on(pos.into(), kind, area.min, area.max);
+        n.unwrap_or(0)
     }
 
     fn height(&self) -> (i32, i32) {

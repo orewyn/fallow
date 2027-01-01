@@ -11,6 +11,9 @@ use orewyn::prelude::*;
 use crate::{Chosen, next_property};
 
 const STICK: &str = "minecraft:debug_stick";
+/// The named permissions, which the manifest declares.
+const STICK_PERMISSION: &str = "fallow:operator-tools.debug-stick";
+const LIGHT_PERMISSION: &str = "fallow:operator-tools.light-block";
 const LIGHT: &str = "minecraft:light";
 /// The component in which the stick remembers a property for each block.
 const STATE: &str = "minecraft:debug_stick_state";
@@ -72,7 +75,7 @@ impl OperatorTools {
         ctx: &mut Ctx,
         event: &PlayerUseItemOnBlock,
     ) -> Option<ItemCost> {
-        if event.item != STICK || !game_master(ctx, event.player).unwrap_or(false) {
+        if event.item != STICK || !may(ctx, event.player, STICK_PERMISSION).unwrap_or(false) {
             return None;
         }
         self.waiting.push((event.player, event.block, Click::Cycle));
@@ -98,7 +101,11 @@ impl OperatorTools {
         at: BlockPos,
         click: Click,
     ) -> Result<(), Error> {
-        if !game_master(ctx, player)? || !reaches(ctx, player, at) {
+        let permission = match click {
+            Click::Light => LIGHT_PERMISSION,
+            Click::Select | Click::Cycle => STICK_PERMISSION,
+        };
+        if !may(ctx, player, permission)? || !reaches(ctx, player, at) {
             return Ok(());
         }
         let world = ctx.world_of(player)?;
@@ -187,10 +194,10 @@ impl OperatorTools {
     }
 }
 
-/// Whether the player is a creative operator, as vanilla's game masters: only they change a
-/// block.
-fn game_master(ctx: &mut Ctx, player: PlayerHandle) -> Result<bool, Error> {
-    Ok(ctx.game_mode(player)? == GameMode::Creative && ctx.operator_level(player)? >= 2)
+/// Whether the player is in creative and has `permission`: as vanilla's game masters, only they
+/// change a block. Without a permission plugin, the permission is that of operators.
+fn may(ctx: &mut Ctx, player: PlayerHandle, permission: &str) -> Result<bool, Error> {
+    Ok(ctx.game_mode(player)? == GameMode::Creative && ctx.has_permission(player, permission)?)
 }
 
 /// The property of `block` that the stick remembers.

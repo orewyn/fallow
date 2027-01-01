@@ -4,6 +4,9 @@
 [[plugin]]
 id = "fallow:operator-tools"
 version = "0.1.0"
+# Above `gameplay`, so that a click with the debug stick beats a plugin that takes the same
+# use of an item, as `fallow:block-uses` does for tools.
+band = "admin"
 
 [plugin.permissions]
 request = [
@@ -20,6 +23,11 @@ request = [
     "host:vanilla-data/read",
     "host:worlds/read",
 ]
+
+# What an operator changes by hand. A permission plugin allows or denies each to single players.
+[plugin.named-permissions]
+"fallow:operator-tools.debug-stick" = 2
+"fallow:operator-tools.light-block" = 2
 
 # Where the player stands, to tell whether the block is in reach.
 [plugin.queries.players]

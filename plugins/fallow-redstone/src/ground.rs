@@ -5,14 +5,12 @@ use alloc::format;
 use core::cell::RefCell;
 
 use orewyn::blocks::Level;
-use orewyn::chunks::BlockRegistry;
 use orewyn::chunks::behaviour::{BlockLevel, BlockView, Flags, LiveBlocks, Pos, Side};
 use orewyn::prelude::*;
 
 mod level;
 
 use crate::claims::claimed;
-use crate::redstone::Direction;
 use crate::rules::{Engine, Memory};
 
 /// How deep updates nest before the rest waits in a queue, so the stack of the plugin holds.
@@ -77,37 +75,19 @@ impl<'a, 'l> Ground<'a, 'l> {
         self.later.clear();
     }
 
-    /// Asks the block at `pos` for its shape after its neighbours on `sides` changed.
-    pub(crate) fn reshape(&mut self, pos: Pos, sides: &[Side]) {
+    /// Asks the block at `pos` for its shape after its neighbour on `side` changed.
+    pub(crate) fn reshape(&mut self, pos: Pos, side: Side) {
         let Some(state) = self.mine(pos) else {
             return;
         };
         let engine = self.engine;
         let air = engine.blocks.state_id("minecraft:air", &[]).unwrap_or(0);
-        let mut next = state;
-        for &side in sides {
-            if observer(&engine.blocks, state) && !self.saw(pos, state, side) {
-                continue;
-            }
-            next = engine.live.update_shape(self, pos, next, side);
-            if next == air {
-                self.destroy(pos);
-                return;
-            }
-        }
-        if next != state {
+        let next = engine.live.update_shape(self, pos, state, side);
+        if next == air {
+            self.destroy(pos);
+        } else if next != state {
             self.set(pos, next, Flags::SHAPES);
         }
-    }
-
-    /// Whether `side` is the face of the observer and the block there changed since it looked.
-    /// The host names no side of a shape update, so the observer must remember.
-    fn saw(&mut self, pos: Pos, state: u32, side: Side) -> bool {
-        if facing(&self.engine.blocks, state) != Some(Direction::from_side(side).name()) {
-            return false;
-        }
-        let front = self.state(side.from(pos)).unwrap_or(0);
-        self.memory.seen.insert(pos, front) != Some(front)
     }
 
     /// The hooks of a block that was set in place of `old`. Only a block that a player placed
@@ -126,13 +106,6 @@ impl<'a, 'l> Ground<'a, 'l> {
                 self.set(pos, connected, Flags::ALL);
             }
         }
-        if new
-            && observer(blocks, state)
-            && let Some(front) = facing(blocks, state).and_then(Direction::from_name)
-        {
-            let seen = self.state(front.side().from(pos)).unwrap_or(0);
-            self.memory.seen.insert(pos, seen);
-        }
         engine.live.placed(self, pos, old);
         engine.live.indirect_shapes(self, pos, state);
         if new && by_hand {
@@ -140,17 +113,4 @@ impl<'a, 'l> Ground<'a, 'l> {
             engine.live.neighbour_changed(self, pos, u32::MAX);
         }
     }
-
-    pub(crate) fn touch(&mut self, pos: Pos) {
-        self.memory.touched.insert(pos, self.time);
-    }
-}
-
-fn observer(blocks: &BlockRegistry, state: u32) -> bool {
-    blocks.block_name(state) == Some("minecraft:observer")
-}
-
-fn facing(blocks: &BlockRegistry, state: u32) -> Option<&str> {
-    let mut pairs = blocks.state(state)?.pairs();
-    pairs.find(|(name, _)| *name == "facing").map(|(_, v)| v)
 }
