@@ -140,8 +140,8 @@ jobs:
         id: built
         if: github.event_name != 'schedule'
         with:
-          key: lint-${{ github.sha }}
-          restore-keys: lint-
+          key: lint-v2-${{ github.sha }}
+          restore-keys: lint-v2-
           path: ${{ env.BUILT_PATHS }}
       - run: .github/scripts/keep-built.sh
       # Advisories are not checked here: a new one would fail a change that has
@@ -227,8 +227,8 @@ jobs:
         id: built
         if: github.event_name != 'schedule'
         with:
-          key: tests-v2-${{ github.sha }}
-          restore-keys: tests-v2-
+          key: tests-v3-${{ github.sha }}
+          restore-keys: tests-v3-
           path: ${{ env.BUILT_PATHS }}
       - run: .github/scripts/keep-built.sh
       - name: Find the commit of the SDK

@@ -15,6 +15,8 @@ use affected::Selection;
 
 mod affected;
 mod impact;
+#[cfg(test)]
+mod keep_built_tests;
 mod lint;
 pub(crate) mod shards;
 mod suite;
