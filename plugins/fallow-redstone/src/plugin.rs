@@ -1,8 +1,7 @@
 //! The plugin `fallow:redstone`, which this package and `plugins/fallow` compile.
 
 use orewyn::blocks::ItemCost;
-use orewyn::blocks::Level;
-use orewyn::blocks::Side;
+use orewyn::blocks::{Level, Side};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -30,14 +29,14 @@ impl Redstone {
         ctx: &mut Ctx,
         level: &mut Level<'_>,
         at: BlockPos,
-        _source: BlockState,
+        source: BlockState,
     ) {
-        self.rules.neighbour_changed(ctx, level, at);
+        self.rules.neighbour_changed(ctx, level, at, source);
     }
 
     #[orewyn::shape_changed]
-    fn shape(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _side: Side) {
-        self.rules.shape_changed(ctx, level, at);
+    fn shape(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, side: Side) {
+        self.rules.shape_changed(ctx, level, at, side);
     }
 
     #[orewyn::placed]

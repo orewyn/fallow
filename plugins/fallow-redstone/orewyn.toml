@@ -9,6 +9,7 @@ version = "0.1.0"
 request = [
     "host:blocks/behaviour",
     "host:blocks/read",
+    "host:entities/read",
     "host:log/write",
     "host:vanilla-data/read",
     "host:worlds/read",

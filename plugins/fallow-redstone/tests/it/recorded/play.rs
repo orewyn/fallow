@@ -58,18 +58,13 @@ fn laid(case: &Case) -> impl Iterator<Item = (Pos, &str)> {
     })
 }
 
-/// Places the floor at once, and then one block in every other step, so that the hook of each
-/// runs before the next is there, as vanilla's does within the call that places it. The second
-/// value is the step of tick 0.
+/// Places every block in one step, in order. Orewyn runs the hooks of each before the next
+/// one is there. The second value is the step of tick 0.
 fn lay(case: &Case, mut scenario: Scenario) -> (Scenario, u64) {
-    let mut step = FLOOR;
     for ([x, y, z], state) in laid(case) {
-        if state != "minecraft:stone" {
-            step += 2;
-        }
-        scenario = scenario.console(step, &format!("setblock {x} {y} {z} {state}"));
+        scenario = scenario.console(FLOOR, &format!("setblock {x} {y} {z} {state}"));
     }
-    (scenario, step + 2)
+    (scenario, FLOOR)
 }
 
 fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario {
@@ -79,7 +74,8 @@ fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario 
     let state = || action["state"].as_str().unwrap();
     match action["do"].as_str().unwrap() {
         "set" | "place" => scenario.console(step, &setblock(case, at, state())),
-        "break" => scenario.console(step, &setblock(case, at, "minecraft:air")),
+        // As the recorder breaks it, which names the block that was there to its neighbours.
+        "break" => scenario.console(step, &setblock(case, at, "minecraft:air destroy")),
         "use" => scenario.at(step, PLAYER, Action::Use(x, y, z, Face::Up)),
         "enter" => (0..action["count"].as_u64().unwrap_or(1)).fold(scenario, |s, _| {
             s.console(
@@ -111,7 +107,7 @@ fn stand(case: &Case) -> String {
 }
 
 fn scenario(case: &Case) -> (Scenario, u64) {
-    let scenario = Scenario::new()
+    let mut scenario = Scenario::new()
         .plugin_under_test()
         .arena()
         .every_tick()
@@ -120,6 +116,11 @@ fn scenario(case: &Case) -> (Scenario, u64) {
         .player(PLAYER)
         .console(ENTER, "gamerule random_tick_speed 0")
         .console(ENTER, &stand(case));
+    // `kill` is no command of Orewyn. The plugin that has it replaces `setblock` too, which
+    // the other cases are laid with, so only a case that needs it loads it.
+    if case.list("actions").iter().any(|a| a["do"] == "leave") {
+        scenario = scenario.sibling("fallow-commands");
+    }
     let (mut scenario, start) = lay(case, scenario);
     scenario = case
         .list("actions")
