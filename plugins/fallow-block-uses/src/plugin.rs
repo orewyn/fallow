@@ -29,6 +29,37 @@ impl BlockUses {
             })
     }
 
+    #[orewyn::composted]
+    #[expect(clippy::unused_self, reason = "a handler is a method")]
+    fn composted(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        item: &str,
+    ) -> bool {
+        fallow_block_uses::feed_composter(ctx, level, at, item).unwrap_or_else(|e| {
+            ctx.warn(format!("could not feed a composter: {e}"));
+            false
+        })
+    }
+
+    #[orewyn::placed]
+    #[expect(clippy::unused_self, reason = "a handler is a method")]
+    fn placed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _old: BlockState) {
+        if let Err(e) = fallow_block_uses::composter_placed(ctx, level, at) {
+            ctx.warn(format!("could not fill a composter: {e}"));
+        }
+    }
+
+    #[orewyn::scheduled_tick]
+    #[expect(clippy::unused_self, reason = "a handler is a method")]
+    fn ripen(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        if let Err(e) = fallow_block_uses::ripen_composter(ctx, level, at) {
+            ctx.warn(format!("could not ripen a composter: {e}"));
+        }
+    }
+
     #[orewyn::on("orewyn:player/dig")]
     fn punch(&mut self, ctx: &mut Ctx, event: &PlayerDig) -> Decisions<PlayerDig> {
         if self.rules.dig(ctx, event) {
