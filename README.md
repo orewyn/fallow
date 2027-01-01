@@ -33,7 +33,7 @@ Each part has a README that lists what is missing. See [all parts](docs/design/p
 
 ## Get Fallow
 
-Download `fallow.wasm` from the newest [release](https://github.com/orewyn/fallow/releases), which comes out each week, and go to [Install](#install). Use the [Orewyn release](https://github.com/orewyn/orewyn/releases) of the same week.
+Download `fallow.wasm` from the newest [release](https://github.com/orewyn/fallow/releases), which comes out each week, and go to [Install](#install). The notes of each release name the [Orewyn release](https://github.com/orewyn/orewyn/releases) that it runs in.
 
 ## Build
 
