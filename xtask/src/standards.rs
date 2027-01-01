@@ -9,12 +9,14 @@ mod deps;
 mod file_length;
 mod lints;
 mod parts;
+mod permissions;
 mod sources;
 mod speed;
 mod test_layout;
 mod unused;
 
 pub(crate) use parts::write_manifest;
+pub(crate) use permissions::write as write_permissions;
 
 use std::fs;
 use std::path::Path;
@@ -29,7 +31,7 @@ pub(crate) fn check(root: &Path, members: &[Member]) -> Result<()> {
     eprintln!(
         "check: coding standards (lint inheritance, workspace dependencies, file length, function \
          complexity, copied code, unused code, test layout, ADR numbers, parts, \
-         speed of the build and of the test builds)"
+         permissions, speed of the build and of the test builds)"
     );
     let mut problems = Vec::new();
     let sources = sources::read(root)?;
@@ -58,6 +60,7 @@ pub(crate) fn check(root: &Path, members: &[Member]) -> Result<()> {
     complexity::check(&sources, &mut problems)?;
     adr::check(root, &mut problems)?;
     parts::check(root, members, &mut problems)?;
+    permissions::check(root, &sources, &mut problems)?;
     let dirs: Vec<&str> = members.iter().map(|m| m.dir.as_str()).collect();
     speed::check(root, &dirs, &mut problems)?;
     if !problems.is_empty() {

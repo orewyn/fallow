@@ -209,7 +209,8 @@
         { "title": "/forceload, /spectate and /waypoint", "status": "built" },
         { "title": "/execute", "status": "open" },
         { "title": "/title, /recipe, /dialog and /test", "status": "open" },
-        { "title": "Functions and command blocks", "status": "open" }
+        { "title": "Functions and command blocks", "status": "open" },
+        { "title": "A permission for each command, listed by name", "status": "built" }
       ]
     },
     {

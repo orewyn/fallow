@@ -65,6 +65,10 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
 | `fallow:commands/worldborder` | `/worldborder get\|add\|set\|center\|damage\|warning` |
 
+## Permissions
+
+Each command has a named permission, such as `fallow:command.weather.clear`, that a permission plugin allows or denies to single players. The [permissions page](../../docs/reference/permissions.md) lists them and the [guide](../../docs/guides/permissions.md) gives them. A new or renamed command goes through `cargo xtask permissions`; a name that is listed stays, with `permission = "…"` on the command if its words change.
+
 ## Run the plugin
 
 Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or `fallow.wasm` for every part. Turn one command off with:

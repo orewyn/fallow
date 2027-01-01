@@ -14,6 +14,7 @@ mod harm;
 mod item;
 mod loot;
 mod packs;
+mod permissions;
 mod place;
 mod random;
 mod ride;
