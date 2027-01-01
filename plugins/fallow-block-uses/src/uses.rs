@@ -7,7 +7,9 @@ use orewyn::blocks::{BlockUse, ItemCost, Level};
 use orewyn::prelude::*;
 
 use crate::tools::{lit_campfire, put_out};
-use crate::{ToolChange, carve, douse, jump, tool_change, use_cake, use_cauldron, use_pot};
+use crate::{
+    ToolChange, carve, douse, jump, tool_change, use_cake, use_cauldron, use_composter, use_pot,
+};
 
 const EGG: &str = "minecraft:dragon_egg";
 
@@ -30,7 +32,8 @@ enum Work {
 impl BlockUses {
     /// What a right click on the block at `at` does: a cauldron fills, empties or washes, a
     /// flower pot takes or gives a plant, a cake is eaten or gets a candle, shears carve a
-    /// pumpkin, a shovel puts out a campfire and a dragon egg jumps. Returns what it costs the hand, or `None` when it did not take the click. Give it the clicks on
+    /// pumpkin, a composter takes an item or gives its bone meal, a shovel puts out a campfire and a
+    /// dragon egg jumps. Returns what it costs the hand, or `None` when it did not take the click. Give it the clicks on
     /// the blocks that your manifest claims for `use`.
     ///
     /// # Errors
@@ -55,6 +58,9 @@ impl BlockUses {
             return Ok(Some(cost));
         }
         if let Some(cost) = carve(ctx, world, at, used, item)? {
+            return Ok(Some(cost));
+        }
+        if let Some(cost) = use_composter(ctx, level, at, item)? {
             return Ok(Some(cost));
         }
         // The off hand is asked only after a click that the main hand did not take.
