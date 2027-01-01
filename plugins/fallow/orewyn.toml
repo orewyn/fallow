@@ -134,6 +134,9 @@ read = ["host:player/profile", "host:player/position"]
 # A rung bell, which villagers hear, and one that a projectile rings.
 "minecraft:bell" = ["projectile-hit", "use"]
 
+[plugin.events."orewyn:player/interact-entity"]
+sets = ["cancel"]
+
 [plugin.events."orewyn:player/wake"]
 react = true
 

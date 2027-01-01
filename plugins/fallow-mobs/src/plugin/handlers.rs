@@ -38,6 +38,22 @@ impl Mobs {
         axolotls::killed(ctx, &mut self.axolotls, died.event);
     }
 
+    #[orewyn::on("orewyn:player/interact-entity")]
+    fn shearing(
+        &mut self,
+        ctx: &mut Ctx,
+        used: &PlayerInteractEntity,
+    ) -> Decisions<PlayerInteractEntity> {
+        match self.gear.used(ctx, used) {
+            Ok(true) => Decisions::new().cancel(),
+            Ok(false) => Decisions::new(),
+            Err(e) => {
+                ctx.warn(format!("could not shear a mob: {e}"));
+                Decisions::new()
+            }
+        }
+    }
+
     #[orewyn::react("orewyn:player/attack")]
     fn swung(&mut self, ctx: &mut Ctx, swing: &Reaction<PlayerAttack>) {
         self.sides.attacked(ctx, swing.event);
@@ -46,6 +62,7 @@ impl Mobs {
     #[orewyn::data_read]
     fn read(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
         self.handwork.read(ctx, reply);
+        self.gear.read(ctx, reply);
         self.foxes.read(reply);
         self.porters.read(reply);
         self.golems.read(reply);
@@ -63,6 +80,7 @@ impl Mobs {
         }
         ctx.every("foxes", 1)?;
         ctx.every("pufferfish", 1)?;
+        ctx.every("shearing", 1)?;
         ctx.every("strays", EVERY)?;
         Ok(())
     }
@@ -73,6 +91,7 @@ impl Mobs {
             "strays" => self.strays.try_one(ctx),
             "hives" => self.hives.tick(ctx),
             "foxes" => self.foxes.tick(ctx),
+            "shearing" => self.gear.tick(ctx),
             _ => self.puffs.play(ctx),
         };
         if let Err(e) = done {
