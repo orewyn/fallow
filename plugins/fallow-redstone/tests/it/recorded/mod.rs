@@ -64,10 +64,6 @@ const DIFFERS: &[(&str, &str)] = &[
         "updates run after a set returns (orewyn#3572)",
     ),
     (
-        "rail_junction",
-        "setblock names the new block (orewyn#3571)",
-    ),
-    (
         "rs_latch",
         "one torch turns off that should stay lit (fallow#630)",
     ),

@@ -74,7 +74,8 @@ fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario 
     let state = || action["state"].as_str().unwrap();
     match action["do"].as_str().unwrap() {
         "set" | "place" => scenario.console(step, &setblock(case, at, state())),
-        "break" => scenario.console(step, &setblock(case, at, "minecraft:air")),
+        // As the recorder breaks it, which names the block that was there to its neighbours.
+        "break" => scenario.console(step, &setblock(case, at, "minecraft:air destroy")),
         "use" => scenario.at(step, PLAYER, Action::Use(x, y, z, Face::Up)),
         "enter" => (0..action["count"].as_u64().unwrap_or(1)).fold(scenario, |s, _| {
             s.console(
