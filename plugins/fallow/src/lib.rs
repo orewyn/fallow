@@ -54,6 +54,8 @@ orewyn::export!(
     advancements::Advancements,
     block_uses::BlockUses,
     commands::AdvancementCommand,
+    commands::HelpCommand,
+    commands::TransferCommand,
     commands::BossBarCommand,
     commands::AttributeCommand,
     commands::ClearCommand,

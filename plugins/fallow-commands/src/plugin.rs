@@ -46,6 +46,8 @@ mod ride;
 mod rotate;
 #[path = "plugin/scoreboard.rs"]
 mod scoreboard;
+#[path = "plugin/server.rs"]
+mod server;
 #[path = "plugin/spawn.rs"]
 mod spawn;
 #[path = "plugin/spectate.rs"]
@@ -208,6 +210,7 @@ pub(crate) use random::RandomCommand;
 pub(crate) use ride::RideCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use scoreboard::ScoreboardCommand;
+pub(crate) use server::{HelpCommand, TransferCommand};
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use spectate::SpectateCommand;
 pub(crate) use spread::SpreadPlayersCommand;

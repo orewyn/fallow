@@ -34,6 +34,7 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.gamemode` | 2 | `/gamemode` |
 | `fallow:command.gamerule` | 2 | `/gamerule` |
 | `fallow:command.give` | 2 | `/give` |
+| `fallow:command.help` | everyone | `/help` |
 | `fallow:command.item` | 2 | `/item` |
 | `fallow:command.item.modify.block` | 2 | `/item modify block` |
 | `fallow:command.item.modify.entity` | 2 | `/item modify entity` |
@@ -98,6 +99,7 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.time.add` | 2 | `/time add` |
 | `fallow:command.time.query` | 2 | `/time query` |
 | `fallow:command.time.set` | 2 | `/time set` |
+| `fallow:command.transfer` | 3 | `/transfer` |
 | `fallow:command.trigger` | everyone | `/trigger` |
 | `fallow:command.waypoint.list` | 2 | `/waypoint list` |
 | `fallow:command.waypoint.modify` | 2 | `/waypoint modify` |

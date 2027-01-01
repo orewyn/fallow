@@ -72,6 +72,8 @@ orewyn::export!(
     plugin::WaypointCommand,
     plugin::WeatherCommand,
     plugin::WorldBorderCommand,
+    plugin::HelpCommand,
+    plugin::TransferCommand,
 );
 
 mod advancement;
@@ -92,6 +94,7 @@ mod gamemode;
 mod gamerule;
 mod give;
 mod harm;
+mod help;
 mod item;
 mod kept;
 mod living;
@@ -116,6 +119,7 @@ mod team;
 mod teleport;
 mod tick;
 mod time;
+mod transfer;
 mod waypoint;
 mod weather;
 mod worldborder;
@@ -141,6 +145,7 @@ pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
 pub use harm::{DamageFrom, damage, kill};
+pub use help::help_lines;
 pub use item::{ItemChange, ItemJob, ItemPlace, ItemRequest, ItemSlots, ItemSpread};
 pub use kept::kept_world;
 pub use locate::{Search, Sought};
@@ -163,6 +168,7 @@ pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 pub use teleport::{Destination, teleport};
 pub use tick::{ask_tick, freeze_ticks, set_tick_rate, step_game, stop_step};
 pub use time::{add_time, ask_seed, ask_time, set_time, time_of};
+pub use transfer::{TRANSFER_PORT, transfer_players};
 pub use waypoint::{WaypointChange, change_waypoint, list_waypoints};
 pub use weather::set_weather;
 pub use worldborder::{BorderChange, ask_world_border, change_world_border};
