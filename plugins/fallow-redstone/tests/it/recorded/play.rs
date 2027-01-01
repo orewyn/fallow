@@ -84,11 +84,7 @@ fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario 
         }),
         "leave" => scenario.console(
             step,
-            // ponytail: Orewyn's `kill` leaves an armour stand, so they go out of reach instead.
-            // Upgrade path: `kill`, once it takes them.
-            &format!(
-                "tp @e[type=minecraft:armor_stand,x={x},y={y},z={z},distance=..1.5] {x} 200 {z}"
-            ),
+            &format!("kill @e[type=minecraft:armor_stand,x={x},y={y},z={z},distance=..1.5]"),
         ),
         other => panic!("unplayable action {other}"),
     }
@@ -110,7 +106,7 @@ fn stand(case: &Case) -> String {
 }
 
 fn scenario(case: &Case) -> (Scenario, u64) {
-    let scenario = Scenario::new()
+    let mut scenario = Scenario::new()
         .plugin_under_test()
         .arena()
         .every_tick()
@@ -119,6 +115,11 @@ fn scenario(case: &Case) -> (Scenario, u64) {
         .player(PLAYER)
         .console(ENTER, "gamerule random_tick_speed 0")
         .console(ENTER, &stand(case));
+    // `kill` is no command of Orewyn. The plugin that has it replaces `setblock` too, which
+    // the other cases are laid with, so only a case that needs it loads it.
+    if case.list("actions").iter().any(|a| a["do"] == "leave") {
+        scenario = scenario.sibling("fallow-commands");
+    }
     let (mut scenario, start) = lay(case, scenario);
     scenario = case
         .list("actions")
