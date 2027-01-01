@@ -8,6 +8,7 @@ use orewyn::blocks::Level;
 use orewyn::chunks::behaviour::{BlockLevel, BlockView, Flags, LiveBlocks, Pos, Side};
 use orewyn::prelude::*;
 
+mod inside;
 mod level;
 
 use crate::claims::claimed;
@@ -34,7 +35,7 @@ impl<'a, 'l> Ground<'a, 'l> {
         engine: &'a Engine,
         memory: &'a mut Memory,
     ) -> Self {
-        let time = ctx.world_time(level.world()).unwrap_or(0);
+        let time = ctx.game_time(level.world()).unwrap_or(0);
         Self {
             ctx,
             level: RefCell::new(level),
@@ -88,6 +89,22 @@ impl<'a, 'l> Ground<'a, 'l> {
         } else if next != state {
             self.set(pos, next, Flags::SHAPES);
         }
+    }
+
+    /// The block at `pos` is told that the block of `source` changed.
+    pub(crate) fn told(&mut self, pos: Pos, source: u32) {
+        let live = &self.engine.live;
+        let block = live.block_of(source);
+        live.neighbour_changed(self, pos, block);
+    }
+
+    /// The block of `old` is gone from `pos`.
+    pub(crate) fn gone(&mut self, pos: Pos, old: u32) {
+        self.memory.comparators.remove(&pos);
+        let live = &self.engine.live;
+        live.removed(self, pos, old, false);
+        // Dust one step up or down that pointed at dust here looks again.
+        live.indirect_shapes(self, pos, old);
     }
 
     /// The hooks of a block that was set in place of `old`. Only a block that a player placed

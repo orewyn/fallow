@@ -9,6 +9,15 @@ use orewyn::prelude::*;
 
 use super::{DEPTH, Ground};
 
+/// The flags as vanilla writes them.
+fn bits(flags: Flags) -> u32 {
+    [1, 2, 16, 64, 512]
+        .into_iter()
+        .filter(|&bit| flags.has(Flags::new(bit)))
+        .map(u32::from)
+        .sum()
+}
+
 impl BlockView for Ground<'_, '_> {
     fn state(&self, pos: Pos) -> Option<u32> {
         self.level.borrow_mut().get(pos.into()).map(|s| s.0)
@@ -16,10 +25,8 @@ impl BlockView for Ground<'_, '_> {
 }
 
 impl BlockLevel for Ground<'_, '_> {
-    fn set(&mut self, pos: Pos, state: u32, _flags: Flags) {
-        // The SDK always sets with the neighbours and the clients told.
-        let done = self.level.get_mut().set(pos.into(), BlockState(state));
-        self.report(done);
+    fn set(&mut self, pos: Pos, state: u32, flags: Flags) {
+        self.in_order(|level| level.set_flagged(pos.into(), BlockState(state), bits(flags)));
     }
 
     fn update_neighbours(&mut self, pos: Pos, block: u32, except: Option<Side>) {
@@ -67,8 +74,7 @@ impl BlockLevel for Ground<'_, '_> {
     }
 
     fn destroy(&mut self, pos: Pos) {
-        let done = self.level.get_mut().destroy(pos.into());
-        self.report(done);
+        self.in_order(|level| level.destroy(pos.into()));
     }
 
     fn play(&mut self, pos: Pos, effect: Effect) {
