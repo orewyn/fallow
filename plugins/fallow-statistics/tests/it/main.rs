@@ -95,6 +95,8 @@ fn moves_and_blocks_count_as_orewyn_counts_them() {
 fn swim_climb_pour_and_sleep() -> Scenario {
     Scenario::new()
         .arena()
+        // Orewyn fills no cauldron of its own.
+        .sibling("fallow-block-uses")
         .player("alice")
         .console(11, "fill 3 64 -1 6 66 1 minecraft:water")
         .console(11, "fill 0 64 5 0 65 5 minecraft:stone")

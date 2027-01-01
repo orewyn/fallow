@@ -11,7 +11,7 @@ publish.workspace = true
 [dependencies]
 # A world of the SDK, so that the crate compiles when it is checked on its own. `plugin` is the
 # one that any world of a plugin that links this crate replaces.
-orewyn = { workspace = true, features = ["plugin", "test"] }
+orewyn = { workspace = true, features = ["plugin", "world-plugin", "block-plugin", "report", "test"] }
 serde_json.workspace = true
 
 [lints]

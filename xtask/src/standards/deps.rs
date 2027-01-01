@@ -3,6 +3,8 @@
 //! the others and can compile a dependency twice. Path dependencies between
 //! members may be written directly.
 
+use std::collections::BTreeSet;
+
 use toml::{Table, Value};
 
 const SECTIONS: [&str; 3] = ["dependencies", "dev-dependencies", "build-dependencies"];
@@ -33,6 +35,41 @@ pub(super) fn all(manifest: &Table) -> impl Iterator<Item = (&String, &Value)> {
         .flat_map(Table::iter)
 }
 
+/// The crate under which every member takes `orewyn-sdk`.
+const SDK: &str = "orewyn";
+
+/// One problem for each test build of the SDK that lacks a feature which a member
+/// asks of it. Cargo compiles the instance of the test harness again for each set
+/// of features, so a narrow set makes the tests of that package build it anew.
+pub(super) fn test_features(manifests: &[(String, Table)]) -> Vec<String> {
+    let asked: BTreeSet<&str> = manifests
+        .iter()
+        .flat_map(|(_, manifest)| all(manifest))
+        .filter(|(name, _)| name.as_str() == SDK)
+        .flat_map(|(_, spec)| features(spec))
+        .collect();
+    manifests
+        .iter()
+        .filter_map(|(member, manifest)| {
+            let of_tests = manifest.get("dev-dependencies")?.get(SDK)?;
+            let has: BTreeSet<&str> = features(of_tests).collect();
+            (has.contains("test") && !asked.is_subset(&has)).then(|| {
+                let all: Vec<String> = asked.iter().map(|f| format!("\"{f}\"")).collect();
+                format!(
+                    "{member}: one feature set of {SDK} for every test build: in \
+                     [dev-dependencies] write features = [{}]",
+                    all.join(", ")
+                )
+            })
+        })
+        .collect()
+}
+
+fn features(spec: &Value) -> impl Iterator<Item = &str> {
+    let listed = spec.get("features").and_then(Value::as_array);
+    listed.into_iter().flatten().filter_map(Value::as_str)
+}
+
 fn is_shared(spec: &Value) -> bool {
     spec.get("workspace").and_then(Value::as_bool) == Some(true) || spec.get("path").is_some()
 }
@@ -51,6 +88,24 @@ mod tests {
             found("[dependencies]\nserde.workspace = true\nb = { path = \"../b\" }"),
             0
         );
+    }
+
+    #[test]
+    fn a_test_build_asks_for_every_feature_that_a_member_asks_for() {
+        let member = |name: &str, of_tests: &str| {
+            let manifest = format!(
+                "[dependencies]\norewyn = {{ features = [\"{name}-plugin\"] }}\n\
+                 [dev-dependencies]\norewyn = {{ features = [{of_tests}] }}"
+            );
+            (name.to_owned(), toml::from_str(&manifest).unwrap())
+        };
+        let every = "\"block-plugin\", \"world-plugin\", \"test\"";
+        let full = [member("block", every), member("world", every)];
+        assert!(test_features(&full).is_empty());
+        let narrow = [member("block", every), member("world", "\"test\"")];
+        let found = test_features(&narrow);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].starts_with("world:"), "{found:?}");
     }
 
     #[test]
