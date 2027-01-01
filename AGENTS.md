@@ -25,6 +25,7 @@ Design: [docs/design/](docs/design/): [the boundary with Orewyn](docs/design/bou
 | Merge a pull request | `cargo xtask merge <number>`. Run it right after you open every pull request that is ready, without waiting for CI: it merges, or turns on merge when ready |
 | Check the workflows | `gh actions-lock --verify`, `actionlint` and `zizmor --persona pedantic .github` ([guide](docs/guides/github-actions.md#change-a-workflow)) |
 | Write the manifest of `fallow` (after a change to a part's `orewyn.toml`; a merge conflict in it: keep either side and run this) | `cargo xtask manifest` |
+| Write the permissions page (after a change to a command or a named permission; a new name also goes into `xtask/permissions.txt`) | `cargo xtask permissions` |
 | Build | `cargo build --workspace` |
 | Build the plugins | `cargo orewyn build` (in the root: every package, in `target/orewyn/`; `fallow.wasm` holds every plugin) |
 | Start built packages in a released Orewyn, as the release does (by hand) | `.github/scripts/smoke.sh <Orewyn release folder> target/orewyn <Orewyn checkout>/data/vanilla` ([guide](docs/guides/github-actions.md#releases)) |
