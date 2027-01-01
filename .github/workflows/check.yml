@@ -37,7 +37,12 @@ env:
   # Without debug info the build fits the disk of a runner. A panic still names
   # its file and line.
   CARGO_PROFILE_DEV_DEBUG: "0"
-  # What the two fast jobs take from main's build, the incremental data included.
+  # Every job that starts from main's build downloads all of it. The compiler's
+  # incremental state and the names in the test programs are most of what a
+  # build from nothing can do without (ADR-0701).
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_STRIP: symbols
+  # What the two fast jobs take from main's build.
   BUILT_PATHS: |
     ~/.cargo/registry/cache
     ~/.cargo/registry/index
@@ -178,8 +183,6 @@ jobs:
           printf '%s\n' "$TITLE" > "$RUNNER_TEMP/title"
           git reset --quiet --soft HEAD^1
           cargo xtask commit-msg "$RUNNER_TEMP/title"
-      - run: .github/scripts/trim-built.sh
-        if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
       - name: Keep the build for the pull requests
         if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6.1.0
@@ -259,8 +262,6 @@ jobs:
           retention-days: 1
           compression-level: 0
           if-no-files-found: error
-      - run: .github/scripts/trim-built.sh
-        if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
       - name: Keep the build for the pull requests
         if: ${{ success() && github.ref == 'refs/heads/main' && steps.built.outputs.cache-primary-key != '' && steps.built.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6.1.0
