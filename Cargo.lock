@@ -1145,6 +1145,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-storm-log"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-story"
 version = "0.0.1"
 dependencies = [
