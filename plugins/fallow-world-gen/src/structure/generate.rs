@@ -23,6 +23,7 @@ use super::world::Start;
 use crate::data::DataError;
 use crate::features::jigsaw::JigsawStructurePiece;
 use crate::random::{LegacyRandom, RandomSource};
+use crate::structure::biome_tag;
 use crate::sync::OnceLock;
 use crate::terrain::Cell;
 
@@ -193,7 +194,7 @@ fn monument(ctx: &Context<'_>, (cx, cz): (i32, i32)) -> Result<Option<Pos>, Data
         return Ok(None);
     }
     let tag = full_id("required_ocean_monument_surrounding");
-    let surrounding = ctx.library.biome_tag(&tag)?;
+    let surrounding = biome_tag(ctx.biome_tags, &tag)?;
     let (x, z) = (cx * 16 + 9, cz * 16 + 9);
     let quarts = |v: i32| ((v - 29) >> 2)..=((v + 29) >> 2);
     let mut probe = ctx.terrain.biome_probe();

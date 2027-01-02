@@ -2,7 +2,7 @@
 //! place of `vanilla:trading`, which the instance turns off. It holds no rule: those are in
 //! the library.
 
-use fallow_mobs::{Merchant, copies, draw};
+use fallow_mobs::{Merchant, Offer, copies, draw};
 use fallow_nearby::{feet, hear};
 use orewyn::Uuid;
 use orewyn::data::EntityName;
@@ -79,16 +79,11 @@ fn show(ctx: &mut Ctx, used: &Used, merchant: &Merchant) -> Result<bool, Error> 
     Ok(true)
 }
 
-/// Grants vanilla's two advancements of trading.
-fn advance(ctx: &mut Ctx, player: PlayerHandle) {
-    // `ponytail:` an advancement of a data pack with a `villager_trade` trigger is not
-    // given. Upgrade path: Orewyn#2408.
-    let high = feet(ctx, player).is_some_and(|p| p.y >= 319.0);
-    // Advancements are off with their part, which is no fault of the trade.
-    let _ = ctx.grant_criterion(player, "minecraft:adventure/trade", "traded");
-    if high {
-        let id = "minecraft:adventure/trade_at_world_height";
-        let _ = ctx.grant_criterion(player, id, "trade_at_world_height");
+/// Tells advancements of each trade, so vanilla's and those of data packs see them.
+fn advance(ctx: &mut Ctx, player: PlayerHandle, villager: Uuid, sold: &Item, times: u16) {
+    for _ in 0..times {
+        // Advancements are off with their part, which is no fault of the trade.
+        let _ = ctx.raise_villager_trade(player, villager, sold);
     }
 }
 
@@ -146,7 +141,10 @@ impl Villager {
             "minecraft:traded_with_villager",
             event.times,
         );
-        advance(ctx, event.player);
+        let offer = merchant.offers.iter().flatten().nth(event.offer.into());
+        if let Some(sold) = offer.and_then(Offer::sold) {
+            advance(ctx, event.player, used.uuid, &sold, event.times);
+        }
         villager_sound(ctx, used, "entity.villager.yes")
     }
 }

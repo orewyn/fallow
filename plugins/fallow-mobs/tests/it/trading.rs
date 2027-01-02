@@ -102,6 +102,54 @@ fn the_last_villager_spawn_egg_opens_no_screen() {
     takes_without_a_screen("minecraft:villager_spawn_egg");
 }
 
+/// A farmer that sells one emerald for 4 wheat.
+const EMERALD: &str = "Offers:{Recipes:[{buy:{id:\"minecraft:wheat\",count:4},\
+                       sell:{id:\"minecraft:emerald\",count:1}}]}";
+
+/// An advancement of a data pack for a trade that gives `item`.
+fn bought(item: &str) -> String {
+    format!(
+        "{{\"display\":{{\"icon\":{{\"id\":\"{item}\"}},\"title\":\"bought_{item}\",\
+         \"description\":\"\"}},\"criteria\":{{\"bought\":{{\"trigger\":\
+         \"minecraft:villager_trade\",\"conditions\":{{\"item\":{{\"items\":\"{item}\"}}}}}}}}}}"
+    )
+}
+
+#[test]
+fn a_trade_gets_the_advancement_of_a_data_pack_for_the_traded_item() {
+    let trade = beside(&format!("{FARMER},{EMERALD}"))
+        .data_pack(
+            "data/test/advancement/emerald.json",
+            bought("minecraft:emerald"),
+        )
+        .data_pack(
+            "data/test/advancement/bread.json",
+            bought("minecraft:bread"),
+        );
+    pay(trade, 16).steps(40).assert(|view| {
+        let said = view.messages("alice");
+        let told = |title: &str| said.iter().any(|line| line.contains(title));
+        assert!(told("bought_minecraft:emerald"), "{said:?}");
+        assert!(!told("bought_minecraft:bread"), "{said:?}");
+    });
+}
+
+#[test]
+fn a_trade_at_world_height_gets_vanillas_two_advancements() {
+    let trade = beside(&format!("{FARMER},{EMERALD},NoGravity:1b"))
+        // Orewyn has no advancements of its own.
+        .sibling("fallow-advancements")
+        .console(3, "tp alice 0.5 320 0.5")
+        .console(4, "tp @e[type=minecraft:villager] 1.5 320 0.5")
+        .at(12, "alice", Action::UseEntity("villager".into()));
+    pay(trade, 18).steps(80).assert(|view| {
+        let said = view.messages("alice");
+        for name in ["adventure.trade.title", "adventure.trade_at_world_height"] {
+            assert!(said.iter().any(|line| line.contains(name)), "{said:?}");
+        }
+    });
+}
+
 #[test]
 fn a_villager_offers_the_trades_of_a_data_pack() {
     // No vanilla farmer takes 4 wheat, so only the offer of the pack can be paid.

@@ -7,8 +7,10 @@
 
 mod book;
 mod merchant;
+mod offer;
 #[cfg(test)]
 mod tests;
 
 pub use book::{copies, draw};
-pub use merchant::{Merchant, Offer, Taken};
+pub use merchant::{Merchant, Taken};
+pub use offer::Offer;
