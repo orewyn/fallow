@@ -132,7 +132,7 @@ fn an_iron_golem_is_found_lying_flat() {
     let scenario = place(fill(holding("carved_pumpkin"), &flat), [2, 63, 0]).at(
         1,
         "alice",
-        Action::MoveTo(0.5, 65.0, 3.5),
+        Action::MoveTo(0.5, 64.0, 3.5),
     );
     told(scenario, "if entity @e[type=iron_golem]", "built")
         .steps(55)
