@@ -47,6 +47,7 @@
         { "title": "Hunting mobs see as in vanilla", "status": "built" },
         { "title": "Slimes and magma cubes", "status": "built" },
         { "title": "Villagers trade", "status": "built" },
+        { "title": "Villager offers from data packs", "status": "built" },
         { "title": "Data pack advancements see villager trades", "status": "built" },
         { "title": "Skeleton traps", "status": "built" },
         { "title": "Snow, iron and copper golems built of blocks", "status": "built" },

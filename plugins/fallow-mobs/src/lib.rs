@@ -110,6 +110,6 @@ pub use rules::{BREEDING, GRAZING, SHEARED, brushing, laying, shearing};
 pub use shear_gear::Gear;
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
-pub use trade::{Merchant, Offer, Taken, draw};
+pub use trade::{Merchant, Offer, Taken, copies, draw};
 pub use traps::{TRAP_EVERY, Traps};
 pub use village::Village;

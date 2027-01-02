@@ -2,13 +2,12 @@
 //! place of `vanilla:trading`, which the instance turns off. It holds no rule: those are in
 //! the library.
 
-use fallow_mobs::{Merchant, Offer, draw};
+use fallow_mobs::{Merchant, Offer, copies, draw};
 use fallow_nearby::{feet, hear};
 use orewyn::Uuid;
 use orewyn::data::EntityName;
 use orewyn::nbt_data::{DataTarget, Tag};
 use orewyn::prelude::*;
-use orewyn::vanilla_data;
 
 /// The uses that a villager takes the held item of.
 #[path = "villager/held.rs"]
@@ -67,7 +66,7 @@ fn learn(ctx: &mut Ctx, used: &Used, merchant: &mut Merchant, level: u32) -> Res
     // The low half of the UUID tells the villagers apart.
     #[expect(clippy::cast_possible_truncation, reason = "a seed")]
     let mut random = ctx.random(used.uuid.0 as u64 ^ SALT ^ u64::from(level));
-    let drawn = draw(merchant, level, vanilla_data::read, &mut random)?;
+    let drawn = draw(merchant, level, copies, &mut random)?;
     merchant.offers.get_or_insert_default().extend(drawn);
     Ok(())
 }

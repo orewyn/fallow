@@ -1,9 +1,12 @@
-//! The offers that the data of the game gives a villager: `trade_set`, `villager_trade` and
-//! their tags.
+//! The offers that the data of the game and of the data packs gives a villager:
+//! `trade_set`, `villager_trade` and their tags.
 //!
 //! `ponytail:` a trade that runs a loot function, such as an enchanted book, dyed leather or a
 //! map, is left out, so a level may draw fewer offers than vanilla's, as in Orewyn. Upgrade
 //! path: run the function with `host:loot`.
+//!
+//! `ponytail:` a plugin does not see the filter of a data pack, so a file of the vanilla data
+//! that a filter hides still counts. Upgrade path: Orewyn tells which names a filter hides.
 
 use alloc::format;
 
@@ -11,57 +14,85 @@ use fallow_nbt::from_json;
 use fallow_tags::Tags;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
+use orewyn::{data_packs, vanilla_data};
 use serde_json::Value;
 
 use super::{Merchant, Offer};
 
-const DATA: &str = "data/minecraft";
-
 /// The path of the file of `name`, such as `minecraft:farmer/level_1`, in `folder`.
 fn path(folder: &str, name: &str) -> String {
-    let name = name
-        .trim_start_matches('#')
-        .trim_start_matches("minecraft:");
-    format!("{DATA}/{folder}/{name}.json")
+    let name = name.trim_start_matches('#');
+    let (namespace, name) = name.split_once(':').unwrap_or(("minecraft", name));
+    format!("data/{namespace}/{folder}/{name}.json")
 }
 
 fn parse(path: &str, bytes: &[u8]) -> Result<Value, Error> {
     serde_json::from_slice(bytes).map_err(|e| Error::new(format!("{path}: {e}")))
 }
 
+/// Every file at `path`, from the lowest: that of the vanilla data, then that of each data
+/// pack that gives it. The last one wins, and the files of a tag add up. Needs the
+/// permissions `host:vanilla-data/read` and `host:data-packs/read`.
+///
+/// # Errors
+///
+/// When a file of a data pack cannot be read.
+pub fn copies(path: &str) -> Result<Vec<Vec<u8>>, Error> {
+    let mut copies: Vec<Vec<u8>> = vanilla_data::read(path).ok().into_iter().collect();
+    for copy in 0..data_packs::count(path)? {
+        copies.push(data_packs::read_copy(path, copy)?);
+    }
+    Ok(copies)
+}
+
+/// The tags of trades that `named` names, and those that they name.
+fn tags(
+    named: &[&str],
+    read: &impl Fn(&str) -> Result<Vec<Vec<u8>>, Error>,
+) -> Result<Tags, Error> {
+    let mut tags = Tags::default();
+    while let Some(tag) = tags.missing(named.iter().copied()).map(String::from) {
+        let file = path("tags/villager_trade", &tag);
+        let copies = read(&file)?;
+        if copies.is_empty() {
+            return Err(Error::new(format!("{tag}: no file {file}")));
+        }
+        for copy in copies {
+            tags.layer(&tag, &copy)
+                .map_err(|e| Error::new(format!("{tag}: {e}")))?;
+        }
+    }
+    Ok(tags)
+}
+
 /// The offers that a villager of this job and type draws for `level`: as many as its set
-/// says, none twice. `read` reads a file of the vanilla data, as
-/// [`orewyn::vanilla_data::read`] does.
+/// says, none twice. `read` gives every file at a path, the one that wins last, as
+/// [`copies`] does.
 ///
 /// # Errors
 ///
 /// When the set of the job and level, one of its tags or one of its trades does not parse,
-/// or a tag does not read. A job and level with no set draws nothing.
+/// or does not read. A job and level with no set draws nothing.
 pub fn draw(
     merchant: &Merchant,
     level: u32,
-    read: impl Fn(&str) -> Result<Vec<u8>, Error>,
+    read: impl Fn(&str) -> Result<Vec<Vec<u8>>, Error>,
     random: &mut Random,
 ) -> Result<Vec<Offer>, Error> {
     let set = format!("{}/level_{level}", merchant.job());
     let set = path("trade_set", &set);
-    // A job of a pack or a mod has no set in the vanilla data, so it draws nothing.
-    let Ok(bytes) = read(&set) else {
+    // A job of a mod may have no set, so it draws nothing.
+    let Some(bytes) = read(&set)?.pop() else {
         return Ok(Vec::new());
     };
     let set = parse(&set, &bytes)?;
     let amount = set.get("amount").and_then(Value::as_u64).unwrap_or(0);
-    let mut tags = Tags::default();
     let named: Vec<&str> = match set.get("trades") {
         Some(Value::String(one)) => [one.as_str()].into(),
         Some(Value::Array(all)) => all.iter().filter_map(Value::as_str).collect(),
         _ => Vec::new(),
     };
-    while let Some(tag) = tags.missing(named.iter().copied()).map(String::from) {
-        let file = read(&path("tags/villager_trade", &tag))?;
-        tags.add(&tag, &file)
-            .map_err(|e| Error::new(format!("{tag}: {e}")))?;
-    }
+    let tags = tags(&named, &read)?;
     let mut left: Vec<Offer> = Vec::new();
     for name in named.iter().copied() {
         let members = if name.starts_with('#') {
@@ -72,7 +103,7 @@ pub fn draw(
         for trade in members {
             // A tag of a pack can name a trade that there is not.
             let file = path("villager_trade", trade);
-            if let Ok(bytes) = read(&file) {
+            if let Some(bytes) = read(&file)?.pop() {
                 left.extend(offer(&parse(&file, &bytes)?, &merchant.villager_type));
             }
         }
