@@ -75,8 +75,8 @@ Orewyn keeps the eating itself, the effects of potions, and what each action cos
 - No call for exhaustion: the plugin keeps it and the heal timer in memory, so a rejoin or a reload starts them at zero. After a reload a player is known again from its next event.
 - No call that heals by an amount: the plugin sets health, which overwrites damage of the same tick.
 - Exertion arrives in the tick after the act, so food falls one tick later than in vanilla.
-- A chorus fruit makes no portal particles around the player and no vibration, and the SDK has no call for either.
+- A chorus fruit makes no portal particles around the player and no vibration, and the SDK has no call for either ([Orewyn#4096](https://github.com/orewyn/orewyn/issues/4096)).
 - Every block that stops movement counts as a whole block when a chorus fruit looks for room, and a carpet or snow layer as none.
 - A chorus fruit takes the height limits of vanilla's three dimensions; another dimension type gets the Overworld's.
-- Orewyn does not check the cooldown of a claimed item, so only the client holds a chorus fruit back for the second.
+- Orewyn does not check the cooldown of a claimed item, so only the client holds a chorus fruit back for the second ([Orewyn#4095](https://github.com/orewyn/orewyn/issues/4095)).
 - Of `eating.json`, only the cases whose outcome no effect changes are run. `healing.json` and `movement.json` pass whole on every difficulty.
