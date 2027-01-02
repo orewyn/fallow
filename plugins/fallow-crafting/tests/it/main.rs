@@ -4,6 +4,7 @@ mod data;
 mod enchanting;
 mod grid;
 mod grind;
+mod hunt;
 mod loom;
 mod manifest;
 mod packs;

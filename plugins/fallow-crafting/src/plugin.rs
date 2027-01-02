@@ -9,6 +9,8 @@ use orewyn::blocks::{
 };
 use orewyn::prelude::*;
 
+#[path = "plugin/hunt.rs"]
+mod hunt;
 #[path = "plugin/load.rs"]
 mod load;
 
@@ -185,12 +187,15 @@ impl Crafting {
     #[allow(clippy::unused_self, reason = "the SDK calls a handler on the plugin")]
     fn conduit(
         &mut self,
-        _: &mut Ctx,
-        _: &mut Level<'_>,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
         at: BlockPos,
         frame: u8,
         near: &[Nearby],
     ) -> Vec<Gift> {
+        if let Err(why) = hunt::hunt(ctx, level, at, frame) {
+            ctx.warn(why.message());
+        }
         fallow_crafting::conduit_gifts(at, frame, near)
     }
 }

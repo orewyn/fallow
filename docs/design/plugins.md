@@ -13,7 +13,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight, burning bodies melting powder snow | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, lightning cleaning, golem statues | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
-| `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits | |
+| `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits and their attack | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
@@ -63,7 +63,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-commands`](../../plugins/fallow-commands) takes a vanilla command name with one plugin for each command; Orewyn's command answers again when that plugin is off. It has `/attribute`, `/advancement`, `/bossbar`, `/clear`, `/clone`, `/damage`, `/data`, `/defaultgamemode`, `/dialog`, `/difficulty`, `/effect`, `/enchant`, `/execute`, `/experience` (also `/xp`), `/fill`, `/fillbiome`, `/forceload`, `/function`, `/gamemode`, `/gamerule`, `/give`, `/item`, `/kill`, `/locate`, `/loot`, `/me`, `/msg`, `/place`, `/playsound`, `/random`, `/recipe`, `/return`, `/ride`, `/rotate`, `/say`, `/scoreboard`, `/seed`, `/setblock`, `/time`, `/setworldspawn`, `/spawnpoint`, `/spectate`, `/spreadplayers`, `/stopsound`, `/summon`, `/swing`, `/tag`, `/team`, `/teammsg` (also `/tm`), `/teleport`, `/tellraw`, `/test`, `/tick`, `/title`, `/trigger`, `/waypoint`, `/weather` and `/worldborder` so far. `/place template` also places what a structure block saved; [`examples/structure-block`](../../examples/structure-block) puts one down.
 
-[`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which Orewyn reads and matches. Other plugins link its rules as a library ([README](../../plugins/fallow-crafting/README.md#use-the-library)).
+[`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits, which attack hostile mobs. It turns on vanilla's grid and stonecutter recipes, which Orewyn reads and matches. Other plugins link its rules as a library ([README](../../plugins/fallow-crafting/README.md#use-the-library)).
 
 [`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which Orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
 

@@ -35,6 +35,7 @@ mod beacons;
 mod brewing;
 mod cartography;
 mod components;
+mod conduit;
 mod enchanting;
 mod loom;
 mod report;
@@ -46,6 +47,7 @@ pub use beacons::{
 };
 pub use brewing::Brewing;
 pub use cartography::chart;
+pub use conduit::{CONDUIT_HUNT_FRAME, conduit_finds, conduit_hunts, conduit_keeps, conduit_wets};
 pub use enchanting::{Enchanting, Registry};
 pub use loom::weave;
 pub use serde_json::Error;

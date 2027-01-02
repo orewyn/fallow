@@ -26,7 +26,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Block uses](plugins/fallow-block-uses) | Flower pots, cakes, pumpkins and the dragon egg |
 | [Advancements](plugins/fallow-advancements) | The vanilla advancements and their rewards |
 | [Recipe book](plugins/fallow-recipe-book) | Recipes that unlock as a player finds and crafts things |
-| [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces, campfires, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits |
+| [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces, campfires, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits, which attack hostile mobs |
 | [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule`, `/weather` and `/team` |
 
 Each part has a README that lists what is missing. See [all parts](docs/design/plugins.md).
