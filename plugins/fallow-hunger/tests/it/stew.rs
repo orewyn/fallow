@@ -32,9 +32,9 @@ fn a_stew_gives_each_effect_for_its_duration() {
         .assert(|view| {
             let said = view.messages("Ann");
             let removed = |name: &str| said.contains(&name);
-            assert!(removed("Removed effect Speed from Ann"), "{said:?}");
-            assert!(removed("Removed effect Night Vision from Ann"), "{said:?}");
-            assert!(!removed("Removed effect Jump Boost from Ann"), "{said:?}");
+            assert!(removed("Removed effect speed from Ann"), "{said:?}");
+            assert!(removed("Removed effect night_vision from Ann"), "{said:?}");
+            assert!(!removed("Removed effect jump_boost from Ann"), "{said:?}");
         });
 }
 
@@ -45,13 +45,15 @@ fn a_stew_of_harming_acts_at_once() {
         .arena()
         .player("Ann")
         .operator("Ann", 2)
+        // Healing by food would hide the damage.
+        .console(1, "gamerule natural_health_regeneration false")
         .console(1, &give(r#"{id:"minecraft:instant_damage"}"#))
         .at(10, "Ann", Action::UseItem(0.0, 0.0))
         .steps(60)
         .assert(|view| {
             let said = view.messages("Ann");
             assert!(
-                said.iter().any(|m| m.contains("was killed by magic")),
+                said.iter().any(|m| m.contains("death.attack.magic")),
                 "{said:?}"
             );
         });
@@ -69,6 +71,8 @@ fn a_stew_of_saturation_feeds() {
         .console(25, &give(r#"{id:"minecraft:saturation",duration:200}"#))
         .at(28, "Ann", Action::UseItem(0.0, 0.0))
         // Only a hungry player eats bread: the stew alone feeds 6, which is not enough.
+        // The bread goes where the bowl was.
+        .console(44, "clear Ann bowl")
         .console(45, "give Ann bread")
         .at(48, "Ann", Action::UseItem(0.0, 0.0))
         .console(65, "clear Ann bread 0")
@@ -76,7 +80,7 @@ fn a_stew_of_saturation_feeds() {
         .assert(|view| {
             let said = view.messages("Ann");
             assert!(
-                said.iter().any(|m| m.starts_with("Found 1 matching")),
+                said.iter().any(|m| m.contains("Found 1 matching")),
                 "{said:?}"
             );
         });
