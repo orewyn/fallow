@@ -115,6 +115,7 @@ impl Statistics {
 
     #[orewyn::react("orewyn:player/quit")]
     fn quit(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerQuit>) {
+        let _ = self.0.leaving(ctx, r.event.player);
         let _ = fallow_statistics::quit(ctx, r.event);
     }
 }
