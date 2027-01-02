@@ -113,7 +113,9 @@
         { "title": "Minecarts and detector rails", "status": "open" },
         { "title": "Note blocks and bells", "status": "open" },
         { "title": "TNT", "status": "open" },
-        { "title": "Tripwire, targets and daylight detectors", "status": "open" }
+        { "title": "Tripwire, targets and daylight detectors", "status": "built" },
+        { "title": "Lightning rods, shelves, jukeboxes, big dripleaf and redstone ore", "status": "built" },
+        { "title": "Lecterns that pulse when a page turns", "status": "open" }
       ]
     },
     {
