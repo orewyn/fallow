@@ -4013,6 +4013,10 @@ request = [
 [plugin.events."orewyn:player/used-recipe"]
 react = true
 
+# The use of a knowledge book.
+[plugin.events."orewyn:player/use-item"]
+react = true
+
 # What a vanilla advancement rewards.
 [plugin.events."orewyn:advancement/done"]
 react = true

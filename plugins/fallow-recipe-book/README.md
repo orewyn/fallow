@@ -18,13 +18,14 @@ Orewyn holds no vanilla recipes. Run `fallow:crafting` too, or there is nothing 
 A player unlocks a recipe when:
 
 - they take what the recipe made from a crafting grid or a furnace;
-- they complete an advancement of the namespace `minecraft` that rewards it, which is how finding an ingredient unlocks what it makes.
+- they complete an advancement of the namespace `minecraft` that rewards it, which is how finding an ingredient unlocks what it makes;
+- they use a knowledge book that names it. The book is used up, except in creative mode. As in vanilla, a book with no recipes, or with one that does not exist, unlocks nothing and is used up too. A stonecutting or smithing recipe that a plugin added counts as one that does not exist.
 
 A furnace that a plugin runs, such as one of `fallow:crafting`, names no recipe to Orewyn, so taking from it unlocks nothing. The advancements of its ingredients still do.
 
 ## Use the library
 
-`unlock` unlocks one recipe, and `give_rewards` the recipes that a vanilla advancement rewards:
+`unlock` unlocks one recipe, `give_rewards` the recipes that a vanilla advancement rewards, and `use_knowledge_book` what the book in a player's hand names:
 
 ```rust
 #[orewyn::react("orewyn:player/join")]
@@ -36,4 +37,4 @@ fn join(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerJoin>) {
 }
 ```
 
-Your plugin needs the permissions `host:data-packs/read`, `host:log/write`, `host:progress/write` and `host:vanilla-data/read`. [`examples/starter-recipes`](../../examples/starter-recipes) is a whole plugin that does this.
+Your plugin needs the permissions `host:data-packs/read`, `host:log/write`, `host:progress/write` and `host:vanilla-data/read`. `use_knowledge_book` also needs `host:clients/read`, `host:inventory/read`, `host:inventory/write`, `host:players/read` and `host:progress/read`. [`examples/starter-recipes`](../../examples/starter-recipes) is a whole plugin that does this.
