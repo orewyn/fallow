@@ -57,6 +57,19 @@ impl<'a, 'l> Ground<'a, 'l> {
             .then_some(state)
     }
 
+    /// Tells a block that the plugin does not claim, such as a piston, through Orewyn. A set
+    /// that tells the clients only, as dust makes, does not.
+    fn notify_core(&mut self, pos: Pos, block: u32) {
+        let blocks = &self.engine.blocks;
+        let Some(source) = blocks.default_of(block) else {
+            return;
+        };
+        if self.state(pos).is_none_or(|state| blocks.is_air(state)) {
+            return;
+        }
+        self.in_order(|level| level.notify(pos.into(), BlockState(source)));
+    }
+
     fn report(&mut self, done: Result<(), Error>) {
         if let Err(e) = done {
             self.ctx

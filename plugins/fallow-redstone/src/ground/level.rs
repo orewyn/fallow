@@ -39,6 +39,7 @@ impl BlockLevel for Ground<'_, '_> {
 
     fn notify(&mut self, pos: Pos, block: u32) {
         if self.mine(pos).is_none() {
+            self.notify_core(pos, block);
             return;
         }
         if self.depth >= DEPTH {
