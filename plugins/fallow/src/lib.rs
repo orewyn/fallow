@@ -152,6 +152,7 @@ orewyn::export!(
     mobs::Rabbit,
     mobs::Salmon,
     mobs::Sheep,
+    mobs::Silverfish,
     mobs::Slime,
     mobs::Sniffer,
     mobs::SnowGolem,
