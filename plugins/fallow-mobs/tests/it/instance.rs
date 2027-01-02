@@ -148,7 +148,6 @@ fn a_hurt_wolf_and_its_pack_chase_and_bite_the_player() {
 fn a_bee_takes_the_nectar_of_a_flower_into_a_hive() {
     const LAST: u64 = 1_500;
     watched()
-        .setting("fallow:mobs", "hives", "true")
         .console(1, "setblock 4 64 4 minecraft:poppy")
         .console(1, "setblock 4 65 -2 minecraft:beehive[facing=south]")
         .console(2, "summon minecraft:bee 4.5 65 3.5")
