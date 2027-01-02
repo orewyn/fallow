@@ -13,6 +13,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight, burning bodies melting powder snow | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, lightning cleaning, golem statues | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, tripwire, daylight detectors, redstone ore, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
+| `fallow-sculk` | `fallow:sculk` | Sculk sensors. Spreading sculk and shriekers to come | |
 | `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
@@ -77,13 +78,14 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-maps`](../../plugins/fallow-maps) gives a player a new map for a used empty map, which Orewyn does not do. The land on it is not drawn yet ([#317](https://github.com/orewyn/fallow/issues/317)).
 
+[`fallow-sculk`](../../plugins/fallow-sculk) runs sculk sensors. It hears through Orewyn's vibrations, so it needs no `[plugins]` key ([ADR-0316](../adr/ADR-0316-sculk-is-a-part-of-its-own.md)).
+
 ## Parts to come
 
 A part gets its package and its row above in the change that brings its first rules. Until then it costs no file and `fallow` has no ID for it ([ADR-0055](../adr/ADR-0055-the-manifest-of-every-part-is-generated.md)).
 
 | ID | Will hold | Needs |
 |---|---|---|
-| `fallow:sculk` | Spreading sculk, sensors, shriekers | |
 | `fallow:archaeology` | Brushing suspicious sand and gravel | |
 
 ## Keys

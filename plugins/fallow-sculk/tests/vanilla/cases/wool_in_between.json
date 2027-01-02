@@ -1,0 +1,13 @@
+{
+  "player": {},
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:sculk_sensor"},
+    {"at": [1, 0, 0], "state": "minecraft:white_wool"},
+    {"at": [1, 1, 0], "state": "minecraft:white_wool"},
+    {"at": [3, 0, 0], "state": "minecraft:torch"}
+  ],
+  "steps": [
+    {"do": "step", "ticks": 60},
+    {"do": "break", "at": [3, 0, 0], "then": 12}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "player": {},
+  "blocks": [
+    {"at": [0, 0, 0], "state": "minecraft:sculk_sensor"},
+    {"at": [-2, 0, 0], "state": "minecraft:chest"}
+  ],
+  "steps": [
+    {"do": "step", "ticks": 60},
+    {"do": "interact", "at": [-2, 0, 0]},
+    {"do": "step", "ticks": 60}
+  ]
+}

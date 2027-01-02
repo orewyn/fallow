@@ -43,6 +43,8 @@ mod portals;
 mod recipe_book;
 #[path = "../../fallow-redstone/src/plugin.rs"]
 mod redstone;
+#[path = "../../fallow-sculk/src/plugin.rs"]
+mod sculk;
 #[path = "../../fallow-statistics/src/plugin.rs"]
 mod statistics;
 #[path = "../../fallow-totem/src/plugin.rs"]
@@ -164,6 +166,7 @@ orewyn::export!(
     portals::Portals,
     recipe_book::RecipeBook,
     redstone::Redstone,
+    sculk::Sculk,
     statistics::Statistics,
     totem::Totem,
     trials::Trials,

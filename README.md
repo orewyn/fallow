@@ -22,6 +22,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, travel through them, eyes of ender and the exits of end gateways |
 | [Equipment](plugins/fallow-equipment) | What worn gear gives, such as the Water Breathing of the turtle helmet |
 | [Totem](plugins/fallow-totem) | The totem of undying of players and mobs |
+| [Sculk](plugins/fallow-sculk) | Sculk sensors that wake to what moves and happens near them |
 | [Trials](plugins/fallow-trials) | Trial spawners, and vaults that pay each player once for a trial key |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
 | [Operator tools](plugins/fallow-operator-tools) | The debug stick and the levels of light blocks |
