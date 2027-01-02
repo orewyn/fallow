@@ -100,8 +100,7 @@ pub(crate) struct Mobs {
     porters: Porters,
     handwork: Handwork,
     gear: Gear,
-    /// The config says `hives = true`: the plugin runs the hives, in place of
-    /// `vanilla:hives`.
+    /// The config says `hives = true`: the plugin runs the hives.
     keeps_hives: bool,
     foxes: Foxes,
     schools: Schools,

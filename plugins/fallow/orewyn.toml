@@ -2424,6 +2424,8 @@ read = ["host:player/position"]
 [plugin.blocks]
 "minecraft:fire" = ["scheduled-tick"]
 "minecraft:lava" = ["random-tick"]
+# What burns and is put out melts it.
+"minecraft:powder_snow" = ["douse"]
 # What a burning projectile lights.
 "minecraft:tnt" = ["projectile-hit"]
 "minecraft:candle" = ["projectile-hit"]
@@ -3030,9 +3032,6 @@ react = true
 [plugin.events."orewyn:player/respawn"]
 react = true
 
-[plugin.events."orewyn:player/sleep"]
-react = true
-
 [plugin.events."orewyn:player/wake"]
 react = true
 
@@ -3283,7 +3282,7 @@ request = [
 
 [plugin.events."orewyn:world/player-left"]
 
-# The beds and the anchor that it answers when its config says so.
+# The beds and the anchor that it answers, unless its config says `sleep = false`.
 [plugin.blocks]
 "minecraft:white_bed" = ["use"]
 "minecraft:orange_bed" = ["use"]

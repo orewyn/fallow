@@ -83,8 +83,7 @@ impl Mobs {
     fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
         // Here too: after a reload the minds can choose before anyone asks for the types.
         self.foods = Foods::read(|tag| ctx.item_tag(tag))?;
-        // Only on request: Orewyn runs the hives unless `vanilla:hives` is off, and both
-        // at once would count the time of each bee twice.
+        // Only on request, until fallow#686 makes it the default.
         self.keeps_hives = ctx.setting_as("hives") == Some(true);
         if self.keeps_hives {
             ctx.every("hives", 1)?;

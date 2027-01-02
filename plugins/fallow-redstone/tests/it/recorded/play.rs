@@ -58,13 +58,33 @@ fn laid(case: &Case) -> impl Iterator<Item = (Pos, &str)> {
     })
 }
 
+/// Vanilla's recorder placed every block as a player does, which is all that differs from a
+/// `setblock` for a comparator that has an input at once. Such a case names it here.
+const BY_HAND: &[&str] = &["comparator_reads_containers"];
+
 /// Places every block in one step, in order. Orewyn runs the hooks of each before the next
-/// one is there. The second value is the step of tick 0.
+/// one is there. Comparators of a case in [`BY_HAND`] follow a step later, from the hand of
+/// the player, who looks east as each faces west. The second value is the step of tick 0.
 fn lay(case: &Case, mut scenario: Scenario) -> (Scenario, u64) {
+    let by_hand = BY_HAND.contains(&case.name.as_str());
+    let mut held = Vec::new();
     for ([x, y, z], state) in laid(case) {
-        scenario = scenario.console(FLOOR, &format!("setblock {x} {y} {z} {state}"));
+        if by_hand && state.starts_with("minecraft:comparator") {
+            held.push([x, y, z]);
+        } else {
+            scenario = scenario.console(FLOOR, &format!("setblock {x} {y} {z} {state}"));
+        }
     }
-    (scenario, FLOOR)
+    if held.is_empty() {
+        return (scenario, FLOOR);
+    }
+    scenario = scenario
+        .console(ENTER, &format!("give {PLAYER} minecraft:comparator 64"))
+        .at(FLOOR, PLAYER, Action::Look(-90.0, 0.0));
+    for [x, y, z] in held {
+        scenario = scenario.at(FLOOR + 1, PLAYER, Action::Use(x, y - 1, z, Face::Up));
+    }
+    (scenario, FLOOR + 1)
 }
 
 fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario {
