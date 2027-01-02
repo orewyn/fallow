@@ -1,0 +1,13 @@
+{
+  "blocks": [
+    {"at": [-2, -1, 0], "state": "minecraft:grass_block"},
+    {"at": [-2, 0, 0], "state": "minecraft:closed_eyeblossom"},
+    {"at": [2, -1, 0], "state": "minecraft:grass_block"},
+    {"at": [2, 0, 0], "state": "minecraft:open_eyeblossom"},
+    {"at": [3, 0, 2], "state": "minecraft:potted_closed_eyeblossom"},
+    {"at": [-3, 0, 2], "state": "minecraft:potted_open_eyeblossom"}
+  ],
+  "steps": [
+    {"do": "random", "at": [2, 0, 0], "times": 5}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "blocks": [
+    {"at": [-3, -2, 0], "state": "minecraft:stone"},
+    {"at": [-1, -2, 0], "state": "minecraft:stone"},
+    {"at": [-3, -1, 0], "state": "minecraft:sand"},
+    {"at": [-3, -1, 1], "state": "minecraft:water"},
+    {"at": [-1, -1, 0], "state": "minecraft:sand"},
+    {"at": [1, -1, 0], "state": "minecraft:dirt"},
+    {"at": [-3, 0, 0], "state": "minecraft:sugar_cane"},
+    {"at": [-3, 1, 0], "state": "minecraft:sugar_cane"},
+    {"at": [-1, 0, 0], "state": "minecraft:cactus"},
+    {"at": [-1, 1, 0], "state": "minecraft:cactus"},
+    {"at": [1, 0, 0], "state": "minecraft:bamboo[age=0,leaves=none]"}
+  ],
+  "steps": [
+    {"do": "set", "at": [1, 1, 0], "state": "minecraft:bamboo[age=1,leaves=small]", "then": 5},
+    {"do": "break", "at": [-3, 0, 0], "then": 5},
+    {"do": "break", "at": [-1, -1, 0], "then": 5},
+    {"do": "break", "at": [1, -1, 0], "then": 5}
+  ]
+}
