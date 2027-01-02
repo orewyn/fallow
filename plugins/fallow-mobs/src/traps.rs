@@ -34,13 +34,16 @@ struct Place {
 }
 
 /// The skeleton traps of the worlds whose mobs the plugin runs. A plugin passes each strike
-/// of a storm to [`Traps::strike`] and calls [`Traps::tick`] every [`TRAP_EVERY`] ticks.
+/// of a storm to [`Traps::strike`] before it comes down and to [`Traps::struck`] once it did,
+/// and calls [`Traps::tick`] every [`TRAP_EVERY`] ticks.
 #[derive(Debug, Default)]
 pub struct Traps {
     /// The worlds whose mobs the plugin runs, by the slot and generation of their handles.
     run: BTreeSet<(u32, u32)>,
     /// The traps that wait, to remove those that nobody meets.
     waiting: Vec<Place>,
+    /// The strikes that are about to leave a trap, until their bolts come down.
+    coming: Vec<(String, BlockPos)>,
     /// The sprung traps whose skeletons are not yet on their horses.
     sprung: Vec<Place>,
 }
@@ -51,51 +54,59 @@ impl Traps {
         self.run.insert((slot, generation));
     }
 
-    /// Brings down a strike of a storm that is about to hit the block `at` of `world`, in
-    /// place of the instance, and leaves a trap with vanilla's chance. Returns `true` if it
-    /// did, and the caller then cancels the strike of the instance, which keeps the trap of
-    /// the instance from running too.
+    /// A strike of a storm is about to hit the block `at` of the world `name`. Returns `true`
+    /// if it leaves a trap, with vanilla's chance, and the caller then makes the bolt
+    /// harmless. It only reads, so a handler can call it while it decides.
     ///
     /// # Errors
     ///
-    /// When the host refuses a read, the bolt or the horse.
+    /// When the host refuses a read.
     pub fn strike(&mut self, ctx: &mut Ctx, name: &str, at: BlockPos) -> Result<bool, Error> {
+        // A strike that another plugin cancelled never came down.
+        self.coming.retain(|(w, p)| w != name || *p != at);
         let world = ctx.world(name)?;
-        if !self.runs_in(world) {
+        if !self.runs_in(world) || ctx.game_rule(world, "spawn_mobs")? != "true" {
             return Ok(false);
         }
-        let trap = ctx.game_rule(world, "spawn_mobs")? == "true" && {
-            let difficulty = ctx.local_difficulty(world, at)?;
-            let below = BlockPos { y: at.y - 1, ..at };
-            let on_rod = match ctx.block(world, below)? {
-                Some(state) => ctx.block_state_name(state)?.contains("lightning_rod"),
-                None => false,
-            };
-            !on_rod && leaves_trap(difficulty, ctx.random(0).below(ROLLS))
+        let difficulty = ctx.local_difficulty(world, at)?;
+        let below = BlockPos { y: at.y - 1, ..at };
+        let on_rod = match ctx.block(world, below)? {
+            Some(state) => ctx.block_state_name(state)?.contains("lightning_rod"),
+            None => false,
         };
+        let trap = !on_rod && leaves_trap(difficulty, ctx.random(0).below(ROLLS));
+        if trap {
+            self.coming.push((name.to_string(), at));
+        }
+        Ok(trap)
+    }
+
+    /// The bolt of a strike of a storm came down at `at` of the world `name`: leaves the
+    /// trap horse, if [`Traps::strike`] said that it does.
+    ///
+    /// # Errors
+    ///
+    /// When the host refuses the horse.
+    pub fn struck(&mut self, ctx: &mut Ctx, name: &str, at: BlockPos) -> Result<(), Error> {
+        let Some(found) = self.coming.iter().position(|(w, p)| w == name && *p == at) else {
+            return Ok(());
+        };
+        self.coming.swap_remove(found);
+        let world = ctx.world(name)?;
         let floor = Vec3 {
             x: f64::from(at.x) + 0.5,
             y: f64::from(at.y),
             z: f64::from(at.z) + 0.5,
         };
-        ctx.strike_lightning(world, floor, trap)?;
-        if trap {
-            let due = ctx.game_time(world)? + LIFE;
-            summon(
-                ctx,
-                world,
-                "skeleton_horse",
-                floor,
-                &format!("{TRAP}{due}"),
-                "",
-            )?;
-            self.waiting.push(Place {
-                world: name.to_string(),
-                at: floor,
-                due,
-            });
-        }
-        Ok(true)
+        let due = ctx.game_time(world)? + LIFE;
+        let tag = format!("{TRAP}{due}");
+        summon(ctx, world, "skeleton_horse", floor, &tag, "")?;
+        self.waiting.push(Place {
+            world: name.to_string(),
+            at: floor,
+            due,
+        });
+        Ok(())
     }
 
     /// Springs the traps that a player came to, removes those that are over and puts the
