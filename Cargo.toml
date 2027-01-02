@@ -16,6 +16,7 @@ publish = false
 allocation-counter = "0.8.1"
 anyhow = "1.0.105"
 fallow-advancements = { path = "plugins/fallow-advancements", features = ["library"] }
+fallow-archaeology = { path = "plugins/fallow-archaeology", features = ["library"] }
 fallow-blocks = { path = "crates/fallow-blocks" }
 fallow-nbt = { path = "crates/fallow-nbt" }
 fallow-nearby = { path = "crates/fallow-nearby" }

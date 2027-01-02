@@ -18,6 +18,7 @@ unnamed-dependencies = { fallow-nearby = "named by the plugin.rs of fallow-mobs"
 
 [dependencies]
 fallow-advancements.workspace = true
+fallow-archaeology.workspace = true
 fallow-block-uses.workspace = true
 fallow-commands.workspace = true
 fallow-copper.workspace = true

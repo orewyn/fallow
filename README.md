@@ -22,6 +22,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, travel through them, eyes of ender and the exits of end gateways |
 | [Totem](plugins/fallow-totem) | The totem of undying of players and mobs |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
+| [Archaeology](plugins/fallow-archaeology) | Brushing suspicious sand and gravel |
 | [Operator tools](plugins/fallow-operator-tools) | The debug stick and the levels of light blocks |
 | [Block uses](plugins/fallow-block-uses) | Flower pots, cakes, pumpkins and the dragon egg |
 | [Advancements](plugins/fallow-advancements) | The vanilla advancements and their rewards |
