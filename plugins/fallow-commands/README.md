@@ -151,6 +151,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/attribute` holds a base value within the range of the attribute. A player with more than 20 maximum health joins with at most 20 health.
 - A read of `/attribute` sees a change from the next tick.
 - `/advancement` names one advancement by the title of vanilla's data, which the console shows as its translation key. Its refusals, and every message about one of a data pack or a plugin or one without a title, name it by its ID.
+- `/advancement` answers at once and changes the advancements over the following ticks, so that no tick is held up. The same command again before they are done counts the rest again.
 
 - `/data` answers a tick later for an entity, a storage and a source of them. `execute store` and `return run` then read nothing from it, except for the console and RCON, and other operators are not told of the change.
 - `/data` names a mob by its type, and does not reach a placed armour stand, a minecart or a boat as [Orewyn says](https://github.com/orewyn/orewyn/blob/main/docs/guides/sdk/data.md#nbt-of-entities-players-and-storage).
