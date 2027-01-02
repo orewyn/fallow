@@ -83,11 +83,7 @@ impl Mobs {
     fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
         // Here too: after a reload the minds can choose before anyone asks for the types.
         self.foods = Foods::read(|tag| ctx.item_tag(tag))?;
-        // Only on request, until fallow#686 makes it the default.
-        self.keeps_hives = ctx.setting_as("hives") == Some(true);
-        if self.keeps_hives {
-            ctx.every("hives", 1)?;
-        }
+        ctx.every("hives", 1)?;
         ctx.every("foxes", 1)?;
         ctx.every("pufferfish", 1)?;
         ctx.every("shearing", 1)?;
@@ -139,7 +135,7 @@ impl Mobs {
     fn chunk_loaded(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
         self.porters.world(&event.world);
         self.golems.world(&event.world);
-        let Some(chunk) = event.chunk.filter(|_| self.keeps_hives) else {
+        let Some(chunk) = event.chunk else {
             return;
         };
         let done = ctx
@@ -193,9 +189,6 @@ impl Mobs {
             Ok(false) => {}
             Err(e) => ctx.warn(format!("could not hear the bell: {e}")),
         }
-        if !self.keeps_hives {
-            return None;
-        }
         let taken = harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey: {e}"));
             false
@@ -222,6 +215,7 @@ impl Mobs {
     }
 
     #[orewyn::dispensed]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
     fn dispense_honey(
         &mut self,
         ctx: &mut Ctx,
@@ -230,9 +224,6 @@ impl Mobs {
         _facing: u8,
         item: &str,
     ) -> Option<Dispense> {
-        if !self.keeps_hives {
-            return None;
-        }
         dispensed(ctx, level, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey for a dispenser: {e}"));
             None

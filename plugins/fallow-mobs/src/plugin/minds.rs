@@ -97,9 +97,7 @@ impl Mobs {
             Ok(at) => self.handwork.clicked(ctx, at, &batch, &mut chosen),
             Err(e) => ctx.warn(format!("could not answer the clicks: {e}")),
         }
-        if self.keeps_hives {
-            self.hives.arrive(&batch, &chosen);
-        }
+        self.hives.arrive(&batch, &chosen);
         axolotls::dry_out(ctx, self.axolotls.tick(&batch, &chosen));
         self.foxes.after(&batch, &chosen);
         self.puffs.note(world, &batch, &chosen);

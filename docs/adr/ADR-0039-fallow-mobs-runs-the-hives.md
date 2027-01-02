@@ -1,6 +1,6 @@
 # ADR-0039. `fallow:mobs` runs the hives, when its config says so
 
-Status: accepted
+Status: superseded by ADR-0686
 
 ## Context
 
