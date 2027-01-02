@@ -4,11 +4,11 @@ use orewyn::Uuid;
 use orewyn::chunks::mobs::MobSense;
 use orewyn::prelude::*;
 
+use super::super::water::wet;
+
 /// Above this biome temperature a snow golem melts, and below the other it leaves snow.
 const MELTS: f32 = 1.0;
 const SNOWS: f32 = 0.8;
-/// Below this temperature it snows where it rains.
-const FREEZES: f32 = 0.15;
 fn block_of(at: Vec3) -> BlockPos {
     orewyn::mobs::block_of(at)
 }
@@ -26,13 +26,7 @@ pub(super) fn tick(ctx: &mut Ctx, world: WorldHandle, mob: &MobSense) -> Result<
     if climate.temperature > MELTS {
         return ctx.damage_any(Uuid(mob.id), "minecraft:on_fire", 1.0);
     }
-    let rains = ctx.weather(world)? != Weather::Clear
-        && climate.precipitation
-        && climate.temperature >= FREEZES
-        && ctx
-            .height(world, HeightKind::MotionBlocking, at)?
-            .is_some_and(|top| top <= at.y);
-    if rains || ctx.block_state_name(state)?.starts_with("minecraft:water") {
+    if wet(ctx, world, mob)? {
         return ctx.damage_any(Uuid(mob.id), "minecraft:drown", 1.0);
     }
     if climate.temperature >= SNOWS || ctx.game_rule(world, "mob_griefing")? != "true" {
