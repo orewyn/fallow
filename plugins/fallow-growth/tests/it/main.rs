@@ -9,4 +9,5 @@ mod packs;
 mod projectiles;
 mod recorded;
 mod trees;
+mod weather;
 mod wild;

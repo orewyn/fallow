@@ -11,7 +11,7 @@ Fallow is a set of optional plugins for [Orewyn](https://github.com/orewyn/orewy
 | Gives | Engines and the body of things | Rules, content and minds |
 | Mobs | Health, gear, drops, saving, paths, senses, movement, the spawn cycle | What a zombie wants, what spawns in a swamp, breeding, taming, trade |
 | Worlds | Storage, light, a flat world, the contract for generators | The overworld, the Nether, the End |
-| Blocks | Placing, breaking, doors, chests, flowing water, falling sand, TNT | Growth, decay, fire spread, redstone |
+| Blocks | Placing, breaking, doors, chests, flowing water, falling sand, TNT | Growth, decay, fire spread, redstone, the ice, snow and filled cauldrons of the weather |
 | Players | Health, effects, death, respawn, using an item | Hunger, sleep |
 | Time | A time and a weather that are set and shown | The day cycle, weather that changes, sleeping through the night |
 | Commands | The registry, selectors, and `/version` | The commands that operate the instance (`stop`, `op`, `ban`) and those that change a game (`give`, `fill`, `execute`), functions, command blocks |

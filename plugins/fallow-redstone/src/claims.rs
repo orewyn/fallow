@@ -1,5 +1,5 @@
 //! The blocks that `orewyn.toml` claims. The engine is told of no other block, so what the core
-//! rules (pistons, TNT, note blocks) never runs twice.
+//! rules (TNT, note blocks) never runs twice.
 
 /// Whether the plugin claims the block `name`.
 pub(crate) fn claimed(name: &str) -> bool {
@@ -19,6 +19,10 @@ pub(crate) fn claimed(name: &str) -> bool {
             | "rail"
             | "powered_rail"
             | "activator_rail"
+            | "piston"
+            | "sticky_piston"
+            | "piston_head"
+            | "moving_piston"
             | "tripwire"
             | "tripwire_hook"
             | "target"

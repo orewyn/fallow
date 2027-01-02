@@ -170,6 +170,17 @@ fn seen(view: &View, start: u64) -> BTreeMap<u64, Seen> {
     seen
 }
 
+/// Whether the watch is of a block on its way, which no client is sent: it moves the block
+/// itself when it is told of the piston's block event. What the move leaves is compared.
+fn unsent(kind: &str, want: &Value) -> bool {
+    let on_its_way = |state: &str| state.starts_with("minecraft:moving_piston");
+    match kind {
+        "state" => want.as_str().is_some_and(on_its_way),
+        "moving" => !want.is_null(),
+        _ => false,
+    }
+}
+
 /// The first tick and position that differ from vanilla, if any.
 pub(crate) fn difference(case: &Case, rules: &Rules) -> Option<String> {
     if let Some(why) = unplayable(case) {
@@ -184,11 +195,19 @@ pub(crate) fn difference(case: &Case, rules: &Rules) -> Option<String> {
         let seen = seen(view, start);
         // Tick 0 of a recording is the setup before any tick, which no player is told apart.
         wrong = ticks.iter().zip(0u64..).skip(1).find_map(|(want, tick)| {
-            let here = &seen[&tick];
+            // What the client cannot be told is what vanilla's server holds there.
+            let mut here = seen[&tick].clone();
+            for (item, value) in watch.iter().zip(want.as_array().unwrap()) {
+                if let Some(at) = item.get("state")
+                    && unsent("state", value)
+                {
+                    here.insert(case.at(at), sorted(value.as_str().unwrap()));
+                }
+            }
             watch.iter().enumerate().find_map(|(i, item)| {
                 let (kind, at) = item.as_object().unwrap().iter().next().unwrap();
-                let got = rules.answer(kind, case.at(at), here);
-                (got != want[i])
+                let got = rules.answer(kind, case.at(at), &here);
+                (got != want[i] && !unsent(kind, &want[i]))
                     .then(|| format!("tick {tick}, {item}: got {got}, vanilla {}", want[i]))
             })
         });

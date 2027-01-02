@@ -1,7 +1,7 @@
 //! The plugin `fallow:growth`, which this package and `plugins/fallow` compile.
 
 use orewyn::blocks::Side;
-use orewyn::blocks::{BlockUse, ItemCost, Level, Strike, StrikeOutcome};
+use orewyn::blocks::{BlockUse, Falls, ItemCost, Level, Strike, StrikeOutcome};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -62,6 +62,11 @@ impl Growth {
     #[orewyn::random_tick]
     fn grow(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         self.rules.random_tick(ctx, level, at);
+    }
+
+    #[orewyn::weather_tick]
+    fn weather(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, falls: Falls) {
+        self.rules.weather_tick(ctx, level, at, falls);
     }
 
     #[orewyn::scheduled_tick]
