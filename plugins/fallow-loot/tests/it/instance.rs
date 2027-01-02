@@ -1,13 +1,13 @@
-//! The plugin on a real instance, with `vanilla:loot` off, so that only the
-//! claim fills a container. Each case is compared with vanilla's own fill.
+//! The plugin on a real instance, where only its claim fills a container. Each
+//! case is compared with vanilla's own fill.
 
 use orewyn::test::prelude::*;
 
 const TABLE: &str = "{LootTable:\"minecraft:chests/simple_dungeon\",LootTableSeed:4}";
 
-/// The plugin under test in place of vanilla's loot.
+/// The plugin under test.
 fn plugin() -> Scenario {
-    Scenario::new().plugin_under_test().without("vanilla:loot")
+    Scenario::new().plugin_under_test()
 }
 
 /// The slots of what `alice` sees when she opens `block` at 2 64 0.
@@ -29,18 +29,62 @@ fn opened(scenario: Scenario, block: &str) -> String {
     shown.unwrap_or_default()
 }
 
+/// What vanilla puts into a container of 27 slots from [`TABLE`]: slot, item and count.
+const CHEST: &[(u8, u32, u8)] = &[
+    (1, 1085, 4),
+    (2, 1240, 1),
+    (3, 1041, 1),
+    (5, 1282, 1),
+    (6, 1041, 1),
+    (7, 1240, 5),
+    (9, 1240, 1),
+    (13, 1087, 1),
+    (15, 1283, 1),
+    (16, 1282, 2),
+    (17, 1485, 1),
+    (18, 1283, 1),
+    (19, 1432, 1),
+    (20, 1089, 1),
+    (21, 1087, 1),
+    (22, 1085, 4),
+    (25, 1041, 1),
+    (26, 1432, 1),
+];
+
+/// The same of a dispenser, which has 9 slots.
+const DISPENSER: &[(u8, u32, u8)] = &[
+    (0, 1085, 8),
+    (1, 1485, 1),
+    (2, 1041, 3),
+    (3, 1283, 2),
+    (4, 1240, 7),
+    (5, 1432, 1),
+    (6, 1432, 1),
+    (7, 1087, 2),
+    (8, 1282, 3),
+];
+
 #[test]
 fn an_opened_container_holds_the_loot_of_vanilla_in_the_same_slots() {
-    for block in ["chest", "barrel", "dispenser"] {
+    for (block, vanilla) in [
+        ("chest", CHEST),
+        ("barrel", CHEST),
+        ("dispenser", DISPENSER),
+    ] {
         let ours = opened(plugin(), block);
-        assert!(ours.contains("Stack"), "{block}: {ours}");
-        assert_eq!(ours, opened(Scenario::new(), block), "{block}");
+        let stacks: Vec<String> = vanilla
+            .iter()
+            .map(|(slot, item, count)| {
+                format!("({slot}, Stack {{ item: {item}, count: {count}, damage: 0 }})")
+            })
+            .collect();
+        assert_eq!(ours, format!("[{}]", stacks.join(", ")), "{block}");
     }
 }
 
 #[test]
-fn without_the_plugin_and_vanilla_loot_a_chest_stays_empty() {
-    let shown = opened(Scenario::new().without("vanilla:loot"), "chest");
+fn without_the_plugin_a_chest_stays_empty() {
+    let shown = opened(Scenario::new(), "chest");
     assert!(!shown.contains("Stack"), "{shown}");
 }
 
@@ -67,6 +111,5 @@ fn hopper_gets_loot(scenario: Scenario, command: &str) -> bool {
 fn a_chest_that_nobody_opened_gets_its_loot_when_a_hopper_uses_it() {
     let chest = format!("setblock 2 64 0 minecraft:chest{TABLE}");
     assert!(hopper_gets_loot(plugin(), &chest));
-    let none = Scenario::new().without("vanilla:loot");
-    assert!(!hopper_gets_loot(none, &chest));
+    assert!(!hopper_gets_loot(Scenario::new(), &chest));
 }

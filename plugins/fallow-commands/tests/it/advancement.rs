@@ -20,7 +20,9 @@ fn advancement_grants_and_revokes_with_vanillas_words() {
         "advancement revoke bob everything",
     ];
     // The console and RCON run a command the same way, with no player behind it.
-    let scenario = typed(two_players(), 20, &lines)
+    // Orewyn has no advancements of its own.
+    let players = two_players().sibling("fallow-advancements");
+    let scenario = typed(players, 20, &lines)
         .console(290, "advancement grant alice only minecraft:story/root");
     scenario.steps(310).assert(|view| {
         let said = said(view, "alice");

@@ -37,12 +37,7 @@ if line.tick(around, open, &mut random) == fallow_fishing::Sign::Bite {
 
 ## The plugin
 
-`fallow:fishing` takes the place of Orewyn's fish that bite. Turn that part off, or both bite:
-
-```toml
-[plugins]
-"vanilla:fishing" = false
-```
+`fallow:fishing` brings the fish that bite. Orewyn has none of its own, so it needs no setting.
 
 A rod still casts, floats, pulls and reels as Orewyn has it. The plugin adds the wait, the splashes and wake of a fish, the bite, and the catch from `minecraft:gameplay/fishing` with its experience.
 

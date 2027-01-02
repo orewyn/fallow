@@ -59,7 +59,7 @@ A case of a station names the containers to look into, and can put items in them
 
 ```json
 {
-  "without": ["vanilla:hunger"],
+  "without": ["vanilla:redstone"],
   "blocks": [
     {"at": [0, 0, 0], "state": "minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"}
   ],

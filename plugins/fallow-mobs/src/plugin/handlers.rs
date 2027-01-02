@@ -8,17 +8,10 @@ use orewyn::prelude::*;
 use super::bell;
 use super::construct;
 use super::dispense::dispensed;
-use super::{EVERY, Foods, MOST_WOKEN, Mobs, TRAP_EVERY, axolotls, harvest};
+use super::{EVERY, Foods, Mobs, TRAP_EVERY, axolotls, harvest};
 
 #[orewyn::handlers(id = "fallow:mobs")]
 impl Mobs {
-    #[orewyn::react("orewyn:player/wake")]
-    fn got_up(&mut self, _: &mut Ctx, woke: &Reaction<PlayerWake>) {
-        if woke.event.reason == WakeReason::Day && self.woken.len() < MOST_WOKEN {
-            self.woken.push(woke.event.bed);
-        }
-    }
-
     #[orewyn::react("orewyn:world/entity-damage")]
     fn damaged(&mut self, ctx: &mut Ctx, hit: &Reaction<EntityDamage>) {
         let event = hit.event;

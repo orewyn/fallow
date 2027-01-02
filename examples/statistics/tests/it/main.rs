@@ -1,5 +1,5 @@
-//! The example on a real instance. Orewyn counts too, so what the example adds
-//! stands on top of what every player has.
+//! The example on a real instance. `fallow:statistics` counts too, so what the
+//! example adds stands on top of what every player has.
 
 use orewyn::test::prelude::*;
 
@@ -11,6 +11,7 @@ fn only_a_runner_of_the_course_is_counted_by_the_example() {
     Scenario::new()
         .arena()
         .plugin_under_test()
+        .sibling("fallow-statistics")
         .player("alice")
         .player("bob")
         .at(2, "alice", Action::Command("course".into()))

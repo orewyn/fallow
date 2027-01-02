@@ -4,9 +4,10 @@ use alloc::collections::BTreeMap;
 use core::cell::RefCell;
 
 use orewyn::blocks::Level;
-use orewyn::chunks::portal::{Cell, Shape, find, find_empty};
+use orewyn::chunks::portal::{Cell, Shape, find};
 use orewyn::prelude::*;
 
+use crate::frame::{blocks, find_empty};
 use crate::gateway::Search;
 use crate::throw::Throws;
 use crate::travel::Travel;
@@ -45,15 +46,13 @@ impl Portals {
         if ctx.dimension(level.world()).as_deref() == Ok("minecraft:the_end") {
             return false;
         }
-        let shape = self.shape(ctx, level, |cell| {
-            find_empty(cell, [at.x, at.y, at.z], i32::MIN)
-        });
+        let shape = self.shape(ctx, level, |cell| find_empty(cell, [at.x, at.y, at.z]));
         let Some(shape) = shape else {
             return false;
         };
         let axis = if shape.axis_x { "x" } else { "z" };
         let name = format!("minecraft:nether_portal[axis={axis}]");
-        for [x, y, z] in shape.blocks() {
+        for [x, y, z] in blocks(shape) {
             set(ctx, level, BlockPos::new(x, y, z), &name);
         }
         true

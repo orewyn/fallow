@@ -98,7 +98,9 @@ fn a_dispenser_builds_a_snow_golem() {
 
 #[test]
 fn a_player_builds_an_iron_golem_that_keeps_their_side() {
-    let built = place(fill(holding("jack_o_lantern"), &IRON), [2, 65, 0]);
+    // Orewyn has no advancements of its own.
+    let built =
+        place(fill(holding("jack_o_lantern"), &IRON), [2, 65, 0]).sibling("fallow-advancements");
     read(built, "iron_golem", "PlayerCreated")
         .steps(55)
         .assert(|view| {

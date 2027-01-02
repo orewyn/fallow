@@ -65,9 +65,6 @@ sets = ["cancel"]
 [plugin.events."orewyn:player/interact-entity"]
 sets = ["cancel"]
 
-[plugin.events."orewyn:player/wake"]
-react = true
-
 [plugin.events."orewyn:world/entity-damage"]
 react = true
 

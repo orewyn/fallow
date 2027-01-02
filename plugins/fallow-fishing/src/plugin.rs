@@ -1,6 +1,6 @@
 //! The plugin `fallow:fishing`, which this package and `plugins/fallow` compile.
-//! It holds no rule: those are in the library. It takes the place of `vanilla:fishing`,
-//! which the instance turns off.
+//! It holds no rule: those are in the library. Orewyn casts and reels a line and
+//! raises no bite of its own.
 
 use fallow_fishing::{Line, Sign, Spot, Surroundings, block_of, experience, is_open_water};
 use orewyn::prelude::*;

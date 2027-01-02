@@ -23,6 +23,8 @@ fn a_stocked_chest_holds_the_loot_of_its_table_before_anyone_opens_it() {
     Scenario::new()
         .arena()
         .plugin_under_test()
+        // Orewyn fills no chest that is opened: `fallow:loot` does.
+        .sibling("fallow-loot")
         .player("alice")
         .console(1, &format!("setblock 2 64 0 minecraft:{CHEST}"))
         .at(3, "alice", Action::Command("stock 2 64 0".into()))

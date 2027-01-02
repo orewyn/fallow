@@ -1,5 +1,5 @@
-//! The plugin on a real instance. Each scenario runs with Orewyn's counting, and
-//! with it off and the plugin in its place. Both have to count the same.
+//! The plugin on a real instance. The values that a scenario expects are those of
+//! vanilla's counting.
 //!
 //! `/stat` of `examples/statistics` reads the counters. Each scenario builds its
 //! blocks at step 11 or later: chunks load beside the ticks, and a `setblock`
@@ -14,17 +14,9 @@ use orewyn::test::prelude::*;
 
 const READER: &str = "fallow-example-statistics";
 
-/// What `/stat` of each of `asked` answers at the end, with or without the plugin.
-fn counted(
-    scenario: Scenario,
-    plugin: bool,
-    last: u64,
-    asked: &[(&str, &str)],
-) -> BTreeMap<String, u32> {
-    let mut scenario = scenario.sibling(READER);
-    if plugin {
-        scenario = scenario.without("vanilla:statistics").plugin_under_test();
-    }
+/// What `/stat` of each of `asked` answers at the end.
+fn counted(scenario: Scenario, last: u64, asked: &[(&str, &str)]) -> BTreeMap<String, u32> {
+    let mut scenario = scenario.sibling(READER).plugin_under_test();
     for (step, (kind, name)) in (last..).zip(asked) {
         let command = format!("stat {kind} {name}");
         scenario = scenario.at(step, "alice", Action::Command(command));
@@ -44,17 +36,14 @@ fn counted(
     answers
 }
 
-/// Both runs, and the check that the plugin counts what Orewyn counts.
+/// The check that the plugin counts what vanilla counts.
 #[track_caller]
-fn counts_as_orewyn(scenario: fn() -> Scenario, last: u64, expected: &[(&str, &str, u32)]) {
+fn counts(scenario: fn() -> Scenario, last: u64, expected: &[(&str, &str, u32)]) {
     let asked: Vec<_> = expected.iter().map(|&(k, n, _)| (k, n)).collect();
-    let alone = counted(scenario(), false, last, &asked);
-    let both = counted(scenario(), true, last, &asked);
+    let answers = counted(scenario(), last, &asked);
     for &(kind, name, value) in expected {
         let key = format!("{kind} {name}");
-        for (who, answers) in [("Orewyn", &alone), ("the plugin", &both)] {
-            assert_eq!(answers.get(&key), Some(&value), "{who}, {key}: {answers:?}");
-        }
+        assert_eq!(answers.get(&key), Some(&value), "{key}: {answers:?}");
     }
 }
 
@@ -78,8 +67,8 @@ fn walk_mine_place_and_open() -> Scenario {
 }
 
 #[test]
-fn moves_and_blocks_count_as_orewyn_counts_them() {
-    counts_as_orewyn(
+fn moves_and_blocks_are_counted() {
+    counts(
         walk_mine_place_and_open,
         34,
         &[
@@ -115,8 +104,8 @@ fn swim_climb_pour_and_sleep() -> Scenario {
 }
 
 #[test]
-fn water_ladders_and_buckets_count_as_orewyn_counts_them() {
-    counts_as_orewyn(
+fn water_ladders_and_buckets_are_counted() {
+    counts(
         swim_climb_pour_and_sleep,
         22,
         &[
@@ -149,8 +138,8 @@ fn fall_and_be_killed() -> Scenario {
 }
 
 #[test]
-fn a_fall_and_a_death_count_as_orewyn_counts_them() {
-    counts_as_orewyn(
+fn a_fall_and_a_death_are_counted() {
+    counts(
         fall_and_be_killed,
         140,
         &[
@@ -190,8 +179,8 @@ fn craft_pot_and_rejoin() -> Scenario {
 }
 
 #[test]
-fn a_craft_a_potted_flower_and_a_leave_count_as_orewyn_counts_them() {
-    counts_as_orewyn(
+fn a_craft_a_potted_flower_and_a_leave_are_counted() {
+    counts(
         craft_pot_and_rejoin,
         40,
         &[
@@ -204,19 +193,15 @@ fn a_craft_a_potted_flower_and_a_leave_count_as_orewyn_counts_them() {
 }
 
 #[test]
-fn time_counts_as_orewyn_counts_it() {
-    let still = || Scenario::new().arena().player("alice");
+fn time_is_counted() {
     let asked = [("custom", "play_time"), ("custom", "total_world_time")];
-    let alone = counted(still(), false, 20, &asked);
-    let both = counted(still(), true, 20, &asked);
+    let answers = counted(Scenario::new().arena().player("alice"), 20, &asked);
     for (kind, name) in asked {
         let key = format!("{kind} {name}");
-        let (Some(&one), Some(&two)) = (alone.get(&key), both.get(&key)) else {
-            panic!("{key}: {alone:?} {both:?}");
-        };
-        // Runs differ by a few ticks: the plugin counts from the tick after the join.
-        assert!(one > 40, "{key}: {one}");
-        assert!((one - 4..=one + 4).contains(&two), "{key}: {one}, {two}");
+        assert!(
+            answers.get(&key).is_some_and(|&ticks| ticks > 40),
+            "{key}: {answers:?}"
+        );
     }
 }
 

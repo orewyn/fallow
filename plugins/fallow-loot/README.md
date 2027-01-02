@@ -9,7 +9,7 @@ by Orewyn
 
 The library of the part `fallow-loot`: The loot of structure chests.
 
-The plugin `fallow:loot` claims the `loot` hook of every container that can hold a loot table: chests, trapped and copper chests, barrels, shulker boxes, dispensers, droppers, hoppers, crafters, decorated pots, chest and hopper minecarts and chest boats. Orewyn asks it before such a container is first used: a player opens it, a hopper or dropper moves items, it breaks or a plugin writes to it. The container then gets the loot of its own table and seed, in vanilla's slots, with the luck of the player who opened it and the advancement for generating loot. No `[plugins]` key is needed: a claimed container is filled whether `vanilla:loot` is on or off.
+The plugin `fallow:loot` claims the `loot` hook of every container that can hold a loot table: chests, trapped and copper chests, barrels, shulker boxes, dispensers, droppers, hoppers, crafters, decorated pots, chest and hopper minecarts and chest boats. Orewyn asks it before such a container is first used: a player opens it, a hopper or dropper moves items, it breaks or a plugin writes to it. The container then gets the loot of its own table and seed, in vanilla's slots, with the luck of the player who opened it and the advancement for generating loot. No `[plugins]` key is needed.
 
 `fill_chest` fills a container before anyone uses it, such as the supply chest of an arena; [`examples/loot`](../../examples/loot) calls it from a command of another plugin. The library is `no_std` on the Orewyn SDK and exports no plugin.
 

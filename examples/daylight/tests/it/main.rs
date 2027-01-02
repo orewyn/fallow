@@ -3,11 +3,10 @@
 use orewyn::test::prelude::*;
 
 #[test]
-fn the_day_passes_without_orewyns() {
+fn the_day_passes() {
     Scenario::new()
         .arena()
         .plugin_under_test()
-        .without("vanilla:daylight")
         .player("alice")
         .operator("alice", 4)
         .at(5, "alice", Action::Command("time query daytime".into()))

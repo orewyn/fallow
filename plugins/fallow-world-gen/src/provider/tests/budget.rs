@@ -6,7 +6,7 @@
 use alloc::sync::Arc;
 use core::fmt::Write as _;
 
-use orewyn::chunks::Chunk;
+use orewyn::chunks::{Chunk, HeightmapKind};
 use sha2::{Digest, Sha256};
 
 use super::super::{Served, VanillaGenerator};
@@ -24,7 +24,13 @@ fn hash_into(hash: &mut Sha256, chunk: &Chunk) {
             hash.update(chunk.biome(x, y, z).unwrap().to_le_bytes());
         }
     }
-    hash.update(format!("{:?}", chunk.heightmaps));
+    // The values, not how the chunk stores them.
+    for kind in HeightmapKind::ALL {
+        for i in 0..256 {
+            let value = chunk.heightmaps.get(kind, i % 16, i / 16);
+            hash.update(format!("{value:?}"));
+        }
+    }
     hash.update(format!("{:?}", chunk.block_entities));
     hash.update(format!("{:?}", chunk.entities));
 }
@@ -63,9 +69,9 @@ fn generated_chunks_are_those_of_the_fingerprint() {
     assert_eq!(
         got,
         [
-            "e72b5db6e0ccf005d7042e48be696f4d6a2e5551583d978b1f100750d0eaa584",
-            "d2c432edc41bfa65cb6a93ee9fd5535074937022ec86d68a36556e7c498869d7",
-            "d565cc7c2df858924e8e71ee006e80e669189160fe5c654e363df95ac7009270",
+            "1450a0ddfbcb5c9bef1fbd5077f7a1e1b742b192c38eb63ee887b4088cee8951",
+            "40d3768c8d65e5dfdfdadbc058382c448def86cd98c94adf6f228593413b07d8",
+            "5f4b89b671cccd6d780ae9ddf00fa6a3951aa3c714e46f963ab7a04e66090a35",
         ]
     );
 }
