@@ -25,6 +25,11 @@ fn scenario(case: &Case) -> (Scenario, Vec<Look>) {
     } else {
         start
     };
+    let start = match &case.mobs {
+        Some(plugin) => start.mobs(plugin),
+        None => start,
+    };
+    let start = case.siblings.iter().fold(start, |s, name| s.sibling(name));
     // Only an operator may take effects from itself.
     let start = if case.effects.is_empty() {
         start
@@ -43,8 +48,12 @@ fn scenario(case: &Case) -> (Scenario, Vec<Look>) {
         script.console(&format!("setblock {x} {y} {z} {state} strict"));
     }
     let mut looks = vec![script.observe(case)];
-    for (action, _) in &case.steps {
-        script.act(action);
+    for (number, (action, _)) in case.steps.iter().enumerate() {
+        if action["do"] == "ask" {
+            script.ask(number, action);
+        } else {
+            script.act(action);
+        }
         looks.push(script.observe(case));
     }
     script::clear_effects(&mut script, case);
@@ -85,6 +94,7 @@ pub(crate) fn play(case: &Case, item_id: &dyn Fn(&str) -> i32) -> Vec<String> {
     scenario.assert(|view| {
         (blocks, held) = seen(view, case, &looks);
         wrong = player::differences(view, case, &looks, item_id);
+        wrong.extend(answers(view, case));
     });
     wrong.extend(differences(case, &blocks));
     if !wrong.is_empty() {
@@ -110,6 +120,22 @@ pub(crate) fn play(case: &Case, item_id: &dyn Fn(&str) -> i32) -> Vec<String> {
         .collect()
 }
 
+/// The first `ask` step whose answer is not vanilla's.
+fn answers(view: &View, case: &Case) -> Option<String> {
+    let said = view.messages(PLAYER);
+    case.steps
+        .iter()
+        .enumerate()
+        .find_map(|(number, (step, seen))| {
+            let Seen::Answer(vanilla) = seen else {
+                return None;
+            };
+            let got = said.iter().any(|m| m.contains(&script::met(number)));
+            (got != *vanilla)
+                .then(|| format!("step {}: {step} is {got}, vanilla {vanilla}", number + 1))
+        })
+}
+
 fn differences(case: &Case, seen: &[Blocks]) -> Vec<String> {
     let mut want = seen[0].clone();
     // A position that the case ignores is placed, and not looked at.
@@ -126,6 +152,7 @@ fn differences(case: &Case, seen: &[Blocks]) -> Vec<String> {
     }
     for (number, ((_, vanilla), got)) in case.steps.iter().zip(&seen[1..]).enumerate() {
         let wrong = match vanilla {
+            Seen::Answer(_) => Vec::new(),
             Seen::Changes(changes) => {
                 want.extend(changes.clone());
                 compare(got, &want)

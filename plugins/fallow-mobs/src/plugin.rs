@@ -39,6 +39,10 @@ mod pufferfish;
 mod sides;
 use sides::Sides;
 
+/// What the endermen need of the instance.
+#[path = "plugin/endermen.rs"]
+mod endermen;
+use endermen::Endermen;
 /// Hearing the bell that a player rings.
 #[path = "plugin/bell.rs"]
 mod bell;
@@ -110,6 +114,7 @@ pub(crate) struct Mobs {
     axolotls: Axolotls,
     village: Village,
     golems: Golems,
+    endermen: Endermen,
 }
 
 /// The switch of the villager's mind and trade.

@@ -4,7 +4,8 @@ use orewyn::chunks::mobs::Monster;
 
 use super::Gives;
 
-/// One that goes for players on sight. It does not breed, panic or follow food.
+/// One that goes for players, on sight unless `provoked`. It does not breed, panic or follow
+/// food.
 #[derive(Debug, Clone, Copy)]
 pub struct Hostile {
     /// What the instance keeps of it: its sight, armour, experience and whether it burns.
@@ -16,4 +17,7 @@ pub struct Hostile {
     pub swells: Option<f32>,
     /// What its bite gives.
     pub gives: Option<Gives>,
+    /// One that goes only for who provokes it: its plugin chooses the target, and it looks
+    /// for nobody.
+    pub provoked: bool,
 }

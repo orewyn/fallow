@@ -25,6 +25,8 @@ pub(super) type Blocks = Vec<(Pos, String)>;
 pub(super) enum Seen {
     Changes(Blocks),
     Outcomes(Vec<Blocks>),
+    /// Whether an entity of the step's selector was there.
+    Answer(bool),
 }
 
 /// A recorded case: the corners of the area that was watched, and each step.
@@ -88,7 +90,9 @@ pub(super) fn play(server: &mut Server, reports: &Reports, case: &Value) -> Resu
     let mut items = Vec::new();
     let mut looks = Vec::new();
     for step in steps {
-        seen.push(if text(step, "do")? == "random" {
+        seen.push(if text(step, "do")? == "ask" {
+            Seen::Answer(ask(run.server, step)?)
+        } else if text(step, "do")? == "random" {
             Seen::Outcomes(tries(&mut run, step, area, &now)?)
         } else {
             match &mut player {
@@ -117,6 +121,20 @@ pub(super) fn play(server: &mut Server, reports: &Reports, case: &Value) -> Resu
         items,
         player: looks,
         effects,
+    })
+}
+
+/// Whether the condition of an `ask` step holds.
+fn ask(server: &mut Server, step: &Value) -> Result<bool> {
+    let said = server.ask(&format!("execute if {}", condition(step)?))?;
+    Ok(said.iter().any(|line| line.contains("Test passed")))
+}
+
+/// An entity that matches a selector, or two volumes of blocks that are equal.
+fn condition(step: &Value) -> Result<String> {
+    Ok(match step.get("entity") {
+        Some(_) => format!("entity {}", text(step, "entity")?),
+        None => format!("blocks {}", text(step, "blocks")?),
     })
 }
 

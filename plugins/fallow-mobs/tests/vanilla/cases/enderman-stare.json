@@ -1,0 +1,20 @@
+{
+  "mobs": "fallow:mobs",
+  "player": {"gamemode": "survival"},
+  "blocks": [
+    {"at": [0, -1, 6], "state": "minecraft:stone"}
+  ],
+  "steps": [
+    {"do": "command", "run": "difficulty hard"},
+    {"do": "command", "run": "time set midnight"},
+    {"do": "command", "run": "gamerule spawn_mobs false"},
+    {"do": "command", "run": "fill -8 63 -10 20 63 10 minecraft:stone"},
+    {"do": "command", "run": "summon minecraft:enderman 8.5 64 0.5"},
+    {"do": "command", "run": "tp alice 0.5 64 0.5 -90 -6.6"},
+    {"do": "step", "ticks": 100},
+    {"do": "ask", "entity": "@e[type=enderman,x=8.5,y=64,z=0.5,distance=..1.5]"},
+    {"do": "command", "run": "tp alice 0.5 64 0.5 90 0"},
+    {"do": "step", "ticks": 60},
+    {"do": "ask", "entity": "@e[type=enderman,x=0.5,y=64,z=0.5,distance=..3]"}
+  ]
+}

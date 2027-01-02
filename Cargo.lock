@@ -1234,6 +1234,7 @@ version = "0.0.1"
 dependencies = [
  "fallow-nbt",
  "fallow-nearby",
+ "fallow-recorded",
  "fallow-tags",
  "libm",
  "orewyn-sdk",

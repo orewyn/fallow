@@ -33,6 +33,7 @@ orewyn::export!(
     plugin::Cow,
     plugin::Fox,
     plugin::Donkey,
+    plugin::Enderman,
     plugin::GlowSquid,
     plugin::Goat,
     plugin::Horse,
@@ -91,10 +92,11 @@ pub use animals::{
     PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
 };
 pub use behaviour::{
-    Activity, Amphibian, AmphibianMind, Animal, Bed, Clash, CubeMind, DYES, DoorMove, Fights,
-    FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Mind, Notes, Schools, Sentry, SentryMind,
-    Sights, SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives, bites_with_effects,
-    call_packs, morning_gifts, settle_mounts, take_sides,
+    Activity, Amphibian, AmphibianMind, Animal, Bed, Cell, Clash, CubeMind, DYES, DoorMove, Fights,
+    FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Mind, Mood, Move, Notes, Provoker,
+    Schools, Sentry, SentryMind, Sights, SquidMind, Steed, Strikes, Tames, Temper, Townsfolk, Wild,
+    any_gives, bites_with_effects, call_packs, landing, leave_at, looks_at, morning_gifts,
+    random_spot, settle_mounts, take_at, take_sides, toward_spot,
 };
 pub use burrow::{Egg, Eggs, scent};
 pub use foods::Foods;
@@ -102,7 +104,7 @@ pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use handwork::Handwork;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, is_off, mob_types};
-pub use monsters::{CREEPER, HUSK, ZOMBIE};
+pub use monsters::{CREEPER, ENDERMAN, HUSK, ZOMBIE};
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub use phantoms::{PHANTOM_EVERY, Phantoms, RESTLESS};
 pub use porters::{Order, Porters};

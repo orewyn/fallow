@@ -20,6 +20,8 @@ pub(crate) enum Seen {
     Changes(Blocks),
     /// What the tries of a random tick changed.
     Outcomes(Vec<Blocks>),
+    /// Whether an entity of the step's selector was there.
+    Answer(bool),
 }
 
 pub(crate) struct Case {
@@ -32,6 +34,10 @@ pub(crate) struct Case {
     pub(crate) containers: Vec<Pos>,
     /// The parts of vanilla survival that the instance runs without.
     pub(crate) without: Vec<String>,
+    /// The other plugins of the repository that the instance runs.
+    pub(crate) siblings: Vec<String>,
+    /// The plugin that runs the mobs of a case with mobs.
+    pub(crate) mobs: Option<String>,
     /// The player of a case that only a player can play: its `gamemode` and `levels`.
     pub(crate) player: Option<Value>,
     /// The properties of the player's screen to compare. The others are random.
@@ -53,9 +59,10 @@ impl Case {
             .iter()
             .zip(seen)
             .map(|(step, seen)| {
-                let seen = match seen.get("outcomes") {
-                    Some(all) => Seen::Outcomes(list(all).iter().map(blocks).collect()),
-                    None => Seen::Changes(blocks(seen)),
+                let seen = match (seen.get("outcomes"), seen.get("answer")) {
+                    (Some(all), _) => Seen::Outcomes(list(all).iter().map(blocks).collect()),
+                    (None, Some(met)) => Seen::Answer(met.as_bool().unwrap()),
+                    (None, None) => Seen::Changes(blocks(seen)),
                 };
                 (step.clone(), seen)
             })
@@ -78,6 +85,8 @@ impl Case {
             recording: recording.clone(),
             containers: optional("containers").map(pos).collect(),
             without: optional("without").map(text).collect(),
+            siblings: optional("siblings").map(text).collect(),
+            mobs: case["mobs"].as_str().map(ToOwned::to_owned),
             player: case.get("player").cloned(),
             data: optional("data").filter_map(Value::as_i64).collect(),
             effects: optional("effects").map(text).collect(),

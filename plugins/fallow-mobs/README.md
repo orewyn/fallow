@@ -21,6 +21,14 @@ A zombie or a creeper goes for the nearest player that it sees, from 35 and from
 
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, and lights a creeper on flint and steel. `fallow:mobs/spawners` runs the [monster spawners](#monster-spawners).
 
+## Endermen
+
+An enderman, in any dimension, goes only for who provokes it: a player who looks at its eyes and wears no carved pumpkin, or whoever hurts it. It stays angry for 20 to 39 seconds and runs faster while it is. Looked at from within 16 blocks, it stands still, and it teleports away from a look within 4 blocks. It teleports closer to a target farther than 16 blocks. Water and rain hurt it, and it teleports away from them. A projectile misses it, and it teleports away; a thrown potion hits it. By day, under the open sky of an Overworld, it gives up its target now and then and teleports away.
+
+While the game rule `mob_griefing` holds, it takes up blocks of the tag `minecraft:enderman_holdable` that it can reach and later sets them down. It keeps what it carries in its saved data, shows it, and drops it when it dies. An enderman that carries a block can still despawn, where vanilla keeps it. A taken grass block drops as the block, as with silk touch.
+
+It hunts an endermite that the instance names near it. To turn endermen off, set `"fallow:mobs/enderman" = false` under `[plugins]`.
+
 ## Skeleton traps
 
 In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredth of the local difficulty, and with none on a lightning rod or while the game rule `spawn_mobs` is off. A player who comes within 10 blocks springs it: a harmless bolt, and four skeletons on four horses. A trap that nobody meets is gone after 18,000 ticks. This happens in the worlds that name `fallow:mobs`.
@@ -278,7 +286,7 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A repair heals 24 points, not 25.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
-- Of the monsters, only zombies, husks, creepers, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
+- Of the monsters, only zombies, husks, creepers, endermen, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
 - A zombie does not turn into a drowned under water, nor a husk into a zombie. There are no drowned or zombie villagers yet. They wait for orewyn ([orewyn#2749](https://github.com/orewyn/orewyn/issues/2749), [orewyn#2750](https://github.com/orewyn/orewyn/issues/2750), [orewyn#2751](https://github.com/orewyn/orewyn/issues/2751), [#286](https://github.com/orewyn/fallow/issues/286)).
 - A zombie goes for no villager, golem or turtle ([#243](https://github.com/orewyn/fallow/issues/243)). Monsters are born with no armour or weapon of their own, and the difficulty changes nothing of them ([#250](https://github.com/orewyn/fallow/issues/250)).
 - A creeper does not leap.

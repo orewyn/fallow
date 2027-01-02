@@ -57,6 +57,7 @@ pub const ZOMBIE: Animal = Animal {
         baby_speed: 1.5,
         swells: None,
         gives: None,
+        provoked: false,
     }),
     ..WILD
 };
@@ -78,6 +79,7 @@ pub const HUSK: Animal = Animal {
             effect: "minecraft:hunger",
             ticks: 140,
         }),
+        provoked: false,
     }),
     ..ZOMBIE
 };
@@ -105,6 +107,33 @@ pub const CREEPER: Animal = Animal {
         baby_speed: 1.0,
         swells: Some(1.2),
         gives: None,
+        provoked: false,
+    }),
+    ..WILD
+};
+
+/// An enderman. It goes for who looks at its eyes or hurts it.
+pub const ENDERMAN: Animal = Animal {
+    health: Some(40.0),
+    speed: 0.3,
+    fights: Some(Fights {
+        damage: 7.0,
+        chase: 1.0,
+        tamed_health: 40.0,
+    }),
+    hostile: Some(&Hostile {
+        monster: Monster {
+            follow_range: 64.0,
+            armor: 0.0,
+            experience: [5, 5],
+            undead: false,
+            burns: false,
+            alerts: false,
+        },
+        baby_speed: 1.0,
+        swells: None,
+        gives: None,
+        provoked: true,
     }),
     ..WILD
 };
