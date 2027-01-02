@@ -36,5 +36,5 @@ pub(super) fn fluid_ticks(registry: &StateRegistry, marks: &[[i32; 3]], chunk: &
         Some(tick([x, y, z], fluid, 0))
     });
     let found = found.collect();
-    add(&mut chunk.ticks.fluids, found);
+    add(&mut chunk.ticks.make_mut().fluids, found);
 }

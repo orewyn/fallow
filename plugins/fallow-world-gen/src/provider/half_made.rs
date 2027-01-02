@@ -77,7 +77,8 @@ impl VanillaGenerator {
                 fluids.push(tick([x, y, z], fluid, 0));
             }
         }
-        add(&mut chunk.ticks.blocks, blocks);
-        add(&mut chunk.ticks.fluids, fluids);
+        let ticks = chunk.ticks.make_mut();
+        add(&mut ticks.blocks, blocks);
+        add(&mut ticks.fluids, fluids);
     }
 }

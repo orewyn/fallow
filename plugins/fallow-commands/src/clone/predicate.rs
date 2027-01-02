@@ -19,7 +19,7 @@ enum Block {
 }
 
 /// A test of a block, its properties and its block entity.
-pub(super) struct BlockPredicate {
+pub(crate) struct BlockPredicate {
     block: Block,
     /// `name=value` of the properties that must be so.
     // ponytail: a property that the block has not takes nothing, where vanilla names it.
@@ -42,7 +42,7 @@ fn holds(held: &Tag, wanted: &Tag) -> bool {
 }
 
 impl BlockPredicate {
-    pub(super) fn of(ctx: &mut Ctx, filter: CloneFilter<'_>) -> Result<Self, Error> {
+    pub(crate) fn of(ctx: &mut Ctx, filter: CloneFilter<'_>) -> Result<Self, Error> {
         let mut out = Self {
             block: Block::Any,
             properties: Vec::new(),
@@ -92,7 +92,7 @@ impl BlockPredicate {
     }
 
     /// Whether the block of this kind with this block entity passes.
-    pub(super) fn takes(
+    pub(crate) fn takes(
         &self,
         ctx: &mut Ctx,
         kind: &Kind,

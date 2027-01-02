@@ -16,6 +16,7 @@ fallow:command.difficulty
 fallow:command.effect.clear
 fallow:command.effect.give
 fallow:command.enchant
+fallow:command.execute
 fallow:command.experience.add
 fallow:command.experience.query
 fallow:command.experience.set

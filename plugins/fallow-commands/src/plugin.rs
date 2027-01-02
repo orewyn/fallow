@@ -18,6 +18,8 @@ mod clone;
 mod data;
 #[path = "plugin/enchant.rs"]
 mod enchant;
+#[path = "plugin/execute.rs"]
+mod execute;
 #[path = "plugin/experience.rs"]
 mod experience;
 #[path = "plugin/forceload.rs"]
@@ -201,6 +203,7 @@ pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
 pub(crate) use data::DataCommand;
 pub(crate) use enchant::EnchantCommand;
+pub(crate) use execute::ExecuteCommand;
 pub(crate) use experience::ExperienceCommand;
 pub(crate) use forceload::ForceLoadCommand;
 pub(crate) use function::FunctionCommand;

@@ -24,6 +24,7 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.effect.clear` | 2 | `/effect clear` |
 | `fallow:command.effect.give` | 2 | `/effect give` |
 | `fallow:command.enchant` | 2 | `/enchant` |
+| `fallow:command.execute` | 2 | `/execute` |
 | `fallow:command.experience.add` | 2 | `/experience add`, `/xp add` |
 | `fallow:command.experience.query` | 2 | `/experience query`, `/xp query` |
 | `fallow:command.experience.set` | 2 | `/experience set`, `/xp set` |

@@ -8,6 +8,7 @@ mod clone;
 mod commands;
 mod data;
 mod enchant;
+mod execute;
 mod experience;
 mod functions;
 mod grove;
