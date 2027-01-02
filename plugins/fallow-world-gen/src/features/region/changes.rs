@@ -85,6 +85,9 @@ impl ChunkData {
     /// loaded chunk goes through here, or [`Self::finish`] misses it.
     pub(super) fn write(&mut self, at: usize, state: State) -> State {
         let old = State::from(core::mem::replace(&mut self.states[at], narrow(state)));
+        if let Some(lazy) = &mut self.lazy {
+            lazy.written.entry(at).or_insert_with(|| narrow(old));
+        }
         if let Some(journal) = &mut self.journal
             && old != state
         {

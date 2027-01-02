@@ -1,5 +1,5 @@
-//! A piece of the running world that worldgen placement reads and writes: a copy of some of
-//! its chunks. Saplings, jigsaw blocks and `/place` use it.
+//! A piece of the running world that worldgen placement reads and writes: some of its
+//! chunks, of which only what is asked for is read. Saplings, jigsaw blocks and `/place` use it.
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;
@@ -7,37 +7,26 @@ use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{BlockView, Built, Pos};
 use orewyn::chunks::{ChunkPos, Compound, Dimension};
 
-use super::{ChunkData, Library, Region, State, StateRegistry, StructureEntity, flag, narrow};
+use super::{ChunkData, Library, Region, State, StateRegistry, StructureEntity, flag};
 use crate::biome::ChunkBiomes;
 use crate::state::Anchors;
 
-/// A copy of some chunks of the running world.
-pub struct Plot {
-    /// The blocks of the copy.
-    pub region: Region,
-    bottom: i32,
-    chunks: Vec<(ChunkPos, Vec<State>)>,
+/// Some chunks of the running world. A block is read from the world when a placement first
+/// asks for it, and what differs comes from the writes.
+pub struct Plot<'w> {
+    /// The blocks.
+    region: Region,
+    world: &'w dyn BlockView,
+    chunks: Vec<ChunkPos>,
 }
 
-/// The position of the block at an index of the states of a chunk.
-fn position(chunk: ChunkPos, bottom: i32, at: usize) -> Pos {
-    let at = i32::try_from(at).unwrap_or(0);
-    [
-        (chunk.x << 4) + (at & 15),
-        bottom + (at >> 8),
-        (chunk.z << 4) + ((at >> 4) & 15),
-    ]
-}
-
-impl Plot {
-    /// Copies `height` blocks from `bottom` of the chunks. `seen` changes what the copy
-    /// holds at a position.
-    pub fn copy(
-        world: &dyn BlockView,
+impl<'w> Plot<'w> {
+    /// `height` blocks from `bottom` of the chunks.
+    pub fn new(
+        world: &'w dyn BlockView,
         library: &Library,
         (bottom, height): (i32, i32),
         (centre, of): (ChunkPos, impl Iterator<Item = ChunkPos>),
-        seen: impl Fn(Pos, State) -> State,
     ) -> Self {
         let extent = Dimension {
             min_y: bottom,
@@ -50,101 +39,100 @@ impl Plot {
             sea_level: 63,
         };
         let no_seed = 0;
-        let mut region = Region::new(Arc::clone(&library.shared), no_seed, extent, anchors);
+        let region = Region::new(Arc::clone(&library.shared), no_seed, extent, anchors);
+        let mut region = region.lazily();
         region.center = (centre.x, centre.z);
-        let registry = &library.shared.registry;
-        let outside = registry.default_state("minecraft:void_air").unwrap_or(0);
         let plains: Arc<str> = Arc::from("minecraft:plains");
-        let mut chunks = Vec::new();
-        for at in of {
-            let states: Vec<State> = (0..usize::try_from(256 * height).unwrap_or(0))
-                .map(|i| {
-                    let pos = position(at, bottom, i);
-                    seen(pos, world.state(pos).unwrap_or(outside))
-                })
-                .collect();
+        let blocks = usize::try_from(256 * height).unwrap_or(0);
+        let chunks: Vec<ChunkPos> = of.collect();
+        for at in &chunks {
             let biomes = ChunkBiomes::new((at.x, at.z), (bottom, height), no_seed, |_, _, _| {
                 Arc::clone(&plains)
             });
-            region.insert(
-                (at.x, at.z),
-                ChunkData::new(
-                    states.iter().map(|&s| narrow(s)).collect(),
-                    Arc::new(biomes),
-                ),
-            );
-            chunks.push((at, states));
+            region.insert((at.x, at.z), ChunkData::unread(blocks, Arc::new(biomes)));
         }
         Self {
             region,
-            bottom,
+            world,
             chunks,
         }
     }
 
-    /// The block entities that the writes into the copy made or filled, which starts with none.
+    /// Lets writes reach every chunk, for a placement that is not a decoration, and gives
+    /// the placement the world seed.
+    pub(crate) fn outside_decoration(&mut self, seed: i64) {
+        self.region.seed = seed;
+        self.region.write_anywhere();
+    }
+
+    /// Runs `place` on the blocks and returns what it answered. It runs again from the start
+    /// each time it asked for a block that was not read yet, so it must do the same for the
+    /// same blocks, such as by seeding its random numbers itself.
+    pub fn place<T>(&mut self, place: impl FnMut(&mut Region) -> T) -> T {
+        self.region.place_lazily(self.world, place)
+    }
+
+    /// The block entities that the writes made or filled, which starts with none.
     pub fn block_entities(&self) -> impl Iterator<Item = (Pos, &Compound)> {
         self.chunks().flat_map(ChunkData::block_entities)
     }
 
-    /// The chunks of the copy, as the writes left them.
+    /// The chunks, as the writes left them.
     fn chunks(&self) -> impl Iterator<Item = &ChunkData> {
         self.chunks
             .iter()
-            .filter_map(|(at, _)| self.region.chunk((at.x, at.z)))
+            .filter_map(|at| self.region.chunk((at.x, at.z)))
     }
 
     /// Whether a block was written into a chunk that is not loaded. A write above or below
     /// the world is dropped and does not count.
-    fn wrote_unloaded(&self, world: &dyn BlockView) -> bool {
-        self.chunks.iter().any(|(chunk, states)| {
-            let positions = (0..states.len()).map(|at| position(*chunk, self.bottom, at));
-            let loaded = positions.clone().any(|p| world.state(p).is_some());
-            let written = positions
-                .zip(states)
-                .any(|(p, before)| self.region.get(p[0], p[1], p[2]) != *before);
-            !loaded && written
+    fn wrote_unloaded(&self) -> bool {
+        let (bottom, top) = (self.region.min_y(), self.region.max_y());
+        self.chunks.iter().any(|at| {
+            let mut written = self.region.written((at.x, at.z)).into_iter();
+            let loaded = || {
+                let mut column = (bottom..=top).map(|y| [at.x << 4, y, at.z << 4]);
+                column.any(|pos| self.world.state(pos).is_some())
+            };
+            written.any(|(_, new, before)| new != before) && !loaded()
         })
     }
 
     /// The blocks that differ from the running world, and whether one of the changes fell
     /// outside it.
-    pub fn changes(&self, world: &dyn BlockView) -> (Vec<(Pos, State)>, bool) {
+    #[must_use]
+    pub fn changes(&self) -> (Vec<(Pos, State)>, bool) {
         let mut out = Vec::new();
         let mut lost = false;
-        for (chunk, states) in &self.chunks {
-            for (at, before) in states.iter().enumerate() {
-                let pos = position(*chunk, self.bottom, at);
-                let new = self.region.get(pos[0], pos[1], pos[2]);
-                let old = world.state(pos);
-                if old.is_some_and(|old| old != new) {
-                    out.push((pos, new));
-                } else if old.is_none() && new != *before {
-                    lost = true;
+        for at in &self.chunks {
+            for (pos, new, before) in self.region.written((at.x, at.z)) {
+                match self.world.state(pos) {
+                    Some(old) if old != new => out.push((pos, new)),
+                    None if new != before => lost = true,
+                    _ => {}
                 }
             }
         }
         (out, lost)
     }
-}
 
-impl Plot {
-    /// What placing into the copy made: the changed blocks, full ones first, and the block
-    /// entities and entities of loaded positions.
-    pub fn built(&self, world: &dyn BlockView) -> Built {
-        let (mut blocks, _) = self.changes(world);
-        let unloaded = self.wrote_unloaded(world);
+    /// What placing made: the changed blocks, full ones first, and the block entities and
+    /// entities of loaded positions.
+    #[must_use]
+    pub fn built(&self) -> Built {
+        let (mut blocks, _) = self.changes();
+        let unloaded = self.wrote_unloaded();
         full_first(&self.region.shared.registry, &mut blocks);
         let block_entities = self
             .block_entities()
-            .filter(|(pos, _)| world.state(*pos).is_some())
+            .filter(|(pos, _)| self.world.state(*pos).is_some())
             .map(|(pos, data)| (pos, data.clone()))
             .collect();
         let entities = self
             .chunks()
             .flat_map(ChunkData::entities)
             .map(StructureEntity::saved)
-            .filter(|(pos, _)| world.state(*pos).is_some())
+            .filter(|(pos, _)| self.world.state(*pos).is_some())
             .collect();
         Built {
             blocks,
