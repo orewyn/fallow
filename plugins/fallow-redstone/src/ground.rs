@@ -6,10 +6,12 @@ use core::cell::RefCell;
 
 use orewyn::blocks::Level;
 use orewyn::chunks::behaviour::{BlockLevel, BlockView, Flags, LiveBlocks, Pos, Side};
+use orewyn::chunks::ticks::TickPriority;
 use orewyn::prelude::*;
 
 mod inside;
 mod level;
+mod pistons;
 mod sky;
 
 use crate::claims::claimed;
@@ -27,6 +29,8 @@ pub(crate) struct Ground<'a, 'l> {
     time: u64,
     depth: u32,
     later: Vec<(Pos, u32)>,
+    /// Ticks of a block that is not there yet: its place, delay and priority.
+    early: Vec<(Pos, u32, TickPriority)>,
 }
 
 impl<'a, 'l> Ground<'a, 'l> {
@@ -45,6 +49,7 @@ impl<'a, 'l> Ground<'a, 'l> {
             time,
             depth: 0,
             later: Vec::new(),
+            early: Vec::new(),
         }
     }
 
@@ -58,7 +63,7 @@ impl<'a, 'l> Ground<'a, 'l> {
             .then_some(state)
     }
 
-    /// Tells a block that the plugin does not claim, such as a piston, through Orewyn. A set
+    /// Tells a block that the plugin does not claim, such as a note block, through Orewyn. A set
     /// that tells the clients only, as dust makes, does not.
     fn notify_core(&mut self, pos: Pos, block: u32) {
         let blocks = &self.engine.blocks;
@@ -68,13 +73,34 @@ impl<'a, 'l> Ground<'a, 'l> {
         if self.state(pos).is_none_or(|state| blocks.is_air(state)) {
             return;
         }
-        self.in_order(|level| level.notify(pos.into(), BlockState(source)));
+        self.in_order(None, |level| level.notify(pos.into(), BlockState(source)));
     }
 
     fn report(&mut self, done: Result<(), Error>) {
         if let Err(e) = done {
             self.ctx
                 .warn(format!("a circuit could not change the world: {e}"));
+        }
+    }
+
+    /// Schedules the tick of the block that is at `pos`.
+    fn schedule(&mut self, pos: Pos, delay: u32, priority: TickPriority) {
+        let level = self.level.get_mut();
+        let done = level.schedule(pos.into(), delay, priority as i32 - 3);
+        self.report(done);
+    }
+
+    /// Schedules the ticks that waited for the block at `pos` to be there.
+    fn arrived(&mut self, pos: Pos) {
+        let mut due = Vec::new();
+        self.early.retain(|&(at, delay, priority)| {
+            if at == pos {
+                due.push((delay, priority));
+            }
+            at != pos
+        });
+        for (delay, priority) in due {
+            self.schedule(pos, delay, priority);
         }
     }
 
@@ -113,10 +139,10 @@ impl<'a, 'l> Ground<'a, 'l> {
     }
 
     /// The block of `old` is gone from `pos`.
-    pub(crate) fn gone(&mut self, pos: Pos, old: u32) {
+    pub(crate) fn gone(&mut self, pos: Pos, old: u32, moved: bool) {
         self.memory.comparators.remove(&pos);
         let live = &self.engine.live;
-        live.removed(self, pos, old, false);
+        live.removed(self, pos, old, moved);
         // Dust one step up or down that pointed at dust here looks again.
         live.indirect_shapes(self, pos, old);
     }

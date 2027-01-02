@@ -14,7 +14,7 @@ const SONG_TICKS: &[u8] = b"ticks_since_song_started";
 
 /// The flags as vanilla writes them.
 fn bits(flags: Flags) -> u32 {
-    [1, 2, 16, 64, 512]
+    [1, 2, 4, 16, 32, 64, 128, 256, 512]
         .into_iter()
         .filter(|&bit| flags.has(Flags::new(bit)))
         .map(u32::from)
@@ -41,7 +41,12 @@ impl BlockView for Ground<'_, '_> {
 
 impl BlockLevel for Ground<'_, '_> {
     fn set(&mut self, pos: Pos, state: u32, flags: Flags) {
-        self.in_order(|level| level.set_flagged(pos.into(), BlockState(state), bits(flags)));
+        // Vanilla's flag of a block that a piston moves.
+        let moved = flags.has(Flags::new(64)).then_some(pos);
+        self.in_order(moved, |level| {
+            level.set_flagged(pos.into(), BlockState(state), bits(flags))
+        });
+        self.arrived(pos);
     }
 
     fn update_neighbours(&mut self, pos: Pos, block: u32, except: Option<Side>) {
@@ -76,12 +81,17 @@ impl BlockLevel for Ground<'_, '_> {
     }
 
     fn schedule_tick(&mut self, pos: Pos, block: u32, delay: u32, priority: TickPriority) {
-        let done = self
-            .level
-            .get_mut()
-            .schedule(pos.into(), delay, priority as i32 - 3);
-        self.report(done);
         self.memory.scheduled.add(pos, block, self.time, delay);
+        // A block that arrives from a piston asks while the moving block is still there, and
+        // Orewyn schedules a tick for the block that it finds.
+        let found = self
+            .state(pos)
+            .map(|state| self.engine.live.block_of(state));
+        if found == Some(block) {
+            self.schedule(pos, delay, priority);
+        } else {
+            self.early.push((pos, delay, priority));
+        }
     }
 
     fn block_event(&mut self, pos: Pos, _block: u32, id: u8, param: u8) {
@@ -90,13 +100,17 @@ impl BlockLevel for Ground<'_, '_> {
     }
 
     fn destroy(&mut self, pos: Pos) {
-        self.in_order(|level| level.destroy(pos.into()));
+        self.in_order(None, |level| level.destroy(pos.into()));
     }
 
     fn play(&mut self, pos: Pos, effect: Effect) {
-        if let Effect::Level { event, data } = effect {
-            let done = self.level.get_mut().effect(pos.into(), event, data);
-            self.report(done);
+        match effect {
+            Effect::Level { event, data } => {
+                let done = self.level.get_mut().effect(pos.into(), event, data);
+                self.report(done);
+            }
+            Effect::Sound(sound) => self.sound(pos, sound),
+            _ => {}
         }
     }
 
@@ -140,12 +154,12 @@ impl BlockLevel for Ground<'_, '_> {
         false
     }
 
-    fn shaped(&mut self, _pos: Pos, state: u32) -> u32 {
-        state
+    fn shaped(&mut self, pos: Pos, state: u32) -> u32 {
+        self.shape_at(pos, state)
     }
 
     fn dried(&self, state: u32) -> u32 {
-        state
+        self.engine.blocks.dried(state)
     }
 
     fn playing(&self, pos: Pos) -> bool {
@@ -155,16 +169,34 @@ impl BlockLevel for Ground<'_, '_> {
         data.is_some_and(|nbt| nbt.windows(SONG_TICKS.len()).any(|w| w == SONG_TICKS))
     }
 
-    // What follows belongs to pistons, containers and test blocks, which the plugin leaves in
-    // Orewyn (README.md).
-    fn dispense(&mut self, _pos: Pos) {}
-    fn moving(&self, _pos: Pos) -> Option<Moving> {
-        None
+    fn moving(&self, pos: Pos) -> Option<Moving> {
+        self.moving_at(pos)
     }
-    fn set_moving(&mut self, _pos: Pos, _moving: Moving) {}
-    fn remove_moving(&mut self, _pos: Pos) {}
-    fn push_entities(&mut self, _pos: Pos, _moving: &Moving, _progress: f32) {}
-    fn drop_resources(&mut self, _pos: Pos, _state: u32) {}
+
+    fn set_moving(&mut self, pos: Pos, moving: Moving) {
+        self.start_moving(pos, moving);
+    }
+
+    fn remove_moving(&mut self, pos: Pos) {
+        let done = self.level.get_mut().remove_moving(pos.into());
+        self.report(done);
+    }
+
+    fn push_entities(&mut self, pos: Pos, moving: &Moving, progress: f32) {
+        self.push(pos, moving, progress);
+    }
+
+    fn drop_resources(&mut self, pos: Pos, state: u32) {
+        let done = self
+            .level
+            .get_mut()
+            .drop_resources(pos.into(), BlockState(state));
+        self.report(done);
+    }
+
+    // What follows belongs to containers and test blocks, which the plugin leaves in Orewyn
+    // (README.md).
+    fn dispense(&mut self, _pos: Pos) {}
     fn container_signal(&self, _pos: Pos) -> Option<u8> {
         None
     }
