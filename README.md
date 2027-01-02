@@ -23,6 +23,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Equipment](plugins/fallow-equipment) | What worn gear gives, such as the Water Breathing of the turtle helmet |
 | [Totem](plugins/fallow-totem) | The totem of undying of players and mobs |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
+| [Archaeology](plugins/fallow-archaeology) | Brushing suspicious sand and gravel |
 | [Operator tools](plugins/fallow-operator-tools) | The debug stick and the levels of light blocks |
 | [Block uses](plugins/fallow-block-uses) | Flower pots, cakes, pumpkins and the dragon egg |
 | [Advancements](plugins/fallow-advancements) | The vanilla advancements and their rewards |

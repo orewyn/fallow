@@ -20,6 +20,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-totem` | `fallow:totem` | The totem of undying of players and mobs | |
 | `fallow-equipment` | `fallow:equipment` | What worn gear gives: the Water Breathing of the turtle helmet | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
+| `fallow-archaeology` | `fallow:archaeology` | Brushing suspicious sand and gravel | |
 | `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: cauldrons, flower pots, cakes, pumpkins, composters, the dragon egg, mud and tools on blocks | |
 | `fallow-operator-tools` | `fallow:operator-tools` | The debug stick, and the click that raises a light block | |
 | `fallow-portals` | `fallow:portals` | Lighting and building portals, finding the partner, end gateways, eyes of ender | |
@@ -58,6 +59,8 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-block-uses`](../../plugins/fallow-block-uses) fills and washes in cauldrons, fills flower pots, eats cakes, carves pumpkins, fills composters by hand and hopper, makes mud with water bottles and moves the dragon egg by claiming their clicks and cancelling the punch at the egg, and strips, tills, flattens and douses by taking the use of an axe, hoe or shovel, with no `[plugins]` key; Orewyn keeps decorated pots, the fall of the egg and the hopper that takes bone meal out of a composter. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
 
+[`fallow-archaeology`](../../plugins/fallow-archaeology) brushes suspicious sand and gravel by claiming a held use on them, with no `[plugins]` key, and counts the strokes itself ([ADR-0307](../adr/ADR-0307-a-brushed-block-settles-in-the-tick-of-the-plugin.md)); Orewyn keeps the hold, and drops a suspicious block that falls, which always breaks.
+
 [`fallow-operator-tools`](../../plugins/fallow-operator-tools) runs the debug stick and the click on a light block by taking those clicks, which replaces Orewyn's own with no `[plugins]` key.
 
 [`fallow-portals`](../../plugins/fallow-portals) lights and keeps portals by claiming their blocks, with no `[plugins]` key, takes players through portals, where it finds or builds the partner portal ([ADR-0562](../adr/ADR-0562-the-portals-plugin-runs-travel.md)), throws eyes of ender towards the nearest stronghold ([ADR-0031](../adr/ADR-0031-a-thrown-eye-is-an-entity-of-the-plugin.md)) and gives a new end gateway its exit ([ADR-0030](../adr/ADR-0030-the-exit-of-a-gateway-is-found-over-ticks.md)); Orewyn counts the time in a portal and names the linked world. [`examples/explorer`](../../examples/explorer) rewards a thrown eye and [`examples/twin-worlds`](../../examples/twin-worlds) links worlds.
@@ -83,7 +86,6 @@ A part gets its package and its row above in the change that brings its first ru
 | ID | Will hold | Needs |
 |---|---|---|
 | `fallow:sculk` | Spreading sculk, sensors, shriekers | |
-| `fallow:archaeology` | Brushing suspicious sand and gravel | |
 
 ## Keys
 

@@ -1,0 +1,26 @@
+# The plugin of the part `fallow-archaeology`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:archaeology"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:display/write",
+    "host:entities/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/write",
+    "host:worlds/read",
+]
+
+# The brush on suspicious blocks. Orewyn keeps the hold and lets the blocks fall and break.
+[plugin.blocks]
+"minecraft:suspicious_sand" = ["held-use"]
+"minecraft:suspicious_gravel" = ["held-use"]

@@ -9,6 +9,8 @@ extern crate alloc;
 
 #[path = "../../fallow-advancements/src/plugin.rs"]
 mod advancements;
+#[path = "../../fallow-archaeology/src/plugin.rs"]
+mod archaeology;
 #[path = "../../fallow-block-uses/src/plugin.rs"]
 mod block_uses;
 #[path = "../../fallow-commands/src/plugin.rs"]
@@ -54,6 +56,7 @@ mod world_gen;
 
 orewyn::export!(
     advancements::Advancements,
+    archaeology::Brushes,
     block_uses::BlockUses,
     commands::AdvancementCommand,
     commands::BossBarCommand,
