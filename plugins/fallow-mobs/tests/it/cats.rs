@@ -160,3 +160,26 @@ fn a_cat_that_is_turned_off_stands_still() {
             assert!(seen.iter().all(still), "{seen:?}");
         });
 }
+
+#[test]
+fn its_owner_heals_a_hurt_cat_with_fish_and_dyes_its_collar() {
+    let mut scenario = owned(arena(), "2.5 64 0.5", ",Health:4f").console(3, "give alice cod");
+    scenario = scenario
+        .at(20, "alice", Action::UseEntity("cat".into()))
+        .console(30, "clear alice")
+        .console(31, "give alice blue_dye")
+        .at(40, "alice", Action::UseEntity("cat".into()));
+    // A cod gives 2 back, and blue is the colour 11.
+    for (data, word) in [("Health:6f", "healed"), ("CollarColor:11b", "dyed")] {
+        let line =
+            format!("execute if entity @e[type=cat,nbt={{{data}}}] run tellraw alice \"{word}\"");
+        scenario = scenario.console(60, &line);
+    }
+    scenario.steps(70).assert(|view| {
+        let heard = view.messages("alice").join("\n");
+        assert!(
+            heard.contains("healed") && heard.contains("dyed"),
+            "{heard}"
+        );
+    });
+}

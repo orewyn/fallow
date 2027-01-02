@@ -166,6 +166,8 @@ pub struct Tames {
     pub breeds_tamed: bool,
     /// Its owner dyes its collar.
     pub collar: bool,
+    /// The items that heal a hurt tamed one, each with the health that one gives back.
+    pub healing: &'static [(&'static str, u16)],
 }
 
 impl Tames {
@@ -178,6 +180,7 @@ impl Tames {
             gifts: false,
             breeds_tamed: false,
             collar: false,
+            healing: &[],
         }
     }
 }
