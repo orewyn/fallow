@@ -12,6 +12,7 @@ use orewyn::prelude::*;
 mod inside;
 mod level;
 mod pistons;
+mod sky;
 
 use crate::claims::claimed;
 use crate::rules::{Engine, Memory};

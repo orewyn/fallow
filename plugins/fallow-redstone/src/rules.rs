@@ -12,8 +12,11 @@ use orewyn::chunks::behaviour::{
 };
 use orewyn::prelude::*;
 
+mod touch;
+
 use crate::ground::Ground;
 use crate::redstone::{RedstoneLive, Shape};
+use crate::waiting::Waiting;
 
 /// The vanilla data and the engine over it.
 pub(crate) struct Engine {
@@ -26,8 +29,8 @@ pub(crate) struct Engine {
 // entities for the comparators, and `orewyn:world/unloaded`.
 #[derive(Default)]
 pub(crate) struct Memory {
-    /// The positions with a scheduled tick.
-    pub(crate) scheduled: BTreeSet<Pos>,
+    /// The scheduled ticks.
+    pub(crate) scheduled: Waiting,
     /// The output of each comparator.
     pub(crate) comparators: BTreeMap<Pos, u8>,
     pub(crate) toggles: TorchToggles,
@@ -42,6 +45,8 @@ pub struct Rules {
     /// Where a player is placing a block, until its hook runs.
     // ponytail: the event names no world. Upgrade path: the hook says who placed the block.
     by_hand: BTreeSet<Pos>,
+    /// Where a player is breaking a block with shears, until it is gone.
+    sheared: BTreeSet<Pos>,
 }
 
 /// The circuit rules over the vanilla data in `data`, a `data/vanilla/<version>` folder, for who
@@ -149,7 +154,7 @@ impl Rules {
     /// A scheduled tick.
     pub fn scheduled_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         if let Some(memory) = self.memory.get_mut(&level.world()) {
-            memory.scheduled.remove(&Pos::from(at));
+            memory.scheduled.ran(at.into());
         }
         self.run(ctx, level, |e, g| e.live.tick(g, at.into()));
     }
@@ -189,7 +194,15 @@ impl Rules {
 
     /// The block of `old` is gone.
     pub fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
-        self.run(ctx, level, |_, g| g.gone(at.into(), old.0, false));
+        let sheared = self.sheared.remove(&Pos::from(at));
+        self.run(ctx, level, |e, g| {
+            let old = if sheared {
+                e.live.disarmed(old.0)
+            } else {
+                old.0
+            };
+            g.gone(at.into(), old, false);
+        });
     }
 
     /// A block event: a piston extends or contracts.

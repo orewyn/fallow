@@ -5,6 +5,7 @@ mod analog;
 mod comparators;
 mod host;
 mod noise;
+mod pistons;
 mod shape;
 
 use alloc::vec::Vec;
@@ -49,13 +50,6 @@ impl RedstoneLive {
         }
     }
 
-    /// Pistons sound and clients play their block events.
-    #[must_use]
-    pub fn with_pistons(mut self, pistons: Option<Pistons>) -> Self {
-        self.pistons = pistons;
-        self
-    }
-
     /// Note blocks, bells and copper bulbs sound and clients play their block events.
     #[must_use]
     pub fn with_signals(mut self, signals: Option<Signals>) -> Self {
@@ -69,6 +63,17 @@ impl RedstoneLive {
         self.engine.block_of(state).0
     }
 
+    /// A random tick, which puts out lit redstone ore.
+    pub fn put_out(&self, level: &mut dyn BlockLevel, pos: Pos) {
+        self.engine.put_out(&mut self.host(level), pos.into());
+    }
+
+    /// `state` as shears leave a tripwire before it breaks.
+    #[must_use]
+    pub fn disarmed(&self, state: u32) -> u32 {
+        self.engine.disarmed(state)
+    }
+
     /// The strongest signal that a neighbour gives `pos`.
     pub fn best_neighbor_signal(&self, level: &mut dyn BlockLevel, pos: Pos) -> u8 {
         self.engine
@@ -78,11 +83,6 @@ impl RedstoneLive {
     /// Whether `pos` is quasi-powered: it or the block above it has a signal.
     pub fn has_quasi_signal(&self, level: &mut dyn BlockLevel, pos: Pos) -> bool {
         self.engine.has_quasi_signal(&self.host(level), pos.into())
-    }
-
-    /// Whether the block event `id` of the piston at `pos` moves it, before it does.
-    pub fn piston_moves(&self, level: &mut dyn BlockLevel, pos: Pos, id: u8) -> bool {
-        self.engine.piston_moves(&self.host(level), pos.into(), id)
     }
 
     fn host<'a>(&'a self, level: &'a mut dyn BlockLevel) -> LevelHost<'a> {

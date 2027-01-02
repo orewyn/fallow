@@ -7,7 +7,10 @@ use orewyn::chunks::behaviour::{
 use orewyn::chunks::ticks::TickPriority;
 use orewyn::prelude::*;
 
-use super::{DEPTH, Ground};
+use super::{DEPTH, Ground, sky};
+
+/// The name of the tag of a jukebox that plays.
+const SONG_TICKS: &[u8] = b"ticks_since_song_started";
 
 /// The flags as vanilla writes them.
 fn bits(flags: Flags) -> u32 {
@@ -21,6 +24,18 @@ fn bits(flags: Flags) -> u32 {
 impl BlockView for Ground<'_, '_> {
     fn state(&self, pos: Pos) -> Option<u32> {
         self.level.borrow_mut().get(pos.into()).map(|s| s.0)
+    }
+
+    fn light(&self, pos: Pos) -> Option<(u8, u8)> {
+        sky::light(self.ctx, self.level.borrow().world(), pos.into())
+    }
+
+    fn sky_darken(&self) -> u8 {
+        sky::darken(self.ctx, self.level.borrow().world())
+    }
+
+    fn sun_angle(&self) -> f32 {
+        sky::sun_angle(self.ctx, self.level.borrow().world())
     }
 }
 
@@ -66,7 +81,7 @@ impl BlockLevel for Ground<'_, '_> {
     }
 
     fn schedule_tick(&mut self, pos: Pos, block: u32, delay: u32, priority: TickPriority) {
-        self.memory.scheduled.insert(pos);
+        self.memory.scheduled.add(pos, block, self.time, delay);
         // A block that arrives from a piston asks while the moving block is still there, and
         // Orewyn schedules a tick for the block that it finds.
         let found = self
@@ -99,8 +114,8 @@ impl BlockLevel for Ground<'_, '_> {
         }
     }
 
-    fn has_tick(&self, pos: Pos, _block: u32) -> bool {
-        self.memory.scheduled.contains(&pos)
+    fn has_tick(&self, pos: Pos, block: u32) -> bool {
+        self.memory.scheduled.has(pos, block, self.time)
     }
 
     fn game_time(&self) -> u64 {
@@ -147,6 +162,13 @@ impl BlockLevel for Ground<'_, '_> {
         self.engine.blocks.dried(state)
     }
 
+    fn playing(&self, pos: Pos) -> bool {
+        let mut level = self.level.borrow_mut();
+        // A jukebox counts the ticks of its song in its block entity while it plays.
+        let data = level.block_entity(pos.into()).ok().flatten();
+        data.is_some_and(|nbt| nbt.windows(SONG_TICKS.len()).any(|w| w == SONG_TICKS))
+    }
+
     fn moving(&self, pos: Pos) -> Option<Moving> {
         self.moving_at(pos)
     }
@@ -180,8 +202,5 @@ impl BlockLevel for Ground<'_, '_> {
     }
     fn openers(&self, _pos: Pos) -> u32 {
         0
-    }
-    fn playing(&self, _pos: Pos) -> bool {
-        false
     }
 }

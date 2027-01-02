@@ -30,8 +30,6 @@ const UNCLAIMED: &[(&str, &str)] = &[
     ("lectern_pages", "lecterns"),
     ("note_block_instruments", "note blocks"),
     ("note_block_powered", "note blocks"),
-    ("target", "targets"),
-    ("tripwire", "tripwire"),
 ];
 
 /// The cases of claimed blocks that differ from vanilla today, and the issue that says how.

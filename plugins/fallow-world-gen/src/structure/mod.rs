@@ -43,7 +43,6 @@ mod world;
 
 pub use beard::{Beardifier, Rigid};
 pub use data::{Adaptation, Catalog, StructureDef, StructureSet};
-pub(crate) use data::{biome_tag, registry_tag};
 pub use geom::{BBox, Direction, Mirror, Pos, Rotation};
 pub use heights::Surface;
 pub use jigsaw::{Junction, Piece};
@@ -57,5 +56,6 @@ pub use pool::{Element, ElementKind};
 pub use record::chunk_structures;
 pub(crate) use record::jigsaw as saved_jigsaw;
 pub use rings::{Rings, ring_positions};
+pub(crate) use tags::{biome_tag, registry_tag};
 pub use template::{Jigsaw, Template};
 pub use world::{Start, WorldStructures};
