@@ -20,6 +20,7 @@ mod random;
 mod ride;
 mod rotate;
 mod scoreboard;
+mod screens;
 mod spawn;
 mod spread;
 mod swing;
