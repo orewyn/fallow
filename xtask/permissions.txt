@@ -16,6 +16,7 @@ fallow:command.difficulty
 fallow:command.effect.clear
 fallow:command.effect.give
 fallow:command.enchant
+fallow:command.execute
 fallow:command.experience.add
 fallow:command.experience.query
 fallow:command.experience.set
@@ -25,6 +26,7 @@ fallow:command.forceload.add
 fallow:command.forceload.query
 fallow:command.forceload.remove
 fallow:command.forceload.remove.all
+fallow:command.function
 fallow:command.gamemode
 fallow:command.gamerule
 fallow:command.give
@@ -47,6 +49,9 @@ fallow:command.random.roll
 fallow:command.random.value
 fallow:command.recipe.give
 fallow:command.recipe.take
+fallow:command.return
+fallow:command.return.fail
+fallow:command.return.run
 fallow:command.ride
 fallow:command.rotate
 fallow:command.say
