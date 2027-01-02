@@ -162,7 +162,7 @@ Not as in vanilla:
 
 The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Orewyn has no trade of its own.
 
-A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or Orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, gives the advancements `adventure/trade` and `adventure/trade_at_world_height` and levels the villager up. `"fallow:mobs/villager" = false` turns the villager off, with its trade.
+A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or Orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, raises `villager_trade` for the advancements, those of data packs too, and levels the villager up. `"fallow:mobs/villager" = false` turns the villager off, with its trade.
 
 As in Orewyn:
 
@@ -173,7 +173,6 @@ Not as in Orewyn:
 
 - The level badge of a villager changes for a player who already sees it only when it comes into view again ([Orewyn#2415](https://github.com/orewyn/orewyn/issues/2415)).
 - The offers come from the vanilla data, not from a data pack.
-- An advancement of a data pack with a `villager_trade` trigger is not given ([Orewyn#2408](https://github.com/orewyn/orewyn/issues/2408)).
 
 ## Which mobs appear
 

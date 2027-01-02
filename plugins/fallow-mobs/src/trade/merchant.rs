@@ -3,102 +3,12 @@
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
+use super::offer::{Compound, Offer, compound, number, text};
+
 /// The experience that a villager needs to leave each level, from level 1.
 const NEXT_LEVEL_XP: [i32; 4] = [10, 70, 150, 250];
 /// The offers that a trade screen holds.
 const MOST_OFFERS: usize = 64;
-
-type Compound = alloc::collections::BTreeMap<String, Tag>;
-
-/// One offer, as vanilla saves it. It keeps the keys that the rules do not read.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Offer(Compound);
-
-fn number(of: &Compound, key: &str, or: i32) -> i32 {
-    match of.get(key) {
-        Some(Tag::Byte(v)) => i32::from(*v),
-        Some(Tag::Short(v)) => i32::from(*v),
-        Some(Tag::Int(v)) => *v,
-        _ => or,
-    }
-}
-
-fn text<'a>(of: &'a Compound, key: &str, or: &'a str) -> &'a str {
-    match of.get(key) {
-        Some(Tag::String(v)) => v,
-        _ => or,
-    }
-}
-
-fn compound<'a>(of: &'a Compound, key: &str) -> Option<&'a Compound> {
-    match of.get(key) {
-        Some(Tag::Compound(v)) => Some(v),
-        _ => None,
-    }
-}
-
-/// The stack at `key`: `{id, count, components}`.
-fn item(of: &Compound, key: &str) -> Option<MenuItem> {
-    let stack = compound(of, key)?;
-    let id = text(stack, "id", "");
-    if id.is_empty() {
-        return None;
-    }
-    let count = u8::try_from(number(stack, "count", 1)).ok()?;
-    let mut item = MenuItem::new(id).count(count);
-    for (component, value) in compound(stack, "components").into_iter().flatten() {
-        item = item.component(component, value.clone());
-    }
-    Some(item)
-}
-
-impl Offer {
-    /// The offer that `recipe`, an entry of `Offers.Recipes`, holds. `None` with no
-    /// `buy` or no `sell`.
-    #[must_use]
-    pub fn read(recipe: &Tag) -> Option<Self> {
-        let Tag::Compound(recipe) = recipe else {
-            return None;
-        };
-        item(recipe, "buy")?;
-        item(recipe, "sell")?;
-        Some(Self(recipe.clone()))
-    }
-
-    /// The recipe to save.
-    #[must_use]
-    pub fn saved(&self) -> Tag {
-        Tag::Compound(self.0.clone())
-    }
-
-    /// How often it was taken since the last restock.
-    #[must_use]
-    pub fn uses(&self) -> i32 {
-        number(&self.0, "uses", 0)
-    }
-
-    /// The offer on a trade screen.
-    #[must_use]
-    pub fn on_screen(&self) -> Option<Trade> {
-        let count = |key, or| u32::try_from(number(&self.0, key, or)).unwrap_or(0);
-        let multiplier = match self.0.get("priceMultiplier") {
-            Some(Tag::Float(f)) => *f,
-            _ => 0.0,
-        };
-        let mut trade = Trade::new(item(&self.0, "buy")?, item(&self.0, "sell")?)
-            .uses(count("uses", 0), count("maxUses", 4))
-            .xp(count("xp", 1))
-            .price(
-                number(&self.0, "demand", 0),
-                multiplier,
-                number(&self.0, "specialPrice", 0),
-            );
-        if let Some(second) = item(&self.0, "buyB") {
-            trade = trade.second(second);
-        }
-        Some(trade)
-    }
-}
 
 /// What trades of one click give.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
