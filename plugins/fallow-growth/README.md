@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, the ice, snow layers and filled cauldrons that the weather leaves, budding amethyst,
+The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst,
 farmland that falling players and mobs trample, eyeblossoms that open at night, in the ground and in a pot, dried ghasts, chorus flowers, coral dying out of water, pointed dripstone, sulfur spikes and icicles, drips that fill a cauldron, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more. Bone meal comes from a hand, a dispenser or a plugin. What grows, spreads, fades and decays raises the `orewyn:block/*` event of it, which another plugin can cancel. It also grows the tree of a sapling, propagule, azalea or mushroom at once, when a plugin asks with `ctx.grow_tree`. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can [link `Growth`](#use-it-from-another-plugin). Where vanilla goes by a block or fluid tag, such as what a crop can stand on or what keeps farmland wet, the rules follow the tags of the world's data packs.
 
 ## Run the plugin
@@ -34,10 +34,6 @@ fn feed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _used: Bl
     self.growth.bone_meal(ctx, level, BlockPos::new(at.x, at.y + 1, at.z))
 }
 ```
-
-## Weather
-
-The plugin holds Orewyn's claim `weather-ticks`, so Orewyn forms no ice or snow and fills no cauldron. Orewyn picks the columns. In a cold biome and low block light, water sources freeze from the edges, also in dry weather. While it snows, snow layers pile up to the game rule `max_snow_accumulation_height`, only where snow can lie. Rain fills an empty or water cauldron one time in 20, and snow an empty or powder snow cauldron one time in 10. One plugin alone can hold the claim. A plugin that links the part and claims `weather-ticks` calls `Growth::weather_tick` from `#[orewyn::weather_tick]`.
 
 ## Projectiles
 
@@ -72,6 +68,7 @@ The plugin claims the shape updates of the blocks that it gives a scheduled tick
 
 - The breaking of blocks that lose their support, of those whose shape the plugin does not claim.
 - The falling of dripstone, spikes and icicles, and how thick each part of a column is.
+- Ice and snow that form and cauldrons that fill from the weather.
 - Where a player's block is placed and how it then stands, such as the side that a dried ghast faces.
 - Copper, which [`fallow-copper`](../fallow-copper) replaces.
 

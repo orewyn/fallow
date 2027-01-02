@@ -16,7 +16,7 @@ use fallow_world_gen::running::World;
 /// Vanilla's rules of growing blocks. The data is read on the first call.
 #[derive(Default)]
 pub struct Growth {
-    pub(crate) data: Option<(Data, Trees, Vec<BiomeClimate>)>,
+    data: Option<(Data, Trees)>,
 }
 
 /// What a hook was asked for.
@@ -101,25 +101,18 @@ impl Growth {
         self.run(ctx, level, at, Hook::Tree)
     }
 
-    /// Reads the vanilla data, unless a call before did.
-    pub(crate) fn read(&mut self, ctx: &mut Ctx) {
-        if self.data.is_some() {
-            return;
-        }
-        match Data::load(|registry, tag| ctx.registry_tag(registry, tag).ok()) {
-            Ok(mut data) => {
-                let climates = fallow_blocks::climates(ctx);
-                data.set_climates(&climates);
-                let trees = Trees(Arc::clone(&data.lib), biome_names(ctx));
-                self.data = Some((data, trees, climates));
-            }
-            Err(e) => ctx.warn(format!("could not read the vanilla data: {e}")),
-        }
-    }
-
     fn run(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, hook: Hook<'_>) -> bool {
-        self.read(ctx);
-        let Some((data, trees, _)) = &self.data else {
+        if self.data.is_none() {
+            match Data::load(|registry, tag| ctx.registry_tag(registry, tag).ok()) {
+                Ok(mut data) => {
+                    data.set_climates(&fallow_blocks::climates(ctx));
+                    let trees = Trees(Arc::clone(&data.lib), biome_names(ctx));
+                    self.data = Some((data, trees));
+                }
+                Err(e) => ctx.warn(format!("could not read the vanilla data: {e}")),
+            }
+        }
+        let Some((data, trees)) = &self.data else {
             return false;
         };
         let Some(state) = level.get(at) else {
