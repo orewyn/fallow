@@ -135,17 +135,39 @@ pub fn hurt(ctx: &mut Ctx, event: &PlayerHurt) -> Result<(), Error> {
     Ok(())
 }
 
-/// Counts the damage that a swing or a stab dealt: not that of a sweep or a
-/// shot. React to `orewyn:player/hit`.
+/// Counts the damage that a player dealt to players and mobs. As vanilla,
+/// `damage_dealt` is that of a swing or a stab, not of a sweep or a shot, and what
+/// the absorption and the resistance of a mob took counts for every blow. React to
+/// `orewyn:player/hit`.
 ///
 /// # Errors
 ///
 /// A stale handle or a missing permission.
 pub fn hit(ctx: &mut Ctx, event: &PlayerHit) -> Result<(), Error> {
-    if !event.swing {
-        return Ok(());
+    let dealt = if event.swing { event.health } else { 0.0 };
+    for (key, damage) in [
+        ("minecraft:damage_dealt", dealt),
+        ("minecraft:damage_dealt_absorbed", event.absorbed),
+        ("minecraft:damage_dealt_resisted", event.resisted),
+    ] {
+        points(ctx, event.player, key, damage)?;
     }
-    points(ctx, event.player, "minecraft:damage_dealt", event.health)
+    Ok(())
+}
+
+/// Counts a mob that a player killed, by its type. React to
+/// `orewyn:world/entity-death`.
+///
+/// # Errors
+///
+/// A stale handle or a missing permission.
+pub fn killed(ctx: &mut Ctx, event: &EntityDeath) -> Result<(), Error> {
+    let Some(killer) = event.killer else {
+        return Ok(());
+    };
+    let kind = format!("minecraft:{}", event.entity.kind);
+    ctx.add_statistic(killer, StatKind::Killed, &kind, 1)?;
+    custom(ctx, killer, "minecraft:mob_kills", 1)
 }
 
 /// Counts a player who leaves. React to `orewyn:player/quit`.

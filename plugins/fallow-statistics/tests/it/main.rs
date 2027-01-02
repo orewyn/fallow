@@ -5,6 +5,7 @@
 //! blocks at step 11 or later: chunks load beside the ticks, and a `setblock`
 //! into one that is not there yet does nothing.
 
+mod combat;
 mod pickups;
 
 use std::collections::BTreeMap;

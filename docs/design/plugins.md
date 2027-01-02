@@ -35,7 +35,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-advancements`](../../plugins/fallow-advancements) adds vanilla's advancements under their vanilla names, which Orewyn has none of; Orewyn awards them and gives their rewards. [`examples/story`](../../examples/story) adds one tab with its library.
 
-[`fallow-statistics`](../../plugins/fallow-statistics) does vanilla's counting; it counts from the events that tell what a player did ([ADR-0561](../adr/ADR-0561-statistics-count-from-what-orewyn-tells.md)).
+[`fallow-statistics`](../../plugins/fallow-statistics) does vanilla's counting; it counts from the events that tell what a player did, and the kills from the deaths of mobs ([ADR-0561](../adr/ADR-0561-statistics-count-from-what-orewyn-tells.md)).
 
 [`fallow-hunger`](../../plugins/fallow-hunger) runs hunger; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)).
 

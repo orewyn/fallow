@@ -30,7 +30,7 @@ mod counter;
 mod travel;
 
 pub use acts::{
-    broke, crafted, dropped, fell, hit, hurt, interacted, mined, picked_up, quit, used,
+    broke, crafted, dropped, fell, hit, hurt, interacted, killed, mined, picked_up, quit, used,
 };
 pub use counter::Counter;
 pub use travel::{Move, Surface, travel};

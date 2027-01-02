@@ -32,7 +32,8 @@ Saved statistics are kept: the plugin only adds to them, and sets to zero what v
 | `interacted` | `interacted` | what a player did with a block or an entity, such as `open_chest`, `sleep_in_bed`, `pot_flower` or `animals_bred` |
 | `fell` | `fell` | `fall_one_cm` |
 | `hurt` | `hurt` | `damage_taken`, `damage_resisted`, `damage_absorbed`, `damage_blocked_by_shield` |
-| `hit` | `hit` | `damage_dealt` |
+| `hit` | `hit` | `damage_dealt`, `damage_dealt_absorbed`, `damage_dealt_resisted` |
+| `killed` | `orewyn:world/entity-death` | killed, `mob_kills` |
 | `quit` | `quit` | `leave_game` |
 | `travel`, `Surface::of` | | the rules alone, with no host call |
 

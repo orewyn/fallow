@@ -3111,6 +3111,9 @@ react = true
 [plugin.events."orewyn:player/hit"]
 react = true
 
+[plugin.events."orewyn:world/entity-death"]
+react = true
+
 [plugin.events."orewyn:player/quit"]
 react = true
 
