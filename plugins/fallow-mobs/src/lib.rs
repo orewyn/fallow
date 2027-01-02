@@ -33,6 +33,7 @@ orewyn::export!(
     plugin::Cow,
     plugin::Fox,
     plugin::Donkey,
+    plugin::Ghast,
     plugin::GlowSquid,
     plugin::Goat,
     plugin::Horse,
@@ -92,9 +93,9 @@ pub use animals::{
 };
 pub use behaviour::{
     Activity, Amphibian, AmphibianMind, Animal, Bed, Clash, CubeMind, DYES, DoorMove, Fights,
-    FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Mind, Notes, Schools, Sentry, SentryMind,
-    Sights, SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives, bites_with_effects,
-    call_packs, morning_gifts, settle_mounts, take_sides,
+    FishMind, FlitMind, FloatMind, Floater, Foe, Gives, Guard, Hare, Hostile, Mind, Notes, Schools,
+    Sentry, SentryMind, Sights, SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives,
+    bites_with_effects, call_packs, morning_gifts, settle_mounts, take_sides,
 };
 pub use burrow::{Egg, Eggs, scent};
 pub use foods::Foods;
@@ -102,7 +103,7 @@ pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use handwork::Handwork;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, is_off, mob_types};
-pub use monsters::{CREEPER, HUSK, ZOMBIE};
+pub use monsters::{CREEPER, GHAST, HUSK, ZOMBIE};
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub use phantoms::{PHANTOM_EVERY, Phantoms, RESTLESS};
 pub use porters::{Order, Porters};

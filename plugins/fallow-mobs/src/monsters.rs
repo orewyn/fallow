@@ -4,9 +4,9 @@
 //! calls no reinforcements, and neither it nor a husk turns into another under water.
 //! Upgrade path: Fallow#250 and Fallow#286.
 
-use orewyn::chunks::mobs::Monster;
+use orewyn::chunks::mobs::{MobProjectile, Monster};
 
-use crate::behaviour::{Animal, Fights, Gives, Hostile};
+use crate::behaviour::{Animal, Fights, Floater, Gives, Hostile};
 
 /// A mob with nothing of an animal.
 pub(crate) const WILD: Animal = Animal {
@@ -118,4 +118,27 @@ pub(crate) const CUBE: Monster = Monster {
     undead: false,
     burns: false,
     alerts: false,
+};
+
+/// A ghast. It floats, warns and shoots a fireball that explodes, which kills it when a player
+/// hits it back.
+pub const GHAST: Floater = Floater {
+    health: 10.0,
+    monster: Monster {
+        follow_range: 100.0,
+        armor: 0.0,
+        experience: [5, 5],
+        undead: false,
+        burns: false,
+        alerts: false,
+    },
+    shoots: MobProjectile::LargeFireball,
+    speed: 0.1,
+    range: 64.0,
+    level: 4.0,
+    charge: [10, 20],
+    rest: 40,
+    // `ghast.warn` of the level events.
+    warns: 1015,
+    turned_back: 1_000.0,
 };

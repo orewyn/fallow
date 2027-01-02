@@ -8,10 +8,16 @@ use orewyn::prelude::*;
 use super::bell;
 use super::construct;
 use super::dispense::dispensed;
-use super::{EVERY, Foods, Mobs, TRAP_EVERY, axolotls, harvest};
+use super::{EVERY, Foods, Mobs, TRAP_EVERY, axolotls, harvest, shots};
 
 #[orewyn::handlers(id = "fallow:mobs")]
 impl Mobs {
+    #[orewyn::on("orewyn:world/entity-damage")]
+    #[expect(clippy::unused_self, reason = "the macro calls it on the plugin")]
+    fn turned_back(&mut self, ctx: &mut Ctx, hit: &EntityDamage) -> Decisions<EntityDamage> {
+        shots::turned_back(ctx, hit)
+    }
+
     #[orewyn::react("orewyn:world/entity-damage")]
     fn damaged(&mut self, ctx: &mut Ctx, hit: &Reaction<EntityDamage>) {
         let event = hit.event;

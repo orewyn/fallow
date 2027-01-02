@@ -21,6 +21,12 @@ A zombie or a creeper goes for the nearest player that it sees, from 35 and from
 
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, and lights a creeper on flint and steel. `fallow:mobs/spawners` runs the [monster spawners](#monster-spawners).
 
+## Ghasts
+
+A ghast drifts through the air to places near it and turns to the player it goes for, which it first sees within 100 blocks and at most 4 blocks above or below it. Within 64 blocks and in sight it warns, then shoots a fireball that explodes and sets fires, every three seconds. A player who hits the fireball back sends it the way they look, and one that meets a ghast kills it, which earns `nether/return_to_sender`.
+
+`"fallow:mobs/ghast" = false` turns the ghast off.
+
 ## Skeleton traps
 
 In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredth of the local difficulty, and with none on a lightning rod or while the game rule `spawn_mobs` is off. A player who comes within 10 blocks springs it: a harmless bolt, and four skeletons on four horses. A trap that nobody meets is gone after 18,000 ticks. This happens in the worlds that name `fallow:mobs`.
@@ -180,7 +186,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `husk`, `iron_golem`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `snow_golem`, `squid`, `tropical_fish`, `villager`, `wolf` and `zombie`.
+The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `ghast`, `glow_squid`, `goat`, `horse`, `husk`, `iron_golem`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `snow_golem`, `squid`, `tropical_fish`, `villager`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 

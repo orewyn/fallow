@@ -11,13 +11,13 @@ use crate::animals::{
     PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
 };
 use crate::behaviour::{
-    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, Sentry,
-    SentryMind, SquidMind, Steed, Townsfolk, steed_mind,
+    Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, FloatMind, Floater, Mind,
+    PorterMind, Sentry, SentryMind, SquidMind, Steed, Townsfolk, steed_mind,
 };
 use crate::foods::Foods;
 use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
 use crate::handwork::{self, GOLEM_CLICKS};
-use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
+use crate::monsters::{CREEPER, CUBE, GHAST, HUSK, ZOMBIE};
 use crate::rules::{self, BRUSHED, SHEARED};
 
 mod list;
@@ -66,6 +66,8 @@ pub enum Kind {
     Squid,
     /// A bat.
     Flits,
+    /// A monster that floats and shoots, such as a ghast.
+    Floats(&'static Floater),
     /// One that swims and walks, such as an axolotl.
     Amphibious(Amphibian),
     /// A horse, donkey or mule: an animal that is tamed by riding.
@@ -85,7 +87,7 @@ pub enum Kind {
 }
 
 pub use list::{KINDS, is_off};
-use shapes::{mount_type, swimmer, watcher};
+use shapes::{floating, monster, mount_type, swimmer, watcher};
 
 impl Kind {
     /// The kind of the type `name`; `None` for one that the part does not run.
@@ -107,6 +109,7 @@ impl Kind {
             Self::Puffs => Box::new(FishMind::puffing(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
+            Self::Floats(&floater) => Box::new(FloatMind::new(floater, seed)),
             Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
             Self::Rides(mount) => steed_mind(&mount, seed),
             Self::Carries => Box::new(PorterMind::new(seed)),
@@ -136,6 +139,9 @@ impl Kind {
                 ..MobType::default()
             };
         }
+        if let Self::Floats(floater) = self {
+            return floating(floater, kind);
+        }
         if let Self::Watches(sentry) = self {
             return watcher(sentry, name);
         }
@@ -164,14 +170,7 @@ impl Kind {
             };
         };
         if let Some(hostile) = animal.hostile {
-            return MobType {
-                kind,
-                health: animal.health.map(health),
-                bite: animal.fights.map(|f| f.damage),
-                monster: Some(hostile.monster),
-                swells: hostile.swells.is_some(),
-                ..MobType::default()
-            };
+            return monster(&animal, hostile, kind);
         }
         let mut forages = Vec::new();
         if animal.hive {
