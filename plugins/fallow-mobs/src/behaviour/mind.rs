@@ -105,7 +105,7 @@ impl Mind {
             let near = others.filter(|p| distance_sq(senses.feet, p.feet) <= SEEN * SEEN);
             self.body.peers.extend(near);
         }
-        self.remember(senses);
+        self.body.remember(senses.forage);
         if let Some(wild) = self.wild {
             self.body.woods.observe(wild, senses, world);
         }
@@ -114,24 +114,6 @@ impl Mind {
             self.goals.tick(&mut self.body);
         } else {
             self.goals.tick_running(&mut self.body, false);
-        }
-    }
-
-    /// Takes in what a mob that lives in a hive senses.
-    fn remember(&mut self, senses: &MobSenses<'_>) {
-        let Some(forage) = senses.forage else {
-            return;
-        };
-        let hive = &mut self.body.hive;
-        (hive.nectar, hive.homeward) = (forage.nectar, forage.homeward);
-        hive.without_nectar = if forage.nectar {
-            0
-        } else {
-            hive.without_nectar.saturating_add(1)
-        };
-        (hive.enter, hive.gathered) = (None, false);
-        if let Some(found) = forage.found {
-            (hive.flower, hive.home) = (found.flower, found.hive);
         }
     }
 }

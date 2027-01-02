@@ -2,21 +2,31 @@
 
 use alloc::string::{String, ToString};
 
-use orewyn::chunks::mobs::{MobRules, MobType, Mount};
+use orewyn::chunks::mobs::{Breeding, Laying, MobRules, MobType, Mount};
 
 use super::{MOUNT_PACE, SADDLE, health};
 use crate::behaviour::{Amphibian, Sentry, Steed};
+use crate::foods::Foods;
 use crate::rules::{self, BREEDING};
 
 /// The [`MobType`] of an amphibian: it bites, breeds and is led.
-pub(super) fn swimmer(amphibian: Amphibian, kind: String) -> MobType {
+pub(super) fn swimmer(amphibian: Amphibian, kind: String, foods: &Foods) -> MobType {
+    // A breeding that drops air gives no baby: one of the two carries an egg.
+    let breeding = Breeding {
+        item: amphibian.nests.then(|| "minecraft:air".to_string()),
+        ..BREEDING
+    };
     MobType {
         kind,
-        eats: amphibian.food.iter().map(ToString::to_string).collect(),
+        eats: foods.items(amphibian.food),
         health: Some(health(amphibian.health)),
-        bite: Some(amphibian.damage),
+        bite: (amphibian.damage > 0.0).then_some(amphibian.damage),
         rules: MobRules {
-            breeding: Some(BREEDING),
+            breeding: Some(breeding),
+            laying: amphibian.nests.then(|| Laying {
+                table: "minecraft:gameplay/turtle_grow".to_string(),
+                sound: String::new(),
+            }),
             ..MobRules::default()
         },
         leashes: true,

@@ -5,6 +5,7 @@ use orewyn::chunks::mobs::{MobAttributes, MobSenses};
 use super::alone;
 use crate::AXOLOTL;
 use crate::behaviour::{Amphibian, AmphibianMind};
+use crate::foods::Foods;
 
 #[test]
 fn a_newborn_can_be_the_rare_variant_and_another_one_keeps_its_own() {
@@ -12,7 +13,7 @@ fn a_newborn_can_be_the_rare_variant_and_another_one_keeps_its_own() {
         rare_one_in: 1,
         ..AXOLOTL
     };
-    let mut mind = AmphibianMind::new(kind, 1);
+    let mut mind = AmphibianMind::new(kind, 1, &Foods::default());
     let parent = MobAttributes {
         speed: 1.0,
         jump: 0.42,

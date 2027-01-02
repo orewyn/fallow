@@ -22,4 +22,6 @@ pub const AXOLOTL: Amphibian = Amphibian {
     variants: &["lucy", "wild", "gold", "cyan"],
     rare: "blue",
     rare_one_in: 1_200,
+    land: 0.15,
+    nests: false,
 };

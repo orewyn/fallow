@@ -15,6 +15,10 @@ The plugin chooses what each mob does, which animals appear where and the rules 
 
 An axolotl swims, walks on land and goes back to water within 6 blocks. It hunts cod, salmon, pufferfish, tropical fish, squid, glow squid and tadpoles within 8 blocks, then rests for 2,400 ticks. Someone who hurts it in water can make it play dead: it lies still for 200 ticks with Regeneration I. Out of water for 6,000 ticks, it dries out. A bucket of tropical fish breeds it and leaves a water bucket. One baby in 1,200 is blue. A player who kills what an axolotl within 20 blocks fought gets Regeneration I, 100 ticks more each time and at most 2,400, and loses Mining Fatigue.
 
+## Turtles
+
+A turtle follows seagrass, and two fed turtles breed. One of them then carries an egg: it walks or swims home, digs in the sand there and lays one to four eggs, which [`fallow:growth`](../fallow-growth) hatches. Home is where a turtle hatched, or where the plugin first saw it, and it is saved under vanilla's `home_pos`. A hurt turtle runs. A baby that grows up drops a turtle scute. Turtles are slow on land.
+
 ## Monsters
 
 A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It sees as in vanilla: from its eyes to theirs, over a slab or a fence that ends below that line and not through a wall. A polar bear that guards its cubs or hunts foxes sees the same way. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. A husk is a zombie that the sun does not burn. Its bite also gives hunger, for 7 seconds for each whole point of local difficulty. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
@@ -179,7 +183,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `husk`, `iron_golem`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `snow_golem`, `squid`, `tropical_fish`, `villager`, `wolf` and `zombie`.
+The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `husk`, `iron_golem`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `snow_golem`, `squid`, `tropical_fish`, `turtle`, `villager`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 
@@ -252,6 +256,7 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 
 ## What is missing
 
+- A turtle shows no egg on its back and no digging ([orewyn#4145](https://github.com/orewyn/orewyn/issues/4145)). It does not travel far out to sea, goes home only with an egg, and can still be fed while it carries one.
 - A pufferfish takes every player and mob to be 0.6 blocks wide and 1.8 high, stings one at a time, and does not scare at players in a peaceful world.
 - An axolotl sees its targets through walls.
 - A golem sees past no slab or fence.

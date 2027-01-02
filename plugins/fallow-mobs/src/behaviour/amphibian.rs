@@ -5,9 +5,8 @@
 //! prey. Upgrade paths: the sight of mobs as a sense, and vanilla's swimming by the tick.
 
 use alloc::boxed::Box;
-use alloc::string::ToString;
 use alloc::sync::Arc;
-use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use core::sync::atomic::Ordering;
 
 use orewyn::chunks::mobs::{
     MobAction, MobAttack, MobAttributes, MobLooks, MobMind, MobSenses, MobTarget, MobWorld,
@@ -17,22 +16,30 @@ use orewyn::chunks::ticks::TickRandom;
 use orewyn::mobs::goals::{Goal, GoalSelector, is_full_tick};
 
 use super::breed::Breed;
+use super::dig::{Dig, Digging};
 use super::follow_parent::FollowParent;
 use super::head::Head;
+use super::home::Home;
+use super::panic::Panic;
 use super::stroll::Stroll;
 use super::tempt::Tempt;
 use super::{Body, Wanted, block_of};
+use crate::foods::Foods;
 
 mod hunt;
+mod notes;
 mod way;
 
 use hunt::Hunt;
+pub use notes::Notes;
 use way::Way;
 
 /// The speed modifiers of swimming about, of following and of a baby's following.
 const IDLE: f32 = 0.7;
 const FOLLOW: f32 = 0.9;
 const KEEP_UP: f32 = 1.0;
+/// The speed modifier of one that runs away.
+const RUN: f32 = 1.2;
 /// One chance in this many ticks to swim somewhere.
 const SWIM: u32 = 40;
 
@@ -55,34 +62,12 @@ pub struct Amphibian {
     pub rare: &'static str,
     /// The chance of the rare variant.
     pub rare_one_in: u32,
-}
-
-/// What a mind and the plugin that runs it tell each other.
-#[derive(Debug, Default)]
-pub struct Notes {
-    /// The mind saw water where the mob is.
-    wet: AtomicBool,
-    /// The ticks for which it still plays dead.
-    dead: AtomicU32,
-}
-
-impl Notes {
-    /// Whether the mob was in water at its last tick.
-    #[must_use]
-    pub fn wet(&self) -> bool {
-        self.wet.load(Ordering::Relaxed)
-    }
-
-    /// Whether it plays dead.
-    #[must_use]
-    pub fn playing_dead(&self) -> bool {
-        self.dead.load(Ordering::Relaxed) > 0
-    }
-
-    /// Makes it play dead for `ticks`, if it is still in water.
-    pub fn play_dead(&self, ticks: u32) {
-        self.dead.store(ticks, Ordering::Relaxed);
-    }
+    /// The speed on land.
+    pub land: f32,
+    /// Whether it breeds for an egg that it carries to its home beach and lays there, runs
+    /// when hurt and drops what its laying rule says when it grows up. [`Nests`](crate::Nests)
+    /// keeps its home and its egg.
+    pub nests: bool,
 }
 
 /// The mind of one amphibian.
@@ -96,6 +81,8 @@ pub struct AmphibianMind {
     notes: Arc<Notes>,
     /// Whether it last said that it plays dead.
     lies: bool,
+    /// Whether it was a baby at its last tick.
+    young: bool,
     age: u32,
     spread: u32,
 }
@@ -109,19 +96,19 @@ impl core::fmt::Debug for AmphibianMind {
 }
 
 impl AmphibianMind {
-    /// The mind of a new mob of `kind`.
+    /// The mind of a new mob of `kind`. `foods` says what the tags that it follows hold.
     #[must_use]
-    pub fn new(kind: Amphibian, seed: u64) -> Self {
+    pub fn new(kind: Amphibian, seed: u64, foods: &Foods) -> Self {
         let mut goals: GoalSelector<Body, dyn Goal<Body> + Send> = GoalSelector::default();
         goals.add_boxed(3, Box::new(Breed::new(IDLE, false)));
-        goals.add_boxed(
-            4,
-            Box::new(Tempt::new(
-                kind.food.iter().map(ToString::to_string).collect(),
-                FOLLOW,
-            )),
-        );
-        goals.add_boxed(6, Box::new(FollowParent::new(KEEP_UP)));
+        goals.add_boxed(4, Box::new(Tempt::new(foods.items(kind.food), FOLLOW)));
+        if kind.nests {
+            goals.add_boxed(1, Box::new(Panic::new(RUN)));
+            goals.add_boxed(2, Box::new(Dig::new(Digging::NEST)));
+            goals.add_boxed(5, Box::new(Home));
+        } else {
+            goals.add_boxed(6, Box::new(FollowParent::new(KEEP_UP)));
+        }
         goals.add_boxed(8, Box::new(Stroll::every(IDLE, SWIM)));
         Self {
             kind,
@@ -132,6 +119,7 @@ impl AmphibianMind {
             head: Head::default(),
             notes: Arc::default(),
             lies: false,
+            young: false,
             age: 0,
             spread: u32::from(seed.is_multiple_of(2)),
         }
@@ -147,6 +135,8 @@ impl AmphibianMind {
         self.body.see(senses.feet, senses.players);
         (self.body.baby, self.body.in_love) = (senses.baby, senses.in_love);
         (self.body.mate, self.body.walking) = (None, self.way.walking());
+        self.body.hurt = senses.hurt;
+        self.body.remember(senses.forage);
         self.body.peers.clear();
         let others = senses.peers.iter().filter(|p| p.id != senses.id);
         self.body.peers.extend(others.copied());
@@ -160,6 +150,9 @@ impl AmphibianMind {
 
     /// The variant of one that has none, and that of a baby that was just born.
     pub(super) fn variant(&mut self, senses: &MobSenses<'_>) -> Option<&'static str> {
+        if self.kind.variants.is_empty() {
+            return None;
+        }
         let born = senses.baby && senses.parents.is_some() && senses.attributes.is_none();
         let random = &mut self.body.random;
         if born && random.next_below(self.kind.rare_one_in) == 0 {
@@ -170,6 +163,12 @@ impl AmphibianMind {
         let new = senses.variant.is_none();
         new.then(|| self.kind.variants.get(picked).copied())
             .flatten()
+    }
+
+    /// Whether one that nests has grown up since its last tick.
+    fn grew_up(&mut self, baby: bool) -> bool {
+        let was = core::mem::replace(&mut self.young, baby);
+        self.kind.nests && was && !baby
     }
 
     /// What changes of how it looks.
@@ -211,6 +210,7 @@ impl MobMind for AmphibianMind {
         let mut action = MobAction {
             looks,
             attributes,
+            lays: self.grew_up(senses.baby),
             ..MobAction::facing(senses.yaw)
         };
         if wet {
@@ -231,9 +231,10 @@ impl MobMind for AmphibianMind {
         action.target = target;
         action.attack = bites.then_some(MobAttack::Bite);
         action.mate = self.body.mate.take();
+        action.lays |= core::mem::take(&mut self.body.found);
         let wanted = self.body.wanted.take();
         self.way.plan(wanted, &senses, world, &mut self.body);
-        let walks = self.way.steer(&senses, wet, &mut action);
+        let walks = self.way.steer(&senses, wet, self.kind.land, &mut action);
         let eye_y = senses.feet.y + f64::from(senses.size[2]);
         let (yaw, head) = self
             .head

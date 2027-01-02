@@ -4,7 +4,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::{BlockPos, Vec3};
 
 use super::block_of;
-use orewyn::chunks::mobs::{Graze, MobHive, MobPeer, MobPlayer};
+use orewyn::chunks::mobs::{Graze, MobForage, MobHive, MobPeer, MobPlayer};
 use orewyn::chunks::ticks::TickRandom;
 
 use super::Wanted;
@@ -14,7 +14,8 @@ use super::wild::Woods;
 pub(super) const SEEN: f64 = 16.0;
 
 /// The middle of the block `at`.
-pub(crate) fn block_centre(at: BlockPos) -> Vec3 {
+#[must_use]
+pub fn block_centre(at: BlockPos) -> Vec3 {
     Vec3::new(
         f64::from(at.x) + 0.5,
         f64::from(at.y) + 0.5,
@@ -134,6 +135,24 @@ impl Body {
             found: false,
             hive: HiveLife::default(),
             woods: Woods::default(),
+        }
+    }
+
+    /// Takes in what a mob that has a home senses.
+    pub(super) fn remember(&mut self, forage: Option<MobForage>) {
+        let Some(forage) = forage else {
+            return;
+        };
+        let hive = &mut self.hive;
+        (hive.nectar, hive.homeward) = (forage.nectar, forage.homeward);
+        hive.without_nectar = if forage.nectar {
+            0
+        } else {
+            hive.without_nectar.saturating_add(1)
+        };
+        (hive.enter, hive.gathered) = (None, false);
+        if let Some(found) = forage.found {
+            (hive.flower, hive.home) = (found.flower, found.hive);
         }
     }
 
