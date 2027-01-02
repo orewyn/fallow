@@ -128,12 +128,6 @@ pub fn apply(ctx: &mut Ctx, level: &mut Level<'_>, reaction: Reaction) {
     for pos in reaction.breaks {
         report(ctx, level.destroy(place(pos)));
     }
-    for pos in reaction.decays {
-        // A decay takes the block with its drops, whatever state is given.
-        let at = place(pos);
-        let gone = [(at, BlockState(0))];
-        report(ctx, level.change(Cause::Decay, at, &gone).map(drop));
-    }
     for (pos, delay, priority) in reaction.ticks {
         report(ctx, level.schedule(place(pos), delay, priority as i32 - 3));
     }
