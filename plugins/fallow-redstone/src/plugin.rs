@@ -51,6 +51,55 @@ impl Redstone {
         Decisions::default()
     }
 
+    #[orewyn::on("orewyn:player/break-block")]
+    fn breaking(&mut self, _: &mut Ctx, event: &PlayerBreakBlock) -> Decisions<PlayerBreakBlock> {
+        self.rules.breaking(&event.updates, event.tool.as_deref());
+        Decisions::default()
+    }
+
+    #[orewyn::react("orewyn:player/dig")]
+    fn digging(&mut self, ctx: &mut Ctx, dug: &Reaction<'_, PlayerDig>) {
+        self.rules.dig(ctx, dug.event);
+    }
+
+    #[orewyn::visited]
+    fn visited(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.visited(ctx, level, at);
+    }
+
+    #[orewyn::random_tick]
+    fn random_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.random_tick(ctx, level, at);
+    }
+
+    #[orewyn::stepped_on]
+    fn stepped_on(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _who: &HitTarget,
+        sneaking: bool,
+    ) {
+        self.rules.stepped_on(ctx, level, at, sneaking);
+    }
+
+    #[orewyn::struck]
+    fn struck(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        strike: &orewyn::blocks::Strike,
+    ) -> orewyn::blocks::StrikeOutcome {
+        self.rules.struck(ctx, level, at, strike)
+    }
+
+    #[orewyn::block_entity_tick]
+    fn block_entity_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.block_entity_tick(ctx, level, at);
+    }
+
     #[orewyn::removed]
     fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
         self.rules.removed(ctx, level, at, old);

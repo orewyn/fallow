@@ -1,4 +1,4 @@
-//! The sounds of note blocks, bells, copper bulbs and TNT, which Orewyn plays by name.
+//! The sounds of note blocks, bells, copper bulbs, shelves, big dripleaves and TNT, which Orewyn plays by name.
 
 use alloc::format;
 
@@ -9,7 +9,7 @@ use super::Ground;
 
 /// The sounds, whose index is the ID that the engine knows each by. The first ones are the
 /// note block instruments in vanilla's order. A custom head, the last, has none.
-const SOUNDS: [&str; 33] = [
+const SOUNDS: [&str; 35] = [
     "block.note_block.harp",
     "block.note_block.basedrum",
     "block.note_block.snare",
@@ -43,13 +43,15 @@ const SOUNDS: [&str; 33] = [
     "block.shelf.deactivate",
     "block.shelf.activate",
     "entity.tnt.primed",
+    "block.big_dripleaf.tilt_down",
+    "block.big_dripleaf.tilt_up",
 ];
 /// The first [`SOUNDS`] that is no note.
 const NOTES: u32 = 27;
 const TNT: u32 = 32;
 
-/// What the engine is told it sounds like. The block IDs serve a client that the plugin
-/// tells itself, and big dripleaves are not claimed.
+/// What the engine is told it sounds like. The plugin shows block events by block state, so
+/// the block IDs are not read.
 pub(crate) fn signals() -> Signals {
     Signals {
         notes: core::array::from_fn(|i| {
@@ -62,7 +64,7 @@ pub(crate) fn signals() -> Signals {
         bell: NOTES,
         bulb: [28, 29],
         shelf: [30, 31],
-        dripleaf: [NOTES, NOTES],
+        dripleaf: [33, 34],
         note_block: 0,
         bell_block: 0,
     }

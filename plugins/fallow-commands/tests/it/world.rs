@@ -89,3 +89,30 @@ fn players_are_teleported_with_vanillas_words() {
         );
     });
 }
+
+#[test]
+fn a_block_takes_the_properties_that_are_not_given_from_its_default() {
+    let lines = [
+        "setblock 1 101 1 stone",
+        "setblock 2 101 1 ladder[facing=east]",
+        "setblock 3 101 3 ladder[facing=up]",
+        "setblock 3 101 3 ladder[lit=true]",
+    ];
+    typed(alice(), 5, &lines)
+        .observe_block(35, "alice", 2, 101, 1)
+        .steps(40)
+        .assert(|view| {
+            let blocks = view.blocks("alice").join(";");
+            assert_said(
+                &blocks,
+                &["2,101,1 minecraft:ladder[facing=east,waterlogged=false]"],
+            );
+            assert_said(
+                &said(view, "alice"),
+                &[
+                    "Block minecraft:ladder does not accept 'up' for facing property",
+                    "Block minecraft:ladder does not have property 'lit'",
+                ],
+            );
+        });
+}

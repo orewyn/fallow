@@ -17,57 +17,65 @@ pub(super) enum Spreader {
     SameSpace,
 }
 
-impl Blocks {
-    fn is(region: &Region, state: State, block: State) -> bool {
-        let registry = &region.shared.registry;
-        registry.block_index(state) == registry.block_index(block)
-    }
+/// Whether `state` and `block` are states of one block.
+fn is_block(region: &Region, state: State, block: State) -> bool {
+    let registry = &region.shared.registry;
+    registry.block_index(state) == registry.block_index(block)
+}
 
+/// The sculk vein's rules for what a spread of `vein` from `source` replaces and where it may
+/// be. Vanilla goes by them wherever a vein spreads, also when `multiface_growth` spreads one.
+pub(in crate::features::feature) fn can_spread_into(
+    region: &Region,
+    vein: State,
+    source: [i32; 3],
+    at: [i32; 3],
+    face: Dir,
+) -> bool {
+    let [x, y, z] = face.from(at);
+    let against = region.shared.registry.name(region.get(x, y, z));
+    if matches!(
+        against,
+        "minecraft:sculk" | "minecraft:sculk_catalyst" | "minecraft:moving_piston"
+    ) {
+        return false;
+    }
+    let distance: i32 = (0..3).map(|i| (source[i] - at[i]).abs()).sum();
+    if distance == 2 && region.is_sturdy(face.opposite().from(source), face) {
+        return false;
+    }
+    let old = region.get(at[0], at[1], at[2]);
+    let registry = &region.shared.registry;
+    let water = water_source(region, old);
+    if (registry.has(old, flag::FLUID) && !water)
+        || region
+            .shared
+            .blocks
+            .contains("minecraft:fire", registry.name(old))
+    {
+        return false;
+    }
+    let replaceable = registry.has(old, flag::REPLACEABLE)
+        || registry.has(old, flag::AIR)
+        || is_block(region, old, vein)
+        || (registry.name(old) == "minecraft:water" && water);
+    replaceable
+        && !(is_block(region, old, vein) && has_face(region, old, face))
+        && region.can_attach(at, face)
+}
+
+impl Blocks {
     pub(super) fn is_vein(&self, region: &Region, state: State) -> bool {
-        Self::is(region, state, self.vein)
+        is_block(region, state, self.vein)
     }
 
     pub(super) fn is_sculk(&self, region: &Region, state: State) -> bool {
-        Self::is(region, state, self.sculk)
+        is_block(region, state, self.sculk)
     }
 
     /// Whether the block is of a sculk behaviour of its own.
     pub(super) fn is_behaviour(&self, region: &Region, state: State) -> bool {
         self.is_sculk(region, state) || self.is_vein(region, state)
-    }
-
-    /// The vein spreader's rules for what it replaces and where it may be.
-    fn can_spread_into(&self, region: &Region, source: [i32; 3], at: [i32; 3], face: Dir) -> bool {
-        let [x, y, z] = face.from(at);
-        let against = region.shared.registry.name(region.get(x, y, z));
-        if matches!(
-            against,
-            "minecraft:sculk" | "minecraft:sculk_catalyst" | "minecraft:moving_piston"
-        ) {
-            return false;
-        }
-        let distance: i32 = (0..3).map(|i| (source[i] - at[i]).abs()).sum();
-        if distance == 2 && region.is_sturdy(face.opposite().from(source), face) {
-            return false;
-        }
-        let old = region.get(at[0], at[1], at[2]);
-        let registry = &region.shared.registry;
-        let water = water_source(region, old);
-        if (registry.has(old, flag::FLUID) && !water)
-            || region
-                .shared
-                .blocks
-                .contains("minecraft:fire", registry.name(old))
-        {
-            return false;
-        }
-        let replaceable = registry.has(old, flag::REPLACEABLE)
-            || registry.has(old, flag::AIR)
-            || self.is_vein(region, old)
-            || (registry.name(old) == "minecraft:water" && water);
-        replaceable
-            && !(self.is_vein(region, old) && has_face(region, old, face))
-            && region.can_attach(at, face)
     }
 
     /// Whether a face was placed.
@@ -97,7 +105,7 @@ impl Blocks {
         let Some(&(at, on)) = choices
             .iter()
             .take(count)
-            .find(|&&(at, on)| self.can_spread_into(ctx.region, pos, at, on))
+            .find(|&&(at, on)| can_spread_into(ctx.region, self.vein, pos, at, on))
         else {
             return false;
         };

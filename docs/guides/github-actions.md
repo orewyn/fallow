@@ -41,7 +41,7 @@ A pull request runs at most four shards at once, and its first failed test ends 
 
 After many tests were added or changed speed, write the times again from a run of every test: `cargo xtask test-times <run id>`.
 
-The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft, or when the SDK changed how it extracts it.
+The jobs that run tests need the `cargo orewyn` of the SDK's commit and Minecraft's data. [`sdk.sh`](../../.github/sdk.sh) makes both and the cache keeps them. A new commit of the SDK compiles only the tool again; the data is made again for a new version of Minecraft, or when the SDK changed how it extracts it. GitHub can delete the cache while a shard waits for a runner. The shard then runs `sdk.sh` itself, which takes longer but does not fail it.
 
 CI runs only on a pull request that is ready. On a draft every job is skipped but `Result`, which fails: a skipped job counts as passed, and it would stay the answer for that commit while the run of the ready pull request starts. Marking a draft ready starts the run, and turning a pull request into a draft ends the one that goes on.
 

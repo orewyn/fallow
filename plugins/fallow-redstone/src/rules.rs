@@ -5,12 +5,14 @@ use alloc::format;
 
 use fallow_world_gen::features::flag;
 use fallow_world_gen::fs::{PathBuf, read_to_string};
-use orewyn::blocks::{BlockUse, Level};
+use orewyn::blocks::Level;
 use orewyn::chunks::BlockRegistry;
-use orewyn::chunks::behaviour::{Click, LiveBlocks, Pos, Side, TorchToggles};
+use orewyn::chunks::behaviour::{LiveBlocks, Pos, Side, TorchToggles};
 use orewyn::prelude::*;
 
-use crate::ground::{Ground, side, signals};
+mod touch;
+
+use crate::ground::{Ground, signals};
 use crate::redstone::{RedstoneLive, Shape};
 use crate::waiting::Waiting;
 
@@ -41,6 +43,8 @@ pub struct Rules {
     /// Where a player is placing a block, until its hook runs.
     // ponytail: the event names no world. Upgrade path: the hook says who placed the block.
     by_hand: BTreeSet<Pos>,
+    /// Where a player is breaking a block with shears, until it is gone.
+    sheared: BTreeSet<Pos>,
 }
 
 /// The circuit rules over the vanilla data in `data`, a `data/vanilla/<version>` folder, for who
@@ -152,56 +156,14 @@ impl Rules {
 
     /// The block of `old` is gone.
     pub fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
-        self.run(ctx, level, |_, g| g.gone(at.into(), old.0));
-    }
-
-    /// A player used the block with `item` in the hand. Counts what they did with a note
-    /// block or a bell.
-    pub fn use_block(
-        &mut self,
-        ctx: &mut Ctx,
-        level: &mut Level<'_>,
-        at: BlockPos,
-        used: BlockUse,
-        item: &str,
-    ) -> bool {
-        let click = Click {
-            face: side(used.face),
-            height: used.cursor[1],
-            // A head goes on top of a note block instead of tuning it.
-            head: item.ends_with("_head") || item.ends_with("_skull"),
-            ..Click::looking(0.0)
-        };
-        let stat = level.get(at).and_then(|state| {
-            let name = self.engine.as_ref()?.blocks.block_name(state.0)?;
-            match name {
-                "minecraft:note_block" => Some("minecraft:tune_noteblock"),
-                "minecraft:bell" => Some("minecraft:bell_ring"),
-                _ => None,
-            }
-        });
-        let taken = self.run(ctx, level, |e, g| e.live.use_block(g, at.into(), click));
-        let taken = taken.unwrap_or(false);
-        if let Some(stat) = stat.filter(|_| taken) {
-            // Fails only where no plugin keeps statistics.
-            let _ = ctx.add_statistic(used.player, StatKind::Custom, stat, 1);
-        }
-        taken
-    }
-
-    /// A block event of the block is due: a note plays or a bell swings.
-    pub fn block_event(
-        &mut self,
-        ctx: &mut Ctx,
-        level: &mut Level<'_>,
-        at: BlockPos,
-        id: u8,
-        param: u8,
-    ) {
+        let sheared = self.sheared.remove(&Pos::from(at));
         self.run(ctx, level, |e, g| {
-            if e.live.block_event(g, at.into(), id, param).is_some() {
-                g.show_event(at.into(), id, param);
-            }
+            let old = if sheared {
+                e.live.disarmed(old.0)
+            } else {
+                old.0
+            };
+            g.gone(at.into(), old);
         });
     }
 

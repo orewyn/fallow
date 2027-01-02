@@ -10,6 +10,7 @@ use orewyn::prelude::*;
 
 mod inside;
 mod level;
+mod sky;
 mod sound;
 
 pub(crate) use sound::signals;
