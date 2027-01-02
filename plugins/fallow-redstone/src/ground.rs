@@ -10,12 +10,23 @@ use orewyn::prelude::*;
 
 mod inside;
 mod level;
+mod sound;
+
+pub(crate) use sound::signals;
 
 use crate::claims::claimed;
 use crate::rules::{Engine, Memory};
 
 /// How deep updates nest before the rest waits in a queue, so the stack of the plugin holds.
 const DEPTH: u32 = 64;
+
+/// The side that a hook numbers `face`: down, up, north, south, west, east.
+pub(crate) fn side(face: u8) -> Side {
+    Side::ALL
+        .get(usize::from(face))
+        .copied()
+        .unwrap_or(Side::North)
+}
 
 /// One hook's view of the world.
 pub(crate) struct Ground<'a, 'l> {
@@ -77,6 +88,15 @@ impl<'a, 'l> Ground<'a, 'l> {
         }
     }
 
+    /// Lets the clients play the block event of the block at `pos`: a note or a swing.
+    pub(crate) fn show_event(&mut self, pos: Pos, id: u8, param: u8) {
+        if let Some(state) = self.state(pos) {
+            let level = self.level.get_mut();
+            let done = level.show_event(pos.into(), BlockState(state), id, param);
+            self.report(done);
+        }
+    }
+
     /// Runs the updates that waited.
     pub(crate) fn drain(&mut self) {
         // A bound, so that a circuit that never rests cannot hold the call.
@@ -129,8 +149,12 @@ impl<'a, 'l> Ground<'a, 'l> {
         };
         let blocks = &engine.blocks;
         let new = blocks.block_name(old) != blocks.block_name(state);
-        // Dust connects however it is set.
-        if new && (by_hand || blocks.block_name(state) == Some("minecraft:redstone_wire")) {
+        // Dust connects and a note block takes its instrument however it is set.
+        let shaped = matches!(
+            blocks.block_name(state),
+            Some("minecraft:redstone_wire" | "minecraft:note_block")
+        );
+        if new && (by_hand || shaped) {
             let connected = engine.live.placement_state(self, pos, state);
             if connected != state {
                 self.set(pos, connected, Flags::ALL);

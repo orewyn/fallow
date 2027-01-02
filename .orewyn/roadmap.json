@@ -111,8 +111,8 @@
         { "title": "Pistons", "status": "open" },
         { "title": "Hoppers, droppers, dispensers and crafters", "status": "open" },
         { "title": "Minecarts and detector rails", "status": "open" },
-        { "title": "Note blocks and bells", "status": "open" },
-        { "title": "TNT", "status": "open" },
+        { "title": "Note blocks and bells", "status": "built" },
+        { "title": "TNT", "status": "built" },
         { "title": "Tripwire, targets and daylight detectors", "status": "open" }
       ]
     },

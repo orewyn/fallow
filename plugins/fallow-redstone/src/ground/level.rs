@@ -79,10 +79,19 @@ impl BlockLevel for Ground<'_, '_> {
     }
 
     fn play(&mut self, pos: Pos, effect: Effect) {
-        if let Effect::Level { event, data } = effect {
-            let done = self.level.get_mut().effect(pos.into(), event, data);
-            self.report(done);
+        match effect {
+            Effect::Level { event, data } => {
+                let done = self.level.get_mut().effect(pos.into(), event, data);
+                self.report(done);
+            }
+            Effect::Sound(sound) => self.sound(pos, sound, SoundCategory::Block),
+            Effect::Record(sound) => self.sound(pos, sound, SoundCategory::Record),
+            _ => {}
         }
+    }
+
+    fn prime_tnt(&mut self, pos: Pos) -> bool {
+        self.prime(pos)
     }
 
     fn has_tick(&self, pos: Pos, _block: u32) -> bool {

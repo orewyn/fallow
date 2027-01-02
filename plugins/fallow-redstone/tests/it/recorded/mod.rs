@@ -24,12 +24,8 @@ use std::thread;
 /// The cases that need blocks the plugin does not claim yet (fallow#13), and what they need.
 /// A case that passes must leave the list.
 const UNCLAIMED: &[(&str, &str)] = &[
-    ("bell_powered", "bells"),
     ("detector_rail", "detector rails and carts"),
-    ("lamp_trapdoor_gate_tnt", "TNT"),
     ("lectern_pages", "lecterns"),
-    ("note_block_instruments", "note blocks"),
-    ("note_block_powered", "note blocks"),
     ("piston_broken_while_extended", "pistons"),
     ("piston_extend_retract", "pistons"),
     ("piston_flying_machine", "pistons"),
