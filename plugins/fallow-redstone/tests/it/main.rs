@@ -3,3 +3,4 @@
 mod by_hand;
 mod circuit;
 mod recorded;
+mod replaced;
