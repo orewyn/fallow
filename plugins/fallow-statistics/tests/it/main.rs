@@ -120,6 +120,9 @@ fn water_ladders_and_buckets_are_counted() {
 fn fall_and_be_killed() -> Scenario {
     Scenario::new()
         .arena()
+        // The zombie hunts by the mob plugin; Orewyn has no mobs of its own.
+        .sibling("fallow-mobs")
+        .mobs("fallow:mobs")
         .player("alice")
         .console(11, "give alice minecraft:dirt 3")
         .console(11, "difficulty normal")

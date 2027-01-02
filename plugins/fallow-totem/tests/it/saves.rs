@@ -10,6 +10,11 @@ fn field() -> Scenario {
 }
 
 /// Says `word` to every player if `test` holds at `step`.
+/// [`field`] with the mob plugin, which gives a mob its body; Orewyn has no mobs of its own.
+fn herd() -> Scenario {
+    field().sibling("fallow-mobs").mobs("fallow:mobs")
+}
+
 fn told(scenario: Scenario, step: u64, test: &str, word: &str) -> Scenario {
     scenario.console(step, &format!("execute if {test} run say {word}"))
 }
@@ -56,7 +61,7 @@ fn a_player_lives_and_loses_the_totem() {
 #[test]
 fn an_undead_mob_lives_without_regeneration() {
     let zombie = "@e[type=zombie,limit=1]";
-    let mut scenario = field()
+    let mut scenario = herd()
         .operator("Ann", 4)
         .console(2, &format!("summon zombie 2 64 2 {HOLDING}"))
         .console(30, &format!("effect give {zombie} instant_health 1 10"));
@@ -79,7 +84,7 @@ fn an_undead_mob_lives_without_regeneration() {
 fn a_mob_dies_once_its_totem_is_gone() {
     let cow = "@e[type=cow]";
     let blow = format!("effect give {cow} instant_damage 1 10");
-    let mut scenario = field()
+    let mut scenario = herd()
         .console(2, &format!("summon cow 2 64 2 {HOLDING}"))
         .console(30, &blow);
     scenario = told(scenario, 45, &format!("entity {cow}"), "saved");
@@ -95,7 +100,7 @@ fn a_mob_dies_once_its_totem_is_gone() {
 
 #[test]
 fn the_void_still_kills() {
-    let mut scenario = field().console(2, &format!("summon cow 2 -200 2 {HOLDING}"));
+    let mut scenario = herd().console(2, &format!("summon cow 2 -200 2 {HOLDING}"));
     scenario = told(scenario, 40, "entity @e[type=cow]", "alive");
     let heard = heard(scenario.console(41, "say done"), 45);
     assert!(heard.contains("done"), "{heard}");
