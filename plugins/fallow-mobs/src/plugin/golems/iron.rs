@@ -3,15 +3,15 @@
 use fallow_nearby::hear;
 use orewyn::Uuid;
 use orewyn::chunks::mobs::{ClickAnswer, MobSense};
-use orewyn::nbt_data::{DataTarget, Tag};
+use orewyn::nbt_data::{Compound, DataTarget, Tag};
 use orewyn::prelude::*;
 
 use super::Order;
 
 /// The health of an iron golem that needs no repair.
 const WHOLE: f32 = 100.0;
-/// The amplifiers of instant health that add up to 24 points.
-const REPAIR: [u8; 2] = [2, 1];
+/// The points that one iron ingot repairs.
+const REPAIR: f32 = 25.0;
 /// The ticks between two reads of an iron golem. Not every hurt shows in the senses.
 const READ_EVERY: u32 = 10;
 
@@ -24,19 +24,34 @@ pub(super) struct Iron {
     pub(super) asked: Option<Ticket>,
     /// The ticks since its data was asked for.
     stale: u32,
+    /// The ingots that its health does not show yet.
+    owed: u8,
 }
 
 impl Iron {
-    /// Takes in the data that was asked for.
-    pub(super) fn read(&mut self, reply: &Answer<Vec<Tag>>) {
+    /// Takes in the data that was asked for, and adds what the ingots repair to it.
+    pub(super) fn read(
+        &mut self,
+        ctx: &mut Ctx,
+        id: u128,
+        reply: &Answer<Vec<Tag>>,
+    ) -> Result<(), Error> {
         self.asked = None;
         let Some(Tag::Compound(data)) = reply.result.as_ref().ok().and_then(|d| d.first()) else {
-            return;
+            return Ok(());
         };
         if let Some(Tag::Float(health)) = data.get("Health") {
             self.health = Some(*health);
         }
         self.made = matches!(data.get("PlayerCreated"), Some(Tag::Byte(made)) if *made != 0);
+        let owed = core::mem::take(&mut self.owed);
+        let Some(health) = self.health.filter(|_| owed > 0) else {
+            return Ok(());
+        };
+        let health = WHOLE.min(health + REPAIR * f32::from(owed));
+        self.health = Some(health);
+        let data = Compound::from([("Health".into(), Tag::Float(health))]);
+        ctx.merge_data_tag(DataTarget::Entity(Uuid(id)), "", Tag::Compound(data))
     }
 
     /// Reads what changed of one iron golem, and repairs it.
@@ -60,11 +75,11 @@ impl Iron {
         let Some(health) = self.health.filter(|&h| ingot && h < WHOLE) else {
             return Ok(());
         };
-        for amplifier in REPAIR {
-            let target = Uuid(mob.id);
-            ctx.add_effect_any(target, "minecraft:instant_health", amplifier, 1, false)?;
-        }
-        self.health = Some(WHOLE.min(health + 24.0));
+        // Its health is read anew, so that the repair undoes no hurt since the last read.
+        self.owed = self.owed.saturating_add(1);
+        self.asked = Some(ctx.fetch_data(DataTarget::Entity(Uuid(mob.id)), "")?);
+        // No second ingot is taken for points that the first one repairs.
+        self.health = Some(WHOLE.min(health + REPAIR));
         orders.push(Order {
             number: mob.number,
             answer: ClickAnswer::Use,
