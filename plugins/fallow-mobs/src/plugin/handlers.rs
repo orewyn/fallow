@@ -6,6 +6,7 @@ use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
 use super::bell;
+use super::construct;
 use super::dispense::dispensed;
 use super::{EVERY, Foods, MOST_WOKEN, Mobs, axolotls, harvest};
 
@@ -141,6 +142,23 @@ impl Mobs {
     #[orewyn::placed]
     fn placed(&mut self, _ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _old: BlockState) {
         self.hives.found(level.world(), at);
+    }
+
+    /// The head of a golem's pattern, set by a player or a dispenser.
+    #[orewyn::built]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
+    fn built_golem(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        head: BlockState,
+        _: Option<PlayerHandle>,
+    ) -> bool {
+        construct::built(ctx, level, at, head).unwrap_or_else(|e| {
+            ctx.warn(format!("could not build a golem: {e}"));
+            false
+        })
     }
 
     /// Finds a hive again after a reload.
