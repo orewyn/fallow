@@ -97,8 +97,9 @@ impl Asked<'_> {
         value: Option<f64>,
     ) -> Result<AttributeAnswer, Error> {
         let value = value.map(|v| self.kind.clamp(v));
-        // A read first, so that an entity without the attribute is an error.
-        target::base(ctx, self.entity, self.kind.name)?;
+        // A read first, so that what is no player or mob is an error. Not of the base, which
+        // nothing knows of the speed of some mobs before it is set.
+        target::modifiers(ctx, self.entity, self.kind.name)?;
         target::set_base(ctx, self.entity, self.kind.name, value)?;
         self.keep(ctx, store, |kept| kept.base = value);
         let (name, who) = (self.kind.called, &self.who);
