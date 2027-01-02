@@ -33,12 +33,21 @@ const STARE_SOUND: u64 = 400;
 /// The ticks that it keeps its target before daylight can make it leave.
 const DAY_WAIT: u64 = 600;
 
+/// What an enderman carries.
+#[derive(Default, Clone, Copy, PartialEq)]
+enum Carried {
+    /// Its saved data has not said yet.
+    #[default]
+    Unknown,
+    Nothing,
+    Block(BlockState),
+}
+
 /// One enderman.
 #[derive(Default)]
 struct Enderman {
     temper: Temper,
-    /// The block that it carries; `None` until its saved data says.
-    carried: Option<Option<BlockState>>,
+    carried: Carried,
     asked: Option<Ticket>,
     /// How many spots it is to try, to get away from a projectile or a hurt.
     flee: u32,
@@ -117,7 +126,8 @@ impl Endermen {
         };
         one.asked = None;
         let saved = reply.result.as_ref().ok().and_then(|tags| tags.first());
-        one.carried = Some(saved.and_then(|tag| blocks::state_of(ctx, tag)));
+        let state = saved.and_then(|tag| blocks::state_of(ctx, tag));
+        one.carried = state.map_or(Carried::Nothing, Carried::Block);
     }
 
     /// After the minds chose: what each enderman of the batch of `world` does besides.
@@ -160,7 +170,7 @@ impl Endermen {
         let mut random = self.random().clone();
         let day = is_day(ctx, world)?;
         let one = self.of(mob.id);
-        if one.carried.is_none() && one.asked.is_none() {
+        if one.carried == Carried::Unknown && one.asked.is_none() {
             let target = DataTarget::Entity(Uuid(mob.id));
             one.asked = Some(ctx.fetch_data(target, "carriedBlockState")?);
         }

@@ -3,7 +3,7 @@
 
 use orewyn::prelude::*;
 
-use super::{Endermen, KIND, blocks};
+use super::{Carried, Endermen, KIND, blocks};
 
 /// The spots that it tries to get away from a projectile, as vanilla does.
 const TRIES: u32 = 64;
@@ -40,7 +40,7 @@ impl Endermen {
             return Ok(());
         }
         let gone = self.all.remove(&event.entity.uuid.0);
-        let Some(Some(state)) = gone.and_then(|e| e.carried) else {
+        let Some(Carried::Block(state)) = gone.map(|e| e.carried) else {
             return Ok(());
         };
         let name = blocks::name_of(ctx, state)?;

@@ -1,6 +1,6 @@
 //! Who is near an enderman and whether they look at its eyes.
 
-use fallow_mobs::{Provoker, looks_at};
+use fallow_mobs::{Provoker, distance, looks_at};
 use orewyn::chunks::mobs::{MobBatch, MobSense};
 use orewyn::prelude::*;
 use orewyn::rays::{Blocks, Ray, Shape};
@@ -53,8 +53,7 @@ impl Watchers {
         let eyes = Vec3::new(mob.feet.x, mob.feet.y + EYES, mob.feet.z);
         let mut seen = Vec::new();
         for &(id, feet, eye, yaw, pitch, hidden) in &self.0 {
-            let off = feet - mob.feet;
-            let distance = libm::sqrt(off.x * off.x + off.y * off.y + off.z * off.z);
+            let distance = distance(mob.feet, feet);
             if distance > RANGE {
                 continue;
             }

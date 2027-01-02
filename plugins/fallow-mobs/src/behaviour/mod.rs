@@ -80,7 +80,7 @@ pub use sentry::{Sentry, SentryMind, Strikes};
 pub use side::{Clash, Foe, take_sides};
 pub use sight::Sights;
 pub use squid::SquidMind;
-pub use stare::looks_at;
+pub use stare::{distance, looks_at};
 pub(crate) use steed::mind as steed_mind;
 pub use steed::{Steed, settle_mounts};
 pub use temper::{Mood, Move, Provoker, Temper};

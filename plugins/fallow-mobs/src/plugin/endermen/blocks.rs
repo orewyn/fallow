@@ -7,7 +7,7 @@ use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 use orewyn::rays::{Ray, RayHit};
 
-use super::Enderman;
+use super::{Carried, Enderman};
 
 const HOLDABLE: &str = "minecraft:enderman_holdable";
 
@@ -46,10 +46,11 @@ fn grows_on(ctx: &mut Ctx, carried: &str, below: &str) -> Result<bool, Error> {
 
 /// Whether the line from the enderman to `at` meets that block first.
 fn reaches(ctx: &mut Ctx, world: WorldHandle, feet: Vec3, at: BlockPos) -> Result<bool, Error> {
+    let own = orewyn::mobs::block_of(feet);
     let from = Vec3::new(
-        libm::floor(feet.x) + 0.5,
+        f64::from(own.x) + 0.5,
         f64::from(at.y) + 0.5,
-        libm::floor(feet.z) + 0.5,
+        f64::from(own.z) + 0.5,
     );
     let to = Vec3::new(
         f64::from(at.x) + 0.5,
@@ -102,6 +103,10 @@ fn fits(
         && grows_on(ctx, &carried, &ground)?)
 }
 
+fn griefing(ctx: &mut Ctx, world: WorldHandle) -> Result<bool, Error> {
+    Ok(ctx.game_rule(world, "mob_griefing")? == "true")
+}
+
 /// One tick of its two block goals, while the game rule `mob_griefing` holds.
 pub(super) fn carry(
     ctx: &mut Ctx,
@@ -111,32 +116,30 @@ pub(super) fn carry(
     answer: &mut MobAnswer,
     random: &mut TickRandom,
 ) -> Result<(), Error> {
-    let Some(carried) = one.carried else {
-        return Ok(());
-    };
-    let next = match carried {
-        None => match take_at(mob.feet, random) {
-            Some(at) if ctx.game_rule(world, "mob_griefing")? == "true" => {
-                take(ctx, world, mob.feet, at)?
+    let next = match one.carried {
+        Carried::Unknown => return Ok(()),
+        Carried::Nothing => match take_at(mob.feet, random) {
+            Some(at) if griefing(ctx, world)? => {
+                take(ctx, world, mob.feet, at)?.map_or(Carried::Nothing, Carried::Block)
             }
-            _ => None,
+            _ => Carried::Nothing,
         },
-        Some(state) => match leave_at(mob.feet, random) {
-            Some(at)
-                if ctx.game_rule(world, "mob_griefing")? == "true"
-                    && fits(ctx, world, mob, at, state)? =>
-            {
+        Carried::Block(state) => match leave_at(mob.feet, random) {
+            Some(at) if griefing(ctx, world)? && fits(ctx, world, mob, at, state)? => {
                 ctx.set_blocks(world, &[(at, state)], true)?;
-                None
+                Carried::Nothing
             }
-            _ => Some(state),
+            _ => Carried::Block(state),
         },
     };
-    if next != carried {
-        one.carried = Some(next);
-        let shown = next.map_or(0, |s| s.0);
+    if next != one.carried {
+        one.carried = next;
+        let shown = match next {
+            Carried::Block(state) => i32::try_from(state.0).unwrap_or(0),
+            Carried::Unknown | Carried::Nothing => 0,
+        };
         let looks = core::mem::take(&mut answer.action.looks);
-        answer.action.looks = looks.number("carried_block", i32::try_from(shown).unwrap_or(0));
+        answer.action.looks = looks.number("carried_block", shown);
     }
     Ok(())
 }

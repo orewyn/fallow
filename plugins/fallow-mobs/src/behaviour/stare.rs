@@ -5,6 +5,13 @@ use orewyn::chunks::Vec3;
 /// How far off the exact direction a look may be, over the distance.
 const CONE: f64 = 0.025;
 
+/// The blocks from `a` to `b`.
+#[must_use]
+pub fn distance(a: Vec3, b: Vec3) -> f64 {
+    let off = [a.x - b.x, a.y - b.y, a.z - b.z];
+    libm::sqrt(off.iter().map(|v| v * v).sum())
+}
+
 /// Whether a look from `eye` to `yaw` and `pitch` goes to `at`. Blocks in between are left to
 /// the caller.
 #[must_use]
