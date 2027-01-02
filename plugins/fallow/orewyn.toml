@@ -3147,6 +3147,7 @@ react = true
 "minecraft:pufferfish" = { ticks = 32, needs-hunger = true }
 "minecraft:rotten_flesh" = { ticks = 32, needs-hunger = true }
 "minecraft:spider_eye" = { ticks = 32, needs-hunger = true }
+"minecraft:suspicious_stew" = { ticks = 32, needs-hunger = false }
 
 [[plugin]]
 id = "fallow:totem"

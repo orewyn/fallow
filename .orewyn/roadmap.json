@@ -154,6 +154,7 @@
         { "title": "What costs food", "status": "built" },
         { "title": "What food feeds", "status": "built" },
         { "title": "The effects of food and drink", "status": "built" },
+        { "title": "The effects of a suspicious stew", "status": "built" },
         { "title": "Healing by food", "status": "built" },
         { "title": "Starving", "status": "built" },
         { "title": "Exhaustion kept across a rejoin", "status": "open" }
