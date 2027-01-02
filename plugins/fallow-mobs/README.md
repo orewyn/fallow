@@ -29,6 +29,19 @@ To do it, the plugin takes each strike of a storm and strikes the same block its
 
 The skeletons' gear is never enchanted, and the horses are not tamed.
 
+## Phantoms
+
+Every one to two minutes, under a dark sky, phantoms may appear 20 to 34 blocks over a player who is at or above sea level with nothing overhead. The chance grows with `minecraft:time_since_rest` and the local difficulty, and starts after three days without sleep, which [`fallow:statistics`](../fallow-statistics) counts. One to four appear, by the difficulty, and they go when no player is near. The game rules `spawn_mobs`, `spawn_monsters` and `spawn_phantoms` hold them back, and so does peaceful. This happens in the Overworlds that name `fallow:mobs`.
+
+To change how long a player can stay up, in ticks:
+
+```toml
+[plugins."fallow:mobs"]
+phantoms_after = 72000
+```
+
+Phantoms that appear together stand a block apart. They hover until [their flight](https://github.com/orewyn/fallow/issues/282) is built. An Orewyn that still has its own phantom spawner ([Orewyn#3595](https://github.com/orewyn/orewyn/issues/3595)) spawns them as well. To get them only once with it, set `phantoms_after = 2147483647`.
+
 ## Monster spawners
 
 `fallow:mobs/spawners` runs every monster spawner in place of Orewyn, as soon as the plugin is installed. It needs no setting. To give the spawners back to Orewyn:

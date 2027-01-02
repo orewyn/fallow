@@ -94,6 +94,7 @@ impl Mobs {
         ctx.every("shearing", 1)?;
         ctx.every("strays", EVERY)?;
         ctx.every("traps", TRAP_EVERY)?;
+        self.phantoms.start(ctx)?;
         Ok(())
     }
 
@@ -102,6 +103,7 @@ impl Mobs {
         let done = match name {
             "strays" => self.strays.try_one(ctx),
             "traps" => self.traps.tick(ctx),
+            "phantoms" => self.phantoms.tick(ctx),
             "hives" => self.hives.tick(ctx),
             "foxes" => self.foxes.tick(ctx),
             "shearing" => self.gear.tick(ctx),
@@ -110,6 +112,11 @@ impl Mobs {
         if let Err(e) = done {
             ctx.warn(format!("could not run the {name}: {e}"));
         }
+    }
+
+    #[orewyn::visited]
+    fn phantoms_appear(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.phantoms.visited(ctx, level, at);
     }
 
     #[orewyn::points_found]

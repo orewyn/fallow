@@ -11,9 +11,9 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Porters, Schools, Sights, Strays,
-    TRAP_EVERY, Traps, Village, bites_with_effects, is_off, mob_types, morning_gifts, scent,
-    settle_mounts, spawn_lists, take_sides,
+    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Phantoms, Porters, Schools, Sights,
+    Strays, TRAP_EVERY, Traps, Village, bites_with_effects, is_off, mob_types, morning_gifts,
+    scent, settle_mounts, spawn_lists, take_sides,
 };
 use fallow_mobs::{Gear, Handwork};
 use orewyn::chunks::db::{decode, encode};
@@ -108,6 +108,7 @@ pub(crate) struct Mobs {
     puffs: pufferfish::Puffs,
     strays: Strays,
     traps: Traps,
+    phantoms: Phantoms,
     sights: Sights,
     axolotls: Axolotls,
     village: Village,
