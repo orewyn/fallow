@@ -19,6 +19,7 @@ mod around;
 mod growth;
 mod rules;
 mod struck;
+mod weather;
 
 pub use growth::Growth;
 pub use struck::struck;
