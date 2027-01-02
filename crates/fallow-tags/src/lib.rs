@@ -12,6 +12,8 @@ use serde::Deserialize;
 
 #[derive(Deserialize)]
 struct TagFile {
+    #[serde(default)]
+    replace: bool,
     values: Vec<Value>,
 }
 
@@ -38,6 +40,24 @@ impl Tags {
             Value::Name(name) | Value::Optional { id: name } => name,
         });
         self.0.insert(tag.into(), values.collect());
+        Ok(())
+    }
+
+    /// Takes one more file of the tag `tag`, of a data pack above those taken: it adds its
+    /// values, or takes their place with `"replace": true`.
+    ///
+    /// # Errors
+    ///
+    /// When `json` is not a tag file.
+    pub fn layer(&mut self, tag: &str, json: &[u8]) -> Result<(), serde_json::Error> {
+        let below = self.0.remove(tag);
+        let file: TagFile = serde_json::from_slice(json)?;
+        let replace = file.replace;
+        self.add(tag, json)?;
+        if let (false, Some(mut values), Some(above)) = (replace, below, self.0.get_mut(tag)) {
+            values.append(above);
+            *above = values;
+        }
         Ok(())
     }
 

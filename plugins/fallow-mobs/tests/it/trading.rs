@@ -101,3 +101,24 @@ fn the_last_name_tag_opens_no_screen() {
 fn the_last_villager_spawn_egg_opens_no_screen() {
     takes_without_a_screen("minecraft:villager_spawn_egg");
 }
+
+#[test]
+fn a_villager_offers_the_trades_of_a_data_pack() {
+    // No vanilla farmer takes 4 wheat, so only the offer of the pack can be paid.
+    let pack = beside(FARMER)
+        .data_pack(
+            "data/minecraft/trade_set/farmer/level_1.json",
+            r#"{"amount":1,"trades":"acme:gem"}"#,
+        )
+        .data_pack(
+            "data/acme/villager_trade/gem.json",
+            r#"{"wants":{"id":"minecraft:wheat","count":4},"gives":{"id":"minecraft:diamond"}}"#,
+        );
+    pay(pack, 16).steps(30).assert(|view| {
+        let sounds = view.log().of_kind("sound");
+        let traded = sounds
+            .iter()
+            .any(|o| o.value.starts_with("minecraft:entity.villager.yes"));
+        assert!(traded, "{:?}", view.log());
+    });
+}

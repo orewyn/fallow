@@ -4,9 +4,10 @@
 id = "example:trading"
 version = "0.1.0"
 
-# Spawn a shopkeeper, draw its offers from the data of the game and show them.
+# Spawn a shopkeeper, draw its offers from the data of the game and its packs and show them.
 [plugin.permissions]
 request = [
+  "host:data-packs/read",
   "host:display/write",
   "host:entities/write",
   "host:log/write",

@@ -6,9 +6,8 @@
 
 extern crate alloc;
 
-use fallow_mobs::{Merchant, draw};
+use fallow_mobs::{Merchant, copies, draw};
 use orewyn::prelude::*;
-use orewyn::vanilla_data;
 
 /// The number of the shopkeeper and of its screen.
 const SHOP: u32 = 1;
@@ -31,7 +30,7 @@ fn farmer(ctx: &mut Ctx) -> Result<Merchant, Error> {
         offers: None,
     };
     let mut random = ctx.random(SHOP.into());
-    merchant.offers = Some(draw(&merchant, 1, vanilla_data::read, &mut random)?);
+    merchant.offers = Some(draw(&merchant, 1, copies, &mut random)?);
     Ok(merchant)
 }
 
