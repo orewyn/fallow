@@ -15,6 +15,8 @@ The part `fallow-crafting`: the plugin `fallow:crafting` and vanilla's brewing, 
 
 It also claims the brewing stand, the furnace, the blast furnace, the smoker, the two campfires, the enchanting table, the smithing table, the three anvils, the grindstone, the loom, the cartography table, the beacon and the conduit. It runs vanilla's recipes and enchantments, which it reads from the extracted data. Orewyn keeps the screen, the slots, the fuel, the hoppers, what a press of a button takes, how an anvil wears, the patterns of a loom, the maps that a table scales, copies or locks, and a beacon's pyramid, beam and screen and a conduit's water and frame.
 
+A conduit whose frame has all 42 blocks attacks as in vanilla. Every two seconds it does 4 magic damage to one hostile mob in water or rain, and holds on to it while it lives and is less than 8 blocks away. It names the mob in its block entity, so clients draw the ring. A mob has health only while a plugin runs it, so a drowned or a guardian takes no damage until `fallow:mobs` runs them ([#286](https://github.com/orewyn/fallow/issues/286), [#260](https://github.com/orewyn/fallow/issues/260)).
+
 Furnaces and campfires ask the instance for its recipes first, so those that other plugins add with `host:recipes` cook too and win over vanilla's ([ADR-0026](../../docs/adr/ADR-0026-claimed-furnaces-ask-the-instance-first.md)). [`examples/crafting`](../../examples/crafting) adds one.
 
 A player gets what Orewyn gives in a station that no plugin claims, but for these differences:
@@ -57,7 +59,7 @@ let bottles = brewing.brew(ingredient, bottles);
 | `#[orewyn::weave]` | `weave` |
 | `#[orewyn::chart]` | `chart` of the second slot |
 | `#[orewyn::beacon]` | `beacon_gifts`; `beacon_powers` and `beacon_reaches` are its halves |
-| `#[orewyn::conduit]` | `conduit_gifts`; `conduit_reaches` says how far |
+| `#[orewyn::conduit]` | `conduit_gifts`; `conduit_reaches` says how far. `conduit_hunts`, `conduit_finds`, `conduit_keeps` and `conduit_wets` say which mob it attacks, from a frame of `CONDUIT_HUNT_FRAME` |
 | `#[orewyn::enchant_offers]` | `Enchanting::offers` with the seed as an `i32`; `Enchanting::bookshelves` counts the shelves around the table |
 
 [`plugin.rs`](src/plugin.rs) has the whole handlers, and [`plugin/load.rs`](src/plugin/load.rs) fills the four from the data.
