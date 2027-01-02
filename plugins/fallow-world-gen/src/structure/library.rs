@@ -37,7 +37,6 @@ pub struct Library {
     pools: RefCell<BTreeMap<String, Option<Arc<Pool>>>>,
     templates: RefCell<BTreeMap<String, Arc<Template>>>,
     max_sizes: RefCell<BTreeMap<String, i32>>,
-    pub(super) tags: RefCell<BTreeMap<String, Arc<BTreeSet<String>>>>,
 }
 
 impl Library {
@@ -55,7 +54,6 @@ impl Library {
             pools: RefCell::default(),
             templates: RefCell::default(),
             max_sizes: RefCell::default(),
-            tags: RefCell::default(),
         }
     }
 
