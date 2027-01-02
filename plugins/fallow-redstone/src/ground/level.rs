@@ -113,7 +113,8 @@ impl BlockLevel for Ground<'_, '_> {
     }
 
     fn comparator_output(&self, pos: Pos) -> u8 {
-        self.memory.comparators.get(&pos).copied().unwrap_or(0)
+        let known = self.memory.comparators.get(&pos).copied();
+        known.unwrap_or(self.memory.unread)
     }
 
     fn set_comparator_output(&mut self, pos: Pos, output: u8) {
@@ -165,8 +166,18 @@ impl BlockLevel for Ground<'_, '_> {
     fn remove_moving(&mut self, _pos: Pos) {}
     fn push_entities(&mut self, _pos: Pos, _moving: &Moving, _progress: f32) {}
     fn drop_resources(&mut self, _pos: Pos, _state: u32) {}
-    fn container_signal(&self, _pos: Pos) -> Option<u8> {
-        None
+    fn container_signal(&self, pos: Pos) -> Option<u8> {
+        // Of the containers, only a command block says what it holds: its success count.
+        let state = self.state(pos)?;
+        let name = self.engine.blocks.block_name(state)?;
+        if !name.ends_with("command_block") {
+            return None;
+        }
+        let mut level = self.level.borrow_mut();
+        let data = level.block_entity(pos.into()).ok()??;
+        let data = orewyn::nbt::read_unnamed(&data).ok()?;
+        let count = data.get("SuccessCount").and_then(orewyn::nbt::Tag::int)?;
+        u8::try_from(count.clamp(0, 15)).ok()
     }
     fn openers(&self, _pos: Pos) -> u32 {
         0

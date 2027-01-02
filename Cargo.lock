@@ -963,6 +963,7 @@ version = "0.0.1"
 dependencies = [
  "fallow-enchantments",
  "fallow-random",
+ "fallow-redstone",
  "fallow-tags",
  "fallow-world-gen",
  "libm",

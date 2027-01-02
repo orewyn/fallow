@@ -14,6 +14,8 @@ mod blocks;
 mod bossbar;
 #[path = "plugin/clone.rs"]
 mod clone;
+#[path = "plugin/command_block.rs"]
+mod command_block;
 #[path = "plugin/data.rs"]
 mod data;
 #[path = "plugin/enchant.rs"]
@@ -201,6 +203,7 @@ pub(crate) use biomes::FillBiomeCommand;
 pub(crate) use blocks::{FillCommand, SetBlockCommand};
 pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
+pub(crate) use command_block::CommandBlockPlugin;
 pub(crate) use data::DataCommand;
 pub(crate) use enchant::EnchantCommand;
 pub(crate) use execute::ExecuteCommand;

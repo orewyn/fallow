@@ -230,7 +230,8 @@
         { "title": "execute store, on and summon", "status": "open" },
         { "title": "/function and /return", "status": "built" },
         { "title": "/title, /recipe, /dialog and /test", "status": "built" },
-        { "title": "Command blocks", "status": "open" },
+        { "title": "Command blocks", "status": "built" },
+        { "title": "Command block minecarts", "status": "open" },
         { "title": "A permission for each command, listed by name", "status": "built" }
       ]
     },

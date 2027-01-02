@@ -22,10 +22,11 @@ library = []
 [dependencies]
 fallow-enchantments.workspace = true
 fallow-random.workspace = true
+fallow-redstone.workspace = true
 fallow-tags.workspace = true
 fallow-world-gen.workspace = true
 libm = { workspace = true }
-orewyn = { workspace = true, features = ["world-plugin"] }
+orewyn = { workspace = true, features = ["block-plugin"] }
 serde_json.workspace = true
 
 [dev-dependencies]

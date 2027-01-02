@@ -49,6 +49,9 @@ raise-limits = true
 [plugins."fallow:crafting"]
 raise-limits = true
 
+[plugins."fallow:commands/command-blocks"]
+raise-limits = true
+
 [plugins."fallow:commands/place"]
 raise-limits = true
 CONFIG

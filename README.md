@@ -65,7 +65,7 @@ To build it yourself, you need [rustup](https://rustup.rs), [Java 25](https://ad
 ## Install
 
 1. Copy `fallow.wasm` into the `plugins` folder of your instance.
-2. Add this to `orewyn.toml`. It selects vanilla terrain and gives five parts and `/place` more memory and time:
+2. Add this to `orewyn.toml`. It selects vanilla terrain and gives five parts, command blocks and `/place` more memory and time:
 
    ```toml
    [worlds."orewyn:world"]
@@ -85,6 +85,9 @@ To build it yourself, you need [rustup](https://rustup.rs), [Java 25](https://ad
    raise-limits = true
 
    [plugins."fallow:crafting"]
+   raise-limits = true
+
+   [plugins."fallow:commands/command-blocks"]
    raise-limits = true
 
    [plugins."fallow:commands/place"]

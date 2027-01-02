@@ -85,6 +85,27 @@ Build with `cargo orewyn build --release` and install `fallow-commands.wasm`, or
 "fallow:commands/weather" = false
 ```
 
+## Command blocks
+
+`fallow:commands/command-blocks` runs the impulse, chain and repeating command blocks. An operator in creative mode sets the command on the screen of the block. A block runs when redstone powers it, or by itself while its screen says so. A chain runs in one tick, and a conditional block runs only after the block behind it succeeded. A comparator reads whether the last command succeeded, and the screen shows what it said. The game rules `command_blocks_work`, `command_block_output` and `max_command_sequence_length` hold. The command block minecart does not run yet.
+
+The plugin reads vanilla's data for the circuits. Allow it in the instance's config, else it traps at the first signal:
+
+```toml
+[plugins."fallow:commands/command-blocks"]
+raise-limits = true
+```
+
+Where this differs from vanilla:
+
+- A command that runs as many entities counts as one success.
+- A command that a command block runs speaks as `Server`, and its last output has no time before it.
+- A comparator reads a new success count one tick after the command.
+- A chain with more than 30 conditional blocks goes on in the next tick after each 30.
+- The instance answers 64 commands of command blocks in a tick. The answers of more commands come in later ticks.
+- `max_command_sequence_length` also bounds the commands of all command blocks together in one tick.
+- `/data` that sets `auto` on a block does not start it.
+
 ## Place
 
 As vanilla, `/place template` takes a structure that a structure block saved first, then one of a data pack, then one of vanilla.
