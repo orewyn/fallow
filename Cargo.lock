@@ -975,6 +975,7 @@ dependencies = [
  "fallow-world-gen",
  "libm",
  "orewyn-sdk",
+ "serde",
  "serde_json",
 ]
 
@@ -1024,6 +1025,13 @@ name = "fallow-equipment"
 version = "0.0.1"
 dependencies = [
  "libm",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-anchor"
+version = "0.0.1"
+dependencies = [
  "orewyn-sdk",
 ]
 

@@ -19,6 +19,7 @@ use super::geom::{BBox, Direction, Mirror, Pos, Rotation, add};
 use super::library::Library;
 use super::piece::{AfterPlace, Site, StructurePiece};
 use crate::data::DataError;
+use crate::features::Class;
 use crate::features::feature::Ctx;
 use crate::features::flag;
 use crate::features::template_piece::{TemplatePiece, TemplateType, template_box};
@@ -189,7 +190,7 @@ impl AfterPlace for Foundation {
                 }
                 for y in (bottom + 1..start).rev() {
                     let there = ctx.region.get(x, y, z);
-                    if !registry.has(there, flag::AIR) && !registry.is_class(there, "LiquidBlock") {
+                    if !registry.has(there, flag::AIR) && !registry.is_class(there, Class::Liquid) {
                         break;
                     }
                     ctx.region.set(x, y, z, cobblestone);
