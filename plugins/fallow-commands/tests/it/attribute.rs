@@ -47,9 +47,9 @@ fn attribute_changes_what_a_mob_heeds() {
         "attribute @e[type=cow,limit=1] max_health base get",
         "attribute @e[type=cow,limit=1] movement_speed base set 1",
     ];
-    // The provider of the mobs gives each one its attributes.
-    let scenario = two_players().sibling("fallow-mobs").mobs("fallow:mobs");
-    typed(scenario, 20, &lines).steps(100).assert(|view| {
+    // Only a plugin that runs the mobs gives a cow its health.
+    let players = two_players().sibling("fallow-mobs").mobs("fallow:mobs");
+    typed(players, 20, &lines).steps(100).assert(|view| {
         assert_said(
             &said(view, "alice"),
             &[

@@ -88,7 +88,7 @@ Shears on a sheep, bogged, mooshroom or snow golem follow the [shearing rules](#
 
 ## Run the plugin
 
-The plugin provides `orewyn:mobs/api`. A world names it in place of `vanilla:mobs`, and it takes the permissions that its manifest asks for. The package is one component with the villager trade and the hives, so each of its plugins requests what all of them need: see [`orewyn.toml`](orewyn.toml).
+The plugin provides `orewyn:mobs/api`. A world names it, or its mobs stand still and none appear, and it takes the permissions that its manifest asks for. The package is one component with the villager trade and the hives, so each of its plugins requests what all of them need: see [`orewyn.toml`](orewyn.toml).
 
 ```toml
 [worlds."orewyn:world"]
@@ -110,17 +110,14 @@ It does not find a new chest that nothing was ever put in: orewyn gives it no bl
 
 ## Hives
 
-The plugin runs beehives and bee nests in place of Orewyn when you turn Orewyn's off and say so:
+Orewyn runs no hive. The plugin runs beehives and bee nests when you say so:
 
 ```toml
-[plugins]
-"vanilla:hives" = false
-
 [plugins."fallow:mobs"]
 hives = true
 ```
 
-Set both. With `vanilla:hives` on, the time of each bee counts twice. With `hives` off, no bee goes into a hive and no hive gives honey.
+With `hives` off, no bee goes into a hive and no hive gives honey.
 
 A bee with nectar stays 2,400 ticks and comes out with one level of honey for the hive, sometimes two. One without nectar stays 600 ticks. Bees stay in at night and in rain, and while a full block is before the entrance. A hive takes three bees. Shears cut three combs out of a full hive, and a glass bottle takes its honey, by hand or from a dispenser. A broken hive still lets its bees out.
 
@@ -149,12 +146,7 @@ Not as in vanilla:
 
 ## Villagers trade
 
-The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Turn Orewyn's trade off, or both answer a use:
-
-```toml
-[plugins]
-"vanilla:trading" = false
-```
+The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Orewyn has no trade of its own.
 
 A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or Orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, gives the advancements `adventure/trade` and `adventure/trade_at_world_height` and levels the villager up. `"fallow:mobs/villager" = false` turns the villager off, with its trade.
 

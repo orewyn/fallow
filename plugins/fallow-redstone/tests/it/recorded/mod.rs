@@ -54,24 +54,7 @@ const UNCLAIMED: &[(&str, &str)] = &[
 
 /// The cases of claimed blocks that differ from vanilla today, and the issue that says how.
 /// A case that passes must leave the list.
-const DIFFERS: &[(&str, &str)] = &[
-    (
-        "comparator_reads_containers",
-        "one tick late after setup (fallow#630)",
-    ),
-    (
-        "observer_clock",
-        "updates run after a set returns (orewyn#3572)",
-    ),
-    (
-        "rs_latch",
-        "one torch turns off that should stay lit (fallow#630)",
-    ),
-    (
-        "torch_clock_burns_out",
-        "relights out of phase after a burnout (fallow#630)",
-    ),
-];
+const DIFFERS: &[(&str, &str)] = &[];
 
 #[test]
 fn every_recorded_circuit_matches_vanilla_on_every_tick() {

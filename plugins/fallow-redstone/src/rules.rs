@@ -123,10 +123,7 @@ impl Rules {
         at: BlockPos,
         source: BlockState,
     ) {
-        self.run(ctx, level, |e, g| {
-            let block = e.live.block_of(source.0);
-            e.live.neighbour_changed(g, at.into(), block);
-        });
+        self.run(ctx, level, |_, g| g.told(at.into(), source.0));
     }
 
     /// The shape of the neighbour on `side` changed.
@@ -153,15 +150,7 @@ impl Rules {
 
     /// The block of `old` is gone.
     pub fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
-        let p = Pos::from(at);
-        if let Some(memory) = self.memory.get_mut(&level.world()) {
-            memory.comparators.remove(&p);
-        }
-        self.run(ctx, level, |e, g| {
-            e.live.removed(g, p, old.0, false);
-            // Dust one step up or down that pointed at dust here looks again.
-            e.live.indirect_shapes(g, p, old.0);
-        });
+        self.run(ctx, level, |_, g| g.gone(at.into(), old.0));
     }
 
     /// A player used the block.

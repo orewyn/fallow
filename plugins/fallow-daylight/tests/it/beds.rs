@@ -15,7 +15,7 @@ fn click_bed(scenario: Scenario, step: u64) -> Scenario {
 
 /// A bed whose head lies east of its foot, beside alice.
 fn bedroom() -> Scenario {
-    rested("sleep")
+    rested()
         .console(
             1,
             "setblock 2 64 0 minecraft:red_bed[facing=east,part=foot]",
@@ -64,7 +64,7 @@ fn nobody_sleeps_by_day() {
 
 #[test]
 fn a_charged_anchor_outside_the_nether_explodes() {
-    rested("sleep")
+    rested()
         .console(1, "setblock 2 64 0 minecraft:respawn_anchor[charges=1]")
         .at(5, "alice", Action::Use(2, 64, 0, Face::Up))
         .observe_block(12, "alice", 2, 64, 0)
@@ -111,6 +111,20 @@ fn a_monster_far_above_the_bed_does_not() {
     });
 }
 
+#[test]
+fn a_bed_does_nothing_when_the_config_says_so() {
+    let night = bedroom()
+        .setting("fallow:daylight", "sleep", "false")
+        .console(2, "time set night");
+    click_bed(night, 5).steps(12).assert(|view| {
+        assert!(
+            !heard(view, "block.minecraft.set_spawn"),
+            "{:?}",
+            said(view)
+        );
+    });
+}
+
 /// Powers the dispenser at 3 64 0 once from each of these steps on.
 fn pulses(scenario: Scenario, steps: impl IntoIterator<Item = u64>) -> Scenario {
     steps.into_iter().fold(scenario, |scenario, step| {
@@ -122,7 +136,7 @@ fn pulses(scenario: Scenario, steps: impl IntoIterator<Item = u64>) -> Scenario 
 
 #[test]
 fn a_dispenser_charges_an_anchor_up_to_four() {
-    let scenario = rested("sleep")
+    let scenario = rested()
         .console(1, "setblock 2 64 0 minecraft:respawn_anchor")
         .console(
             1,
