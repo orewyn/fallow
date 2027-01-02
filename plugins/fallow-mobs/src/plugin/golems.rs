@@ -1,8 +1,8 @@
 //! What the golems need of the instance, before and after their minds choose: repairs, the
 //! anger of a village, the fling of a hit, and the snow and the melting of a snow golem.
 //!
-//! `ponytail:` one hit on any villager angers golems, none swings an arm or offers a poppy, and
-//! a repair heals 24, not 25. Upgrade paths: gossip, an entity event and a heal of orewyn.
+//! `ponytail:` one hit on any villager angers golems, and none swings an arm or offers a poppy.
+//! Upgrade paths: gossip and an entity event.
 
 use alloc::collections::BTreeMap;
 use alloc::format;
@@ -66,12 +66,13 @@ impl Golems {
     }
 
     /// Takes in the data of a golem that was asked for.
-    pub(super) fn read(&mut self, reply: &Answer<Vec<Tag>>) {
-        let asked = |iron: &&mut Iron| iron.asked == Some(reply.ticket);
-        let Some(iron) = self.irons.values_mut().find(asked) else {
+    pub(super) fn read(&mut self, ctx: &mut Ctx, reply: &Answer<Vec<Tag>>) {
+        let asked = |(_, iron): &(&u128, &mut Iron)| iron.asked == Some(reply.ticket);
+        let Some((&id, iron)) = self.irons.iter_mut().find(asked) else {
             return;
         };
-        iron.read(reply);
+        let done = iron.read(ctx, id, reply);
+        warn(ctx, done);
     }
 
     fn handle(&self, ctx: &mut Ctx, world: Handle) -> Option<WorldHandle> {
