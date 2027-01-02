@@ -7,6 +7,8 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
+use orewyn::prelude::TagRegistry;
+
 use super::decorate::Decorator;
 use super::library::Library;
 use super::promote::promote;
@@ -45,21 +47,23 @@ static LIBRARIES: crate::shared::Shared<PathBuf, Library> = crate::shared::Share
 /// When the data is missing or malformed.
 pub fn library_of(vanilla_dir: &Path) -> Result<Arc<Library>, DataError> {
     LIBRARIES.get(&vanilla_dir.to_path_buf(), || {
-        read_library(vanilla_dir, |_| None)
+        read_library(vanilla_dir, |_, _| None)
     })
 }
 
-/// A library of its own, with the block tags as [`Tags::follow`](super::Tags::follow) takes
-/// them from `merged`.
+/// A library of its own, with the block, fluid and biome tags as
+/// [`Tags::follow`](super::Tags::follow) takes them from `merged`.
 ///
 /// # Errors
 /// When the data is missing or malformed.
 pub(crate) fn read_library(
     vanilla_dir: &Path,
-    merged: impl FnMut(&str) -> Option<Vec<String>>,
+    mut merged: impl FnMut(TagRegistry, &str) -> Option<Vec<String>>,
 ) -> Result<Library, DataError> {
     let mut shared = Shared::load(vanilla_dir)?;
-    shared.follow(merged);
+    shared.follow(|tag| merged(TagRegistry::Block, tag));
+    shared.follow_fluids(|tag| merged(TagRegistry::Fluid, tag));
+    shared.follow_biomes(|tag| merged(TagRegistry::Biome, tag));
     Ok(Library::new(
         Arc::new(shared),
         WorldgenData::new(vanilla_dir),
