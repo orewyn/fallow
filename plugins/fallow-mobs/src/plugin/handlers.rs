@@ -8,6 +8,7 @@ use orewyn::prelude::*;
 use super::bell;
 use super::construct;
 use super::dispense::dispensed;
+use super::storm;
 use super::{EVERY, Foods, Mobs, TRAP_EVERY, axolotls, harvest};
 
 #[orewyn::handlers(id = "fallow:mobs")]
@@ -48,21 +49,14 @@ impl Mobs {
         }
     }
 
-    /// A strike of a storm is the plugin's, so that the trap of the instance does not run.
     #[orewyn::on("orewyn:world/lightning-strike")]
     fn storm(&mut self, ctx: &mut Ctx, bolt: &LightningStrike) -> Decisions<LightningStrike> {
-        if bolt.cause != LightningCause::Weather {
-            return Decisions::new();
-        }
-        let world = ctx.event_world().to_string();
-        match self.traps.strike(ctx, &world, bolt.position) {
-            Ok(true) => Decisions::new().cancel(),
-            Ok(false) => Decisions::new(),
-            Err(e) => {
-                ctx.warn(format!("could not run a strike of the storm: {e}"));
-                Decisions::new()
-            }
-        }
+        storm::coming(ctx, &mut self.traps, bolt)
+    }
+
+    #[orewyn::react("orewyn:world/lightning-strike")]
+    fn struck(&mut self, ctx: &mut Ctx, bolt: &Reaction<LightningStrike>) {
+        storm::came(ctx, &mut self.traps, bolt.event);
     }
 
     #[orewyn::react("orewyn:player/attack")]
@@ -76,24 +70,20 @@ impl Mobs {
         self.gear.read(ctx, reply);
         self.foxes.read(reply);
         self.porters.read(reply);
-        self.golems.read(reply);
+        self.golems.read(ctx, reply);
     }
 
     #[orewyn::start]
     fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
         // Here too: after a reload the minds can choose before anyone asks for the types.
         self.foods = Foods::read(|tag| ctx.item_tag(tag))?;
-        // Only on request: Orewyn runs the hives unless `vanilla:hives` is off, and both
-        // at once would count the time of each bee twice.
-        self.keeps_hives = ctx.setting_as("hives") == Some(true);
-        if self.keeps_hives {
-            ctx.every("hives", 1)?;
-        }
+        ctx.every("hives", 1)?;
         ctx.every("foxes", 1)?;
         ctx.every("pufferfish", 1)?;
         ctx.every("shearing", 1)?;
         ctx.every("strays", EVERY)?;
         ctx.every("traps", TRAP_EVERY)?;
+        self.phantoms.start(ctx)?;
         Ok(())
     }
 
@@ -102,6 +92,7 @@ impl Mobs {
         let done = match name {
             "strays" => self.strays.try_one(ctx),
             "traps" => self.traps.tick(ctx),
+            "phantoms" => self.phantoms.tick(ctx),
             "hives" => self.hives.tick(ctx),
             "foxes" => self.foxes.tick(ctx),
             "shearing" => self.gear.tick(ctx),
@@ -110,6 +101,11 @@ impl Mobs {
         if let Err(e) = done {
             ctx.warn(format!("could not run the {name}: {e}"));
         }
+    }
+
+    #[orewyn::visited]
+    fn phantoms_appear(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.phantoms.visited(ctx, level, at);
     }
 
     #[orewyn::points_found]
@@ -140,7 +136,7 @@ impl Mobs {
     fn chunk_loaded(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
         self.porters.world(&event.world);
         self.golems.world(&event.world);
-        let Some(chunk) = event.chunk.filter(|_| self.keeps_hives) else {
+        let Some(chunk) = event.chunk else {
             return;
         };
         let done = ctx
@@ -194,9 +190,6 @@ impl Mobs {
             Ok(false) => {}
             Err(e) => ctx.warn(format!("could not hear the bell: {e}")),
         }
-        if !self.keeps_hives {
-            return None;
-        }
         let taken = harvest(ctx, used.player, used.hand, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey: {e}"));
             false
@@ -223,6 +216,7 @@ impl Mobs {
     }
 
     #[orewyn::dispensed]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
     fn dispense_honey(
         &mut self,
         ctx: &mut Ctx,
@@ -231,9 +225,6 @@ impl Mobs {
         _facing: u8,
         item: &str,
     ) -> Option<Dispense> {
-        if !self.keeps_hives {
-            return None;
-        }
         dispensed(ctx, level, at, item).unwrap_or_else(|e| {
             ctx.warn(format!("could not take the honey for a dispenser: {e}"));
             None

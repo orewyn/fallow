@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, doors, trapdoors, fence gates and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
+The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, doors, trapdoors, fence gates, the rails that signals power, tripwire, targets, lightning rods, daylight detectors, lecterns, shelves, jukeboxes, big dripleaf and redstone ore. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
 
 ## Run the plugin
 
@@ -27,20 +27,21 @@ The plugin does not claim these yet:
 - TNT: no priming;
 - hoppers, droppers, dispensers and crafters: no items in containers;
 - detector rails and minecarts: a cart raises no touch of a rail, and the plugin moves none;
-- tripwire, targets, lightning rods, daylight detectors, lecterns, shelves, jukeboxes, big dripleaf and redstone ore.
+- lecterns: the plugin ends the pulse of a turned page, but no hook tells it that a page turned;
+- lightning rods: Orewyn powers a struck rod, and the plugin lets it go.
 
 Opening a door, trapdoor or gate by hand stays with Orewyn too.
 
 ## Recorded circuits
 
-`tests/vanilla` holds circuit cases and what vanilla did on every tick. The test `tests/it/recorded` plays each on an instance with the plugin alone, sets every block in one step, and compares every watch. A case that the plugin cannot match is in a list there, and leaves it when it passes.
+`tests/vanilla` holds circuit cases and what vanilla did on every tick. The test `tests/it/recorded` plays each on an instance with the plugin alone, sets every block in one step, and compares every watch. Vanilla's recorder placed the blocks as a player does, so the case with a comparator that has an input at once gets it from the hand of the player. A case that the plugin cannot match is in a list there, and leaves it when it passes.
 
 ## Differences
 
-- Circuits of claimed blocks react in rounds of the same tick, so the order of updates can differ from vanilla's.
-- Comparators read no containers, do not read item frames yet, and copper bulbs make no sound.
+- The updates of a change run before it returns, as in vanilla, up to 64 changes inside one another. Deeper ones wait until the running hook returns.
+- Comparators read the signal that a block state gives, such as the level of a composter. They read no inventories, do not read item frames yet, and copper bulbs make no sound.
 - A block takes its state from its surroundings when a player places it, not when a command or a plugin sets it. Redstone dust connects either way.
-- The updates of a block that the plugin sets run after its hook returns, so the order of ticks can differ from vanilla's (orewyn#3572).
 - The height of every world is that of the overworld.
+- A daylight detector sees rain and thunder at once, not as they fade in.
+- A hit on redstone ore asks the protection of the world, not the other plugins that watch the dig.
 - What the plugin remembers, such as the output of a comparator, is lost on a reload.
-- Some recorded circuits differ from vanilla today. The test lists each one with its reason.

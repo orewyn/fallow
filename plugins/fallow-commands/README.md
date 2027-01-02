@@ -32,6 +32,9 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/setblock` | `/setblock <pos> <block> [mode]` |
 | `fallow:commands/forceload` | `/forceload add\|remove <from> [to]`, `/forceload remove all`, `/forceload query [at]` |
 | `fallow:commands/locate` | `/locate structure\|biome\|poi <name>` |
+| `fallow:commands/execute` | `/execute <steps> [run <command>]` |
+| `fallow:commands/function` | `/function <name> [arguments]`, also tags and macros |
+| `fallow:commands/return` | `/return <value>\|fail\|run <command>` |
 | `fallow:commands/gamemode` | `/gamemode <mode> [players]` |
 | `fallow:commands/give` | `/give <players> <item> [count]` |
 | `fallow:commands/gamerule` | `/gamerule <rule> [value]` |
@@ -225,7 +228,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/summon` makes mobs and lightning only, and a skeleton horse that is summoned as a trap gets no tags.
 - `/locate` answers a few ticks later, so `execute store` and functions do not get what it found. It does not say the ID of the structure that it found for a tag.
 - `/test` runs one test at a time, named in full. `/test clearall` clears at most 63 tests at once, so run it again for more.
-- `/execute`, `/function` and `/return` are still Orewyn's own, until [Orewyn#3684](https://github.com/orewyn/orewyn/issues/3684) and [Orewyn#3690](https://github.com/orewyn/orewyn/issues/3690).
+- `/execute` has `as`, `at`, `positioned`, `rotated`, `facing`, `align`, `anchored`, `in`, `if`/`unless` `entity`, `block`, `blocks`, `dimension`, `loaded`, `biome` and `function`, and `run`. `store`, `on` and `summon` are not in it. `in` finds a world only if it is the sender's, the default one or named as its dimension. A mistake in the command after `run` is told once for each source, when it runs.
 - `/spectate` takes any entity that a selector finds, and says nothing more when the player cannot see it.
 - `/waypoint list` also names a player who is hidden from you.
 

@@ -7,19 +7,41 @@ use orewyn::chunks::behaviour::{
 use orewyn::chunks::ticks::TickPriority;
 use orewyn::prelude::*;
 
-use super::{DEPTH, Ground};
+use super::{DEPTH, Ground, sky};
+
+/// The name of the tag of a jukebox that plays.
+const SONG_TICKS: &[u8] = b"ticks_since_song_started";
+
+/// The flags as vanilla writes them.
+fn bits(flags: Flags) -> u32 {
+    [1, 2, 16, 64, 512]
+        .into_iter()
+        .filter(|&bit| flags.has(Flags::new(bit)))
+        .map(u32::from)
+        .sum()
+}
 
 impl BlockView for Ground<'_, '_> {
     fn state(&self, pos: Pos) -> Option<u32> {
         self.level.borrow_mut().get(pos.into()).map(|s| s.0)
     }
+
+    fn light(&self, pos: Pos) -> Option<(u8, u8)> {
+        sky::light(self.ctx, self.level.borrow().world(), pos.into())
+    }
+
+    fn sky_darken(&self) -> u8 {
+        sky::darken(self.ctx, self.level.borrow().world())
+    }
+
+    fn sun_angle(&self) -> f32 {
+        sky::sun_angle(self.ctx, self.level.borrow().world())
+    }
 }
 
 impl BlockLevel for Ground<'_, '_> {
-    fn set(&mut self, pos: Pos, state: u32, _flags: Flags) {
-        // The SDK always sets with the neighbours and the clients told.
-        let done = self.level.get_mut().set(pos.into(), BlockState(state));
-        self.report(done);
+    fn set(&mut self, pos: Pos, state: u32, flags: Flags) {
+        self.in_order(|level| level.set_flagged(pos.into(), BlockState(state), bits(flags)));
     }
 
     fn update_neighbours(&mut self, pos: Pos, block: u32, except: Option<Side>) {
@@ -32,6 +54,7 @@ impl BlockLevel for Ground<'_, '_> {
 
     fn notify(&mut self, pos: Pos, block: u32) {
         if self.mine(pos).is_none() {
+            self.notify_core(pos, block);
             return;
         }
         if self.depth >= DEPTH {
@@ -52,13 +75,13 @@ impl BlockLevel for Ground<'_, '_> {
         }
     }
 
-    fn schedule_tick(&mut self, pos: Pos, _block: u32, delay: u32, priority: TickPriority) {
+    fn schedule_tick(&mut self, pos: Pos, block: u32, delay: u32, priority: TickPriority) {
         let done = self
             .level
             .get_mut()
             .schedule(pos.into(), delay, priority as i32 - 3);
         self.report(done);
-        self.memory.scheduled.insert(pos);
+        self.memory.scheduled.add(pos, block, self.time, delay);
     }
 
     fn block_event(&mut self, pos: Pos, _block: u32, id: u8, param: u8) {
@@ -67,8 +90,7 @@ impl BlockLevel for Ground<'_, '_> {
     }
 
     fn destroy(&mut self, pos: Pos) {
-        let done = self.level.get_mut().destroy(pos.into());
-        self.report(done);
+        self.in_order(|level| level.destroy(pos.into()));
     }
 
     fn play(&mut self, pos: Pos, effect: Effect) {
@@ -78,8 +100,8 @@ impl BlockLevel for Ground<'_, '_> {
         }
     }
 
-    fn has_tick(&self, pos: Pos, _block: u32) -> bool {
-        self.memory.scheduled.contains(&pos)
+    fn has_tick(&self, pos: Pos, block: u32) -> bool {
+        self.memory.scheduled.has(pos, block, self.time)
     }
 
     fn game_time(&self) -> u64 {
@@ -126,6 +148,13 @@ impl BlockLevel for Ground<'_, '_> {
         state
     }
 
+    fn playing(&self, pos: Pos) -> bool {
+        let mut level = self.level.borrow_mut();
+        // A jukebox counts the ticks of its song in its block entity while it plays.
+        let data = level.block_entity(pos.into()).ok().flatten();
+        data.is_some_and(|nbt| nbt.windows(SONG_TICKS.len()).any(|w| w == SONG_TICKS))
+    }
+
     // What follows belongs to pistons, containers and test blocks, which the plugin leaves in
     // Orewyn (README.md).
     fn dispense(&mut self, _pos: Pos) {}
@@ -141,8 +170,5 @@ impl BlockLevel for Ground<'_, '_> {
     }
     fn openers(&self, _pos: Pos) -> u32 {
         0
-    }
-    fn playing(&self, _pos: Pos) -> bool {
-        false
     }
 }

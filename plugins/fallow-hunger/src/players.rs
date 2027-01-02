@@ -4,7 +4,7 @@ use alloc::collections::BTreeMap;
 
 use orewyn::prelude::*;
 
-use crate::{Food, FoodData, Living, food, peaceful_regeneration};
+use crate::{FoodData, Living, food, peaceful_regeneration, stew};
 
 /// What Orewyn does not keep for a plugin.
 #[derive(Debug, Default)]
@@ -13,7 +13,8 @@ struct Player {
     exhaustion: f32,
     timer: u32,
     age: u64,
-    meals: Vec<&'static Food>,
+    /// Food points and saturation modifier of what it ate since the last tick.
+    meals: Vec<(u32, f32)>,
 }
 
 /// The hunger of every player of one plugin. Orewyn keeps health, food and saturation;
@@ -54,17 +55,27 @@ impl Hunger {
         self.entered(event.player, world);
         if let (Some(player), Some(meal)) = (self.players.get_mut(&event.player), food(&event.item))
         {
-            player.meals.push(meal);
+            player
+                .meals
+                .push((meal.nutrition, meal.saturation_modifier));
+            let saturation = stew::saturation(&event.stack);
+            if saturation > 0 {
+                player.meals.push((saturation, 1.0));
+            }
         }
     }
 
     /// Gives, takes or clears the effects of what `orewyn:player/consume-item` says the
-    /// player finished. The manifest claims those foods in `[plugin.items]`.
+    /// player finished, also what a suspicious stew holds. The manifest claims those foods
+    /// in `[plugin.items]`.
     ///
     /// # Errors
     ///
     /// The handle is stale, or `host:players/change` is missing.
     pub fn effects(&mut self, ctx: &mut Ctx, event: &PlayerConsumeItem) -> Result<(), Error> {
+        for (effect, ticks) in stew::effects(&event.stack) {
+            ctx.add_effect(event.player, effect, 0, ticks, true)?;
+        }
         let Some(effect) = food(&event.item).and_then(|food| food.effect) else {
             return Ok(());
         };
@@ -101,8 +112,8 @@ impl Hunger {
                 exhaustion: player.exhaustion,
                 timer: player.timer,
             };
-            for meal in player.meals.drain(..) {
-                data.eat(meal.nutrition, meal.saturation_modifier);
+            for (nutrition, saturation_modifier) in player.meals.drain(..) {
+                data.eat(nutrition, saturation_modifier);
             }
             let mut living = Living {
                 health: vitals.health,

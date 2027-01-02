@@ -4,13 +4,6 @@ use orewyn::test::prelude::*;
 
 use crate::instance::watched;
 
-/// The arena with the hives of the plugin in place of Orewyn's.
-fn apiary() -> Scenario {
-    watched()
-        .without("vanilla:hives")
-        .setting("fallow:mobs", "hives", "true")
-}
-
 /// The first block that alice read.
 fn read(view: &View) -> String {
     view.blocks("alice")
@@ -21,7 +14,7 @@ fn read(view: &View) -> String {
 /// A hive as Orewyn and vanilla save it, with a bee whose time is nearly over.
 #[test]
 fn a_saved_bee_comes_out_and_leaves_its_honey() {
-    apiary()
+    watched()
         .console(
             1,
             "setblock 4 65 -2 minecraft:beehive[facing=south]{bees:[{entity_data:\
@@ -40,7 +33,7 @@ fn a_saved_bee_comes_out_and_leaves_its_honey() {
 #[test]
 fn a_bee_goes_into_a_hive_of_the_plugin() {
     const LAST: u64 = 1_500;
-    apiary()
+    watched()
         .console(1, "setblock 4 64 4 minecraft:poppy")
         .console(1, "setblock 4 65 -2 minecraft:beehive[facing=south]")
         .console(2, "summon minecraft:bee 4.5 65 3.5")
@@ -59,7 +52,7 @@ fn a_bee_goes_into_a_hive_of_the_plugin() {
 
 #[test]
 fn shears_cut_the_combs_out_of_a_full_hive() {
-    apiary()
+    watched()
         .console(1, "gamemode survival alice")
         .console(1, "give alice minecraft:shears")
         .console(
@@ -80,7 +73,7 @@ fn shears_cut_the_combs_out_of_a_full_hive() {
 /// The arena with a full hive at 2 64 0 and a dispenser with `item` that faces it, which gets
 /// its signal at step 5.
 fn dispensing(item: &str) -> Scenario {
-    apiary()
+    watched()
         .console(
             1,
             "setblock 2 64 0 minecraft:bee_nest[facing=west,honey_level=5]",

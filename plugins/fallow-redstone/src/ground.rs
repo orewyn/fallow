@@ -8,7 +8,9 @@ use orewyn::blocks::Level;
 use orewyn::chunks::behaviour::{BlockLevel, BlockView, Flags, LiveBlocks, Pos, Side};
 use orewyn::prelude::*;
 
+mod inside;
 mod level;
+mod sky;
 
 use crate::claims::claimed;
 use crate::rules::{Engine, Memory};
@@ -56,6 +58,19 @@ impl<'a, 'l> Ground<'a, 'l> {
             .then_some(state)
     }
 
+    /// Tells a block that the plugin does not claim, such as a piston, through Orewyn. A set
+    /// that tells the clients only, as dust makes, does not.
+    fn notify_core(&mut self, pos: Pos, block: u32) {
+        let blocks = &self.engine.blocks;
+        let Some(source) = blocks.default_of(block) else {
+            return;
+        };
+        if self.state(pos).is_none_or(|state| blocks.is_air(state)) {
+            return;
+        }
+        self.in_order(|level| level.notify(pos.into(), BlockState(source)));
+    }
+
     fn report(&mut self, done: Result<(), Error>) {
         if let Err(e) = done {
             self.ctx
@@ -88,6 +103,22 @@ impl<'a, 'l> Ground<'a, 'l> {
         } else if next != state {
             self.set(pos, next, Flags::SHAPES);
         }
+    }
+
+    /// The block at `pos` is told that the block of `source` changed.
+    pub(crate) fn told(&mut self, pos: Pos, source: u32) {
+        let live = &self.engine.live;
+        let block = live.block_of(source);
+        live.neighbour_changed(self, pos, block);
+    }
+
+    /// The block of `old` is gone from `pos`.
+    pub(crate) fn gone(&mut self, pos: Pos, old: u32) {
+        self.memory.comparators.remove(&pos);
+        let live = &self.engine.live;
+        live.removed(self, pos, old, false);
+        // Dust one step up or down that pointed at dust here looks again.
+        live.indirect_shapes(self, pos, old);
     }
 
     /// The hooks of a block that was set in place of `old`. Only a block that a player placed

@@ -19,6 +19,8 @@ mod copper;
 mod crafting;
 #[path = "../../fallow-daylight/src/plugin.rs"]
 mod daylight;
+#[path = "../../fallow-equipment/src/plugin.rs"]
+mod equipment;
 #[path = "../../fallow-fire/src/plugin.rs"]
 mod fire;
 #[path = "../../fallow-fishing/src/plugin.rs"]
@@ -63,6 +65,9 @@ orewyn::export!(
     commands::DialogCommand,
     commands::RecipeCommand,
     commands::TestCommand,
+    commands::FunctionCommand,
+    commands::ExecuteCommand,
+    commands::ReturnCommand,
     commands::TitleCommand,
     commands::CloneCommand,
     commands::DataCommand,
@@ -114,6 +119,7 @@ orewyn::export!(
     copper::Copper,
     crafting::Crafting,
     daylight::Daylight,
+    equipment::Equipment,
     fire::Fire,
     fishing::Fishing,
     growth::Growth,

@@ -3,6 +3,11 @@
 use orewyn::blocks::{Dispense, ItemCost, Level};
 use orewyn::prelude::*;
 
+/// Whether the config leaves `key` on, which it is unless it says `false`.
+fn on(ctx: &Ctx, key: &str) -> bool {
+    ctx.setting_as(key) != Some(false)
+}
+
 /// The plugin of the part.
 #[orewyn::plugin(id = "fallow:daylight")]
 #[derive(Default)]
@@ -52,9 +57,7 @@ impl Daylight {
         item: &str,
     ) -> Option<ItemCost> {
         let player = used.player;
-        // Only on request, as the day: else Orewyn's beds answer the click.
-        let taken = ctx.setting_as("sleep") == Some(true)
-            && self.sleep.use_block(ctx, level, at, player, item);
+        let taken = on(ctx, "sleep") && self.sleep.use_block(ctx, level, at, player, item);
         taken.then_some(ItemCost::Keep)
     }
 
@@ -69,7 +72,7 @@ impl Daylight {
         item: &str,
     ) -> Option<Dispense> {
         // Only with the plugin's beds and anchors: else the dispenser goes on as for any block.
-        if ctx.setting_as("sleep") != Some(true) {
+        if !on(ctx, "sleep") {
             return None;
         }
         fallow_daylight::Sleep::dispensed(ctx, level, at, item)
@@ -77,12 +80,12 @@ impl Daylight {
 
     #[orewyn::timer]
     fn day(&mut self, ctx: &mut Ctx, _name: &str) {
-        // Only on request, so that a plugin can run a day of its own beside this one.
-        if ctx.setting_as("run") == Some(true) {
+        // A config can switch it off, so that another plugin runs a day of its own.
+        if on(ctx, "run") {
             self.rules.tick(ctx);
         }
         // After the day, so that the morning of a skipped night holds.
-        if ctx.setting_as("sleep") == Some(true) {
+        if on(ctx, "sleep") {
             self.sleep.tick(ctx);
         }
     }

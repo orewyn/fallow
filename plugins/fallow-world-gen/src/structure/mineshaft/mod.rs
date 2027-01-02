@@ -18,6 +18,7 @@ use super::heights::{FIRST_FREE, Surface, drop_below_sea};
 use super::piece::StructurePiece;
 use crate::data::DataError;
 use crate::random::{LegacyRandom, RandomSource};
+use crate::structure::biome_tag;
 
 /// The sea level of the overworld, and its lowest block.
 const SEA_LEVEL: i32 = 63;
@@ -132,7 +133,7 @@ pub(super) fn layout(
     } else {
         drop_below_sea(&mut builder.random, all, (SEA_LEVEL, MIN_Y))
     };
-    let blocking = ctx.library.biome_tag("minecraft:mineshaft_blocking")?;
+    let blocking = Arc::new(biome_tag(ctx.biome_tags, "minecraft:mineshaft_blocking")?.clone());
     let pieces = build(&builder, dy, mesa, &blocking);
     Ok(Some(([cx * 16 + 8, 50 + dy, cz * 16], pieces)))
 }

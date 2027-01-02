@@ -20,6 +20,7 @@ impl Mobs {
     fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
         self.strays.runs(world.slot, world.generation);
         self.traps.runs(world.slot, world.generation);
+        self.phantoms.runs(world.slot, world.generation);
         let on = ctx.running_plugins();
         let is_on = |name: &str| switched_on(&on, name);
         let foods = Foods::read(|tag| ctx.item_tag(tag)).map_err(|e| e.to_string())?;
@@ -97,9 +98,7 @@ impl Mobs {
             Ok(at) => self.handwork.clicked(ctx, at, &batch, &mut chosen),
             Err(e) => ctx.warn(format!("could not answer the clicks: {e}")),
         }
-        if self.keeps_hives {
-            self.hives.arrive(&batch, &chosen);
-        }
+        self.hives.arrive(&batch, &chosen);
         axolotls::dry_out(ctx, self.axolotls.tick(&batch, &chosen));
         self.foxes.after(&batch, &chosen);
         self.puffs.note(world, &batch, &chosen);

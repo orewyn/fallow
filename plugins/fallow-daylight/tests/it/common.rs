@@ -2,12 +2,11 @@
 
 use orewyn::test::prelude::*;
 
-/// The scenario, with `switch` on in the config of the plugin and alice an operator.
-pub(crate) fn rested(switch: &str) -> Scenario {
+/// The scenario, with no config for the plugin and alice an operator.
+pub(crate) fn rested() -> Scenario {
     Scenario::new()
         .arena()
         .plugin_under_test()
-        .setting("fallow:daylight", switch, "true")
         .player("alice")
         .operator("alice", 4)
 }

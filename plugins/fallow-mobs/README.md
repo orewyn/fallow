@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid, [golems](#golems) and first [monsters](#monsters) want, and how villagers [live](#villagers-live-by-the-time-of-day) and [trade](#villagers-trade). The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. What each animal eats and follows is the item tag that vanilla uses, such as `#minecraft:cow_food`, so a data pack can add to it. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Unless it sits, it goes for what its owner hits and for a player who swings at its owner, but not for a creeper, a ghast or another pet of its owner. Two tamed wolves that eat meat or fish have a pup of the same owner. Its owner dyes its collar. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). Cod and tropical fish swim in schools of up to 8 and salmon in schools of up to 5: a fish with no school gathers the fish near it, and they follow it while it is within 11 blocks. A pufferfish puffs up in two steps when a player or a mob that is no water animal comes within 2 blocks, stings and poisons whom it touches while puffed up, and calms down once it is alone. A bat hangs under a full block, flies off when a player comes within 4 blocks, its block goes or it is hurt, flutters about at vanilla's speed and hangs again. It is heard taking off, unless it was hurt. A horse, donkey or mule is [tamed by riding](#horses-donkeys-and-mules).
+The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid, [golems](#golems) and first [monsters](#monsters) want, and how villagers [live](#villagers-live-by-the-time-of-day) and [trade](#villagers-trade). The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. What each animal eats and follows is the item tag that vanilla uses, such as `#minecraft:cow_food`, so a data pack can add to it. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Unless it sits, it goes for what its owner hits and for a player who swings at its owner, but not for a creeper, a ghast or another pet of its owner. Two tamed wolves that eat meat or fish have a pup of the same owner. Its owner dyes its collar. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a [hive](#hives). Cod and tropical fish swim in schools of up to 8 and salmon in schools of up to 5: a fish with no school gathers the fish near it, and they follow it while it is within 11 blocks. A pufferfish puffs up in two steps when a player or a mob that is no water animal comes within 2 blocks, stings and poisons whom it touches while puffed up, and calms down once it is alone. A bat hangs under a full block, flies off when a player comes within 4 blocks, its block goes or it is hurt, flutters about at vanilla's speed and hangs again. It is heard taking off, unless it was hurt. A horse, donkey or mule is [tamed by riding](#horses-donkeys-and-mules).
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, brushing, grazing and laying. Orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -25,9 +25,22 @@ The instance keeps the caps and despawning of vanilla, sizes and splits the cube
 
 In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredth of the local difficulty, and with none on a lightning rod or while the game rule `spawn_mobs` is off. A player who comes within 10 blocks springs it: a harmless bolt, and four skeletons on four horses. A trap that nobody meets is gone after 18,000 ticks. This happens in the worlds that name `fallow:mobs`.
 
-To do it, the plugin takes each strike of a storm and strikes the same block itself. Other plugins hear that strike with the cause of a command, so one that cancels only the strikes of storms no longer stops it ([ADR-0690](../../docs/adr/ADR-0690-the-mobs-plugin-takes-the-strikes-of-storms.md)).
+The bolt of such a strike is harmless. The plugin leaves every strike as it is, so other plugins hear it with the cause of the weather, and one that cancels it stops the trap too ([ADR-0866](../../docs/adr/ADR-0866-the-traps-make-their-bolts-harmless.md)).
 
 The skeletons' gear is never enchanted, and the horses are not tamed.
+
+## Phantoms
+
+Every one to two minutes, under a dark sky, phantoms may appear 20 to 34 blocks over a player who is at or above sea level with nothing overhead. The chance grows with `minecraft:time_since_rest` and the local difficulty, and starts after three days without sleep, which [`fallow:statistics`](../fallow-statistics) counts. One to four appear, by the difficulty, and they go when no player is near. The game rules `spawn_mobs`, `spawn_monsters` and `spawn_phantoms` hold them back, and so does peaceful. This happens in the Overworlds that name `fallow:mobs`.
+
+To change how long a player can stay up, in ticks:
+
+```toml
+[plugins."fallow:mobs"]
+phantoms_after = 72000
+```
+
+Phantoms that appear together stand a block apart. They hover until [their flight](https://github.com/orewyn/fallow/issues/282) is built. An Orewyn that still has its own phantom spawner ([Orewyn#3595](https://github.com/orewyn/orewyn/issues/3595)) spawns them as well. To get them only once with it, set `phantoms_after = 2147483647`.
 
 ## Monster spawners
 
@@ -60,9 +73,9 @@ A player or a dispenser builds a golem by setting the last block of its pattern,
 | Iron | A T of four iron blocks, with air beside its foot and above its arms |
 | Copper | One block of copper, of any weathering, waxed or not |
 
-The blocks go with their break effects and the golem appears. A player builds nothing out of blocks that they may not change. An iron golem that is built this way never turns on players, and players within 5 blocks get the advancement `adventure/summon_iron_golem`. A copper golem has the weathering of its block. It leaves a copper chest in its place, which joins a single copper chest beside it that faces the same way. The two then take the less weathered block, without wax when only one had it. Commands and pistons that set a head build nothing, and `fallow:mobs/<golem>` does not turn building off. The Wither is not built by this plugin ([#309](https://github.com/orewyn/fallow/issues/309)).
+The blocks go with their break effects and the golem appears. A player builds nothing out of blocks that they may not change. An iron golem that is built this way never turns on players. Each golem that is built counts for `summoned_entity` advancements of the players within 5 blocks, whether vanilla or a data pack gives them, such as `adventure/summon_iron_golem`. A copper golem has the weathering of its block. It leaves a copper chest in its place, which joins a single copper chest beside it that faces the same way. The two then take the less weathered block, without wax when only one had it. Commands and pistons that set a head build nothing, and `fallow:mobs/<golem>` does not turn building off. The Wither is not built by this plugin ([#309](https://github.com/orewyn/fallow/issues/309)).
 
-An iron golem goes for the monsters it sees within 16 blocks, but creepers, and flings what it hits. It goes for whoever hurts it, and a hit on a villager angers the golems within 10 blocks. One that a player built (`PlayerCreated`) never turns on players. An iron ingot repairs 24 points of a hurt one, and clients show its cracks from its health. A villager has 20 points of health, so it can be hurt.
+An iron golem goes for the monsters it sees within 16 blocks, but creepers, and flings what it hits. It goes for whoever hurts it, and a hit on a villager angers the golems within 10 blocks. One that a player built (`PlayerCreated`) never turns on players. An iron ingot repairs 25 points of a hurt one, and clients show its cracks from its health. A villager has 20 points of health, so it can be hurt.
 
 A snow golem throws snowballs at monsters within 10 blocks. It leaves snow where the biome is cold, while the game rule `mob_griefing` holds, and melts in hot biomes, rain and water.
 
@@ -88,7 +101,7 @@ Shears on a sheep, bogged, mooshroom or snow golem follow the [shearing rules](#
 
 ## Run the plugin
 
-The plugin provides `orewyn:mobs/api`. A world names it in place of `vanilla:mobs`, and it takes the permissions that its manifest asks for. The package is one component with the villager trade and the hives, so each of its plugins requests what all of them need: see [`orewyn.toml`](orewyn.toml).
+The plugin provides `orewyn:mobs/api`. A world names it, or its mobs stand still and none appear, and it takes the permissions that its manifest asks for. The package is one component with the villager trade and the hives, so each of its plugins requests what all of them need: see [`orewyn.toml`](orewyn.toml).
 
 ```toml
 [worlds."orewyn:world"]
@@ -110,17 +123,7 @@ It does not find a new chest that nothing was ever put in: orewyn gives it no bl
 
 ## Hives
 
-The plugin runs beehives and bee nests in place of Orewyn when you turn Orewyn's off and say so:
-
-```toml
-[plugins]
-"vanilla:hives" = false
-
-[plugins."fallow:mobs"]
-hives = true
-```
-
-Set both. With `vanilla:hives` on, the time of each bee counts twice. With `hives` off, no bee goes into a hive and no hive gives honey.
+The plugin runs beehives and bee nests, with no setting, as Orewyn runs no hive.
 
 A bee with nectar stays 2,400 ticks and comes out with one level of honey for the hive, sometimes two. One without nectar stays 600 ticks. Bees stay in at night and in rain, and while a full block is before the entrance. A hive takes three bees. Shears cut three combs out of a full hive, and a glass bottle takes its honey, by hand or from a dispenser. A broken hive still lets its bees out.
 
@@ -149,14 +152,9 @@ Not as in vanilla:
 
 ## Villagers trade
 
-The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Turn Orewyn's trade off, or both answer a use:
+The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Orewyn has no trade of its own.
 
-```toml
-[plugins]
-"vanilla:trading" = false
-```
-
-A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or Orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, gives the advancements `adventure/trade` and `adventure/trade_at_world_height` and levels the villager up. `"fallow:mobs/villager" = false` turns the villager off, with its trade.
+A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or Orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, raises `villager_trade` for the advancements, those of data packs too, and levels the villager up. `"fallow:mobs/villager" = false` turns the villager off, with its trade.
 
 As in Orewyn:
 
@@ -167,7 +165,6 @@ Not as in Orewyn:
 
 - The level badge of a villager changes for a player who already sees it only when it comes into view again ([Orewyn#2415](https://github.com/orewyn/orewyn/issues/2415)).
 - The offers come from the vanilla data, not from a data pack.
-- An advancement of a data pack with a `villager_trade` trigger is not given ([Orewyn#2408](https://github.com/orewyn/orewyn/issues/2408)).
 
 ## Which mobs appear
 
@@ -276,7 +273,6 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A golem swings no arm and an iron golem offers no poppy. Both need orewyn.
 - A village is any villager: one hit angers its golems, where vanilla asks for a bad reputation. No golem keeps to a village.
 - No village spawns an iron golem.
-- A golem that is built gives no advancement of a data pack with a `summoned_entity` trigger.
 - A repair heals 24 points, not 25.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
