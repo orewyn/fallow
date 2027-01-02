@@ -15,6 +15,7 @@ use super::grudge::Grudge;
 use super::guard::Watch;
 use super::head::Head;
 use super::hop::Hop;
+use super::hostile::Hostile;
 use super::hunt::Hunt;
 use super::lay::Lay;
 use super::leash;
@@ -56,6 +57,8 @@ pub struct Mind {
     /// The fuse of one that explodes.
     pub(super) charge: Option<Charge>,
     breach: Breach,
+    /// What one that goes for players does: whether it climbs and leaps.
+    pub(super) hostile: Option<&'static Hostile>,
     /// How far its paths reach: the `follow_range` attribute.
     pub(super) follow_range: f32,
     /// How much faster a baby of it is.
@@ -176,6 +179,7 @@ impl MobMind for Mind {
         }
         let door = self.breach.tick(&senses, world, yaw, walks);
         let target = self.target(&senses);
+        let jet = self.leap(&senses);
         let mut looks = self.rear();
         let dyed = self.collar.as_mut().and_then(|c| c.dye(&senses));
         if let Some(color) = dyed {
@@ -197,6 +201,7 @@ impl MobMind for Mind {
             curl,
             fuse,
             door,
+            jet,
             looks,
             take: self.body.woods.take,
             throw_item: self.body.woods.throw,

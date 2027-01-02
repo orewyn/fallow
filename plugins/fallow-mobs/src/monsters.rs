@@ -6,7 +6,7 @@
 
 use orewyn::chunks::mobs::Monster;
 
-use crate::behaviour::{Animal, Fights, Gives, Hostile};
+use crate::behaviour::{Animal, Fights, Gives, Hostile, Lasts};
 
 /// A mob with nothing of an animal.
 pub(crate) const WILD: Animal = Animal {
@@ -57,6 +57,9 @@ pub const ZOMBIE: Animal = Animal {
         baby_speed: 1.5,
         swells: None,
         gives: None,
+        climbs: false,
+        leaps: false,
+        calm_in_light: false,
     }),
     ..WILD
 };
@@ -76,8 +79,11 @@ pub const HUSK: Animal = Animal {
         swells: None,
         gives: Some(Gives {
             effect: "minecraft:hunger",
-            ticks: 140,
+            lasts: Lasts::LocalPoint(140),
         }),
+        climbs: false,
+        leaps: false,
+        calm_in_light: false,
     }),
     ..ZOMBIE
 };
@@ -105,8 +111,73 @@ pub const CREEPER: Animal = Animal {
         baby_speed: 1.0,
         swells: Some(1.2),
         gives: None,
+        climbs: false,
+        leaps: false,
+        calm_in_light: false,
     }),
     ..WILD
+};
+
+/// A spider. It climbs walls, leaps at whom it goes for and is calm in the light.
+pub const SPIDER: Animal = Animal {
+    health: Some(16.0),
+    speed: 0.3,
+    stroll: 0.8,
+    fights: Some(Fights {
+        damage: 2.0,
+        chase: 1.0,
+        tamed_health: 16.0,
+    }),
+    hostile: Some(&Hostile {
+        monster: Monster {
+            follow_range: 16.0,
+            armor: 0.0,
+            experience: [5, 5],
+            undead: false,
+            burns: false,
+            alerts: false,
+        },
+        baby_speed: 1.0,
+        swells: None,
+        gives: None,
+        climbs: true,
+        leaps: true,
+        calm_in_light: true,
+    }),
+    ..WILD
+};
+
+/// A cave spider: a smaller spider whose bite poisons on normal and hard.
+pub const CAVE_SPIDER: Animal = Animal {
+    health: Some(12.0),
+    fights: Some(Fights {
+        damage: 2.0,
+        chase: 1.0,
+        tamed_health: 12.0,
+    }),
+    hostile: Some(&Hostile {
+        monster: Monster {
+            follow_range: 16.0,
+            armor: 0.0,
+            experience: [5, 5],
+            undead: false,
+            burns: false,
+            alerts: false,
+        },
+        baby_speed: 1.0,
+        swells: None,
+        gives: Some(Gives {
+            effect: "minecraft:poison",
+            lasts: Lasts::Difficulty {
+                normal: 140,
+                hard: 300,
+            },
+        }),
+        climbs: true,
+        leaps: true,
+        calm_in_light: true,
+    }),
+    ..SPIDER
 };
 
 /// A slime or magma cube. Its health, damage and armour grow with its size, which the instance

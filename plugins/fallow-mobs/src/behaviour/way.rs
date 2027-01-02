@@ -25,6 +25,8 @@ pub(super) struct Path {
     /// Whether it leads to someone, and not to a place of a stroll.
     follows: bool,
     pub(super) age: u32,
+    /// Where a climber heads once the nodes are walked: into the wall below its target.
+    climb_to: Option<BlockPos>,
 }
 
 impl Path {
@@ -36,6 +38,7 @@ impl Path {
             target,
             follows: false,
             age: 0,
+            climb_to: None,
         }
     }
 }
@@ -69,7 +72,11 @@ impl Mind {
         };
         let [width, height, _] = senses.size;
         self.path = targets.and_then(|target| {
-            let mode = if flies { PathMode::Fly } else { PathMode::Walk };
+            let mode = match (flies, self.hostile.is_some_and(|h| h.climbs)) {
+                (true, _) => PathMode::Fly,
+                (false, true) => PathMode::Climb,
+                (false, false) => PathMode::Walk,
+            };
             let mut query = PathQuery::new(0, mode, senses.feet, width, height, target);
             (query.follow_range, query.can_float) = (self.follow_range, !flies);
             if flies {
@@ -81,6 +88,7 @@ impl Mind {
             let found = world.find_path(&query)?;
             Some(Path {
                 follows,
+                climb_to: found.climb_to,
                 ..Path::new(&found, speed, target)
             })
         });
@@ -105,11 +113,38 @@ impl Mind {
             _ => self.speed,
         } * path.speed;
         let step = (path.age < STUCK)
-            .then(|| path.walk.steer(senses.feet, senses.size[0], speed))
+            .then(|| {
+                let width = senses.size[0];
+                let walked = path.walk.steer(senses.feet, width, speed);
+                walked.or_else(|| path.climb_to.and_then(|to| climb(senses, to, speed)))
+            })
             .flatten();
         if step.is_none() {
             self.path = None;
         }
         step
     }
+}
+
+/// The way of a climber past the end of its path, as `WallClimberNavigation`: straight for
+/// `to`, up whatever wall is in between. `None` once it is there or above it.
+fn climb(senses: &MobSenses<'_>, to: BlockPos, speed: f32) -> Option<(f32, Drive)> {
+    let width = f64::from(senses.size[0]);
+    let [x, y, z] = [to.x, to.y, to.z].map(f64::from);
+    let off = Vec3::new(x + 0.5, y, z + 0.5) - senses.feet;
+    let flat = off.x * off.x + off.z * off.z;
+    // Vanilla also stops within a width of the block, and coasts over the edge of a wall. Here
+    // it pushes on until it is up, as a spider that stops short of the top falls.
+    if flat < width * width && off.y <= 0.0 {
+        return None;
+    }
+    #[expect(clippy::cast_possible_truncation, reason = "an angle in degrees fits")]
+    let yaw = libm::atan2(off.z, off.x).to_degrees() as f32 - 90.0;
+    let drive = Drive {
+        ahead: speed,
+        speed,
+        floats: true,
+        ..Drive::default()
+    };
+    Some((yaw, drive))
 }

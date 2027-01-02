@@ -17,7 +17,7 @@ use crate::behaviour::{
 use crate::foods::Foods;
 use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
 use crate::handwork::{self, GOLEM_CLICKS};
-use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
+use crate::monsters::{CAVE_SPIDER, CREEPER, CUBE, HUSK, SPIDER, ZOMBIE};
 use crate::rules::{self, BRUSHED, SHEARED};
 
 mod list;

@@ -7,10 +7,15 @@
 
 use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::{MobSenses, MobTarget};
+use orewyn::chunks::ticks::TickRandom;
 
 use super::body::distance_sq;
 use super::grudge::may_go_for;
+use super::light::lit;
 use super::sight::{MEMORY, remembered, seen};
+
+/// A hunter that the light calms gives up its target in one tick of this many.
+const GIVES_UP: u32 = 100;
 
 /// Whom one mob goes for.
 #[derive(Debug, Default)]
@@ -24,8 +29,10 @@ pub(super) struct Hunt {
 }
 
 impl Hunt {
-    /// One tick: whom the mob goes for from now on.
-    pub(super) fn tick(&mut self, senses: &MobSenses<'_>) -> MobTarget {
+    /// One tick: whom the mob goes for from now on. A mob that the light calms, marked by
+    /// [`mark_lit`](super::mark_lit), looks for nobody in it and lets go of its target now
+    /// and then; who hits it is its target all the same.
+    pub(super) fn tick(&mut self, senses: &MobSenses<'_>, random: &mut TickRandom) -> MobTarget {
         let new = senses.hurt_by != self.hit_by || (senses.hurt && !self.hurt);
         (self.hit_by, self.hurt) = (senses.hurt_by, senses.hurt);
         if let Some(by) = senses.hurt_by.filter(|&by| new && may_go_for(senses, by)) {
@@ -36,7 +43,10 @@ impl Hunt {
             let left = remembered(senses, player.feet, left)?;
             may_go_for(senses, id).then_some((id, left))
         });
-        if self.at.is_none() {
+        let calm = lit(senses);
+        if calm && !new && self.at.is_some() && random.next_below(GIVES_UP) == 0 {
+            self.at = None;
+        } else if self.at.is_none() && !calm {
             self.at = Self::look(senses).map(|id| (id, MEMORY));
         }
         match self.at {

@@ -1,19 +1,20 @@
 //! The list of the types that the part runs.
 
 use super::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, CREEPER, DONKEY, FOX, GOAT, HORSE, HUSK,
-    IRON_GOLEM, Kind, MOOSHROOM, MULE, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, SNOW_GOLEM,
-    WOLF, ZOMBIE,
+    ARMADILLO, AXOLOTL, BEE, CAT, CAVE_SPIDER, CHICKEN, COW, CREEPER, DONKEY, FOX, GOAT, HORSE,
+    HUSK, IRON_GOLEM, Kind, MOOSHROOM, MULE, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER,
+    SNOW_GOLEM, SPIDER, WOLF, ZOMBIE,
 };
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 35] = [
+pub const KINDS: [(&str, Kind); 37] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
     ("bee", Kind::Walks(BEE)),
     ("cat", Kind::Walks(CAT)),
+    ("cave_spider", Kind::Walks(CAVE_SPIDER)),
     ("chicken", Kind::Walks(CHICKEN)),
     ("cod", Kind::Fish { school: 8 }),
     ("copper_golem", Kind::Carries),
@@ -39,6 +40,7 @@ pub const KINDS: [(&str, Kind); 35] = [
     ("slime", Kind::Cube { magma: false }),
     ("sniffer", Kind::Walks(SNIFFER)),
     ("snow_golem", Kind::Watches(&SNOW_GOLEM)),
+    ("spider", Kind::Walks(SPIDER)),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish { school: 8 }),
     ("villager", Kind::Villager),

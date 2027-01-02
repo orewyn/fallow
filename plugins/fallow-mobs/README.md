@@ -19,6 +19,13 @@ An axolotl swims, walks on land and goes back to water within 6 blocks. It hunts
 
 A zombie or a creeper goes for the nearest player that it sees, from 35 and from 16 blocks, and for whoever hurts it. It sees as in vanilla: from its eyes to theirs, over a slab or a fence that ends below that line and not through a wall. A polar bear that guards its cubs or hunts foxes sees the same way. It forgets a player that it has not seen for 3 seconds. A hurt zombie calls the zombies near it. It breaks wooden doors in a hard world and burns in daylight. A creeper swells beside its player and explodes, calms down when they get away and runs from cats and ocelots. A husk is a zombie that the sun does not burn. Its bite also gives hunger, for 7 seconds for each whole point of local difficulty. Slimes and magma cubes jump at a player and hurt whom they touch, by their size.
 
+A spider or cave spider goes for the nearest player that it sees within 16 blocks. It climbs walls, and leaps at its player from 2 to 4 blocks. At light level 12 or more it starts no hunt, and gives up the one it has now and then, but it bites back whoever hurts it. The bite of a cave spider poisons for 7 seconds on normal and 15 on hard. One spider in a hundred is a jockey, with a skeleton on its back. To change how many, or to have none with 0:
+
+```toml
+[plugins."fallow:mobs"]
+spider_jockeys = 20
+```
+
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, and lights a creeper on flint and steel. `fallow:mobs/spawners` runs the [monster spawners](#monster-spawners).
 
 ## Skeleton traps
@@ -180,7 +187,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `husk`, `iron_golem`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `snow_golem`, `squid`, `tropical_fish`, `villager`, `wolf` and `zombie`.
+The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `cave_spider`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `husk`, `iron_golem`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `snow_golem`, `spider`, `squid`, `tropical_fish`, `villager`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 
@@ -223,6 +230,9 @@ const RUNNER: Kind = Kind::Walks(Animal {
         baby_speed: 1.5,
         swells: None,
         gives: None,
+        climbs: false,
+        leaps: false,
+        calm_in_light: false,
     }),
     ..ZOMBIE
 });
@@ -278,10 +288,11 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A repair heals 24 points, not 25.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
-- Of the monsters, only zombies, husks, creepers, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
+- Of the monsters, only zombies, husks, creepers, spiders, cave spiders, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
 - A zombie does not turn into a drowned under water, nor a husk into a zombie. There are no drowned or zombie villagers yet. They wait for orewyn ([orewyn#2749](https://github.com/orewyn/orewyn/issues/2749), [orewyn#2750](https://github.com/orewyn/orewyn/issues/2750), [orewyn#2751](https://github.com/orewyn/orewyn/issues/2751), [#286](https://github.com/orewyn/fallow/issues/286)).
 - A zombie goes for no villager, golem or turtle ([#243](https://github.com/orewyn/fallow/issues/243)). Monsters are born with no armour or weapon of their own, and the difficulty changes nothing of them ([#250](https://github.com/orewyn/fallow/issues/250)).
 - A creeper does not leap.
+- The skeleton of a spider jockey does not shoot ([#285](https://github.com/orewyn/fallow/issues/285)), and a summoned spider can be a jockey too, which in vanilla it cannot.
 - Bees do not sting and grow no crops, and a harvest angers none, with smoke or without ([#276](https://github.com/orewyn/fallow/issues/276)).
 - The plugin assumes vanilla's simulation distance of 10 chunks: the SDK does not tell it the instance's.
 - An angry wolf does not look angry, and a sitting wolf that is hurt stays sitting. Both need Orewyn ([Orewyn#2111](https://github.com/orewyn/orewyn/issues/2111), [Orewyn#2291](https://github.com/orewyn/orewyn/issues/2291)).

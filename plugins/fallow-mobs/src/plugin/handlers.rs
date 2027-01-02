@@ -90,6 +90,7 @@ impl Mobs {
         ctx.every("strays", EVERY)?;
         ctx.every("traps", TRAP_EVERY)?;
         self.phantoms.start(ctx)?;
+        self.jockeys.start(ctx);
         Ok(())
     }
 

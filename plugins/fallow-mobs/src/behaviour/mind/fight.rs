@@ -2,16 +2,18 @@
 
 use alloc::vec::Vec;
 
-use orewyn::chunks::mobs::{MobAttack, MobHit, MobLooks, MobSenses, MobTarget};
+use orewyn::chunks::mobs::{Jet, MobAttack, MobHit, MobLooks, MobSenses, MobTarget};
+use orewyn::mobs::goals::is_full_tick;
 
 use super::super::guard::Watch;
+use super::super::leap;
 use super::Mind;
 
 impl Mind {
     /// Its anger comes first, then what it goes for to guard its young.
     pub(super) fn target(&mut self, senses: &MobSenses<'_>) -> MobTarget {
         if let Some(hunt) = &mut self.hunt {
-            return hunt.tick(senses);
+            return hunt.tick(senses, &mut self.body.random);
         }
         let random = &mut self.body.random;
         // A baby that guards no young of its own leaves who hurt it to the grown ones.
@@ -51,6 +53,17 @@ impl Mind {
             })
         });
         pounce.or_else(|| bites.then_some(MobAttack::Bite))
+    }
+
+    /// The push off the ground of one that leaps at its target now.
+    pub(super) fn leap(&mut self, senses: &MobSenses<'_>) -> Option<Jet> {
+        let at = self
+            .body
+            .target
+            .filter(|_| self.hostile.is_some_and(|h| h.leaps) && senses.on_ground)?;
+        let full = is_full_tick(self.age, self.spread);
+        full.then(|| leap::at(senses, at, &mut self.body.random))
+            .flatten()
     }
 
     /// Lies down to sleep or gets up when its goals say so.

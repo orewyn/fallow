@@ -18,6 +18,7 @@ mod projectiles;
 mod rules;
 mod shearing;
 mod spawners;
+mod spiders;
 mod strays;
 mod trading;
 mod traps;

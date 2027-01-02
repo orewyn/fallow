@@ -3,8 +3,9 @@
 use super::{
     __OrewynExports, AXOLOTL, AmphibianMind, Box, Ctx, Egg, Error, Foods, Golems, Handle, Kind,
     MobAnswer, MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls,
-    bites_with_effects, block_of, burrow, decode, encode, format, is_off, mob_types, morning_gifts,
-    read, scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
+    bites_with_effects, block_of, burrow, decode, encode, format, is_off, light, mark_lit,
+    mob_types, morning_gifts, read, scent, settle_mounts, sights, spawn_lists, spawns, take_sides,
+    types,
 };
 use orewyn::chunks::Vec3;
 use orewyn::prelude::WorldHandle;
@@ -36,6 +37,7 @@ impl Mobs {
     fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
         sights::before_minds(&mut self.sights, world, &mut batch);
+        mark_lit(&mut batch, |places| light::bright(ctx, world, places));
         self.foxes.before(world, &mut batch);
         self.schools.lead(&mut batch);
         let on = ctx.running_plugins();
@@ -44,6 +46,9 @@ impl Mobs {
             .mobs
             .retain(|m| m.kind == "villager" || !is_off(&m.kind, |name| switched_on(&on, name)));
         take_sides(&mut batch, &self.sides.take());
+        if let Err(e) = found_world(ctx, world).and_then(|at| self.jockeys.think(ctx, at, &batch)) {
+            ctx.warn(format!("could not put a rider on a spider: {e}"));
+        }
         settle_mounts(&mut batch);
         self.calls = self.calls.wrapping_add(1);
         let found = burrow::world(ctx, world);
@@ -92,7 +97,13 @@ impl Mobs {
             ctx.warn(format!("could not drop an egg: {e}"));
         }
         Porters::apply(carried, &mut chosen);
-        bites_with_effects(&batch, &mut chosen, |feet| difficulty_at(ctx, world, feet));
+        let hard = light::difficulty_for_bites(ctx, world, &batch);
+        bites_with_effects(
+            &batch,
+            &mut chosen,
+            |feet| difficulty_at(ctx, world, feet),
+            || hard,
+        );
         Golems::after(ctx, &batch, orders, &mut chosen);
         match found_world(ctx, world) {
             Ok(at) => self.handwork.clicked(ctx, at, &batch, &mut chosen),
@@ -108,7 +119,7 @@ impl Mobs {
 }
 
 /// The world of the handle of the contract.
-fn found_world(ctx: &mut Ctx, world: Handle) -> Result<WorldHandle, Error> {
+pub(super) fn found_world(ctx: &mut Ctx, world: Handle) -> Result<WorldHandle, Error> {
     let name = read::id(world).map_err(Error::from)?;
     ctx.world(&name)
 }
