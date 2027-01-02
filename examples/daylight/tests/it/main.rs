@@ -9,8 +9,8 @@ fn the_day_passes() {
         .plugin_under_test()
         .player("alice")
         .operator("alice", 4)
-        .at(5, "alice", Action::Command("time query time".into()))
-        .at(25, "alice", Action::Command("time query time".into()))
+        .at(5, "alice", Action::Command("time query daytime".into()))
+        .at(25, "alice", Action::Command("time query daytime".into()))
         .steps(30)
         .assert(|view| {
             let said = view.messages("alice");
