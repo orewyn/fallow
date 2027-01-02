@@ -9,7 +9,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow` | all of the below | Every part in one package | |
 | `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, `fallow:mobs/<name>` for each mob, and `fallow:mobs/spawners` | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
-| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, chorus, dripstone and amethyst growing, coral dying, trampled farmland, eyeblossoms, dried ghasts, drips into cauldrons, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
+| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, picking berries and shearing plant tips, chorus, dripstone and amethyst growing, coral dying, trampled farmland, eyeblossoms, dried ghasts, drips into cauldrons, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight, burning bodies melting powder snow | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, lightning cleaning, golem statues | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, tripwire, daylight detectors, redstone ore, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
@@ -44,7 +44,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper, waxes it from a dispenser, cleans it under lightning and poses and wakes copper golem statues by claiming their hooks, and waxes and scrapes by hand through `orewyn:player/use-item-on-block`, with no `[plugins]` key ([ADR-0661](../adr/ADR-0661-copper-changes-in-the-tick-after-the-click.md)).
 
-[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does. [`examples/greenhouse`](../../examples/greenhouse) is a plugin of another author made from its library.
+[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does. It picks berries by claiming the click, and stops a tip with shears through `orewyn:player/use-item-on-block` ([ADR-0869](../adr/ADR-0869-shears-cut-plant-tips-after-the-blocks-own-use.md)). [`examples/greenhouse`](../../examples/greenhouse) is a plugin of another author made from its library.
 
 [`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what Orewyn still does. [`examples/sparks`](../../examples/sparks) is a plugin of another author made from its library.
 
