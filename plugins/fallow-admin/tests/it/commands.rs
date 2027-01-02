@@ -126,3 +126,44 @@ fn a_player_who_is_no_operator_runs_none_of_them() {
             assert!(!said.contains("Banned alice"), "{said}");
         });
 }
+
+#[test]
+fn saving_is_switched_and_asked_for_with_vanillas_words() {
+    let lines = [
+        "save-off",
+        "save-off",
+        "save-all flush",
+        "save-on",
+        "save-on",
+        "setidletimeout 5",
+        "setidletimeout 0",
+    ];
+    typed(players(), &lines).steps(80).assert(|view| {
+        assert_said(
+            &said(view, "alice"),
+            &[
+                "Automatic saving is now disabled",
+                "Saving is already turned off",
+                "Saving the game (this may take a moment!)",
+                "Saved the game",
+                "Automatic saving is now enabled",
+                "Saving is already turned on",
+                "The player idle timeout is now 5 minute(s)",
+                "The player idle timeout is now disabled",
+            ],
+        );
+    });
+}
+
+#[test]
+fn a_player_who_is_no_operator_cannot_stop_the_instance() {
+    players()
+        .at(10, "bob", Action::Command("stop".into()))
+        .at(15, "alice", Action::Command("stop".into()))
+        .steps(30)
+        .assert(|view| {
+            let bob = said(view, "bob");
+            assert!(!bob.contains("Stopping the server"), "{bob}");
+            assert_said(&said(view, "alice"), &["Stopping the server"]);
+        });
+}

@@ -62,6 +62,10 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.random.value` | everyone | `/random value` |
 | `fallow:command.ride` | 2 | `/ride` |
 | `fallow:command.rotate` | 2 | `/rotate` |
+| `fallow:command.save-all` | 4 | `/save-all` |
+| `fallow:command.save-all.flush` | 4 | `/save-all flush` |
+| `fallow:command.save-off` | 4 | `/save-off` |
+| `fallow:command.save-on` | 4 | `/save-on` |
 | `fallow:command.say` | 2 | `/say` |
 | `fallow:command.scoreboard.objectives.add` | 2 | `/scoreboard objectives add` |
 | `fallow:command.scoreboard.objectives.list` | 2 | `/scoreboard objectives list` |
@@ -78,10 +82,12 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.scoreboard.players.set` | 2 | `/scoreboard players set` |
 | `fallow:command.seed` | 2 | `/seed` |
 | `fallow:command.setblock` | 2 | `/setblock` |
+| `fallow:command.setidletimeout` | 3 | `/setidletimeout` |
 | `fallow:command.setworldspawn` | 2 | `/setworldspawn` |
 | `fallow:command.spawnpoint` | 2 | `/spawnpoint` |
 | `fallow:command.spectate` | 2 | `/spectate` |
 | `fallow:command.spreadplayers` | 2 | `/spreadplayers` |
+| `fallow:command.stop` | 4 | `/stop` |
 | `fallow:command.stopsound` | 2 | `/stopsound` |
 | `fallow:command.summon` | 2 | `/summon` |
 | `fallow:command.swing` | 2 | `/swing` |

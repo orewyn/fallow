@@ -214,7 +214,8 @@
         { "title": "Functions and command blocks", "status": "open" },
         { "title": "A permission for each command, listed by name", "status": "built" },
         { "title": "/help and /transfer", "status": "built" },
-        { "title": "/list, /stop, /save-all, /save-off, /save-on and /setidletimeout", "status": "open" }
+        { "title": "/stop, /save-all, /save-off, /save-on and /setidletimeout", "status": "built" },
+        { "title": "/list", "status": "open" }
       ]
     },
     {

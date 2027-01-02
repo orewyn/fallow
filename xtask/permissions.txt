@@ -54,6 +54,10 @@ fallow:command.random.roll
 fallow:command.random.value
 fallow:command.ride
 fallow:command.rotate
+fallow:command.save-all
+fallow:command.save-all.flush
+fallow:command.save-off
+fallow:command.save-on
 fallow:command.say
 fallow:command.scoreboard.objectives.add
 fallow:command.scoreboard.objectives.list
@@ -70,10 +74,12 @@ fallow:command.scoreboard.players.reset
 fallow:command.scoreboard.players.set
 fallow:command.seed
 fallow:command.setblock
+fallow:command.setidletimeout
 fallow:command.setworldspawn
 fallow:command.spawnpoint
 fallow:command.spectate
 fallow:command.spreadplayers
+fallow:command.stop
 fallow:command.stopsound
 fallow:command.summon
 fallow:command.swing

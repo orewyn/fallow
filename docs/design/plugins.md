@@ -28,7 +28,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
 | `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | `fallow-world-gen` |
-| `fallow-admin` | `fallow:commands/<name>` for each command | The vanilla commands that operate the instance: who may join, who is an operator. A package of its own, not in `fallow` | |
+| `fallow-admin` | `fallow:commands/<name>` for each command | The vanilla commands that operate the instance: stopping and saving, who may join, who is an operator. A package of its own, not in `fallow` | |
 
 `fallow-growth` and `fallow-fire` link the block states, the tree features and the view of a running world of `fallow-world-gen`, not its plugin, so each still runs alone. `fallow-redstone` links its data files in the same way. `fallow-commands` links what `/place` places: the features, structure templates, jigsaw pools and structures. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
