@@ -7,7 +7,7 @@ use orewyn::prelude::*;
 
 use super::bell;
 use super::dispense::dispensed;
-use super::{EVERY, Foods, MOST_WOKEN, Mobs, axolotls, harvest};
+use super::{EVERY, Foods, MOST_WOKEN, Mobs, TRAP_EVERY, axolotls, harvest};
 
 #[orewyn::handlers(id = "fallow:mobs")]
 impl Mobs {
@@ -54,6 +54,23 @@ impl Mobs {
         }
     }
 
+    /// A strike of a storm is the plugin's, so that the trap of the instance does not run.
+    #[orewyn::on("orewyn:world/lightning-strike")]
+    fn storm(&mut self, ctx: &mut Ctx, bolt: &LightningStrike) -> Decisions<LightningStrike> {
+        if bolt.cause != LightningCause::Weather {
+            return Decisions::new();
+        }
+        let world = ctx.event_world().to_string();
+        match self.traps.strike(ctx, &world, bolt.position) {
+            Ok(true) => Decisions::new().cancel(),
+            Ok(false) => Decisions::new(),
+            Err(e) => {
+                ctx.warn(format!("could not run a strike of the storm: {e}"));
+                Decisions::new()
+            }
+        }
+    }
+
     #[orewyn::react("orewyn:player/attack")]
     fn swung(&mut self, ctx: &mut Ctx, swing: &Reaction<PlayerAttack>) {
         self.sides.attacked(ctx, swing.event);
@@ -82,6 +99,7 @@ impl Mobs {
         ctx.every("pufferfish", 1)?;
         ctx.every("shearing", 1)?;
         ctx.every("strays", EVERY)?;
+        ctx.every("traps", TRAP_EVERY)?;
         Ok(())
     }
 
@@ -89,6 +107,7 @@ impl Mobs {
     fn tick(&mut self, ctx: &mut Ctx, name: &str) {
         let done = match name {
             "strays" => self.strays.try_one(ctx),
+            "traps" => self.traps.tick(ctx),
             "hives" => self.hives.tick(ctx),
             "foxes" => self.foxes.tick(ctx),
             "shearing" => self.gear.tick(ctx),

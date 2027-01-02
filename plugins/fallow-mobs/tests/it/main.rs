@@ -18,5 +18,6 @@ mod shearing;
 mod spawners;
 mod strays;
 mod trading;
+mod traps;
 mod villagers;
 mod wolves;
