@@ -24,6 +24,7 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.effect.clear` | 2 | `/effect clear` |
 | `fallow:command.effect.give` | 2 | `/effect give` |
 | `fallow:command.enchant` | 2 | `/enchant` |
+| `fallow:command.execute` | 2 | `/execute` |
 | `fallow:command.experience.add` | 2 | `/experience add`, `/xp add` |
 | `fallow:command.experience.query` | 2 | `/experience query`, `/xp query` |
 | `fallow:command.experience.set` | 2 | `/experience set`, `/xp set` |
@@ -33,6 +34,7 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.forceload.query` | 2 | `/forceload query` |
 | `fallow:command.forceload.remove` | 2 | `/forceload remove` |
 | `fallow:command.forceload.remove.all` | 2 | `/forceload remove all` |
+| `fallow:command.function` | 2 | `/function` |
 | `fallow:command.gamemode` | 2 | `/gamemode` |
 | `fallow:command.gamerule` | 2 | `/gamerule` |
 | `fallow:command.give` | 2 | `/give` |
@@ -55,6 +57,9 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.random.value` | everyone | `/random value` |
 | `fallow:command.recipe.give` | 2 | `/recipe give` |
 | `fallow:command.recipe.take` | 2 | `/recipe take` |
+| `fallow:command.return` | 2 | `/return` |
+| `fallow:command.return.fail` | 2 | `/return fail` |
+| `fallow:command.return.run` | 2 | `/return run` |
 | `fallow:command.ride` | 2 | `/ride` |
 | `fallow:command.rotate` | 2 | `/rotate` |
 | `fallow:command.say` | 2 | `/say` |
