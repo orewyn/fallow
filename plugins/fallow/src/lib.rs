@@ -60,6 +60,8 @@ orewyn::export!(
     commands::DialogCommand,
     commands::RecipeCommand,
     commands::TestCommand,
+    commands::FunctionCommand,
+    commands::ReturnCommand,
     commands::TitleCommand,
     commands::CloneCommand,
     commands::DataCommand,

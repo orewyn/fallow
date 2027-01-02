@@ -28,6 +28,8 @@ orewyn::export!(
     plugin::DialogCommand,
     plugin::RecipeCommand,
     plugin::TestCommand,
+    plugin::FunctionCommand,
+    plugin::ReturnCommand,
     plugin::TitleCommand,
     plugin::CloneCommand,
     plugin::DataCommand,

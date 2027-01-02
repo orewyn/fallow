@@ -9,6 +9,7 @@ mod commands;
 mod data;
 mod enchant;
 mod experience;
+mod functions;
 mod grove;
 mod harm;
 mod item;
