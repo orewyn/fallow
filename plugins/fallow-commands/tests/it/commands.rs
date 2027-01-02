@@ -121,8 +121,8 @@ fn players_get_items_effects_and_a_game_mode_with_vanillas_words() {
             &said(view, "alice"),
             &[
                 "Gave 70 minecraft:diamond to alice",
-                "Applied effect speed to alice",
-                "Removed effect speed from alice",
+                "Applied 1 effect(s) to alice",
+                "Removed 1 effect(s) from alice",
                 "Target has no effects to remove",
                 "Set alice's game mode to creative",
             ],

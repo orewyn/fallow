@@ -7,6 +7,7 @@ mod bossbar;
 mod clone;
 mod commands;
 mod data;
+mod effect;
 mod enchant;
 mod execute;
 mod experience;

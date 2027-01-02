@@ -24,7 +24,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/loot` | `/loot give <players>\|insert <pos>\|spawn <pos>\|replace block <pos> <slot> [count]\|replace entity <targets> <slot> [count]`, then `loot <table>\|kill <target>\|mine <pos> [tool\|mainhand\|offhand]\|fish <table> <pos> [tool\|mainhand\|offhand]` |
 | `fallow:commands/defaultgamemode` | `/defaultgamemode <mode>`, until the instance stops |
 | `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
-| `fallow:commands/effect` | `/effect give\|clear` |
+| `fallow:commands/effect` | `/effect give <targets> <effect\|#tag> [seconds\|infinite] [amplifier] [hide]`, `/effect clear [targets] [effect\|#tag]` |
 | `fallow:commands/enchant` | `/enchant <targets> <enchantment> [level]` |
 | `fallow:commands/experience` | `/experience`, `/xp` `add\|set\|query`, in points or levels |
 | `fallow:commands/fill` | `/fill <from> <to> <block> [mode\|replace [filter]]` |
@@ -236,4 +236,6 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/enchant` knows the enchantments and levels of vanilla's data, not those of a data pack. The items that an enchantment supports and its exclusive set follow the item and enchantment tags of the data packs. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
 
-- `/effect` and `/gamemode` act on players only, not on mobs ([Orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).
+- `/effect` reads effects as the last tick left them, so two in one function do not see each other.
+- Without a plugin that runs the mobs, such as `fallow:mobs`, a mob holds no effect, though `/effect give` says that it applied one.
+- `/gamemode` acts on players only.
