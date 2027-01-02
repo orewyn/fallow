@@ -141,6 +141,13 @@
       ]
     },
     {
+      "title": "Worn gear",
+      "summary": "What armour and other gear give while worn.",
+      "items": [
+        { "title": "Water Breathing from a turtle helmet", "status": "built" }
+      ]
+    },
+    {
       "title": "Hunger",
       "summary": "Food, healing and starving.",
       "items": [
