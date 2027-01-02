@@ -40,10 +40,12 @@ pub(crate) struct WorldGen {
 impl WorldGen {}
 
 impl WorldGen {
-    /// Has the generators go by the block tags of the data packs.
+    /// Has the generators go by the tags of the data packs.
     fn follow(&mut self, ctx: &mut Ctx) -> Result<(), String> {
-        self.generators
-            .follow_tags(|tag| ctx.block_tag(tag).map_err(|e| e.message().into()))
+        self.generators.follow_tags(|registry, tag| {
+            ctx.registry_tag(registry, tag)
+                .map_err(|e| e.message().into())
+        })
     }
 
     /// Gives the generators the old chunks of `world`, on its first call.

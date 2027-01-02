@@ -1,8 +1,9 @@
 //! The part `fallow-trials`: the plugin `fallow:trials` and the rules of trial
-//! spawners, as vanilla has them.
+//! spawners and vaults, as vanilla has them.
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it.
-//! The rules make no host call: [`tick`] asks a [`Room`] for what it needs.
+//! The rules make no host call: [`tick`] asks a [`Room`] for what it needs, and
+//! [`vault::Machine`] a [`vault::Room`].
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -19,6 +20,8 @@ mod data;
 mod gear;
 mod mobs;
 mod room;
+/// Vaults.
+pub mod vault;
 mod waves;
 
 pub use config::{Config, FullConfig, pick};

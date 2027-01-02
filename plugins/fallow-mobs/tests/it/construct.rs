@@ -216,3 +216,21 @@ fn a_player_builds_nothing_out_of_blocks_that_they_may_not_change() {
             assert!(block.ends_with("iron_block"), "{block}");
         });
 }
+
+#[test]
+fn a_golem_that_is_built_counts_for_an_advancement_of_a_data_pack() {
+    let pack = holding("carved_pumpkin").data_pack(
+        "data/test/advancement/golem.json",
+        r#"{"criteria":{"built":{"trigger":"minecraft:summoned_entity","conditions":{"entity":{
+            "type":"minecraft:entity_properties","entity":"this",
+            "predicate":{"minecraft:entity_type":"minecraft:snow_golem"}}}}},
+            "display":{"icon":{"id":"minecraft:carved_pumpkin"},"title":"a_built_golem",
+            "description":""}}"#,
+    );
+    place(fill(pack, &SNOW), [2, 65, 0])
+        .steps(55)
+        .assert(|view| {
+            let said = view.messages("alice");
+            assert!(heard(view, "a_built_golem"), "{said:?}");
+        });
+}

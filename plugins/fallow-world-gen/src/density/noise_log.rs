@@ -24,6 +24,11 @@ pub(super) fn record(
     SAMPLED.with_borrow_mut(|sampled| sampled.push(sample));
 }
 
+/// The volumes of the noises sampled since the last call.
+pub(crate) fn take_volumes() -> Vec<Volume> {
+    SAMPLED.take().into_iter().map(|sample| sample.3).collect()
+}
+
 /// How many noise volumes were sampled since the last call, and how many of them were the
 /// same as one before.
 pub(crate) fn take() -> (usize, usize) {

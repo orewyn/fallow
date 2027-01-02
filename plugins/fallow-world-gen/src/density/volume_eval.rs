@@ -12,6 +12,7 @@ use super::misc::FindTop;
 use super::node::{Blend, Id, Node, NoiseRef};
 use super::ops;
 use super::point::PointEval;
+use super::row_span::RowSpan;
 use super::sampled::Sampled;
 use crate::noise::Noise;
 use crate::volume::Volume;
@@ -180,7 +181,7 @@ impl<'g> VolumeEval<'g> {
     }
 
     /// Takes each point from the branch that `pick` names for its chooser value. A branch is
-    /// computed only if some point picks it.
+    /// computed only if some point picks it, and only over the rows that do.
     fn choose(
         &mut self,
         chooser: &[f32],
@@ -189,12 +190,35 @@ impl<'g> VolumeEval<'g> {
         volume: &Volume,
     ) -> Values {
         let picks: Vec<usize> = chooser.iter().map(|v| pick(*v)).collect();
-        let mut values: Vec<Option<Values>> = vec![None; branches.len()];
+        let mut taken: Vec<Option<(RowSpan, Values)>> = vec![None; branches.len()];
         picks
             .iter()
             .enumerate()
-            .map(|(i, p)| values[*p].get_or_insert_with(|| self.get(branches[*p], volume))[i])
+            .map(|(i, p)| {
+                let (span, values) =
+                    taken[*p].get_or_insert_with(|| self.branch(branches[*p], &picks, *p, volume));
+                values[span.index(i)]
+            })
             .collect()
+    }
+
+    /// The values of node `id` over the rows of `volume` where `picks` has `picked`.
+    fn branch(
+        &mut self,
+        id: Id,
+        picks: &[usize],
+        picked: usize,
+        volume: &Volume,
+    ) -> (RowSpan, Values) {
+        // A branch that another parent computed over the whole volume is read from there.
+        let narrow = self.graph.rows_narrow() && !self.done.nodes.contains_key(&(id, *volume));
+        let span = if narrow {
+            RowSpan::of(picks, picked, volume.size_y)
+        } else {
+            RowSpan::all(volume.size_y)
+        };
+        let values = self.get(id, &span.volume(volume));
+        (span, values)
     }
 
     fn noise(
@@ -205,23 +229,7 @@ impl<'g> VolumeEval<'g> {
         volume: &Volume,
     ) -> Values {
         if shifts.iter().all(Option::is_none) {
-            let key = (
-                Arc::as_ptr(&noise.0).addr(),
-                [xz_scale.to_bits(), y_scale.to_bits()],
-                *volume,
-            );
-            if let Some(values) = self.done.noises.get(&key) {
-                return Arc::clone(values);
-            }
-            #[cfg(test)]
-            super::noise_log::record(noise, (xz_scale, y_scale), shifts, volume);
-            let mut out = vec![0.0; volume.size()];
-            noise
-                .0
-                .add_to_volume(&mut out, volume, xz_scale, y_scale, 1.0);
-            let values: Values = out.into();
-            self.done.noises.insert(key, Arc::clone(&values));
-            return values;
+            return self.done.noise(noise, (xz_scale, y_scale), volume);
         }
         #[cfg(test)]
         super::noise_log::record(noise, (xz_scale, y_scale), shifts, volume);
