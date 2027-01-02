@@ -7,7 +7,7 @@ use fallow_world_gen::features::flag;
 use fallow_world_gen::fs::{PathBuf, read_to_string};
 use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::BlockRegistry;
-use orewyn::chunks::behaviour::{BlockView, Click, LiveBlocks, Pos, Side, TorchToggles};
+use orewyn::chunks::behaviour::{Click, LiveBlocks, Pos, Side, TorchToggles};
 use orewyn::prelude::*;
 
 use crate::ground::{Ground, side, signals};
