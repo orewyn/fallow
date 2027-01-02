@@ -23,7 +23,7 @@ library = []
 [dependencies]
 # The square root that `no_std` does not have.
 libm.workspace = true
-orewyn = { workspace = true, features = ["world-plugin"] }
+orewyn = { workspace = true, features = ["block-plugin"] }
 serde_json = { workspace = true, features = ["alloc"] }
 fallow-nbt.workspace = true
 

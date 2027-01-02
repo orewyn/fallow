@@ -8,6 +8,9 @@ A permission plugin allows or denies each permission to single players ([example
 |---|---|---|
 | `fallow:command.advancement` | 2 | `/advancement` |
 | `fallow:command.attribute` | 2 | `/attribute` |
+| `fallow:command.ban` | 3 | `/ban` |
+| `fallow:command.ban-ip` | 3 | `/ban-ip` |
+| `fallow:command.banlist` | 3 | `/banlist` |
 | `fallow:command.bossbar.add` | 2 | `/bossbar add` |
 | `fallow:command.bossbar.get` | 2 | `/bossbar get` |
 | `fallow:command.bossbar.list` | 2 | `/bossbar list` |
@@ -18,6 +21,7 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.clone.from` | 2 | `/clone from` |
 | `fallow:command.damage` | 2 | `/damage` |
 | `fallow:command.defaultgamemode` | 2 | `/defaultgamemode` |
+| `fallow:command.deop` | 3 | `/deop` |
 | `fallow:command.dialog.clear` | 2 | `/dialog clear` |
 | `fallow:command.dialog.show` | 2 | `/dialog show` |
 | `fallow:command.difficulty` | 2 | `/difficulty` |
@@ -41,12 +45,16 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.item` | 2 | `/item` |
 | `fallow:command.item.modify.block` | 2 | `/item modify block` |
 | `fallow:command.item.modify.entity` | 2 | `/item modify entity` |
+| `fallow:command.kick` | 3 | `/kick` |
 | `fallow:command.kill` | 2 | `/kill` |
 | `fallow:command.locate.biome` | 2 | `/locate biome` |
 | `fallow:command.locate.poi` | 2 | `/locate poi` |
 | `fallow:command.locate.structure` | 2 | `/locate structure` |
 | `fallow:command.me` | everyone | `/me` |
 | `fallow:command.msg` | everyone | `/msg`, `/w` |
+| `fallow:command.op` | 3 | `/op` |
+| `fallow:command.pardon` | 3 | `/pardon` |
+| `fallow:command.pardon-ip` | 3 | `/pardon-ip` |
 | `fallow:command.place.feature` | 2 | `/place feature` |
 | `fallow:command.place.jigsaw` | 2 | `/place jigsaw` |
 | `fallow:command.place.structure` | 2 | `/place structure` |
@@ -109,9 +117,12 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.tick.step` | 3 | `/tick step` |
 | `fallow:command.tick.step.stop` | 3 | `/tick step stop` |
 | `fallow:command.tick.unfreeze` | 3 | `/tick unfreeze` |
-| `fallow:command.time.add` | 2 | `/time add` |
-| `fallow:command.time.query` | 2 | `/time query` |
-| `fallow:command.time.set` | 2 | `/time set` |
+| `fallow:command.time.add` | 2 | What `fallow:commands/time` does with it, `/time add`, `/time of` |
+| `fallow:command.time.pause` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time pause` |
+| `fallow:command.time.query` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time query gametime`, `/time query time`, `/time query` |
+| `fallow:command.time.rate` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time rate` |
+| `fallow:command.time.resume` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time resume` |
+| `fallow:command.time.set` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time set` |
 | `fallow:command.title` | 2 | `/title` |
 | `fallow:command.trigger` | everyone | `/trigger` |
 | `fallow:command.waypoint.list` | 2 | `/waypoint list` |
@@ -119,6 +130,12 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.weather.clear` | 2 | `/weather clear` |
 | `fallow:command.weather.rain` | 2 | `/weather rain` |
 | `fallow:command.weather.thunder` | 2 | `/weather thunder` |
+| `fallow:command.whitelist.add` | 3 | `/whitelist add` |
+| `fallow:command.whitelist.list` | 3 | `/whitelist list` |
+| `fallow:command.whitelist.off` | 3 | `/whitelist off` |
+| `fallow:command.whitelist.on` | 3 | `/whitelist on` |
+| `fallow:command.whitelist.reload` | 3 | `/whitelist reload` |
+| `fallow:command.whitelist.remove` | 3 | `/whitelist remove` |
 | `fallow:command.worldborder.add` | 2 | `/worldborder add` |
 | `fallow:command.worldborder.center` | 2 | `/worldborder center` |
 | `fallow:command.worldborder.damage.amount` | 2 | `/worldborder damage amount` |

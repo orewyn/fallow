@@ -3,6 +3,7 @@
 
 #![allow(clippy::unwrap_used, clippy::panic, reason = "tests fail loudly")]
 
+mod chorus;
 mod effects;
 mod omen;
 mod recorded;

@@ -54,6 +54,7 @@
         { "title": "Pillagers, patrols and raids", "status": "open" },
         { "title": "Phantoms over players who have not slept", "status": "built" },
         { "title": "Guardians", "status": "open" },
+        { "title": "Blazes hover and shoot fire", "status": "built" },
         { "title": "Nether mobs", "status": "open" },
         { "title": "Horses, donkeys and mules", "status": "open" },
         { "title": "Villager jobs and schedules", "status": "open" },
@@ -71,6 +72,7 @@
         { "title": "Leaf decay", "status": "built" },
         { "title": "Budding amethyst", "status": "built" },
         { "title": "Bone meal", "status": "built" },
+        { "title": "Picking berries and shearing the tips of kelp and vines", "status": "built" },
         { "title": "Turtle, sniffer and frog eggs", "status": "built" },
         { "title": "Flowers from bone meal on grass", "status": "built" },
         { "title": "Chorus flowers and dying coral", "status": "built" },
@@ -134,6 +136,7 @@
         { "title": "Looms and cartography tables", "status": "built" },
         { "title": "Beacons and conduits", "status": "built" },
         { "title": "The recipe book", "status": "built" },
+        { "title": "Knowledge books", "status": "built" },
         { "title": "Recipe unlocks from a plugin's furnace", "status": "open" }
       ]
     },
@@ -160,6 +163,7 @@
         { "title": "What food feeds", "status": "built" },
         { "title": "The effects of food and drink", "status": "built" },
         { "title": "Ominous bottles give Bad Omen", "status": "built" },
+        { "title": "A chorus fruit teleports", "status": "built" },
         { "title": "The effects of a suspicious stew", "status": "built" },
         { "title": "Healing by food", "status": "built" },
         { "title": "Starving", "status": "built" },
@@ -209,13 +213,13 @@
         { "title": "Waves that grow with the players", "status": "built" },
         { "title": "Rewards", "status": "built" },
         { "title": "Ominous trials", "status": "built" },
-        { "title": "Vaults and trial keys", "status": "open" },
+        { "title": "Vaults and trial keys", "status": "built" },
         { "title": "Mobs that fight back", "status": "open" }
       ]
     },
     {
       "title": "Commands",
-      "summary": "The vanilla commands that change a game.",
+      "summary": "The vanilla commands that change a game and that operate the instance.",
       "items": [
         { "title": "/give, /clear and /item", "status": "built" },
         { "title": "/fill, /setblock and /clone", "status": "built" },
@@ -223,11 +227,14 @@
         { "title": "/gamemode, /gamerule and /difficulty", "status": "built" },
         { "title": "/scoreboard, /team and /bossbar", "status": "built" },
         { "title": "/time, /weather and /place", "status": "built" },
+        { "title": "Clocks, time markers and timelines of data packs in /time", "status": "open" },
         { "title": "/swing", "status": "built" },
         { "title": "/attribute and /data", "status": "open" },
         { "title": "/advancement and /ride", "status": "open" },
         { "title": "/tag, /summon and /locate", "status": "built" },
         { "title": "/forceload, /spectate and /waypoint", "status": "built" },
+        { "title": "/op, /kick, /ban, /pardon and /whitelist", "status": "built" },
+        { "title": "/stop, /save-all, /list and /help", "status": "open" },
         { "title": "/execute", "status": "built" },
         { "title": "execute store, on and summon", "status": "open" },
         { "title": "/function and /return", "status": "built" },

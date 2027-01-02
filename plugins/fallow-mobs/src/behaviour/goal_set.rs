@@ -48,7 +48,8 @@ pub(super) fn of(animal: &Animal, food: Vec<String>) -> Goals {
     let mut goals = Goals::default();
     if let Some(fights) = animal.fights {
         let speed = fights.chase;
-        goals.add_boxed(3, Box::new(Attack { speed }));
+        let shoots = false;
+        goals.add_boxed(3, Box::new(Attack { speed, shoots }));
     }
     let breed = animal.hare.map_or(1.0, |h| h.breed);
     let tamed_only = animal.tamed_by.is_some_and(|t| t.breeds_tamed);
@@ -107,7 +108,8 @@ fn hunter(animal: &Animal, hostile: &Hostile) -> Goals {
     let mut goals = Goals::default();
     let speed = animal.fights.map_or(1.0, |f| f.chase);
     let Some(flee) = hostile.swells else {
-        goals.add_boxed(2, Box::new(Attack { speed }));
+        let shoots = hostile.volley.is_some();
+        goals.add_boxed(2, Box::new(Attack { speed, shoots }));
         goals.add_boxed(7, Box::new(Stroll::new(animal.stroll)));
         goals.add_boxed(8, Box::new(look::AtPlayer::new(look::RANGE)));
         goals.add_boxed(8, Box::new(look::Around::default()));
@@ -115,7 +117,8 @@ fn hunter(animal: &Animal, hostile: &Hostile) -> Goals {
     };
     goals.add_boxed(2, Box::new(Swell));
     goals.add_boxed(3, Box::new(Flee::feared(flee)));
-    goals.add_boxed(4, Box::new(Attack { speed }));
+    let shoots = false;
+    goals.add_boxed(4, Box::new(Attack { speed, shoots }));
     goals.add_boxed(5, Box::new(Stroll::new(animal.stroll)));
     goals.add_boxed(6, Box::new(look::AtPlayer::new(SWELLER_LOOK)));
     goals.add_boxed(6, Box::new(look::Around::default()));

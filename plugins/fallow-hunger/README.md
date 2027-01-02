@@ -17,7 +17,7 @@ Saved health, food and saturation are kept, because Orewyn still saves them.
 
 ## Use the library
 
-`Hunger` keeps the players of one plugin. Give it the events and call `tick` each tick; the plugin needs `host:players/state`, `host:players/change`, `host:worlds/read` and `host:clients/read`. To drink ominous bottles it also claims `minecraft:ominous_bottle`, takes `host:players/read` and `host:display/write`, and declares `[plugin.queries.players]` with `read = ["host:player/position"]`, which says who hears the bottle break.
+`Hunger` keeps the players of one plugin. Give it the events and call `tick` each tick; the plugin needs the permissions and events that [`orewyn.toml`](orewyn.toml) lists.
 
 ```rust
 use fallow_hunger::Hunger;
@@ -26,10 +26,11 @@ let mut hunger = Hunger::default();
 // On `orewyn:world/player-entered` and `player-left`:
 hunger.entered(event.player, &event.world);
 hunger.left(event.player);
-// Reactions to `orewyn:player/exertion` and `consume-item`:
+// Reactions to `orewyn:player/exertion`, `consume-item` and `teleport`:
 hunger.exertion(r.world, r.event);
 hunger.consumed(r.world, r.event);
 hunger.effects(ctx, r.event)?;
+hunger.teleported(ctx, r.event)?;
 // In the tick:
 hunger.tick(ctx)?;
 ```
@@ -51,7 +52,7 @@ Golden apples, raw chicken, rotten flesh, spider eyes, pufferfish, poisonous pot
 For a suspicious stew, `Hunger::effects` reads the stack of the event, so `FoodEffect`
 does not have it.
 
-[`orewyn.toml`](orewyn.toml) has the whole list. A claimed food still feeds only through Orewyn's hunger or a plugin's. `food(item)` has the effect of each item, and `FoodEffect::apply` does it to a player:
+[`orewyn.toml`](orewyn.toml) has the whole list, chorus fruit included. A claimed food still feeds only through Orewyn's hunger or a plugin's. `food(item)` has the effect of each item, and `FoodEffect::apply` does it to a player:
 
 ```rust
 use fallow_hunger::food;
@@ -65,6 +66,12 @@ fn consumed(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerConsumeItem>) {
 }
 ```
 
+### Chorus fruit
+
+An eaten chorus fruit moves the player to a random place within 8 blocks that it fits in, gets it off what it rides and keeps the fruit on cooldown for a second. Another plugin can cancel the teleport on `orewyn:player/teleport`, as [`examples/anchor`](../../examples/anchor) does; the cause is `Plugin`. The sound and the trail of particles come only when the player moved.
+
+`FoodEffect::apply` teleports too, without the sound and the trail, which are `Hunger::teleported`'s.
+
 ## What Orewyn still does, and what differs
 
 Orewyn keeps the eating itself, the effects of potions, and what each action costs. The SDK is short of these:
@@ -72,4 +79,8 @@ Orewyn keeps the eating itself, the effects of potions, and what each action cos
 - No call for exhaustion: the plugin keeps it and the heal timer in memory, so a rejoin or a reload starts them at zero. After a reload a player is known again from its next event.
 - No call that heals by an amount: the plugin sets health, which overwrites damage of the same tick.
 - Exertion arrives in the tick after the act, so food falls one tick later than in vanilla.
+- A chorus fruit makes no portal particles around the player and no vibration, and the SDK has no call for either ([Orewyn#4096](https://github.com/orewyn/orewyn/issues/4096)).
+- Every block that stops movement counts as a whole block when a chorus fruit looks for room, and a carpet or snow layer as none.
+- A chorus fruit takes the height limits of vanilla's three dimensions; another dimension type gets the Overworld's.
+- An Orewyn from before [Orewyn#4109](https://github.com/orewyn/orewyn/pull/4109) does not check the cooldown of a claimed item, so there only the client holds a chorus fruit back for the second.
 - Of `eating.json`, only the cases whose outcome no effect changes are run. `healing.json` and `movement.json` pass whole on every difficulty.

@@ -7,12 +7,17 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
     "host:clients/read",
     "host:display/write",
+    "host:entities/any",
     "host:items/behaviour",
     "host:players/change",
     "host:players/read",
     "host:players/state",
+    "host:registry/read",
     "host:worlds/read",
 ]
 
@@ -30,10 +35,14 @@ react = true
 [plugin.events."orewyn:player/consume-item"]
 react = true
 
+[plugin.events."orewyn:player/teleport"]
+react = true
+
 # The foods with an effect and the ominous bottle: Orewyn gives a claimed item nothing,
 # so this plugin does.
 [plugin.items]
 "minecraft:chicken" = { ticks = 32, needs-hunger = true }
+"minecraft:chorus_fruit" = { ticks = 32, needs-hunger = false }
 "minecraft:enchanted_golden_apple" = { ticks = 32, needs-hunger = false }
 "minecraft:golden_apple" = { ticks = 32, needs-hunger = false }
 "minecraft:honey_bottle" = { ticks = 40, needs-hunger = false }

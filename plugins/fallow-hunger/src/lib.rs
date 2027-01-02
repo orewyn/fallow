@@ -15,6 +15,7 @@ extern crate self as fallow_hunger;
 #[cfg(not(feature = "library"))]
 mod plugin;
 
+mod chorus;
 mod food;
 mod foods;
 mod omen;
