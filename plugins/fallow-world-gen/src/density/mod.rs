@@ -32,6 +32,7 @@ mod node;
 pub(crate) mod noise_log;
 mod ops;
 mod point;
+mod row_span;
 mod sampled;
 mod sampler;
 mod spline;
@@ -42,6 +43,8 @@ mod volume_eval;
 
 #[cfg(test)]
 mod graph_tests;
+#[cfg(test)]
+mod rows_tests;
 #[cfg(test)]
 mod test_data;
 pub use bounds::Bounds;
