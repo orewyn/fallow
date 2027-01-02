@@ -13,6 +13,7 @@ pub const FOX: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 2.2,
     speed: 0.3,
     stroll: 1.0,

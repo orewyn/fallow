@@ -15,6 +15,7 @@ pub(crate) const WILD: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 1.0,
     speed: 0.0,
     stroll: 1.0,

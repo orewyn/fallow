@@ -1,6 +1,6 @@
-//! What a player takes from a mob with the item in hand: milk and stew, the scute of an
+//! What a player does to a mob with the item in hand: takes milk and stew, the scute of an
 //! armadillo, a sulfur cube or its block, the poppy of a copper golem, and a fish, an
-//! axolotl or a tadpole itself.
+//! axolotl or a tadpole itself, or gives a parrot a cookie.
 //!
 //! Each item is a click that the type answers, so Orewyn runs no rule of its own for it. A
 //! click says what the item becomes; what needs the data of the mob waits for the answer.
@@ -55,6 +55,8 @@ const SWIMMERS: [&str; 6] = [
     "tropical_fish",
 ];
 const BRUSH: &str = "minecraft:brush";
+/// What kills a parrot, the item of the `parrot_poisonous_food` tag.
+const COOKIE: &str = "minecraft:cookie";
 /// The most asks for data that wait.
 const MOST: usize = 64;
 
@@ -64,6 +66,7 @@ pub(crate) fn clicks(kind: &str) -> &'static [&'static str] {
         "cow" | "goat" => &[BUCKET],
         "mooshroom" => &[BUCKET, BOWL],
         "armadillo" => &[BRUSH],
+        "parrot" => &[COOKIE],
         "copper_golem" => &[SHEARS],
         CUBE => &[SHEARS, BUCKET],
         kind if SWIMMERS.contains(&kind) => &[WATER_BUCKET],
@@ -107,20 +110,6 @@ struct Click<'a> {
     hand: Tool,
 }
 
-/// The player who clicked, and the hand that holds the item.
-fn clicker(ctx: &mut Ctx, id: u128, item: &str) -> Result<Option<Tool>, Error> {
-    let Some(player) = ctx.player_by_uuid(Uuid(id))? else {
-        return Ok(None);
-    };
-    for hand in [Hand::Main, Hand::Off] {
-        let tool = Tool::of(ctx, player.handle, hand)?;
-        if tool.held(ctx)?.is_some_and(|held| held.is(item)) {
-            return Ok(Some(tool));
-        }
-    }
-    Ok(None)
-}
-
 fn play(
     ctx: &mut Ctx,
     click: &Click<'_>,
@@ -149,7 +138,7 @@ impl Handwork {
             if !clicks(&mob.kind).contains(&item) {
                 continue;
             }
-            let done = clicker(ctx, click.player, item).and_then(|hand| {
+            let done = taken::clicker(ctx, click.player, item).and_then(|hand| {
                 let Some(hand) = hand else {
                     return Ok(None);
                 };
@@ -177,7 +166,7 @@ impl Handwork {
         let mob = click.mob;
         // A baby gives nothing, but it does go into a bucket.
         let scooped = item == WATER_BUCKET || mob.kind == CUBE && item == BUCKET;
-        if mob.baby && !scooped {
+        if mob.baby && !scooped && item != COOKIE {
             return Ok(None);
         }
         match (mob.kind.as_str(), item) {
@@ -189,6 +178,10 @@ impl Handwork {
             (CUBE, BUCKET) => self.ask(ctx, click, Deed::Scoop)?,
             (CUBE, SHEARS) => self.ask(ctx, click, Deed::Block)?,
             (_, SHEARS) => self.ask(ctx, click, Deed::Poppy)?,
+            (_, COOKIE) => {
+                taken::poison(ctx, mob)?;
+                return Ok(Some(ClickAnswer::Use));
+            }
             (_, BRUSH) => taken::brush(ctx, click.world, mob.feet, click.hand)?,
             (_, BOWL) => {
                 // The mooshroom's sound, which everyone hears from the server.

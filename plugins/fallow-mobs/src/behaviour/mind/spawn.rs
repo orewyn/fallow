@@ -35,6 +35,7 @@ impl Mind {
             grazes: animal.grazes,
             speed: animal.speed,
             flight: animal.flight,
+            perches: animal.perches,
             goals: goal_set::of(&animal, foods.items(animal.food)),
             body: Body::new(random),
             path: None,

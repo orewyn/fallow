@@ -13,6 +13,7 @@ mod instance;
 mod iron_golems;
 mod monsters;
 mod mounts;
+mod parrots;
 mod phantoms;
 mod projectiles;
 mod rules;

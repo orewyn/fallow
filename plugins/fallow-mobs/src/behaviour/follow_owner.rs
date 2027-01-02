@@ -1,5 +1,5 @@
-//! Staying with its owner, as vanilla does: from 10 blocks away it walks up to 2 blocks, and from
-//! 12 it jumps to a place near them.
+//! Staying with its owner, as vanilla does: from some blocks away it goes to them until it is
+//! near, and from 12 it jumps to a place near them.
 
 use alloc::vec::Vec;
 use orewyn::chunks::{BlockPos, Vec3};
@@ -9,8 +9,8 @@ use orewyn::mobs::goals::{Flag, Flags, Goal, reduced_tick_delay};
 
 use super::{Body, Wanted};
 
-const START: f64 = 10.0;
-const STOP: f64 = 2.0;
+/// The blocks at which one that names none sets off and stops.
+const FOLLOWS: [f64; 2] = [10.0, 2.0];
 const TELEPORT: f64 = 12.0;
 const SPEED: f32 = 1.0;
 /// The ticks between two looks at where the owner went.
@@ -19,9 +19,22 @@ const REPATH: u32 = 10;
 /// within 1 of them, and 1 up or down.
 const TRIES: usize = 10;
 
-#[derive(Default)]
 pub(super) struct FollowOwner {
+    start: f64,
+    stop: f64,
     wait: u32,
+}
+
+impl FollowOwner {
+    /// One that sets off and stops at the blocks of `follows`.
+    pub(super) fn new(follows: Option<[f64; 2]>) -> Self {
+        let [start, stop] = follows.unwrap_or(FOLLOWS);
+        Self {
+            start,
+            stop,
+            wait: 0,
+        }
+    }
 }
 
 impl Goal<Body> for FollowOwner {
@@ -30,12 +43,12 @@ impl Goal<Body> for FollowOwner {
     }
 
     fn can_use(&mut self, body: &mut Body) -> bool {
-        let far = |at| body.distance_sq(at) >= START * START;
+        let far = |at| body.distance_sq(at) >= self.start * self.start;
         !body.sitting && body.owner.is_some_and(far)
     }
 
     fn can_continue(&mut self, body: &mut Body) -> bool {
-        let far = |at| body.distance_sq(at) > STOP * STOP;
+        let far = |at| body.distance_sq(at) > self.stop * self.stop;
         !body.sitting && body.owner.is_some_and(far)
     }
 

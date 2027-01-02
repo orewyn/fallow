@@ -46,7 +46,7 @@ fn target(uuid: u128) -> Uuid {
 }
 
 /// Every player with their UUID, from the query `players` of the manifest.
-fn people(ctx: &Ctx) -> Vec<(PlayerHandle, u128)> {
+pub(super) fn people(ctx: &Ctx) -> Vec<(PlayerHandle, u128)> {
     let Some(query) = ctx.query("players") else {
         return Vec::new();
     };

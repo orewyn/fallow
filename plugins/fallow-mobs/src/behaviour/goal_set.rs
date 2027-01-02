@@ -79,17 +79,27 @@ pub(super) fn of(animal: &Animal, food: Vec<String>) -> Goals {
     }
     if animal.flight.is_some() {
         goals.add_boxed(8, Box::new(Hover));
-    } else {
+    }
+    if animal.perches {
+        pet(&mut goals, animal);
+        goals.add_boxed(9, Box::new(look::AtPlayer::new(look::RANGE)));
+    } else if animal.flight.is_none() {
         walking(&mut goals, animal);
     }
     goals
 }
 
-/// The goals of an animal that walks, and not of one that flies.
-fn walking(goals: &mut Goals, animal: &Animal) {
+/// The goals of one that can be a pet: it panics when hurt, sits on command and follows.
+fn pet(goals: &mut Goals, animal: &Animal) {
     goals.add_boxed(1, Box::new(Panic::new(animal.panic)));
     goals.add_boxed(2, Box::new(Sit));
-    goals.add_boxed(5, Box::new(FollowOwner::default()));
+    let follows = animal.tamed_by.map(|t| t.follows);
+    goals.add_boxed(5, Box::new(FollowOwner::new(follows)));
+}
+
+/// The goals of an animal that walks, and not of one that flies.
+fn walking(goals: &mut Goals, animal: &Animal) {
+    pet(goals, animal);
     if animal.grazes {
         goals.add_boxed(7, Box::new(Graze::default()));
     }

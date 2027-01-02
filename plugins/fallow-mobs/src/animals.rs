@@ -12,6 +12,7 @@ mod bee;
 mod cat;
 mod equine;
 mod fox;
+mod parrot;
 mod sniffer;
 mod wolf;
 
@@ -21,6 +22,7 @@ pub use bee::BEE;
 pub use cat::{CAT, OCELOT};
 pub use equine::{DONKEY, HORSE, MULE};
 pub use fox::FOX;
+pub use parrot::PARROT;
 pub use sniffer::SNIFFER;
 pub use wolf::WOLF;
 
@@ -31,6 +33,7 @@ pub const CHICKEN: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 1.4,
     speed: 0.25,
     stroll: 1.0,
@@ -57,6 +60,7 @@ pub const COW: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 2.0,
     speed: 0.2,
     stroll: 1.0,
@@ -78,28 +82,9 @@ pub const COW: Animal = Animal {
 
 /// A goat. What sets a goat apart, its scream and its horns, is the core's.
 pub const GOAT: Animal = Animal {
-    hostile: None,
-    health: Some(10.0),
-    fights: None,
-    flight: None,
-    hive: false,
-    panic: 2.0,
-    speed: 0.2,
-    stroll: 1.0,
-    tempt: 1.25,
-    tamed_by: None,
-    shy: false,
-    follow_parent: 1.25,
     feeds: &["#minecraft:goat_food"],
     food: &["#minecraft:goat_food"],
-    grazes: false,
-    lays: false,
-    digs: false,
-    egg: None,
-    hare: None,
-    guards: None,
-    wild: None,
-    curls: false,
+    ..COW
 };
 
 /// A mooshroom. A cow to all that it does here.
@@ -112,6 +97,7 @@ pub const PIG: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 1.25,
     speed: 0.25,
     stroll: 1.0,
@@ -162,6 +148,7 @@ pub const POLAR_BEAR: Animal = Animal {
     hare: None,
     flight: None,
     hive: false,
+    perches: false,
 };
 
 /// A rabbit. It hops, and runs from players who do not hold its food.
@@ -182,6 +169,7 @@ pub const RABBIT: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     curls: false,
     hare: Some(Hare {
         flee: 2.2,
@@ -201,6 +189,7 @@ pub const SHEEP: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 1.25,
     speed: 0.23,
     stroll: 1.0,

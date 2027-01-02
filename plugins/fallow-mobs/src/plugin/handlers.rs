@@ -59,6 +59,12 @@ impl Mobs {
         storm::came(ctx, &mut self.traps, bolt.event);
     }
 
+    /// A hit shakes the parrot off a shoulder.
+    #[orewyn::react("orewyn:player/hurt")]
+    fn hurt(&mut self, _ctx: &mut Ctx, hit: &Reaction<PlayerHurt>) {
+        self.shoulders.hit(hit.event.player);
+    }
+
     #[orewyn::react("orewyn:player/attack")]
     fn swung(&mut self, ctx: &mut Ctx, swing: &Reaction<PlayerAttack>) {
         self.sides.attacked(ctx, swing.event);
@@ -79,6 +85,7 @@ impl Mobs {
         self.foods = Foods::read(|tag| ctx.item_tag(tag))?;
         ctx.every("hives", 1)?;
         ctx.every("foxes", 1)?;
+        ctx.every("shoulders", 1)?;
         ctx.every("pufferfish", 1)?;
         ctx.every("shearing", 1)?;
         ctx.every("strays", EVERY)?;
@@ -95,6 +102,7 @@ impl Mobs {
             "phantoms" => self.phantoms.tick(ctx),
             "hives" => self.hives.tick(ctx),
             "foxes" => self.foxes.tick(ctx),
+            "shoulders" => self.shoulders.tick(ctx),
             "shearing" => self.gear.tick(ctx),
             _ => self.puffs.play(ctx),
         };

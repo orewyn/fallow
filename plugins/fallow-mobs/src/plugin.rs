@@ -25,6 +25,10 @@ use orewyn::world::host::worlds::read;
 // The handle of the contract, not the `WorldHandle` of the prelude.
 use orewyn::world::host::types::handles::WorldHandle as Handle;
 
+/// The parrots on the shoulders of players.
+#[path = "plugin/shoulders.rs"]
+mod shoulders;
+use shoulders::Shoulders;
 /// What the axolotls ask of the instance.
 #[path = "plugin/axolotls.rs"]
 mod axolotls;
@@ -104,6 +108,7 @@ pub(crate) struct Mobs {
     handwork: Handwork,
     gear: Gear,
     foxes: Foxes,
+    shoulders: Shoulders,
     schools: Schools,
     puffs: pufferfish::Puffs,
     strays: Strays,

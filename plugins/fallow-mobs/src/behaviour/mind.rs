@@ -34,6 +34,7 @@ pub struct Mind {
     grazes: bool,
     pub(super) speed: f32,
     pub(super) flight: Option<f32>,
+    perches: bool,
     goals: Goals,
     pub(super) body: Body,
     pub(super) path: Option<Path>,
@@ -156,7 +157,8 @@ impl MobMind for Mind {
             let pace = self.path.as_ref().map_or(0.0, |p| p.speed);
             hop.step(senses.on_ground, walks, pace, &mut drive)
         });
-        if self.flight.is_some() {
+        // One that perches sinks when it walks no path.
+        if self.flight.is_some() && (walks || !self.perches) {
             let climb = self
                 .path
                 .as_ref()
