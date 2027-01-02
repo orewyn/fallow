@@ -5,12 +5,12 @@ use alloc::format;
 
 use fallow_world_gen::features::flag;
 use fallow_world_gen::fs::{PathBuf, read_to_string};
-use orewyn::blocks::Level;
+use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::BlockRegistry;
 use orewyn::chunks::behaviour::{Click, LiveBlocks, Pos, Side, TorchToggles};
 use orewyn::prelude::*;
 
-use crate::ground::Ground;
+use crate::ground::{Ground, side, signals};
 use crate::redstone::{RedstoneLive, Shape};
 use crate::waiting::Waiting;
 
@@ -60,7 +60,8 @@ fn load(root: &PathBuf, blocks: BlockRegistry) -> Result<Engine, String> {
     let flags: Vec<u64> = serde_json::from_str(&flags).map_err(|e| format!("{e}"))?;
     let live = RedstoneLive::new(&blocks, |state| {
         shape(flags.get(state as usize).copied().unwrap_or(0))
-    });
+    })
+    .with_signals(Some(signals()));
     Ok(Engine { live, blocks })
 }
 
@@ -154,12 +155,54 @@ impl Rules {
         self.run(ctx, level, |_, g| g.gone(at.into(), old.0));
     }
 
-    /// A player used the block.
-    pub fn use_block(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
-        let taken = self.run(ctx, level, |e, g| {
-            e.live.use_block(g, at.into(), Click::looking(0.0))
+    /// A player used the block with `item` in the hand. Counts what they did with a note
+    /// block or a bell.
+    pub fn use_block(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        used: BlockUse,
+        item: &str,
+    ) -> bool {
+        let click = Click {
+            face: side(used.face),
+            height: used.cursor[1],
+            // A head goes on top of a note block instead of tuning it.
+            head: item.ends_with("_head") || item.ends_with("_skull"),
+            ..Click::looking(0.0)
+        };
+        let stat = level.get(at).and_then(|state| {
+            let name = self.engine.as_ref()?.blocks.block_name(state.0)?;
+            match name {
+                "minecraft:note_block" => Some("minecraft:tune_noteblock"),
+                "minecraft:bell" => Some("minecraft:bell_ring"),
+                _ => None,
+            }
         });
-        taken.unwrap_or(false)
+        let taken = self.run(ctx, level, |e, g| e.live.use_block(g, at.into(), click));
+        let taken = taken.unwrap_or(false);
+        if let Some(stat) = stat.filter(|_| taken) {
+            // Fails only where no plugin keeps statistics.
+            let _ = ctx.add_statistic(used.player, StatKind::Custom, stat, 1);
+        }
+        taken
+    }
+
+    /// A block event of the block is due: a note plays or a bell swings.
+    pub fn block_event(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        id: u8,
+        param: u8,
+    ) {
+        self.run(ctx, level, |e, g| {
+            if e.live.block_event(g, at.into(), id, param).is_some() {
+                g.show_event(at.into(), id, param);
+            }
+        });
     }
 
     /// An entity is in the block.

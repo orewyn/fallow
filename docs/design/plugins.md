@@ -12,7 +12,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, chorus, dripstone and amethyst growing, coral dying, trampled farmland, eyeblossoms, dried ghasts, drips into cauldrons, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight, burning bodies melting powder snow | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, lightning cleaning, golem statues | |
-| `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
+| `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, hoppers, dispensers, rails, minecarts, note blocks, bells, TNT priming | `fallow-world-gen` |
 | `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
