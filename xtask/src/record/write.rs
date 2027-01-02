@@ -12,6 +12,7 @@ pub(super) fn recording(version: &str, command: &str, played: &Played) -> String
         .map(|step| {
             let step = match step {
                 Seen::Changes(changes) => blocks(changes),
+                Seen::Answer(met) => json!({ "answer": met }),
                 Seen::Outcomes(all) => {
                     json!({ "outcomes": all.iter().map(blocks).collect::<Vec<_>>() })
                 }

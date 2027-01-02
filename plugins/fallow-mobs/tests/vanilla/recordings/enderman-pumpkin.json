@@ -1,0 +1,31 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-mobs --accept-eula",
+"area": [[-2,-1,4],[2,1,8]],
+"steps": [
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ [],
+ {"answer":false}
+],
+"player": [
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[]}
+]
+}

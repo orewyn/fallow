@@ -23,6 +23,7 @@ fn done(server: &mut Server, step: &Value) -> Result<()> {
             server.run(&format!("setblock {x} {y} {z} air destroy"))
         }
         "use" => use_item(server, step),
+        "command" => server.run(text(step, "run")?),
         "set" => {
             let [x, y, z] = world(position(step, "at")?);
             let state = text(step, "state")?;

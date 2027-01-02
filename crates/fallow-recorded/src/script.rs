@@ -13,6 +13,11 @@ pub(crate) const SETTLE: u64 = 3;
 /// Steps of many random ticks, enough that a block that can change does.
 const RANDOM: u64 = 20;
 
+/// What the player is told when the `ask` step of the number `step` meets an entity.
+pub(crate) fn met(step: usize) -> String {
+    format!("met-{step}.")
+}
+
 /// When the area was seen, and when the screen of each container was open.
 pub(crate) struct Look {
     pub(crate) step: u64,
@@ -86,6 +91,19 @@ impl Script {
         [from, to]
     }
 
+    /// Tells the player when the condition of an `ask` step holds.
+    pub(crate) fn ask(&mut self, number: usize, action: &Value) {
+        let condition = match action["entity"].as_str() {
+            Some(entity) => format!("entity {entity}"),
+            None => format!("blocks {}", action["blocks"].as_str().unwrap()),
+        };
+        let said = met(number);
+        self.console(&format!(
+            "execute if {condition} run tellraw {PLAYER} \"{said}\""
+        ));
+        self.wait(SETTLE);
+    }
+
     /// Does one step of the case.
     pub(crate) fn act(&mut self, action: &Value) {
         let number = |key: &str| action[key].as_u64().unwrap();
@@ -129,6 +147,7 @@ impl Script {
                 let text = action["text"].as_str().unwrap().to_owned();
                 self.add(|s, step| s.at(step, PLAYER, Action::TypeInMenu(text)));
             }
+            "command" => self.console(action["run"].as_str().unwrap()),
             "close" => self.add(|s, step| s.at(step, PLAYER, Action::CloseMenu)),
             "use" => {
                 let item = action["item"].as_str().unwrap();

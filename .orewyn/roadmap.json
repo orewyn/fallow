@@ -44,6 +44,8 @@
         { "title": "Polar bears and armadillos", "status": "built" },
         { "title": "Zombies and creepers hunt players", "status": "built" },
         { "title": "Monster spawners", "status": "built" },
+        { "title": "Endermen", "status": "built" },
+        { "title": "Carrying endermen never despawn", "status": "open" },
         { "title": "Hunting mobs see as in vanilla", "status": "built" },
         { "title": "Slimes and magma cubes", "status": "built" },
         { "title": "Villagers trade", "status": "built" },

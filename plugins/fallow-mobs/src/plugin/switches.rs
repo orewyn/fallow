@@ -22,6 +22,7 @@ switches!(
     Cod = "fallow:mobs/cod",
     Cow = "fallow:mobs/cow",
     Creeper = "fallow:mobs/creeper",
+    Enderman = "fallow:mobs/enderman",
     GlowSquid = "fallow:mobs/glow_squid",
     Goat = "fallow:mobs/goat",
     Husk = "fallow:mobs/husk",

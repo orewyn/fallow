@@ -91,7 +91,7 @@ fn wanted(batch: &MobBatch, mob: &MobSense, kind: &Kind) -> Vec<(MobNear, f64)> 
     let (range, hunts): (f64, &[&str]) = match *kind {
         Kind::Cube { .. } => (CUBE.follow_range, &[]),
         Kind::Walks(animal) => match (animal.hostile, animal.guards) {
-            (Some(hostile), _) => (hostile.monster.follow_range, &[]),
+            (Some(hostile), _) if !hostile.provoked => (hostile.monster.follow_range, &[]),
             (_, Some(guard)) => (PLAYER, guard.hunts),
             _ => return Vec::new(),
         },

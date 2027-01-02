@@ -1,0 +1,22 @@
+{
+  "mobs": "fallow:mobs",
+  "player": {"gamemode": "creative"},
+  "blocks": [
+    {"at": [0, -1, 6], "state": "minecraft:stone"}
+  ],
+  "steps": [
+    {"do": "command", "run": "difficulty hard"},
+    {"do": "command", "run": "time set midnight"},
+    {"do": "command", "run": "gamerule spawn_mobs false"},
+    {"do": "command", "run": "fill -8 63 -10 20 63 10 minecraft:stone"},
+    {"do": "command", "run": "fill 7 64 -1 9 66 1 minecraft:sand"},
+    {"do": "command", "run": "fill 8 64 0 8 66 0 minecraft:air"},
+    {"do": "command", "run": "fill 7 64 4 9 66 6 minecraft:sand"},
+    {"do": "command", "run": "fill 8 64 5 8 66 5 minecraft:air"},
+    {"do": "command", "run": "gamerule mob_griefing false"},
+    {"do": "command", "run": "summon minecraft:enderman 8.5 64 0.5"},
+    {"do": "step", "ticks": 600},
+    {"do": "ask", "blocks": "7 64 -1 9 66 1 7 64 4 all"},
+    {"do": "command", "run": "gamerule mob_griefing true"}
+  ]
+}

@@ -23,6 +23,7 @@ impl Mobs {
         }
         self.sides.hit_a_mob(ctx, event);
         axolotls::hurt(ctx, &mut self.axolotls, event);
+        self.endermen.hurt(event);
     }
 
     #[orewyn::react("orewyn:world/entity-death")]
@@ -31,6 +32,9 @@ impl Mobs {
             ctx.warn(format!("could not free a bed: {e}"));
         }
         axolotls::killed(ctx, &mut self.axolotls, died.event);
+        if let Err(e) = self.endermen.died(ctx, died.event) {
+            ctx.warn(format!("could not drop what an enderman carried: {e}"));
+        }
     }
 
     #[orewyn::on("orewyn:player/interact-entity")]
@@ -46,6 +50,15 @@ impl Mobs {
                 ctx.warn(format!("could not shear a mob: {e}"));
                 Decisions::new()
             }
+        }
+    }
+
+    #[orewyn::on("orewyn:world/projectile-hit")]
+    fn dodged(&mut self, _ctx: &mut Ctx, hit: &ProjectileHit) -> Decisions<ProjectileHit> {
+        if self.endermen.dodges(hit) {
+            Decisions::new().cancel()
+        } else {
+            Decisions::new()
         }
     }
 
@@ -71,6 +84,7 @@ impl Mobs {
         self.foxes.read(reply);
         self.porters.read(reply);
         self.golems.read(ctx, reply);
+        self.endermen.read(ctx, reply);
     }
 
     #[orewyn::start]
