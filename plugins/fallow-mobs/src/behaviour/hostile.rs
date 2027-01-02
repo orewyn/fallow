@@ -2,7 +2,7 @@
 
 use orewyn::chunks::mobs::Monster;
 
-use super::Gives;
+use super::{Gives, Volley};
 
 /// One that goes for players on sight. It does not breed, panic or follow food.
 #[derive(Debug, Clone, Copy)]
@@ -16,4 +16,6 @@ pub struct Hostile {
     pub swells: Option<f32>,
     /// What its bite gives.
     pub gives: Option<Gives>,
+    /// One that hovers over its target and shoots at it in volleys.
+    pub volley: Option<&'static Volley>,
 }

@@ -35,6 +35,7 @@ const RUNNER: Kind = Kind::Walks(Animal {
         baby_speed: 1.5,
         swells: None,
         gives: None,
+        volley: None,
     }),
     ..ZOMBIE
 });
