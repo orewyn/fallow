@@ -12,6 +12,8 @@ use fallow_world_gen::features::{State, flag};
 mod drip;
 mod grow;
 
+pub(crate) use drip::Cauldron;
+
 /// What sets the three blocks apart.
 #[derive(Clone, Copy)]
 struct Kind {

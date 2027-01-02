@@ -5,7 +5,7 @@
 
 use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{Effect, Pos, Side};
-use orewyn::chunks::ticks::Reaction;
+use orewyn::chunks::ticks::{Reaction, TickPriority};
 
 use fallow_world_gen::features::State;
 use fallow_world_gen::running::World;
@@ -19,7 +19,9 @@ mod crop;
 mod cx;
 mod decay;
 mod eggs;
+mod eyeblossom;
 mod farmland;
+mod ghast;
 mod minerals;
 mod plants;
 mod speleothem;
@@ -31,6 +33,7 @@ mod vine;
 pub(crate) use bonemeal::{bonemeal, tree_now};
 pub(crate) use cx::{Cx, Dice};
 pub(crate) use eggs::{Nest, Young, hatching_hour};
+pub(crate) use farmland::Lander;
 pub(crate) use tree::Trees;
 
 /// The rules of one kind of growing block.
@@ -51,12 +54,17 @@ pub(crate) trait Growth: Sync {
     }
 
     /// `onPlace`: what follows a block of this kind being set.
-    fn placed(&self, _cx: Cx<'_>, _dice: &mut Dice<'_>) -> Reaction {
-        Reaction::default()
+    fn placed(&self, cx: Cx<'_>, _dice: &mut Dice<'_>) -> Reaction {
+        later(cx, self.wants_tick(cx))
     }
 
     /// A player or a mob is on the block, which breaks it with one chance in `chance`.
     fn trampled(&self, _cx: Cx<'_>, _dice: &mut Dice<'_>, _chance: u32) -> Reaction {
+        Reaction::default()
+    }
+
+    /// A player or a mob fell onto the block.
+    fn landed(&self, _cx: Cx<'_>, _dice: &mut Dice<'_>, _lander: &Lander<'_>) -> Reaction {
         Reaction::default()
     }
 
@@ -67,8 +75,19 @@ pub(crate) trait Growth: Sync {
 
     /// `updateShape`: what a change beside the block does to it. Only for a block that claims
     /// `shape`, which takes this from Orewyn.
-    fn shaped(&self, _cx: Cx<'_>) -> Reaction {
-        Reaction::default()
+    fn shaped(&self, cx: Cx<'_>) -> Reaction {
+        later(cx, self.wants_tick(cx))
+    }
+}
+
+/// The scheduled tick of the block at hand in `delay` ticks; nothing for `None`.
+pub(crate) fn later(cx: Cx<'_>, delay: Option<u32>) -> Reaction {
+    Reaction {
+        ticks: delay
+            .map(|delay| (cx.pos, delay, TickPriority::Normal))
+            .into_iter()
+            .collect(),
+        ..Reaction::default()
     }
 }
 
@@ -109,6 +128,10 @@ const TABLE: &[(&str, &dyn Growth)] = &[
     ("BaseCoralPlantTypeBlock", &coral::Coral),
     ("CoralBlock", &coral::Coral),
     ("SpeleothemBlock", &speleothem::Speleothem),
+    ("AbstractCauldronBlock", &speleothem::Cauldron),
+    ("EyeblossomBlock", &eyeblossom::Flower),
+    ("FlowerPotBlock", &eyeblossom::Potted),
+    ("DriedGhastBlock", &ghast::DriedGhast),
 ];
 
 /// The rules of the block of a state; `None` for a block that does not change by itself.

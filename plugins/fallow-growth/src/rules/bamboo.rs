@@ -4,7 +4,7 @@ use alloc::vec::Vec;
 use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
-use super::{Cx, Dice, Growth, destroyed};
+use super::{Cx, Dice, Growth, destroyed, later, set};
 use fallow_world_gen::features::State;
 use fallow_world_gen::running::World;
 
@@ -40,6 +40,18 @@ impl Growth for Stalk {
             return Reaction::default();
         }
         grow(cx, dice, height)
+    }
+
+    // A stalk under an older one takes its age.
+    fn shaped(&self, cx: Cx<'_>) -> Reaction {
+        let above = cx.at(Side::Up.from(cx.pos));
+        let older =
+            cx.w.name(above) == BAMBOO && cx.w.prop(above, "age") > cx.w.prop(cx.state, "age");
+        let mut out = later(cx, self.wants_tick(cx));
+        if older {
+            out.blocks = set(vec![(cx.pos, cx.w.with(cx.state, "age", "1"))]).blocks;
+        }
+        out
     }
 
     fn wants_tick(&self, cx: Cx<'_>) -> Option<u32> {
