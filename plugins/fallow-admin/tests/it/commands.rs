@@ -115,6 +115,46 @@ fn players_are_kicked_banned_and_pardoned() {
 }
 
 #[test]
+fn the_lists_take_a_selector() {
+    let lines = [
+        "whitelist add @a",
+        "whitelist add @a",
+        "op @a[name=bob]",
+        "deop @a[name=bob]",
+        "ban @a[name=cat] seen by @s",
+        "pardon @s",
+    ];
+    typed(players(), &lines).steps(60).assert(|view| {
+        assert_said(
+            &said(view, "alice"),
+            &[
+                "Added alice to the whitelist",
+                "Added bob to the whitelist",
+                "Added cat to the whitelist",
+                "Player is already whitelisted",
+                "Made bob a server operator",
+                "Made bob no longer a server operator",
+                "Banned cat: seen by alice",
+                "Nothing changed. The player isn't banned",
+            ],
+        );
+    });
+}
+
+#[test]
+fn an_address_is_banned_by_the_name_of_who_is_online() {
+    // Every player of a test has the same address, so the sender is disconnected too.
+    typed(players(), &["ban-ip bob"]).steps(30).assert(|view| {
+        for player in ["alice", "bob", "cat"] {
+            let gone = view.log().of_kind("disconnected");
+            let why = gone.iter().find(|o| o.subject == player);
+            let why = why.map_or("", |o| o.value.as_str());
+            assert!(why.contains("ip_banned"), "{player}: {why}");
+        }
+    });
+}
+
+#[test]
 fn a_player_who_is_no_operator_runs_none_of_them() {
     players()
         .at(10, "bob", Action::Command("op bob".into()))

@@ -4,6 +4,8 @@ use fallow_admin::{deop, op, whitelist_add, whitelist_list, whitelist_remove, wh
 use orewyn::cmd::Profile;
 use orewyn::prelude::*;
 
+use super::each;
+
 /// `/op`.
 #[orewyn::plugin(id = "fallow:commands/op")]
 pub(crate) struct OpCommand;
@@ -13,10 +15,8 @@ impl OpCommand {
     /// Makes a player an operator
     #[orewyn::command("op <name:offline_player>", level = 3)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn op(&mut self, ctx: &mut Ctx, cmd: &Command, who: Profile) -> Result<(), Error> {
-        let said = op(ctx, who.uuid, &who.name)?;
-        cmd.succeed(ctx, said);
-        Ok(())
+    fn op(&mut self, ctx: &mut Ctx, cmd: &Command, who: &[Profile]) -> Result<(), Error> {
+        each(ctx, cmd, who, |ctx, who| op(ctx, who.uuid, &who.name))
     }
 }
 
@@ -29,10 +29,8 @@ impl DeopCommand {
     /// Takes operator status away
     #[orewyn::command("deop <name:offline_player>", level = 3)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn deop(&mut self, ctx: &mut Ctx, cmd: &Command, who: Profile) -> Result<(), Error> {
-        let said = deop(ctx, &who.name)?;
-        cmd.succeed(ctx, said);
-        Ok(())
+    fn deop(&mut self, ctx: &mut Ctx, cmd: &Command, who: &[Profile]) -> Result<(), Error> {
+        each(ctx, cmd, who, |ctx, who| deop(ctx, &who.name))
     }
 }
 
@@ -81,18 +79,16 @@ impl WhitelistCommand {
     /// Puts a player on the whitelist
     #[orewyn::command("whitelist add <name:offline_player>", level = 3)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn add(&mut self, ctx: &mut Ctx, cmd: &Command, who: Profile) -> Result<(), Error> {
-        let said = whitelist_add(ctx, who.uuid, &who.name)?;
-        cmd.succeed(ctx, said);
-        Ok(())
+    fn add(&mut self, ctx: &mut Ctx, cmd: &Command, who: &[Profile]) -> Result<(), Error> {
+        each(ctx, cmd, who, |ctx, who| {
+            whitelist_add(ctx, who.uuid, &who.name)
+        })
     }
 
     /// Takes a player off the whitelist
     #[orewyn::command("whitelist remove <name:offline_player>", level = 3)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn remove(&mut self, ctx: &mut Ctx, cmd: &Command, who: Profile) -> Result<(), Error> {
-        let said = whitelist_remove(ctx, &who.name)?;
-        cmd.succeed(ctx, said);
-        Ok(())
+    fn remove(&mut self, ctx: &mut Ctx, cmd: &Command, who: &[Profile]) -> Result<(), Error> {
+        each(ctx, cmd, who, |ctx, who| whitelist_remove(ctx, &who.name))
     }
 }

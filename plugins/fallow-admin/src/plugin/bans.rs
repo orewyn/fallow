@@ -4,7 +4,7 @@ use fallow_admin::{ban, ban_ip, banlist, kick, pardon, pardon_ip};
 use orewyn::cmd::Profile;
 use orewyn::prelude::*;
 
-use super::source;
+use super::{each, source};
 
 /// `/kick`.
 #[orewyn::plugin(id = "fallow:commands/kick")]
@@ -43,13 +43,13 @@ impl BanCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        who: Profile,
+        who: &[Profile],
         reason: Option<&str>,
     ) -> Result<(), Error> {
         let source = source(ctx, cmd)?;
-        let said = ban(ctx, who.uuid, &who.name, &source, reason)?;
-        cmd.succeed(ctx, said);
-        Ok(())
+        each(ctx, cmd, who, |ctx, who| {
+            ban(ctx, who.uuid, &who.name, &source, reason)
+        })
     }
 }
 
@@ -102,10 +102,8 @@ impl PardonCommand {
     /// Lifts the ban of a player
     #[orewyn::command("pardon <name:offline_player>", level = 3)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn pardon(&mut self, ctx: &mut Ctx, cmd: &Command, who: Profile) -> Result<(), Error> {
-        let said = pardon(ctx, &who.name)?;
-        cmd.succeed(ctx, said);
-        Ok(())
+    fn pardon(&mut self, ctx: &mut Ctx, cmd: &Command, who: &[Profile]) -> Result<(), Error> {
+        each(ctx, cmd, who, |ctx, who| pardon(ctx, &who.name))
     }
 }
 
