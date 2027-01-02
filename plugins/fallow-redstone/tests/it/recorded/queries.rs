@@ -50,7 +50,7 @@ impl Rules {
     pub(crate) fn answer(&self, kind: &str, at: Pos, seen: &Seen) -> Value {
         match kind {
             "state" => seen[&at].clone().into(),
-            // No piston moves without the core's rules, so a moving block is only told apart.
+            // A client is not told what moves, so a moving block is only told apart.
             "moving" => {
                 let moving = seen[&at].starts_with("minecraft:moving_piston");
                 moving.then(|| seen[&at].clone()).into()

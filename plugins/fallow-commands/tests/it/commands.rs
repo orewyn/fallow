@@ -167,7 +167,7 @@ fn chat_the_seed_and_the_time_answer_with_vanillas_words() {
         "seed",
         "time set noon",
         "time add 100",
-        "time query daytime",
+        "time query time",
         "time query gametime",
     ];
     typed(two_players(), 5, &lines).steps(65).assert(|view| {
@@ -180,8 +180,9 @@ fn chat_the_seed_and_the_time_answer_with_vanillas_words() {
                 "* alice waves",
                 "You whisper to bob: psst",
                 "Seed: [",
-                "Set the time to 6000",
-                "The time is ",
+                "Set minecraft:overworld to time marker minecraft:noon",
+                "Clock minecraft:overworld is at ",
+                "The game time is ",
             ],
         );
         assert_said(&bob, &["[alice] hi all", "alice whispers to you: psst"]);

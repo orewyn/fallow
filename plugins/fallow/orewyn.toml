@@ -440,6 +440,61 @@ request = [
 ]
 
 [[plugin]]
+id = "fallow:mobs/blaze"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:dialogs/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:items/behaviour",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:tests/run",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[[plugin]]
 id = "fallow:mobs/cat"
 version = "0.1.0"
 
@@ -2795,6 +2850,7 @@ react = true
 "minecraft:mangrove_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
 "minecraft:mangrove_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:mangrove_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:moving_piston" = ["moving-tick"]
 "minecraft:oak_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:oak_door" = ["neighbour-change", "placing"]
 "minecraft:oak_fence_gate" = ["neighbour-change", "placing"]
@@ -2812,6 +2868,8 @@ react = true
 "minecraft:pale_oak_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
 "minecraft:pale_oak_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:pale_oak_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:piston" = ["neighbour-change", "placing", "block-event"]
+"minecraft:piston_head" = ["neighbour-change", "shape", "removing"]
 "minecraft:polished_blackstone_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:polished_blackstone_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
 "minecraft:poplar_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
@@ -2834,6 +2892,7 @@ react = true
 "minecraft:spruce_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
 "minecraft:spruce_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:spruce_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:sticky_piston" = ["neighbour-change", "placing", "block-event"]
 "minecraft:stone_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:stone_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
 "minecraft:target" = ["scheduled-tick", "placing", "projectile-hit"]
@@ -3183,9 +3242,13 @@ react = true
 [plugin.events."orewyn:player/consume-item"]
 react = true
 
+[plugin.events."orewyn:player/teleport"]
+react = true
+
 # The foods with an effect: Orewyn gives a claimed item none, so this plugin does.
 [plugin.items]
 "minecraft:chicken" = { ticks = 32, needs-hunger = true }
+"minecraft:chorus_fruit" = { ticks = 32, needs-hunger = false }
 "minecraft:enchanted_golden_apple" = { ticks = 32, needs-hunger = false }
 "minecraft:golden_apple" = { ticks = 32, needs-hunger = false }
 "minecraft:honey_bottle" = { ticks = 40, needs-hunger = false }
@@ -6247,6 +6310,14 @@ request = [
     "host:worlds/manage",
     "host:worlds/read",
 ]
+
+[plugin.named-permissions]
+"fallow:command.time.add" = 2
+"fallow:command.time.pause" = 2
+"fallow:command.time.query" = 2
+"fallow:command.time.rate" = 2
+"fallow:command.time.resume" = 2
+"fallow:command.time.set" = 2
 
 [[plugin]]
 id = "fallow:commands/setblock"

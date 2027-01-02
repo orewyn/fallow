@@ -8,7 +8,8 @@ use alloc::vec::Vec;
 
 use orewyn::chunks::BlockRegistry;
 
-use super::{BlockInfo, State};
+use super::key::ABSENT;
+use super::{BlockInfo, Property, Shape, State};
 use crate::data::DataError;
 use crate::fs::{Path, PathBuf};
 use crate::math::java;
@@ -104,8 +105,16 @@ fn read_block(
             *slot = (index, values);
         }
     }
+    let positions = core::array::from_fn(|number| {
+        let named = Property::NAMES[number];
+        let at = properties.iter().position(|p| p.0 == named);
+        at.map_or(ABSENT, java::low_byte)
+    });
     BlockInfo {
         name: name.to_owned(),
+        positions,
+        class_bits: 0,
+        shape: Shape::Still,
         properties,
         ids,
         default,

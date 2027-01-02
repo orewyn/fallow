@@ -1,0 +1,11 @@
+# A plugin of another author, so it is not in the namespace `fallow`.
+
+[[plugin]]
+id = "example:anchor"
+version = "0.1.0"
+
+[plugin.permissions]
+request = ["host:display/write", "host:players/state"]
+
+[plugin.events."orewyn:player/teleport"]
+decide = { cancel = ["cancel"] }

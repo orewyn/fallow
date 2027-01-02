@@ -96,6 +96,20 @@ impl Redstone {
         Some(reach.into())
     }
 
+    /// Whether the block event `id` of the piston at `pos` moves it, before it does.
+    pub fn piston_moves<H: Host>(&self, h: &H, pos: BlockPos, id: u8) -> bool {
+        let info = self.table.info(h.state(pos));
+        if !matches!(info.kind, Kind::Piston { .. }) {
+            return false;
+        }
+        let powered = self.piston_signal(h, pos, info.facing);
+        if id == EXTEND {
+            powered && self.resolve(h, pos, info.facing, true).is_some()
+        } else {
+            !powered
+        }
+    }
+
     /// A queued block event of the block at `pos`, which `block` queued. True
     /// if the clients are to play it too.
     pub fn block_event<H: Host>(

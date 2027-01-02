@@ -3,17 +3,18 @@
 
 use crate::features::predicate::Dir;
 use crate::features::region::Region;
+use crate::features::registry::Property;
 use crate::features::registry::{State, StateRegistry, flag};
 use crate::random::RandomSource;
 
 const CARPET: &str = "minecraft:pale_moss_carpet";
 
 /// The horizontal directions, with the property of each.
-const SIDES: [(Dir, &str); 4] = [
-    (Dir::North, "north"),
-    (Dir::East, "east"),
-    (Dir::South, "south"),
-    (Dir::West, "west"),
+const SIDES: [(Dir, Property); 4] = [
+    (Dir::North, Property::North),
+    (Dir::East, Property::East),
+    (Dir::South, Property::South),
+    (Dir::West, Property::West),
 ];
 
 fn is_carpet(region: &Region, state: State) -> bool {
@@ -21,10 +22,10 @@ fn is_carpet(region: &Region, state: State) -> bool {
 }
 
 fn base(region: &Region, state: State) -> bool {
-    region.shared.registry.get(state, "bottom") == Some("true")
+    region.shared.registry.get(state, Property::Bottom) == Some("true")
 }
 
-fn side<'a>(region: &'a Region, state: State, property: &str) -> &'a str {
+fn side(region: &Region, state: State, property: Property) -> &str {
     region
         .shared
         .registry
@@ -69,7 +70,7 @@ pub fn updated(region: &Region, mut state: State, pos: [i32; 3], create_sides: b
 /// Whether the carpet stands on `support`: the lower layer on any block, the upper one only on a
 /// lower one.
 pub fn stands(registry: &StateRegistry, state: State, support: State) -> bool {
-    let is_base = |state| registry.get(state, "bottom") == Some("true");
+    let is_base = |state| registry.get(state, Property::Bottom) == Some("true");
     if is_base(state) {
         !registry.has(support, flag::AIR)
     } else {
@@ -79,7 +80,7 @@ pub fn stands(registry: &StateRegistry, state: State, support: State) -> bool {
 
 /// Whether the carpet has any face.
 pub fn has_faces(region: &Region, state: State) -> bool {
-    base(region, state) || SIDES.iter().any(|(_, p)| side(region, state, p) != "none")
+    base(region, state) || SIDES.iter().any(|&(_, p)| side(region, state, p) != "none")
 }
 
 /// The second layer above the carpet at `pos`, if one comes.

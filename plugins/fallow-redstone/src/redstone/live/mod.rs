@@ -5,6 +5,7 @@ mod analog;
 mod comparators;
 mod host;
 mod noise;
+mod pistons;
 mod shape;
 
 use alloc::vec::Vec;
@@ -47,13 +48,6 @@ impl RedstoneLive {
                 .and_then(|at| u32::try_from(at).ok())
                 .map(BlockId),
         }
-    }
-
-    /// Pistons sound and clients play their block events.
-    #[must_use]
-    pub fn with_pistons(mut self, pistons: Option<Pistons>) -> Self {
-        self.pistons = pistons;
-        self
     }
 
     /// Note blocks, bells and copper bulbs sound and clients play their block events.
