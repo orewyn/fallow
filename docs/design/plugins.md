@@ -37,7 +37,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-statistics`](../../plugins/fallow-statistics) does vanilla's counting; it counts from the events that tell what a player did ([ADR-0561](../adr/ADR-0561-statistics-count-from-what-orewyn-tells.md)).
 
-[`fallow-hunger`](../../plugins/fallow-hunger) runs hunger; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)).
+[`fallow-hunger`](../../plugins/fallow-hunger) runs hunger; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)). It also teleports whoever eats a chorus fruit ([ADR-0617](../adr/ADR-0617-a-chorus-fruit-is-heard-once-the-teleport-happened.md)); [`examples/anchor`](../../examples/anchor) is another author's plugin that stops it.
 
 [`fallow-totem`](../../plugins/fallow-totem) saves players and mobs that hold a totem of undying. Orewyn has no totem of its own, so it needs no `[plugins]` key ([ADR-0621](../adr/ADR-0621-the-totem-is-a-part-of-its-own.md)).
 

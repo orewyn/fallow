@@ -2,7 +2,6 @@
 //! extracted `reports/blocks.json` and `reports/block_flags.json`.
 
 use crate::fs::Path;
-use crate::math::java;
 use alloc::borrow::ToOwned as _;
 use alloc::collections::BTreeMap;
 use alloc::sync::Arc;
@@ -19,17 +18,27 @@ use crate::data::DataError;
 pub type State = u32;
 
 pub mod flag;
+mod key;
 pub(crate) mod narrow;
 mod report;
+mod shape;
 
+use self::key::{ABSENT, class_bits};
+pub use self::key::{Class, ClassKey, Property, PropertyKey};
 pub use self::narrow::{Narrow, narrow};
 pub(crate) use self::report::block_report;
 use self::report::read_blocks;
+pub(crate) use self::shape::Shape;
 
 struct BlockInfo {
     name: String,
     /// Property names and their values, in the report's order.
     properties: Vec<(String, Vec<String>)>,
+    /// Where each [`Property`] is in `properties`, by its number; [`ABSENT`] where it is not.
+    positions: [u8; Property::NAMES.len()],
+    /// A bit for each [`Class`] that the block is of.
+    class_bits: u64,
+    shape: Shape,
     /// State IDs by the mixed radix index of the property value indices.
     ids: Vec<State>,
     default: State,
@@ -67,12 +76,16 @@ impl StateRegistry {
             ));
         }
         let mut states = vec![(0, Vec::new()); flags.len()];
-        let blocks = read_blocks(&report, &mut states)?;
+        let mut blocks = read_blocks(&report, &mut states)?;
         let mut classes = Vec::with_capacity(blocks.len());
         let mut block_entities = Vec::with_capacity(blocks.len());
         let mut by_name = BTreeMap::new();
-        for (index, block) in blocks.iter().enumerate() {
-            classes.push(class_report.get(&block.name).cloned().unwrap_or_default());
+        for (index, block) in blocks.iter_mut().enumerate() {
+            let chain = class_report.get(&block.name).cloned().unwrap_or_default();
+            block.class_bits = class_bits(&chain);
+            let pointed = block.positions[Property::Thickness as usize] != ABSENT;
+            block.shape = Shape::of(block.class_bits, pointed);
+            classes.push(chain);
             block_entities.push(new_block_entity(&entity_report[&block.name])?);
             by_name.insert(block.name.clone(), index);
         }
@@ -134,12 +147,9 @@ impl StateRegistry {
         self.by_name.get(name).map(|&i| self.blocks[i].default)
     }
 
-    /// Whether the block of a state is of the Java class (or a subclass of it).
-    #[must_use]
-    pub fn is_class(&self, state: State, class: &str) -> bool {
-        self.classes[self.states[state as usize].0 as usize]
-            .iter()
-            .any(|c| c == class)
+    /// The shape rule of the block of a state.
+    pub(crate) fn shape(&self, state: State) -> Shape {
+        self.block(state).shape
     }
 
     /// The data of a new block entity at a state, or `None` when the block has none.
@@ -158,41 +168,6 @@ impl StateRegistry {
     #[must_use]
     pub fn has(&self, state: State, flag: u64) -> bool {
         self.flags[state as usize] & flag != 0
-    }
-
-    /// The value of a property, if the block has it.
-    #[must_use]
-    pub fn get(&self, state: State, property: &str) -> Option<&str> {
-        let block = self.block(state);
-        let at = block.properties.iter().position(|p| p.0 == property)?;
-        let value = self.states[state as usize].1[at] as usize;
-        Some(&block.properties[at].1[value])
-    }
-
-    /// Whether the block has the property.
-    #[must_use]
-    pub fn has_property(&self, state: State, property: &str) -> bool {
-        self.block(state).properties.iter().any(|p| p.0 == property)
-    }
-
-    /// The state with one property changed; the same state if the block lacks the property or
-    /// the value.
-    #[must_use]
-    pub fn with(&self, state: State, property: &str, value: &str) -> State {
-        let block = self.block(state);
-        let Some(at) = block.properties.iter().position(|p| p.0 == property) else {
-            return state;
-        };
-        let Some(new) = block.properties[at].1.iter().position(|v| v == value) else {
-            return state;
-        };
-        let mut values = self.states[state as usize].1.clone();
-        values[at] = java::low_byte(new);
-        let mut radix = 0;
-        for (i, (_, all)) in block.properties.iter().enumerate() {
-            radix = radix * all.len() + values[i] as usize;
-        }
-        block.ids[radix]
     }
 
     /// The state of a text form such as `minecraft:oak_log[axis=x]`; unnamed properties keep their

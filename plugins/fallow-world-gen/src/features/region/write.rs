@@ -1,6 +1,7 @@
 //! The writes of a region, and the marks they leave for when a chunk becomes full.
 
 use super::{Region, index, update_final_heights};
+use crate::features::registry::Class;
 use crate::features::registry::State;
 use crate::features::registry::narrow::UNREAD;
 
@@ -73,7 +74,7 @@ impl Region {
         if self
             .shared
             .registry
-            .is_class(self.get(x, y, z), "LiquidBlock")
+            .is_class(self.get(x, y, z), Class::Liquid)
         {
             self.mark(x, y, z);
         }

@@ -13,6 +13,8 @@ pub enum FoodEffect {
     Remove(&'static str),
     /// Removes every effect.
     Clear,
+    /// Moves to a random place in a cube this wide, and cools down for a second.
+    Teleport(f32),
 }
 
 impl FoodEffect {
@@ -32,6 +34,10 @@ impl FoodEffect {
             Self::Give(..) => Ok(()),
             Self::Remove(effect) => ctx.remove_effect(player, effect),
             Self::Clear => ctx.clear_effects(player),
+            Self::Teleport(diameter) => {
+                crate::chorus::scatter(ctx, player, diameter, u64::from(roll.to_bits()))?;
+                Ok(())
+            }
         }
     }
 }
@@ -88,7 +94,7 @@ impl Food {
     }
 }
 
-use FoodEffect::{Clear, Give, Remove};
+use FoodEffect::{Clear, Give, Remove, Teleport};
 
 const FOODS: &[Food] = &[
     Food::new("apple", 4, 0.3),
@@ -100,7 +106,9 @@ const FOODS: &[Food] = &[
     Food::new("cake", 2, 0.1),
     Food::new("carrot", 3, 0.6),
     Food::new("chicken", 2, 0.3).with(Give(0.3, &[("hunger", 0, 600)])),
-    Food::new("chorus_fruit", 4, 0.3).always(),
+    Food::new("chorus_fruit", 4, 0.3)
+        .always()
+        .with(Teleport(16.0)),
     Food::new("cod", 2, 0.1),
     Food::new("cooked_beef", 8, 0.8),
     Food::new("cooked_chicken", 6, 0.6),

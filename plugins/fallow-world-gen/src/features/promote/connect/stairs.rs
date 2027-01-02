@@ -1,15 +1,16 @@
 //! The corner shape that neighbouring stairs make.
 
 use super::{Dir, Region, State};
+use crate::features::registry::{Class, Property};
 
 /// The half and facing of `state`, when it is a stair.
 fn stair(region: &Region, state: State) -> Option<(&str, Dir)> {
     let reg = &region.shared.registry;
-    if !reg.is_class(state, "StairBlock") {
+    if !reg.is_class(state, Class::Stair) {
         return None;
     }
-    let facing = Dir::parse(reg.get(state, "facing")?)?;
-    Some((reg.get(state, "half")?, facing))
+    let facing = Dir::parse(reg.get(state, Property::Facing)?)?;
+    Some((reg.get(state, Property::Half)?, facing))
 }
 
 /// The shape of the stair `own` at `pos` beside its neighbours.
@@ -54,7 +55,7 @@ pub(super) fn update(region: &Region, state: State, pos: [i32; 3], towards: Dir)
     match stair(region, state) {
         Some(own) if Dir::HORIZONTAL.contains(&towards) => {
             let reg = &region.shared.registry;
-            reg.with(state, "shape", shape(region, pos, own))
+            reg.with(state, Property::Shape, shape(region, pos, own))
         }
         _ => state,
     }
