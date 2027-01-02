@@ -25,13 +25,13 @@ fn unknown(what: &str, name: &str) -> Error {
     ))
 }
 
-fn biome_of(ctx: &mut Ctx, name: &str) -> Result<BiomeId, Error> {
+pub(crate) fn biome_of(ctx: &mut Ctx, name: &str) -> Result<BiomeId, Error> {
     let name = namespaced(name);
     ctx.biome_id(&name).map_err(|_| unknown("element", &name))
 }
 
 /// The biomes of the tag `tag`, which has no `#`, as the world's data packs merged it.
-fn tagged(ctx: &mut Ctx, tag: &str) -> Result<Vec<BiomeId>, Error> {
+pub(crate) fn tagged(ctx: &mut Ctx, tag: &str) -> Result<Vec<BiomeId>, Error> {
     let tag = namespaced(tag);
     let names = ctx
         .registry_tag(TagRegistry::Biome, &tag)

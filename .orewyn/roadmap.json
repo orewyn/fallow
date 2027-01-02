@@ -216,9 +216,11 @@
         { "title": "/advancement and /ride", "status": "open" },
         { "title": "/tag, /summon and /locate", "status": "built" },
         { "title": "/forceload, /spectate and /waypoint", "status": "built" },
-        { "title": "/execute", "status": "open" },
+        { "title": "/execute", "status": "built" },
+        { "title": "execute store, on and summon", "status": "open" },
+        { "title": "/function and /return", "status": "built" },
         { "title": "/title, /recipe, /dialog and /test", "status": "built" },
-        { "title": "Functions and command blocks", "status": "open" },
+        { "title": "Command blocks", "status": "open" },
         { "title": "A permission for each command, listed by name", "status": "built" }
       ]
     },
