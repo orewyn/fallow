@@ -27,6 +27,8 @@ The plugin `fallow:block-uses` claims the clicks on cauldrons, flower pots, cake
 
 Tilling and paths need air above and no click from below. A tool wears by one for each change.
 
+Waxing, scraping and unwaxing copper are not part of this plugin: [`fallow:copper`](../fallow-copper) does them.
+
 ## What Orewyn still does
 
-A hopper takes the bone meal of a ready composter by Orewyn's rule, and a comparator reads its level. Waxing, scraping and unwaxing copper stay with Orewyn. Rain, snow and dripstone fill cauldrons without the plugin. Orewyn lights and pinches the candle of a cake: the plugin leaves those clicks to it. Orewyn places decorated pots and keeps what they hold, and lets the dragon egg fall. A punch at the egg is taken from the dig before Orewyn checks spawn protection and the world border, so an egg can be punched away inside them; a click respects both.
+A hopper takes the bone meal of a ready composter by Orewyn's rule, and a comparator reads its level. Rain, snow and dripstone fill cauldrons without the plugin. Orewyn lights and pinches the candle of a cake: the plugin leaves those clicks to it. Orewyn places decorated pots and keeps what they hold, and lets the dragon egg fall. A punch at the egg is taken from the dig before Orewyn checks spawn protection and the world border, so an egg can be punched away inside them; a click respects both.
