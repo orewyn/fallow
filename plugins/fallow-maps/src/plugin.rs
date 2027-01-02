@@ -1,13 +1,20 @@
 //! The plugin `fallow:maps`, which this package and `plugins/fallow` compile.
-//! It gives a player a new map for the empty map that they use. Orewyn keeps and shows
-//! maps, and makes none by itself. The land is not drawn yet (#317).
+//! It gives a player a new map for the empty map that they use, zooms a map out with paper
+//! and marks banners on it. Orewyn keeps and shows maps, and does none of this by itself.
+//! The land is not drawn yet (#317).
 
 use fallow_nearby::positions;
+use orewyn::blocks::Level;
+use orewyn::maps::MapBanner;
+use orewyn::nbt;
 use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
+use orewyn::recipe::Crafted;
 
 const EMPTY: &str = "minecraft:map";
 const FILLED: &str = "minecraft:filled_map";
+const PAPER: &str = "minecraft:paper";
+const MAP_ID: &str = "minecraft:map_id";
 /// The blocks up to which others hear the map being made.
 const EARSHOT: f64 = 16.0;
 
@@ -40,6 +47,87 @@ impl Maps {
         // Fails only for a player who is gone, or in an instance that keeps no maps.
         let _ = fill(ctx, event.player, event.hand);
     }
+
+    #[orewyn::react("orewyn:player/use-item-on-block")]
+    fn used_on(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerUseItemOnBlock>) {
+        let event = &r.event;
+        let color = banner_color(&event.block_id);
+        if event.item != FILLED || color.is_none() {
+            return;
+        }
+        // Fails for a banner outside the map, and for a player who is gone.
+        let _ = color.map(|color| toggle(ctx, event.player, event.block, color));
+    }
+
+    #[orewyn::craft]
+    fn craft(
+        &mut self,
+        _ctx: &mut Ctx,
+        _level: &mut Level<'_>,
+        grid: &[Option<Item>],
+    ) -> Option<Crafted> {
+        zoomed(grid)
+    }
+}
+
+/// A filled map in the middle of eight paper, as vanilla's `MapExtendingRecipe`. Orewyn makes
+/// the wider map when the result is taken, and shows none for a map that cannot get wider.
+fn zoomed(grid: &[Option<Item>]) -> Option<Crafted> {
+    let [a, b, c, d, Some(map), e, f, g, h] = grid else {
+        return None;
+    };
+    let paper = [a, b, c, d, e, f, g, h]
+        .iter()
+        .all(|item| item.as_ref().is_some_and(|i| i.id() == PAPER));
+    (map.id() == FILLED && paper).then(|| Crafted {
+        becomes: map
+            .clone()
+            .component("minecraft:map_post_processing", Tag::Int(1)),
+        remainders: Vec::new(),
+    })
+}
+
+/// The dye colour of a banner, `None` for another block.
+fn banner_color(block: &str) -> Option<&str> {
+    let name = block.strip_prefix("minecraft:")?;
+    let name = name.split('[').next()?.strip_suffix("_banner")?;
+    Some(name.strip_suffix("_wall").unwrap_or(name))
+}
+
+/// Marks the banner on the held map, or takes its mark off, as vanilla's `toggleBanner`.
+fn toggle(ctx: &mut Ctx, player: PlayerHandle, at: BlockPos, color: &str) -> Result<(), Error> {
+    if matches!(
+        ctx.game_mode(player)?,
+        GameMode::Spectator | GameMode::Adventure
+    ) {
+        return Ok(());
+    }
+    let slot = slot::hotbar(ctx.held_slot(player)?);
+    let carried = ctx.inventory(player)?;
+    let held = carried.into_iter().find(|s| s.0 == slot);
+    let Some(Tag::Int(map)) = held.as_ref().and_then(|s| s.1.get(MAP_ID)) else {
+        return Ok(());
+    };
+    let map = *map;
+    let banner = MapBanner {
+        at,
+        color: color.into(),
+        name: custom_name(ctx, player, at)?,
+    };
+    if ctx.map_banners(map)?.contains(&banner) {
+        ctx.remove_map_banner(map, at)
+    } else {
+        ctx.add_map_banner(map, &banner)
+    }
+}
+
+/// The name of the banner at `at`.
+fn custom_name(ctx: &mut Ctx, player: PlayerHandle, at: BlockPos) -> Result<Option<Tag>, Error> {
+    let world = ctx.world_of(player)?;
+    let entities = ctx.block_entities(world, &[[at.x >> 4, at.z >> 4]])?;
+    let entity = entities.into_iter().find(|e| e.at == at);
+    let data = entity.and_then(|e| nbt::read_unnamed(&e.nbt).ok());
+    Ok(data.and_then(|mut data| data.remove("CustomName")))
 }
 
 /// The block that holds a coordinate.

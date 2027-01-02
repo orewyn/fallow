@@ -13,7 +13,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 fallow-nearby.workspace = true
-orewyn = { workspace = true, features = ["world-plugin"] }
+orewyn = { workspace = true, features = ["block-plugin"] }
 
 [dev-dependencies]
 orewyn = { workspace = true, features = ["plugin", "world-plugin", "block-plugin", "report", "test"] }
