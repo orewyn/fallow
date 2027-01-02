@@ -17,7 +17,7 @@ use fallow_mobs::{
 };
 use fallow_mobs::{Gear, Handwork};
 use orewyn::chunks::db::{decode, encode};
-use orewyn::chunks::mobs::{MobAnswer, MobBatch};
+use orewyn::chunks::mobs::MobBatch;
 use orewyn::mob_provider::{Minds, spawns, types};
 use orewyn::mobs::block_of;
 use orewyn::prelude::*;

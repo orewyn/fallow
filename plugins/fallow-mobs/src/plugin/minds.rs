@@ -2,9 +2,9 @@
 
 use super::{
     __OrewynExports, AXOLOTL, AmphibianMind, Box, Ctx, Egg, Error, Foods, Golems, Handle, Kind,
-    MobAnswer, MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls,
-    bites_with_effects, block_of, burrow, decode, encode, format, is_off, mob_types, morning_gifts,
-    read, scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
+    MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls, bites_with_effects,
+    block_of, burrow, decode, encode, format, is_off, mob_types, morning_gifts, read, scent,
+    settle_mounts, sights, spawn_lists, spawns, take_sides, types,
 };
 use orewyn::chunks::Vec3;
 use orewyn::prelude::WorldHandle;
@@ -66,7 +66,7 @@ impl Mobs {
         });
         let orders = self.golems.before(ctx, world, &mut batch);
         // The village has the minds of the villagers.
-        let answers = self.minds.think(world, &encode(&batch), |name, seed| {
+        let mut chosen = self.minds.think_batch(world, &batch, |name, seed| {
             if name != "axolotl" {
                 let kind = Kind::of(name).filter(|kind| !matches!(kind, Kind::Villager));
                 return kind.map(|kind| kind.mind(seed, &self.foods));
@@ -74,7 +74,7 @@ impl Mobs {
             let mind = AmphibianMind::new(AXOLOTL, seed);
             swimmers.watch(seed, mind.notes());
             Some(Box::new(mind))
-        })?;
+        });
         let villagers = if ctx.running_plugins().iter().any(|id| id == VILLAGER) {
             self.village.think(ctx, world, &batch).unwrap_or_else(|e| {
                 ctx.warn(format!("could not run the villagers: {e}"));
@@ -83,7 +83,6 @@ impl Mobs {
         } else {
             Vec::new()
         };
-        let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
         }
