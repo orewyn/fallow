@@ -6,7 +6,7 @@ use orewyn::world::host::types::handles::WorldHandle as Handle;
 use orewyn::world::host::worlds::read;
 
 /// The blocks that a sniffer digs in.
-const DIGGABLE: &str = "minecraft:sniffer_diggable_block";
+pub(super) const DIGGABLE: &str = "minecraft:sniffer_diggable_block";
 /// The ticks before an egg can be picked up.
 const DELAY: u32 = 10;
 
@@ -15,8 +15,13 @@ pub(super) fn world(ctx: &mut Ctx, handle: Handle) -> Result<WorldHandle, Error>
     ctx.world(&read::id(handle)?)
 }
 
-/// The first of `places` that is diggable and has air above it.
-pub(super) fn diggable(ctx: &mut Ctx, at: WorldHandle, places: &[BlockPos]) -> Option<BlockPos> {
+/// The first of `places` that is of the tag `tag` and has air above it.
+pub(super) fn diggable(
+    ctx: &mut Ctx,
+    at: WorldHandle,
+    places: &[BlockPos],
+    tag: &str,
+) -> Option<BlockPos> {
     let both: Vec<BlockPos> = places
         .iter()
         .flat_map(|&at| [at, BlockPos { y: at.y + 1, ..at }])
@@ -32,7 +37,7 @@ pub(super) fn diggable(ctx: &mut Ctx, at: WorldHandle, places: &[BlockPos]) -> O
             };
             let above = name(pair[1]);
             above.as_deref() == Some("minecraft:air")
-                && name(pair[0]).is_some_and(|block| ctx.block_tagged(&block, DIGGABLE) == Ok(true))
+                && name(pair[0]).is_some_and(|block| ctx.block_tagged(&block, tag) == Ok(true))
         });
     found.map(|(&place, _)| place)
 }

@@ -31,6 +31,10 @@ mod axolotls;
 /// What a mob that digs does with the blocks, and the drop of an egg.
 #[path = "plugin/burrow.rs"]
 mod burrow;
+/// The homes and eggs of the mobs that nest.
+#[path = "plugin/nests.rs"]
+mod nests;
+use nests::Broods;
 /// What pufferfish sound like.
 #[path = "plugin/pufferfish.rs"]
 mod pufferfish;
@@ -97,6 +101,7 @@ pub(crate) struct Mobs {
     calls: u64,
     hives: Hives,
     eggs: Eggs,
+    broods: Broods,
     porters: Porters,
     handwork: Handwork,
     gear: Gear,

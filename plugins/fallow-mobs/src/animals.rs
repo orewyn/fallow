@@ -13,6 +13,7 @@ mod cat;
 mod equine;
 mod fox;
 mod sniffer;
+mod turtle;
 mod wolf;
 
 pub use armadillo::ARMADILLO;
@@ -22,6 +23,7 @@ pub use cat::{CAT, OCELOT};
 pub use equine::{DONKEY, HORSE, MULE};
 pub use fox::FOX;
 pub use sniffer::SNIFFER;
+pub use turtle::TURTLE;
 pub use wolf::WOLF;
 
 /// A chicken. It also lays eggs.

@@ -8,7 +8,7 @@ use orewyn::chunks::mobs::{MobHealth, MobMind, MobRules, MobType};
 
 use crate::animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
-    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
+    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, TURTLE, WOLF,
 };
 use crate::behaviour::{
     Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, Sentry,
@@ -66,7 +66,7 @@ pub enum Kind {
     Squid,
     /// A bat.
     Flits,
-    /// One that swims and walks, such as an axolotl.
+    /// One that swims and walks, such as an axolotl or a turtle.
     Amphibious(Amphibian),
     /// A horse, donkey or mule: an animal that is tamed by riding.
     Rides(Steed),
@@ -107,7 +107,7 @@ impl Kind {
             Self::Puffs => Box::new(FishMind::puffing(seed)),
             Self::Squid => Box::new(SquidMind::new(seed)),
             Self::Flits => Box::new(FlitMind::new(seed)),
-            Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed)),
+            Self::Amphibious(kind) => Box::new(AmphibianMind::new(kind, seed, foods)),
             Self::Rides(mount) => steed_mind(&mount, seed),
             Self::Carries => Box::new(PorterMind::new(seed)),
             Self::Watches(&sentry) => Box::new(SentryMind::new(sentry, seed)),
@@ -122,7 +122,7 @@ impl Kind {
     pub fn mob_type(self, name: &str, foods: &Foods) -> MobType {
         let kind = name.to_string();
         if let Self::Amphibious(amphibian) = self {
-            return swimmer(amphibian, kind);
+            return swimmer(amphibian, kind, foods);
         }
         if let Self::Rides(mount) = self {
             return mount_type(&mount, name);

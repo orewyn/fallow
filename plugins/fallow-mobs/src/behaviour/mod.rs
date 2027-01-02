@@ -80,8 +80,9 @@ pub use steed::{Steed, settle_mounts};
 pub use town::{Bed, DoorMove, Townsfolk};
 pub use wild::Wild;
 
+pub use body::block_centre;
+pub(crate) use body::distance_sq;
 use body::{Body, SEEN};
-pub(crate) use body::{block_centre, distance_sq};
 
 /// What differs between the animals.
 #[derive(Debug, Clone, Copy)]

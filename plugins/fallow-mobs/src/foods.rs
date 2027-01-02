@@ -23,8 +23,10 @@ impl Foods {
     pub fn read<E>(mut tag: impl FnMut(&str) -> Result<Vec<String>, E>) -> Result<Self, E> {
         let mut foods = Self::default();
         for (_, kind) in KINDS {
-            if let Kind::Walks(animal) = kind {
-                foods.add(&animal, &mut tag)?;
+            match kind {
+                Kind::Walks(animal) => foods.add(&animal, &mut tag)?,
+                Kind::Amphibious(amphibian) => foods.add_tags(amphibian.food, &mut tag)?,
+                _ => {}
             }
         }
         Ok(foods)
@@ -41,7 +43,17 @@ impl Foods {
         mut tag: impl FnMut(&str) -> Result<Vec<String>, E>,
     ) -> Result<(), E> {
         let tames = animal.tamed_by.map_or(&[][..], |t| t.items);
-        for name in [animal.food, animal.feeds, tames].into_iter().flatten() {
+        [animal.food, animal.feeds, tames]
+            .into_iter()
+            .try_for_each(|list| self.add_tags(list, &mut tag))
+    }
+
+    fn add_tags<E>(
+        &mut self,
+        list: &[&str],
+        mut tag: impl FnMut(&str) -> Result<Vec<String>, E>,
+    ) -> Result<(), E> {
+        for name in list {
             if let Some(short) = name.strip_prefix('#') {
                 self.0.insert(name, tag(short)?);
             }

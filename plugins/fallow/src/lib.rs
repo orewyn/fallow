@@ -157,6 +157,7 @@ orewyn::export!(
     mobs::SnowGolem,
     mobs::Squid,
     mobs::TropicalFish,
+    mobs::Turtle,
     mobs::Villager,
     mobs::Wolf,
     mobs::Zombie,

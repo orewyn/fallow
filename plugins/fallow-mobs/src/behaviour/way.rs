@@ -21,7 +21,7 @@ const REPATH: u32 = 10;
 pub(super) struct Path {
     pub(super) walk: Walk,
     pub(super) speed: f32,
-    target: BlockPos,
+    pub(super) target: BlockPos,
     /// Whether it leads to someone, and not to a place of a stroll.
     follows: bool,
     pub(super) age: u32,

@@ -21,5 +21,6 @@ mod spawners;
 mod strays;
 mod trading;
 mod traps;
+mod turtles;
 mod villagers;
 mod wolves;

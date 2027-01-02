@@ -3,12 +3,12 @@
 use super::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, CREEPER, DONKEY, FOX, GOAT, HORSE, HUSK,
     IRON_GOLEM, Kind, MOOSHROOM, MULE, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, SNOW_GOLEM,
-    WOLF, ZOMBIE,
+    TURTLE, WOLF, ZOMBIE,
 };
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 35] = [
+pub const KINDS: [(&str, Kind); 36] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
@@ -41,6 +41,7 @@ pub const KINDS: [(&str, Kind); 35] = [
     ("snow_golem", Kind::Watches(&SNOW_GOLEM)),
     ("squid", Kind::Squid),
     ("tropical_fish", Kind::Fish { school: 8 }),
+    ("turtle", Kind::Amphibious(TURTLE)),
     ("villager", Kind::Villager),
     ("wolf", Kind::Walks(WOLF)),
     ("zombie", Kind::Walks(ZOMBIE)),

@@ -54,6 +54,7 @@ orewyn::export!(
     plugin::SnowGolem,
     plugin::Squid,
     plugin::TropicalFish,
+    plugin::Turtle,
     plugin::Villager,
     plugin::Wolf,
     plugin::Zombie,
@@ -70,6 +71,7 @@ pub mod hives;
 mod kin;
 mod kinds;
 mod monsters;
+mod nests;
 // Its spawns go through the blocks of a visit, as those of the spawners.
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 mod phantoms;
@@ -88,13 +90,13 @@ mod village;
 
 pub use animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
-    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
+    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, TURTLE, WOLF,
 };
 pub use behaviour::{
     Activity, Amphibian, AmphibianMind, Animal, Bed, Clash, CubeMind, DYES, DoorMove, Fights,
     FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Mind, Notes, Schools, Sentry, SentryMind,
     Sights, SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives, bites_with_effects,
-    call_packs, morning_gifts, settle_mounts, take_sides,
+    block_centre, call_packs, morning_gifts, settle_mounts, take_sides,
 };
 pub use burrow::{Egg, Eggs, scent};
 pub use foods::Foods;
@@ -103,6 +105,7 @@ pub use handwork::Handwork;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, is_off, mob_types};
 pub use monsters::{CREEPER, HUSK, ZOMBIE};
+pub use nests::{Clutch, Nest, Nests};
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub use phantoms::{PHANTOM_EVERY, Phantoms, RESTLESS};
 pub use porters::{Order, Porters};

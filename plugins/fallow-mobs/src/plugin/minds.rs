@@ -49,13 +49,18 @@ impl Mobs {
         let found = burrow::world(ctx, world);
         if let Ok(at) = found {
             scent(&mut batch, self.calls, |places| {
-                burrow::diggable(ctx, at, places)
+                burrow::diggable(ctx, at, places, burrow::DIGGABLE)
             });
         }
         if let Ok(at) = found
             && let Err(e) = self.mornings.watch(ctx, at, &mut self.woken)
         {
             ctx.warn(format!("could not see who got up: {e}"));
+        }
+        if let Ok(at) = found
+            && let Err(e) = self.broods.before(ctx, at, &mut batch)
+        {
+            ctx.warn(format!("could not guide the nesting mobs: {e}"));
         }
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let swimmers = &mut self.axolotls;
@@ -71,7 +76,7 @@ impl Mobs {
                 let kind = Kind::of(name).filter(|kind| !matches!(kind, Kind::Villager));
                 return kind.map(|kind| kind.mind(seed, &self.foods));
             }
-            let mind = AmphibianMind::new(AXOLOTL, seed);
+            let mind = AmphibianMind::new(AXOLOTL, seed, &self.foods);
             swimmers.watch(seed, mind.notes());
             Some(Box::new(mind))
         })?;
@@ -86,6 +91,11 @@ impl Mobs {
         let mut chosen: Vec<MobAnswer> = decode(&answers).ok_or("the answers are not valid")?;
         for answer in &mut chosen {
             answer.action.lays |= givers.contains(&answer.number);
+        }
+        if let Ok(at) = found
+            && let Err(e) = self.broods.after(ctx, at, &batch, &mut chosen)
+        {
+            ctx.warn(format!("could not run the nests: {e}"));
         }
         let eggs: Vec<Egg> = self.eggs.take(&batch, &mut chosen, self.calls);
         if let Err(e) = found.and_then(|at| burrow::drop_eggs(ctx, at, &eggs)) {
