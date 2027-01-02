@@ -973,9 +973,12 @@ dependencies = [
  "fallow-tags",
  "fallow-world-gen",
  "libm",
+ "orewyn",
  "orewyn-sdk",
  "serde",
  "serde_json",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]

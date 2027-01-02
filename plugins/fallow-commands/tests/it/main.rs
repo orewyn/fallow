@@ -23,6 +23,7 @@ mod ride;
 mod rotate;
 mod scoreboard;
 mod screens;
+mod signed;
 mod spawn;
 mod spread;
 mod swing;
