@@ -1,7 +1,7 @@
 //! Leaves decay away from logs, and ice and snow melt near light.
 
 use orewyn::chunks::behaviour::{Pos, Side};
-use orewyn::chunks::ticks::{Cause, Change, Reaction};
+use orewyn::chunks::ticks::{Cause, Reaction};
 
 use super::{Cx, Dice, Growth, set};
 use fallow_world_gen::features::State;
@@ -32,14 +32,9 @@ impl Growth for Leaves {
     }
 
     fn random(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {
-        // A decay takes the block with its drops, whatever state is given.
-        let decay = Change {
-            cause: Cause::Decay,
-            from: cx.pos,
-            blocks: vec![(cx.pos, 0)],
-        };
+        // A decay takes the block with its drops, whatever state the change names.
         Reaction {
-            changes: vec![decay],
+            changes: vec![cx.change(Cause::Decay, vec![(cx.pos, cx.w.data.air)])],
             ..Reaction::default()
         }
     }

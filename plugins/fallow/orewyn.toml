@@ -2161,6 +2161,8 @@ request = [
 [[plugin]]
 id = "fallow:growth"
 version = "0.1.0"
+# Rain, snow and cold form ice and snow and fill cauldrons.
+weather-ticks = true
 
 [plugin.permissions]
 request = [
