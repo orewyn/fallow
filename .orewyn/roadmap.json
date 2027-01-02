@@ -198,6 +198,8 @@
         { "title": "Bites and catches", "status": "built" },
         { "title": "Treasure in open water", "status": "built" },
         { "title": "A new map from an empty map", "status": "built" },
+        { "title": "A wider map from paper around a filled map", "status": "built" },
+        { "title": "Banners marked on maps", "status": "built" },
         { "title": "Land drawn on maps", "status": "open" },
         { "title": "Treasure and explorer maps", "status": "open" }
       ]
