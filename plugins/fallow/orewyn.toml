@@ -127,8 +127,6 @@ request = [
 [plugin.queries.players]
 read = ["host:player/profile", "host:player/position"]
 
-# What it needs only to run the hives, when its config says `hives = true`.
-
 [plugin.events."orewyn:world/chunk-loaded"]
 
 # The strikes of storms, which leave skeleton traps.
