@@ -58,14 +58,9 @@ impl Statistics {
         let _ = self.0.died(ctx, r.event);
     }
 
-    #[orewyn::react("orewyn:player/sleep")]
-    fn slept(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerSleep>) {
-        let _ = self.0.slept(ctx, r.event);
-    }
-
     #[orewyn::react("orewyn:player/wake")]
     fn woke(&mut self, _: &mut Ctx, r: &Reaction<PlayerWake>) {
-        self.0.woke(r.event.player);
+        self.0.displaced(r.event.player);
     }
 
     #[orewyn::react("orewyn:player/mined")]

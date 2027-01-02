@@ -3028,9 +3028,6 @@ react = true
 [plugin.events."orewyn:player/respawn"]
 react = true
 
-[plugin.events."orewyn:player/sleep"]
-react = true
-
 [plugin.events."orewyn:player/wake"]
 react = true
 
