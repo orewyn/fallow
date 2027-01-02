@@ -17,7 +17,7 @@ Saved health, food and saturation are kept, because Orewyn still saves them.
 
 ## Use the library
 
-`Hunger` keeps the players of one plugin. Give it the events and call `tick` each tick; the plugin needs `host:players/state`, `host:players/change`, `host:worlds/read` and `host:clients/read`.
+`Hunger` keeps the players of one plugin. Give it the events and call `tick` each tick; the plugin needs `host:players/state`, `host:players/change`, `host:worlds/read` and `host:clients/read`. To drink ominous bottles it also claims `minecraft:ominous_bottle`, takes `host:players/read` and `host:display/write`, and declares `[plugin.queries.players]` with `read = ["host:player/position"]`, which says who hears the bottle break.
 
 ```rust
 use fallow_hunger::Hunger;
@@ -38,7 +38,7 @@ hunger.tick(ctx)?;
 
 ### The effects of food
 
-Golden apples, raw chicken, rotten flesh, spider eyes, pufferfish, poisonous potatoes, milk and honey bottles give, take or clear effects. Orewyn does this itself unless a plugin claims the item, so claim each one that you give effects for, with the permission `host:items/behaviour`:
+Golden apples, raw chicken, rotten flesh, spider eyes, pufferfish, poisonous potatoes, milk and honey bottles give, take or clear effects. An ominous bottle gives Bad Omen at the level of the bottle and breaks with a sound. Orewyn does this itself unless a plugin claims the item, so claim each one that you give effects for, with the permission `host:items/behaviour`:
 
 ```toml
 [plugin.items]

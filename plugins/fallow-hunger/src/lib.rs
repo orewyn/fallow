@@ -17,6 +17,7 @@ mod plugin;
 
 mod food;
 mod foods;
+mod omen;
 mod players;
 
 pub use food::{FoodData, Living, Starve, Travel, peaceful_regeneration};

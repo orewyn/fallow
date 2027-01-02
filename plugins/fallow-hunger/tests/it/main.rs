@@ -4,6 +4,7 @@
 #![allow(clippy::unwrap_used, clippy::panic, reason = "tests fail loudly")]
 
 mod effects;
+mod omen;
 mod recorded;
 mod starving;
 

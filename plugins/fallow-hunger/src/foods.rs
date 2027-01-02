@@ -184,6 +184,9 @@ mod tests {
             assert!(claims.contains(&claim), "missing {claim}");
             with_effect += 1;
         }
-        assert_eq!(claims.matches("\n\"minecraft:").count(), with_effect);
+        // And the ominous bottle, which is no food.
+        let bottle = "\n\"minecraft:ominous_bottle\" = { ticks = 32, needs-hunger = false }";
+        assert!(claims.contains(bottle), "missing {bottle}");
+        assert_eq!(claims.matches("\n\"minecraft:").count(), with_effect + 1);
     }
 }

@@ -1208,6 +1208,7 @@ dependencies = [
 name = "fallow-hunger"
 version = "0.0.1"
 dependencies = [
+ "fallow-nearby",
  "libm",
  "orewyn-sdk",
  "serde_json",
