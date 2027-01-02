@@ -18,10 +18,14 @@ mod clone;
 mod data;
 #[path = "plugin/enchant.rs"]
 mod enchant;
+#[path = "plugin/execute.rs"]
+mod execute;
 #[path = "plugin/experience.rs"]
 mod experience;
 #[path = "plugin/forceload.rs"]
 mod forceload;
+#[path = "plugin/function.rs"]
+mod function;
 #[path = "plugin/game_test.rs"]
 mod game_test;
 #[path = "plugin/harm.rs"]
@@ -42,6 +46,8 @@ mod place;
 mod players;
 #[path = "plugin/random.rs"]
 mod random;
+#[path = "plugin/return_value.rs"]
+mod return_value;
 #[path = "plugin/ride.rs"]
 mod ride;
 #[path = "plugin/rotate.rs"]
@@ -197,8 +203,10 @@ pub(crate) use bossbar::BossBarCommand;
 pub(crate) use clone::CloneCommand;
 pub(crate) use data::DataCommand;
 pub(crate) use enchant::EnchantCommand;
+pub(crate) use execute::ExecuteCommand;
 pub(crate) use experience::ExperienceCommand;
 pub(crate) use forceload::ForceLoadCommand;
+pub(crate) use function::FunctionCommand;
 pub(crate) use game_test::TestCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use item::ItemCommand;
@@ -210,6 +218,7 @@ pub(crate) use players::{
     ClearCommand, DefaultGameModeCommand, EffectCommand, GameModeCommand, GiveCommand,
 };
 pub(crate) use random::RandomCommand;
+pub(crate) use return_value::ReturnCommand;
 pub(crate) use ride::RideCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use scoreboard::ScoreboardCommand;
