@@ -77,6 +77,12 @@ impl Offer {
         number(&self.0, "uses", 0)
     }
 
+    /// What one trade of it gives. `None` for a count that no stack has.
+    #[must_use]
+    pub fn sold(&self) -> Option<Item> {
+        item(&self.0, "sell")
+    }
+
     /// The offer on a trade screen.
     #[must_use]
     pub fn on_screen(&self) -> Option<Trade> {
