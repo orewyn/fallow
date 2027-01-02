@@ -42,6 +42,11 @@ mod sides;
 mod storm;
 use sides::Sides;
 
+/// What piglins, brutes and hoglins need of the instance.
+#[path = "plugin/piglins.rs"]
+mod piglins;
+use piglins::Piglins;
+
 /// Hearing the bell that a player rings.
 #[path = "plugin/bell.rs"]
 mod bell;
@@ -113,6 +118,7 @@ pub(crate) struct Mobs {
     axolotls: Axolotls,
     village: Village,
     golems: Golems,
+    piglins: Piglins,
 }
 
 /// The switch of the villager's mind and trade.

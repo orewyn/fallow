@@ -1,14 +1,14 @@
 //! The list of the types that the part runs.
 
 use super::{
-    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, CREEPER, DONKEY, FOX, GOAT, HORSE, HUSK,
-    IRON_GOLEM, Kind, MOOSHROOM, MULE, OCELOT, PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, SNOW_GOLEM,
-    WOLF, ZOMBIE,
+    ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, CREEPER, DONKEY, FOX, GOAT, HOGLIN, HORSE, HUSK,
+    IRON_GOLEM, Kind, MOOSHROOM, MULE, OCELOT, PIG, PIGLIN, PIGLIN_BRUTE, POLAR_BEAR, RABBIT,
+    SHEEP, SNIFFER, SNOW_GOLEM, WOLF, ZOMBIE,
 };
 
 /// Every type that the part runs, without `minecraft:`. Each has the plugin ID
 /// `fallow:mobs/<name>`.
-pub const KINDS: [(&str, Kind); 35] = [
+pub const KINDS: [(&str, Kind); 38] = [
     ("armadillo", Kind::Walks(ARMADILLO)),
     ("axolotl", Kind::Amphibious(AXOLOTL)),
     ("bat", Kind::Flits),
@@ -23,6 +23,7 @@ pub const KINDS: [(&str, Kind); 35] = [
     ("donkey", Kind::Rides(DONKEY)),
     ("glow_squid", Kind::Squid),
     ("goat", Kind::Walks(GOAT)),
+    ("hoglin", Kind::Walks(HOGLIN)),
     ("horse", Kind::Rides(HORSE)),
     ("husk", Kind::Walks(HUSK)),
     ("iron_golem", Kind::Watches(&IRON_GOLEM)),
@@ -31,6 +32,8 @@ pub const KINDS: [(&str, Kind); 35] = [
     ("mule", Kind::Rides(MULE)),
     ("ocelot", Kind::Walks(OCELOT)),
     ("pig", Kind::Walks(PIG)),
+    ("piglin", Kind::Walks(PIGLIN)),
+    ("piglin_brute", Kind::Walks(PIGLIN_BRUTE)),
     ("polar_bear", Kind::Walks(POLAR_BEAR)),
     ("pufferfish", Kind::Puffs),
     ("rabbit", Kind::Walks(RABBIT)),

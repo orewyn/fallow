@@ -14,6 +14,7 @@ mod iron_golems;
 mod monsters;
 mod mounts;
 mod phantoms;
+mod piglins;
 mod projectiles;
 mod rules;
 mod shearing;

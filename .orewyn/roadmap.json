@@ -54,7 +54,8 @@
         { "title": "Pillagers, patrols and raids", "status": "open" },
         { "title": "Phantoms over players who have not slept", "status": "built" },
         { "title": "Guardians", "status": "open" },
-        { "title": "Nether mobs", "status": "open" },
+        { "title": "Piglins barter, and hoglins and brutes hunt", "status": "built" },
+        { "title": "Zombified piglins, wither skeletons and other Nether mobs", "status": "open" },
         { "title": "Horses, donkeys and mules", "status": "open" },
         { "title": "Villager jobs and schedules", "status": "open" },
         { "title": "The dragon fight", "status": "open" }

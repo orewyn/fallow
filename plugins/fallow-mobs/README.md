@@ -21,6 +21,23 @@ A zombie or a creeper goes for the nearest player that it sees, from 35 and from
 
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, and lights a creeper on flint and steel. `fallow:mobs/spawners` runs the [monster spawners](#monster-spawners).
 
+## Piglins, brutes and hoglins
+
+A piglin goes for the players it sees within 16 blocks, but for those who wear a piece of gold armour. A player who opens a chest or mines a block that piglins guard, such as gold, angers the piglins and brutes within 16 blocks, gold armour or not. A piglin brute goes for every player.
+
+A piglin walks to a gold ingot on the ground, or takes one from a player who uses it on the piglin. It holds the ingot for 6 seconds and then throws what vanilla's `minecraft:gameplay/piglin_bartering` loot table gives, so a data pack changes the barter. A hit stops it, and it drops the ingot.
+
+Piglins hunt hoglins, and hoglins go for players. A piglin runs from soul fire, soul torches and the other blocks of `#minecraft:piglin_repellents`, and a hoglin from those of `#minecraft:hoglin_repellents`. Outside the Nether a piglin or brute turns into a zombified piglin after 15 seconds, and a hoglin into a zoglin.
+
+Not as in vanilla:
+
+- A piglin or brute is born with no weapon or armour, and an admiring piglin shows no pose.
+- A piglin takes only gold ingots. It keeps no gold nuggets or golden gear that it finds.
+- Baby piglins do not play or ride hoglins, and hoglins do not breed or fling what they hit.
+- A dead hoglin starts no dance, and piglins do not run from zombified piglins or the Wither.
+- `IsImmuneToZombification` is not read.
+- Zombified piglins and zoglins stand still.
+
 ## Skeleton traps
 
 In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredth of the local difficulty, and with none on a lightning rod or while the game rule `spawn_mobs` is off. A player who comes within 10 blocks springs it: a harmless bolt, and four skeletons on four horses. A trap that nobody meets is gone after 18,000 ticks. This happens in the worlds that name `fallow:mobs`.
@@ -179,7 +196,7 @@ Each mob has a plugin ID of its own. The change applies at the next start. A mob
 "fallow:mobs/wolf" = false
 ```
 
-The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `husk`, `iron_golem`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `snow_golem`, `squid`, `tropical_fish`, `villager`, `wolf` and `zombie`.
+The mobs are `armadillo`, `axolotl`, `bat`, `bee`, `cat`, `chicken`, `cod`, `copper_golem`, `cow`, `creeper`, `donkey`, `fox`, `glow_squid`, `goat`, `horse`, `hoglin`, `husk`, `iron_golem`, `magma_cube`, `mooshroom`, `mule`, `ocelot`, `pig`, `piglin`, `piglin_brute`, `polar_bear`, `pufferfish`, `rabbit`, `salmon`, `sheep`, `slime`, `sniffer`, `snow_golem`, `squid`, `tropical_fish`, `villager`, `wolf` and `zombie`.
 
 ## Use the behaviours in your plugin
 
@@ -222,6 +239,8 @@ const RUNNER: Kind = Kind::Walks(Animal {
         baby_speed: 1.5,
         swells: None,
         gives: None,
+        shuns: None,
+        collects: &[],
     }),
     ..ZOMBIE
 });
@@ -276,7 +295,7 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A repair heals 24 points, not 25.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
-- Of the monsters, only zombies, husks, creepers, slimes and magma cubes have minds. The others appear and stand still, and villagers stand still.
+- Of the monsters, only zombies, husks, creepers, slimes, magma cubes, piglins, piglin brutes and hoglins have minds. The others appear and stand still, and villagers stand still.
 - A zombie does not turn into a drowned under water, nor a husk into a zombie. There are no drowned or zombie villagers yet. They wait for orewyn ([orewyn#2749](https://github.com/orewyn/orewyn/issues/2749), [orewyn#2750](https://github.com/orewyn/orewyn/issues/2750), [orewyn#2751](https://github.com/orewyn/orewyn/issues/2751), [#286](https://github.com/orewyn/fallow/issues/286)).
 - A zombie goes for no villager, golem or turtle ([#243](https://github.com/orewyn/fallow/issues/243)). Monsters are born with no armour or weapon of their own, and the difficulty changes nothing of them ([#250](https://github.com/orewyn/fallow/issues/250)).
 - A creeper does not leap.

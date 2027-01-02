@@ -59,6 +59,20 @@ impl Mobs {
         storm::came(ctx, &mut self.traps, bolt.event);
     }
 
+    /// Piglins take it amiss when a player opens what holds gold.
+    #[orewyn::react("orewyn:player/container-open")]
+    fn opened(&mut self, ctx: &mut Ctx, open: &Reaction<PlayerContainerOpen>) {
+        self.piglins
+            .opened(ctx, open.event.player, open.event.block);
+    }
+
+    /// Or mines it.
+    #[orewyn::react("orewyn:player/mined")]
+    fn mined(&mut self, ctx: &mut Ctx, mined: &Reaction<PlayerMined>) {
+        self.piglins
+            .mined(ctx, mined.event.player, &mined.event.block);
+    }
+
     #[orewyn::react("orewyn:player/attack")]
     fn swung(&mut self, ctx: &mut Ctx, swing: &Reaction<PlayerAttack>) {
         self.sides.attacked(ctx, swing.event);
