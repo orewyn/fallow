@@ -95,7 +95,10 @@ impl Mobs {
         bites_with_effects(&batch, &mut chosen, |feet| difficulty_at(ctx, world, feet));
         Golems::after(ctx, &batch, orders, &mut chosen);
         match found_world(ctx, world) {
-            Ok(at) => self.handwork.clicked(ctx, at, &batch, &mut chosen),
+            Ok(at) => {
+                self.witches.after(ctx, at, &batch, &mut chosen);
+                self.handwork.clicked(ctx, at, &batch, &mut chosen);
+            }
             Err(e) => ctx.warn(format!("could not answer the clicks: {e}")),
         }
         self.hives.arrive(&batch, &chosen);

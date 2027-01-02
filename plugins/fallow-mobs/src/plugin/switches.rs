@@ -39,6 +39,7 @@ switches!(
     SnowGolem = "fallow:mobs/snow_golem",
     Squid = "fallow:mobs/squid",
     TropicalFish = "fallow:mobs/tropical_fish",
+    Witch = "fallow:mobs/witch",
     Wolf = "fallow:mobs/wolf",
     Axolotl = "fallow:mobs/axolotl",
     CopperGolem = "fallow:mobs/copper_golem",

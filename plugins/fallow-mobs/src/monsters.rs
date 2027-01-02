@@ -109,6 +109,32 @@ pub const CREEPER: Animal = Animal {
     ..WILD
 };
 
+/// A witch. It goes for players. What it throws and drinks is in [`witches`](crate::witches).
+pub const WITCH: Animal = Animal {
+    health: Some(crate::witches::WITCH_HEALTH),
+    speed: 0.25,
+    // It goes after whom it is angry at, and never bites them.
+    fights: Some(Fights {
+        damage: 0.0,
+        chase: 1.0,
+        tamed_health: crate::witches::WITCH_HEALTH,
+    }),
+    hostile: Some(&Hostile {
+        monster: Monster {
+            follow_range: 16.0,
+            armor: 0.0,
+            experience: [5, 5],
+            undead: false,
+            burns: false,
+            alerts: false,
+        },
+        baby_speed: 1.0,
+        swells: None,
+        gives: None,
+    }),
+    ..WILD
+};
+
 /// A slime or magma cube. Its health, damage and armour grow with its size, which the instance
 /// gives.
 pub(crate) const CUBE: Monster = Monster {

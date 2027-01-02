@@ -22,4 +22,5 @@ mod strays;
 mod trading;
 mod traps;
 mod villagers;
+mod witches;
 mod wolves;

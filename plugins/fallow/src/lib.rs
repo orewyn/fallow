@@ -158,6 +158,7 @@ orewyn::export!(
     mobs::Squid,
     mobs::TropicalFish,
     mobs::Villager,
+    mobs::Witch,
     mobs::Wolf,
     mobs::Zombie,
     operator_tools::OperatorTools,
