@@ -1,0 +1,15 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-sculk --accept-eula",
+"area": [[-4,-1,-2],[2,2,2]],
+"steps": [
+ [],
+ [[0,0,0,"minecraft:sculk_sensor[power=12,sculk_sensor_phase=active,waterlogged=false]"]],
+ [[0,0,0,"minecraft:sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"]]
+],
+"player": [
+ {"level":0,"drops":[]},
+ {"level":0,"screen":[],"data":[],"drops":[]},
+ {"level":0,"screen":[],"data":[],"drops":[]}
+]
+}

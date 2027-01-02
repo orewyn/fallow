@@ -1,0 +1,26 @@
+# The plugin of the part `fallow-sculk`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:sculk"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:display/write",
+    "host:log/write",
+    "host:registry/read",
+    "host:vibrations/read",
+    "host:worlds/read",
+]
+
+# The listener of a sensor goes with its chunk and with its world.
+[plugin.events."orewyn:world/chunk-unloaded"]
+
+[plugin.events."orewyn:world/reset"]
+
+# Sculk sensors. Their tick finds the ones that a world already holds.
+[plugin.blocks]
+"minecraft:sculk_sensor" = ["block-entity-tick", "scheduled-tick", "removing", "step-on"]

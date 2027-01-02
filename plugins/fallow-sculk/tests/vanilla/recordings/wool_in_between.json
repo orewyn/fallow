@@ -1,0 +1,13 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-sculk --accept-eula",
+"area": [[-2,-1,-2],[5,3,2]],
+"steps": [
+ [],
+ [[3,0,0,"minecraft:air"]]
+],
+"player": [
+ {"level":0,"drops":[]},
+ {"level":0,"drops":[["minecraft:torch",1]]}
+]
+}

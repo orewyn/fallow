@@ -925,6 +925,7 @@ dependencies = [
  "fallow-portals",
  "fallow-recipe-book",
  "fallow-redstone",
+ "fallow-sculk",
  "fallow-statistics",
  "fallow-totem",
  "fallow-trials",
@@ -1305,6 +1306,14 @@ dependencies = [
  "libm",
  "orewyn-sdk",
  "serde_json",
+]
+
+[[package]]
+name = "fallow-sculk"
+version = "0.0.1"
+dependencies = [
+ "fallow-recorded",
+ "orewyn-sdk",
 ]
 
 [[package]]

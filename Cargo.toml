@@ -38,6 +38,7 @@ fallow-random = { path = "crates/fallow-random" }
 fallow-recorded = { path = "crates/fallow-recorded" }
 fallow-recipe-book = { path = "plugins/fallow-recipe-book", features = ["library"] }
 fallow-redstone = { path = "plugins/fallow-redstone", features = ["library"] }
+fallow-sculk = { path = "plugins/fallow-sculk", features = ["library"] }
 fallow-statistics = { path = "plugins/fallow-statistics", features = ["library"] }
 fallow-tags = { path = "crates/fallow-tags" }
 fallow-totem = { path = "plugins/fallow-totem", features = ["library"] }

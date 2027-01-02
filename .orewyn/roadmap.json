@@ -260,7 +260,10 @@
       "summary": "The deep dark and the brush.",
       "items": [
         { "title": "Spreading sculk", "status": "open" },
-        { "title": "Sensors and shriekers", "status": "open" },
+        { "title": "Sculk sensors", "status": "built" },
+        { "title": "Sculk sensors in redstone circuits", "status": "open" },
+        { "title": "Calibrated sculk sensors", "status": "open" },
+        { "title": "Sculk shriekers", "status": "open" },
         { "title": "The warden", "status": "open" },
         { "title": "Brushing suspicious sand and gravel", "status": "open" }
       ]
