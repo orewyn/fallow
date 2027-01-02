@@ -55,6 +55,7 @@ mod tempt;
 #[cfg(test)]
 mod tests;
 mod town;
+mod volley;
 mod way;
 mod wild;
 
@@ -80,6 +81,7 @@ pub use squid::SquidMind;
 pub(crate) use steed::mind as steed_mind;
 pub use steed::{Steed, settle_mounts};
 pub use town::{Bed, DoorMove, Townsfolk};
+pub use volley::Volley;
 pub use wild::Wild;
 
 use body::{Body, SEEN};

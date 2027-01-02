@@ -6,6 +6,7 @@
 
 use orewyn::mobs::goals::{Flag, Flags, Goal};
 
+use super::volley::BITES_WITHIN_SQ;
 use super::{Body, Wanted};
 
 /// The ticks between two bites.
@@ -23,6 +24,8 @@ const EYES: f64 = 1.62;
 
 pub(super) struct Attack {
     pub(super) speed: f32,
+    /// It shoots, so it stands still while it sees its target beyond its bite.
+    pub(super) shoots: bool,
 }
 
 impl Goal<Body> for Attack {
@@ -57,7 +60,12 @@ impl Goal<Body> for Attack {
             return;
         };
         body.look = Some([at.x, at.y + EYES, at.z].into());
-        body.wanted = Some(Wanted::Follow(at, self.speed));
+        let holds = self.shoots && body.sees_target && body.distance_sq(at) >= BITES_WITHIN_SQ;
+        body.wanted = Some(if holds {
+            Wanted::Stay
+        } else {
+            Wanted::Follow(at, self.speed)
+        });
     }
 }
 

@@ -6,7 +6,7 @@
 
 use orewyn::chunks::mobs::{MobProjectile, Monster};
 
-use crate::behaviour::{Animal, Fights, Floater, Gives, Hostile};
+use crate::behaviour::{Animal, Fights, Floater, Gives, Hostile, Volley};
 
 /// A mob with nothing of an animal.
 pub(crate) const WILD: Animal = Animal {
@@ -57,6 +57,7 @@ pub const ZOMBIE: Animal = Animal {
         baby_speed: 1.5,
         swells: None,
         gives: None,
+        volley: None,
     }),
     ..WILD
 };
@@ -78,6 +79,7 @@ pub const HUSK: Animal = Animal {
             effect: "minecraft:hunger",
             ticks: 140,
         }),
+        volley: None,
     }),
     ..ZOMBIE
 };
@@ -105,6 +107,41 @@ pub const CREEPER: Animal = Animal {
         baby_speed: 1.0,
         swells: Some(1.2),
         gives: None,
+        volley: None,
+    }),
+    ..WILD
+};
+
+/// A blaze. It hovers over players, shoots three small fireballs at a time and bites whoever
+/// comes within 2 blocks.
+pub const BLAZE: Animal = Animal {
+    health: Some(20.0),
+    speed: 0.23,
+    fights: Some(Fights {
+        damage: 6.0,
+        chase: 1.0,
+        tamed_health: 20.0,
+    }),
+    hostile: Some(&Hostile {
+        monster: Monster {
+            follow_range: 48.0,
+            armor: 0.0,
+            experience: [10, 10],
+            undead: false,
+            burns: false,
+            alerts: true,
+        },
+        baby_speed: 1.0,
+        swells: None,
+        gives: None,
+        volley: Some(&Volley {
+            projectile: MobProjectile::SmallFireball,
+            speed: 0.1,
+            shots: 3,
+            charge: 60,
+            gap: 6,
+            rest: 100,
+        }),
     }),
     ..WILD
 };

@@ -41,6 +41,9 @@ mod sides;
 #[path = "plugin/storm.rs"]
 mod storm;
 use sides::Sides;
+/// The mobs that water hurts.
+#[path = "plugin/water.rs"]
+mod water;
 
 /// Hearing the bell that a player rings.
 #[path = "plugin/bell.rs"]

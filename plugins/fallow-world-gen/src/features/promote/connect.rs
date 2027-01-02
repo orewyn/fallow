@@ -9,39 +9,62 @@ mod wall;
 
 use super::{Dir, Region, State, removed};
 use crate::features::registry::flag;
+use crate::features::registry::{Class, Property, Shape};
 
-/// The new state of a block that takes its shape or its hold from its neighbours; `None` for
-/// other blocks.
-pub(super) fn update(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Option<State> {
+/// The new state of a block of a `shape` that joins or hangs on its neighbours; any other
+/// stays as it is.
+pub(super) fn update(
+    region: &Region,
+    state: State,
+    pos: [i32; 3],
+    towards: Dir,
+    shape: Shape,
+) -> State {
+    let rule: Rule = match shape {
+        Shape::Fence | Shape::Bars => pane,
+        Shape::Stairs => stairs::update,
+        Shape::Wall => wall::update,
+        Shape::FenceGate => wall::gate,
+        Shape::Door => door,
+        Shape::WallBanner => banner,
+        Shape::Chest => chest::update,
+        Shape::HungOnSide | Shape::Torch => hung,
+        _ => return state,
+    };
+    rule(region, state, pos, towards)
+}
+
+type Rule = fn(&Region, State, [i32; 3], Dir) -> State;
+
+/// A fence or an iron bar joins what is beside it.
+fn pane(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
+    if !Dir::HORIZONTAL.contains(&towards) {
+        return state;
+    }
     let reg = &region.shared.registry;
-    let fence = reg.is_class(state, "FenceBlock");
-    if fence || reg.is_class(state, "IronBarsBlock") {
-        if !Dir::HORIZONTAL.contains(&towards) {
-            return Some(state);
-        }
-        let joins = if fence {
-            fence_joins(region, state, pos, towards)
-        } else {
-            bars_join(region, pos, towards)
-        };
-        let joins = if joins { "true" } else { "false" };
-        return Some(reg.with(state, towards.name(), joins));
-    }
-    if let Some(next) = reshaped(region, state, pos, towards) {
-        return Some(next);
-    }
+    let joins = if reg.shape(state) == Shape::Fence {
+        fence_joins(region, state, pos, towards)
+    } else {
+        bars_join(region, pos, towards)
+    };
+    let joins = if joins { "true" } else { "false" };
+    reg.with(state, towards.property(), joins)
+}
+
+/// A torch or a ladder drops when the block that holds it is gone.
+fn hung(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
+    let reg = &region.shared.registry;
     // Where the block that holds it is, and the face of that block it hangs on.
-    let (holder, face) =
-        if reg.is_class(state, "WallTorchBlock") || reg.is_class(state, "LadderBlock") {
-            let facing = Dir::parse(reg.get(state, "facing")?)?;
-            (facing.opposite(), facing)
-        } else if reg.is_class(state, "TorchBlock") {
-            (Dir::Down, Dir::Up)
-        } else {
-            return None;
+    let (holder, face) = if reg.shape(state) == Shape::Torch {
+        (Dir::Down, Dir::Up)
+    } else {
+        let Some(facing) = reg.get(state, Property::Facing).and_then(Dir::parse) else {
+            return state;
         };
+        (facing.opposite(), facing)
+    };
     if towards != holder {
-        return Some(state);
+        return state;
     }
     let at = holder.from(pos);
     let held = if holder == Dir::Down {
@@ -49,30 +72,12 @@ pub(super) fn update(region: &Region, state: State, pos: [i32; 3], towards: Dir)
     } else {
         region.is_sturdy(at, face)
     };
-    Some(if held { state } else { removed(region, state) })
+    if held { state } else { removed(region, state) }
 }
-
-/// The new state of a stair, a wall, a fence gate, a door, a wall banner or a chest; `None`
-/// for other blocks.
-fn reshaped(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Option<State> {
-    let reg = &region.shared.registry;
-    let rules: [(&str, Rule); 6] = [
-        ("StairBlock", stairs::update),
-        ("WallBlock", wall::update),
-        ("FenceGateBlock", wall::gate),
-        ("DoorBlock", door),
-        ("WallBannerBlock", banner),
-        ("ChestBlock", chest::update),
-    ];
-    let (_, rule) = rules.into_iter().find(|(c, _)| reg.is_class(state, c))?;
-    Some(rule(region, state, pos, towards))
-}
-
-type Rule = fn(&Region, State, [i32; 3], Dir) -> State;
 
 /// A wall banner drops when the block it hangs on is gone.
 fn banner(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
-    let facing = region.shared.registry.get(state, "facing");
+    let facing = region.shared.registry.get(state, Property::Facing);
     let Some(holder) = facing.and_then(Dir::parse).map(Dir::opposite) else {
         return state;
     };
@@ -87,7 +92,7 @@ fn banner(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
 /// A door half takes the rest of its state from the other half.
 fn door(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
     let reg = &region.shared.registry;
-    let Some(half) = reg.get(state, "half") else {
+    let Some(half) = reg.get(state, Property::Half) else {
         return state;
     };
     let other_side = if half == "lower" { Dir::Up } else { Dir::Down };
@@ -96,8 +101,8 @@ fn door(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
     }
     let at = towards.from(pos);
     let other = region.get(at[0], at[1], at[2]);
-    if reg.is_class(other, "DoorBlock") && reg.get(other, "half") != Some(half) {
-        reg.with(other, "half", half)
+    if reg.is_class(other, Class::Door) && reg.get(other, Property::Half) != Some(half) {
+        reg.with(other, Property::Half, half)
     } else {
         removed(region, state)
     }
@@ -106,7 +111,7 @@ fn door(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> State {
 /// Whether a sturdy face of `name` still joins nothing.
 fn never_joins(region: &Region, state: State) -> bool {
     let reg = &region.shared.registry;
-    reg.is_class(state, "LeavesBlock")
+    reg.is_class(state, Class::Leaves)
         || matches!(
             reg.name(state),
             "minecraft:barrier"
@@ -138,9 +143,9 @@ fn fence_joins(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> bo
 /// beside it join it.
 fn gate_across(region: &Region, other: State, towards: Dir) -> bool {
     let reg = &region.shared.registry;
-    reg.is_class(other, "FenceGateBlock")
+    reg.is_class(other, Class::FenceGate)
         && reg
-            .get(other, "facing")
+            .get(other, Property::Facing)
             .and_then(Dir::parse)
             .is_some_and(|facing| facing.axis() != towards.axis())
 }
@@ -152,6 +157,6 @@ fn bars_join(region: &Region, pos: [i32; 3], towards: Dir) -> bool {
     let other = region.get(at[0], at[1], at[2]);
     let solid = region.is_sturdy(at, towards.opposite()) && !never_joins(region, other);
     solid
-        || reg.is_class(other, "IronBarsBlock")
+        || reg.is_class(other, Class::IronBars)
         || region.shared.blocks.contains("walls", reg.name(other))
 }

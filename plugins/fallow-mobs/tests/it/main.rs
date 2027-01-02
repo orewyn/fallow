@@ -2,6 +2,7 @@
 
 mod axolotls;
 mod bat;
+mod blazes;
 mod cats;
 mod construct;
 mod fish;
