@@ -19,6 +19,14 @@ pub(crate) fn claimed(name: &str) -> bool {
             | "rail"
             | "powered_rail"
             | "activator_rail"
+            | "tripwire"
+            | "tripwire_hook"
+            | "target"
+            | "daylight_detector"
+            | "lectern"
+            | "big_dripleaf"
+            | "redstone_ore"
+            | "deepslate_redstone_ore"
     );
     let ends = [
         "_button",
@@ -27,6 +35,8 @@ pub(crate) fn claimed(name: &str) -> bool {
         "_trapdoor",
         "_fence_gate",
         "copper_bulb",
+        "lightning_rod",
+        "_shelf",
     ];
     exact || ends.iter().any(|end| n.ends_with(end))
 }
