@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, doors, trapdoors, fence gates and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
+The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, doors, trapdoors, fence gates, detector rails and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
 
 ## Run the plugin
 
@@ -26,7 +26,7 @@ The plugin does not claim these yet:
 - note blocks and bells: no sound that every player near a block hears;
 - TNT: no priming;
 - hoppers, droppers, dispensers and crafters: no items in containers;
-- detector rails and minecarts: a cart raises no touch of a rail, and the plugin moves none;
+- minecarts: Orewyn moves them, also over the plugin's rails ([Orewyn#4072](https://github.com/orewyn/orewyn/issues/4072));
 - tripwire, targets, lightning rods, daylight detectors, lecterns, shelves, jukeboxes, big dripleaf and redstone ore.
 
 Opening a door, trapdoor or gate by hand stays with Orewyn too.

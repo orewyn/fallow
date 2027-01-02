@@ -25,7 +25,6 @@ use std::thread;
 /// A case that passes must leave the list.
 const UNCLAIMED: &[(&str, &str)] = &[
     ("bell_powered", "bells"),
-    ("detector_rail", "detector rails and carts"),
     ("lamp_trapdoor_gate_tnt", "TNT"),
     ("lectern_pages", "lecterns"),
     ("note_block_instruments", "note blocks"),

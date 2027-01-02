@@ -110,7 +110,8 @@
         { "title": "Blocks set by command keep the state they were given", "status": "built" },
         { "title": "Pistons", "status": "open" },
         { "title": "Hoppers, droppers, dispensers and crafters", "status": "open" },
-        { "title": "Minecarts and detector rails", "status": "open" },
+        { "title": "Detector rails", "status": "built" },
+        { "title": "Minecarts", "status": "open" },
         { "title": "Note blocks and bells", "status": "open" },
         { "title": "TNT", "status": "open" },
         { "title": "Tripwire, targets and daylight detectors", "status": "open" }

@@ -60,6 +60,7 @@ hard-deadline-ms = 1000
 "minecraft:dark_oak_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:dark_oak_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
 "minecraft:dark_oak_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:detector_rail" = ["scheduled-tick", "neighbour-change", "placing", "removing", "entity-contact"]
 "minecraft:exposed_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:exposed_copper_door" = ["neighbour-change", "placing"]
 "minecraft:exposed_copper_trapdoor" = ["neighbour-change", "placing"]

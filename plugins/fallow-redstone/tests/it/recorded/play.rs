@@ -19,7 +19,7 @@ fn unplayable(case: &Case) -> Option<String> {
     if case.list("blocks").iter().any(|b| b.get("pages").is_some()) {
         return Some("a book on a lectern cannot be put there".to_owned());
     }
-    let known = ["set", "place", "break", "use", "enter", "leave"];
+    let known = ["set", "place", "break", "use", "enter", "cart", "leave"];
     let mut actions = case.list("actions").iter();
     let strange = actions.find(|a| !known.contains(&a["do"].as_str().unwrap()))?;
     Some(format!("the action {} cannot be played", strange["do"]))
@@ -34,8 +34,8 @@ fn looked_at(case: &Case) -> BTreeSet<Pos> {
             let at = case.at(at);
             match kind.as_str() {
                 "state" | "moving" => vec![at],
-                // The dust in front of a comparator, which faces west in each such case.
-                "output" => vec![toward(at, "east", 1)],
+                // A comparator, and the dust in front of one that faces west.
+                "output" => vec![at, toward(at, "east", 1)],
                 _ => queries::around(at),
             }
         })
@@ -96,16 +96,18 @@ fn act(case: &Case, scenario: Scenario, start: u64, action: &Value) -> Scenario 
         "set" | "place" => scenario.console(step, &setblock(case, at, state())),
         // As the recorder breaks it, which names the block that was there to its neighbours.
         "break" => scenario.console(step, &setblock(case, at, "minecraft:air destroy")),
-        "use" => scenario.at(step, PLAYER, Action::Use(x, y, z, Face::Up)),
+        // No command summons a minecart, so the player puts a cart on the rail.
+        "use" | "cart" => scenario.at(step, PLAYER, Action::Use(x, y, z, Face::Up)),
         "enter" => (0..action["count"].as_u64().unwrap_or(1)).fold(scenario, |s, _| {
             s.console(
                 step,
                 &format!("summon minecraft:armor_stand {x}.5 {y} {z}.5"),
             )
         }),
+        // Whatever entered: an armour stand or a cart.
         "leave" => scenario.console(
             step,
-            &format!("kill @e[type=minecraft:armor_stand,x={x},y={y},z={z},distance=..1.5]"),
+            &format!("kill @e[type=!minecraft:player,x={x},y={y},z={z},distance=..1.5]"),
         ),
         other => panic!("unplayable action {other}"),
     }
@@ -137,9 +139,14 @@ fn scenario(case: &Case) -> (Scenario, u64) {
         .console(ENTER, "gamerule random_tick_speed 0")
         .console(ENTER, &stand(case));
     // `kill` is no command of Orewyn. The plugin that has it replaces `setblock` too, which
-    // the other cases are laid with, so only a case that needs it loads it.
+    // lays the cases and under which a comparator does not stay, so that part of it is off.
     if case.list("actions").iter().any(|a| a["do"] == "leave") {
-        scenario = scenario.sibling("fallow-commands");
+        scenario = scenario
+            .sibling("fallow-commands")
+            .without("fallow:commands/setblock");
+    }
+    if case.list("actions").iter().any(|a| a["do"] == "cart") {
+        scenario = scenario.console(ENTER, &format!("give {PLAYER} minecraft:minecart"));
     }
     let (mut scenario, start) = lay(case, scenario);
     scenario = case
