@@ -3,6 +3,8 @@
 use crate::math::java;
 use crate::random::RandomSource;
 
+use crate::features::registry::Property;
+
 /// A direction, in the order of vanilla: down, up, north, south, west, east.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dir {
@@ -21,6 +23,19 @@ pub enum Dir {
 }
 
 impl Dir {
+    /// The property of a block that holds its face in this direction.
+    #[must_use]
+    pub fn property(self) -> Property {
+        match self {
+            Dir::Down => Property::Down,
+            Dir::Up => Property::Up,
+            Dir::North => Property::North,
+            Dir::South => Property::South,
+            Dir::West => Property::West,
+            Dir::East => Property::East,
+        }
+    }
+
     /// All directions, in vanilla's order.
     pub const ALL: [Dir; 6] = [
         Dir::Down,
