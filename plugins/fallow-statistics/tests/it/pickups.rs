@@ -9,7 +9,6 @@ fn pick_up_and_sleep() -> Scenario {
         .arena()
         // Orewyn puts no player to bed: `fallow:daylight` does.
         .sibling("fallow-daylight")
-        .setting("fallow:daylight", "sleep", "true")
         .player("alice")
         .console(11, "give alice minecraft:iron_pickaxe")
         .console(11, "setblock 2 64 0 minecraft:stone")
