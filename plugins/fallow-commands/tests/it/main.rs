@@ -27,5 +27,6 @@ mod spawn;
 mod spread;
 mod swing;
 mod team;
+mod teleport;
 mod tick;
 mod world;

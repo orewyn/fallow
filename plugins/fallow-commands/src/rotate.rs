@@ -5,10 +5,7 @@ use orewyn::prelude::*;
 
 use crate::teleport::called;
 
-/// How high above its feet a player looks from, standing.
-const EYES: f64 = 1.62;
-
-/// Where `/rotate` turns its target.
+/// Where `/rotate`, and `/teleport` after a move, turn their targets.
 #[derive(Debug, Clone, Copy)]
 pub enum Turn<'a> {
     /// To a yaw and pitch.
@@ -16,8 +13,6 @@ pub enum Turn<'a> {
     /// Towards a point.
     Facing(Vec3),
     /// Towards an entity: its eyes when `eyes`, else its feet.
-    // ponytail: only a standing player has eyes here; read the eye height once the SDK has it
-    // (Orewyn#2102).
     FacingEntity(&'a Entity, bool),
 }
 
@@ -37,24 +32,31 @@ fn towards(from: Vec3, to: Vec3) -> Rotation {
     Rotation::new(yaw as f32, pitch as f32)
 }
 
+impl Turn<'_> {
+    /// The rotation for something whose feet are at `from`.
+    pub(crate) fn from(self, ctx: &Ctx, from: Vec3) -> Result<Rotation, Error> {
+        Ok(match self {
+            Turn::To(look) => look,
+            Turn::Facing(point) => towards(from, point),
+            Turn::FacingEntity(entity, eyes) => {
+                let up = if eyes {
+                    ctx.eye_height_any(entity.uuid)?.unwrap_or(0.0)
+                } else {
+                    0.0
+                };
+                towards(from, entity.position + Vec3::new(0.0, f64::from(up), 0.0))
+            }
+        })
+    }
+}
+
 /// `/rotate`: turns `target` where it is.
 ///
 /// # Errors
 ///
 /// When a handle is gone.
 pub fn rotate(ctx: &mut Ctx, target: &Entity, turn: Turn<'_>) -> Result<Text, Error> {
-    let look = match turn {
-        Turn::To(look) => look,
-        Turn::Facing(point) => towards(target.position, point),
-        Turn::FacingEntity(entity, eyes) => {
-            let up = if eyes && entity.player.is_some() {
-                EYES
-            } else {
-                0.0
-            };
-            towards(target.position, entity.position + Vec3::new(0.0, up, 0.0))
-        }
-    };
+    let look = turn.from(ctx, target.position)?;
     match target.player {
         Some(player) => ctx.teleport(player, target.position, look)?,
         None => ctx.turn_any(target.uuid, look)?,

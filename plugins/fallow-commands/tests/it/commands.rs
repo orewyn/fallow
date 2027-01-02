@@ -197,11 +197,15 @@ fn the_commands_of_the_package_replace_those_of_orewyn() {
         .at(
             20,
             "alice",
-            Action::Command("tp @e[type=pig] 1 100 1".into()),
+            Action::Command("tp @e[type=pig] 1 40000000 1".into()),
         )
         .steps(30)
         .assert(|view| {
             let said = said(view, "alice");
-            assert!(said.contains("Only players can be moved"), "{said}");
+            // Orewyn's own command takes this position.
+            assert!(
+                said.contains("Invalid position for teleportation"),
+                "{said}"
+            );
         });
 }
