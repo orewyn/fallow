@@ -46,6 +46,7 @@
         { "title": "Slimes and magma cubes", "status": "built" },
         { "title": "Villagers trade", "status": "built" },
         { "title": "Skeleton traps", "status": "built" },
+        { "title": "Snow, iron and copper golems built of blocks", "status": "built" },
         { "title": "Skeletons, spiders and witches", "status": "open" },
         { "title": "Pillagers, patrols and raids", "status": "open" },
         { "title": "Phantoms and guardians", "status": "open" },
@@ -209,7 +210,7 @@
         { "title": "/tag, /summon and /locate", "status": "built" },
         { "title": "/forceload, /spectate and /waypoint", "status": "built" },
         { "title": "/execute", "status": "open" },
-        { "title": "/title, /recipe, /dialog and /test", "status": "open" },
+        { "title": "/title, /recipe, /dialog and /test", "status": "built" },
         { "title": "Functions and command blocks", "status": "open" },
         { "title": "A permission for each command, listed by name", "status": "built" }
       ]
@@ -231,9 +232,10 @@
       "items": [
         { "title": "Flower pots and the dragon egg", "status": "built" },
         { "title": "Cakes and carved pumpkins", "status": "built" },
-        { "title": "Composters", "status": "open" },
+        { "title": "Composters", "status": "built" },
         { "title": "Cauldrons", "status": "built" },
-        { "title": "Stripping, tilling, paths and dousing with tools", "status": "built" }
+        { "title": "Stripping, tilling, paths and dousing with tools", "status": "built" },
+        { "title": "Mud from water bottles", "status": "built" }
       ]
     },
     {

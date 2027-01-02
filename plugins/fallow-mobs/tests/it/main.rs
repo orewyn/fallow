@@ -3,6 +3,7 @@
 mod axolotls;
 mod bat;
 mod cats;
+mod construct;
 mod fish;
 mod foxes;
 mod golems;

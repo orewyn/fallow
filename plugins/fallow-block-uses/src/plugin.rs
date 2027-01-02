@@ -1,6 +1,6 @@
 //! The plugin `fallow:block-uses`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{BlockUse, ItemCost, Level};
+use orewyn::blocks::{BlockUse, Dispense, ItemCost, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -27,6 +27,53 @@ impl BlockUses {
                 ctx.warn(format!("could not use a block: {e}"));
                 None
             })
+    }
+
+    #[orewyn::composted]
+    #[expect(clippy::unused_self, reason = "a handler is a method")]
+    fn composted(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        item: &str,
+    ) -> bool {
+        fallow_block_uses::feed_composter(ctx, level, at, item).unwrap_or_else(|e| {
+            ctx.warn(format!("could not feed a composter: {e}"));
+            false
+        })
+    }
+
+    #[orewyn::placed]
+    #[expect(clippy::unused_self, reason = "a handler is a method")]
+    fn placed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _old: BlockState) {
+        if let Err(e) = fallow_block_uses::composter_placed(ctx, level, at) {
+            ctx.warn(format!("could not fill a composter: {e}"));
+        }
+    }
+
+    #[orewyn::scheduled_tick]
+    #[expect(clippy::unused_self, reason = "a handler is a method")]
+    fn ripen(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        if let Err(e) = fallow_block_uses::ripen_composter(ctx, level, at) {
+            ctx.warn(format!("could not ripen a composter: {e}"));
+        }
+    }
+
+    #[orewyn::dispensed]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn dispense(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _facing: u8,
+        item: &str,
+    ) -> Option<Dispense> {
+        fallow_block_uses::dispense_mud(ctx, level, at, item).unwrap_or_else(|e| {
+            ctx.warn(format!("could not make mud for a dispenser: {e}"));
+            None
+        })
     }
 
     #[orewyn::on("orewyn:player/dig")]
