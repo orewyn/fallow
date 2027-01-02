@@ -2,8 +2,9 @@
 //! plugin, so the mind looks for one: the nearest player that it sees within its range, or who
 //! hit it. It forgets one that it has not seen for 3 seconds.
 //!
-//! `ponytail:` players only. A zombie goes for no villager, golem or turtle. Upgrade path:
-//! the mobs of `near` as targets (Fallow#243).
+//! `ponytail:` it looks for players only, and goes for a mob only when it is told that the mob
+//! hit it. A zombie goes for no villager, golem or turtle. Upgrade path: the mobs of `near` as
+//! targets on sight (Fallow#243).
 
 use orewyn::chunks::Vec3;
 use orewyn::chunks::mobs::{MobSenses, MobTarget};
@@ -32,8 +33,9 @@ impl Hunt {
             self.at = Some((by, MEMORY));
         }
         self.at = self.at.and_then(|(id, left)| {
-            let player = senses.players.iter().find(|p| p.id == id)?;
-            let left = remembered(senses, player.feet, left)?;
+            let player = senses.players.iter().find(|p| p.id == id).map(|p| p.feet);
+            let mob = || senses.near.iter().find(|m| m.id == id).map(|m| m.feet);
+            let left = remembered(senses, player.or_else(mob)?, left)?;
             may_go_for(senses, id).then_some((id, left))
         });
         if self.at.is_none() {

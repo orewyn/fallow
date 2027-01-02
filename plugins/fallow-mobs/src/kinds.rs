@@ -17,7 +17,7 @@ use crate::behaviour::{
 use crate::foods::Foods;
 use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
 use crate::handwork::{self, GOLEM_CLICKS};
-use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
+use crate::monsters::{CREEPER, CUBE, HOGLIN, HUSK, PIGLIN, PIGLIN_BRUTE, ZOMBIE};
 use crate::rules::{self, BRUSHED, SHEARED};
 
 mod list;
@@ -85,7 +85,7 @@ pub enum Kind {
 }
 
 pub use list::{KINDS, is_off};
-use shapes::{mount_type, swimmer, watcher};
+use shapes::{monster_type, mount_type, swimmer, watcher};
 
 impl Kind {
     /// The kind of the type `name`; `None` for one that the part does not run.
@@ -163,15 +163,8 @@ impl Kind {
                 ..MobType::default()
             };
         };
-        if let Some(hostile) = animal.hostile {
-            return MobType {
-                kind,
-                health: animal.health.map(health),
-                bite: animal.fights.map(|f| f.damage),
-                monster: Some(hostile.monster),
-                swells: hostile.swells.is_some(),
-                ..MobType::default()
-            };
+        if animal.hostile.is_some() {
+            return monster_type(animal, name);
         }
         let mut forages = Vec::new();
         if animal.hive {

@@ -57,6 +57,8 @@ pub const ZOMBIE: Animal = Animal {
         baby_speed: 1.5,
         swells: None,
         gives: None,
+        shuns: None,
+        collects: &[],
     }),
     ..WILD
 };
@@ -78,6 +80,8 @@ pub const HUSK: Animal = Animal {
             effect: "minecraft:hunger",
             ticks: 140,
         }),
+        shuns: None,
+        collects: &[],
     }),
     ..ZOMBIE
 };
@@ -105,6 +109,8 @@ pub const CREEPER: Animal = Animal {
         baby_speed: 1.0,
         swells: Some(1.2),
         gives: None,
+        shuns: None,
+        collects: &[],
     }),
     ..WILD
 };
@@ -119,3 +125,64 @@ pub(crate) const CUBE: Monster = Monster {
     burns: false,
     alerts: false,
 };
+
+/// The item that piglins barter for.
+pub const GOLD_INGOT: &str = "minecraft:gold_ingot";
+
+/// A monster of the Nether of `health`, that walks at `speed` and bites for `damage`.
+const fn nether(health: f32, speed: f32, damage: f32, hostile: &'static Hostile) -> Animal {
+    Animal {
+        health: Some(health),
+        speed,
+        fights: Some(Fights {
+            damage,
+            chase: 1.0,
+            tamed_health: health,
+        }),
+        hostile: Some(hostile),
+        ..WILD
+    }
+}
+
+/// The hostility of one that sees 16 blocks, with `experience` for its death.
+const fn nether_hostile(
+    experience: u32,
+    shuns: Option<&'static str>,
+    collects: &'static [&'static str],
+) -> Hostile {
+    Hostile {
+        monster: Monster {
+            follow_range: 16.0,
+            armor: 0.0,
+            experience: [experience; 2],
+            undead: false,
+            burns: false,
+            alerts: true,
+        },
+        baby_speed: 1.2,
+        swells: None,
+        gives: None,
+        shuns,
+        collects,
+    }
+}
+
+/// A piglin. It goes for players on sight, but for those in gold armour, which the plugin
+/// sees to, runs from soul fire and walks to gold ingots.
+pub const PIGLIN: Animal = nether(
+    16.0,
+    0.35,
+    5.0,
+    &nether_hostile(5, Some("piglin_repellents"), &[GOLD_INGOT]),
+);
+
+/// A piglin brute. Gold and soul fire do not stop it.
+pub const PIGLIN_BRUTE: Animal = nether(50.0, 0.35, 7.0, &nether_hostile(20, None, &[]));
+
+/// A hoglin. It runs from warped fungus and nether portals.
+pub const HOGLIN: Animal = nether(
+    40.0,
+    0.3,
+    6.0,
+    &nether_hostile(5, Some("hoglin_repellents"), &[]),
+);

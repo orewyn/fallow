@@ -118,6 +118,17 @@ fn wanted(batch: &MobBatch, mob: &MobSense, kind: &Kind) -> Vec<(MobNear, f64)> 
         .collect()
 }
 
+/// The kind of an entry of what is near a mob that stands for a block that it runs from, at
+/// the feet of the entry. A plugin adds it before the minds choose.
+pub const SHUNNED_BLOCK: &str = "shunned:block";
+
+/// Takes from what `mob` sees the players that it spares, so that it does not go for them on
+/// sight. Who hurts it is still its target. Call it after [`Sights::tell`].
+pub fn unsee_players(mob: &mut MobSense, spared: impl Fn(u128) -> bool) {
+    let seen = |kind: &str| kind.strip_prefix(SEEN_MARK) == Some("player");
+    mob.near.retain(|m| !(seen(&m.kind) && spared(m.id)));
+}
+
 /// The players and mobs of the type that `wants` names that the mob sees, in this tick.
 pub(super) fn seen<'a>(
     senses: &MobSenses<'a>,

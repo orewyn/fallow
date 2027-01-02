@@ -21,7 +21,7 @@ use super::leash;
 use super::swell::Charge;
 use super::way::Path;
 use super::wild::Wild;
-use super::{Body, SEEN};
+use super::{Body, SEEN, SHUNNED_BLOCK};
 
 mod fight;
 mod spawn;
@@ -98,6 +98,10 @@ impl Mind {
         (self.body.sees_target, self.body.ignited) = (senses.sees_target, senses.ignited);
         self.body.feared.clear();
         self.body.feared.extend_from_slice(senses.feared);
+        self.body.shunned.clear();
+        let blocks = senses.near.iter().filter(|m| m.kind == SHUNNED_BLOCK);
+        self.body.shunned.extend(blocks.map(|m| m.feet));
+        self.body.loot = senses.items.first().map(|item| item.feet);
         self.body.mate = None;
         self.body.peers.clear();
         if senses.baby || senses.in_love || self.guard.is_some() {

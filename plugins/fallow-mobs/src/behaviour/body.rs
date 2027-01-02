@@ -74,6 +74,10 @@ pub(super) struct Body {
     pub(super) ignited: bool,
     /// The feet of the mobs that it runs from.
     pub(super) feared: Vec<Vec3>,
+    /// The blocks near it that it runs from.
+    pub(super) shunned: Vec<Vec3>,
+    /// The nearest item that it walks to.
+    pub(super) loot: Option<Vec3>,
     /// It runs after its target and bites what it reaches.
     pub(super) attacking: bool,
     /// There is grass to eat where it stands.
@@ -128,6 +132,8 @@ impl Body {
             swelling: false,
             ignited: false,
             feared: Vec::new(),
+            shunned: Vec::new(),
+            loot: None,
             attacking: false,
             grazeable: false,
             graze: None,

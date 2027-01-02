@@ -8,6 +8,7 @@ use orewyn::prelude::*;
 use super::bell;
 use super::construct;
 use super::dispense::dispensed;
+use super::storm;
 use super::{EVERY, Foods, Mobs, TRAP_EVERY, axolotls, harvest};
 
 #[orewyn::handlers(id = "fallow:mobs")]
@@ -51,18 +52,21 @@ impl Mobs {
     /// A strike of a storm is the plugin's, so that the trap of the instance does not run.
     #[orewyn::on("orewyn:world/lightning-strike")]
     fn storm(&mut self, ctx: &mut Ctx, bolt: &LightningStrike) -> Decisions<LightningStrike> {
-        if bolt.cause != LightningCause::Weather {
-            return Decisions::new();
-        }
-        let world = ctx.event_world().to_string();
-        match self.traps.strike(ctx, &world, bolt.position) {
-            Ok(true) => Decisions::new().cancel(),
-            Ok(false) => Decisions::new(),
-            Err(e) => {
-                ctx.warn(format!("could not run a strike of the storm: {e}"));
-                Decisions::new()
-            }
-        }
+        storm::taken(ctx, &mut self.traps, bolt)
+    }
+
+    /// Piglins take it amiss when a player opens what holds gold.
+    #[orewyn::react("orewyn:player/container-open")]
+    fn opened(&mut self, ctx: &mut Ctx, open: &Reaction<PlayerContainerOpen>) {
+        self.piglins
+            .opened(ctx, open.event.player, open.event.block);
+    }
+
+    /// Or mines it.
+    #[orewyn::react("orewyn:player/mined")]
+    fn mined(&mut self, ctx: &mut Ctx, mined: &Reaction<PlayerMined>) {
+        self.piglins
+            .mined(ctx, mined.event.player, &mined.event.block);
     }
 
     #[orewyn::react("orewyn:player/attack")]

@@ -8,6 +8,7 @@ use orewyn::mobs::goals::{Goal, GoalSelector};
 
 use super::anger::Attack;
 use super::breed::Breed;
+use super::collect::Collect;
 use super::dig::Dig;
 use super::flee::Flee;
 use super::follow_owner::FollowOwner;
@@ -107,6 +108,12 @@ fn hunter(animal: &Animal, hostile: &Hostile) -> Goals {
     let mut goals = Goals::default();
     let speed = animal.fights.map_or(1.0, |f| f.chase);
     let Some(flee) = hostile.swells else {
+        if hostile.shuns.is_some() {
+            goals.add_boxed(0, Box::new(Flee::from_blocks(speed)));
+        }
+        if !hostile.collects.is_empty() {
+            goals.add_boxed(1, Box::new(Collect { speed }));
+        }
         goals.add_boxed(2, Box::new(Attack { speed }));
         goals.add_boxed(7, Box::new(Stroll::new(animal.stroll)));
         goals.add_boxed(8, Box::new(look::AtPlayer::new(look::RANGE)));

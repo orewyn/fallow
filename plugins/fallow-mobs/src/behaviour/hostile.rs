@@ -16,4 +16,8 @@ pub struct Hostile {
     pub swells: Option<f32>,
     /// What its bite gives.
     pub gives: Option<Gives>,
+    /// The block tag whose blocks it runs from, without `minecraft:`.
+    pub shuns: Option<&'static str>,
+    /// The items that it walks to and that a player can click it with.
+    pub collects: &'static [&'static str],
 }

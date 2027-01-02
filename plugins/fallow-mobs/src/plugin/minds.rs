@@ -43,6 +43,7 @@ impl Mobs {
         batch
             .mobs
             .retain(|m| m.kind == "villager" || !is_off(&m.kind, |name| switched_on(&on, name)));
+        let nether = self.piglins.before(ctx, world, &mut batch);
         take_sides(&mut batch, &self.sides.take());
         settle_mounts(&mut batch);
         self.calls = self.calls.wrapping_add(1);
@@ -94,6 +95,7 @@ impl Mobs {
         Porters::apply(carried, &mut chosen);
         bites_with_effects(&batch, &mut chosen, |feet| difficulty_at(ctx, world, feet));
         Golems::after(ctx, &batch, orders, &mut chosen);
+        self.piglins.after(ctx, nether, &batch, &mut chosen);
         match found_world(ctx, world) {
             Ok(at) => self.handwork.clicked(ctx, at, &batch, &mut chosen),
             Err(e) => ctx.warn(format!("could not answer the clicks: {e}")),

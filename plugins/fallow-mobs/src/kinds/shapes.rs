@@ -1,11 +1,12 @@
 //! The types of the mobs that are no animal: amphibians and mounts.
 
 use alloc::string::{String, ToString};
+use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{MobRules, MobType, Mount};
 
 use super::{MOUNT_PACE, SADDLE, health};
-use crate::behaviour::{Amphibian, Sentry, Steed};
+use crate::behaviour::{Amphibian, Animal, Sentry, Steed};
 use crate::rules::{self, BREEDING};
 
 /// The [`MobType`] of an amphibian: it bites, breeds and is led.
@@ -64,6 +65,23 @@ pub(super) fn watcher(sentry: &Sentry, name: &str) -> MobType {
         clicks: sentry.clicks.iter().map(ToString::to_string).collect(),
         leashes: true,
         kind: name.to_string(),
+        ..MobType::default()
+    }
+}
+
+/// What a provider answers for the type `name` of a monster that walks.
+pub(super) fn monster_type(animal: Animal, name: &str) -> MobType {
+    let hostile = animal.hostile;
+    let collects = hostile.map_or(&[][..], |h| h.collects);
+    let collects: Vec<_> = collects.iter().map(ToString::to_string).collect();
+    MobType {
+        kind: name.to_string(),
+        wants: collects.clone(),
+        clicks: collects,
+        health: animal.health.map(health),
+        bite: animal.fights.map(|f| f.damage),
+        monster: hostile.map(|h| h.monster),
+        swells: hostile.is_some_and(|h| h.swells.is_some()),
         ..MobType::default()
     }
 }

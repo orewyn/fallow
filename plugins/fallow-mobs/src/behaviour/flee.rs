@@ -31,6 +31,8 @@ enum Source {
     Danger,
     /// The mobs that its kind shuns.
     Shunned,
+    /// The blocks that its kind shuns.
+    Blocks,
 }
 
 pub(super) struct Flee {
@@ -69,6 +71,15 @@ impl Flee {
     }
 }
 
+impl Flee {
+    /// Running at `speed` from the blocks that its kind shuns.
+    pub(super) const fn from_blocks(speed: f32) -> Self {
+        let mut flee = Self::new(0.0, [speed; 2]);
+        flee.source = Source::Blocks;
+        flee
+    }
+}
+
 impl Goal<Body> for Flee {
     fn flags(&self) -> Flags {
         Flags::of(&[Flag::Move])
@@ -85,6 +96,11 @@ impl Goal<Body> for Flee {
                 let shunned = shunned.filter(|&at| close(at) && level(at));
                 shunned.min_by(|&a, &b| body.distance_sq(a).total_cmp(&body.distance_sq(b)))
             }
+            Source::Blocks => body
+                .shunned
+                .iter()
+                .copied()
+                .min_by(|&a, &b| body.distance_sq(a).total_cmp(&body.distance_sq(b))),
             Source::Players => body
                 .nearest(self.range, |p| !body.tamed && !p.harmless && level(p.feet))
                 .map(|p| p.feet),
