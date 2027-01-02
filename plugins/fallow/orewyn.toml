@@ -3379,6 +3379,7 @@ request = [
     "host:structures/read",
     "host:tests/run",
     "host:vanilla-data/read",
+    "host:vibrations/read",
     "host:worlds/manage",
     "host:worlds/read",
 ]
