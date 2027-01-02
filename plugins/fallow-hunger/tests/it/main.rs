@@ -6,6 +6,7 @@
 mod effects;
 mod recorded;
 mod starving;
+mod stew;
 
 use orewyn::test::Scenario;
 
