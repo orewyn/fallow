@@ -1,0 +1,19 @@
+# The plugin of the part `fallow-equipment`. `plugins/fallow/orewyn.toml` repeats each
+# table, which `cargo xtask check` enforces.
+
+[[plugin]]
+id = "fallow:equipment"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:blocks/read",
+    "host:entities/any",
+    "host:inventory/read",
+    "host:players/change",
+    "host:players/read",
+]
+
+# A tick system runs only for a plugin with a query.
+[plugin.queries.players]
+read = ["host:player/position"]

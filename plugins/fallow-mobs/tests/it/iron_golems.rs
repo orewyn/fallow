@@ -148,6 +148,27 @@ fn a_whole_iron_golem_takes_no_iron() {
 }
 
 #[test]
+fn iron_repairs_25_points_of_an_iron_golem() {
+    let golem = commands()
+        .console(1, "op alice")
+        .console(1, "give alice minecraft:iron_ingot")
+        .console(
+            2,
+            "summon minecraft:iron_golem 2.5 64 0.5 {PlayerCreated:1b}",
+        )
+        .console(5, "damage @e[type=iron_golem,limit=1] 40")
+        .at(30, "alice", Action::UseEntity("iron_golem".into()));
+    golem
+        .at(
+            45,
+            "alice",
+            Action::Command("data get entity @e[type=iron_golem,limit=1] Health".into()),
+        )
+        .steps(60)
+        .assert(|view| assert!(heard(view, "85.0"), "{}", saw(view)));
+}
+
+#[test]
 fn a_snow_golem_throws_snowballs_at_a_monster() {
     field()
         .console(2, "summon minecraft:snow_golem 4.5 64 4.5")

@@ -47,8 +47,6 @@ const UNCLAIMED: &[(&str, &str)] = &[
     ("piston_up_and_down", "pistons"),
     ("piston_waterlogged", "pistons"),
     ("piston_zero_tick", "pistons"),
-    ("target", "targets"),
-    ("tripwire", "tripwire"),
 ];
 
 /// The cases of claimed blocks that differ from vanilla today, and the issue that says how.

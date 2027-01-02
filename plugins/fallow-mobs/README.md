@@ -25,7 +25,7 @@ The instance keeps the caps and despawning of vanilla, sizes and splits the cube
 
 In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredth of the local difficulty, and with none on a lightning rod or while the game rule `spawn_mobs` is off. A player who comes within 10 blocks springs it: a harmless bolt, and four skeletons on four horses. A trap that nobody meets is gone after 18,000 ticks. This happens in the worlds that name `fallow:mobs`.
 
-To do it, the plugin takes each strike of a storm and strikes the same block itself. Other plugins hear that strike with the cause of a command, so one that cancels only the strikes of storms no longer stops it ([ADR-0690](../../docs/adr/ADR-0690-the-mobs-plugin-takes-the-strikes-of-storms.md)).
+The bolt of such a strike is harmless. The plugin leaves every strike as it is, so other plugins hear it with the cause of the weather, and one that cancels it stops the trap too ([ADR-0866](../../docs/adr/ADR-0866-the-traps-make-their-bolts-harmless.md)).
 
 The skeletons' gear is never enchanted, and the horses are not tamed.
 
@@ -73,9 +73,9 @@ A player or a dispenser builds a golem by setting the last block of its pattern,
 | Iron | A T of four iron blocks, with air beside its foot and above its arms |
 | Copper | One block of copper, of any weathering, waxed or not |
 
-The blocks go with their break effects and the golem appears. A player builds nothing out of blocks that they may not change. An iron golem that is built this way never turns on players, and players within 5 blocks get the advancement `adventure/summon_iron_golem`. A copper golem has the weathering of its block. It leaves a copper chest in its place, which joins a single copper chest beside it that faces the same way. The two then take the less weathered block, without wax when only one had it. Commands and pistons that set a head build nothing, and `fallow:mobs/<golem>` does not turn building off. The Wither is not built by this plugin ([#309](https://github.com/orewyn/fallow/issues/309)).
+The blocks go with their break effects and the golem appears. A player builds nothing out of blocks that they may not change. An iron golem that is built this way never turns on players. Each golem that is built counts for `summoned_entity` advancements of the players within 5 blocks, whether vanilla or a data pack gives them, such as `adventure/summon_iron_golem`. A copper golem has the weathering of its block. It leaves a copper chest in its place, which joins a single copper chest beside it that faces the same way. The two then take the less weathered block, without wax when only one had it. Commands and pistons that set a head build nothing, and `fallow:mobs/<golem>` does not turn building off. The Wither is not built by this plugin ([#309](https://github.com/orewyn/fallow/issues/309)).
 
-An iron golem goes for the monsters it sees within 16 blocks, but creepers, and flings what it hits. It goes for whoever hurts it, and a hit on a villager angers the golems within 10 blocks. One that a player built (`PlayerCreated`) never turns on players. An iron ingot repairs 24 points of a hurt one, and clients show its cracks from its health. A villager has 20 points of health, so it can be hurt.
+An iron golem goes for the monsters it sees within 16 blocks, but creepers, and flings what it hits. It goes for whoever hurts it, and a hit on a villager angers the golems within 10 blocks. One that a player built (`PlayerCreated`) never turns on players. An iron ingot repairs 25 points of a hurt one, and clients show its cracks from its health. A villager has 20 points of health, so it can be hurt.
 
 A snow golem throws snowballs at monsters within 10 blocks. It leaves snow where the biome is cold, while the game rule `mob_griefing` holds, and melts in hot biomes, rain and water.
 
@@ -154,7 +154,7 @@ Not as in vanilla:
 
 The plugin `fallow:mobs/villager` runs the trade of villagers, of every world and whatever provides its mobs. Orewyn has no trade of its own.
 
-A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or Orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, gives the advancements `adventure/trade` and `adventure/trade_at_world_height` and levels the villager up. `"fallow:mobs/villager" = false` turns the villager off, with its trade.
+A villager draws its offers at its first use and keeps them, with its level and experience, in vanilla's keys of its saved data (`VillagerData`, `Xp`, `Offers`). A world that vanilla or Orewyn saved keeps its trades. A trade counts the use, gives the villager experience, drops experience orbs, counts the statistics, raises `villager_trade` for the advancements, those of data packs too, and levels the villager up. `"fallow:mobs/villager" = false` turns the villager off, with its trade.
 
 As in Orewyn:
 
@@ -165,7 +165,6 @@ Not as in Orewyn:
 
 - The level badge of a villager changes for a player who already sees it only when it comes into view again ([Orewyn#2415](https://github.com/orewyn/orewyn/issues/2415)).
 - The offers come from the vanilla data, not from a data pack.
-- An advancement of a data pack with a `villager_trade` trigger is not given ([Orewyn#2408](https://github.com/orewyn/orewyn/issues/2408)).
 
 ## Which mobs appear
 
@@ -274,7 +273,6 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A golem swings no arm and an iron golem offers no poppy. Both need orewyn.
 - A village is any villager: one hit angers its golems, where vanilla asks for a bad reputation. No golem keeps to a village.
 - No village spawns an iron golem.
-- A golem that is built gives no advancement of a data pack with a `summoned_entity` trigger.
 - A repair heals 24 points, not 25.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
