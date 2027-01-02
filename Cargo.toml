@@ -27,6 +27,7 @@ fallow-fire = { path = "plugins/fallow-fire", features = ["library"] }
 fallow-fishing = { path = "plugins/fallow-fishing", features = ["library"] }
 fallow-growth = { path = "plugins/fallow-growth", features = ["library"] }
 fallow-end = { path = "crates/fallow-end" }
+fallow-equipment = { path = "plugins/fallow-equipment", features = ["library"] }
 fallow-enchantments = { path = "crates/fallow-enchantments" }
 fallow-crafting = { path = "plugins/fallow-crafting", features = ["library"] }
 fallow-hunger = { path = "plugins/fallow-hunger", features = ["library"] }

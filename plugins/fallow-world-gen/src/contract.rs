@@ -36,7 +36,7 @@ pub struct Generators {
     registries: Option<(Arc<BlockRegistry>, BiomeRegistry)>,
     /// The generator of each stem, by its ID.
     made: BTreeMap<&'static str, VanillaGenerator>,
-    /// The library with the block tags of the data packs, once [`Self::follow_tags`] has
+    /// The library with the tags of the data packs, once [`Self::follow_tags`] has
     /// read it. Holding it makes it the one of every generator.
     library: Option<Arc<Library>>,
 }

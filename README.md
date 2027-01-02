@@ -20,7 +20,9 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Growth](plugins/fallow-growth), [fire](plugins/fallow-fire), [copper](plugins/fallow-copper) | Crops, trees, decay, spreading fire, melting powder snow and copper ageing |
 | [Mobs](plugins/fallow-mobs) | Zombies, husks and creepers that hunt players, slimes and magma cubes, animals, fish and squid that appear, axolotls that hunt and play dead, wander, follow food and swim, fish that school and pufferfish that puff up, bees that fill hives, hives that give honey, bats that hang in caves, monster spawners, polar bears that guard their cubs, cats and ocelots that fish wins over, foxes that sleep, hunt and carry what they find, sniffers that dig up ancient seeds, horses, donkeys and mules that are tamed by riding, copper golems that sort items, iron golems that defend villagers, snow golems that throw snowballs, golems built of blocks, and villagers that sleep, meet at the bell, hide from zombies and trade |
 | [Redstone](plugins/fallow-redstone), [portals](plugins/fallow-portals) | Circuits, lighting portals, travel through them, eyes of ender and the exits of end gateways |
+| [Equipment](plugins/fallow-equipment) | What worn gear gives, such as the Water Breathing of the turtle helmet |
 | [Totem](plugins/fallow-totem) | The totem of undying of players and mobs |
+| [Trials](plugins/fallow-trials) | Trial spawners, and vaults that pay each player once for a trial key |
 | [Hunger](plugins/fallow-hunger), [daylight](plugins/fallow-daylight) | Hunger, the day cycle, weather and beds |
 | [Operator tools](plugins/fallow-operator-tools) | The debug stick and the levels of light blocks |
 | [Block uses](plugins/fallow-block-uses) | Flower pots, cakes, pumpkins and the dragon egg |
@@ -28,6 +30,7 @@ Orewyn is modular and does not have many vanilla features by default. Install al
 | [Recipe book](plugins/fallow-recipe-book) | Recipes that unlock as a player finds and crafts things |
 | [Crafting](plugins/fallow-crafting) | Brewing stands, furnaces, campfires, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits, which attack hostile mobs |
 | [Commands](plugins/fallow-commands) | Some vanilla commands, such as `/gamerule`, `/weather` and `/team` |
+| [Admin commands](plugins/fallow-admin) | `/op`, `/kick`, `/ban`, `/pardon` and `/whitelist`, in a package of their own |
 
 Each part has a README that lists what is missing. See [all parts](docs/design/plugins.md).
 
@@ -93,6 +96,10 @@ To build it yourself, you need [rustup](https://rustup.rs), [Java 25](https://ad
 3. Restart the instance. The log names each plugin that starts.
 
 Some parts replace rules that Orewyn has. The README of each of these parts gives the setting that turns off the Orewyn rule.
+
+### Become an operator
+
+`fallow.wasm` does not hold the commands that operate the instance. Copy `fallow-admin.wasm` into the `plugins` folder too, then type `op <your name>` on the console of the instance. [The admin commands](plugins/fallow-admin) may change who can join and who is an operator.
 
 For one part only, copy `fallow-<part>.wasm` from the same folder. Do not install `fallow.wasm` and a part together.
 
