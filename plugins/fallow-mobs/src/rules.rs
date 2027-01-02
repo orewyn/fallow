@@ -5,7 +5,8 @@ use alloc::string::ToString;
 use alloc::vec::Vec;
 
 use orewyn::chunks::mobs::{
-    Breeding, Brushing, GearSlot, Grazing, Laying, MobRules, Shearing, SpawnGear, Taming, Worn,
+    Breeding, Brushing, GearSlot, Grazing, Healing, Laying, MobRules, Shearing, SpawnGear, Taming,
+    Worn,
 };
 
 use crate::behaviour::Animal;
@@ -115,7 +116,13 @@ pub(crate) fn of(animal: Animal, name: &str, foods: &Foods) -> MobRules {
                 })
                 .collect()
         }),
-        healing: Vec::new(),
+        healing: animal.tamed_by.map_or_else(Vec::new, |tames| {
+            let healing = tames.healing.iter().map(|&(item, health)| Healing {
+                item: item.to_string(),
+                health,
+            });
+            healing.collect()
+        }),
         tamed_food: false,
         armor: None,
     }

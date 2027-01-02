@@ -160,3 +160,33 @@ fn a_cat_that_is_turned_off_stands_still() {
             assert!(seen.iter().all(still), "{seen:?}");
         });
 }
+
+#[test]
+fn its_owner_heals_a_hurt_cat_with_fish_and_dyes_its_collar() {
+    let command = |line: &str| Action::Command(line.into());
+    // `alice` is an operator, to ask what the cat and they themselves have.
+    owned(arena().sibling("fallow-commands"), "2.5 64 0.5", "")
+        .operator("alice", 2)
+        .console(3, "damage @e[type=cat,limit=1] 6")
+        .console(4, "give alice cod")
+        .at(20, "alice", Action::UseEntity("cat".into()))
+        .at(
+            28,
+            "alice",
+            command("data get entity @e[type=cat,limit=1] Health"),
+        )
+        .console(30, "clear alice")
+        .console(31, "give alice blue_dye")
+        .at(40, "alice", Action::UseEntity("cat".into()))
+        // Counts the dye that is left. The harness does not show the colour of the collar.
+        .at(50, "alice", command("clear alice blue_dye 0"))
+        .steps(60)
+        .assert(|view| {
+            let heard = view.messages("alice").join("\n");
+            // A cod gives 2 of the 6 back: 4 are left of 10 before it.
+            assert!(
+                heard.contains("entity data: [gold]6.0") && heard.contains("No items were found"),
+                "{heard}"
+            );
+        });
+}

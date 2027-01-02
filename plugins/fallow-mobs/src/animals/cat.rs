@@ -9,8 +9,14 @@ use crate::behaviour::{Animal, Tames};
 
 const CAT_FOOD: &[&str] = &["#minecraft:cat_food"];
 const OCELOT_FOOD: &[&str] = &["#minecraft:ocelot_food"];
+/// A fish heals its nutrition, as in vanilla.
+///
+/// `ponytail:` a fish that a data pack adds to `#minecraft:cat_food` heals nothing. Upgrade
+/// path: the SDK tells the nutrition of an item.
+const CAT_HEALING: &[(&str, u16)] = &[("minecraft:cod", 2), ("minecraft:salmon", 2)];
 
-/// A cat. Fish tames it, and a tamed one sits, follows and brings gifts.
+/// A cat. Fish tames and heals it, and a tamed one sits, follows, brings gifts and wears a
+/// dyed collar.
 pub const CAT: Animal = Animal {
     hostile: None,
     health: Some(10.0),
@@ -26,6 +32,8 @@ pub const CAT: Animal = Animal {
     food: CAT_FOOD,
     tamed_by: Some(Tames {
         gifts: true,
+        collar: true,
+        healing: CAT_HEALING,
         ..Tames::owned(CAT_FOOD)
     }),
     shy: true,
