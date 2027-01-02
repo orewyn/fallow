@@ -41,4 +41,10 @@ impl HungerPlugin {
         // Fails only for a player who left in this tick.
         let _ = self.0.effects(ctx, r.event);
     }
+
+    #[orewyn::react("orewyn:player/teleport")]
+    fn teleported(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerTeleport>) {
+        // Fails only without a permission, and the manifest asks for each.
+        let _ = self.0.teleported(ctx, r.event);
+    }
 }

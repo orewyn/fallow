@@ -1027,6 +1027,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-example-anchor"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-example-apiary"
 version = "0.0.1"
 dependencies = [
