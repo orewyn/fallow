@@ -131,7 +131,8 @@ read = ["host:player/profile", "host:player/position"]
 
 # The strikes of storms, which leave skeleton traps.
 [plugin.events."orewyn:world/lightning-strike"]
-sets = ["cancel"]
+sets = ["harmless"]
+react = true
 
 # The hives that it runs: the honey, and where hives are.
 [plugin.blocks]
@@ -2218,6 +2219,17 @@ memory-mib = 512
 # The first call reads the vanilla data.
 hard-deadline-ms = 1000
 
+# Shears on the tip of kelp or of a vine, once the block's own use took nothing.
+[plugin.events."orewyn:player/use-item-on-block"]
+sets = ["cost"]
+items = ["minecraft:shears"]
+blocks = [
+    "minecraft:kelp",
+    "minecraft:cave_vines",
+    "minecraft:twisting_vines",
+    "minecraft:weeping_vines",
+]
+
 # The blocks that grow, spread and decay.
 [plugin.blocks]
 "minecraft:acacia_leaves" = ["random-tick", "scheduled-tick", "shape"]
@@ -2250,8 +2262,8 @@ hard-deadline-ms = 1000
 "minecraft:cactus" = ["placing", "random-tick", "scheduled-tick", "shape"]
 "minecraft:carrots" = ["bone-meal", "random-tick"]
 "minecraft:cauldron" = ["scheduled-tick"]
-"minecraft:cave_vines" = ["bone-meal", "placing", "random-tick", "scheduled-tick", "shape"]
-"minecraft:cave_vines_plant" = ["bone-meal", "placing", "scheduled-tick", "shape"]
+"minecraft:cave_vines" = ["bone-meal", "placing", "random-tick", "scheduled-tick", "shape", "use"]
+"minecraft:cave_vines_plant" = ["bone-meal", "placing", "scheduled-tick", "shape", "use"]
 "minecraft:cherry_leaves" = ["random-tick", "scheduled-tick", "shape"]
 "minecraft:cherry_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:chorus_flower" = ["projectile-hit", "random-tick"]
@@ -2332,7 +2344,7 @@ hard-deadline-ms = 1000
 "minecraft:sugar_cane" = ["placing", "random-tick", "scheduled-tick", "shape"]
 "minecraft:sulfur_spike" = ["projectile-hit", "random-tick"]
 "minecraft:sunflower" = ["bone-meal"]
-"minecraft:sweet_berry_bush" = ["bone-meal", "random-tick"]
+"minecraft:sweet_berry_bush" = ["bone-meal", "random-tick", "use"]
 "minecraft:tall_dry_grass" = ["bone-meal"]
 "minecraft:torchflower_crop" = ["bone-meal", "random-tick"]
 "minecraft:tube_coral" = ["placing", "scheduled-tick", "shape"]
@@ -3460,6 +3472,30 @@ sets = ["cancel"]
 # An axe, a hoe or a shovel on a block whose own use took nothing.
 [plugin.events."orewyn:player/use-item-on-block"]
 sets = ["cost"]
+items = [
+    "minecraft:wooden_axe",
+    "minecraft:stone_axe",
+    "minecraft:copper_axe",
+    "minecraft:iron_axe",
+    "minecraft:golden_axe",
+    "minecraft:diamond_axe",
+    "minecraft:netherite_axe",
+    "minecraft:wooden_hoe",
+    "minecraft:stone_hoe",
+    "minecraft:copper_hoe",
+    "minecraft:iron_hoe",
+    "minecraft:golden_hoe",
+    "minecraft:diamond_hoe",
+    "minecraft:netherite_hoe",
+    "minecraft:wooden_shovel",
+    "minecraft:stone_shovel",
+    "minecraft:copper_shovel",
+    "minecraft:iron_shovel",
+    "minecraft:golden_shovel",
+    "minecraft:diamond_shovel",
+    "minecraft:netherite_shovel",
+    "minecraft:potion",
+]
 
 # Cauldrons, cakes, pumpkins, campfires, composters, the dragon egg and every flower pot, empty or full.
 [plugin.blocks]
@@ -3977,6 +4013,10 @@ request = [
 [plugin.events."orewyn:player/used-recipe"]
 react = true
 
+# The use of a knowledge book.
+[plugin.events."orewyn:player/use-item"]
+react = true
+
 # What a vanilla advancement rewards.
 [plugin.events."orewyn:advancement/done"]
 react = true
@@ -4043,6 +4083,10 @@ read = ["host:player/profile", "host:player/position"]
 # A mob gets its gear once it has a UUID.
 [plugin.events."orewyn:world/entity-spawned"]
 react = true
+
+# Vaults: their ticks and the keys.
+[plugin.blocks]
+"minecraft:vault" = ["block-entity-tick", "use"]
 
 [[plugin]]
 id = "fallow:commands/command-blocks"

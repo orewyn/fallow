@@ -12,8 +12,10 @@ extern crate alloc;
 #[cfg(not(feature = "library"))]
 extern crate self as fallow_recipe_book;
 
+mod book;
 #[cfg(not(feature = "library"))]
 mod plugin;
 mod unlock;
 
+pub use book::use_knowledge_book;
 pub use unlock::{give_rewards, unlock};
