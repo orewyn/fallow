@@ -5,7 +5,7 @@ use orewyn::test::prelude::*;
 use crate::commands::{assert_said, said, two_players};
 
 /// Types the lines of `who`, a few ticks apart.
-fn typed(mut scenario: Scenario, lines: &[(&str, &str)]) -> Scenario {
+pub(crate) fn typed(mut scenario: Scenario, lines: &[(&str, &str)]) -> Scenario {
     for (i, (who, line)) in (0..).zip(lines) {
         scenario = scenario.at(10 + i * 3, who, Action::Command((*line).into()));
     }
@@ -13,7 +13,7 @@ fn typed(mut scenario: Scenario, lines: &[(&str, &str)]) -> Scenario {
 }
 
 /// Everything `player` saw, without the colours of the words.
-fn heard(view: &View, player: &str) -> String {
+pub(crate) fn heard(view: &View, player: &str) -> String {
     ["[red]", "[dark_red]", "[white]"]
         .iter()
         .fold(said(view, player), |heard, colour| {

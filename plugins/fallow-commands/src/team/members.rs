@@ -9,7 +9,7 @@ use super::{TeamAnswer, TeamStore, shown};
 use crate::score::Picked;
 
 impl TeamStore {
-    /// `join <team> [members]`.
+    /// `join <team> [members]`. A member need not be online, or a player.
     ///
     /// # Errors
     ///
@@ -18,19 +18,13 @@ impl TeamStore {
         &mut self,
         ctx: &mut Ctx,
         name: &str,
-        members: &[Entity],
+        members: &[Picked],
     ) -> Result<TeamAnswer, Error> {
         let team = self.team(ctx, name)?;
-        let mut last = String::new();
         for member in members {
-            let Picked { holder, called } = Picked::of(ctx, member)?;
-            ctx.add_team_member(name, &holder)?;
-            last = called;
+            ctx.add_team_member(name, &member.holder)?;
         }
-        let who = match members.len() {
-            1 => last,
-            several => format!("{several} members"),
-        };
+        let who = counted(members);
         let said = text!("Added {who} to team ").then(shown(name, &team));
         Ok(TeamAnswer::new(said, members.len()))
     }
@@ -140,20 +134,19 @@ impl TeamStore {
 /// # Errors
 ///
 /// When a permission is missing.
-pub fn leave_team(ctx: &mut Ctx, members: &[Entity]) -> Result<TeamAnswer, Error> {
-    let mut last = String::new();
+pub fn leave_team(ctx: &mut Ctx, members: &[Picked]) -> Result<TeamAnswer, Error> {
     for member in members {
-        let Picked {
-            holder: held,
-            called,
-        } = Picked::of(ctx, member)?;
-        ctx.remove_team_member(&held)?;
-        last = called;
+        ctx.remove_team_member(&member.holder)?;
     }
-    let who = match members.len() {
-        1 => last,
-        several => format!("{several} members"),
-    };
+    let who = counted(members);
     let said = text!("Removed {who} from any team");
     Ok(TeamAnswer::new(said, members.len()))
+}
+
+/// What a message calls `members`: the one by name, and several by their number.
+fn counted(members: &[Picked]) -> String {
+    match members {
+        [one] => one.called.clone(),
+        several => format!("{} members", several.len()),
+    }
 }

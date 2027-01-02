@@ -25,13 +25,14 @@ pub enum TeamSetting<'a> {
     SeeInvisible(bool),
     /// `nametagVisibility <value>`: who sees the tags.
     NameTags(Who),
+    /// `deathMessageVisibility <value>`: who hears of the members' deaths.
+    DeathMessages(Who),
     /// `collisionRule <value>`: whom the members push.
     Collision(Who),
 }
 
 impl<'a> TeamSetting<'a> {
-    /// Reads an option and its value as vanilla writes them. They are words here, as a
-    /// command of a plugin has no words with capitals.
+    /// Reads an option and its value as vanilla writes them.
     ///
     /// # Errors
     ///
@@ -47,13 +48,8 @@ impl<'a> TeamSetting<'a> {
             "color" if COLORS.contains(&value) => Self::Color(value),
             "friendlyFire" => Self::FriendlyFire(flag()?),
             "seeFriendlyInvisibles" => Self::SeeInvisible(flag()?),
-            "nametagVisibility" => Self::NameTags(match value {
-                "always" => Who::Everyone,
-                "never" => Who::Nobody,
-                "hideForOtherTeams" => Who::OwnTeam,
-                "hideForOwnTeam" => Who::OtherTeams,
-                _ => return Err(wrong()),
-            }),
+            "nametagVisibility" => Self::NameTags(visibility(value).ok_or_else(wrong)?),
+            "deathMessageVisibility" => Self::DeathMessages(visibility(value).ok_or_else(wrong)?),
             "collisionRule" => Self::Collision(match value {
                 "always" => Who::Everyone,
                 "never" => Who::Nobody,
@@ -66,8 +62,19 @@ impl<'a> TeamSetting<'a> {
     }
 }
 
-/// Vanilla's name of a value of `nametagVisibility`.
-fn name_tags(who: Who) -> &'static str {
+/// Who a value of `nametagVisibility` or `deathMessageVisibility` means.
+fn visibility(value: &str) -> Option<Who> {
+    Some(match value {
+        "always" => Who::Everyone,
+        "never" => Who::Nobody,
+        "hideForOtherTeams" => Who::OwnTeam,
+        "hideForOwnTeam" => Who::OtherTeams,
+        _ => return None,
+    })
+}
+
+/// Vanilla's name of a visibility.
+fn visibility_name(who: Who) -> &'static str {
     match who {
         Who::Everyone => "Always",
         Who::Nobody => "Never",
@@ -145,11 +152,18 @@ fn apply(team: &mut Team, name: &str, setting: TeamSetting<'_>, text: Text) -> R
             of(team, "Team ", after)
         }
         TeamSetting::NameTags(who) => {
-            let said = name_tags(who);
+            let said = visibility_name(who);
             let why = "Nametag visibility is already that value";
             set_or_refuse(&mut team.name_tags, who, why)?;
             let after = format!(" is now \"{said}\"");
             of(team, "Nametag visibility for team ", &after)
+        }
+        TeamSetting::DeathMessages(who) => {
+            let said = visibility_name(who);
+            let why = "Death message visibility is already that value";
+            set_or_refuse(&mut team.death_messages, who, why)?;
+            let after = format!(" is now \"{said}\"");
+            of(team, "Death message visibility for team ", &after)
         }
         TeamSetting::Collision(who) => {
             let said = collision(who);
