@@ -7,6 +7,15 @@ use super::play::{position, text, world};
 use super::server::Server;
 
 pub(super) fn act(server: &mut Server, step: &Value) -> Result<()> {
+    done(server, step)?;
+    // The test's instance ticks on while it looks, so a case lets the game take the ticks
+    // that an action asks for before it is read.
+    step["then"]
+        .as_u64()
+        .map_or(Ok(()), |ticks| server.step(ticks))
+}
+
+fn done(server: &mut Server, step: &Value) -> Result<()> {
     match text(step, "do")? {
         "step" => server.step(step["ticks"].as_u64().context("no ticks")?),
         "break" => {
@@ -14,6 +23,15 @@ pub(super) fn act(server: &mut Server, step: &Value) -> Result<()> {
             server.run(&format!("setblock {x} {y} {z} air destroy"))
         }
         "use" => use_item(server, step),
+        "set" => {
+            let [x, y, z] = world(position(step, "at")?);
+            let state = text(step, "state")?;
+            server.run(&format!("setblock {x} {y} {z} {state}"))
+        }
+        "time" => server.run(&format!(
+            "time set {}",
+            step["at_time"].as_u64().context("no at_time")?
+        )),
         other => bail!("the recorder does not know the step {other}"),
     }
 }

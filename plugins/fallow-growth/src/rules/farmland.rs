@@ -1,5 +1,6 @@
 //! Farmland gets wet near water and dries without it; farmland and paths under a solid block
-//! turn back to dirt.
+//! turn back to dirt,
+//! and what falls onto farmland tramples it.
 
 use orewyn::chunks::behaviour::Side;
 use orewyn::chunks::ticks::Reaction;
@@ -34,6 +35,48 @@ fn dirt_if_due(ground: &impl Growth, cx: Cx<'_>) -> Reaction {
     }
 }
 
+/// A player or a mob that fell onto a block.
+pub(crate) struct Lander<'a> {
+    /// The kind of a mob, such as `cow`; `None` for a player.
+    pub mob: Option<&'a str>,
+    /// Whether mobs may change blocks: the game rule `mob_griefing`.
+    pub griefing: bool,
+    /// How far it fell, in blocks.
+    pub fallen: f64,
+}
+
+/// The mobs too small to trample farmland: vanilla asks for a width times width times height
+/// above 0.512 blocks.
+// ponytail: by the size of a grown mob, so a baby or a small slime counts as its kind does.
+// Upgrade path: the box of the mob over the SDK.
+const SMALL: [&str; 25] = [
+    "allay",
+    "armadillo",
+    "armor_stand",
+    "axolotl",
+    "bat",
+    "bee",
+    "cat",
+    "cave_spider",
+    "chicken",
+    "cod",
+    "copper_golem",
+    "endermite",
+    "fox",
+    "frog",
+    "ocelot",
+    "parrot",
+    "phantom",
+    "pufferfish",
+    "rabbit",
+    "salmon",
+    "silverfish",
+    "tadpole",
+    "tropical_fish",
+    "vex",
+    "wolf",
+];
+
 pub(crate) struct Farmland;
 
 impl Farmland {
@@ -64,6 +107,19 @@ impl Growth for Farmland {
 
     fn wants_tick(&self, cx: Cx<'_>) -> Option<u32> {
         (covered(cx) && !Self::kept(cx)).then_some(1)
+    }
+
+    fn landed(&self, cx: Cx<'_>, dice: &mut Dice<'_>, lander: &Lander<'_>) -> Reaction {
+        let heavy = lander
+            .mob
+            .is_none_or(|kind| lander.griefing && !SMALL.contains(&kind));
+        #[expect(clippy::cast_possible_truncation, reason = "a chance, as Java's float")]
+        let chance = (lander.fallen - 0.5) as f32;
+        if heavy && dice.chance(chance) {
+            dirt(cx)
+        } else {
+            Reaction::default()
+        }
     }
 
     fn scheduled(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {

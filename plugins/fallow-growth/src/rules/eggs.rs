@@ -2,11 +2,11 @@
 
 use alloc::string::ToString as _;
 
-use orewyn::chunks::behaviour::{Effect, Side};
+use orewyn::chunks::behaviour::{Effect, Pos, Side};
 use orewyn::chunks::ticks::{Reaction, TickPriority};
 use orewyn::nbt_data::{Compound, Tag};
 
-use super::{Cx, Dice, Growth, destroyed, set};
+use super::{Cx, Dice, Growth, Lander, destroyed, set};
 use fallow_world_gen::features::{State, flag};
 use fallow_world_gen::running::World;
 
@@ -29,6 +29,8 @@ pub(crate) struct Nest {
     /// Whether it is the time before dawn in which turtle eggs crack at once.
     pub night: bool,
     pub young: core::cell::RefCell<alloc::vec::Vec<Young>>,
+    /// The sounds of blocks that a rule makes, by position and name.
+    pub heard: core::cell::RefCell<alloc::vec::Vec<(Pos, &'static str)>>,
 }
 
 /// Whether turtle eggs crack on every random tick at this world time: vanilla's
@@ -56,6 +58,17 @@ fn crack(cx: Cx<'_>) -> Reaction {
     let hatch = cx.number(cx.state, "hatch");
     cx.grow(vec![(cx.pos, cx.set_number(cx.state, "hatch", hatch + 1))])
 }
+
+/// Mobs that land on turtle eggs without breaking them: the zombies go for eggs on purpose.
+const LIGHT: [&str; 7] = [
+    "bat",
+    "turtle",
+    "drowned",
+    "husk",
+    "zombie",
+    "zombie_villager",
+    "zombified_piglin",
+];
 
 pub(crate) struct Turtle;
 
@@ -118,6 +131,17 @@ impl Growth for Turtle {
             out.effects.push((cx.pos, sparkles));
         }
         out
+    }
+
+    fn landed(&self, cx: Cx<'_>, dice: &mut Dice<'_>, lander: &Lander<'_>) -> Reaction {
+        let breaks = lander
+            .mob
+            .is_none_or(|kind| lander.griefing && !LIGHT.contains(&kind));
+        if breaks {
+            self.trampled(cx, dice, 3)
+        } else {
+            Reaction::default()
+        }
     }
 
     fn trampled(&self, cx: Cx<'_>, dice: &mut Dice<'_>, chance: u32) -> Reaction {
