@@ -6,6 +6,8 @@ mod behaviour;
 mod cursor;
 mod vein;
 
+pub(super) use vein::can_spread_into as vein_can_spread_into;
+
 use crate::math::java;
 use serde_json::Value;
 

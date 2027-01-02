@@ -114,13 +114,13 @@ fn saved_mob(number: i32) -> Mob {
 }
 
 /// A UUID as vanilla saves it: four ints, the highest first.
-fn uuid_tag(uuid: u128) -> Tag {
+pub(crate) fn uuid_tag(uuid: u128) -> Tag {
     let bytes = uuid.to_be_bytes();
     let words = bytes.as_chunks::<4>().0;
     Tag::IntArray(words.iter().map(|w| i32::from_be_bytes(*w)).collect())
 }
 
-fn uuid_of(tag: &Tag) -> Option<u128> {
+pub(crate) fn uuid_of(tag: &Tag) -> Option<u128> {
     let Tag::IntArray(words) = tag else {
         return None;
     };
