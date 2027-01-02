@@ -1,6 +1,6 @@
-//! `/help` and `/transfer`.
+//! `/help`, `/list` and `/transfer`.
 
-use fallow_commands::{TRANSFER_PORT, help_lines, transfer_players};
+use fallow_commands::{TRANSFER_PORT, help_lines, list_players, transfer_players};
 use orewyn::cmd::{Later, Listed};
 use orewyn::prelude::*;
 
@@ -42,6 +42,33 @@ impl HelpCommand {
         }
         later.done(ctx);
     }
+}
+
+/// `/list`.
+#[orewyn::plugin(id = "fallow:commands/list")]
+pub(crate) struct ListCommand;
+
+#[orewyn::handlers(id = "fallow:commands/list")]
+impl ListCommand {
+    /// Lists the players online
+    #[orewyn::command("list")]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn list(&mut self, ctx: &mut Ctx, cmd: &Command) -> Result<(), Error> {
+        answer(ctx, cmd, false)
+    }
+
+    #[orewyn::command("list uuids")]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn uuids(&mut self, ctx: &mut Ctx, cmd: &Command) -> Result<(), Error> {
+        answer(ctx, cmd, true)
+    }
+}
+
+fn answer(ctx: &mut Ctx, cmd: &Command, uuids: bool) -> Result<(), Error> {
+    let said = list_players(ctx, cmd.player().ok(), uuids)?;
+    cmd.set_result(ctx, said.result);
+    cmd.reply(ctx, said.said);
+    Ok(())
 }
 
 /// `/transfer`.

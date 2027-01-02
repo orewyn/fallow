@@ -44,6 +44,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/scoreboard` | `/scoreboard objectives add\|remove\|list\|modify\|setdisplay`, `/scoreboard players list\|get\|set\|add\|remove\|reset\|enable\|operation` |
 | `fallow:commands/seed` | `/seed` |
 | `fallow:commands/help` | `/help [command]`, with the ways that the sender can run |
+| `fallow:commands/list` | `/list [uuids]`, which leaves out the players who are hidden from the sender |
 | `fallow:commands/transfer` | `/transfer <hostname> [port] [players]` |
 | `fallow:commands/trigger` | `/trigger <objective> [add\|set <value>]` |
 | `fallow:commands/tick` | `/tick query\|rate\|freeze\|unfreeze`, `/tick step [time\|stop]`, `/tick sprint <time\|stop>` |
@@ -64,6 +65,10 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/swing` | `/swing [targets] [mainhand\|offhand] [none\|whack\|stab] [duration]` |
 | `fallow:commands/setworldspawn` | `/setworldspawn [position]` |
 | `fallow:commands/spawnpoint` | `/spawnpoint [targets] [position] [rotation]` |
+| `fallow:commands/title` | `/title <targets> clear\|reset\|title\|subtitle\|actionbar <component>\|times <fade-in> <stay> <fade-out>` |
+| `fallow:commands/recipe` | `/recipe give\|take <players> <recipe\|*>` |
+| `fallow:commands/dialog` | `/dialog show <players> <dialog>\|clear <players>` |
+| `fallow:commands/test` | `/test run <test>\|runclosest\|resetclosest\|stop\|clearall [radius]` |
 | `fallow:commands/weather` | `/weather clear\|rain\|thunder [duration]` |
 | `fallow:commands/worldborder` | `/worldborder get\|add\|set\|center\|damage\|warning` |
 
@@ -219,6 +224,8 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/summon` makes mobs and lightning only, and a skeleton horse that is summoned as a trap gets no tags.
 - `/locate` answers a few ticks later, so `execute store` and functions do not get what it found. It does not say the ID of the structure that it found for a tag.
+- `/test` runs one test at a time, named in full. `/test clearall` clears at most 63 tests at once, so run it again for more.
+- `/execute`, `/function` and `/return` are still Orewyn's own, until [Orewyn#3684](https://github.com/orewyn/orewyn/issues/3684) and [Orewyn#3690](https://github.com/orewyn/orewyn/issues/3690).
 - `/spectate` takes any entity that a selector finds, and says nothing more when the player cannot see it.
 - `/waypoint list` also names a player who is hidden from you.
 

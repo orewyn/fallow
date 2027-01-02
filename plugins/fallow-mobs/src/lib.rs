@@ -80,6 +80,7 @@ mod spawns;
 mod strays;
 mod tool;
 mod trade;
+mod traps;
 mod village;
 
 pub use animals::{
@@ -105,4 +106,5 @@ pub use shear_gear::Gear;
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};
+pub use traps::{TRAP_EVERY, Traps};
 pub use village::Village;

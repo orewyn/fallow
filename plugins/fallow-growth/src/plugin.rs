@@ -64,9 +64,9 @@ impl Growth {
         level: &mut Level<'_>,
         at: BlockPos,
         who: &HitTarget,
-        _fallen: f64,
+        fallen: f64,
     ) {
-        self.rules.fallen_on(ctx, level, at, who);
+        self.rules.fallen_on(ctx, level, at, who, fallen);
     }
 
     #[orewyn::grow_tree]

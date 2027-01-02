@@ -25,9 +25,7 @@ fn earned(done: &[String], name: &str) -> bool {
 }
 
 fn replacing() -> Scenario {
-    Scenario::new()
-        .plugin_under_test()
-        .without("vanilla:advancements")
+    Scenario::new().plugin_under_test()
 }
 
 #[test]
@@ -41,10 +39,7 @@ fn vanillas_advancements_are_earned_from_the_plugin() {
 }
 
 #[test]
-fn without_the_plugin_and_orewyns_nothing_is_earned() {
-    let done = done(
-        Scenario::new().without("vanilla:advancements"),
-        &["minecraft:crafting_table"],
-    );
+fn without_the_plugin_nothing_is_earned() {
+    let done = done(Scenario::new(), &["minecraft:crafting_table"]);
     assert!(!earned(&done, "minecraft:story/root"), "{done:?}");
 }

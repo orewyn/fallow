@@ -34,7 +34,7 @@ impl<'a, 'l> Ground<'a, 'l> {
         engine: &'a Engine,
         memory: &'a mut Memory,
     ) -> Self {
-        let time = ctx.world_time(level.world()).unwrap_or(0);
+        let time = ctx.game_time(level.world()).unwrap_or(0);
         Self {
             ctx,
             level: RefCell::new(level),

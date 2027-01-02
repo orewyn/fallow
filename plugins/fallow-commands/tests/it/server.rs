@@ -40,3 +40,18 @@ fn a_transfer_says_where_the_players_go() {
         );
     });
 }
+
+#[test]
+fn the_players_online_are_listed_with_vanillas_words() {
+    let lines = ["list", "list uuids"];
+    typed(two_players(), 5, &lines).steps(30).assert(|view| {
+        let said = said(view, "alice");
+        assert_said(
+            &said,
+            &[
+                "There are 2 of a max of 20 players online: alice, bob",
+                "players online: alice (",
+            ],
+        );
+    });
+}

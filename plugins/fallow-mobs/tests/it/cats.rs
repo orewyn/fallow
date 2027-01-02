@@ -94,7 +94,10 @@ fn a_wild_cat_keeps_away_from_a_player() {
 #[test]
 fn a_cat_brings_a_gift_in_the_morning() {
     // Five cats, each of which brings one on 7 mornings in 10.
+    // Orewyn puts no player to bed and skips no night: `fallow:daylight` does.
     let mut scenario = arena()
+        .sibling("fallow-daylight")
+        .setting("fallow:daylight", "sleep", "true")
         .console(
             1,
             "setblock 2 64 0 minecraft:red_bed[part=foot,facing=east]",

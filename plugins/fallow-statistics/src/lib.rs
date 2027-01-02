@@ -3,9 +3,8 @@
 //!
 //! With the feature `library` it exports no plugin, so any plugin can link it. Each function takes one event
 //! of the SDK and adds what vanilla's counters take from it; [`Counter`] holds
-//! what moves and time need. Orewyn stores and shows the statistics, so an
-//! instance that uses this turns Orewyn's own counting off with
-//! `[plugins] "vanilla:statistics" = false`, or each act counts twice.
+//! what moves and time need. Orewyn stores and shows the statistics and counts
+//! nothing of its own.
 //! [`examples/statistics`](https://github.com/orewyn/fallow/tree/main/examples/statistics)
 //! is a plugin that uses it.
 //!

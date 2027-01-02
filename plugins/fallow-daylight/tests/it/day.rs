@@ -22,7 +22,6 @@ fn the_day_stands_until_the_config_asks() {
     Scenario::new()
         .arena()
         .plugin_under_test()
-        .without("vanilla:daylight")
         .player("alice")
         .operator("alice", 4)
         .at(5, "alice", Action::Command("time query daytime".into()))

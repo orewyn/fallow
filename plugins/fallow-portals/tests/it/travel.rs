@@ -8,7 +8,6 @@ fn scenario(other: &str, dimension: &str) -> Scenario {
     Scenario::new()
         .plugin_under_test()
         .sibling("fallow-example-twin-worlds")
-        .without("vanilla:portals")
         .worlds(["orewyn:world", other])
         .dimension(other, dimension)
         .arena()

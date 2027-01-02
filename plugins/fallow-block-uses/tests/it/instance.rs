@@ -146,7 +146,9 @@ fn asks(scenario: Scenario, at: u64) -> Scenario {
 #[test]
 fn a_hungry_player_eats_a_slice_which_is_counted() {
     let (x, y, z) = BLOCK;
+    // Orewyn has no hunger of its own.
     let cake = counted(beside("survival", "minecraft:cake"), "eat_cake_slice")
+        .sibling("fallow-hunger")
         .console(4, "effect give ann minecraft:hunger 1 255")
         .at(40, "ann", Action::Use(x, y, z, Face::Up));
     asks(cake, 50).assert(|view| {

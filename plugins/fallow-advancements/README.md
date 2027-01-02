@@ -11,16 +11,9 @@ The part `fallow-advancements`: vanilla's advancements and their rewards. With t
 
 ## Run the plugin
 
-The plugin `fallow:advancements` replaces Orewyn's own tree. Turn that off:
+Orewyn has no advancements of its own, so the plugin `fallow:advancements` needs no setting. It reads the tree from the extracted vanilla data and adds it under vanilla's names, so saved progress is kept.
 
-```toml
-[plugins]
-"vanilla:advancements" = false
-```
-
-While Orewyn's tree is on, the plugin adds nothing and says so in the log. It reads the tree from the extracted vanilla data and adds it under vanilla's names, so saved progress is kept.
-
-`voluntary_exile`, `play_jukebox_in_meadows`, `repair_wolf_armor` and `silk_touch_nest` show and are never earned, as with Orewyn's tree: Orewyn cannot check one of their conditions yet.
+`voluntary_exile`, `play_jukebox_in_meadows`, `repair_wolf_armor` and `silk_touch_nest` show and are never earned, as Orewyn cannot check one of their conditions yet.
 
 ## Data packs
 

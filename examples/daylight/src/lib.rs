@@ -1,6 +1,5 @@
 //! A plugin that takes the day and the weather of `fallow-daylight` and not the plugin
 //! `fallow:daylight`: they run in the main world and in no other.
-//! Turn `vanilla:daylight` off, else both run.
 #![no_std]
 #![forbid(unsafe_code)]
 

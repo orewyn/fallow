@@ -23,17 +23,16 @@ These plugins have the permissions `host:access/write` and `host:instance/operat
 | `/op <name>`, `/deop <name>` | Gives or takes operator status |
 | `/kick <targets> [reason]` | Disconnects players |
 | `/ban <targets> [reason]`, `/pardon <name>` | Bans players, or lifts a ban |
-| `/ban-ip <address> [reason]`, `/pardon-ip <address>` | Bans an address, or lifts the ban |
+| `/ban-ip <address\|name> [reason]`, `/pardon-ip <address>` | Bans an address, or that of a player who is online, or lifts the ban |
 | `/banlist [players\|ips]` | Shows the bans |
 | `/whitelist on\|off\|list\|reload\|add <name>\|remove <name>` | Manages the whitelist |
+
+A `<name>` or `<targets>` is a player's name or a selector. The targets of `/kick` must be online.
 
 `/stop` and `/save-*` need operator level 4, and the rest level 3, or the permission `fallow:command.<name>` from a permission plugin. The console and RCON run them too. A player can be away: in online mode the instance looks the name up. Turn one off by its ID in `[plugins]`, or by its name in `commands.disabled`.
 
 ## What differs from vanilla
 
-- `/ban-ip` takes an address, not a player's name.
-- `/op`, `/ban`, `/pardon` and `/whitelist` do not take selectors yet.
+- `/ban-ip` takes an address or the name of a player who is online, not a selector.
 - The other operators do not hear "Saved the game".
 - Changes show after the tick in which the command runs.
-
-The first two need a newer Orewyn ([orewyn#3680](https://github.com/orewyn/orewyn/issues/3680)).

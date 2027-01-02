@@ -55,26 +55,30 @@ pub fn ban(
     Ok(format!("Banned {name}: {}", how.reason))
 }
 
-/// Bans an address.
+/// Bans an address, or that of the player online with the name `target`.
 ///
 /// # Errors
 ///
-/// When `target` is no address, it is banned already or a permission is missing.
+/// When `target` is no address or player online, the address is banned already or a permission is missing.
 pub fn ban_ip(
     ctx: &mut Ctx,
     target: &str,
     source: &str,
     reason: Option<&str>,
 ) -> Result<String, Error> {
-    let ip: IpAddr = target
-        .parse()
-        .map_err(|_| Error::new("Invalid IP address or unknown player"))?;
+    let ip = match target.parse::<IpAddr>() {
+        Ok(ip) => Some(ip),
+        Err(_) => ctx.player_address(target)?.and_then(|a| a.parse().ok()),
+    };
+    let Some(ip) = ip else {
+        return Err(Error::new("Invalid IP address or unknown player"));
+    };
     let banned = ctx.banned_addresses()?;
     if banned.iter().any(|b| b.address.parse() == Ok(ip)) {
         return Err(Error::new("Nothing changed. That IP is already banned"));
     }
     let how = how(source, reason);
-    ctx.add_address_ban(target, &how)?;
+    ctx.add_address_ban(&ip.to_string(), &how)?;
     Ok(format!("Banned IP {ip}: {}", how.reason))
 }
 

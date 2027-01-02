@@ -57,7 +57,9 @@ fn only_the_owner_takes_the_armor_of_a_wolf() {
     let armor = r#"equipment:{body:{id:"minecraft:wolf_armor",count:1}}"#;
     found(sheared("wolf", "1,2,3,4", armor, 0), false);
     // Vanilla's own advancement for it is earned and told.
-    sheared("wolf", ALICE, armor, 1).steps(80).assert(|view| {
+    // Orewyn has no advancements of its own.
+    let told = sheared("wolf", ALICE, armor, 1).sibling("fallow-advancements");
+    told.steps(80).assert(|view| {
         let said = view.messages("alice");
         let earned = said.iter().any(|line| line.contains("remove_wolf_armor"));
         assert!(earned, "{said:?}");

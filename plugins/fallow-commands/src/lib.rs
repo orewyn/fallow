@@ -25,6 +25,10 @@ orewyn::export!(
     plugin::AdvancementCommand,
     plugin::BossBarCommand,
     plugin::ClearCommand,
+    plugin::DialogCommand,
+    plugin::RecipeCommand,
+    plugin::TestCommand,
+    plugin::TitleCommand,
     plugin::CloneCommand,
     plugin::DataCommand,
     plugin::DamageCommand,
@@ -73,6 +77,7 @@ orewyn::export!(
     plugin::WeatherCommand,
     plugin::WorldBorderCommand,
     plugin::HelpCommand,
+    plugin::ListCommand,
     plugin::TransferCommand,
 );
 
@@ -85,11 +90,13 @@ mod clear;
 mod clone;
 mod common;
 mod data;
+mod dialog;
 mod difficulty;
 mod effect;
 mod enchant;
 mod experience;
 mod forceload;
+mod game_test;
 mod gamemode;
 mod gamerule;
 mod give;
@@ -97,12 +104,14 @@ mod harm;
 mod help;
 mod item;
 mod kept;
+mod list;
 mod living;
 mod loaded;
 mod locate;
 mod loot;
 mod place;
 mod random;
+mod recipe;
 mod ride;
 mod rotate;
 mod score;
@@ -119,6 +128,7 @@ mod team;
 mod teleport;
 mod tick;
 mod time;
+mod title;
 mod transfer;
 mod waypoint;
 mod weather;
@@ -135,12 +145,16 @@ pub use common::Said;
 pub use data::{
     DataAction, DataDone, DataEdit, DataFrom, DataJob, DataJobs, DataSlice, DataSpot, storage_id,
 };
+pub use dialog::change_dialog;
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use enchant::{EnchantJob, EnchantRequest};
 pub use experience::{ExperienceUnit, add_experience, ask_experience, set_experience};
 pub use fallow_random::Xoroshiro128;
 pub use forceload::{Columns, force_chunks, query_forced, release_all_chunks};
+pub use game_test::{
+    CLEAR_RADIUS, clear_tests, reset_closest_test, run_closest_test, run_test, stop_all_tests,
+};
 pub use gamemode::{set_default_mode, set_game_mode_of};
 pub use gamerule::{ask_game_rule, set_game_rule};
 pub use give::give;
@@ -148,10 +162,12 @@ pub use harm::{DamageFrom, damage, kill};
 pub use help::help_lines;
 pub use item::{ItemChange, ItemJob, ItemPlace, ItemRequest, ItemSlots, ItemSpread};
 pub use kept::kept_world;
+pub use list::list_players;
 pub use locate::{Search, Sought};
 pub use loot::{LootJob, LootRequest, LootSource, LootTarget};
 pub use place::{Placing, place};
 pub use random::{RandomRange, Seeding, Sequences};
+pub use recipe::{RecipeChange, change_recipes};
 pub use ride::{dismount, mount};
 pub use rotate::{Turn, rotate};
 pub use score::{Counted, Modify, Operation, Picked, ScoreOp, ScoreStore, slot};
@@ -168,6 +184,7 @@ pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 pub use teleport::{Destination, teleport};
 pub use tick::{ask_tick, freeze_ticks, set_tick_rate, step_game, stop_step};
 pub use time::{add_time, ask_seed, ask_time, set_time, time_of};
+pub use title::{TitleChange, change_title};
 pub use transfer::{TRANSFER_PORT, transfer_players};
 pub use waypoint::{WaypointChange, change_waypoint, list_waypoints};
 pub use weather::set_weather;

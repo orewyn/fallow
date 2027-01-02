@@ -1,13 +1,10 @@
-//! The plugin on a real instance, in place of Orewyn's unlocking.
+//! The plugin on a real instance.
 
 use orewyn::test::prelude::*;
 
 fn replacing() -> Scenario {
     // Orewyn holds no vanilla recipes: `fallow:crafting` turns them on.
-    Scenario::new()
-        .without("vanilla:recipe-book")
-        .sibling("fallow-crafting")
-        .arena()
+    Scenario::new().sibling("fallow-crafting").arena()
 }
 
 /// What the client of alice heard of its recipe book from step 10 on.
@@ -28,7 +25,6 @@ fn book(scenario: Scenario) -> Vec<String> {
 /// there, so only the crafting unlocks.
 fn crafting(scenario: Scenario) -> Scenario {
     scenario
-        .without("vanilla:advancements")
         .player("alice")
         .console(10, "setblock 1 63 0 minecraft:crafting_table")
         .console(11, "give alice minecraft:oak_log")
@@ -54,12 +50,14 @@ fn crafting_unlocks_the_recipe() {
 
 #[test]
 fn finding_an_item_unlocks_what_its_advancement_rewards() {
-    let heard = book(finding(replacing().plugin_under_test()));
+    // Orewyn has no advancements of its own.
+    let scenario = replacing().plugin_under_test();
+    let heard = book(finding(scenario.sibling("fallow-advancements")));
     assert!(!heard.is_empty(), "nothing was unlocked");
 }
 
 #[test]
-fn without_the_plugin_and_orewyns_nothing_is_unlocked() {
+fn without_the_plugin_nothing_is_unlocked() {
     assert_eq!(book(crafting(replacing())), Vec::<String>::new());
     assert_eq!(book(finding(replacing())), Vec::<String>::new());
 }
