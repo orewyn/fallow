@@ -3281,7 +3281,7 @@ request = [
 
 [plugin.events."orewyn:world/player-left"]
 
-# The beds and the anchor that it answers when its config says so.
+# The beds and the anchor that it answers, unless its config says `sleep = false`.
 [plugin.blocks]
 "minecraft:white_bed" = ["use"]
 "minecraft:orange_bed" = ["use"]

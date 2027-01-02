@@ -6,7 +6,7 @@ use crate::common::{rested, times};
 
 #[test]
 fn the_plugin_moves_the_day() {
-    rested("run")
+    rested()
         .at(5, "alice", Action::Command("time query daytime".into()))
         .at(25, "alice", Action::Command("time query daytime".into()))
         .steps(30)
@@ -18,12 +18,9 @@ fn the_plugin_moves_the_day() {
 }
 
 #[test]
-fn the_day_stands_until_the_config_asks() {
-    Scenario::new()
-        .arena()
-        .plugin_under_test()
-        .player("alice")
-        .operator("alice", 4)
+fn the_day_stands_when_the_config_says_so() {
+    rested()
+        .setting("fallow:daylight", "run", "false")
         .at(5, "alice", Action::Command("time query daytime".into()))
         .at(25, "alice", Action::Command("time query daytime".into()))
         .steps(30)

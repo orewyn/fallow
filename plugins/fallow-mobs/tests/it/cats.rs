@@ -97,7 +97,6 @@ fn a_cat_brings_a_gift_in_the_morning() {
     // Orewyn puts no player to bed and skips no night: `fallow:daylight` does.
     let mut scenario = arena()
         .sibling("fallow-daylight")
-        .setting("fallow:daylight", "sleep", "true")
         .console(
             1,
             "setblock 2 64 0 minecraft:red_bed[part=foot,facing=east]",
