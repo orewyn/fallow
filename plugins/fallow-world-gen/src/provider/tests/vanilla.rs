@@ -9,10 +9,10 @@ use orewyn::chunks::{BlockRegistry, Chunk, Preset};
 
 use super::super::Served;
 use super::setup_stem;
-use crate::fs::PathBuf;
 use crate::stem::Stem;
 
 mod difference;
+mod recorded;
 
 use difference::{Difference, between_sources, over_bubbles};
 
@@ -182,6 +182,12 @@ fn a_lake_above_the_land_keeps_its_cave_air() {
 }
 
 #[test]
+fn sculk_veins_of_an_ancient_city_spread_as_in_vanilla() {
+    let text = include_str!("../../../tests/recordings/chunks_sculk.txt");
+    check(Stem::OVERWORLD, Preset::Normal, text);
+}
+
+#[test]
 fn nether_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_nether.txt");
     check(Stem::NETHER, Preset::Normal, text);
@@ -219,27 +225,4 @@ fn single_biome_surface_chunks_are_those_of_vanilla() {
     let text = include_str!("../../../tests/recordings/chunks_single_biome_surface.txt");
     let preset = Preset::SingleBiome("minecraft:plains".into());
     check(Stem::OVERWORLD, preset, text);
-}
-
-#[test]
-#[ignore = "reads what `reference/record-chunks.sh structures` or `area` wrote to $FALLOW_RECORDINGS"]
-fn recorded_structures_are_those_of_vanilla() {
-    let folder = std::env::var("FALLOW_RECORDINGS").expect("FALLOW_RECORDINGS");
-    let folder = PathBuf::from(folder);
-    let mut differ = Vec::new();
-    for file in crate::fs::read_dir(&folder).expect("the folder") {
-        let name = String::from(file.name());
-        let stem = match name.split('_').nth(1) {
-            Some("overworld") => Stem::OVERWORLD,
-            Some("nether") => Stem::NETHER,
-            Some("end") => Stem::END,
-            _ => continue,
-        };
-        let text = crate::fs::read_to_string(folder.join(&name)).expect("a recording");
-        let mut found = compare(stem, Preset::Normal, &text);
-        found.retain(|difference| !difference.by_fluid_ticks());
-        std::println!("{name}: {} blocks differ {:#?}", found.len(), &*found);
-        differ.extend((!found.is_empty()).then(|| name.clone()));
-    }
-    assert!(differ.is_empty(), "differ from vanilla: {differ:?}");
 }
