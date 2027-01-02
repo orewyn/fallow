@@ -65,7 +65,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which Orewyn reads and matches. Other plugins link its rules as a library ([README](../../plugins/fallow-crafting/README.md#use-the-library)).
 
-[`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which Orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
+[`fallow-trials`](../../plugins/fallow-trials) runs trial spawners and vaults, which Orewyn does not run, so no `[plugins]` key is needed. It claims the tick and the use of `minecraft:vault`, and finds trial spawners in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla.
 
 [`fallow-recipe-book`](../../plugins/fallow-recipe-book) unlocks a recipe that a player used and what a vanilla advancement rewards, which Orewyn does none of; Orewyn keeps the book, its screen and `limited_crafting`. [`examples/starter-recipes`](../../examples/starter-recipes) gives a new player recipes with its library.
 
