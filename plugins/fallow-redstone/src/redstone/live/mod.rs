@@ -80,6 +80,11 @@ impl RedstoneLive {
         self.engine.has_quasi_signal(&self.host(level), pos.into())
     }
 
+    /// Whether the block event `id` of the piston at `pos` moves it, before it does.
+    pub fn piston_moves(&self, level: &mut dyn BlockLevel, pos: Pos, id: u8) -> bool {
+        self.engine.piston_moves(&self.host(level), pos.into(), id)
+    }
+
     fn host<'a>(&'a self, level: &'a mut dyn BlockLevel) -> LevelHost<'a> {
         LevelHost { level, live: self }
     }

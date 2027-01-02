@@ -7,7 +7,9 @@ use fallow_world_gen::features::flag;
 use fallow_world_gen::fs::{PathBuf, read_to_string};
 use orewyn::blocks::Level;
 use orewyn::chunks::BlockRegistry;
-use orewyn::chunks::behaviour::{Click, LiveBlocks, Pos, Side, TorchToggles};
+use orewyn::chunks::behaviour::{
+    Click, LiveBlocks, Pistons, Pos, PushReaction, Pushing, Side, Sound, TorchToggles, Vary,
+};
 use orewyn::prelude::*;
 
 use crate::ground::Ground;
@@ -57,10 +59,47 @@ pub fn vanilla(data: &str) -> Result<(RedstoneLive, BlockRegistry), String> {
 fn load(root: &PathBuf, blocks: BlockRegistry) -> Result<Engine, String> {
     let flags = read_to_string(root.join("reports/block_flags.json"))?;
     let flags: Vec<u64> = serde_json::from_str(&flags).map_err(|e| format!("{e}"))?;
-    let live = RedstoneLive::new(&blocks, |state| {
-        shape(flags.get(state as usize).copied().unwrap_or(0))
+    let pushing = pushing(root)?;
+    let live = RedstoneLive::new(&blocks, |state| Shape {
+        pushing: pushing.get(state as usize).copied().unwrap_or_default(),
+        ..shape(flags.get(state as usize).copied().unwrap_or(0))
     });
+    let live = live.with_pistons(Some(pistons()));
     Ok(Engine { live, blocks })
+}
+
+/// The piston's sound as it extends and as it contracts, which [`Ground`] plays by this number.
+fn pistons() -> Pistons {
+    let sound = |id, spread| Sound {
+        id,
+        volume: 0.5,
+        pitch: 0.6,
+        vary: Vary::Up(spread),
+    };
+    Pistons {
+        sounds: [sound(0, 0.25), sound(1, 0.15)],
+        // The plugin shows its block events by state, not by these numbers.
+        blocks: [0, 0],
+    }
+}
+
+/// How a piston meets each state, from the rows `[hardness, .., reaction, block entity, ..]`.
+fn pushing(root: &PathBuf) -> Result<Vec<Pushing>, String> {
+    #[derive(serde::Deserialize)]
+    struct Report {
+        states: Vec<Vec<serde_json::Value>>,
+    }
+    let report = read_to_string(root.join("reports/behaviour.json"))?;
+    let report: Report = serde_json::from_str(&report).map_err(|e| format!("{e}"))?;
+    let row = |row: &Vec<serde_json::Value>| {
+        let reaction = row.get(6).and_then(serde_json::Value::as_str);
+        Pushing {
+            reaction: PushReaction::parse(reaction.unwrap_or_default()),
+            fixed: row.first().and_then(serde_json::Value::as_f64) < Some(0.0),
+            block_entity: row.get(7).is_some_and(|v| *v == 1),
+        }
+    };
+    Ok(report.states.iter().map(row).collect())
 }
 
 /// What Orewyn's `redstone_shape` and `instrument` answer for the flags of a state.
@@ -150,7 +189,24 @@ impl Rules {
 
     /// The block of `old` is gone.
     pub fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
-        self.run(ctx, level, |_, g| g.gone(at.into(), old.0));
+        self.run(ctx, level, |_, g| g.gone(at.into(), old.0, false));
+    }
+
+    /// A block event: a piston extends or contracts.
+    pub fn block_event(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        id: u8,
+        param: u8,
+    ) {
+        self.run(ctx, level, |_, g| g.happened(at.into(), id, param));
+    }
+
+    /// The tick of a block that moves.
+    pub fn moving_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.run(ctx, level, |e, g| e.live.tick_moving(g, at.into()));
     }
 
     /// A player used the block.

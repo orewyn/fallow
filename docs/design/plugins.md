@@ -51,7 +51,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-loot`](../../plugins/fallow-loot) fills the containers of structures by claiming their loot, with no `[plugins]` key, so Orewyn asks it before one is first used ([ADR-0560](../adr/ADR-0560-the-loot-plugin-claims-the-containers.md)); Orewyn keeps the loot engine and the drops of broken blocks. [`examples/loot`](../../examples/loot) fills a chest with its library.
 
-[`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what Orewyn still does.
+[`fallow-redstone`](../../plugins/fallow-redstone) runs circuits and pistons by claiming the hooks of the blocks that react to a signal and of the blocks that pistons move through; its README lists what Orewyn still does.
 
 [`fallow-block-uses`](../../plugins/fallow-block-uses) fills and washes in cauldrons, fills flower pots, eats cakes, carves pumpkins, fills composters by hand and hopper, makes mud with water bottles and moves the dragon egg by claiming their clicks and cancelling the punch at the egg, and strips, tills, flattens and douses by taking the use of an axe, hoe or shovel, with no `[plugins]` key; Orewyn keeps decorated pots, the fall of the egg and the hopper that takes bone meal out of a composter. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
 

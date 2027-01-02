@@ -57,6 +57,16 @@ impl Redstone {
         self.rules.removed(ctx, level, at, old);
     }
 
+    #[orewyn::block_event]
+    fn happened(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, id: u8, param: u8) {
+        self.rules.block_event(ctx, level, at, id, param);
+    }
+
+    #[orewyn::moving_tick]
+    fn moving(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
+        self.rules.moving_tick(ctx, level, at);
+    }
+
     #[orewyn::use_block]
     fn used(
         &mut self,

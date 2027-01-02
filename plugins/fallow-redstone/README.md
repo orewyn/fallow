@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, doors, trapdoors, fence gates and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
+The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, pistons and sticky pistons, lamps, copper bulbs, doors, trapdoors, fence gates and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`.
 
 ## Run the plugin
 
@@ -22,7 +22,6 @@ raise-limits = true
 
 The plugin does not claim these yet:
 
-- pistons: no moving blocks;
 - note blocks and bells: no sound that every player near a block hears;
 - TNT: no priming;
 - hoppers, droppers, dispensers and crafters: no items in containers;
@@ -30,6 +29,10 @@ The plugin does not claim these yet:
 - tripwire, targets, lightning rods, daylight detectors, lecterns, shelves, jukeboxes, big dripleaf and redstone ore.
 
 Opening a door, trapdoor or gate by hand stays with Orewyn too.
+
+## Pistons
+
+The plugin claims `piston`, `sticky_piston`, `piston_head` and `moving_piston`. A plugin that links the library calls `Rules::block_event` for a piston and `Rules::moving_tick` for `moving_piston`, and needs the permission `host:display/write`.
 
 ## Recorded circuits
 
@@ -40,5 +43,6 @@ Opening a door, trapdoor or gate by hand stays with Orewyn too.
 - The updates of a change run before it returns, as in vanilla, up to 64 changes inside one another. Deeper ones wait until the running hook returns.
 - Comparators read the signal that a block state gives, such as the level of a composter. They read no inventories, do not read item frames yet, and copper bulbs make no sound.
 - A block takes its state from its surroundings when a player places it, not when a command or a plugin sets it. Redstone dust connects either way.
+- A piston moves blocks beyond the world border. A player in creative who breaks the head of a piston gets the piston as a drop.
 - The height of every world is that of the overworld.
 - What the plugin remembers, such as the output of a comparator, is lost on a reload.

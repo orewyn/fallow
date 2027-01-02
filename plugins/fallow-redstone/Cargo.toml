@@ -23,6 +23,7 @@ library = []
 fallow-world-gen.workspace = true
 libm.workspace = true
 orewyn = { workspace = true, features = ["block-plugin", "report"] }
+serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

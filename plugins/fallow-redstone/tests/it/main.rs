@@ -2,4 +2,5 @@
 
 mod by_hand;
 mod circuit;
+mod piston;
 mod recorded;
