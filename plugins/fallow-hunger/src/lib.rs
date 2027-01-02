@@ -19,6 +19,7 @@ mod chorus;
 mod food;
 mod foods;
 mod players;
+mod stew;
 
 pub use food::{FoodData, Living, Starve, Travel, peaceful_regeneration};
 pub use foods::{Food, FoodEffect, food};
