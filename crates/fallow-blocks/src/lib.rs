@@ -61,6 +61,18 @@ impl BlockView for View<'_, '_> {
         }
     }
 
+    fn eyeblossom_open(&self) -> Option<bool> {
+        let dimension = self.ctx(|ctx| ctx.dimension(self.world)).ok()?;
+        // ponytail: vanilla's dimensions without a day, by name. Upgrade path: the timelines
+        // of the dimension type.
+        if dimension.ends_with("the_nether") || dimension.ends_with("the_end") {
+            return None;
+        }
+        let time = self.ctx(|ctx| ctx.world_time(self.world)).ok()?;
+        // Vanilla's `eyeblossom_open` of the day timeline: from dusk until just before sunrise.
+        Some((12_600..23_401).contains(&(time % 24_000)))
+    }
+
     fn motion_surface(&self, x: i32, z: i32) -> Option<i32> {
         self.ctx(|ctx| ctx.height(self.world, HeightKind::MotionBlocking, [x, 0, z]))
             .ok()?

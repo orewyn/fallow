@@ -16,7 +16,7 @@ use super::server::Server;
 /// Where the origin of a case is in the world. The tests play the case at the same place.
 const ORIGIN: [i32; 3] = [0, 64, 0];
 /// The most tries of one random tick that are recorded.
-const TRIES: u64 = 200;
+const TRIES: u64 = 1000;
 
 pub(super) type Pos = [i32; 3];
 pub(super) type Blocks = Vec<(Pos, String)>;

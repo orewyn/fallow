@@ -1,0 +1,21 @@
+{
+  "blocks": [
+    {"at": [2, 0, 0], "state": "minecraft:water"},
+    {"at": [1, 0, 0], "state": "minecraft:glass"},
+    {"at": [3, 0, 0], "state": "minecraft:glass"},
+    {"at": [2, 0, 1], "state": "minecraft:glass"},
+    {"at": [2, 0, -1], "state": "minecraft:glass"},
+    {"at": [-3, 0, 1], "state": "minecraft:stone"}
+  ],
+  "steps": [
+    {"do": "set", "at": [-3, 0, 0], "state": "minecraft:brain_coral_block"},
+    {"do": "set", "at": [-2, 0, 0], "state": "minecraft:brain_coral[waterlogged=false]"},
+    {"do": "set", "at": [-1, 0, 0], "state": "minecraft:tube_coral_fan[waterlogged=false]"},
+    {"do": "set", "at": [-3, 0, 2], "state": "minecraft:horn_coral_wall_fan[facing=south,waterlogged=false]"},
+    {"do": "set", "at": [2, 0, 0], "state": "minecraft:fire_coral"},
+    {"do": "step", "ticks": 130},
+    {"do": "set", "at": [0, 0, 0], "state": "minecraft:dead_bubble_coral[waterlogged=false]"},
+    {"do": "break", "at": [0, -1, 0], "then": 5},
+    {"do": "break", "at": [-3, 0, 1], "then": 5}
+  ]
+}

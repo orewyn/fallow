@@ -6,7 +6,7 @@ use crate::common::rested;
 
 #[test]
 fn rain_stops_after_the_time_that_weather_gave_it() {
-    rested("run")
+    rested()
         .at(5, "alice", Action::Command("weather rain 2s".into()))
         .steps(120)
         .assert(|view| {
