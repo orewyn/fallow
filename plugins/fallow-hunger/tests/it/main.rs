@@ -5,6 +5,7 @@
 
 mod chorus;
 mod effects;
+mod omen;
 mod recorded;
 mod starving;
 mod stew;

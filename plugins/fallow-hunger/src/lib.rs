@@ -18,6 +18,7 @@ mod plugin;
 mod chorus;
 mod food;
 mod foods;
+mod omen;
 mod players;
 mod stew;
 

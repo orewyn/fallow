@@ -20,6 +20,8 @@ public-api = true
 library = []
 
 [dependencies]
+# Who hears the bottle break.
+fallow-nearby.workspace = true
 # The square root that `no_std` does not have.
 libm.workspace = true
 orewyn = { workspace = true, features = ["world-plugin"] }

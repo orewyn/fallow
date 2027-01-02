@@ -5,6 +5,7 @@ use alloc::collections::BTreeMap;
 use orewyn::prelude::*;
 
 use crate::chorus::{self, Jump};
+use crate::omen;
 use crate::{FoodData, FoodEffect, Living, food, peaceful_regeneration, stew};
 
 /// What Orewyn does not keep for a plugin.
@@ -69,13 +70,17 @@ impl Hunger {
     }
 
     /// Gives, takes or clears the effects, or teleports, as what `orewyn:player/consume-item`
-    /// says the player finished, also what a suspicious stew holds. The manifest claims those
-    /// foods in `[plugin.items]`.
+    /// says the player finished, also what a suspicious stew holds and an ominous bottle. The
+    /// manifest claims those items in `[plugin.items]`.
     ///
     /// # Errors
     ///
-    /// The handle is stale, or `host:players/change` is missing.
+    /// The handle is stale, or a permission is missing: `host:players/change`, and for the
+    /// bottle also `host:players/read`, `host:worlds/read` and `host:display/write`.
     pub fn effects(&mut self, ctx: &mut Ctx, event: &PlayerConsumeItem) -> Result<(), Error> {
+        if event.item == omen::BOTTLE {
+            return omen::drink(ctx, event.player, &event.stack);
+        }
         for (effect, ticks) in stew::effects(&event.stack) {
             ctx.add_effect(event.player, effect, 0, ticks, true)?;
         }

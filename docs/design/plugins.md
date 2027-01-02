@@ -16,7 +16,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-crafting` | `fallow:crafting` | The vanilla recipes, furnaces, campfires, brewing, enchanting, anvils, smithing, grindstones, looms, cartography tables, beacons, conduits | |
 | `fallow-advancements` | `fallow:advancements` | The vanilla advancements and their rewards | |
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
-| `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
+| `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, ominous bottles, healing by food, starving | |
 | `fallow-totem` | `fallow:totem` | The totem of undying of players and mobs | |
 | `fallow-equipment` | `fallow:equipment` | What worn gear gives: the Water Breathing of the turtle helmet | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |

@@ -40,7 +40,7 @@ hunger.tick(ctx)?;
 ### The effects of food
 
 Golden apples, raw chicken, rotten flesh, spider eyes, pufferfish, poisonous potatoes, milk and honey bottles give, take or clear effects. A suspicious stew gives what its
-`suspicious_stew_effects` hold: 160 ticks for one without a duration, and its saturation feeds. Orewyn does this itself unless a plugin claims the item, so claim each one that you give effects for, with the permission `host:items/behaviour`:
+`suspicious_stew_effects` hold: 160 ticks for one without a duration, and its saturation feeds. An ominous bottle gives Bad Omen at the level of the bottle and breaks with a sound. Orewyn does this itself unless a plugin claims the item, so claim each one that you give effects for, with the permission `host:items/behaviour`:
 
 ```toml
 [plugin.items]
