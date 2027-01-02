@@ -12,7 +12,6 @@ pub(crate) type Place = (WorldHandle, [i32; 3]);
 pub(crate) struct Ears {
     numbers: BTreeMap<Place, u32>,
     places: BTreeMap<u32, Place>,
-    next: u32,
 }
 
 impl Ears {
@@ -20,10 +19,16 @@ impl Ears {
         self.numbers.contains_key(&place)
     }
 
-    /// A number that no sensor has.
-    pub(crate) const fn free(&mut self) -> u32 {
-        self.next = self.next.wrapping_add(1);
-        self.next
+    /// The lowest number that no sensor has. The listeners outlive a reload of the plugin, so
+    /// one that starts over replaces the old ones.
+    pub(crate) fn free(&self) -> u32 {
+        (1..)
+            .zip(self.places.keys())
+            .find(|&(expected, &number)| expected != number)
+            .map_or_else(
+                || u32::try_from(self.places.len()).map_or(u32::MAX, |n| n.saturating_add(1)),
+                |(expected, _)| expected,
+            )
     }
 
     pub(crate) fn add(&mut self, place: Place, number: u32) {

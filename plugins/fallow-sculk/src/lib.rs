@@ -16,5 +16,6 @@ mod plugin;
 
 mod ears;
 mod sensor;
+mod signal;
 
 pub use sensor::Sensors;

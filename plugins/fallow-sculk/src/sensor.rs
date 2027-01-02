@@ -9,25 +9,11 @@ use orewyn::prelude::*;
 use orewyn::vibrations::{Heard, Listener, Vibration};
 
 use crate::ears::{Ears, Place};
+use crate::signal::signal;
 
 const PHASE: &str = "sculk_sensor_phase";
 const ACTIVE_TICKS: u32 = 30;
 const COOLDOWN_TICKS: u32 = 10;
-/// How many blocks far a sensor hears.
-const RANGE: u8 = 8;
-
-/// The redstone signal of a vibration made `distance` blocks away: 15 next to the sensor,
-/// less the farther it was, and at least 1.
-fn signal(distance: f64) -> u8 {
-    let per_block = f64::from(15.0_f32 / f32::from(RANGE));
-    #[allow(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "a distance is not negative and a cast saturates, which floors the product"
-    )]
-    let lost = (per_block * distance) as u8;
-    15_u8.saturating_sub(lost).max(1)
-}
 
 const fn place(world: WorldHandle, at: BlockPos) -> Place {
     (world, [at.x, at.y, at.z])
@@ -50,9 +36,7 @@ fn sound(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, name: &str) {
         reason = "a pitch needs no precision"
     )]
     let pitch = 0.8 + (level.random(at).next_u64() % 1000) as f32 / 5000.0;
-    let sound = Sound::new(name)
-        .category(SoundCategory::Block)
-        .pitch(pitch);
+    let sound = Sound::new(name).category(SoundCategory::Block).pitch(pitch);
     let centre = [at.x, at.y, at.z].map(|v| f64::from(v) + 0.5);
     // A sensor that cannot be heard by players works all the same.
     let _ = ctx.play_sound_at(level.world(), &sound, centre);
@@ -99,12 +83,18 @@ impl Sensors {
         if let Some(power) = self.woken.remove(&here) {
             return self.wake(ctx, level, at, power);
         }
-        if self.ears.listens(here)
-            || !level
-                .get(at)
-                .is_some_and(|s| is(ctx, s, PHASE, "inactive"))
-        {
+        if self.ears.listens(here) {
             return Ok(());
+        }
+        let Some(state) = level.get(at) else {
+            return Ok(());
+        };
+        // A scheduled tick can be lost, such as while the plugin is off. One that waits stays.
+        if is(ctx, state, PHASE, "active") {
+            return level.schedule(at, ACTIVE_TICKS, 0);
+        }
+        if is(ctx, state, PHASE, "cooldown") {
+            return level.schedule(at, COOLDOWN_TICKS, 0);
         }
         let number = self.ears.free();
         // ponytail: a plugin has 4,096 listeners, and a sensor past them tries again in each
@@ -124,10 +114,7 @@ impl Sensors {
         for h in heard {
             // Vanilla's sensor does not hear itself being placed or broken.
             let own = h.distance < 0.5
-                && matches!(
-                    h.vibration,
-                    Vibration::BlockPlace | Vibration::BlockDestroy
-                );
+                && matches!(h.vibration, Vibration::BlockPlace | Vibration::BlockDestroy);
             if let Some(place) = self.ears.place(h.listener).filter(|_| !own) {
                 self.woken.insert(place, signal(h.distance));
             }
@@ -158,10 +145,7 @@ impl Sensors {
         at: BlockPos,
         power: u8,
     ) -> Result<(), Error> {
-        if !level
-            .get(at)
-            .is_some_and(|s| is(ctx, s, PHASE, "inactive"))
-        {
+        if !level.get(at).is_some_and(|s| is(ctx, s, PHASE, "inactive")) {
             return Ok(());
         }
         self.removed(ctx, level, at)?;
@@ -211,6 +195,13 @@ impl Sensors {
         }
     }
 
+    /// A world was unloaded, and its listeners went with it.
+    pub fn unloaded(&mut self, ctx: &Ctx) {
+        let stale = |(world, _): Place| ctx.world_time(world).is_err();
+        self.woken.retain(|&place, _| !stale(place));
+        self.ears.take(stale);
+    }
+
     /// A chunk left memory, or with `None` a whole world was reset: its sensors are
     /// found again by their tick.
     ///
@@ -232,16 +223,5 @@ impl Sensors {
             return Ok(());
         }
         ctx.remove_listeners(&numbers)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::signal;
-
-    #[test]
-    fn the_signal_falls_with_the_distance() {
-        let at = [0.0, 1.0, 2.0, 5.0, 7.9, 8.0, 40.0].map(signal);
-        assert_eq!(at, [15, 14, 12, 6, 1, 1, 1]);
     }
 }

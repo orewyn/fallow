@@ -21,6 +21,8 @@ request = [
 
 [plugin.events."orewyn:world/reset"]
 
+[plugin.events."orewyn:world/unloaded"]
+
 # Sculk sensors. Their tick finds the ones that a world already holds.
 [plugin.blocks]
 "minecraft:sculk_sensor" = ["block-entity-tick", "scheduled-tick", "removing", "step-on"]

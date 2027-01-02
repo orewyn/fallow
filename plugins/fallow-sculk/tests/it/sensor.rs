@@ -99,9 +99,11 @@ fn a_placed_block_wakes_it_by_distance_and_a_broken_one_too() {
 
 #[test]
 fn an_opened_chest_wakes_it() {
-    let scenario = field()
-        .console(6, "setblock 3 64 0 chest")
-        .at(20, "Ann", Action::Use(3, 64, 0, Face::East));
+    let scenario = field().console(6, "setblock 3 64 0 chest").at(
+        20,
+        "Ann",
+        Action::Use(3, 64, 0, Face::East),
+    );
     let seen = sensor_at(scenario, &[30]);
     assert!(awake(&seen[0], 10), "{seen:?}");
 }
@@ -114,4 +116,15 @@ fn a_thrown_snowball_wakes_it() {
         .at(20, "Ann", Action::UseItem(90.0, 30.0));
     let seen = sensor_at(scenario, &[32]);
     assert!(seen[0].contains("sculk_sensor_phase=active"), "{seen:?}");
+}
+
+/// As a sensor whose scheduled tick was lost while the plugin was off.
+#[test]
+fn an_active_sensor_with_no_tick_goes_back_to_sleep() {
+    let scenario = field().console(6, "setblock 0 64 0 air").console(
+        8,
+        "setblock 0 64 0 sculk_sensor[sculk_sensor_phase=active,power=5]",
+    );
+    let seen = sensor_at(scenario, &[40]);
+    assert!(asleep(&seen[0]), "{seen:?}");
 }

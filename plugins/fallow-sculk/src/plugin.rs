@@ -62,6 +62,11 @@ impl Sculk {
         logged(ctx, done);
     }
 
+    #[orewyn::on_world("orewyn:world/unloaded")]
+    fn world_gone(&mut self, ctx: &mut Ctx, _event: &WorldEvent) {
+        self.sensors.unloaded(ctx);
+    }
+
     #[orewyn::on_world("orewyn:world/reset")]
     fn reset(&mut self, ctx: &mut Ctx, event: &WorldEvent) {
         let done = self.sensors.left(ctx, &event.world, None);
