@@ -98,11 +98,27 @@ fn a_mob_dies_once_its_totem_is_gone() {
     assert!(!heard.contains("alive"), "{heard}");
 }
 
+/// What Ann saw of the entities, for a failure to tell how far the death got: the drops come
+/// when the cow dies, and its body goes a second later.
+fn sighted(log: &ObservationLog) -> String {
+    let seen = log.of_kind("entity").into_iter();
+    let lines = seen.map(|o| format!("step {}: {}", o.step, o.value));
+    lines.collect::<Vec<_>>().join("\n")
+}
+
 #[test]
 fn the_void_still_kills() {
-    let mut scenario = with_mobs().console(2, &format!("summon cow 2 -200 2 {HOLDING}"));
+    let mut scenario = with_mobs()
+        .watch_entities("Ann")
+        .console(2, &format!("summon cow 2 -200 2 {HOLDING}"));
     scenario = told(scenario, 40, "entity @e[type=cow]", "alive");
-    let heard = heard(scenario.console(41, "say done"), 45);
-    assert!(heard.contains("done"), "{heard}");
-    assert!(!heard.contains("alive"), "{heard}");
+    let (mut heard, mut sighted_all) = (String::new(), String::new());
+    scenario.console(41, "say done").steps(45).assert(|view| {
+        heard = view.messages("Ann").join("\n");
+        sighted_all = sighted(view.log());
+    });
+    // Without this, a summon that fails passes the test.
+    assert!(sighted_all.contains("cow "), "no cow\n{heard}");
+    assert!(heard.contains("done"), "{heard}\n{sighted_all}");
+    assert!(!heard.contains("alive"), "{heard}\n{sighted_all}");
 }
