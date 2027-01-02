@@ -1,6 +1,6 @@
 //! The players of a tick, and the trial spawners of the chunks around them.
 
-use fallow_trials::{Block, FullConfig, Phase, Spawner, block_of, tick};
+use fallow_trials::{Block, FullConfig, Phase, Room, Spawner, block_of, tick};
 use orewyn::blocks::BlockEntity;
 use orewyn::nbt::{self, Compound, Tag};
 use orewyn::prelude::*;
@@ -138,6 +138,7 @@ impl Known {
     /// One tick; `false` when the block is no loaded trial spawner any more.
     pub(super) fn tick(&mut self, ctx: &mut Ctx, people: &[Person], mobs: &mut Mobs) -> bool {
         let Some(mut block) = shown(ctx, self.world, self.at) else {
+            self.let_fall(ctx, people, mobs);
             return false;
         };
         let (before, was) = (self.spawner.clone(), block);
@@ -149,6 +150,20 @@ impl Known {
             ctx.warn(alloc::format!("a trial spawner was not saved: {e}"));
         }
         true
+    }
+
+    /// Drops the item that still hovers over a spawner that is gone, so that
+    /// it does not hang there for good. An unloaded one keeps it.
+    // ponytail: vanilla's item waits out its time; drop it then if it shows.
+    fn let_fall(&mut self, ctx: &mut Ctx, people: &[Person], mobs: &mut Mobs) {
+        if !matches!(ctx.block(self.world, self.at), Ok(Some(_))) {
+            return;
+        }
+        if let Some(falling) = self.spawner.falling.take() {
+            let table = &self.config.ominous.items_to_drop_when_ominous;
+            let mut room = Around::new(ctx, self.world, self.at, &self.config, people, mobs);
+            room.fall(table, &falling);
+        }
     }
 
     fn save(&mut self, ctx: &mut Ctx, block: Block, changed: bool) -> Result<(), Error> {

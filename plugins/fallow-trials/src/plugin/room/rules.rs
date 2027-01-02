@@ -1,9 +1,12 @@
 //! The answers to [`fallow_trials::Room`].
 
-use fallow_trials::{Config, Cue, Mob, Offer, Room, height, width};
+use fallow_trials::{Config, Cue, Falling, Hover, Mob, Offer, Room, block_of, height, width};
+use orewyn::entities::EntityData;
 use orewyn::prelude::*;
 
 use super::super::stacks;
+/// The level event of an item that leaves an ominous item spawner.
+const SPAWNED_ITEM: i32 = 3021;
 use super::Around;
 
 /// The ticks of Trial Omen for each level of Bad Omen.
@@ -104,42 +107,55 @@ impl Room for Around<'_> {
         self.sound("block.trial_spawner.eject_item");
     }
 
-    fn drop_item(&mut self, table: &str, mobs: &[Mob], players: &[u128]) -> bool {
+    fn hover(&mut self, table: &str, mobs: &[Mob], players: &[u128]) -> Hover {
         let targets = self.targets(mobs, players);
         if targets.is_empty() {
-            return false;
+            return Hover::NoPlace;
         }
         let pick = self.random.below(targets.len() as u64);
         let Some(&[x, y, z]) = targets.get(usize::try_from(pick).unwrap_or(0)) else {
-            return false;
+            return Hover::NoPlace;
         };
         let up = f64::from(u8::try_from(self.random.below(4)).unwrap_or(0));
         let at = [x, y + 4.0 + up, z];
         if !self.room_at(at, 1, 0.25) {
-            return false;
+            return Hover::NoPlace;
         }
         let seed = self.random.next_u64();
-        let items = stacks::roll(self.ctx, table, seed);
-        let total: u64 = items.iter().map(|i| u64::from(i.amount())).sum();
-        let mut left = self.random.below(total.max(1));
-        // A table that gives nothing waits for the next turn too.
-        if total == 0 {
-            return true;
-        }
-        let chosen = items.into_iter().find(|i| {
-            let inside = left < u64::from(i.amount());
-            left = left.saturating_sub(u64::from(i.amount()));
-            inside
-        });
-        // ponytail: the item falls at once, without vanilla's hovering
-        // `ominous_item_spawner`; spawn that entity when a plugin can time it.
-        chosen.is_some_and(|item| {
-            let item = item.count(1);
-            let down = [0.0, -0.5, 0.0];
-            self.ctx
-                .spawn_projectile(self.world, at, down, &item, None)
-                .is_ok()
+        let Some(item) = self.item_of(table, seed) else {
+            return Hover::Nothing;
+        };
+        let data = EntityData::new().item(item);
+        let Some(number) = self.spawn_numbered(|ctx, world, number| {
+            ctx.spawn_entity(world, number, "ominous_item_spawner", at, [0.0, 0.0])?;
+            ctx.describe_entity(world, number, &data)
+        }) else {
+            return Hover::NoPlace;
+        };
+        Hover::Item(Falling {
+            number,
+            drops_at: 0,
+            seed,
+            at,
         })
+    }
+
+    fn fall(&mut self, table: &str, falling: &Falling) {
+        let _ = self.ctx.remove_entity(self.world, falling.number);
+        let Some(item) = self.item_of(table, falling.seed) else {
+            return;
+        };
+        let down = [0.0, -0.5, 0.0];
+        let shot = self
+            .ctx
+            .spawn_projectile(self.world, falling.at, down, &item, None);
+        let at = block_of(falling.at);
+        if let Err(e) =
+            shot.and_then(|()| self.ctx.play_level_event(self.world, at, SPAWNED_ITEM, 1))
+        {
+            self.ctx
+                .warn(alloc::format!("an ominous item was lost: {e}"));
+        }
     }
 
     fn cue(&mut self, cue: Cue) {
@@ -147,6 +163,7 @@ impl Room for Around<'_> {
             Cue::Detect => "block.trial_spawner.detect_player",
             Cue::Ominous => "block.trial_spawner.ominous_activate",
             Cue::Spawn => "block.trial_spawner.spawn_mob",
+            Cue::ItemSoon => "block.trial_spawner.about_to_spawn_item",
             Cue::Open => "block.trial_spawner.open_shutter",
             Cue::Close => "block.trial_spawner.close_shutter",
         });

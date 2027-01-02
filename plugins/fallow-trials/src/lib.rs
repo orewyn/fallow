@@ -22,8 +22,8 @@ mod room;
 mod waves;
 
 pub use config::{Config, FullConfig, pick};
-pub use data::{Mob, Spawner};
+pub use data::{Falling, Mob, Spawner};
 pub use gear::{item, worn};
 pub use mobs::{block_of, health, height, width};
-pub use room::{Block, Cue, Offer, Phase, Room};
+pub use room::{Block, Cue, Hover, Offer, Phase, Room};
 pub use waves::tick;
