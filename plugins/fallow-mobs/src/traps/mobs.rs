@@ -51,7 +51,7 @@ pub(super) fn traps_near(
 }
 
 /// Summons a mob with the tag `tag` and the further SNBT `more`.
-pub(super) fn summon(
+pub(crate) fn summon(
     ctx: &mut Ctx,
     world: WorldHandle,
     kind: &str,

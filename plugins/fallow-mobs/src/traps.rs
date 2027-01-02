@@ -12,7 +12,8 @@ use orewyn::world::host::worlds::read;
 
 mod mobs;
 
-use mobs::{ARMS, AROUND, MOUNT, RIDER, TRAP, Waiting, mount, summon, traps_near};
+pub(crate) use mobs::summon;
+use mobs::{ARMS, AROUND, MOUNT, RIDER, TRAP, Waiting, mount, traps_near};
 
 /// The ticks between two calls of [`Traps::tick`].
 pub const TRAP_EVERY: u32 = 4;

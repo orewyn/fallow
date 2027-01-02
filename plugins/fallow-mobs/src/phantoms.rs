@@ -7,11 +7,10 @@
 use alloc::collections::BTreeMap;
 use alloc::format;
 
+use crate::sky;
 use orewyn::blocks::Level;
 use orewyn::mobs::block_of;
 use orewyn::prelude::*;
-
-mod sky;
 
 /// The ticks between two calls of [`Phantoms::tick`].
 pub const PHANTOM_EVERY: u32 = 20;

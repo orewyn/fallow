@@ -27,6 +27,7 @@ orewyn::export!(
     plugin::Bat,
     plugin::Bee,
     plugin::Cat,
+    plugin::CaveSpider,
     plugin::Chicken,
     plugin::Cod,
     plugin::CopperGolem,
@@ -52,6 +53,7 @@ orewyn::export!(
     plugin::Slime,
     plugin::Sniffer,
     plugin::SnowGolem,
+    plugin::Spider,
     plugin::Squid,
     plugin::TropicalFish,
     plugin::Villager,
@@ -67,6 +69,7 @@ mod foods;
 mod golems;
 mod handwork;
 pub mod hives;
+mod jockeys;
 mod kin;
 mod kinds;
 mod monsters;
@@ -76,6 +79,7 @@ mod phantoms;
 mod porters;
 mod rules;
 mod shear_gear;
+mod sky;
 // The blocks of a hook are only there in a plugin that claims blocks.
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub mod spawners;
@@ -92,22 +96,24 @@ pub use animals::{
 };
 pub use behaviour::{
     Activity, Amphibian, AmphibianMind, Animal, Bed, Clash, CubeMind, DYES, DoorMove, Fights,
-    FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Mind, Notes, Schools, Sentry, SentryMind,
-    Sights, SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives, bites_with_effects,
-    call_packs, morning_gifts, settle_mounts, take_sides,
+    FishMind, FlitMind, Foe, Gives, Guard, Hare, Hostile, Lasts, Mind, Notes, Schools, Sentry,
+    SentryMind, Sights, SquidMind, Steed, Strikes, Tames, Townsfolk, Wild, any_gives,
+    bites_with_effects, call_packs, mark_lit, morning_gifts, settle_mounts, take_sides,
 };
 pub use burrow::{Egg, Eggs, scent};
 pub use foods::Foods;
 pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use handwork::Handwork;
+pub use jockeys::Jockeys;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, is_off, mob_types};
-pub use monsters::{CREEPER, HUSK, ZOMBIE};
+pub use monsters::{CAVE_SPIDER, CREEPER, HUSK, SPIDER, ZOMBIE};
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub use phantoms::{PHANTOM_EVERY, Phantoms, RESTLESS};
 pub use porters::{Order, Porters};
 pub use rules::{BREEDING, GRAZING, SHEARED, brushing, laying, shearing};
 pub use shear_gear::Gear;
+pub use sky::lit;
 pub use spawns::spawn_lists;
 pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};

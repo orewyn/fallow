@@ -101,7 +101,7 @@ impl CubeMind {
 impl MobMind for CubeMind {
     fn tick(&mut self, senses: MobSenses<'_>, world: &mut dyn MobWorld) -> MobAction {
         let feet = senses.feet;
-        let aim = self.hunt.tick(&senses);
+        let aim = self.hunt.tick(&senses, &mut self.random);
         let target = senses.target.filter(|at| (at.y - feet.y).abs() <= SIGHT_Y);
         let yaw = self.face(feet, target);
         let size = libm::roundf(senses.size[0] / SMALLEST);

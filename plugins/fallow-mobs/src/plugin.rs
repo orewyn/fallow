@@ -12,10 +12,10 @@ use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
     AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Phantoms, Porters, Schools, Sights,
-    Strays, TRAP_EVERY, Traps, Village, bites_with_effects, is_off, mob_types, morning_gifts,
-    scent, settle_mounts, spawn_lists, take_sides,
+    Strays, TRAP_EVERY, Traps, Village, any_gives, bites_with_effects, is_off, mob_types,
+    morning_gifts, scent, settle_mounts, spawn_lists, take_sides,
 };
-use fallow_mobs::{Gear, Handwork};
+use fallow_mobs::{Gear, Handwork, Jockeys, lit, mark_lit};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::mob_provider::{Minds, spawns, types};
@@ -68,6 +68,9 @@ mod minds;
 #[path = "plugin/mornings.rs"]
 mod mornings;
 use mornings::Mornings;
+/// What the light and the difficulty are where the mobs stand.
+#[path = "plugin/light.rs"]
+mod light;
 #[path = "plugin/sights.rs"]
 mod sights;
 #[path = "plugin/villager.rs"]
@@ -113,6 +116,7 @@ pub(crate) struct Mobs {
     axolotls: Axolotls,
     village: Village,
     golems: Golems,
+    jockeys: Jockeys,
 }
 
 /// The switch of the villager's mind and trade.

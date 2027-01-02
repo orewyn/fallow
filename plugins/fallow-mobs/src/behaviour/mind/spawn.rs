@@ -53,6 +53,7 @@ impl Mind {
             hunt: hostile.map(|_| Hunt::default()),
             charge: hostile.and_then(|h| h.swells).map(|_| Charge::default()),
             breach: Breach::default(),
+            hostile,
             follow_range,
             baby_speed: hostile.map_or(1.0, |h| h.baby_speed),
             guard: animal.guards.map(Watch::new),
