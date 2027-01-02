@@ -914,6 +914,7 @@ dependencies = [
  "fallow-copper",
  "fallow-crafting",
  "fallow-daylight",
+ "fallow-equipment",
  "fallow-fire",
  "fallow-fishing",
  "fallow-growth",
@@ -1009,6 +1010,14 @@ dependencies = [
 [[package]]
 name = "fallow-end"
 version = "0.0.1"
+
+[[package]]
+name = "fallow-equipment"
+version = "0.0.1"
+dependencies = [
+ "libm",
+ "orewyn-sdk",
+]
 
 [[package]]
 name = "fallow-example-apiary"
