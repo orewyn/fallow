@@ -19,6 +19,7 @@ mod food;
 mod foods;
 mod omen;
 mod players;
+mod stew;
 
 pub use food::{FoodData, Living, Starve, Travel, peaceful_regeneration};
 pub use foods::{Food, FoodEffect, food};

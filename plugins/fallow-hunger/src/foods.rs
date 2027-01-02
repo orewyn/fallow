@@ -151,7 +151,7 @@ const FOODS: &[Food] = &[
     Food::new("rotten_flesh", 4, 0.1).with(Give(0.8, &[("hunger", 0, 600)])),
     Food::new("salmon", 2, 0.1),
     Food::new("spider_eye", 2, 0.8).with(Give(1.0, &[("poison", 0, 100)])),
-    // ponytail: the stew's effects are an item component; read it when items carry components.
+    // Its effects are those of the stack, not of the item: see `stew.rs`.
     Food::new("suspicious_stew", 6, 0.6).always(),
     Food::new("sweet_berries", 2, 0.1),
     Food::new("tropical_fish", 1, 0.1),
@@ -174,7 +174,9 @@ mod tests {
         let manifest = include_str!("../orewyn.toml");
         let claims = manifest.split("[plugin.items]").nth(1).unwrap_or_default();
         let mut with_effect = 0;
-        for food in FOODS.iter().filter(|f| f.effect.is_some()) {
+        // A suspicious stew holds its effects in the stack.
+        let gives = |f: &&super::Food| f.effect.is_some() || f.name == "suspicious_stew";
+        for food in FOODS.iter().filter(gives) {
             let claim = alloc::format!(
                 "\n\"minecraft:{}\" = {{ ticks = {}, needs-hunger = {} }}",
                 food.name,

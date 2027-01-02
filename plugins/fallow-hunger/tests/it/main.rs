@@ -7,6 +7,7 @@ mod effects;
 mod omen;
 mod recorded;
 mod starving;
+mod stew;
 
 use orewyn::test::Scenario;
 
