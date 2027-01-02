@@ -1,6 +1,5 @@
 //! Structure placements: which chunks of a set may hold a start, from the seed alone.
 
-use crate::fs::Path;
 use crate::math::java;
 use alloc::collections::BTreeSet;
 use alloc::string::String;
@@ -10,6 +9,7 @@ use serde_json::Value;
 use super::data::biome_set;
 use super::json::{full_id, int, path, text};
 use crate::data::DataError;
+use crate::features::Tags;
 use crate::random::{LegacyRandom, RandomSource};
 
 mod query;
@@ -81,7 +81,7 @@ pub struct Placement {
 }
 
 impl Placement {
-    pub(super) fn parse(root: &Path, v: &Value, what: &str) -> Result<Self, DataError> {
+    pub(super) fn parse(tags: &Tags, v: &Value, what: &str) -> Result<Self, DataError> {
         let bad = |m: String| DataError::invalid(format!("structure set {what}: {m}"));
         let grid = match path(text(v, "type", what)?) {
             "random_spread" => Grid::RandomSpread {
@@ -97,7 +97,7 @@ impl Placement {
                 distance: int(v, "distance", what)?,
                 spread: int(v, "spread", what)?,
                 count: int(v, "count", what)?,
-                preferred: biome_set(root, &v["preferred_biomes"])?,
+                preferred: biome_set(tags, &v["preferred_biomes"])?,
             },
             o => return Err(bad(format!("placement type {o}"))),
         };

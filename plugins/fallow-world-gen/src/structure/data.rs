@@ -4,6 +4,7 @@ use crate::fs::{Path, PathBuf};
 use alloc::borrow::ToOwned as _;
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use serde::de::DeserializeOwned;
@@ -12,6 +13,7 @@ use serde_json::Value;
 use super::json::{full_id, int, list, path, text};
 use super::placement::Placement;
 use crate::data::DataError;
+use crate::features::{Tags, library_of};
 
 /// How a structure shapes the terrain around it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,6 +69,8 @@ pub struct Catalog {
     pub sets: Vec<StructureSet>,
     /// `data/vanilla/<version>/data/minecraft`.
     pub root: PathBuf,
+    /// The biome tags, with what the data packs add.
+    pub(crate) biomes: Arc<Tags>,
 }
 
 /// Reads and parses a JSON file.
@@ -81,13 +85,13 @@ pub(super) fn read_json<T: DeserializeOwned>(file: &Path) -> Result<T, DataError
     })
 }
 
-/// The members of a biome tag, with nested tags expanded.
-pub(crate) fn biome_tag(root: &Path, tag: &str) -> Result<BTreeSet<String>, DataError> {
-    registry_tag(root, "biome", tag)
+/// The members of a biome tag.
+pub(crate) fn biome_tag<'a>(tags: &'a Tags, tag: &str) -> Result<&'a BTreeSet<String>, DataError> {
+    tags.get(tag)
+        .ok_or_else(|| DataError::invalid(format!("there is no biome tag {tag}")))
 }
 
-/// The members of a tag of a worldgen registry (`biome`, `structure`), with nested tags
-/// expanded.
+/// The members of a tag of a worldgen registry (`structure`), with nested tags expanded.
 pub(crate) fn registry_tag(
     root: &Path,
     registry: &str,
@@ -112,16 +116,16 @@ pub(crate) fn registry_tag(
 }
 
 /// A set of biomes: a tag, one biome or a list.
-pub(super) fn biome_set(root: &Path, v: &Value) -> Result<BTreeSet<String>, DataError> {
+pub(super) fn biome_set(tags: &Tags, v: &Value) -> Result<BTreeSet<String>, DataError> {
     match v {
-        Value::String(tag) if tag.starts_with('#') => biome_tag(root, tag),
+        Value::String(tag) if tag.starts_with('#') => biome_tag(tags, tag).cloned(),
         Value::String(one) => Ok(BTreeSet::from([full_id(one)])),
         Value::Array(many) => Ok(many.iter().filter_map(Value::as_str).map(full_id).collect()),
         _ => Err(DataError::invalid("bad biome set")),
     }
 }
 
-fn structure(root: &Path, id: &str) -> Result<StructureDef, DataError> {
+fn structure(root: &Path, tags: &Tags, id: &str) -> Result<StructureDef, DataError> {
     let json: Value = read_json(&root.join(format!("worldgen/structure/{}.json", path(id))))?;
     let adaptation = match json["terrain_adaptation"].as_str() {
         None | Some("none") => Adaptation::None,
@@ -138,7 +142,7 @@ fn structure(root: &Path, id: &str) -> Result<StructureDef, DataError> {
     Ok(StructureDef {
         id: id.to_owned(),
         kind: path(text(&json, "type", id)?).to_owned(),
-        biomes: biome_set(root, &json["biomes"])?,
+        biomes: biome_set(tags, &json["biomes"])?,
         adaptation,
         step: step(&json, id)?,
         step_index: 0,
@@ -203,6 +207,8 @@ impl Catalog {
     /// When the data is missing or malformed.
     pub fn load(vanilla_dir: &Path) -> Result<Self, DataError> {
         let root = vanilla_dir.join("data/minecraft");
+        // The library that the generators hold has the tags of the data packs.
+        let biomes = Arc::clone(&library_of(vanilla_dir)?.shared.biomes);
         let mut structures: Vec<StructureDef> = Vec::new();
         let mut index = BTreeMap::new();
         let mut sets = Vec::new();
@@ -214,7 +220,7 @@ impl Catalog {
                 let at = if let Some(&at) = index.get(&id) {
                     at
                 } else {
-                    structures.push(structure(&root, &id)?);
+                    structures.push(structure(&root, &biomes, &id)?);
                     index.insert(id, structures.len() - 1);
                     structures.len() - 1
                 };
@@ -222,7 +228,7 @@ impl Catalog {
             }
             sets.push(StructureSet {
                 id: full_id(&name),
-                placement: Placement::parse(&root, &json["placement"], &name)?,
+                placement: Placement::parse(&biomes, &json["placement"], &name)?,
                 structures: entries,
             });
         }
@@ -231,6 +237,7 @@ impl Catalog {
             structures,
             sets,
             root,
+            biomes,
         })
     }
 

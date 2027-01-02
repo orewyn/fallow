@@ -35,7 +35,6 @@ mod scattered;
 #[cfg(test)]
 mod search_tests;
 mod stronghold;
-mod tags;
 mod template;
 mod templated;
 mod turn;
