@@ -4,7 +4,7 @@ use super::{
     __OrewynExports, AXOLOTL, AmphibianMind, Box, Ctx, Egg, Error, Foods, Golems, Handle, Kind,
     MobAnswer, MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls,
     bites_with_effects, block_of, burrow, decode, encode, format, is_off, mob_types, morning_gifts,
-    read, scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
+    read, scent, settle_mounts, sights, silverfish, spawn_lists, spawns, take_sides, types,
 };
 use orewyn::chunks::Vec3;
 use orewyn::prelude::WorldHandle;
@@ -65,6 +65,13 @@ impl Mobs {
             Vec::new()
         });
         let orders = self.golems.before(ctx, world, &mut batch);
+        let hid = found
+            .as_ref()
+            .map_err(Clone::clone)
+            .and_then(|&at| silverfish::hide(ctx, at, &batch, self.calls));
+        if let Err(e) = hid {
+            ctx.warn(format!("could not hide a silverfish: {e}"));
+        }
         // The village has the minds of the villagers.
         let answers = self.minds.think(world, &encode(&batch), |name, seed| {
             if name != "axolotl" {

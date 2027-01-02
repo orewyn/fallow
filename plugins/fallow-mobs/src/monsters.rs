@@ -82,6 +82,31 @@ pub const HUSK: Animal = Animal {
     ..ZOMBIE
 };
 
+/// A silverfish. It goes for players on sight and calls the others when hurt.
+pub const SILVERFISH: Animal = Animal {
+    health: Some(8.0),
+    speed: 0.25,
+    fights: Some(Fights {
+        damage: 1.0,
+        chase: 1.0,
+        tamed_health: 8.0,
+    }),
+    hostile: Some(&Hostile {
+        monster: Monster {
+            follow_range: 16.0,
+            armor: 0.0,
+            experience: [5, 5],
+            undead: false,
+            burns: false,
+            alerts: true,
+        },
+        baby_speed: 1.0,
+        swells: None,
+        gives: None,
+    }),
+    ..WILD
+};
+
 /// A creeper. It goes for players, swells beside them and runs from cats and ocelots.
 pub const CREEPER: Animal = Animal {
     health: Some(20.0),

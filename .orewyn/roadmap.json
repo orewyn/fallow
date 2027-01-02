@@ -46,6 +46,8 @@
         { "title": "Slimes and magma cubes", "status": "built" },
         { "title": "Villagers trade", "status": "built" },
         { "title": "Skeleton traps", "status": "built" },
+        { "title": "Silverfish hide in stone and come out of infested blocks", "status": "built" },
+        { "title": "Explosions let silverfish out of infested blocks", "status": "open" },
         { "title": "Snow, iron and copper golems built of blocks", "status": "built" },
         { "title": "Skeletons, spiders and witches", "status": "open" },
         { "title": "Pillagers, patrols and raids", "status": "open" },
