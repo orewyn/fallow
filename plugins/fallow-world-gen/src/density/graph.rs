@@ -17,6 +17,8 @@ use super::node::{Blend, Id, Node};
 pub(super) struct Graph {
     nodes: Vec<Node>,
     y_free: Vec<bool>,
+    /// Whether some `upscale` takes the nearest sample along Y.
+    nearest_y: bool,
     ids: BTreeMap<String, Id>,
 }
 
@@ -28,6 +30,7 @@ impl Graph {
             return *id;
         }
         let id = self.nodes.len();
+        self.nearest_y |= matches!(&node, Node::Upscale(u) if !u.axes[1].linear);
         self.y_free.push(self.is_y_free(&node));
         self.nodes.push(node);
         self.ids.insert(key, id);
@@ -40,6 +43,13 @@ impl Graph {
 
     pub(super) fn len(&self) -> usize {
         self.nodes.len()
+    }
+
+    /// Whether a row of a volume has the same values whichever rows are asked for with
+    /// it, as long as they are two at least. The nearest samples of an `upscale` can
+    /// leave its input a single row, which an `upscale` under it samples another way.
+    pub(super) fn rows_narrow(&self) -> bool {
+        !self.nearest_y
     }
 
     /// Whether the value of the node is the same at every Y.

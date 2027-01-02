@@ -5,6 +5,9 @@ use alloc::format;
 use orewyn::prelude::*;
 
 use crate::loaded::not_loaded;
+use state::state_of;
+
+mod state;
 
 /// The most blocks of one command when the game rule cannot be read.
 const LIMIT: u64 = 32_768;
@@ -123,19 +126,6 @@ pub(crate) fn namespaced(id: &str) -> String {
     } else {
         format!("minecraft:{id}")
     }
-}
-
-/// The block that the command writes.
-///
-/// # Errors
-///
-/// When there is no such block, or it comes with data, which is not taken yet.
-fn state_of(ctx: &mut Ctx, block: &str) -> Result<BlockState, Error> {
-    if block.contains('{') {
-        return Err(Error::from(String::from("Block data is not supported yet")));
-    }
-    ctx.block_state(&namespaced(block))
-        .map_err(|_| Error::from(format!("Unknown block type '{block}'")))
 }
 
 /// The name of a block state without its properties and `minecraft:`.
