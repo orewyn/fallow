@@ -209,6 +209,7 @@
         { "title": "/gamemode, /gamerule and /difficulty", "status": "built" },
         { "title": "/scoreboard, /team and /bossbar", "status": "built" },
         { "title": "/time, /weather and /place", "status": "built" },
+        { "title": "Clocks, time markers and timelines of data packs in /time", "status": "open" },
         { "title": "/swing", "status": "built" },
         { "title": "/attribute and /data", "status": "open" },
         { "title": "/advancement and /ride", "status": "open" },

@@ -966,6 +966,7 @@ dependencies = [
  "fallow-world-gen",
  "libm",
  "orewyn-sdk",
+ "serde",
  "serde_json",
 ]
 

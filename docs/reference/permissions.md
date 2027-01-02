@@ -109,9 +109,12 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.tick.step` | 3 | `/tick step` |
 | `fallow:command.tick.step.stop` | 3 | `/tick step stop` |
 | `fallow:command.tick.unfreeze` | 3 | `/tick unfreeze` |
-| `fallow:command.time.add` | 2 | `/time add` |
-| `fallow:command.time.query` | 2 | `/time query` |
-| `fallow:command.time.set` | 2 | `/time set` |
+| `fallow:command.time.add` | 2 | What `fallow:commands/time` does with it, `/time add`, `/time of` |
+| `fallow:command.time.pause` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time pause` |
+| `fallow:command.time.query` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time query gametime`, `/time query time`, `/time query` |
+| `fallow:command.time.rate` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time rate` |
+| `fallow:command.time.resume` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time resume` |
+| `fallow:command.time.set` | 2 | What `fallow:commands/time` does with it, `/time of`, `/time set` |
 | `fallow:command.title` | 2 | `/title` |
 | `fallow:command.trigger` | everyone | `/trigger` |
 | `fallow:command.waypoint.list` | 2 | `/waypoint list` |
