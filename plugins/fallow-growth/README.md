@@ -19,7 +19,7 @@ The plugin claims hooks of the blocks, so Orewyn's rules do not run for those. I
 raise-limits = true
 ```
 
-Without this plugin nothing here grows or decays, and there is no setting to turn it on or off in Orewyn. The plugin also reads who is online, to show the particle of an eyeblossom.
+Without this plugin nothing here grows or decays, and nobody picks berries, and there is no setting to turn it on or off in Orewyn. The plugin also reads who is online, to show the particle of an eyeblossom.
 
 ## Use it from another plugin
 
@@ -38,6 +38,14 @@ fn feed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _used: Bl
 ## Projectiles
 
 The plugin claims the projectile hits of chorus flowers, pointed dripstone, sulfur spikes and amethyst. A projectile breaks a chorus flower, a fast trident breaks dripstone and a sulfur spike, and amethyst chimes. Nothing breaks while `projectiles_can_break_blocks` is off, or for a mob's projectile while `mob_griefing` is off. A plugin that links the part calls `fallow_growth::struck` from `#[orewyn::struck]`.
+
+## By hand
+
+- A right click picks a sweet berry bush from age 2, which drops the berries of the loot table `harvest/sweet_berry_bush` and sets the bush to age 1. Bone meal on a bush at age 2 grows it instead.
+- A right click picks the glow berries of cave vines and of their plant, by the loot table `harvest/cave_vine`.
+- Shears stop the growth of the tip of kelp, cave vines, twisting vines and weeping vines: it takes age 25 and the shears wear by one. A player who sneaks shears cave vines that hold berries without picking them.
+
+Nothing drops while `block_drops` is off. A plugin that links the part calls `fallow_growth::pick` from `#[orewyn::use_block]`, and gives `orewyn:player/use-item-on-block` and each tick to a `fallow_growth::Shears`. Shears in the off hand cut nothing.
 
 ## Eggs
 

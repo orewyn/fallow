@@ -6,10 +6,10 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 | Plugin | ID | Holds | Needs |
 |---|---|---|---|
-| `fallow` | all of the below | Every part in one package | |
+| `fallow` | all of the below but `fallow-admin` | Every other part in one package | |
 | `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, `fallow:mobs/<name>` for each mob, and `fallow:mobs/spawners` | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
-| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, chorus, dripstone and amethyst growing, coral dying, trampled farmland, eyeblossoms, dried ghasts, drips into cauldrons, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
+| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, picking berries and shearing plant tips, chorus, dripstone and amethyst growing, coral dying, trampled farmland, eyeblossoms, dried ghasts, drips into cauldrons, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight, burning bodies melting powder snow | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, lightning cleaning, golem statues | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, tripwire, daylight detectors, redstone ore, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |
@@ -26,9 +26,10 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-loot` | `fallow:loot` | The loot of structure chests | |
 | `fallow-fishing` | `fallow:fishing` | Bites and catches | |
 | `fallow-maps` | `fallow:maps` | Maps that draw the land, treasure and explorer maps | |
-| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
+| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes, knowledge books | |
 | `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | `fallow-world-gen` |
+| `fallow-admin` | `fallow:commands/<name>` for each command | The vanilla commands that operate the instance: who may join, who is an operator. A package of its own, not in `fallow` | |
 
 `fallow-growth` and `fallow-fire` link the block states, the tree features and the view of a running world of `fallow-world-gen`, not its plugin, so each still runs alone. `fallow-redstone` links its data files in the same way. `fallow-commands` links what `/place` places: the features, structure templates, jigsaw pools and structures. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
@@ -44,7 +45,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper, waxes it from a dispenser, cleans it under lightning and poses and wakes copper golem statues by claiming their hooks, and waxes and scrapes by hand through `orewyn:player/use-item-on-block`, with no `[plugins]` key ([ADR-0661](../adr/ADR-0661-copper-changes-in-the-tick-after-the-click.md)).
 
-[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does. [`examples/greenhouse`](../../examples/greenhouse) is a plugin of another author made from its library.
+[`fallow-growth`](../../plugins/fallow-growth) runs vanilla's growth by claiming the blocks, which replaces Orewyn's rules for those hooks with no `[plugins]` key; its README lists what Orewyn still does. It picks berries by claiming the click, and stops a tip with shears through `orewyn:player/use-item-on-block` ([ADR-0869](../adr/ADR-0869-shears-cut-plant-tips-after-the-blocks-own-use.md)). [`examples/greenhouse`](../../examples/greenhouse) is a plugin of another author made from its library.
 
 [`fallow-fire`](../../plugins/fallow-fire) spreads fire and lights it from lava by claiming their ticks, with no `[plugins]` key; its README lists what Orewyn still does. [`examples/sparks`](../../examples/sparks) is a plugin of another author made from its library.
 
@@ -68,9 +69,9 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-crafting`](../../plugins/fallow-crafting) runs every station of its row: furnaces, campfires, brewing stands, enchanting tables, smithing tables, anvils, grindstones, looms, cartography tables, beacons and conduits. It turns on vanilla's grid and stonecutter recipes, which Orewyn reads and matches. Other plugins link its rules as a library ([README](../../plugins/fallow-crafting/README.md#use-the-library)).
 
-[`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which Orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
+[`fallow-trials`](../../plugins/fallow-trials) runs trial spawners and vaults, which Orewyn does not run, so no `[plugins]` key is needed. It claims the tick and the use of `minecraft:vault`, and finds trial spawners in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla.
 
-[`fallow-recipe-book`](../../plugins/fallow-recipe-book) unlocks a recipe that a player used and what a vanilla advancement rewards, which Orewyn does none of; Orewyn keeps the book, its screen and `limited_crafting`. [`examples/starter-recipes`](../../examples/starter-recipes) gives a new player recipes with its library.
+[`fallow-recipe-book`](../../plugins/fallow-recipe-book) unlocks a recipe that a player used and what a vanilla advancement rewards, and runs the knowledge book, which Orewyn does none of; Orewyn keeps the book, its screen and `limited_crafting`. [`examples/starter-recipes`](../../examples/starter-recipes) gives a new player recipes with its library.
 
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin brings the fish that bite and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
 
@@ -96,7 +97,7 @@ A part gets its package and its row above in the change that brings its first ru
 | Folder | Package | Holds |
 |---|---|---|
 | `plugins/fallow-mobs` | `fallow-mobs` | The part: a manifest, `src/plugin.rs` with the handlers, and the rules beside it |
-| `plugins/fallow` | `fallow` | One package with every plugin ID |
+| `plugins/fallow` | `fallow` | One package with every plugin ID but those of `fallow-admin` |
 | `crates/<name>` | | Code that two or more plugins share |
 
 ## The generator
@@ -118,7 +119,7 @@ Each generation thread runs its own copy of the plugin, and the copies repeat no
 | 4 (default) | 5 s | 16 s | 382 MiB |
 | 1 | 15 s | 15 s | 257 MiB |
 
-The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). Its `orewyn.toml` is generated from the parts' manifests, in the order of the parts table: change a part's `orewyn.toml`, then run `cargo xtask manifest`. `cargo xtask check` refuses a manifest that is out of date. [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
+The package `fallow` compiles the `plugin.rs` of each part but `fallow-admin`, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). Its `orewyn.toml` is generated from the parts' manifests, in the order of the parts table: change a part's `orewyn.toml`, then run `cargo xtask manifest`. `cargo xtask check` refuses a manifest that is out of date. [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 
 - The tables of the package `fallow` request the permissions of every part, because one component holds the imports of all of them.
 - A part whose rules others link has the feature `library`, which leaves its plugin out. A package can export its plugin once, so a plugin that links the rules takes that feature.
