@@ -482,6 +482,7 @@ request = [
     "host:nbt/write",
     "host:old-chunks/read",
     "host:players/change",
+    "host:players/message",
     "host:players/read",
     "host:players/state",
     "host:progress/read",
