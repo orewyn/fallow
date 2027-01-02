@@ -19,6 +19,7 @@ use crate::golems::{IRON_GOLEM, SNOW_GOLEM};
 use crate::handwork::{self, GOLEM_CLICKS};
 use crate::monsters::{CREEPER, CUBE, HUSK, ZOMBIE};
 use crate::rules::{self, BRUSHED, SHEARED};
+use crate::wool;
 
 mod list;
 mod shapes;
@@ -216,6 +217,7 @@ pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
         let mut run = kind.mob_type(name, foods);
         let taken = handwork::clicks(name).iter().map(ToString::to_string);
         run.clicks.extend(taken);
+        run.clicks.extend(wool::clicks(name));
         run
     })
     .chain(bodies.map(|&name| MobType {
