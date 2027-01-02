@@ -82,5 +82,5 @@ Orewyn keeps the eating itself, the effects of potions, and what each action cos
 - A chorus fruit makes no portal particles around the player and no vibration, and the SDK has no call for either ([Orewyn#4096](https://github.com/orewyn/orewyn/issues/4096)).
 - Every block that stops movement counts as a whole block when a chorus fruit looks for room, and a carpet or snow layer as none.
 - A chorus fruit takes the height limits of vanilla's three dimensions; another dimension type gets the Overworld's.
-- Orewyn does not check the cooldown of a claimed item, so only the client holds a chorus fruit back for the second ([Orewyn#4095](https://github.com/orewyn/orewyn/issues/4095)).
+- An Orewyn from before [Orewyn#4109](https://github.com/orewyn/orewyn/pull/4109) does not check the cooldown of a claimed item, so there only the client holds a chorus fruit back for the second.
 - Of `eating.json`, only the cases whose outcome no effect changes are run. `healing.json` and `movement.json` pass whole on every difficulty.
