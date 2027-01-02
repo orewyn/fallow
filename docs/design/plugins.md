@@ -9,7 +9,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow` | all of the below but `fallow-admin` | Every other part in one package | |
 | `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, `fallow:mobs/<name>` for each mob, and `fallow:mobs/spawners` | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
-| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, picking berries and shearing plant tips, chorus, dripstone and amethyst growing, coral dying, trampled farmland, eyeblossoms, dried ghasts, drips into cauldrons, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
+| `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, picking berries and shearing plant tips, chorus, dripstone and amethyst growing, coral dying, trampled farmland, eyeblossoms, dried ghasts, drips into cauldrons, eggs hatching, leaf decay, bone meal, and the ice, snow and cauldron filling of the weather | `fallow-world-gen` |
 | `fallow-fire` | `fallow:fire` | Fire spreading and burning blocks away, lava setting things alight, burning bodies melting powder snow | `fallow-world-gen` |
 | `fallow-copper` | `fallow:copper` | Copper ageing, waxing, scraping, lightning cleaning, golem statues | |
 | `fallow-redstone` | `fallow:redstone` | Circuits, pistons, observers, tripwire, daylight detectors, redstone ore, hoppers, dispensers, rails, minecarts | `fallow-world-gen` |

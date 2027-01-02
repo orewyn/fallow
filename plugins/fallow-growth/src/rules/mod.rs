@@ -29,12 +29,14 @@ mod spread;
 mod stem;
 mod tree;
 mod vine;
+mod weather;
 
 pub(crate) use bonemeal::{bonemeal, tree_now};
 pub(crate) use cx::{Cx, Dice};
 pub(crate) use eggs::{Nest, Young, hatching_hour};
 pub(crate) use farmland::Lander;
 pub(crate) use tree::Trees;
+pub(crate) use weather::{Column, weathered};
 
 /// The rules of one kind of growing block.
 pub(crate) trait Growth: Sync {
