@@ -105,6 +105,12 @@ A dispenser with shears or a brush takes the same, and what shears take from a s
 
 Shears on a sheep, bogged, mooshroom or snow golem follow the [shearing rules](#use-the-behaviours-in-your-plugin), which Orewyn carries out. A mob that is [off](#turn-one-mob-off) gives what Orewyn's rules say. A sulfur cube has no switch.
 
+## Leads
+
+A sneaking player who uses a mob or a boat passes on to it what they lead. Babies take nothing. Using a lead on what a mob or boat holds takes it back, as Orewyn does for any leash.
+
+A boat, horse, donkey, mule, camel or sniffer that is passed to a happy ghast hangs from it by four leashes, with vanilla's springs. A happy ghast can be led, and its own leash pulls from 10 blocks and breaks at 16. The happy ghast has no mind yet ([#271](https://github.com/orewyn/fallow/issues/271)).
+
 ## Run the plugin
 
 The plugin provides `orewyn:mobs/api`. A world names it, or its mobs stand still and none appear, and it takes the permissions that its manifest asks for. The package is one component with the villager trade and the hives, so each of its plugins requests what all of them need: see [`orewyn.toml`](orewyn.toml).
@@ -272,6 +278,8 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A wild horse fed a golden apple shows hearts, and has no foal.
 - A wild one does not rear, and no mount stands up on its hind legs.
 - Llamas, camels, skeleton and zombie horses stand still.
+- The springs of a happy ghast do not turn what hangs from it, and a client draws one rope instead of four.
+- The plugin knows only the babies of the mobs that it runs.
 - A copper golem does not open the lid of a chest, and golems do not wait for each other at one.
 - Lightning takes no weathering off a copper golem, an empty hand takes nothing from it, and an axe that scrapes it takes no damage.
 - Shears on a sulfur cube or a copper golem raise no `shear-entity` event, and a scooped sulfur cube counts for no advancement.

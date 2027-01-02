@@ -38,6 +38,8 @@
         { "title": "Farm animals stroll, breed and grow", "status": "built" },
         { "title": "Milk, stew, scutes and sulfur cubes from mobs", "status": "built" },
         { "title": "Shears take saddles and armour off mobs", "status": "built" },
+        { "title": "Leads passed to mobs and boats", "status": "built" },
+        { "title": "Happy ghasts carry boats and mounts on leashes", "status": "built" },
         { "title": "Wolves, cats and ocelots", "status": "built" },
         { "title": "Bees and hives", "status": "built" },
         { "title": "Fish, squid and bats", "status": "built" },

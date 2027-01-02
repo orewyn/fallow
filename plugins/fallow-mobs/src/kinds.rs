@@ -85,7 +85,7 @@ pub enum Kind {
 }
 
 pub use list::{KINDS, is_off};
-use shapes::{mount_type, swimmer, watcher};
+use shapes::{carrier, mount_type, swimmer, watcher};
 
 impl Kind {
     /// The kind of the type `name`; `None` for one that the part does not run.
@@ -241,6 +241,7 @@ pub fn mob_types(is_on: impl Fn(&str) -> bool, foods: &Foods) -> Vec<MobType> {
         health: Some(health(VILLAGER_HEALTH)),
         ..MobType::default()
     }))
+    .chain([carrier()])
     .collect()
 }
 

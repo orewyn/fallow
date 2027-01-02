@@ -34,16 +34,20 @@ impl Mobs {
     }
 
     #[orewyn::on("orewyn:player/interact-entity")]
-    fn shearing(
+    fn clicked_mob(
         &mut self,
         ctx: &mut Ctx,
         used: &PlayerInteractEntity,
     ) -> Decisions<PlayerInteractEntity> {
-        match self.gear.used(ctx, used) {
+        let taken = self
+            .gear
+            .used(ctx, used)
+            .and_then(|sheared| Ok(sheared || self.leads.used(ctx, used)?));
+        match taken {
             Ok(true) => Decisions::new().cancel(),
             Ok(false) => Decisions::new(),
             Err(e) => {
-                ctx.warn(format!("could not shear a mob: {e}"));
+                ctx.warn(format!("could not shear or lead a mob: {e}"));
                 Decisions::new()
             }
         }
@@ -81,6 +85,7 @@ impl Mobs {
         ctx.every("foxes", 1)?;
         ctx.every("pufferfish", 1)?;
         ctx.every("shearing", 1)?;
+        ctx.every("leads", 1)?;
         ctx.every("strays", EVERY)?;
         ctx.every("traps", TRAP_EVERY)?;
         self.phantoms.start(ctx)?;
@@ -96,6 +101,7 @@ impl Mobs {
             "hives" => self.hives.tick(ctx),
             "foxes" => self.foxes.tick(ctx),
             "shearing" => self.gear.tick(ctx),
+            "leads" => self.leads.tick(ctx),
             _ => self.puffs.play(ctx),
         };
         if let Err(e) = done {

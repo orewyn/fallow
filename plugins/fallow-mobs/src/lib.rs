@@ -70,6 +70,7 @@ mod handwork;
 pub mod hives;
 mod kin;
 mod kinds;
+mod leads;
 mod monsters;
 // Its spawns go through the blocks of a visit, as those of the spawners.
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
@@ -103,6 +104,7 @@ pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use handwork::Handwork;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, is_off, mob_types};
+pub use leads::Leads;
 pub use monsters::{BLAZE, CREEPER, HUSK, ZOMBIE};
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub use phantoms::{PHANTOM_EVERY, Phantoms, RESTLESS};

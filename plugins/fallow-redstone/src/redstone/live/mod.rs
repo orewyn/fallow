@@ -114,10 +114,6 @@ impl LiveBlocks for RedstoneLive {
             .placement_state(&self.host(level), pos.into(), state)
     }
 
-    fn conducts(&self, state: u32) -> bool {
-        self.shape(state).conductor
-    }
-
     fn placed_by(&self, level: &mut dyn BlockLevel, pos: Pos) {
         self.engine.placed_by(&mut self.host(level), pos.into());
     }
