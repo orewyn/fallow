@@ -19,11 +19,18 @@ fn an_ominous_bottle_gives_bad_omen_at_its_level_and_is_gone() {
         // The drink takes 32 ticks, three ticks a step.
         .at(40, "Ann", give(2))
         .at(43, "Ann", give(3))
-        .at(46, "Ann", Action::Command("clear Ann ominous_bottle 0".into()))
+        .at(
+            46,
+            "Ann",
+            Action::Command("clear Ann ominous_bottle 0".into()),
+        )
         .steps(55)
         .assert(|view| {
             let said = view.messages("Ann");
-            let refused = said.iter().filter(|m| m.contains("Unable to apply")).count();
+            let refused = said
+                .iter()
+                .filter(|m| m.contains("Unable to apply"))
+                .count();
             assert_eq!(refused, 1, "{said:?}");
             assert!(
                 said.iter()
