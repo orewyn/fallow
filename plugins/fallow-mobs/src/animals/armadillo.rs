@@ -9,6 +9,7 @@ pub const ARMADILLO: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 2.0,
     speed: 0.14,
     stroll: 1.0,

@@ -36,6 +36,7 @@ pub const WOLF: Animal = Animal {
     }),
     flight: None,
     hive: false,
+    perches: false,
     panic: 1.5,
     speed: 0.3,
     stroll: 1.0,

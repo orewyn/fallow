@@ -97,6 +97,9 @@ pub struct Animal {
     /// The `flying_speed` attribute of a mob that flies. Such a mob hovers about, and
     /// has no goals of panic, strolling or looking, as `Bee` has none.
     pub flight: Option<f32>,
+    /// A flier that comes down when nothing drives it, and that panics, sits and follows its
+    /// owner on the wing, as `Parrot`. One that does not hovers where it is, as `Bee`.
+    pub perches: bool,
     /// It gathers nectar from the items of `food` and lives in a hive.
     pub hive: bool,
     /// The speed modifier of running away when hurt.
@@ -166,6 +169,10 @@ pub struct Tames {
     pub breeds_tamed: bool,
     /// Its owner dyes its collar.
     pub collar: bool,
+    /// One use of an item in this many tames it.
+    pub one_in: u32,
+    /// The blocks from its owner at which a tamed one sets off, and at which it stops.
+    pub follows: [f64; 2],
 }
 
 impl Tames {
@@ -178,6 +185,8 @@ impl Tames {
             gifts: false,
             breeds_tamed: false,
             collar: false,
+            one_in: 3,
+            follows: [10.0, 2.0],
         }
     }
 }

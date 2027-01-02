@@ -43,6 +43,7 @@ orewyn::export!(
     plugin::Mooshroom,
     plugin::Mule,
     plugin::Ocelot,
+    plugin::Parrot,
     plugin::Pig,
     plugin::PolarBear,
     plugin::Pufferfish,
@@ -88,7 +89,7 @@ mod village;
 
 pub use animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
-    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
+    PARROT, PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
 };
 pub use behaviour::{
     Activity, Amphibian, AmphibianMind, Animal, Bed, Clash, CubeMind, DYES, DoorMove, Fights,

@@ -34,6 +34,7 @@ const ANIMAL: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 2.0,
     speed: 0.25,
     stroll: 1.0,

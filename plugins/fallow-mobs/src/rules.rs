@@ -29,9 +29,6 @@ pub const GRAZING: Grazing = Grazing {
     regrows: true,
 };
 
-/// One use of its item in this many tames a mob.
-const TAMES_ONE_IN: u32 = 3;
-
 /// The types that shears take something from, without `minecraft:`.
 pub const SHEARED: [&str; 6] = [
     "bogged",
@@ -94,7 +91,7 @@ pub(crate) fn of(animal: Animal, name: &str, foods: &Foods) -> MobRules {
         breeding: Some(BREEDING),
         taming: animal.tamed_by.map(|tames| Taming {
             items: foods.items(tames.items),
-            one_in: TAMES_ONE_IN,
+            one_in: tames.one_in,
             trusts: tames.trusts,
         }),
         // A kitten belongs to the owner of its parents.

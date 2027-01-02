@@ -37,6 +37,8 @@
         { "title": "Milk, stew, scutes and sulfur cubes from mobs", "status": "built" },
         { "title": "Shears take saddles and armour off mobs", "status": "built" },
         { "title": "Wolves, cats and ocelots", "status": "built" },
+        { "title": "Parrots that ride on a shoulder", "status": "built" },
+        { "title": "Parrots that imitate monsters", "status": "open" },
         { "title": "Bees and hives", "status": "built" },
         { "title": "Fish, squid and bats", "status": "built" },
         { "title": "Polar bears and armadillos", "status": "built" },

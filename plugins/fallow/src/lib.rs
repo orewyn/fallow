@@ -143,6 +143,7 @@ orewyn::export!(
     mobs::Mooshroom,
     mobs::Mule,
     mobs::Ocelot,
+    mobs::Parrot,
     mobs::Pig,
     mobs::PolarBear,
     mobs::Pufferfish,

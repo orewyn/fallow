@@ -8,7 +8,7 @@ use orewyn::chunks::mobs::{MobHealth, MobMind, MobRules, MobType};
 
 use crate::animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
-    PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
+    PARROT, PIG, POLAR_BEAR, RABBIT, SHEEP, SNIFFER, WOLF,
 };
 use crate::behaviour::{
     Amphibian, AmphibianMind, Animal, CubeMind, DYES, FishMind, FlitMind, Mind, PorterMind, Sentry,

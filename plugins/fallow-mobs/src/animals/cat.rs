@@ -17,6 +17,7 @@ pub const CAT: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 1.5,
     speed: 0.3,
     stroll: 0.8,

@@ -29,6 +29,7 @@ switches!(
     MagmaCube = "fallow:mobs/magma_cube",
     Mooshroom = "fallow:mobs/mooshroom",
     Ocelot = "fallow:mobs/ocelot",
+    Parrot = "fallow:mobs/parrot",
     Pig = "fallow:mobs/pig",
     PolarBear = "fallow:mobs/polar_bear",
     Pufferfish = "fallow:mobs/pufferfish",

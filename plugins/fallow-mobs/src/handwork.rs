@@ -1,6 +1,6 @@
-//! What a player takes from a mob with the item in hand: milk and stew, the scute of an
+//! What a player does to a mob with the item in hand: takes milk and stew, the scute of an
 //! armadillo, a sulfur cube or its block, the poppy of a copper golem, and a fish, an
-//! axolotl or a tadpole itself.
+//! axolotl or a tadpole itself, or gives a parrot a cookie.
 //!
 //! Each item is a click that the type answers, so Orewyn runs no rule of its own for it. A
 //! click says what the item becomes; what needs the data of the mob waits for the answer.
@@ -55,6 +55,8 @@ const SWIMMERS: [&str; 6] = [
     "tropical_fish",
 ];
 const BRUSH: &str = "minecraft:brush";
+/// What kills a parrot, the item of the `parrot_poisonous_food` tag.
+const COOKIE: &str = "minecraft:cookie";
 /// The most asks for data that wait.
 const MOST: usize = 64;
 
@@ -64,6 +66,7 @@ pub(crate) fn clicks(kind: &str) -> &'static [&'static str] {
         "cow" | "goat" => &[BUCKET],
         "mooshroom" => &[BUCKET, BOWL],
         "armadillo" => &[BRUSH],
+        "parrot" => &[COOKIE],
         "copper_golem" => &[SHEARS],
         CUBE => &[SHEARS, BUCKET],
         kind if SWIMMERS.contains(&kind) => &[WATER_BUCKET],
@@ -177,7 +180,7 @@ impl Handwork {
         let mob = click.mob;
         // A baby gives nothing, but it does go into a bucket.
         let scooped = item == WATER_BUCKET || mob.kind == CUBE && item == BUCKET;
-        if mob.baby && !scooped {
+        if mob.baby && !scooped && item != COOKIE {
             return Ok(None);
         }
         match (mob.kind.as_str(), item) {
@@ -189,6 +192,13 @@ impl Handwork {
             (CUBE, BUCKET) => self.ask(ctx, click, Deed::Scoop)?,
             (CUBE, SHEARS) => self.ask(ctx, click, Deed::Block)?,
             (_, SHEARS) => self.ask(ctx, click, Deed::Poppy)?,
+            // Hurt past any health, by the player, as in vanilla.
+            (_, COOKIE) => {
+                let by = Uuid(mob.clicked.as_ref().map_or(0, |c| c.player));
+                let parrot = Uuid(mob.id);
+                ctx.damage_any_by(parrot, "minecraft:player_attack", 1024.0, by, None)?;
+                return Ok(Some(ClickAnswer::Use));
+            }
             (_, BRUSH) => taken::brush(ctx, click.world, mob.feet, click.hand)?,
             (_, BOWL) => {
                 // The mooshroom's sound, which everyone hears from the server.

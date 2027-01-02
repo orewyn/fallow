@@ -12,6 +12,7 @@ pub const BEE: Animal = Animal {
     fights: None,
     flight: Some(0.6),
     hive: true,
+    perches: false,
     panic: 1.0,
     speed: 0.3,
     stroll: 1.0,

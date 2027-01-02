@@ -15,6 +15,7 @@ const EQUINE: Animal = Animal {
     fights: None,
     flight: None,
     hive: false,
+    perches: false,
     panic: 1.2,
     speed: 0.175,
     stroll: 0.7,

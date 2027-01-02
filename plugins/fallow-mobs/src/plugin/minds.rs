@@ -98,6 +98,10 @@ impl Mobs {
             Ok(at) => self.handwork.clicked(ctx, at, &batch, &mut chosen),
             Err(e) => ctx.warn(format!("could not answer the clicks: {e}")),
         }
+        if let Err(e) = found_world(ctx, world).and_then(|at| self.shoulders.land(ctx, at, &batch))
+        {
+            ctx.warn(format!("could not put a parrot on a shoulder: {e}"));
+        }
         self.hives.arrive(&batch, &chosen);
         axolotls::dry_out(ctx, self.axolotls.tick(&batch, &chosen));
         self.foxes.after(&batch, &chosen);
