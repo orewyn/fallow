@@ -121,8 +121,8 @@ fn players_get_items_effects_and_a_game_mode_with_vanillas_words() {
             &said(view, "alice"),
             &[
                 "Gave 70 minecraft:diamond to alice",
-                "Applied effect speed to alice",
-                "Removed effect speed from alice",
+                "Applied 1 effect(s) to alice",
+                "Removed 1 effect(s) from alice",
                 "Target has no effects to remove",
                 "Set alice's game mode to creative",
             ],
@@ -197,11 +197,15 @@ fn the_commands_of_the_package_replace_those_of_orewyn() {
         .at(
             20,
             "alice",
-            Action::Command("tp @e[type=pig] 1 100 1".into()),
+            Action::Command("tp @e[type=pig] 1 40000000 1".into()),
         )
         .steps(30)
         .assert(|view| {
             let said = said(view, "alice");
-            assert!(said.contains("Only players can be moved"), "{said}");
+            // Orewyn's own command takes this position.
+            assert!(
+                said.contains("Invalid position for teleportation"),
+                "{said}"
+            );
         });
 }

@@ -24,7 +24,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/loot` | `/loot give <players>\|insert <pos>\|spawn <pos>\|replace block <pos> <slot> [count]\|replace entity <targets> <slot> [count]`, then `loot <table>\|kill <target>\|mine <pos> [tool\|mainhand\|offhand]\|fish <table> <pos> [tool\|mainhand\|offhand]` |
 | `fallow:commands/defaultgamemode` | `/defaultgamemode <mode>`, until the instance stops |
 | `fallow:commands/difficulty` | `/difficulty [peaceful\|easy\|normal\|hard]` |
-| `fallow:commands/effect` | `/effect give\|clear` |
+| `fallow:commands/effect` | `/effect give <targets> <effect\|#tag> [seconds\|infinite] [amplifier] [hide]`, `/effect clear [targets] [effect\|#tag]` |
 | `fallow:commands/enchant` | `/enchant <targets> <enchantment> [level]` |
 | `fallow:commands/experience` | `/experience`, `/xp` `add\|set\|query`, in points or levels |
 | `fallow:commands/fill` | `/fill <from> <to> <block> [mode\|replace [filter]]` |
@@ -59,7 +59,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/summon` | `/summon <mob>\|lightning_bolt [pos] [data]` |
 | `fallow:commands/tag` | `/tag <targets> add\|remove <name>`, `/tag <targets> list` |
 | `fallow:commands/waypoint` | `/waypoint list`, `/waypoint modify <player> color <color>\|hex <hex>\|reset`, `/waypoint modify <player> style set <style>\|reset` |
-| `fallow:commands/teleport` | `/teleport`, `/tp` |
+| `fallow:commands/teleport` | `/teleport`, `/tp` `<destination>\|<location>`, or `<targets>` then `<destination>` or `<location> [<rotation>\|facing <pos>\|facing entity <entity> [feet\|eyes]]` |
 | `fallow:commands/tellraw` | `/tellraw <players> <component>` |
 | `fallow:commands/spreadplayers` | `/spreadplayers <center> <spreadDistance> <maxRange> [under <maxHeight>] <respectTeams> <targets>` |
 | `fallow:commands/swing` | `/swing [targets] [mainhand\|offhand] [none\|whack\|stab] [duration]` |
@@ -170,7 +170,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/bossbar` does not suggest the IDs of the bars. The bars of an instance are limited to 32 KiB together, about 1,500 places for players on bars.
 - `/spreadplayers` knows the heights of vanilla's dimensions only; another dimension counts as the overworld. It waits a few ticks for a chunk that is not loaded, which it generates, for a wide area, of which one tick reads 256 columns, or for the rotation of an entity that is no player; `execute` and functions do not see its result then. After 90 ticks it gives up with vanilla's "Could not spread" message.
 
-- `/teleport` moves players only ([Orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)); a player moved to a player keeps their look.
+- `/teleport` does not move a minecart, boat or placed entity such as an armor stand to another world, and still says that it did.
 
 - `/setblock` and `/fill` take no block data, and the `replace` filter of `/fill` is one block, not a tag or a state.
 
@@ -180,7 +180,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/ride` takes a player or an entity as the rider and as the vehicle. A selector does not find a minecart, boat or armor stand ([orewyn#2734](https://github.com/orewyn/orewyn/issues/2734)), but `dismount` takes a rider off a boat. It seats no spectator. It does not see that a player sits in a minecart ([orewyn#2753](https://github.com/orewyn/orewyn/issues/2753)).
 
-- `/rotate ... eyes` aims at the eyes of a standing player; any other entity it looks at by its feet ([Orewyn#2102](https://github.com/orewyn/orewyn/issues/2102)). The source's anchor is its feet, also after `execute anchored eyes`.
+- `facing` of `/rotate` and `/teleport` looks from the feet of the target, also after `execute anchored eyes`.
 
 - `/clone` takes the IDs of Orewyn's worlds after `from` and `to`, so `minecraft:the_nether` names a world called `the_nether`, not every Nether.
 - `/clone` writes a large box over several ticks, and a reload or a trap during them leaves the box half written. The block ticks that it copies count from the tick that writes them, so those of such a box act as much later. The client does not complete the words after the destination, a property that the `filtered` block has not takes nothing instead of an error, and a position outside the world answers "That position is not loaded".
@@ -236,4 +236,6 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 - `/enchant` knows the enchantments and levels of vanilla's data, not those of a data pack. The items that an enchantment supports and its exclusive set follow the item and enchantment tags of the data packs. It names an item without a custom name and a mob by their IDs, and the console reads the translation key of an enchantment. As `/item`, it reads what a mob holds a tick later, so its answer then goes to the player who typed it, and to the log instead of the console or RCON ([Orewyn#2426](https://github.com/orewyn/orewyn/issues/2426)).
 
-- `/effect` and `/gamemode` act on players only, not on mobs ([Orewyn#1722](https://github.com/orewyn/orewyn/issues/1722)).
+- `/effect` reads effects as the last tick left them, so two in one function do not see each other.
+- Without a plugin that runs the mobs, such as `fallow:mobs`, a mob holds no effect, though `/effect give` says that it applied one.
+- `/gamemode` acts on players only.

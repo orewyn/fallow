@@ -7,6 +7,8 @@ use fallow_commands::{
 use orewyn::cmd::Entity;
 use orewyn::prelude::*;
 
+use super::holders::changed;
+
 /// The players that a command names, or else the one that runs it.
 pub(super) fn targets(
     cmd: &Command,
@@ -111,7 +113,7 @@ pub(crate) struct EffectCommand;
 impl EffectCommand {
     /// Gives and takes status effects
     #[orewyn::command(
-        "effect give <targets:players> <effect:resource(mob_effect)> [seconds:word] \
+        "effect give <targets:entities> <effect:resource_or_tag(mob_effect)> [seconds:word] \
          [amplifier:int(0..255)] [hide:bool]",
         level = 2
     )]
@@ -124,7 +126,7 @@ impl EffectCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        who: &[PlayerHandle],
+        who: &[Entity],
         effect: &str,
         seconds: Option<&str>,
         amplifier: Option<i64>,
@@ -137,12 +139,12 @@ impl EffectCommand {
             particles: hide != Some(true),
         };
         let said = give_effect(ctx, who, new)?;
-        cmd.succeed(ctx, said);
+        changed(ctx, cmd, said);
         Ok(())
     }
 
     #[orewyn::command(
-        "effect clear [targets:players] [effect:resource(mob_effect)]",
+        "effect clear [targets:entities] [effect:resource_or_tag(mob_effect)]",
         level = 2
     )]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
@@ -150,12 +152,15 @@ impl EffectCommand {
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
-        who: Option<Vec<PlayerHandle>>,
+        who: Option<Vec<Entity>>,
         effect: Option<&str>,
     ) -> Result<(), Error> {
-        let who = targets(cmd, who)?;
+        let who = match who {
+            Some(who) => who,
+            None => Vec::from([executor(cmd)?]),
+        };
         let said = take_effects(ctx, &who, effect)?;
-        cmd.succeed(ctx, said);
+        changed(ctx, cmd, said);
         Ok(())
     }
 }

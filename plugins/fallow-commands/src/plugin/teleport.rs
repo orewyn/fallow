@@ -1,6 +1,6 @@
 //! `/teleport`, also `/tp`.
 
-use fallow_commands::{Destination, teleport};
+use fallow_commands::{Destination, Turn, teleport};
 use orewyn::cmd::Entity;
 use orewyn::prelude::*;
 
@@ -27,7 +27,7 @@ impl TeleportCommand {
         Self::run(ctx, cmd, &sender, Destination::Place(location, None))
     }
 
-    /// Moves players to a player
+    /// Moves entities to an entity
     #[orewyn::command(
         "teleport <targets:entities> <destination:entity>",
         level = 2,
@@ -45,7 +45,7 @@ impl TeleportCommand {
         Self::run(ctx, cmd, targets, Destination::Entity(&destination))
     }
 
-    /// Moves players to a position
+    /// Moves entities to a position
     #[orewyn::command(
         "teleport <targets:entities> <location:position> [rotation:rotation]",
         level = 2,
@@ -60,7 +60,50 @@ impl TeleportCommand {
         location: Vec3,
         rotation: Option<Rotation>,
     ) -> Result<(), Error> {
-        Self::run(ctx, cmd, targets, Destination::Place(location, rotation))
+        let turn = rotation.map(Turn::To);
+        Self::run(ctx, cmd, targets, Destination::Place(location, turn))
+    }
+
+    /// Moves entities to a position, facing another
+    #[orewyn::command(
+        "teleport <targets:entities> <location:position> facing <facing:position>",
+        level = 2,
+        alias = "tp"
+    )]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn send_facing(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        targets: &[Entity],
+        location: Vec3,
+        facing: Vec3,
+    ) -> Result<(), Error> {
+        let turn = Some(Turn::Facing(facing));
+        Self::run(ctx, cmd, targets, Destination::Place(location, turn))
+    }
+
+    /// Moves entities to a position, facing an entity
+    #[orewyn::command(
+        "teleport <targets:entities> <location:position> facing entity <other:entity> \
+         [anchor:feet|eyes]",
+        level = 2,
+        alias = "tp"
+    )]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    #[allow(clippy::needless_pass_by_value, reason = "the argument is owned")]
+    #[allow(clippy::too_many_arguments, reason = "one for each argument")]
+    fn send_facing_entity(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        targets: &[Entity],
+        location: Vec3,
+        other: Entity,
+        anchor: Option<&str>,
+    ) -> Result<(), Error> {
+        let turn = Some(Turn::FacingEntity(&other, anchor == Some("eyes")));
+        Self::run(ctx, cmd, targets, Destination::Place(location, turn))
     }
 }
 
@@ -68,7 +111,9 @@ impl TeleportCommand {
     fn sender(cmd: &Command) -> Result<Vec<Entity>, Error> {
         match cmd.executor() {
             Some(executor) => Ok(Vec::from([executor.clone()])),
-            None => Err(Error::from(String::from("Name the players to move"))),
+            None => Err(Error::from(String::from(
+                "An entity is required to run this command here",
+            ))),
         }
     }
 
