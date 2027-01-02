@@ -10,6 +10,8 @@ use orewyn::blocks::{BlockUse, ItemCost};
 use orewyn::prelude::*;
 
 use hand::Held;
+pub(crate) use hand::held;
+pub(crate) use wash::water_potion;
 
 const WATER: &str = "minecraft:water_cauldron";
 const SNOW: &str = "minecraft:powder_snow_cauldron";
@@ -131,10 +133,8 @@ fn with_stack(
     stack: &Item,
 ) -> Result<Option<Outcome>, Error> {
     let next = match content {
-        Content::Empty if wash::water_potion(item, stack) => Content::Water(1),
-        Content::Water(level @ 1..=2) if wash::water_potion(item, stack) => {
-            Content::Water(level + 1)
-        }
+        Content::Empty if water_potion(item, stack) => Content::Water(1),
+        Content::Water(level @ 1..=2) if water_potion(item, stack) => Content::Water(level + 1),
         Content::Water(level) => {
             return Ok(
                 wash::washed(ctx, item, stack)?.map(|(clean, statistic)| Outcome {
@@ -164,7 +164,7 @@ fn outcome(
     if let Some(outcome) = poured(item).or_else(|| taken(item, content)) {
         return Ok(Some(outcome));
     }
-    match hand::stack(ctx, used)? {
+    match held(ctx, used.player, used.hand)? {
         Some(stack) => with_stack(ctx, item, content, &stack),
         None => Ok(None),
     }

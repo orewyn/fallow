@@ -54,12 +54,12 @@ read = ["host:player/profile", "host:player/position"]
 "minecraft:beehive" = ["placing", "random-tick", "use", "dispense"]
 # A rung bell, which villagers hear, and one that a projectile rings.
 "minecraft:bell" = ["projectile-hit", "use"]
+# The heads of the golems, which the plugin builds in place of the instance.
+"minecraft:carved_pumpkin" = ["build"]
+"minecraft:jack_o_lantern" = ["build"]
 
 [plugin.events."orewyn:player/interact-entity"]
 sets = ["cancel"]
-
-[plugin.events."orewyn:player/wake"]
-react = true
 
 [plugin.events."orewyn:world/entity-damage"]
 react = true

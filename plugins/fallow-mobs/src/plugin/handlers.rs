@@ -6,18 +6,12 @@ use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
 use super::bell;
+use super::construct;
 use super::dispense::dispensed;
-use super::{EVERY, Foods, MOST_WOKEN, Mobs, axolotls, harvest};
+use super::{EVERY, Foods, Mobs, axolotls, harvest};
 
 #[orewyn::handlers(id = "fallow:mobs")]
 impl Mobs {
-    #[orewyn::react("orewyn:player/wake")]
-    fn got_up(&mut self, _: &mut Ctx, woke: &Reaction<PlayerWake>) {
-        if woke.event.reason == WakeReason::Day && self.woken.len() < MOST_WOKEN {
-            self.woken.push(woke.event.bed);
-        }
-    }
-
     #[orewyn::react("orewyn:world/entity-damage")]
     fn damaged(&mut self, ctx: &mut Ctx, hit: &Reaction<EntityDamage>) {
         let event = hit.event;
@@ -140,6 +134,23 @@ impl Mobs {
     #[orewyn::placed]
     fn placed(&mut self, _ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _old: BlockState) {
         self.hives.found(level.world(), at);
+    }
+
+    /// The head of a golem's pattern, set by a player or a dispenser.
+    #[orewyn::built]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
+    fn built_golem(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        head: BlockState,
+        _: Option<PlayerHandle>,
+    ) -> bool {
+        construct::built(ctx, level, at, head).unwrap_or_else(|e| {
+            ctx.warn(format!("could not build a golem: {e}"));
+            false
+        })
     }
 
     /// Finds a hive again after a reload.

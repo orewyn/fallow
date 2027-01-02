@@ -18,6 +18,8 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.clone.from` | 2 | `/clone from` |
 | `fallow:command.damage` | 2 | `/damage` |
 | `fallow:command.defaultgamemode` | 2 | `/defaultgamemode` |
+| `fallow:command.dialog.clear` | 2 | `/dialog clear` |
+| `fallow:command.dialog.show` | 2 | `/dialog show` |
 | `fallow:command.difficulty` | 2 | `/difficulty` |
 | `fallow:command.effect.clear` | 2 | `/effect clear` |
 | `fallow:command.effect.give` | 2 | `/effect give` |
@@ -51,6 +53,8 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.random.reset` | 2 | `/random reset` |
 | `fallow:command.random.roll` | everyone | `/random roll` |
 | `fallow:command.random.value` | everyone | `/random value` |
+| `fallow:command.recipe.give` | 2 | `/recipe give` |
+| `fallow:command.recipe.take` | 2 | `/recipe take` |
 | `fallow:command.ride` | 2 | `/ride` |
 | `fallow:command.rotate` | 2 | `/rotate` |
 | `fallow:command.say` | 2 | `/say` |
@@ -87,6 +91,11 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.teammsg` | everyone | `/teammsg`, `/tm` |
 | `fallow:command.teleport` | 2 | `/teleport`, `/tp` |
 | `fallow:command.tellraw` | 2 | `/tellraw` |
+| `fallow:command.test.clearall` | 2 | `/test clearall` |
+| `fallow:command.test.resetclosest` | 2 | `/test resetclosest` |
+| `fallow:command.test.run` | 2 | `/test run` |
+| `fallow:command.test.runclosest` | 2 | `/test runclosest` |
+| `fallow:command.test.stop` | 2 | `/test stop` |
 | `fallow:command.tick.freeze` | 3 | `/tick freeze` |
 | `fallow:command.tick.query` | 3 | `/tick query` |
 | `fallow:command.tick.rate` | 3 | `/tick rate` |
@@ -98,6 +107,7 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.time.add` | 2 | `/time add` |
 | `fallow:command.time.query` | 2 | `/time query` |
 | `fallow:command.time.set` | 2 | `/time set` |
+| `fallow:command.title` | 2 | `/title` |
 | `fallow:command.trigger` | everyone | `/trigger` |
 | `fallow:command.waypoint.list` | 2 | `/waypoint list` |
 | `fallow:command.waypoint.modify` | 2 | `/waypoint modify` |

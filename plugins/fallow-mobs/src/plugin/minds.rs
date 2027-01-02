@@ -50,6 +50,11 @@ impl Mobs {
                 burrow::diggable(ctx, at, places)
             });
         }
+        if let Ok(at) = found
+            && let Err(e) = self.mornings.watch(ctx, at, &mut self.woken)
+        {
+            ctx.warn(format!("could not see who got up: {e}"));
+        }
         let givers = morning_gifts(&batch, &mut self.woken, self.calls);
         let swimmers = &mut self.axolotls;
         let carried = self.porters.think(ctx, world, &mut batch);
