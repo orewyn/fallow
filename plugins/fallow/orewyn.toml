@@ -131,6 +131,10 @@ read = ["host:player/profile", "host:player/position"]
 
 [plugin.events."orewyn:world/chunk-loaded"]
 
+# The strikes of storms, which leave skeleton traps.
+[plugin.events."orewyn:world/lightning-strike"]
+sets = ["cancel"]
+
 # The hives that it runs: the honey, and where hives are.
 [plugin.blocks]
 "minecraft:bee_nest" = ["placing", "random-tick", "use", "dispense"]
