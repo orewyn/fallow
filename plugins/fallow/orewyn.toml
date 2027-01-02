@@ -6252,6 +6252,14 @@ request = [
     "host:worlds/read",
 ]
 
+[plugin.named-permissions]
+"fallow:command.time.add" = 2
+"fallow:command.time.pause" = 2
+"fallow:command.time.query" = 2
+"fallow:command.time.rate" = 2
+"fallow:command.time.resume" = 2
+"fallow:command.time.set" = 2
+
 [[plugin]]
 id = "fallow:commands/setblock"
 version = "0.1.0"
