@@ -113,6 +113,11 @@ impl Statistics {
         let _ = fallow_statistics::hit(ctx, r.event);
     }
 
+    #[orewyn::react("orewyn:world/entity-death")]
+    fn killed(&mut self, ctx: &mut Ctx, r: &Reaction<EntityDeath>) {
+        let _ = fallow_statistics::killed(ctx, r.event);
+    }
+
     #[orewyn::react("orewyn:player/quit")]
     fn quit(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerQuit>) {
         let _ = fallow_statistics::quit(ctx, r.event);
