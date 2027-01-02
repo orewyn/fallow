@@ -3136,9 +3136,13 @@ react = true
 [plugin.events."orewyn:player/consume-item"]
 react = true
 
+[plugin.events."orewyn:player/teleport"]
+react = true
+
 # The foods with an effect: Orewyn gives a claimed item none, so this plugin does.
 [plugin.items]
 "minecraft:chicken" = { ticks = 32, needs-hunger = true }
+"minecraft:chorus_fruit" = { ticks = 32, needs-hunger = false }
 "minecraft:enchanted_golden_apple" = { ticks = 32, needs-hunger = false }
 "minecraft:golden_apple" = { ticks = 32, needs-hunger = false }
 "minecraft:honey_bottle" = { ticks = 40, needs-hunger = false }

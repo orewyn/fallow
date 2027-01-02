@@ -4,7 +4,8 @@ use alloc::collections::BTreeMap;
 
 use orewyn::prelude::*;
 
-use crate::{Food, FoodData, Living, food, peaceful_regeneration};
+use crate::chorus::{self, Jump};
+use crate::{Food, FoodData, FoodEffect, Living, food, peaceful_regeneration};
 
 /// What Orewyn does not keep for a plugin.
 #[derive(Debug, Default)]
@@ -14,6 +15,8 @@ struct Player {
     timer: u32,
     age: u64,
     meals: Vec<&'static Food>,
+    /// The teleport of a chorus fruit that has not happened yet.
+    jump: Option<Jump>,
 }
 
 /// The hunger of every player of one plugin. Orewyn keeps health, food and saturation;
@@ -58,7 +61,7 @@ impl Hunger {
         }
     }
 
-    /// Gives, takes or clears the effects of what `orewyn:player/consume-item` says the
+    /// Gives, takes or clears the effects, or teleports, as what `orewyn:player/consume-item` says the
     /// player finished. The manifest claims those foods in `[plugin.items]`.
     ///
     /// # Errors
@@ -71,7 +74,28 @@ impl Hunger {
         self.rolled += 1;
         #[expect(clippy::cast_possible_truncation, reason = "a number in 0..1")]
         let roll = ctx.random(self.rolled).unit() as f32;
-        effect.apply(ctx, event.player, roll)
+        let FoodEffect::Teleport(diameter) = effect else {
+            return effect.apply(ctx, event.player, roll);
+        };
+        let jump = chorus::scatter(ctx, event.player, diameter, self.rolled)?;
+        if let Some(player) = self.players.get_mut(&event.player) {
+            player.jump = jump;
+        }
+        Ok(())
+    }
+
+    /// What `orewyn:player/teleport` says of a teleport that no plugin cancelled: a chorus
+    /// fruit's is heard and seen.
+    ///
+    /// # Errors
+    ///
+    /// `host:display/write` or `host:blocks/write` is missing.
+    pub fn teleported(&mut self, ctx: &mut Ctx, event: &PlayerTeleport) -> Result<(), Error> {
+        let jump = self
+            .players
+            .get_mut(&event.player)
+            .and_then(|player| player.jump.take_if(|jump| jump.happened(event)));
+        jump.map_or(Ok(()), |jump| jump.show(ctx))
     }
 
     /// One tick: every player eats, spends, heals and starves.
