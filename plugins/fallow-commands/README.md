@@ -147,7 +147,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 ## Differences
 
 - `/attribute` answers for every attribute on every player and mob, also where vanilla says that the entity has no such attribute.
-- A mob behaves by a change of only some attributes, such as `max_health`, `movement_speed`, `jump_strength`, `step_height` and `gravity` ([Orewyn](https://github.com/orewyn/orewyn/blob/main/docs/adr/ADR-2535-changed-attributes-are-saved.md)). It keeps and answers the others. `get` and `base get` of the `movement_speed` of some mobs fail until the base is set, as Orewyn does not know their speed. The reset of a mob does not name the default.
+- A mob behaves by a change of only some attributes, such as `max_health`, `movement_speed`, `jump_strength`, `step_height` and `gravity` ([Orewyn](https://github.com/orewyn/orewyn/blob/main/docs/adr/ADR-2535-changed-attributes-are-saved.md)). It keeps and answers the others. `get` and `base get` of the `movement_speed` of some mobs fail until the base is set, as Orewyn does not know their speed ([orewyn#4164](https://github.com/orewyn/orewyn/issues/4164)). The reset of a mob does not name the default.
 - `/attribute` holds a base value within the range of the attribute. A player with more than 20 maximum health joins with at most 20 health.
 - A read of `/attribute` sees a change from the next tick.
 - `/advancement` names one advancement by the title of vanilla's data, which the console shows as its translation key. Its refusals, and every message about one of a data pack or a plugin or one without a title, name it by its ID.
