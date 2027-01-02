@@ -328,6 +328,10 @@ jobs:
           restore-keys: sdk-
           path: .cache/sdk
           fail-on-cache-miss: true
+      # GitHub may delete that cache before a shard starts, and an older one is
+      # restored instead. Its data is then made again.
+      - name: Vanilla data of this SDK
+        run: .github/sdk.sh
       - uses: actions/download-artifact@v8.0.2
         with:
           name: tests
