@@ -45,6 +45,7 @@ switches!(
     CopperGolem = "fallow:mobs/copper_golem",
     Fox = "fallow:mobs/fox",
     Donkey = "fallow:mobs/donkey",
+    Ghast = "fallow:mobs/ghast",
     Horse = "fallow:mobs/horse",
     Mule = "fallow:mobs/mule",
     Sniffer = "fallow:mobs/sniffer",

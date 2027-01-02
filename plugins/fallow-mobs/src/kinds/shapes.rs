@@ -5,7 +5,7 @@ use alloc::string::{String, ToString};
 use orewyn::chunks::mobs::{MobRules, MobType, Mount};
 
 use super::{MOUNT_PACE, SADDLE, health};
-use crate::behaviour::{Amphibian, Sentry, Steed};
+use crate::behaviour::{Amphibian, Animal, Floater, Hostile, Sentry, Steed};
 use crate::rules::{self, BREEDING};
 
 /// The [`MobType`] of an amphibian: it bites, breeds and is led.
@@ -64,6 +64,28 @@ pub(super) fn watcher(sentry: &Sentry, name: &str) -> MobType {
         clicks: sentry.clicks.iter().map(ToString::to_string).collect(),
         leashes: true,
         kind: name.to_string(),
+        ..MobType::default()
+    }
+}
+
+/// What a mob provider answers for a monster that floats.
+pub(super) fn floating(floater: &Floater, kind: String) -> MobType {
+    MobType {
+        kind,
+        health: Some(health(floater.health)),
+        monster: Some(floater.monster),
+        ..MobType::default()
+    }
+}
+
+/// What a mob provider answers for an animal that goes for players on sight.
+pub(super) fn monster(animal: &Animal, hostile: &Hostile, kind: String) -> MobType {
+    MobType {
+        kind,
+        health: animal.health.map(health),
+        bite: animal.fights.map(|f| f.damage),
+        monster: Some(hostile.monster),
+        swells: hostile.swells.is_some(),
         ..MobType::default()
     }
 }

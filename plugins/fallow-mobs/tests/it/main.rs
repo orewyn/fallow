@@ -7,6 +7,7 @@ mod cats;
 mod construct;
 mod fish;
 mod foxes;
+mod ghast;
 mod golems;
 mod handwork;
 mod hives;

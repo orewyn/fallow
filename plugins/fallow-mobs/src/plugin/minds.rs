@@ -125,7 +125,7 @@ fn difficulty_at(ctx: &mut Ctx, world: Handle, feet: Vec3) -> f32 {
 }
 
 /// Whether the plugin of the mob `name` is among those that run.
-fn switched_on(running: &[String], name: &str) -> bool {
+pub(super) fn switched_on(running: &[String], name: &str) -> bool {
     running
         .iter()
         .any(|id| id.strip_prefix("fallow:mobs/") == Some(name))

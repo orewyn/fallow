@@ -137,6 +137,7 @@ orewyn::export!(
     mobs::Cow,
     mobs::Fox,
     mobs::Donkey,
+    mobs::Ghast,
     mobs::GlowSquid,
     mobs::Goat,
     mobs::Horse,

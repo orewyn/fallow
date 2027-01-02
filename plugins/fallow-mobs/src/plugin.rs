@@ -48,6 +48,9 @@ mod water;
 /// Hearing the bell that a player rings.
 #[path = "plugin/bell.rs"]
 mod bell;
+/// What a player sends back at the one who shot it.
+#[path = "plugin/shots.rs"]
+mod shots;
 /// The switches of the mobs.
 #[path = "plugin/switches.rs"]
 mod switches;
@@ -68,6 +71,7 @@ mod handlers;
 /// The minds of the mobs, as the contract asks for them.
 #[path = "plugin/minds.rs"]
 mod minds;
+use minds::switched_on;
 #[path = "plugin/mornings.rs"]
 mod mornings;
 use mornings::Mornings;
