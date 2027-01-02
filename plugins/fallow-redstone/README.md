@@ -27,7 +27,7 @@ The plugin does not claim these yet:
 - detector rails and minecarts: a cart raises no touch of a rail, and the plugin moves none;
 - tripwire, targets, lightning rods, daylight detectors, lecterns, shelves, jukeboxes, big dripleaf and redstone ore.
 
-Opening a door, trapdoor or gate by hand stays with Orewyn too. So do a hit on a note block, a wind charge at a bell, and TNT that fire, flint and steel or an explosion lights.
+Opening a door, trapdoor or gate by hand stays with Orewyn too. So do a hit on a note block ([orewyn#4087](https://github.com/orewyn/orewyn/issues/4087) gives the hook), a wind charge at a bell, and TNT that fire, flint and steel or an explosion lights.
 
 ## Recorded circuits
 

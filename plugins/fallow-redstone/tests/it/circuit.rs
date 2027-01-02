@@ -98,7 +98,7 @@ fn a_pulse_sounds_a_note_block_and_a_bell_and_primes_tnt_once() {
                 .iter()
                 .map(|s| &*s.value)
                 .collect();
-            assert_eq!(heard("sound", "block.note_block.harp Record"), 1, "{all:?}");
+            assert_eq!(heard("sound", "block.note_block.basedrum Record"), 1, "{all:?}");
             assert_eq!(heard("sound", "block.bell.use Block"), 1, "{all:?}");
             assert_eq!(heard("sound", "entity.tnt.primed Block"), 1, "{all:?}");
             assert_eq!(heard("block-event", "0 0 at 1,64,0"), 1);
