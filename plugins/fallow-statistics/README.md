@@ -19,11 +19,10 @@ Saved statistics are kept: the plugin only adds to them, and sets to zero what v
 
 | Call | On `orewyn:player/…` | Counts |
 |---|---|---|
-| `Counter::tick` | each tick | `play_time`, `total_world_time`, `time_since_death`, `time_since_rest`, `sneak_time` |
+| `Counter::tick` | each tick | `play_time`, `total_world_time`, `time_since_death`, `time_since_rest` (from 0 when a player lies down in a bed, and not while they lie), `sneak_time` |
 | `Counter::moved` | `move` | walk, sprint, crouch, swim, on and under water, climb, fly, aviate, `jump` |
-| `Counter::slept`, `woke` | `sleep`, `wake` | `time_since_rest` |
 | `Counter::died` | `died` | `deaths`, what killed, `player_kills` and killed by a player |
-| `Counter::displaced`, `left` | teleport, respawn, world change, leave | nothing: a jump of the position is no move |
+| `Counter::displaced`, `left` | teleport, respawn, wake, world change, leave | nothing: a jump of the position is no move |
 | `used` | `used` | used |
 | `mined` | `mined` | mined |
 | `crafted` | `crafted` | crafted |

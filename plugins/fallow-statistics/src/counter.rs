@@ -24,8 +24,6 @@ struct Body {
 }
 
 /// What a plugin keeps to count the time and the moves of its players.
-// ponytail: a reload forgets who sleeps, and counts their time since rest until
-// they wake. Upgrade path: the save and restore hooks.
 #[derive(Debug, Default)]
 pub struct Counter {
     players: BTreeMap<PlayerHandle, Body>,
@@ -34,7 +32,9 @@ pub struct Counter {
 
 impl Counter {
     /// Counts one tick of each player that is online, with where it stands. Call
-    /// it once each tick. Needs `host:clients/read` and `host:progress/write`.
+    /// it once each tick. The time since rest starts again when a player lies down
+    /// in a bed, and stands still until they get up. Needs `host:clients/read`,
+    /// `host:players/state` and `host:progress/write`.
     ///
     /// # Errors
     ///
@@ -53,7 +53,15 @@ impl Counter {
                 on_ground: true,
                 asleep: false,
             });
-            let asleep = body.asleep;
+            // Asked each tick: no event says that a player lay down or got up.
+            let asleep = ctx.bed(player)?.is_some();
+            if asleep != core::mem::replace(&mut body.asleep, asleep) {
+                // Lying down and getting up move the player, who walks no way.
+                body.at = None;
+                if asleep {
+                    ctx.set_statistic(player, StatKind::Custom, "minecraft:time_since_rest", 0)?;
+                }
+            }
             custom(ctx, player, "minecraft:play_time", 1)?;
             custom(ctx, player, "minecraft:total_world_time", 1)?;
             custom(ctx, player, "minecraft:time_since_death", 1)?;
@@ -151,32 +159,6 @@ impl Counter {
     /// The player left the instance.
     pub fn left(&mut self, player: PlayerHandle) {
         self.players.remove(&player);
-    }
-
-    /// The player lay down in a bed: the time since rest starts again. React to
-    /// `orewyn:player/sleep`. [`interacted`](crate::interacted) counts the sleep
-    /// itself.
-    ///
-    /// # Errors
-    ///
-    /// A stale handle or a missing permission.
-    pub fn slept(&mut self, ctx: &mut Ctx, event: &PlayerSleep) -> Result<(), Error> {
-        let body = self.players.entry(event.player).or_default();
-        body.asleep = true;
-        body.at = None;
-        ctx.set_statistic(
-            event.player,
-            StatKind::Custom,
-            "minecraft:time_since_rest",
-            0,
-        )
-    }
-
-    /// The player got up. React to `orewyn:player/wake`.
-    pub fn woke(&mut self, player: PlayerHandle) {
-        let body = self.players.entry(player).or_default();
-        body.asleep = false;
-        body.at = None;
     }
 
     /// Counts a death, what killed and a kill by a player. React to

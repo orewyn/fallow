@@ -24,6 +24,19 @@ impl Fire {
         fallow_fire::struck(ctx, level, at, strike)
     }
 
+    #[orewyn::doused]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
+    fn melt(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _who: &HitTarget,
+        may_interact: bool,
+    ) {
+        fallow_fire::doused(ctx, level, at, may_interact);
+    }
+
     #[orewyn::tick]
     fn watch(&mut self, ctx: &mut Ctx) {
         self.rules.watch(ctx);
