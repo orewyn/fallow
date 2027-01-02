@@ -2,6 +2,7 @@
 
 mod name;
 
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 use orewyn::prelude::*;
 
@@ -51,19 +52,28 @@ fn above(all: &[ListedAdvancement], node: &ListedAdvancement, found: &mut Vec<St
 }
 
 /// Adds everything below `id`.
-fn below(all: &[ListedAdvancement], id: &str, found: &mut Vec<String>) {
-    let mut next = found.len();
-    let mut parent = String::from(id);
-    loop {
-        for child in all.iter().filter(|a| a.parent.as_deref() == Some(&parent)) {
-            if !found.contains(&child.id) {
-                found.push(child.id.clone());
+fn below<'a>(all: &'a [ListedAdvancement], id: &'a str, found: &mut Vec<String>) {
+    let mut children: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for a in all {
+        if let Some(parent) = &a.parent {
+            children.entry(parent).or_default().push(&a.id);
+        }
+    }
+    // A loop in a data pack ends: each is looked at once.
+    let mut seen: BTreeSet<&str> = found.iter().map(String::as_str).collect();
+    let mut next = vec![id];
+    let mut at = 0;
+    let mut new = Vec::new();
+    while let Some(&parent) = next.get(at) {
+        at += 1;
+        for &child in children.get(parent).into_iter().flatten() {
+            if seen.insert(child) {
+                new.push(String::from(child));
+                next.push(child);
             }
         }
-        let Some(id) = found.get(next) else { return };
-        parent.clone_from(id);
-        next += 1;
     }
+    found.extend(new);
 }
 
 fn chosen(all: &[ListedAdvancement], scope: AdvancementScope<'_>) -> Result<Vec<String>, Error> {
@@ -86,22 +96,25 @@ fn chosen(all: &[ListedAdvancement], scope: AdvancementScope<'_>) -> Result<Vec<
     Ok(found)
 }
 
-/// Gives or takes one whole advancement. Whether that changes anything.
-fn change_one(
+/// The most advancements that one host call takes.
+const AT_ONCE: usize = 8192;
+
+/// Gives or takes whole advancements. How many advancements of players that changes.
+fn change(
     ctx: &mut Ctx,
     action: AdvancementAction,
-    player: PlayerHandle,
-    id: &str,
-) -> Result<bool, Error> {
-    let now = ctx.advancement(player, id)?;
-    match action {
-        AdvancementAction::Grant if !now.done => ctx.grant_advancement(player, id)?,
-        AdvancementAction::Revoke if now.criteria.iter().any(|(_, at)| at.is_some()) => {
-            ctx.revoke_advancement(player, id)?;
-        }
-        _ => return Ok(false),
+    who: &[PlayerHandle],
+    ids: &[String],
+) -> Result<usize, Error> {
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    let mut changed = 0;
+    for ids in ids.chunks(AT_ONCE) {
+        changed += match action {
+            AdvancementAction::Grant => ctx.grant_advancements(who, ids)?,
+            AdvancementAction::Revoke => ctx.revoke_advancements(who, ids)?,
+        } as usize;
     }
-    Ok(true)
+    Ok(changed)
 }
 
 /// The players of a message: the name of one, or how many.
@@ -155,12 +168,7 @@ pub fn change_advancements(
 ) -> Result<Said, Error> {
     let all = ctx.advancements()?;
     let ids = chosen(&all, scope)?;
-    let mut changed = 0;
-    for &player in who {
-        for id in &ids {
-            changed += usize::from(change_one(ctx, action, player, id)?);
-        }
-    }
+    let changed = change(ctx, action, who, &ids)?;
     let what = match ids.as_slice() {
         [one] => What {
             shown: Text::plain("the advancement ").then(name::of(one)),
