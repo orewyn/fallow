@@ -30,10 +30,17 @@ orewyn::export!(
     plugin::PardonCommand,
     plugin::PardonIpCommand,
     plugin::WhitelistCommand,
+    plugin::StopCommand,
+    plugin::SaveAllCommand,
+    plugin::SaveOffCommand,
+    plugin::SaveOnCommand,
+    plugin::SetIdleTimeoutCommand,
 );
 
 mod bans;
 mod lists;
+mod server;
 
 pub use bans::{ban, ban_ip, banlist, kick, pardon, pardon_ip};
 pub use lists::{deop, op, whitelist_add, whitelist_list, whitelist_remove, whitelist_switch};
+pub use server::{set_idle_timeout, stop, switch_saving};

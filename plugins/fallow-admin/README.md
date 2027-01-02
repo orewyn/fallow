@@ -11,12 +11,15 @@ Vanilla's commands that operate an instance, one plugin for each: `fallow:comman
 
 ## A package of its own
 
-These plugins have the permission `host:access/write`, which lets them change who may join and who is an operator. Every plugin in a package has the permissions of all, so `fallow.wasm` does not hold them. Install `fallow-admin.wasm` beside it.
+These plugins have the permissions `host:access/write` and `host:instance/operate`, which let them change who may join and who is an operator, and stop the instance. Every plugin in a package has the permissions of all, so `fallow.wasm` does not hold them. Install `fallow-admin.wasm` beside it.
 
 ## Commands
 
 | Command | Does |
 |---|---|
+| `/stop` | Stops the instance |
+| `/save-all`, `/save-off`, `/save-on` | Saves now, or turns the saving between ticks off and on |
+| `/setidletimeout <minutes>` | Kicks idle players. 0 kicks none |
 | `/op <name>`, `/deop <name>` | Gives or takes operator status |
 | `/kick <targets> [reason]` | Disconnects players |
 | `/ban <targets> [reason]`, `/pardon <name>` | Bans players, or lifts a ban |
@@ -26,9 +29,10 @@ These plugins have the permission `host:access/write`, which lets them change wh
 
 A `<name>` or `<targets>` is a player's name or a selector. The targets of `/kick` must be online.
 
-Each needs operator level 3, or the permission `fallow:command.<name>` from a permission plugin. The console and RCON run them too. A player can be away: in online mode the instance looks the name up. Turn one off by its ID in `[plugins]`, or by its name in `commands.disabled`.
+`/stop` and `/save-*` need operator level 4, and the rest level 3, or the permission `fallow:command.<name>` from a permission plugin. The console and RCON run them too. A player can be away: in online mode the instance looks the name up. Turn one off by its ID in `[plugins]`, or by its name in `commands.disabled`.
 
 ## What differs from vanilla
 
 - `/ban-ip` takes an address or the name of a player who is online, not a selector.
+- The other operators do not hear "Saved the game".
 - Changes show after the tick in which the command runs.

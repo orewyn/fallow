@@ -12,6 +12,8 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",
@@ -27,6 +29,8 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",
@@ -42,6 +46,8 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",
@@ -57,6 +63,8 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",
@@ -72,6 +80,8 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",
@@ -87,6 +97,8 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",
@@ -102,6 +114,8 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",
@@ -117,6 +131,8 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",
@@ -132,6 +148,93 @@ request = [
     "host:access/write",
     "host:clients/manage",
     "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/stop"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/save-all"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/save-off"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/save-on"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/setidletimeout"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:instance/operate",
+    "host:instance/read",
     "host:log/write",
     "host:players/read",
     "host:players/state",

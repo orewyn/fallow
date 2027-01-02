@@ -34,11 +34,14 @@ fallow:command.function
 fallow:command.gamemode
 fallow:command.gamerule
 fallow:command.give
+fallow:command.help
 fallow:command.item
 fallow:command.item.modify.block
 fallow:command.item.modify.entity
 fallow:command.kick
 fallow:command.kill
+fallow:command.list
+fallow:command.list.uuids
 fallow:command.locate.biome
 fallow:command.locate.poi
 fallow:command.locate.structure
@@ -62,6 +65,10 @@ fallow:command.return.fail
 fallow:command.return.run
 fallow:command.ride
 fallow:command.rotate
+fallow:command.save-all
+fallow:command.save-all.flush
+fallow:command.save-off
+fallow:command.save-on
 fallow:command.say
 fallow:command.scoreboard.objectives.add
 fallow:command.scoreboard.objectives.list
@@ -78,10 +85,12 @@ fallow:command.scoreboard.players.reset
 fallow:command.scoreboard.players.set
 fallow:command.seed
 fallow:command.setblock
+fallow:command.setidletimeout
 fallow:command.setworldspawn
 fallow:command.spawnpoint
 fallow:command.spectate
 fallow:command.spreadplayers
+fallow:command.stop
 fallow:command.stopsound
 fallow:command.summon
 fallow:command.swing
@@ -113,6 +122,7 @@ fallow:command.time.add
 fallow:command.time.query
 fallow:command.time.set
 fallow:command.title
+fallow:command.transfer
 fallow:command.trigger
 fallow:command.waypoint.list
 fallow:command.waypoint.modify

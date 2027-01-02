@@ -46,6 +46,9 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/say` | `/say <message>` |
 | `fallow:commands/scoreboard` | `/scoreboard objectives add\|remove\|list\|modify\|setdisplay`, `/scoreboard players list\|get\|set\|add\|remove\|reset\|enable\|operation` |
 | `fallow:commands/seed` | `/seed` |
+| `fallow:commands/help` | `/help [command]`, with the ways that the sender can run |
+| `fallow:commands/list` | `/list [uuids]`, which leaves out the players who are hidden from the sender |
+| `fallow:commands/transfer` | `/transfer <hostname> [port] [players]` |
 | `fallow:commands/trigger` | `/trigger <objective> [add\|set <value>]` |
 | `fallow:commands/tick` | `/tick query\|rate\|freeze\|unfreeze`, `/tick step [time\|stop]`, `/tick sprint <time\|stop>` |
 | `fallow:commands/time` | `/time set\|add\|query` |

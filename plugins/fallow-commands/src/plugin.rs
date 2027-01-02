@@ -56,6 +56,8 @@ mod rotate;
 mod scoreboard;
 #[path = "plugin/screens.rs"]
 mod screens;
+#[path = "plugin/server.rs"]
+mod server;
 #[path = "plugin/spawn.rs"]
 mod spawn;
 #[path = "plugin/spectate.rs"]
@@ -223,6 +225,7 @@ pub(crate) use ride::RideCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use scoreboard::ScoreboardCommand;
 pub(crate) use screens::{DialogCommand, RecipeCommand, TitleCommand};
+pub(crate) use server::{HelpCommand, ListCommand, TransferCommand};
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use spectate::SpectateCommand;
 pub(crate) use spread::SpreadPlayersCommand;

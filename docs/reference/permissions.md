@@ -42,11 +42,14 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.gamemode` | 2 | `/gamemode` |
 | `fallow:command.gamerule` | 2 | `/gamerule` |
 | `fallow:command.give` | 2 | `/give` |
+| `fallow:command.help` | everyone | `/help` |
 | `fallow:command.item` | 2 | `/item` |
 | `fallow:command.item.modify.block` | 2 | `/item modify block` |
 | `fallow:command.item.modify.entity` | 2 | `/item modify entity` |
 | `fallow:command.kick` | 3 | `/kick` |
 | `fallow:command.kill` | 2 | `/kill` |
+| `fallow:command.list` | everyone | `/list` |
+| `fallow:command.list.uuids` | everyone | `/list uuids` |
 | `fallow:command.locate.biome` | 2 | `/locate biome` |
 | `fallow:command.locate.poi` | 2 | `/locate poi` |
 | `fallow:command.locate.structure` | 2 | `/locate structure` |
@@ -70,6 +73,10 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.return.run` | 2 | `/return run` |
 | `fallow:command.ride` | 2 | `/ride` |
 | `fallow:command.rotate` | 2 | `/rotate` |
+| `fallow:command.save-all` | 4 | `/save-all` |
+| `fallow:command.save-all.flush` | 4 | `/save-all flush` |
+| `fallow:command.save-off` | 4 | `/save-off` |
+| `fallow:command.save-on` | 4 | `/save-on` |
 | `fallow:command.say` | 2 | `/say` |
 | `fallow:command.scoreboard.objectives.add` | 2 | `/scoreboard objectives add` |
 | `fallow:command.scoreboard.objectives.list` | 2 | `/scoreboard objectives list` |
@@ -86,10 +93,12 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.scoreboard.players.set` | 2 | `/scoreboard players set` |
 | `fallow:command.seed` | 2 | `/seed` |
 | `fallow:command.setblock` | 2 | `/setblock` |
+| `fallow:command.setidletimeout` | 3 | `/setidletimeout` |
 | `fallow:command.setworldspawn` | 2 | `/setworldspawn` |
 | `fallow:command.spawnpoint` | 2 | `/spawnpoint` |
 | `fallow:command.spectate` | 2 | `/spectate` |
 | `fallow:command.spreadplayers` | 2 | `/spreadplayers` |
+| `fallow:command.stop` | 4 | `/stop` |
 | `fallow:command.stopsound` | 2 | `/stopsound` |
 | `fallow:command.summon` | 2 | `/summon` |
 | `fallow:command.swing` | 2 | `/swing` |
@@ -121,6 +130,7 @@ A permission plugin allows or denies each permission to single players ([example
 | `fallow:command.time.query` | 2 | `/time query` |
 | `fallow:command.time.set` | 2 | `/time set` |
 | `fallow:command.title` | 2 | `/title` |
+| `fallow:command.transfer` | 3 | `/transfer` |
 | `fallow:command.trigger` | everyone | `/trigger` |
 | `fallow:command.waypoint.list` | 2 | `/waypoint list` |
 | `fallow:command.waypoint.modify` | 2 | `/waypoint modify` |

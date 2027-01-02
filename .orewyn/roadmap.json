@@ -236,7 +236,10 @@
         { "title": "/function and /return", "status": "built" },
         { "title": "/title, /recipe, /dialog and /test", "status": "built" },
         { "title": "Command blocks", "status": "open" },
-        { "title": "A permission for each command, listed by name", "status": "built" }
+        { "title": "A permission for each command, listed by name", "status": "built" },
+        { "title": "/help and /transfer", "status": "built" },
+        { "title": "/stop, /save-all, /save-off, /save-on and /setidletimeout", "status": "built" },
+        { "title": "/list", "status": "built" }
       ]
     },
     {
