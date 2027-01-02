@@ -8,7 +8,7 @@
 by Orewyn
 
 The part `fallow-growth`: crops, stems, sugar cane, cactus, bamboo, kelp and vines, saplings and trees, grass, nylium and mushrooms, leaf decay, ice and snow melting, budding amethyst,
-chorus flowers, coral dying out of water, pointed dripstone, sulfur spikes and icicles, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more. Bone meal comes from a hand, a dispenser or a plugin. What grows, spreads, fades and decays raises the `orewyn:block/*` event of it, which another plugin can cancel. It also grows the tree of a sapling, propagule, azalea or mushroom at once, when a plugin asks with `ctx.grow_tree`. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can [link `Growth`](#use-it-from-another-plugin). Where vanilla goes by a block or fluid tag, such as what a crop can stand on or what keeps farmland wet, the rules follow the tags of the world's data packs.
+farmland that falling players and mobs trample, eyeblossoms that open at night, in the ground and in a pot, dried ghasts, chorus flowers, coral dying out of water, pointed dripstone, sulfur spikes and icicles, drips that fill a cauldron, turtle and sniffer eggs, frogspawn, and bone meal, which on grass brings up the flowers of the biome and on a tall flower drops one more. Bone meal comes from a hand, a dispenser or a plugin. What grows, spreads, fades and decays raises the `orewyn:block/*` event of it, which another plugin can cancel. It also grows the tree of a sapling, propagule, azalea or mushroom at once, when a plugin asks with `ctx.grow_tree`. The rules are those of vanilla. With the feature `library` it exports no plugin, so any plugin can [link `Growth`](#use-it-from-another-plugin). Where vanilla goes by a block or fluid tag, such as what a crop can stand on or what keeps farmland wet, the rules follow the tags of the world's data packs.
 
 ## Run the plugin
 
@@ -19,11 +19,11 @@ The plugin claims hooks of the blocks, so Orewyn's rules do not run for those. I
 raise-limits = true
 ```
 
-Orewyn keeps rules of its own for the hooks that no plugin claims. With `"vanilla:growth" = false` under `[plugins]` and this plugin off, nothing grows.
+Without this plugin nothing here grows or decays, and there is no setting to turn it on or off in Orewyn. The plugin also reads who is online, to show the particle of an eyeblossom.
 
 ## Use it from another plugin
 
-Depend on `fallow-growth` with the feature `library`, claim the blocks of your own, and call the hook of `Growth` that matches. [`examples/greenhouse`](../../examples/greenhouse) gives bone meal to what stands on a lapis block:
+Depend on `fallow-growth` with the feature `library`, claim the blocks of your own, and call the hook of `Growth` that matches. Request the permissions of [`orewyn.toml`](orewyn.toml) that your calls reach, `host:players/read` and `host:display/write` among them. [`examples/greenhouse`](../../examples/greenhouse) gives bone meal to what stands on a lapis block:
 
 ```rust
 use fallow_growth::Growth;
@@ -48,19 +48,30 @@ The plugin claims the projectile hits of chorus flowers, pointed dripstone, sulf
 
 The plugin summons the young, so orewyn's mobs run them.
 
+## Farmland
+
+A player who falls on farmland may trample it into dirt, and so may a mob while the game rule `mob_griefing` is on. The chance is the fall in blocks less a half. Small mobs such as chickens and rabbits never do. A plugin keeps the farmland by cancelling the `orewyn:block/fade` event of it.
+
+## Shape
+
+The plugin claims the shape updates of the blocks that it gives a scheduled tick: leaves, sugar cane, cactus, bamboo, kelp, vines that grow in a line, farmland, paths, coral and frosted ice. A change beside one, and setting one other than leaves or kelp, schedules that tick. A change beside one also turns a part of a plant into its head or body, and breaks coral that lost its floor or wall.
+
 ## What Orewyn still does
 
-- The ticks that a change next to a block schedules, and the breaking of blocks that lose their support.
+- The breaking of blocks that lose their support, of those whose shape the plugin does not claim.
 - The falling of dripstone, spikes and icicles, and how thick each part of a column is.
-- Filling a cauldron from a drip, in the tick that the stalactite schedules on it.
+- Ice and snow that form and cauldrons that fill from the weather.
+- Where a player's block is placed and how it then stands, such as the side that a dried ghast faces.
 - Copper, which [`fallow-copper`](../fallow-copper) replaces.
 
 ## Held to vanilla
 
-`tests/vanilla/` holds cases of bone meal, grass and leaf decay with [recordings of the vanilla server](../../docs/guides/recordings.md). The tests play them on an instance with the plugin.
+`tests/vanilla/` holds cases of bone meal, grass, snow, leaf decay, plants that lose their support, coral, drips, speleothem growth and eyeblossoms with [recordings of the vanilla server](../../docs/guides/recordings.md). The tests play them on an instance with the plugin.
 
 ## Differences
 
+- A baby mob and a small slime trample farmland as often as a grown mob of their kind.
+- Eyeblossoms follow the clock in every dimension but the Nether and the End.
 - Eggs crack and hatch with no sound, because a block hook plays none ([orewyn#2547](https://github.com/orewyn/orewyn/issues/2547)).
 - A falling block does not break frogspawn.
 - Turtle eggs hatch at their hour in every dimension.

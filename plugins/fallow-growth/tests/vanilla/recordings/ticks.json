@@ -1,0 +1,10 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-growth --accept-eula",
+"area": [[-4,-1,-2],[3,2,2]],
+"steps": [
+ {"outcomes":[[],[[1,-1,0,"minecraft:grass_block[snowy=false]"]]]},
+ [[-2,0,0,"minecraft:stone"]],
+ []
+]
+}

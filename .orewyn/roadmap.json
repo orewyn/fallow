@@ -74,7 +74,10 @@
         { "title": "Projectiles ring bells", "status": "built" },
         { "title": "Dripstone, sulfur spikes and icicles", "status": "built" },
         { "title": "Bone meal from dispensers and plugins", "status": "built" },
-        { "title": "Growth that other plugins can cancel", "status": "built" }
+        { "title": "Growth that other plugins can cancel", "status": "built" },
+        { "title": "Trampled farmland", "status": "built" },
+        { "title": "Eyeblossoms and dried ghasts", "status": "built" },
+        { "title": "Drips that fill cauldrons", "status": "built" }
       ]
     },
     {

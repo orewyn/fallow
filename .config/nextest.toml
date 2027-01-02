@@ -27,3 +27,9 @@ slow-timeout = { period = "60s", terminate-after = 30 }
 [[profile.default.overrides]]
 filter = "package(=fallow-block-uses) & test(=recorded::every_recorded_case_matches_vanilla)"
 slow-timeout = { period = "60s", terminate-after = 30 }
+
+# It plays the recorded cases of growth, each on an instance of its own, and waits on random ticks,
+# which takes more than 10 minutes on a runner.
+[[profile.default.overrides]]
+filter = "package(=fallow-growth) & test(=recorded::every_recorded_case_matches_vanilla)"
+slow-timeout = { period = "60s", terminate-after = 30 }
