@@ -12,6 +12,14 @@ pub(super) fn base(ctx: &mut Ctx, entity: &Entity, name: &str) -> Result<f64, Er
     }
 }
 
+/// The value with everything on it: modifiers, items and effects.
+pub(super) fn value(ctx: &mut Ctx, entity: &Entity, name: &str) -> Result<f64, Error> {
+    match entity.player {
+        Some(player) => ctx.attribute_value(player, name),
+        None => ctx.attribute_value_any(entity.uuid, name),
+    }
+}
+
 pub(super) fn modifiers(
     ctx: &mut Ctx,
     entity: &Entity,

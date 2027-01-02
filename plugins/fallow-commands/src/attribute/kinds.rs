@@ -1,6 +1,4 @@
-//! The attributes that the instance can change.
-
-use orewyn::players::{AttributeModifier, ModifierOperation};
+//! Every attribute of vanilla, with what `/attribute` needs of it.
 
 /// One attribute, with the values of vanilla.
 pub(super) struct Kind {
@@ -11,112 +9,144 @@ pub(super) struct Kind {
     /// The base value of a player.
     pub(super) base: f64,
     range: (f64, f64),
-    /// Whether a mob heeds a change of it.
-    pub(super) mobs: bool,
 }
 
-const fn kind(
-    name: &'static str,
-    called: &'static str,
-    base: f64,
-    range: (f64, f64),
-    mobs: bool,
-) -> Kind {
-    Kind {
-        name,
-        called,
-        base,
-        range,
-        mobs,
-    }
-}
+/// The name, what the client calls it, the base value of a player and the range.
+type Row = (&'static str, &'static str, f64, (f64, f64));
 
-const KINDS: [Kind; 8] = [
-    kind("max_health", "Max Health", 20.0, (1.0, 1024.0), true),
-    kind(
-        "movement_speed",
-        "Speed",
-        0.1_f32 as f64,
-        (0.0, 1024.0),
-        false,
+const KINDS: [Row; 40] = [
+    ("air_drag_modifier", "Air Drag Modifier", 1.0, (0.0, 2048.0)),
+    ("armor", "Armor", 0.0, (0.0, 30.0)),
+    ("armor_toughness", "Armor Toughness", 0.0, (0.0, 20.0)),
+    ("attack_damage", "Attack Damage", 1.0, (0.0, 2048.0)),
+    ("attack_knockback", "Attack Knockback", 0.0, (0.0, 5.0)),
+    ("attack_speed", "Attack Speed", 4.0, (0.0, 1024.0)),
+    (
+        "below_name_distance",
+        "Name Tag Score Distance",
+        10.0,
+        (0.0, 512.0),
     ),
-    kind("sneaking_speed", "Sneaking Speed", 0.3, (0.0, 1.0), false),
-    kind(
-        "movement_efficiency",
-        "Movement Efficiency",
+    ("block_break_speed", "Block Break Speed", 1.0, (0.0, 1024.0)),
+    (
+        "block_interaction_range",
+        "Block Interaction Range",
+        4.5,
+        (0.0, 64.0),
+    ),
+    ("bounciness", "Bounciness", 0.0, (0.0, 1.0)),
+    ("burning_time", "Burning Time", 1.0, (0.0, 1024.0)),
+    ("camera_distance", "Camera Distance", 4.0, (0.0, 32.0)),
+    (
+        "explosion_knockback_resistance",
+        "Explosion Knockback Resistance",
         0.0,
         (0.0, 1.0),
-        false,
     ),
-    kind(
-        "water_movement_efficiency",
-        "Water Movement Efficiency",
-        0.0,
-        (0.0, 1.0),
-        false,
+    (
+        "entity_interaction_range",
+        "Entity Interaction Range",
+        3.0,
+        (0.0, 64.0),
     ),
-    kind(
+    (
+        "fall_damage_multiplier",
+        "Fall Damage Multiplier",
+        1.0,
+        (0.0, 100.0),
+    ),
+    ("flying_speed", "Flying Speed", 0.4, (0.0, 1024.0)),
+    ("follow_range", "Mob Follow Range", 32.0, (0.0, 2048.0)),
+    ("friction_modifier", "Friction Modifier", 1.0, (0.0, 2048.0)),
+    ("gravity", "Gravity", 0.08, (-1.0, 1.0)),
+    (
         "jump_strength",
         "Jump Strength",
         0.42_f32 as f64,
         (0.0, 32.0),
-        true,
     ),
-    kind("gravity", "Gravity", 0.08, (-1.0, 1.0), false),
-    kind("step_height", "Step Height", 0.6, (0.0, 10.0), true),
+    (
+        "knockback_resistance",
+        "Knockback Resistance",
+        0.0,
+        (-2.0, 1.0),
+    ),
+    ("luck", "Luck", 0.0, (-1024.0, 1024.0)),
+    ("max_absorption", "Max Absorption", 0.0, (0.0, 2048.0)),
+    ("max_health", "Max Health", 20.0, (1.0, 1024.0)),
+    ("mining_efficiency", "Mining Efficiency", 0.0, (0.0, 1024.0)),
+    (
+        "movement_efficiency",
+        "Movement Efficiency",
+        0.0,
+        (0.0, 1.0),
+    ),
+    ("movement_speed", "Speed", 0.1_f32 as f64, (0.0, 1024.0)),
+    ("name_tag_distance", "Name Tag Distance", 64.0, (0.0, 512.0)),
+    ("oxygen_bonus", "Oxygen Bonus", 0.0, (0.0, 1024.0)),
+    (
+        "safe_fall_distance",
+        "Safe Fall Distance",
+        3.0,
+        (-1024.0, 1024.0),
+    ),
+    ("scale", "Scale", 1.0, (0.0625, 16.0)),
+    ("sneaking_speed", "Sneaking Speed", 0.3, (0.0, 1.0)),
+    (
+        "spawn_reinforcements",
+        "Zombie Reinforcements",
+        0.0,
+        (0.0, 1.0),
+    ),
+    ("step_height", "Step Height", 0.6, (0.0, 10.0)),
+    (
+        "submerged_mining_speed",
+        "Submerged Mining Speed",
+        0.2,
+        (0.0, 20.0),
+    ),
+    (
+        "sweeping_damage_ratio",
+        "Sweeping Damage Ratio",
+        0.0,
+        (0.0, 1.0),
+    ),
+    ("tempt_range", "Mob Tempt Range", 10.0, (0.0, 2048.0)),
+    (
+        "water_movement_efficiency",
+        "Water Movement Efficiency",
+        0.0,
+        (0.0, 1.0),
+    ),
+    (
+        "waypoint_receive_range",
+        "Waypoint Receive Range",
+        60_000_000.0,
+        (0.0, 60_000_000.0),
+    ),
+    (
+        "waypoint_transmit_range",
+        "Waypoint Transmit Range",
+        60_000_000.0,
+        (0.0, 60_000_000.0),
+    ),
 ];
 
 impl Kind {
     /// The attribute with this name, with or without `minecraft:`.
-    pub(super) fn named(name: &str) -> Option<&'static Self> {
+    pub(super) fn named(name: &str) -> Option<Self> {
         let name = name.strip_prefix("minecraft:").unwrap_or(name);
-        KINDS.iter().find(|k| k.name == name)
+        let row = KINDS.iter().find(|row| row.0 == name);
+        row.map(|&(name, called, base, range)| Self {
+            name,
+            called,
+            base,
+            range,
+        })
     }
 
     /// `value` held within the range.
     pub(super) fn clamp(&self, value: f64) -> f64 {
         value.clamp(self.range.0, self.range.1)
-    }
-
-    /// `base` with `modifiers`, in the order of vanilla.
-    pub(super) fn total(&self, base: f64, modifiers: &[AttributeModifier]) -> f64 {
-        let amounts = |operation| {
-            modifiers
-                .iter()
-                .filter(move |m| m.operation == operation)
-                .map(|m| m.amount)
-        };
-        let added = base + amounts(ModifierOperation::AddValue).sum::<f64>();
-        let grown: f64 = added + added * amounts(ModifierOperation::AddMultipliedBase).sum::<f64>();
-        let total = amounts(ModifierOperation::AddMultipliedTotal)
-            .fold(grown, |total, amount| total * (1.0 + amount));
-        self.clamp(total)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use alloc::string::String;
-
-    use super::*;
-
-    fn modifier(amount: f64, operation: ModifierOperation) -> AttributeModifier {
-        AttributeModifier {
-            id: String::from("acme:a"),
-            amount,
-            operation,
-        }
-    }
-
-    #[test]
-    fn a_total_adds_then_grows_then_multiplies_within_the_range() {
-        let health = Kind::named("minecraft:max_health").expect("an attribute");
-        let all = [
-            modifier(0.5, ModifierOperation::AddMultipliedTotal),
-            modifier(0.5, ModifierOperation::AddMultipliedBase),
-            modifier(10.0, ModifierOperation::AddValue),
-        ];
-        assert!((health.total(20.0, &all) - 67.5).abs() < 1e-9);
-        assert!((health.total(2000.0, &[]) - 1024.0).abs() < 1e-9);
     }
 }

@@ -146,8 +146,8 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 
 ## Differences
 
-- `/attribute` knows `max_health`, `movement_speed`, `sneaking_speed`, `movement_efficiency`, `water_movement_efficiency`, `jump_strength`, `gravity` and `step_height`, and its value holds the base and the modifiers that plugins and commands added, not those of items and effects.
-- `/attribute` changes only `max_health`, `jump_strength` and `step_height` of a mob, the change of a mob lasts until it unloads, and the reset of a mob does not name the default.
+- `/attribute` answers for every attribute on every player and mob, also where vanilla says that the entity has no such attribute.
+- A mob behaves by a change of only some attributes, such as `max_health`, `movement_speed`, `jump_strength`, `step_height` and `gravity` ([Orewyn](https://github.com/orewyn/orewyn/blob/main/docs/adr/ADR-2535-changed-attributes-are-saved.md)). It keeps and answers the others. The reset of a mob does not name the default.
 - `/attribute` holds a base value within the range of the attribute. A player with more than 20 maximum health joins with at most 20 health.
 - A read of `/attribute` sees a change from the next tick.
 - `/advancement` names one advancement by the title of vanilla's data, which the console shows as its translation key. Its refusals, and every message about one of a data pack or a plugin or one without a title, name it by its ID.
