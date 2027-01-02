@@ -110,20 +110,6 @@ struct Click<'a> {
     hand: Tool,
 }
 
-/// The player who clicked, and the hand that holds the item.
-fn clicker(ctx: &mut Ctx, id: u128, item: &str) -> Result<Option<Tool>, Error> {
-    let Some(player) = ctx.player_by_uuid(Uuid(id))? else {
-        return Ok(None);
-    };
-    for hand in [Hand::Main, Hand::Off] {
-        let tool = Tool::of(ctx, player.handle, hand)?;
-        if tool.held(ctx)?.is_some_and(|held| held.is(item)) {
-            return Ok(Some(tool));
-        }
-    }
-    Ok(None)
-}
-
 fn play(
     ctx: &mut Ctx,
     click: &Click<'_>,
@@ -152,7 +138,7 @@ impl Handwork {
             if !clicks(&mob.kind).contains(&item) {
                 continue;
             }
-            let done = clicker(ctx, click.player, item).and_then(|hand| {
+            let done = taken::clicker(ctx, click.player, item).and_then(|hand| {
                 let Some(hand) = hand else {
                     return Ok(None);
                 };
@@ -192,11 +178,8 @@ impl Handwork {
             (CUBE, BUCKET) => self.ask(ctx, click, Deed::Scoop)?,
             (CUBE, SHEARS) => self.ask(ctx, click, Deed::Block)?,
             (_, SHEARS) => self.ask(ctx, click, Deed::Poppy)?,
-            // Hurt past any health, by the player, as in vanilla.
             (_, COOKIE) => {
-                let by = Uuid(mob.clicked.as_ref().map_or(0, |c| c.player));
-                let parrot = Uuid(mob.id);
-                ctx.damage_any_by(parrot, "minecraft:player_attack", 1024.0, by, None)?;
+                taken::poison(ctx, mob)?;
                 return Ok(Some(ClickAnswer::Use));
             }
             (_, BRUSH) => taken::brush(ctx, click.world, mob.feet, click.hand)?,

@@ -5,6 +5,7 @@ use alloc::format;
 use fallow_nearby::{hear, hear_but};
 use orewyn::Uuid;
 use orewyn::chunks::Vec3 as Feet;
+use orewyn::chunks::mobs::MobSense;
 use orewyn::nbt_data::{Compound, DataTarget, Tag};
 use orewyn::prelude::*;
 
@@ -24,6 +25,20 @@ const KEPT: [&str; 7] = [
     "Health",
     "HuntingCooldown",
 ];
+
+/// The player who clicked, and the hand that holds the item.
+pub(super) fn clicker(ctx: &mut Ctx, id: u128, item: &str) -> Result<Option<Tool>, Error> {
+    let Some(player) = ctx.player_by_uuid(Uuid(id))? else {
+        return Ok(None);
+    };
+    for hand in [Hand::Main, Hand::Off] {
+        let tool = Tool::of(ctx, player.handle, hand)?;
+        if tool.held(ctx)?.is_some_and(|held| held.is(item)) {
+            return Ok(Some(tool));
+        }
+    }
+    Ok(None)
+}
 
 fn say(
     ctx: &mut Ctx,
@@ -48,6 +63,12 @@ fn drop_off(
     let at = Vec3::new(at.x, at.y + up, at.z);
     ctx.spawn_item(world, at, Vec3::new(0.0, 0.2, 0.0), item, 10)?;
     Ok(())
+}
+
+/// Hurts the parrot past any health, by the player who gave it the cookie, as vanilla does.
+pub(super) fn poison(ctx: &mut Ctx, mob: &MobSense) -> Result<(), Error> {
+    let by = Uuid(mob.clicked.as_ref().map_or(0, |c| c.player));
+    ctx.damage_any_by(Uuid(mob.id), "minecraft:player_attack", 1024.0, by, None)
 }
 
 pub(super) fn brush(

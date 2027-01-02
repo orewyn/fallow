@@ -92,9 +92,16 @@ fn a_parrot_stays_by_a_playing_jukebox() {
         .steps(100)
         .assert(|view| {
             let played = view.log().of_kind("level-event");
-            assert!(played.iter().any(|o| o.value.starts_with("1010 ")), "{played:?}");
+            assert!(
+                played.iter().any(|o| o.value.starts_with("1010 ")),
+                "{played:?}"
+            );
             let near = |at: &[f64; 3]| (at[0] - 6.5).hypot(at[2] - 0.5) < 3.0;
-            assert!(seen(view).iter().any(|(s, at)| *s > 25 && near(at)), "{:?}", seen(view));
+            assert!(
+                seen(view).iter().any(|(s, at)| *s > 25 && near(at)),
+                "{:?}",
+                seen(view)
+            );
         });
 }
 

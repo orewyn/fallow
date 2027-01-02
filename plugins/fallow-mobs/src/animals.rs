@@ -82,29 +82,9 @@ pub const COW: Animal = Animal {
 
 /// A goat. What sets a goat apart, its scream and its horns, is the core's.
 pub const GOAT: Animal = Animal {
-    hostile: None,
-    health: Some(10.0),
-    fights: None,
-    flight: None,
-    hive: false,
-    perches: false,
-    panic: 2.0,
-    speed: 0.2,
-    stroll: 1.0,
-    tempt: 1.25,
-    tamed_by: None,
-    shy: false,
-    follow_parent: 1.25,
     feeds: &["#minecraft:goat_food"],
     food: &["#minecraft:goat_food"],
-    grazes: false,
-    lays: false,
-    digs: false,
-    egg: None,
-    hare: None,
-    guards: None,
-    wild: None,
-    curls: false,
+    ..COW
 };
 
 /// A mooshroom. A cow to all that it does here.

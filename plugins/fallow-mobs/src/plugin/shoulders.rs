@@ -6,6 +6,7 @@
 //! fall is told by how far the feet sink, as a plugin reads no fall distance.
 
 use alloc::collections::BTreeMap;
+use alloc::collections::btree_map::Entry;
 
 use fallow_nearby::feet;
 use orewyn::Uuid;
@@ -47,7 +48,7 @@ pub(crate) struct Shoulders {
 /// Whether the box of the mob meets that of a player whose feet are at `player`.
 fn touches(mob: &MobSense, player: Vec3) -> bool {
     let [width, height, _] = mob.size.map(f64::from);
-    let near = (width + PLAYER.0) / 2.0;
+    let near = f64::midpoint(width, PLAYER.0);
     (mob.feet.x - player.x).abs() < near
         && (mob.feet.z - player.z).abs() < near
         && mob.feet.y < player.y + PLAYER.1
@@ -143,14 +144,13 @@ impl Shoulders {
             let Some(at) = feet(ctx, player) else {
                 continue;
             };
-            if !self.riders.contains_key(&uuid) {
+            if let Entry::Vacant(unknown) = self.riders.entry(uuid) {
                 if now.is_multiple_of(LOOKS) && carries(ctx, player)? {
-                    let rider = Rider {
+                    unknown.insert(Rider {
                         since: now,
                         y: at.y,
                         fallen: 0.0,
-                    };
-                    self.riders.insert(uuid, rider);
+                    });
                 }
                 continue;
             }
