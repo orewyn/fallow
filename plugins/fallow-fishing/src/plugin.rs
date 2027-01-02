@@ -36,20 +36,19 @@ impl Fishing {
     #[orewyn::react("orewyn:player/fish")]
     fn fished(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerFish>) {
         let player = r.event.player;
-        match r.event.state {
-            FishState::Cast => {
-                // Fails only without the permission, which the manifest asks for.
-                let _ = ctx.every(TIMER, 1);
-                self.casts.retain(|c| c.player != player);
-                self.heard += 1;
-                self.casts.push(Cast {
-                    player,
-                    line: None,
-                    random: ctx.random(self.heard),
-                });
-            }
-            FishState::ReelIn | FishState::Miss => self.casts.retain(|c| c.player != player),
-            FishState::Bite => {}
+        let state = r.event.state;
+        if state == FishState::Cast {
+            // Fails only without the permission, which the manifest asks for.
+            let _ = ctx.every(TIMER, 1);
+            self.casts.retain(|c| c.player != player);
+            self.heard += 1;
+            self.casts.push(Cast {
+                player,
+                line: None,
+                random: ctx.random(self.heard),
+            });
+        } else if state == FishState::ReelIn {
+            self.casts.retain(|c| c.player != player);
         }
     }
 

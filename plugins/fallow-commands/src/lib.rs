@@ -28,6 +28,9 @@ orewyn::export!(
     plugin::DialogCommand,
     plugin::RecipeCommand,
     plugin::TestCommand,
+    plugin::FunctionCommand,
+    plugin::ExecuteCommand,
+    plugin::ReturnCommand,
     plugin::TitleCommand,
     plugin::CloneCommand,
     plugin::DataCommand,
@@ -91,6 +94,7 @@ mod dialog;
 mod difficulty;
 mod effect;
 mod enchant;
+mod execute;
 mod experience;
 mod forceload;
 mod game_test;
@@ -143,6 +147,7 @@ pub use dialog::change_dialog;
 pub use difficulty::{ask_difficulty, set_difficulty};
 pub use effect::{NewEffect, give_effect, take_effects};
 pub use enchant::{EnchantJob, EnchantRequest};
+pub use execute::{Asker, EXECUTE_TAG, Execution};
 pub use experience::{ExperienceUnit, add_experience, ask_experience, set_experience};
 pub use fallow_random::Xoroshiro128;
 pub use forceload::{Columns, force_chunks, query_forced, release_all_chunks};
