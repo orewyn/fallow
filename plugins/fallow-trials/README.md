@@ -39,7 +39,6 @@ It needs a world with physics, and the vanilla data that the instance extracted.
 | The mobs fight | They stand still | Monsters have no mind yet ([#10](https://github.com/orewyn/fallow/issues/10)) |
 | Baby zombies are small, slimes have sizes | Zombies are adult, slimes keep the size that Orewyn gives them | `spawn_mob` takes no entity data |
 | Equipped gear never drops | The drop of gear follows Orewyn | No call sets the drop chance |
-| An item hovers before it drops | It falls at once | |
 | A spawner with `required_player_range` over 16 wakes from that far | It wakes from about 16 blocks | Only the chunks around a player are searched |
 | Spawn eggs set the mob | Orewyn refuses the egg | |
 | Particles of spawning and the omen | Sounds only | |

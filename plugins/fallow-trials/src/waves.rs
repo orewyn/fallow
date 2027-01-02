@@ -3,7 +3,7 @@
 
 use crate::config::{Config, FullConfig, pick};
 use crate::data::{Mob, Spawner};
-use crate::room::{Block, Cue, Offer, Phase, Room};
+use crate::room::{Block, Cue, Hover, Offer, Phase, Room};
 
 /// The ticks from the death of the last mob to the open shutter.
 const OPEN_AFTER: u64 = 40;
@@ -11,6 +11,11 @@ const OPEN_AFTER: u64 = 40;
 const EJECT_EVERY: u64 = 30;
 /// The ticks between two items on an ominous fight.
 const ITEM_EVERY: u64 = 160;
+/// The fewest ticks an item hovers, and how many more it may, as vanilla's
+/// `OminousItemSpawner`.
+const HOVER: (u64, u64) = (60, 61);
+/// The ticks from the warning sound to the drop.
+const WARN_BEFORE: u64 = 36;
 /// The ticks a new player delays the next mob.
 const DETECT_BUFFER: u64 = 40;
 
@@ -33,6 +38,7 @@ pub fn tick<R: Room>(spawner: &mut Spawner, block: &mut Block, full: &FullConfig
         room,
     };
     t.bury();
+    t.land();
     t.block.phase = match t.block.phase {
         Phase::Inactive => t.sleep(),
         Phase::WaitingForPlayers => t.wait(),
@@ -175,11 +181,32 @@ impl<R: Room> Tick<'_, R> {
             return;
         }
         let table = &self.full.ominous.items_to_drop_when_ominous;
-        if self
-            .room
-            .drop_item(table, &self.spawner.mobs, &self.spawner.players)
-        {
-            self.spawner.cooldown_ends_at = now + ITEM_EVERY;
+        let (mobs, players) = (&self.spawner.mobs, &self.spawner.players);
+        match self.room.hover(table, mobs, players) {
+            Hover::NoPlace => return,
+            Hover::Nothing => {}
+            Hover::Item(mut falling) => {
+                falling.drops_at = now + HOVER.0 + self.room.below(HOVER.1);
+                self.spawner.falling = Some(falling);
+            }
+        }
+        self.spawner.cooldown_ends_at = now + ITEM_EVERY;
+    }
+
+    /// Warns of the hovering item and drops it when its time has come, also
+    /// when the fight is over.
+    fn land(&mut self) {
+        let Some(falling) = self.spawner.falling else {
+            return;
+        };
+        let now = self.room.now();
+        if now + WARN_BEFORE == falling.drops_at {
+            self.room.cue(Cue::ItemSoon);
+        }
+        if now >= falling.drops_at {
+            let table = &self.full.ominous.items_to_drop_when_ominous;
+            self.room.fall(table, &falling);
+            self.spawner.falling = None;
         }
     }
 }

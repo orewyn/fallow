@@ -6,8 +6,8 @@ use serde_json::json;
 
 use super::tick;
 use crate::config::{Config, FullConfig};
-use crate::data::{Mob, Spawner};
-use crate::room::{Block, Cue, Offer, Phase, Room};
+use crate::data::{Falling, Mob, Spawner};
+use crate::room::{Block, Cue, Hover, Offer, Phase, Room};
 
 #[derive(Default)]
 struct Fake {
@@ -17,7 +17,12 @@ struct Fake {
     alive: Vec<u32>,
     spawned: u32,
     ejected: Vec<alloc::string::String>,
-    items: u32,
+    /// The tick each item began to hover in.
+    hovered: Vec<u64>,
+    /// The tick of each warning.
+    warned: Vec<u64>,
+    /// The tick each item dropped in.
+    fell: Vec<u64>,
 }
 
 impl Room for Fake {
@@ -50,11 +55,23 @@ impl Room for Fake {
     fn eject(&mut self, table: &str) {
         self.ejected.push(table.into());
     }
-    fn drop_item(&mut self, _: &str, _: &[Mob], _: &[u128]) -> bool {
-        self.items += 1;
-        true
+    fn hover(&mut self, _: &str, _: &[Mob], _: &[u128]) -> Hover {
+        self.hovered.push(self.now);
+        Hover::Item(Falling {
+            number: 1,
+            drops_at: 0,
+            seed: 0,
+            at: [0.0; 3],
+        })
     }
-    fn cue(&mut self, _: Cue) {}
+    fn fall(&mut self, _: &str, _: &Falling) {
+        self.fell.push(self.now);
+    }
+    fn cue(&mut self, cue: Cue) {
+        if cue == Cue::ItemSoon {
+            self.warned.push(self.now);
+        }
+    }
     fn below(&mut self, _: u64) -> u64 {
         0
     }
@@ -129,6 +146,26 @@ fn an_omen_starts_the_fight_again() {
     let first = room.alive.clone();
     room.omen = true;
     run(&mut spawner, &mut block, &mut room, 400, false);
-    assert!(block.ominous && room.items > 0);
+    assert!(block.ominous && !room.fell.is_empty());
     assert!(room.alive.iter().all(|m| !first.contains(m)));
+}
+
+#[test]
+fn an_item_hovers_before_it_drops_also_after_the_fight() {
+    let (mut spawner, mut block, mut room) = start(&[1]);
+    room.omen = true;
+    while room.hovered.is_empty() {
+        run(&mut spawner, &mut block, &mut room, 1, false);
+        assert!(room.now < 1200);
+    }
+    // The fight ends while the item hovers.
+    room.players.clear();
+    spawner.players.clear();
+    block.phase = Phase::Cooldown;
+    run(&mut spawner, &mut block, &mut room, 60, false);
+    let hovered = room.hovered[0];
+    // The fake draws 0, so the item hovers for vanilla's shortest time.
+    assert_eq!(room.warned, [hovered + 24]);
+    assert_eq!(room.fell, [hovered + 60]);
+    assert_eq!(spawner.falling, None);
 }

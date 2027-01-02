@@ -17,6 +17,20 @@ pub struct Mob {
     pub spawned_at: u64,
 }
 
+/// The item that hovers over an ominous fight, in vanilla's
+/// `ominous_item_spawner`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Falling {
+    /// The plugin's number for the spawner entity.
+    pub number: u32,
+    /// The tick the item drops in.
+    pub drops_at: u64,
+    /// The seed of the loot roll, which gives the same item again.
+    pub seed: u64,
+    /// Where it hovers.
+    pub at: [f64; 3],
+}
+
 /// The state of one trial spawner.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Spawner {
@@ -34,10 +48,12 @@ pub struct Spawner {
     pub spawn_data: Option<Value>,
     /// The loot table that this reward comes from.
     pub ejecting_loot_table: Option<String>,
+    /// The item that has not dropped yet.
+    pub falling: Option<Falling>,
 }
 
 /// The keys of the block entity that [`Spawner::write`] owns.
-const KEYS: [&str; 8] = [
+const KEYS: [&str; 9] = [
     "registered_players",
     "cooldown_ends_at",
     "next_mob_spawns_at",
@@ -46,6 +62,7 @@ const KEYS: [&str; 8] = [
     "ejecting_loot_table",
     "current_mobs",
     "fallow:mobs",
+    "fallow:falling",
 ];
 
 impl Spawner {
@@ -76,6 +93,7 @@ impl Spawner {
                 Some(Tag::String(table)) => Some(table.clone()),
                 _ => None,
             },
+            falling: get("fallow:falling").and_then(falling_of),
         }
     }
 
@@ -103,7 +121,42 @@ impl Spawner {
             .iter()
             .map(|m| i32::from_le_bytes(m.number.to_le_bytes()));
         put("fallow:mobs", Tag::IntArray(numbers.collect()));
+        if let Some(falling) = self.falling {
+            put("fallow:falling", falling_tag(falling));
+        }
     }
+}
+
+/// `number`, `drops_at`, `seed` and the bits of the three coordinates.
+fn falling_tag(falling: Falling) -> Tag {
+    let [x, y, z] = falling.at.map(f64::to_bits);
+    let longs = [
+        u64::from(falling.number),
+        falling.drops_at,
+        falling.seed,
+        x,
+        y,
+        z,
+    ];
+    let signed = longs.map(|v| i64::from_le_bytes(v.to_le_bytes()));
+    Tag::LongArray(signed.into())
+}
+
+fn falling_of(tag: &Tag) -> Option<Falling> {
+    let Tag::LongArray(longs) = tag else {
+        return None;
+    };
+    let unsigned: Vec<u64> = longs
+        .iter()
+        .map(|v| u64::from_le_bytes(v.to_le_bytes()))
+        .collect();
+    let [number, drops_at, seed, x, y, z] = unsigned.try_into().ok()?;
+    Some(Falling {
+        number: u32::try_from(number).ok()?,
+        drops_at,
+        seed,
+        at: [x, y, z].map(f64::from_bits),
+    })
 }
 
 fn saved_mob(number: i32) -> Mob {
@@ -133,7 +186,7 @@ mod tests {
     use orewyn::nbt::{Compound, Tag};
     use serde_json::json;
 
-    use super::{Mob, Spawner};
+    use super::{Falling, Mob, Spawner};
 
     #[test]
     fn a_state_is_saved_and_read() {
@@ -149,6 +202,12 @@ mod tests {
             total_mobs_spawned: 3,
             spawn_data: Some(json!({"entity": {"id": "minecraft:zombie"}})),
             ejecting_loot_table: Some("minecraft:spawners/trial_chamber/key".into()),
+            falling: Some(Falling {
+                number: 8,
+                drops_at: 120,
+                seed: u64::MAX,
+                at: [1.5, 70.0, -2.5],
+            }),
         };
         let mut entity = Compound::from([("required_player_range".into(), Tag::Int(9))]);
         spawner.write(&mut entity);

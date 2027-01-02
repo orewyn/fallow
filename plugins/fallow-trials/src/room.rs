@@ -3,7 +3,7 @@
 use alloc::vec::Vec;
 
 use crate::config::Config;
-use crate::data::Mob;
+use crate::data::{Falling, Mob};
 
 /// The `trial_spawner_state` of the block.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -69,6 +69,8 @@ pub enum Cue {
     Ominous,
     /// A mob appeared.
     Spawn,
+    /// The hovering item is about to drop.
+    ItemSoon,
     /// The shutter opened.
     Open,
     /// The shutter closed.
@@ -82,6 +84,17 @@ pub struct Offer<'a> {
     pub kind: &'a str,
     /// The loot table of its gear.
     pub equipment: Option<&'a str>,
+}
+
+/// What became of the next item of an ominous fight.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Hover {
+    /// There was no place for it.
+    NoPlace,
+    /// The table gave nothing.
+    Nothing,
+    /// It hovers; the rules say when it drops.
+    Item(Falling),
 }
 
 /// The world around one spawner, as the rules ask for it.
@@ -106,9 +119,10 @@ pub trait Room {
     fn discard(&mut self, mob: u32);
     /// Throws the stacks of one roll of the loot table out of the top.
     fn eject(&mut self, table: &str);
-    /// Drops an item of the table on a mob or a player of the fight; `false`
-    /// when there is no place for it.
-    fn drop_item(&mut self, table: &str, mobs: &[Mob], players: &[u128]) -> bool;
+    /// Shows an item of the table over a mob or a player of the fight.
+    fn hover(&mut self, table: &str, mobs: &[Mob], players: &[u128]) -> Hover;
+    /// Takes the hovering spawner away and drops its item of the table.
+    fn fall(&mut self, table: &str, falling: &Falling);
     /// Makes a sound at the spawner.
     fn cue(&mut self, cue: Cue);
     /// A number under `bound`.

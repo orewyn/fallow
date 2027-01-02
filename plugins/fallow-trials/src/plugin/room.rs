@@ -7,6 +7,7 @@ use orewyn::rays::{Blocks, Ray, RayHit, Shape};
 
 use super::Mobs;
 use super::find::Person;
+use super::stacks;
 
 /// The height of a player's eyes.
 const EYES: f64 = 1.62;
@@ -127,6 +128,24 @@ impl<'a> Around<'a> {
         let turn = self.random.unit() * 360.0;
         #[expect(clippy::cast_possible_truncation, reason = "a yaw below 360")]
         let rotation = [turn as f32, 0.0];
+        self.spawn_numbered(|ctx, world, number| {
+            ctx.spawn_mob(
+                world,
+                number,
+                kind,
+                position,
+                rotation,
+                health(kind),
+                Some(&loot),
+            )
+        })
+    }
+
+    /// Spawns with the plugin's next free number and gives it.
+    fn spawn_numbered(
+        &mut self,
+        mut spawn: impl FnMut(&mut Ctx, WorldHandle, u32) -> Result<(), Error>,
+    ) -> Option<u32> {
         // A random start, so that a restart does not give a saved mob's number again.
         if self.mobs.last_number == 0 {
             self.mobs.last_number = u32::try_from(self.random.below(1 << 31)).unwrap_or(0);
@@ -135,21 +154,25 @@ impl<'a> Around<'a> {
         for _ in 0..4 {
             self.mobs.last_number = self.mobs.last_number.wrapping_add(1);
             let number = self.mobs.last_number;
-            let health = health(kind);
-            let spawned = self.ctx.spawn_mob(
-                self.world,
-                number,
-                kind,
-                position,
-                rotation,
-                health,
-                Some(&loot),
-            );
-            if spawned.is_ok() {
+            if spawn(self.ctx, self.world, number).is_ok() {
                 return Some(number);
             }
         }
         None
+    }
+
+    /// The item of one roll of `table`, each counted item as likely as another.
+    /// The same seed gives the same item.
+    fn item_of(&mut self, table: &str, seed: u64) -> Option<Item> {
+        let items = stacks::roll(self.ctx, table, seed);
+        let total: u64 = items.iter().map(|i| u64::from(i.amount())).sum();
+        let mut left = (seed >> 32).checked_rem(total)?;
+        let chosen = items.into_iter().find(|i| {
+            let inside = left < u64::from(i.amount());
+            left = left.saturating_sub(u64::from(i.amount()));
+            inside
+        });
+        chosen.map(|item| item.count(1))
     }
 
     /// The positions of the mobs and players that an item may fall on.

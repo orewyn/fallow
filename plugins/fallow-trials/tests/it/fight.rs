@@ -80,6 +80,8 @@ fn bad_omen_turns_vanillas_spawner_ominous() {
         normal_config:\"minecraft:trial_chamber/melee/zombie/normal\",\
         ominous_config:\"minecraft:trial_chamber/melee/zombie/ominous\"}";
     arena(&["Ann"], spawner)
+        // The first item comes 160 ticks after the omen and hovers up to 120.
+        .steps(420)
         .console(60, "effect give Ann minecraft:bad_omen 1000")
         .assert(|view| {
             assert!(
@@ -95,5 +97,18 @@ fn bad_omen_turns_vanillas_spawner_ominous() {
                 .iter()
                 .any(|s| thrown.iter().any(|t| s.kind.contains(t)));
             assert!(rained, "nothing rained");
+            // The item hovers before it falls.
+            let first = |wanted: &dyn Fn(&str) -> bool| {
+                seen.iter()
+                    .filter(|s| wanted(&s.kind))
+                    .map(|s| s.step)
+                    .min()
+            };
+            let hovered = first(&|kind| kind == "ominous_item_spawner");
+            let fell = first(&|kind| thrown.iter().any(|t| kind.contains(t)));
+            assert!(
+                hovered.zip(fell).is_some_and(|(h, f)| h < f),
+                "{hovered:?} {fell:?}"
+            );
         });
 }
