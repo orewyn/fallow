@@ -10,6 +10,7 @@ request = [
     "host:blocks/read",
     "host:clients/read",
     "host:players/read",
+    "host:players/state",
     "host:progress/write",
     "host:registry/read",
     "host:worlds/read",
@@ -30,9 +31,6 @@ react = true
 react = true
 
 [plugin.events."orewyn:player/respawn"]
-react = true
-
-[plugin.events."orewyn:player/sleep"]
 react = true
 
 [plugin.events."orewyn:player/wake"]

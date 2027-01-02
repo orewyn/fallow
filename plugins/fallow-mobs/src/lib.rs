@@ -70,6 +70,9 @@ pub mod hives;
 mod kin;
 mod kinds;
 mod monsters;
+// Its spawns go through the blocks of a visit, as those of the spawners.
+#[cfg(any(not(feature = "library"), feature = "spawners"))]
+mod phantoms;
 mod porters;
 mod rules;
 mod shear_gear;
@@ -100,6 +103,8 @@ pub use handwork::Handwork;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, is_off, mob_types};
 pub use monsters::{CREEPER, HUSK, ZOMBIE};
+#[cfg(any(not(feature = "library"), feature = "spawners"))]
+pub use phantoms::{PHANTOM_EVERY, Phantoms, RESTLESS};
 pub use porters::{Order, Porters};
 pub use rules::{BREEDING, GRAZING, SHEARED, brushing, laying, shearing};
 pub use shear_gear::Gear;

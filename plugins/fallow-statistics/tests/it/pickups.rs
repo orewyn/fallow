@@ -1,4 +1,4 @@
-//! Picking a stack up and sleeping a night, counted.
+//! Picking a stack up, sleeping a night and resting, counted.
 
 use orewyn::test::prelude::*;
 
@@ -9,7 +9,6 @@ fn pick_up_and_sleep() -> Scenario {
         .arena()
         // Orewyn puts no player to bed: `fallow:daylight` does.
         .sibling("fallow-daylight")
-        .setting("fallow:daylight", "sleep", "true")
         .player("alice")
         .console(11, "give alice minecraft:iron_pickaxe")
         .console(11, "setblock 2 64 0 minecraft:stone")
@@ -41,4 +40,10 @@ fn a_pickup_and_a_night_are_counted() {
             ("custom", "sleep_in_bed", 1),
         ],
     );
+}
+
+#[test]
+fn lying_down_resets_the_time_since_rest() {
+    // Asked while alice still lies: vanilla counts no time since rest in bed.
+    counts(pick_up_and_sleep, 60, &[("custom", "time_since_rest", 0)]);
 }

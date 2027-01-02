@@ -127,8 +127,6 @@ request = [
 [plugin.queries.players]
 read = ["host:player/profile", "host:player/position"]
 
-# What it needs only to run the hives, when its config says `hives = true`.
-
 [plugin.events."orewyn:world/chunk-loaded"]
 
 # The strikes of storms, which leave skeleton traps.
@@ -2422,6 +2420,8 @@ read = ["host:player/position"]
 [plugin.blocks]
 "minecraft:fire" = ["scheduled-tick"]
 "minecraft:lava" = ["random-tick"]
+# What burns and is put out melts it.
+"minecraft:powder_snow" = ["douse"]
 # What a burning projectile lights.
 "minecraft:tnt" = ["projectile-hit"]
 "minecraft:candle" = ["projectile-hit"]
@@ -3028,9 +3028,6 @@ react = true
 [plugin.events."orewyn:player/respawn"]
 react = true
 
-[plugin.events."orewyn:player/sleep"]
-react = true
-
 [plugin.events."orewyn:player/wake"]
 react = true
 
@@ -3281,7 +3278,7 @@ request = [
 
 [plugin.events."orewyn:world/player-left"]
 
-# The beds and the anchor that it answers when its config says so.
+# The beds and the anchor that it answers, unless its config says `sleep = false`.
 [plugin.blocks]
 "minecraft:white_bed" = ["use"]
 "minecraft:orange_bed" = ["use"]

@@ -13,6 +13,7 @@ const CASE_FLOOR: i32 = 100;
 const ARENA_FLOOR: i32 = 67;
 
 pub(crate) struct Case {
+    pub(crate) name: String,
     pub(crate) json: Value,
     pub(crate) recording: Value,
     /// Added to a position of the files. Whole chunks sideways, so that borders stay borders.
@@ -30,6 +31,7 @@ impl Case {
         let south = json["blocks"][0]["at"][2].as_i64().unwrap();
         let south = i32::try_from(south).unwrap();
         Self {
+            name: name.to_owned(),
             recording: read("recordings"),
             offset: [0, ARENA_FLOOR - CASE_FLOOR, -south.div_euclid(16) * 16],
             json,
