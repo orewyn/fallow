@@ -98,8 +98,8 @@ pub struct Cooked {
 /// Cooking recipes and the item tags that they name.
 #[derive(Debug, Default)]
 pub struct Smelting {
-    /// By furnace and ingredient: an item, or a tag with its `#`.
-    recipes: BTreeMap<(Furnace, String), Cooked>,
+    /// By furnace, then by ingredient: an item, or a tag with its `#`.
+    recipes: BTreeMap<Furnace, BTreeMap<String, Cooked>>,
     tags: Tags,
 }
 
@@ -121,9 +121,9 @@ impl Smelting {
             time: recipe.cookingtime.unwrap_or(default_time),
             experience: recipe.experience.unwrap_or(0.0),
         };
+        let recipes = self.recipes.entry(furnace).or_default();
         for choice in recipe.ingredient.iter() {
-            self.recipes
-                .insert((furnace, choice.into()), cooked.clone());
+            recipes.insert(choice.into(), cooked.clone());
         }
         Ok(())
     }
@@ -132,7 +132,8 @@ impl Smelting {
     /// yet.
     #[must_use]
     pub fn missing_tag(&self) -> Option<&str> {
-        let named = self.recipes.keys().map(|(_, choice)| choice.as_str());
+        let named = self.recipes.values().flat_map(BTreeMap::keys);
+        let named = named.map(String::as_str);
         self.tags.missing(named)
     }
 
@@ -154,10 +155,12 @@ impl Smelting {
     /// What `item` becomes in `furnace`.
     #[must_use]
     pub fn cook(&self, furnace: Furnace, item: &str) -> Option<&Cooked> {
-        self.recipes
-            .iter()
-            .find(|((at, choice), _)| *at == furnace && self.tags.holds(choice, item))
-            .map(|(_, cooked)| cooked)
+        let recipes = self.recipes.get(&furnace)?;
+        // A recipe of a tag of the item comes first: `#` sorts before every name.
+        let tags = self.tags.holding(item);
+        tags.tags()
+            .chain([item])
+            .find_map(|choice| recipes.get(choice))
     }
 
     /// What `item` becomes in `furnace`, as a `#[orewyn::smelt]` handler answers it.

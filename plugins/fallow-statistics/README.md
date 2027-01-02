@@ -19,10 +19,13 @@ Saved statistics are kept: the plugin only adds to them, and sets to zero what v
 
 | Call | On `orewyn:player/…` | Counts |
 |---|---|---|
-| `Counter::tick` | each tick | `play_time`, `total_world_time`, `time_since_death`, `time_since_rest` (from 0 when a player lies down in a bed, and not while they lie), `sneak_time` |
-| `Counter::moved` | `move` | walk, sprint, crouch, swim, on and under water, climb, fly, aviate, `jump` |
+| `Counter::tick` | each tick | `play_time`, `total_world_time`, `time_since_death`, `time_since_rest` (from 0 when a player lies down in a bed, and not while they lie), `sneak_time`, and the kept moves |
+| `Counter::moved` | `move` | nothing yet: it keeps the move, unless the player is leaving |
+| `Counter::write_moves` | each tick, if not `Counter::tick` | the kept moves: walk, sprint, crouch, swim, on and under water, climb, fly, aviate, `jump` |
 | `Counter::died` | `died` | `deaths`, what killed, `player_kills` and killed by a player |
-| `Counter::displaced`, `left` | teleport, respawn, wake, world change, leave | nothing: a jump of the position is no move |
+| `Counter::displaced` | teleport, respawn, wake, world change | nothing: a jump of the position is no move |
+| `Counter::leaving` | `quit` | the kept moves of the player, with the stance last asked |
+| `Counter::left` | leave | nothing: forgets the player |
 | `used` | `used` | used |
 | `mined` | `mined` | mined |
 | `crafted` | `crafted` | crafted |
@@ -35,6 +38,8 @@ Saved statistics are kept: the plugin only adds to them, and sets to zero what v
 | `hit` | `hit` | `damage_dealt` |
 | `quit` | `quit` | `leave_game` |
 | `travel`, `Surface::of` | | the rules alone, with no host call |
+
+`Counter` makes no host call in `moved`: the tick counts all moves together, so a reader never sees a value that is a tick old. A player who leaves has its moves written at `quit`, and a move that comes after it at once.
 
 ```rust
 // In a handler of `orewyn:player/fell`:

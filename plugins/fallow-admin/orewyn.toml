@@ -1,0 +1,138 @@
+# The plugins of the part `fallow-admin`: the commands that operate the instance. The package
+# `fallow` leaves this part out, so that no other part can change who may join or operate.
+# Each plugin asks for the permissions of all of them: they are one component.
+
+[[plugin]]
+id = "fallow:commands/op"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/deop"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/kick"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/ban"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/ban-ip"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/banlist"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/pardon"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/pardon-ip"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]
+
+[[plugin]]
+id = "fallow:commands/whitelist"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:access/read",
+    "host:access/write",
+    "host:clients/manage",
+    "host:display/write",
+    "host:log/write",
+    "host:players/read",
+    "host:players/state",
+]

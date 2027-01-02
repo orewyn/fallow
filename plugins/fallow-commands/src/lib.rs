@@ -180,7 +180,7 @@ pub use talk::{sender_name, tell_everyone, whisper};
 pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 pub use teleport::{Destination, teleport};
 pub use tick::{ask_tick, freeze_ticks, set_tick_rate, step_game, stop_step};
-pub use time::{add_time, ask_seed, ask_time, set_time, time_of};
+pub use time::{TimeAction, TimeAnswer, ask_game_time, ask_seed, change_time};
 pub use title::{TitleChange, change_title};
 pub use waypoint::{WaypointChange, change_waypoint, list_waypoints};
 pub use weather::set_weather;

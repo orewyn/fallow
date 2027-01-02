@@ -1,7 +1,7 @@
 //! The block's states and one spread step.
 
 use super::Multiface;
-use crate::features::feature::Ctx;
+use crate::features::feature::{Ctx, sculk};
 use crate::features::predicate::Dir;
 use crate::features::provider::shuffle;
 use crate::features::region::Region;
@@ -48,9 +48,13 @@ impl Multiface {
         placement_state(ctx.region, self.block, pos, face)
     }
 
-    fn can_spread_into(&self, ctx: &Ctx, pos: [i32; 3], face: Dir) -> bool {
-        let old = ctx.region.get(pos[0], pos[1], pos[2]);
+    fn can_spread_into(&self, ctx: &Ctx, source: [i32; 3], pos: [i32; 3], face: Dir) -> bool {
         let registry = &ctx.region.shared.registry;
+        // The sculk vein has rules of its own, which keep it off sculk.
+        if registry.name(self.block) == "minecraft:sculk_vein" {
+            return sculk::vein_can_spread_into(ctx.region, self.block, source, pos, face);
+        }
+        let old = ctx.region.get(pos[0], pos[1], pos[2]);
         let replaceable = registry.has(old, flag::AIR)
             || registry.block_index(old) == registry.block_index(self.block)
             || (registry.name(old) == "minecraft:water" && registry.has(old, flag::FLUID_SOURCE));
@@ -77,7 +81,7 @@ impl Multiface {
             ];
             let Some(&(at, on)) = choices
                 .iter()
-                .find(|&&(at, on)| self.can_spread_into(ctx, at, on))
+                .find(|&&(at, on)| self.can_spread_into(ctx, pos, at, on))
             else {
                 continue;
             };
