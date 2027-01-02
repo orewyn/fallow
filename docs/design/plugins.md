@@ -6,7 +6,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 | Plugin | ID | Holds | Needs |
 |---|---|---|---|
-| `fallow` | all of the below | Every part in one package | |
+| `fallow` | all of the below but `fallow-admin` | Every other part in one package | |
 | `fallow-world-gen` | `fallow:world-gen`, the generator of the overworld, the Nether and the End | Terrain, caves, biomes, ores, trees, structures | |
 | `fallow-mobs` | `fallow:mobs`, `fallow:mobs/<name>` for each mob, and `fallow:mobs/spawners` | Goals and brains, spawn lists, spawners, breeding, taming, villagers and trade, hives, raids, the dragon fight | |
 | `fallow-growth` | `fallow:growth` | Crops, trees, grass, vines, picking berries and shearing plant tips, chorus, dripstone and amethyst growing, coral dying, trampled farmland, eyeblossoms, dried ghasts, drips into cauldrons, eggs hatching, leaf decay, bone meal | `fallow-world-gen` |
@@ -29,6 +29,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
 | `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | `fallow-world-gen` |
+| `fallow-admin` | `fallow:commands/<name>` for each command | The vanilla commands that operate the instance: who may join, who is an operator. A package of its own, not in `fallow` | |
 
 `fallow-growth` and `fallow-fire` link the block states, the tree features and the view of a running world of `fallow-world-gen`, not its plugin, so each still runs alone. `fallow-redstone` links its data files in the same way. `fallow-commands` links what `/place` places: the features, structure templates, jigsaw pools and structures. Where vanilla joins two of them, such as a hopper that empties a furnace or a mob that a structure asks for, they meet through the core: containers, block states, structure data and events. `/locate` asks the core for a structure and does not know who generated it. A part that must call another gets a row in "Needs", and the call is optional, so each part still runs alone.
 
@@ -96,7 +97,7 @@ A part gets its package and its row above in the change that brings its first ru
 | Folder | Package | Holds |
 |---|---|---|
 | `plugins/fallow-mobs` | `fallow-mobs` | The part: a manifest, `src/plugin.rs` with the handlers, and the rules beside it |
-| `plugins/fallow` | `fallow` | One package with every plugin ID |
+| `plugins/fallow` | `fallow` | One package with every plugin ID but those of `fallow-admin` |
 | `crates/<name>` | | Code that two or more plugins share |
 
 ## The generator
@@ -118,7 +119,7 @@ Each generation thread runs its own copy of the plugin, and the copies repeat no
 | 4 (default) | 5 s | 16 s | 382 MiB |
 | 1 | 15 s | 15 s | 257 MiB |
 
-The package `fallow` compiles the `plugin.rs` of each part, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). Its `orewyn.toml` is generated from the parts' manifests, in the order of the parts table: change a part's `orewyn.toml`, then run `cargo xtask manifest`. `cargo xtask check` refuses a manifest that is out of date. [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
+The package `fallow` compiles the `plugin.rs` of each part but `fallow-admin`, so no handler is written twice ([ADR-0012](../adr/ADR-0012-one-package-for-each-part.md)). Its `orewyn.toml` is generated from the parts' manifests, in the order of the parts table: change a part's `orewyn.toml`, then run `cargo xtask manifest`. `cargo xtask check` refuses a manifest that is out of date. [`examples/fishing`](../../examples/fishing) is a plugin that links the rules of one part without its plugin.
 
 - The tables of the package `fallow` request the permissions of every part, because one component holds the imports of all of them.
 - A part whose rules others link has the feature `library`, which leaves its plugin out. A package can export its plugin once, so a plugin that links the rules takes that feature.
