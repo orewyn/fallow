@@ -55,6 +55,7 @@ orewyn::export!(
     plugin::Squid,
     plugin::TropicalFish,
     plugin::Villager,
+    plugin::Witch,
     plugin::Wolf,
     plugin::Zombie,
 );
@@ -85,6 +86,7 @@ mod tool;
 mod trade;
 mod traps;
 mod village;
+pub mod witches;
 
 pub use animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
@@ -102,7 +104,7 @@ pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use handwork::Handwork;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, is_off, mob_types};
-pub use monsters::{CREEPER, HUSK, ZOMBIE};
+pub use monsters::{CREEPER, HUSK, WITCH, ZOMBIE};
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub use phantoms::{PHANTOM_EVERY, Phantoms, RESTLESS};
 pub use porters::{Order, Porters};

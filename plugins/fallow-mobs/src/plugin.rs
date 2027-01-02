@@ -46,6 +46,9 @@ mod bell;
 #[path = "plugin/switches.rs"]
 mod switches;
 pub(crate) use switches::*;
+#[path = "plugin/witches.rs"]
+mod witches;
+use witches::Witches;
 /// What the golems need of the instance.
 #[path = "plugin/golems.rs"]
 mod golems;
@@ -110,6 +113,7 @@ pub(crate) struct Mobs {
     axolotls: Axolotls,
     village: Village,
     golems: Golems,
+    witches: Witches,
 }
 
 /// The switch of the villager's mind and trade.
