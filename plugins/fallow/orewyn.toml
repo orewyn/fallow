@@ -131,7 +131,8 @@ read = ["host:player/profile", "host:player/position"]
 
 # The strikes of storms, which leave skeleton traps.
 [plugin.events."orewyn:world/lightning-strike"]
-sets = ["cancel"]
+sets = ["harmless"]
+react = true
 
 # The hives that it runs: the honey, and where hives are.
 [plugin.blocks]
@@ -2220,6 +2221,17 @@ memory-mib = 512
 # The first call reads the vanilla data.
 hard-deadline-ms = 1000
 
+# Shears on the tip of kelp or of a vine, once the block's own use took nothing.
+[plugin.events."orewyn:player/use-item-on-block"]
+sets = ["cost"]
+items = ["minecraft:shears"]
+blocks = [
+    "minecraft:kelp",
+    "minecraft:cave_vines",
+    "minecraft:twisting_vines",
+    "minecraft:weeping_vines",
+]
+
 # The blocks that grow, spread and decay.
 [plugin.blocks]
 "minecraft:acacia_leaves" = ["random-tick", "scheduled-tick", "shape"]
@@ -2252,8 +2264,8 @@ hard-deadline-ms = 1000
 "minecraft:cactus" = ["placing", "random-tick", "scheduled-tick", "shape"]
 "minecraft:carrots" = ["bone-meal", "random-tick"]
 "minecraft:cauldron" = ["scheduled-tick"]
-"minecraft:cave_vines" = ["bone-meal", "placing", "random-tick", "scheduled-tick", "shape"]
-"minecraft:cave_vines_plant" = ["bone-meal", "placing", "scheduled-tick", "shape"]
+"minecraft:cave_vines" = ["bone-meal", "placing", "random-tick", "scheduled-tick", "shape", "use"]
+"minecraft:cave_vines_plant" = ["bone-meal", "placing", "scheduled-tick", "shape", "use"]
 "minecraft:cherry_leaves" = ["random-tick", "scheduled-tick", "shape"]
 "minecraft:cherry_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:chorus_flower" = ["projectile-hit", "random-tick"]
@@ -2334,7 +2346,7 @@ hard-deadline-ms = 1000
 "minecraft:sugar_cane" = ["placing", "random-tick", "scheduled-tick", "shape"]
 "minecraft:sulfur_spike" = ["projectile-hit", "random-tick"]
 "minecraft:sunflower" = ["bone-meal"]
-"minecraft:sweet_berry_bush" = ["bone-meal", "random-tick"]
+"minecraft:sweet_berry_bush" = ["bone-meal", "random-tick", "use"]
 "minecraft:tall_dry_grass" = ["bone-meal"]
 "minecraft:torchflower_crop" = ["bone-meal", "random-tick"]
 "minecraft:tube_coral" = ["placing", "scheduled-tick", "shape"]
@@ -2707,6 +2719,12 @@ memory-mib = 512
 # The first call reads the vanilla data.
 hard-deadline-ms = 1000
 
+# A hit lights redstone ore, and shears cut a tripwire without a signal.
+[plugin.events."orewyn:player/dig"]
+react = true
+
+[plugin.events."orewyn:player/break-block"]
+
 # A block that a player places takes its state from its surroundings.
 [plugin.events."orewyn:player/place-block"]
 
@@ -2716,22 +2734,27 @@ hard-deadline-ms = 1000
 "minecraft:acacia_door" = ["neighbour-change", "placing"]
 "minecraft:acacia_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:acacia_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:acacia_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:acacia_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:activator_rail" = ["neighbour-change", "placing", "removing"]
 "minecraft:bamboo_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:bamboo_door" = ["neighbour-change", "placing"]
 "minecraft:bamboo_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:bamboo_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:bamboo_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:bamboo_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:big_dripleaf" = ["scheduled-tick", "neighbour-change", "entity-contact", "projectile-hit"]
 "minecraft:birch_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:birch_door" = ["neighbour-change", "placing"]
 "minecraft:birch_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:birch_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:birch_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:birch_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:cherry_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:cherry_door" = ["neighbour-change", "placing"]
 "minecraft:cherry_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:cherry_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:cherry_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:cherry_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:comparator" = ["scheduled-tick", "neighbour-change", "shape", "placing", "removing", "use"]
 "minecraft:copper_bulb" = ["neighbour-change", "placing"]
@@ -2741,15 +2764,20 @@ hard-deadline-ms = 1000
 "minecraft:crimson_door" = ["neighbour-change", "placing"]
 "minecraft:crimson_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:crimson_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:crimson_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:crimson_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:dark_oak_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:dark_oak_door" = ["neighbour-change", "placing"]
 "minecraft:dark_oak_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:dark_oak_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:dark_oak_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:dark_oak_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:daylight_detector" = ["block-entity-tick", "use"]
+"minecraft:deepslate_redstone_ore" = ["random-tick", "use", "step-on"]
 "minecraft:exposed_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:exposed_copper_door" = ["neighbour-change", "placing"]
 "minecraft:exposed_copper_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:exposed_lightning_rod" = ["scheduled-tick", "placing", "removing"]
 "minecraft:heavy_weighted_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
 "minecraft:iron_door" = ["neighbour-change", "placing"]
 "minecraft:iron_trapdoor" = ["neighbour-change", "placing"]
@@ -2757,27 +2785,34 @@ hard-deadline-ms = 1000
 "minecraft:jungle_door" = ["neighbour-change", "placing"]
 "minecraft:jungle_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:jungle_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:jungle_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:jungle_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:lectern" = ["scheduled-tick", "removing"]
 "minecraft:lever" = ["shape", "removing", "use"]
 "minecraft:light_weighted_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:lightning_rod" = ["scheduled-tick", "placing", "removing"]
 "minecraft:mangrove_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:mangrove_door" = ["neighbour-change", "placing"]
 "minecraft:mangrove_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:mangrove_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:mangrove_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:mangrove_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:oak_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:oak_door" = ["neighbour-change", "placing"]
 "minecraft:oak_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:oak_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:oak_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:oak_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:observer" = ["scheduled-tick", "shape", "placing", "removing"]
 "minecraft:oxidized_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:oxidized_copper_door" = ["neighbour-change", "placing"]
 "minecraft:oxidized_copper_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:oxidized_lightning_rod" = ["scheduled-tick", "placing", "removing"]
 "minecraft:pale_oak_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:pale_oak_door" = ["neighbour-change", "placing"]
 "minecraft:pale_oak_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:pale_oak_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:pale_oak_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:pale_oak_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:polished_blackstone_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:polished_blackstone_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
@@ -2785,10 +2820,12 @@ hard-deadline-ms = 1000
 "minecraft:poplar_door" = ["neighbour-change", "placing"]
 "minecraft:poplar_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:poplar_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:poplar_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:poplar_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:powered_rail" = ["neighbour-change", "placing", "removing"]
 "minecraft:rail" = ["neighbour-change", "placing", "removing"]
 "minecraft:redstone_lamp" = ["scheduled-tick", "neighbour-change", "placing"]
+"minecraft:redstone_ore" = ["random-tick", "use", "step-on"]
 "minecraft:redstone_torch" = ["scheduled-tick", "neighbour-change", "shape", "placing", "removing"]
 "minecraft:redstone_wall_torch" = ["scheduled-tick", "neighbour-change", "shape", "placing", "removing"]
 "minecraft:redstone_wire" = ["neighbour-change", "shape", "placing", "removing", "use"]
@@ -2797,13 +2834,18 @@ hard-deadline-ms = 1000
 "minecraft:spruce_door" = ["neighbour-change", "placing"]
 "minecraft:spruce_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:spruce_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:spruce_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:spruce_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:stone_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:stone_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:target" = ["scheduled-tick", "placing", "projectile-hit"]
+"minecraft:tripwire" = ["scheduled-tick", "shape", "placing", "removing", "entity-contact"]
+"minecraft:tripwire_hook" = ["scheduled-tick", "shape", "placing", "removing"]
 "minecraft:warped_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:warped_door" = ["neighbour-change", "placing"]
 "minecraft:warped_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:warped_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
+"minecraft:warped_shelf" = ["neighbour-change", "placing", "removing"]
 "minecraft:warped_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:waxed_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:waxed_copper_door" = ["neighbour-change", "placing"]
@@ -2811,15 +2853,20 @@ hard-deadline-ms = 1000
 "minecraft:waxed_exposed_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:waxed_exposed_copper_door" = ["neighbour-change", "placing"]
 "minecraft:waxed_exposed_copper_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:waxed_exposed_lightning_rod" = ["scheduled-tick", "placing", "removing"]
+"minecraft:waxed_lightning_rod" = ["scheduled-tick", "placing", "removing"]
 "minecraft:waxed_oxidized_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:waxed_oxidized_copper_door" = ["neighbour-change", "placing"]
 "minecraft:waxed_oxidized_copper_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:waxed_oxidized_lightning_rod" = ["scheduled-tick", "placing", "removing"]
 "minecraft:waxed_weathered_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:waxed_weathered_copper_door" = ["neighbour-change", "placing"]
 "minecraft:waxed_weathered_copper_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:waxed_weathered_lightning_rod" = ["scheduled-tick", "placing", "removing"]
 "minecraft:weathered_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:weathered_copper_door" = ["neighbour-change", "placing"]
 "minecraft:weathered_copper_trapdoor" = ["neighbour-change", "placing"]
+"minecraft:weathered_lightning_rod" = ["scheduled-tick", "placing", "removing"]
 
 [[plugin]]
 id = "fallow:crafting"
@@ -3149,6 +3196,7 @@ react = true
 "minecraft:pufferfish" = { ticks = 32, needs-hunger = true }
 "minecraft:rotten_flesh" = { ticks = 32, needs-hunger = true }
 "minecraft:spider_eye" = { ticks = 32, needs-hunger = true }
+"minecraft:suspicious_stew" = { ticks = 32, needs-hunger = false }
 
 [[plugin]]
 id = "fallow:totem"
@@ -3215,6 +3263,65 @@ decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
 
 [plugin.events."orewyn:world/entity-death"]
 decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+[[plugin]]
+id = "fallow:equipment"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:dialogs/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:items/behaviour",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:tests/run",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+# A tick system runs only for a plugin with a query.
+[plugin.queries.players]
+read = ["host:player/position"]
 
 [[plugin]]
 id = "fallow:daylight"
@@ -3367,6 +3474,30 @@ sets = ["cancel"]
 # An axe, a hoe or a shovel on a block whose own use took nothing.
 [plugin.events."orewyn:player/use-item-on-block"]
 sets = ["cost"]
+items = [
+    "minecraft:wooden_axe",
+    "minecraft:stone_axe",
+    "minecraft:copper_axe",
+    "minecraft:iron_axe",
+    "minecraft:golden_axe",
+    "minecraft:diamond_axe",
+    "minecraft:netherite_axe",
+    "minecraft:wooden_hoe",
+    "minecraft:stone_hoe",
+    "minecraft:copper_hoe",
+    "minecraft:iron_hoe",
+    "minecraft:golden_hoe",
+    "minecraft:diamond_hoe",
+    "minecraft:netherite_hoe",
+    "minecraft:wooden_shovel",
+    "minecraft:stone_shovel",
+    "minecraft:copper_shovel",
+    "minecraft:iron_shovel",
+    "minecraft:golden_shovel",
+    "minecraft:diamond_shovel",
+    "minecraft:netherite_shovel",
+    "minecraft:potion",
+]
 
 # Cauldrons, cakes, pumpkins, campfires, composters, the dragon egg and every flower pot, empty or full.
 [plugin.blocks]
@@ -3950,6 +4081,10 @@ read = ["host:player/profile", "host:player/position"]
 # A mob gets its gear once it has a UUID.
 [plugin.events."orewyn:world/entity-spawned"]
 react = true
+
+# Vaults: their ticks and the keys.
+[plugin.blocks]
+"minecraft:vault" = ["block-entity-tick", "use"]
 
 [[plugin]]
 id = "fallow:commands/difficulty"

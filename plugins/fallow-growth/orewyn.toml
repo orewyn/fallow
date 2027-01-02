@@ -11,10 +11,12 @@ weather-ticks = true
 request = [
     "host:blocks/behaviour",
     "host:blocks/read",
+    "host:blocks/write",
     "host:display/write",
     "host:entities/write",
     "host:inventory/write",
     "host:log/write",
+    "host:loot/write",
     "host:players/read",
     "host:registry/read",
     "host:vanilla-data/read",
@@ -25,6 +27,17 @@ request = [
 memory-mib = 512
 # The first call reads the vanilla data.
 hard-deadline-ms = 1000
+
+# Shears on the tip of kelp or of a vine, once the block's own use took nothing.
+[plugin.events."orewyn:player/use-item-on-block"]
+sets = ["cost"]
+items = ["minecraft:shears"]
+blocks = [
+    "minecraft:kelp",
+    "minecraft:cave_vines",
+    "minecraft:twisting_vines",
+    "minecraft:weeping_vines",
+]
 
 # The blocks that grow, spread and decay.
 [plugin.blocks]
@@ -58,8 +71,8 @@ hard-deadline-ms = 1000
 "minecraft:cactus" = ["placing", "random-tick", "scheduled-tick", "shape"]
 "minecraft:carrots" = ["bone-meal", "random-tick"]
 "minecraft:cauldron" = ["scheduled-tick"]
-"minecraft:cave_vines" = ["bone-meal", "placing", "random-tick", "scheduled-tick", "shape"]
-"minecraft:cave_vines_plant" = ["bone-meal", "placing", "scheduled-tick", "shape"]
+"minecraft:cave_vines" = ["bone-meal", "placing", "random-tick", "scheduled-tick", "shape", "use"]
+"minecraft:cave_vines_plant" = ["bone-meal", "placing", "scheduled-tick", "shape", "use"]
 "minecraft:cherry_leaves" = ["random-tick", "scheduled-tick", "shape"]
 "minecraft:cherry_sapling" = ["bone-meal", "grow-tree", "random-tick"]
 "minecraft:chorus_flower" = ["projectile-hit", "random-tick"]
@@ -140,7 +153,7 @@ hard-deadline-ms = 1000
 "minecraft:sugar_cane" = ["placing", "random-tick", "scheduled-tick", "shape"]
 "minecraft:sulfur_spike" = ["projectile-hit", "random-tick"]
 "minecraft:sunflower" = ["bone-meal"]
-"minecraft:sweet_berry_bush" = ["bone-meal", "random-tick"]
+"minecraft:sweet_berry_bush" = ["bone-meal", "random-tick", "use"]
 "minecraft:tall_dry_grass" = ["bone-meal"]
 "minecraft:torchflower_crop" = ["bone-meal", "random-tick"]
 "minecraft:tube_coral" = ["placing", "scheduled-tick", "shape"]

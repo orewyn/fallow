@@ -321,16 +321,16 @@ jobs:
           commit=$(sed -n 's|^source = "git+https://github.com/orewyn/orewyn#\(.*\)"$|\1|p' Cargo.lock | sort -u)
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
           echo "SDK_COMMIT=$commit" >> "$GITHUB_ENV"
-      # The build job of this run saved it.
+      # The build job of this run saved it, but GitHub can delete it while the
+      # shard waits for a runner. The shard then makes it again.
       - uses: actions/cache/restore@v6.1.0
+        id: sdk
         with:
           key: sdk-${{ env.SDK_COMMIT }}-${{ hashFiles('.github/sdk.sh') }}
           restore-keys: sdk-
           path: .cache/sdk
-          fail-on-cache-miss: true
-      # GitHub may delete that cache before a shard starts, and an older one is
-      # restored instead. Its data is then made again.
-      - name: Vanilla data of this SDK
+      - name: Vanilla data and the plugin tool
+        if: steps.sdk.outputs.cache-hit != 'true'
         run: .github/sdk.sh
       - uses: actions/download-artifact@v8.0.2
         with:

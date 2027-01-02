@@ -3,6 +3,7 @@
 mod columns;
 mod eggs;
 mod flowers;
+mod hand;
 mod instance;
 mod packs;
 mod projectiles;

@@ -1,7 +1,7 @@
 //! The plugin `fallow:growth`, which this package and `plugins/fallow` compile.
 
 use orewyn::blocks::Side;
-use orewyn::blocks::{Falls, Level, Strike, StrikeOutcome};
+use orewyn::blocks::{BlockUse, Falls, ItemCost, Level, Strike, StrikeOutcome};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -9,6 +9,7 @@ use orewyn::prelude::*;
 #[derive(Default)]
 pub(crate) struct Growth {
     rules: fallow_growth::Growth,
+    shears: fallow_growth::Shears,
 }
 
 #[orewyn::handlers(id = "fallow:growth")]
@@ -23,6 +24,39 @@ impl Growth {
         strike: &Strike,
     ) -> StrikeOutcome {
         fallow_growth::struck(ctx, level, at, strike)
+    }
+
+    #[orewyn::use_block]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
+    fn click(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        used: BlockUse,
+        item: &str,
+    ) -> Option<ItemCost> {
+        fallow_growth::pick(ctx, level, at, &used, item).unwrap_or_else(|e| {
+            ctx.warn(format!("could not pick berries: {e}"));
+            None
+        })
+    }
+
+    #[orewyn::on("orewyn:player/use-item-on-block")]
+    fn shear(
+        &mut self,
+        ctx: &mut Ctx,
+        event: &PlayerUseItemOnBlock,
+    ) -> Decisions<PlayerUseItemOnBlock> {
+        match self.shears.use_item_on_block(ctx, event) {
+            Some(cost) => Decisions::new().take(cost),
+            None => Decisions::new(),
+        }
+    }
+
+    #[orewyn::tick]
+    fn act(&mut self, ctx: &mut Ctx) {
+        self.shears.tick(ctx);
     }
 
     #[orewyn::random_tick]

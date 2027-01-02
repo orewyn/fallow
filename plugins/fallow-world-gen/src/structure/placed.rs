@@ -25,6 +25,7 @@ impl WorldStructures {
             terrain,
             heights: &self.heights,
             library: &self.library,
+            biome_tags: &self.catalog.biomes,
             biomes: &biomes,
             filter: &terrain.biome_filter(&biomes),
             detail: Detail::Pieces,

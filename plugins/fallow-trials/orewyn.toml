@@ -7,6 +7,7 @@ version = "0.1.0"
 
 [plugin.permissions]
 request = [
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/read",
@@ -14,11 +15,14 @@ request = [
     "host:entities/any",
     "host:entities/read",
     "host:entities/write",
+    "host:inventory/read",
+    "host:inventory/write",
     "host:log/write",
     "host:loot/write",
     "host:players/change",
     "host:players/read",
     "host:players/state",
+    "host:progress/write",
     "host:rays/read",
     "host:vanilla-data/read",
     "host:worlds/read",
@@ -31,3 +35,7 @@ read = ["host:player/profile", "host:player/position"]
 # A mob gets its gear once it has a UUID.
 [plugin.events."orewyn:world/entity-spawned"]
 react = true
+
+# Vaults: their ticks and the keys.
+[plugin.blocks]
+"minecraft:vault" = ["block-entity-tick", "use"]
