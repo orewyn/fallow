@@ -62,6 +62,10 @@ impl Chunks {
         self.table[entry(pos)] = i;
     }
 
+    pub(super) fn for_each_mut(&mut self, change: impl FnMut(&mut ChunkData)) {
+        self.all.iter_mut().map(|(_, chunk)| chunk).for_each(change);
+    }
+
     /// Takes every chunk out.
     pub(super) fn drain(&mut self) -> impl Iterator<Item = ChunkData> + use<> {
         self.places.clear();

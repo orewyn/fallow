@@ -3,6 +3,7 @@
 use crate::math::java;
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::{sync::Arc, vec::Vec};
+use spin::Mutex;
 
 use orewyn::chunks::Compound;
 
@@ -13,6 +14,7 @@ mod chunks;
 mod entities;
 mod height;
 mod journal;
+mod lazy;
 mod notes;
 mod query;
 mod random;
@@ -23,10 +25,12 @@ pub use changes::ChunkChanges;
 use chunks::Chunks;
 pub use entities::StructureEntity;
 use journal::Journal;
+use lazy::Lazy;
 pub use random::LEVEL_RANDOM;
 pub use shared::Shared;
 
 use self::height::{WORLDGEN, prime_missing, update_final_heights};
+use super::registry::narrow::UNREAD;
 use super::registry::{Narrow, State};
 use crate::biome::ChunkBiomes;
 use crate::state::Anchors;
@@ -46,6 +50,8 @@ pub struct ChunkData {
     entities: Vec<StructureEntity>,
     /// While a decoration is recorded, what it has written.
     journal: Option<Journal>,
+    /// In a lazy region, what was written.
+    lazy: Option<Lazy>,
 }
 
 impl ChunkData {
@@ -78,6 +84,7 @@ impl ChunkData {
             notes: BTreeMap::new(),
             entities: Vec::new(),
             journal: None,
+            lazy: None,
         }
     }
 }
@@ -97,6 +104,8 @@ pub struct Region {
     anchors: Anchors,
     level_random: random::LevelRandom,
     writes_anywhere: bool,
+    /// In a lazy region, the cells of blocks that were asked for and that it does not hold.
+    missed: Option<Mutex<BTreeSet<[i32; 3]>>>,
 }
 
 /// The index of a block in the states of a chunk that starts at `min_y`.
@@ -122,6 +131,7 @@ impl Region {
             anchors,
             level_random: random::LevelRandom::default(),
             writes_anywhere: false,
+            missed: None,
         }
     }
 
@@ -133,7 +143,10 @@ impl Region {
     /// Adds a chunk as the terrain step leaves it. The `_WG` heightmaps are taken now, because
     /// no later write changes them.
     pub fn insert(&mut self, pos: (i32, i32), mut chunk: ChunkData) {
-        self.prime_worldgen(&mut chunk);
+        // A lazy region finds a height when it is asked for, from the blocks it needs.
+        if !self.is_lazy() {
+            self.prime_worldgen(&mut chunk);
+        }
         self.chunks.insert(pos, chunk);
     }
 
@@ -183,11 +196,13 @@ impl Region {
         if !self.in_height(y) {
             return self.void_air;
         }
-        self.chunks
-            .get((x >> 4, z >> 4))
-            .map_or(self.void_air, |c| {
-                State::from(c.states[index(self.min_y(), x, y, z)])
-            })
+        let Some(chunk) = self.chunks.get((x >> 4, z >> 4)) else {
+            return self.void_air;
+        };
+        match chunk.states[index(self.min_y(), x, y, z)] {
+            UNREAD => self.miss([x, y, z]),
+            state => State::from(state),
+        }
     }
 
     /// Whether a position is in the 3 by 3 chunks around the centre.

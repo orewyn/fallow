@@ -27,32 +27,32 @@ fn chunks(low: [i32; 2], high: [i32; 2]) -> impl Iterator<Item = ChunkPos> {
     (from.x..=to.x).flat_map(move |x| (from.z..=to.z).map(move |z| ChunkPos { x, z }))
 }
 
-/// Runs `placed` on a copy of the loaded chunks among `copied`; false means it did nothing.
+/// Runs `placed` on the loaded chunks among `copied`; false means it did nothing.
 fn on_copy(
     library: &Library,
     extent: Dimension,
     view: &dyn BlockView,
     (at, seed): ([i32; 3], i64),
     copied: impl Iterator<Item = ChunkPos>,
-    placed: impl FnOnce(&mut Ctx) -> bool,
+    placed: impl Fn(&mut Ctx) -> bool,
 ) -> Outcome {
     let centre = ChunkPos::of_block(at[0], at[2]);
     let copied = copied.filter(|&c| loaded(view, extent, c));
     let height = (extent.min_y, extent.height);
-    let mut plot = Plot::copy(view, library, height, (centre, copied), |_, state| state);
-    plot.region.seed = seed;
-    plot.region.write_anywhere();
-    let mut random = WorldgenRandom::new(seed);
-    let mut ctx = Ctx {
-        region: &mut plot.region,
-        random: &mut random,
-        lib: library,
-    };
-    if !placed(&mut ctx) {
+    let mut plot = Plot::new(view, library, height, (centre, copied));
+    plot.outside_decoration(seed);
+    let done = plot.place(|region| {
+        placed(&mut Ctx {
+            region,
+            random: &mut WorldgenRandom::new(seed),
+            lib: library,
+        })
+    });
+    if !done {
         return Outcome::Failed;
     }
     // A feature drops what it cannot write, so the loaded chunks are all that it asks.
-    Outcome::Built(plot.built(view))
+    Outcome::Built(plot.built())
 }
 
 /// The configured feature `name` of the vanilla data at `at`.

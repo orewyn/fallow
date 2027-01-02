@@ -51,10 +51,8 @@ impl Region {
         if !self.in_height(y) {
             return;
         }
-        let min_y = self.min_y();
-        if let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) {
-            chunk.write(index(min_y, x, y, z), state);
-        }
+        let at = index(self.min_y(), x, y, z);
+        self.replace([x, y, z], at, state);
     }
 
     /// Takes every chunk out of the region.

@@ -6,6 +6,10 @@ use super::State;
 /// [`StateRegistry::load`] refuses a report with more states than this counts.
 pub type Narrow = u16;
 
+/// What a chunk of a lazy region holds for a block that it did not read. It is no block
+/// state.
+pub(crate) const UNREAD: Narrow = Narrow::MAX;
+
 /// `state` as the blocks of a chunk hold it.
 #[must_use]
 pub fn narrow(state: State) -> Narrow {

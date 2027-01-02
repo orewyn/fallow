@@ -19,7 +19,7 @@ use crate::data::DataError;
 pub type State = u32;
 
 pub mod flag;
-mod narrow;
+pub(crate) mod narrow;
 mod report;
 
 pub use self::narrow::{Narrow, narrow};
@@ -61,7 +61,7 @@ impl StateRegistry {
         let flags: Vec<u64> = read(vanilla_dir, "block_flags.json")?;
         let class_report: BTreeMap<String, Vec<String>> = read(vanilla_dir, "block_classes.json")?;
         let entity_report: Value = read(vanilla_dir, "block_entities.json")?;
-        if flags.len() > usize::from(Narrow::MAX) + 1 {
+        if flags.len() > usize::from(narrow::UNREAD) {
             return Err(DataError::invalid(
                 "block_flags.json: too many block states",
             ));

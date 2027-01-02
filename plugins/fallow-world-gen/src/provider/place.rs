@@ -1,7 +1,7 @@
-//! `/place structure` and `/place jigsaw`: one start, placed into a copy of the running
-//! world's chunks.
+//! `/place structure` and `/place jigsaw`: one start, placed into the running world's
+//! chunks.
 //!
-//! `ponytail:` the copy holds plains as its biome. Upgrade path: the biomes of the chunks.
+//! `ponytail:` the plot holds plains as its biome. Upgrade path: the biomes of the chunks.
 
 use alloc::string::String;
 use alloc::string::ToString as _;
@@ -121,31 +121,33 @@ impl VanillaGenerator {
                 ..Built::default()
             }));
         }
-        // ponytail: every chunk of the box is copied over the whole height, on the tick; a
-        // stronghold costs hundreds of MB for a moment. Upgrade path: copy what is written.
+        // ponytail: every chunk of the box gets room for its whole height, 2 bytes a block,
+        // and a block that the pieces read brings a placement of all of them again. Upgrade
+        // path: room for the sections that are asked for, and one placement for each chunk.
         let extent = (dimension.min_y, dimension.height);
         let centre = ChunkPos {
             x: start.chunk.0,
             z: start.chunk.1,
         };
         let of = chunks.iter().copied();
-        let mut plot = Plot::copy(view, library, extent, (centre, of), |_, state| state);
-        plot.region.seed = seed;
-        plot.region.write_anywhere();
-        let mut random = WorldgenRandom::new(0);
-        for chunk in &chunks {
-            // As the decoration of the chunk seeds it, so that a start placed where the
-            // world generated one has the same blocks.
-            let decoration = random.set_decoration_seed(seed, chunk.x * 16, chunk.z * 16);
-            random.set_feature_seed(decoration, java::count(index), java::count(step));
-            let mut ctx = Ctx {
-                region: &mut plot.region,
-                random: &mut random,
-                lib: library,
-            };
-            place_in_chunk(start, &mut ctx, (chunk.x, chunk.z))?;
-        }
-        Ok(Some(plot.built(view)))
+        let mut plot = Plot::new(view, library, extent, (centre, of));
+        plot.outside_decoration(seed);
+        plot.place(|region| {
+            let mut random = WorldgenRandom::new(0);
+            chunks.iter().try_for_each(|chunk| {
+                // As the decoration of the chunk seeds it, so that a start placed where the
+                // world generated one has the same blocks.
+                let decoration = random.set_decoration_seed(seed, chunk.x * 16, chunk.z * 16);
+                random.set_feature_seed(decoration, java::count(index), java::count(step));
+                let mut ctx = Ctx {
+                    region: &mut *region,
+                    random: &mut random,
+                    lib: library,
+                };
+                place_in_chunk(start, &mut ctx, (chunk.x, chunk.z))
+            })
+        })?;
+        Ok(Some(plot.built()))
     }
 }
 

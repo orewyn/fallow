@@ -7,6 +7,7 @@ use orewyn::chunks::Dimension;
 
 use super::{ChunkData, Region, Shared, index};
 use crate::features::heightmap::Heightmap;
+use crate::features::registry::narrow::UNREAD;
 use crate::features::registry::{Narrow, State};
 
 /// For each of `maps`, the first Y above the top counting block.
@@ -139,6 +140,27 @@ fn update_height(
 }
 
 impl Region {
+    /// [`Region::height`] of a lazy region, found by a look down the column. The `_WG` maps
+    /// are those of the blocks before any write.
+    // ponytail: no map is kept, so a column that is asked for again is looked through again.
+    // Upgrade path: keep the heights of the columns asked for, and update them on writes.
+    fn scanned_height(&self, map: Heightmap, x: i32, z: i32) -> i32 {
+        let Some(chunk) = self.chunk((x >> 4, z >> 4)) else {
+            return self.min_y();
+        };
+        let counts = |y: &i32| {
+            let at = index(self.min_y(), x, *y, z);
+            let before = chunk.lazy.as_ref().and_then(|l| l.written.get(&at));
+            let state = match before {
+                Some(&before) if WORLDGEN.contains(&map) && before != UNREAD => State::from(before),
+                _ => self.get(x, *y, z),
+            };
+            self.shared.heights.opaque(map, state)
+        };
+        let top = (self.min_y()..=self.max_y()).rev().find(counts);
+        top.map_or_else(|| self.min_y(), |y| y + 1)
+    }
+
     /// The six maps of the chunk at `pos`, by [`Heightmap::index`], as a served chunk has
     /// them: heights above the lowest block, `z * 16 + x`. The `_WG` maps of a served chunk
     /// are those of its blocks after decoration, so they equal the final ones. The final maps
@@ -155,6 +177,9 @@ impl Region {
     /// The Y of the first block above the highest that counts, as
     /// generation reads it (one more than the highest taken block).
     pub fn height(&mut self, map: Heightmap, x: i32, z: i32) -> i32 {
+        if self.is_lazy() {
+            return self.scanned_height(map, x, z);
+        }
         let shared = &*self.shared;
         let extent = self.extent;
         let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) else {

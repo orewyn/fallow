@@ -1,4 +1,4 @@
-//! Runs a tree feature on a copy of the 3 by 3 chunks around the sapling.
+//! Runs a tree feature on the 3 by 3 chunks around the sapling.
 
 use alloc::vec::Vec;
 use orewyn::chunks::ChunkPos;
@@ -10,7 +10,7 @@ use fallow_world_gen::features::plot::{Plot, full_first};
 use fallow_world_gen::features::{Library, State};
 use fallow_world_gen::random::WorldgenRandom;
 
-/// The blocks below and above the sapling that the copy holds: the roots and the tallest tree.
+/// The blocks below and above the sapling that the plot spans: the roots and the tallest tree.
 const BELOW: i32 = 16;
 const HEIGHT: i32 = 64;
 
@@ -23,7 +23,8 @@ fn left(cx: Cx<'_>, state: State) -> State {
     }
 }
 
-/// Runs `place` on a copy of the world around `origin`, with the blocks of `cleared` gone.
+/// Runs `place` on the world around `origin`, with the blocks of `cleared` gone, and again
+/// from the start while it asks for blocks that were not read yet.
 /// Returns the blocks to set, the full blocks first so that what hangs on them stays; nothing
 /// when `place` did nothing or a block fell outside the world.
 pub(crate) fn run(
@@ -32,7 +33,7 @@ pub(crate) fn run(
     origin: Pos,
     cleared: &[Pos],
     seed: i64,
-    place: impl FnOnce(&mut Ctx) -> bool,
+    place: impl Fn(&mut Ctx) -> bool,
 ) -> Vec<(Pos, State)> {
     let centre = ChunkPos::of_block(origin[0], origin[2]);
     let around = (-1..=1).flat_map(|x| (-1..=1).map(move |z| (x, z)));
@@ -41,29 +42,22 @@ pub(crate) fn run(
         z: centre.z + dz,
     });
     let extent = (origin[1] - BELOW, HEIGHT);
-    let mut plot = Plot::copy(
-        cx.w.view,
-        library,
-        extent,
-        (centre, chunks),
-        |pos, state| {
-            if cleared.contains(&pos) {
-                left(cx, state)
-            } else {
-                state
-            }
-        },
-    );
-    let mut random = WorldgenRandom::new(seed);
-    let mut ctx = Ctx {
-        region: &mut plot.region,
-        random: &mut random,
-        lib: library,
-    };
-    if !place(&mut ctx) {
+    let mut plot = Plot::new(cx.w.view, library, extent, (centre, chunks));
+    let placed = plot.place(|region| {
+        for &[x, y, z] in cleared {
+            let state = region.get(x, y, z);
+            region.set_raw(x, y, z, left(cx, state));
+        }
+        place(&mut Ctx {
+            region,
+            random: &mut WorldgenRandom::new(seed),
+            lib: library,
+        })
+    });
+    if !placed {
         return Vec::new();
     }
-    let (mut blocks, lost) = plot.changes(cx.w.view);
+    let (mut blocks, lost) = plot.changes();
     if lost {
         return Vec::new();
     }

@@ -2,6 +2,7 @@
 
 use super::{Region, index, update_final_heights};
 use crate::features::registry::State;
+use crate::features::registry::narrow::UNREAD;
 
 impl Region {
     /// `setBlock`: writes, and marks the position above a block that asks for that. False when
@@ -26,13 +27,15 @@ impl Region {
         if !self.in_height(y) {
             return true;
         }
-        let shared = &*self.shared;
         let extent = self.extent;
+        let at = index(extent.min_y, x, y, z);
+        let Some(old) = self.replace([x, y, z], at, state) else {
+            return false;
+        };
+        let shared = &*self.shared;
         let Some(chunk) = self.chunks.get_mut((x >> 4, z >> 4)) else {
             return false;
         };
-        let at = index(extent.min_y, x, y, z);
-        let old = chunk.write(at, state);
         let same_block = shared.registry.block_index(old) == shared.registry.block_index(state);
         // A block keeps its entity (a chest its loot) when only its state changes.
         if !same_block {
@@ -40,6 +43,19 @@ impl Region {
         }
         update_final_heights(chunk, shared, extent, [x & 15, y, z & 15], state);
         true
+    }
+
+    /// Writes the state at `pos`, which is at `at` of its chunk, and returns the one it
+    /// replaces; `None` where no chunk is there.
+    pub(super) fn replace(&mut self, pos: [i32; 3], at: usize, state: State) -> Option<State> {
+        let chunk = self.chunks.get_mut((pos[0] >> 4, pos[2] >> 4))?;
+        let old = chunk.write(at, state);
+        // What a write replaces counts: which block it was says what happens to its entity.
+        Some(if old == State::from(UNREAD) {
+            self.miss(pos)
+        } else {
+            old
+        })
     }
 
     /// [`Self::set`] for the writers that vanilla has schedule a tick of the fluid they place,
