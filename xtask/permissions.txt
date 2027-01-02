@@ -110,7 +110,10 @@ fallow:command.tick.step
 fallow:command.tick.step.stop
 fallow:command.tick.unfreeze
 fallow:command.time.add
+fallow:command.time.pause
 fallow:command.time.query
+fallow:command.time.rate
+fallow:command.time.resume
 fallow:command.time.set
 fallow:command.title
 fallow:command.trigger

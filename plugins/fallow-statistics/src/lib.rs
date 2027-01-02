@@ -27,6 +27,7 @@ mod plugin;
 
 mod acts;
 mod counter;
+mod moves;
 mod travel;
 
 pub use acts::{

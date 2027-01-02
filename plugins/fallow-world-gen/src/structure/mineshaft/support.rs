@@ -1,6 +1,7 @@
 //! The wooden parts of a corridor: floors, frames, pillars, chains and cobwebs.
 
 use super::piece::Piece;
+use crate::features::Class;
 use crate::features::Dir;
 use crate::features::Region;
 use crate::features::{State, flag};
@@ -129,7 +130,7 @@ fn holds_chain(region: &Region, [x, y, z]: Pos) -> bool {
     let at =
         java::count(Dir::ALL.iter().position(|d| *d == Dir::Down).unwrap_or(0)).cast_unsigned();
     region.has(x, y, z, 1 << (flag::CENTER_SHIFT + at))
-        && !region.shared.registry.is_class(state, "FallingBlock")
+        && !region.shared.registry.is_class(state, Class::Falling)
 }
 
 /// Inside the ground, by chance, where two neighbours hold it.

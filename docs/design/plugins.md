@@ -26,7 +26,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-loot` | `fallow:loot` | The loot of structure chests | |
 | `fallow-fishing` | `fallow:fishing` | Bites and catches | |
 | `fallow-maps` | `fallow:maps` | Maps that draw the land, treasure and explorer maps | |
-| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
+| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes, knowledge books | |
 | `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | `fallow-world-gen` |
 | `fallow-admin` | `fallow:commands/<name>` for each command | The vanilla commands that operate the instance: who may join, who is an operator. A package of its own, not in `fallow` | |
@@ -37,7 +37,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 
 [`fallow-statistics`](../../plugins/fallow-statistics) does vanilla's counting; it counts from the events that tell what a player did ([ADR-0561](../adr/ADR-0561-statistics-count-from-what-orewyn-tells.md)).
 
-[`fallow-hunger`](../../plugins/fallow-hunger) runs hunger; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)).
+[`fallow-hunger`](../../plugins/fallow-hunger) runs hunger; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)). It also teleports whoever eats a chorus fruit ([ADR-0617](../adr/ADR-0617-a-chorus-fruit-is-heard-once-the-teleport-happened.md)); [`examples/anchor`](../../examples/anchor) is another author's plugin that stops it.
 
 [`fallow-totem`](../../plugins/fallow-totem) saves players and mobs that hold a totem of undying. Orewyn has no totem of its own, so it needs no `[plugins]` key ([ADR-0621](../adr/ADR-0621-the-totem-is-a-part-of-its-own.md)).
 
@@ -71,7 +71,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-trials`](../../plugins/fallow-trials) runs trial spawners and vaults, which Orewyn does not run, so no `[plugins]` key is needed. It claims the tick and the use of `minecraft:vault`, and finds trial spawners in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla.
 
-[`fallow-recipe-book`](../../plugins/fallow-recipe-book) unlocks a recipe that a player used and what a vanilla advancement rewards, which Orewyn does none of; Orewyn keeps the book, its screen and `limited_crafting`. [`examples/starter-recipes`](../../examples/starter-recipes) gives a new player recipes with its library.
+[`fallow-recipe-book`](../../plugins/fallow-recipe-book) unlocks a recipe that a player used and what a vanilla advancement rewards, and runs the knowledge book, which Orewyn does none of; Orewyn keeps the book, its screen and `limited_crafting`. [`examples/starter-recipes`](../../examples/starter-recipes) gives a new player recipes with its library.
 
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin brings the fish that bite and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
 
