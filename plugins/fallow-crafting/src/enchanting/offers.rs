@@ -180,8 +180,9 @@ impl Enchanting {
     /// The enchantments that a table of `power` puts on `item`.
     fn draw<'a>(&'a self, random: &mut Lcg48, item: &Item, mut power: i32) -> Vec<Candidate<'a>> {
         let book = item.is(BOOK);
+        let tags = self.item_tags.holding(item.id());
         let fits = |e: &Enchantment| {
-            let holds = |names: &Names| self.item_tags.any_holds(names.iter(), item.id());
+            let holds = |names: &Names| tags.any_holds(names.iter());
             book || (holds(&e.rules.supported_items) && e.primary_items.as_ref().is_none_or(holds))
         };
         let mut available: Vec<Candidate<'a>> = self

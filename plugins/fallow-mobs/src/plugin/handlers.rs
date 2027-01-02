@@ -49,10 +49,14 @@ impl Mobs {
         }
     }
 
-    /// A strike of a storm is the plugin's, so that the trap of the instance does not run.
     #[orewyn::on("orewyn:world/lightning-strike")]
     fn storm(&mut self, ctx: &mut Ctx, bolt: &LightningStrike) -> Decisions<LightningStrike> {
-        storm::taken(ctx, &mut self.traps, bolt)
+        storm::coming(ctx, &mut self.traps, bolt)
+    }
+
+    #[orewyn::react("orewyn:world/lightning-strike")]
+    fn struck(&mut self, ctx: &mut Ctx, bolt: &Reaction<LightningStrike>) {
+        storm::came(ctx, &mut self.traps, bolt.event);
     }
 
     /// Piglins take it amiss when a player opens what holds gold.

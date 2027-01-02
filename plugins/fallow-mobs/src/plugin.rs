@@ -37,6 +37,9 @@ mod pufferfish;
 /// The foes of the owners of pets.
 #[path = "plugin/sides.rs"]
 mod sides;
+/// What the strikes of storms leave.
+#[path = "plugin/storm.rs"]
+mod storm;
 use sides::Sides;
 
 /// What piglins, brutes and hoglins need of the instance.
@@ -72,8 +75,6 @@ mod mornings;
 use mornings::Mornings;
 #[path = "plugin/sights.rs"]
 mod sights;
-#[path = "plugin/storm.rs"]
-mod storm;
 #[path = "plugin/villager.rs"]
 mod villager;
 pub(crate) use villager::Villager;

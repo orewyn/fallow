@@ -1,4 +1,4 @@
-# ADR-0869. The plugin runs the barter and the temper of piglins
+# ADR-0870. The plugin runs the barter and the temper of piglins
 
 ## Context
 

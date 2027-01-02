@@ -20,8 +20,12 @@ mod tests;
 
 pub(crate) use manifest::write as write_manifest;
 
-/// The package with every part.
+/// The package with every part but those of [`APART`].
 const ALL: &str = "plugins/fallow/";
+
+/// The parts that the package `fallow` leaves out. A package is one component, so each of its
+/// plugins has the permissions of all: these parts hold some that no other part may have.
+const APART: [&str; 1] = ["fallow-admin"];
 
 /// The parts that each part of the parts table needs, by the name of its
 /// package.
@@ -197,7 +201,7 @@ fn requested(table: &Value) -> BTreeSet<String> {
 
 /// The package `fallow` compiles the `plugin.rs` of every part.
 fn included(needs: &Needs, lib: &str, problems: &mut Vec<String>) {
-    for part in needs.keys() {
+    for part in needs.keys().filter(|p| !APART.contains(&p.as_str())) {
         if !lib.contains(&format!("\"../../{part}/src/plugin.rs\"")) {
             problems.push(format!(
                 "{ALL}src/lib.rs does not include the plugin of {part}"
