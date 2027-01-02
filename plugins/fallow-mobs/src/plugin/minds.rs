@@ -19,6 +19,7 @@ use orewyn::prelude::WorldHandle;
 impl Mobs {
     fn types(&mut self, ctx: &mut Ctx, world: Handle) -> Result<Vec<u8>, String> {
         self.strays.runs(world.slot, world.generation);
+        self.traps.runs(world.slot, world.generation);
         let on = ctx.running_plugins();
         let is_on = |name: &str| switched_on(&on, name);
         let foods = Foods::read(|tag| ctx.item_tag(tag)).map_err(|e| e.to_string())?;
