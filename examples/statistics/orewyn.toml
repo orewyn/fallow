@@ -18,3 +18,10 @@ request = [
 
 [plugin.events."orewyn:player/move"]
 react = true
+
+[plugin.events."orewyn:instance/tick"]
+
+[plugin.events."orewyn:player/quit"]
+react = true
+
+[plugin.events."orewyn:world/player-left"]
