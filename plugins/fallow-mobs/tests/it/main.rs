@@ -11,6 +11,7 @@ mod handwork;
 mod hives;
 mod instance;
 mod iron_golems;
+mod leads;
 mod monsters;
 mod mounts;
 mod phantoms;

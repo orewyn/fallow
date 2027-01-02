@@ -35,6 +35,7 @@ impl Mobs {
 
     fn think(&mut self, ctx: &mut Ctx, world: Handle, mobs: Vec<u8>) -> Result<Vec<u8>, String> {
         let mut batch: MobBatch = decode(&mobs).ok_or("the mobs are not valid")?;
+        self.leads.saw(&batch);
         sights::before_minds(&mut self.sights, world, &mut batch);
         self.foxes.before(world, &mut batch);
         self.schools.lead(&mut batch);

@@ -6,6 +6,7 @@ use orewyn::chunks::mobs::{MobRules, MobType, Mount};
 
 use super::{MOUNT_PACE, SADDLE, health};
 use crate::behaviour::{Amphibian, Sentry, Steed};
+use crate::leads::GHAST;
 use crate::rules::{self, BREEDING};
 
 /// The [`MobType`] of an amphibian: it bites, breeds and is led.
@@ -64,6 +65,17 @@ pub(super) fn watcher(sentry: &Sentry, name: &str) -> MobType {
         clicks: sentry.clicks.iter().map(ToString::to_string).collect(),
         leashes: true,
         kind: name.to_string(),
+        ..MobType::default()
+    }
+}
+
+/// What a mob provider answers for the happy ghast, which holds and takes a leash.
+///
+/// `ponytail:` it has no mind yet. Upgrade path: its `Kind` in the list.
+pub(super) fn carrier() -> MobType {
+    MobType {
+        kind: GHAST.to_string(),
+        leashes: true,
         ..MobType::default()
     }
 }

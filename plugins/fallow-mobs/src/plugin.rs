@@ -15,7 +15,7 @@ use fallow_mobs::{
     Strays, TRAP_EVERY, Traps, Village, bites_with_effects, is_off, mob_types, morning_gifts,
     scent, settle_mounts, spawn_lists, take_sides,
 };
-use fallow_mobs::{Gear, Handwork};
+use fallow_mobs::{Gear, Handwork, Leads};
 use orewyn::chunks::db::{decode, encode};
 use orewyn::chunks::mobs::{MobAnswer, MobBatch};
 use orewyn::mob_provider::{Minds, spawns, types};
@@ -103,6 +103,7 @@ pub(crate) struct Mobs {
     porters: Porters,
     handwork: Handwork,
     gear: Gear,
+    leads: Leads,
     foxes: Foxes,
     schools: Schools,
     puffs: pufferfish::Puffs,
