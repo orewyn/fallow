@@ -22,7 +22,7 @@ const MOST_MODIFIERS: usize = 64;
 
 /// The attribute, the entity and the name that messages call it by.
 struct Asked<'a> {
-    kind: &'static Kind,
+    kind: Kind,
     entity: &'a Entity,
     who: String,
 }
@@ -58,9 +58,7 @@ impl Asked<'_> {
         let (name, who) = (self.kind.called, &self.who);
         match request {
             AttributeRequest::Value { scale } => {
-                let base = target::base(ctx, self.entity, self.kind.name)?;
-                let modifiers = target::modifiers(ctx, self.entity, self.kind.name)?;
-                let value = self.kind.total(base, &modifiers);
+                let value = target::value(ctx, self.entity, self.kind.name)?;
                 let said = text!("Value of attribute {name} for entity {who} is {value:?}");
                 Ok(told(value, scale, said))
             }
@@ -81,14 +79,6 @@ impl Asked<'_> {
         }
     }
 
-    /// Refuses a change that the mob would not heed.
-    fn heeds(&self) -> Result<(), Error> {
-        if self.entity.player.is_some() || self.kind.mobs {
-            return Ok(());
-        }
-        Err(no_attribute(&self.who, self.kind.called))
-    }
-
     fn keep(
         &self,
         ctx: &mut Ctx,
@@ -107,8 +97,9 @@ impl Asked<'_> {
         value: Option<f64>,
     ) -> Result<AttributeAnswer, Error> {
         let value = value.map(|v| self.kind.clamp(v));
-        // A read first, so that an entity without the attribute is an error.
-        target::base(ctx, self.entity, self.kind.name)?;
+        // A read first, so that what is no player or mob is an error. Not of the base, which
+        // nothing knows of the speed of some mobs before it is set.
+        target::modifiers(ctx, self.entity, self.kind.name)?;
         target::set_base(ctx, self.entity, self.kind.name, value)?;
         self.keep(ctx, store, |kept| kept.base = value);
         let (name, who) = (self.kind.called, &self.who);
@@ -174,15 +165,11 @@ impl Asked<'_> {
     }
 }
 
-fn no_attribute(who: &str, attribute: &str) -> Error {
-    Error::from(format!("Entity {who} has no attribute {attribute}"))
-}
-
 /// `/attribute`. What it changes of a player is kept in `store`.
 ///
 /// # Errors
 ///
-/// When the entity has no such attribute or modifier, with vanilla's message.
+/// When there is no such attribute or modifier, with vanilla's message.
 pub fn attribute(
     ctx: &mut Ctx,
     store: &mut AttributeStore,
@@ -192,24 +179,17 @@ pub fn attribute(
 ) -> Result<AttributeAnswer, Error> {
     let who = called(ctx, entity)?;
     let Some(kind) = Kind::named(name) else {
-        return Err(no_attribute(&who, name));
+        return Err(Error::from(format!("Entity {who} has no attribute {name}")));
     };
     let asked = Asked { kind, entity, who };
     match request {
-        AttributeRequest::SetBase(value) => {
-            asked.heeds()?;
-            asked.base(ctx, store, Some(value))
-        }
-        AttributeRequest::ResetBase => {
-            asked.heeds()?;
-            asked.base(ctx, store, None)
-        }
+        AttributeRequest::SetBase(value) => asked.base(ctx, store, Some(value)),
+        AttributeRequest::ResetBase => asked.base(ctx, store, None),
         AttributeRequest::Add {
             id,
             amount,
             operation,
         } => {
-            asked.heeds()?;
             let modifier = AttributeModifier {
                 id: String::from(short(id)),
                 amount,
@@ -217,10 +197,7 @@ pub fn attribute(
             };
             asked.add(ctx, store, modifier)
         }
-        AttributeRequest::Remove { id } => {
-            asked.heeds()?;
-            asked.remove(ctx, store, id)
-        }
+        AttributeRequest::Remove { id } => asked.remove(ctx, store, id),
         question => asked.ask(ctx, question),
     }
 }
