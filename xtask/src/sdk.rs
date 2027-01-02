@@ -80,6 +80,8 @@ pub(crate) fn sdk_checkout(root: &Path) -> Result<PathBuf> {
 
 #[cfg(test)]
 mod script_tests;
+#[cfg(test)]
+mod workflow_tests;
 
 #[cfg(test)]
 mod tests {

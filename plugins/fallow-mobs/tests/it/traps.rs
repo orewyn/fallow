@@ -72,3 +72,24 @@ fn a_trap_that_is_over_is_gone_and_springs_nothing() {
             assert_eq!(count(view, "neigh") + count(view, "bones"), 0, "{said:?}");
         });
 }
+
+#[test]
+fn a_strike_of_a_storm_comes_down_once_with_the_cause_of_the_weather() {
+    watched()
+        .operator("alice", 2)
+        // `/weather` is a command of the part `fallow-commands`.
+        .sibling("fallow-commands")
+        // Another plugin that hears the strikes.
+        .sibling("fallow-example-storm-log")
+        // No monster comes to end the watch, and the mob has the instance ask for the types
+        // of the part, which is when the part takes the world as its own.
+        .console(1, "difficulty peaceful")
+        .console(1, "summon minecraft:cow 3.5 64 3.5")
+        .console(2, "weather thunder 1000000")
+        .steps(600)
+        .assert(|view| {
+            let said = view.messages("alice");
+            assert!(count(view, "a bolt of weather") > 0, "{said:?}");
+            assert_eq!(count(view, "a bolt of command"), 0, "{said:?}");
+        });
+}

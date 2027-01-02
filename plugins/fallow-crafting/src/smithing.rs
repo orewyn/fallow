@@ -151,10 +151,13 @@ impl Smithing {
         let [Some(template), Some(base), Some(addition)] = items else {
             return None;
         };
+        let held = [template, base, addition].map(|item| self.tags.holding(item.id()));
         let fits = |r: &&Recipe| {
-            self.tags.any_holds(r.template.iter(), template.id())
-                && self.tags.any_holds(r.base.iter(), base.id())
-                && self.tags.any_holds(r.addition.iter(), addition.id())
+            let places = [&r.template, &r.base, &r.addition];
+            places
+                .iter()
+                .zip(&held)
+                .all(|(names, item)| item.any_holds(names.iter()))
         };
         self.recipes
             .values()
