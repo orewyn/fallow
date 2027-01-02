@@ -1,5 +1,11 @@
 //! A plot reads only what a placement asks for, and places what a full copy would.
 
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "a test fails by panicking"
+)]
+
 use std::cell::Cell;
 use std::sync::Arc;
 
