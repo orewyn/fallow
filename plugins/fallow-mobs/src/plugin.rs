@@ -50,6 +50,9 @@ pub(crate) use switches::*;
 #[path = "plugin/golems.rs"]
 mod golems;
 use golems::Golems;
+/// Building a golem of blocks.
+#[path = "plugin/construct.rs"]
+mod construct;
 /// What a dispenser does with a hive.
 #[path = "plugin/dispense.rs"]
 mod dispense;
