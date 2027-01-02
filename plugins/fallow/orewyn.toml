@@ -2772,6 +2772,7 @@ react = true
 "minecraft:dark_oak_trapdoor" = ["neighbour-change", "placing"]
 "minecraft:daylight_detector" = ["block-entity-tick", "use"]
 "minecraft:deepslate_redstone_ore" = ["random-tick", "use", "step-on"]
+"minecraft:detector_rail" = ["scheduled-tick", "neighbour-change", "placing", "removing", "entity-contact"]
 "minecraft:exposed_copper_bulb" = ["neighbour-change", "placing"]
 "minecraft:exposed_copper_door" = ["neighbour-change", "placing"]
 "minecraft:exposed_copper_trapdoor" = ["neighbour-change", "placing"]

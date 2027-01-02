@@ -19,6 +19,7 @@ pub(crate) fn claimed(name: &str) -> bool {
             | "rail"
             | "powered_rail"
             | "activator_rail"
+            | "detector_rail"
             | "tripwire"
             | "tripwire_hook"
             | "target"

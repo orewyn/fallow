@@ -55,8 +55,7 @@ impl Rules {
                 let moving = seen[&at].starts_with("minecraft:moving_piston");
                 moving.then(|| seen[&at].clone()).into()
             }
-            // The output of a comparator is the power of the dust in front of it.
-            "output" => power(&seen[&toward(at, "east", 1)]).into(),
+            "output" => output(seen, at),
             "signal" => {
                 let mut level = Still { rules: self, seen };
                 self.live.best_neighbor_signal(&mut level, at).into()
@@ -78,6 +77,16 @@ impl Rules {
             .collect();
         self.blocks.state_id(name, &pairs).unwrap()
     }
+}
+
+/// The output of the comparator at `at`: the power of the dust in front of it. Without dust,
+/// only that it gives none can be seen.
+fn output(seen: &Seen, at: Pos) -> Value {
+    let front = &seen[&toward(at, "east", 1)];
+    if front.starts_with("minecraft:redstone_wire") {
+        return power(front).into();
+    }
+    seen[&at].contains("powered=false").then_some(0).into()
 }
 
 fn power(dust: &str) -> u8 {
