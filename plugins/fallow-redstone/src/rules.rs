@@ -10,6 +10,8 @@ use orewyn::chunks::BlockRegistry;
 use orewyn::chunks::behaviour::{Click, LiveBlocks, Pos, Side, TorchToggles};
 use orewyn::prelude::*;
 
+mod touch;
+
 use crate::ground::Ground;
 use crate::redstone::{RedstoneLive, Shape};
 use crate::waiting::Waiting;
@@ -41,6 +43,8 @@ pub struct Rules {
     /// Where a player is placing a block, until its hook runs.
     // ponytail: the event names no world. Upgrade path: the hook says who placed the block.
     by_hand: BTreeSet<Pos>,
+    /// Where a player is breaking a block with shears, until it is gone.
+    sheared: BTreeSet<Pos>,
 }
 
 /// The circuit rules over the vanilla data in `data`, a `data/vanilla/<version>` folder, for who
@@ -151,7 +155,15 @@ impl Rules {
 
     /// The block of `old` is gone.
     pub fn removed(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, old: BlockState) {
-        self.run(ctx, level, |_, g| g.gone(at.into(), old.0));
+        let sheared = self.sheared.remove(&Pos::from(at));
+        self.run(ctx, level, |e, g| {
+            let old = if sheared {
+                e.live.disarmed(old.0)
+            } else {
+                old.0
+            };
+            g.gone(at.into(), old);
+        });
     }
 
     /// A player used the block.

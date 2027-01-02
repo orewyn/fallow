@@ -11,7 +11,9 @@
         { "title": "Ores and trees", "status": "built" },
         { "title": "Large biomes, amplified and single biome presets", "status": "built" },
         { "title": "Water and air near ocean structures", "status": "open" },
-        { "title": "Plants and vines in a few places", "status": "built" }
+        { "title": "Plants and vines in a few places", "status": "built" },
+        { "title": "Data packs change block, fluid and biome tags of generation", "status": "built" },
+        { "title": "Structures and biomes that data packs add", "status": "open" }
       ]
     },
     {
@@ -113,7 +115,9 @@
         { "title": "Minecarts and detector rails", "status": "open" },
         { "title": "Note blocks and bells", "status": "open" },
         { "title": "TNT", "status": "open" },
-        { "title": "Tripwire, targets and daylight detectors", "status": "open" }
+        { "title": "Tripwire, targets and daylight detectors", "status": "built" },
+        { "title": "Lightning rods, shelves, jukeboxes, big dripleaf and redstone ore", "status": "built" },
+        { "title": "Lecterns that pulse when a page turns", "status": "open" }
       ]
     },
     {
@@ -154,6 +158,7 @@
         { "title": "What costs food", "status": "built" },
         { "title": "What food feeds", "status": "built" },
         { "title": "The effects of food and drink", "status": "built" },
+        { "title": "The effects of a suspicious stew", "status": "built" },
         { "title": "Healing by food", "status": "built" },
         { "title": "Starving", "status": "built" },
         { "title": "Exhaustion kept across a rejoin", "status": "open" }
