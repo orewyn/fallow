@@ -29,6 +29,8 @@ struct Found {
     ominous: bool,
 }
 
+// ponytail: the block entity is read and parsed again each tick; keep it by its
+// bytes, as the monster spawners do, if vaults cost.
 fn find(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result<Option<Found>, Error> {
     let Some(state) = level.get(at) else {
         return Ok(None);
