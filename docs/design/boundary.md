@@ -14,7 +14,7 @@ Fallow is a set of optional plugins for [Orewyn](https://github.com/orewyn/orewy
 | Blocks | Placing, breaking, doors, chests, flowing water, falling sand, TNT | Growth, decay, fire spread, redstone, the ice, snow and filled cauldrons of the weather |
 | Players | Health, effects, death, respawn, using an item | Hunger, sleep |
 | Time | A time and a weather that are set and shown | The day cycle, weather that changes, sleeping through the night |
-| Commands | The registry, selectors, and commands that operate the instance (`stop`, `op`, `ban`) | The vanilla commands that change a game (`give`, `fill`, `execute`), functions, command blocks |
+| Commands | The registry, selectors, and `/version` | The commands that operate the instance (`stop`, `op`, `ban`) and those that change a game (`give`, `fill`, `execute`), functions, command blocks |
 | Items | Inventories, screens, combat, the recipe matcher | Vanilla recipes, smelting, brewing, enchanting, anvils |
 | Without the other | Complete | Does not run |
 

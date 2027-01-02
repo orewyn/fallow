@@ -38,7 +38,8 @@ hunger.tick(ctx)?;
 
 ### The effects of food
 
-Golden apples, raw chicken, rotten flesh, spider eyes, pufferfish, poisonous potatoes, milk and honey bottles give, take or clear effects. Orewyn does this itself unless a plugin claims the item, so claim each one that you give effects for, with the permission `host:items/behaviour`:
+Golden apples, raw chicken, rotten flesh, spider eyes, pufferfish, poisonous potatoes, milk and honey bottles give, take or clear effects. A suspicious stew gives what its
+`suspicious_stew_effects` hold: 160 ticks for one without a duration, and its saturation feeds. Orewyn does this itself unless a plugin claims the item, so claim each one that you give effects for, with the permission `host:items/behaviour`:
 
 ```toml
 [plugin.items]
@@ -46,6 +47,9 @@ Golden apples, raw chicken, rotten flesh, spider eyes, pufferfish, poisonous pot
 "minecraft:rotten_flesh" = { ticks = 32, needs-hunger = true }
 "minecraft:honey_bottle" = { ticks = 40, needs-hunger = false }
 ```
+
+For a suspicious stew, `Hunger::effects` reads the stack of the event, so `FoodEffect`
+does not have it.
 
 [`orewyn.toml`](orewyn.toml) has the whole list. A claimed food still feeds only through Orewyn's hunger or a plugin's. `food(item)` has the effect of each item, and `FoodEffect::apply` does it to a player:
 

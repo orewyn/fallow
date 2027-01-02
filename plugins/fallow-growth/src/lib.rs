@@ -17,9 +17,11 @@ mod plugin;
 
 mod around;
 mod growth;
+mod hand;
 mod rules;
 mod struck;
 mod weather;
 
 pub use growth::Growth;
+pub use hand::{Shears, pick};
 pub use struck::struck;

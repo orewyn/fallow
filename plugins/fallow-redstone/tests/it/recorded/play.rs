@@ -137,9 +137,11 @@ fn scenario(case: &Case) -> (Scenario, u64) {
         .console(ENTER, "gamerule random_tick_speed 0")
         .console(ENTER, &stand(case));
     // `kill` is no command of Orewyn. The plugin that has it replaces `setblock` too, which
-    // the other cases are laid with, so only a case that needs it loads it.
+    // the cases are laid with and which drops what hangs on a wall, so that one stays out.
     if case.list("actions").iter().any(|a| a["do"] == "leave") {
-        scenario = scenario.sibling("fallow-commands");
+        scenario = scenario
+            .sibling("fallow-commands")
+            .without("fallow:commands/setblock");
     }
     let (mut scenario, start) = lay(case, scenario);
     scenario = case
