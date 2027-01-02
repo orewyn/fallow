@@ -17,7 +17,9 @@ fn scene() -> Scenario {
 
 #[test]
 fn honeycomb_waxes_and_an_axe_takes_off_the_wax_then_a_stage() {
+    // Orewyn has no advancements of its own.
     scene()
+        .sibling("fallow-advancements")
         .console(
             1,
             "setblock 2 64 0 minecraft:exposed_cut_copper_stairs[facing=east]",
