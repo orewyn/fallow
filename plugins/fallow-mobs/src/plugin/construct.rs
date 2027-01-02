@@ -1,8 +1,4 @@
 //! Builds a golem when the head of its pattern is set, by a player or a dispenser.
-//!
-//! `ponytail:` only the iron golem's advancement of vanilla is given, not one of a data pack
-//! with `summoned_entity`, as `ctx.summon` tells Orewyn nothing of it. Upgrade path: a summon
-//! that counts for the advancements.
 
 use fallow_nearby::hear;
 use orewyn::blocks::Level;
@@ -136,19 +132,30 @@ fn summon(
     let data = data.map(|(key, value)| Compound::from([(key.into(), value)]));
     let world = level.world();
     ctx.summon(world, kind, feet, 0.0, data.as_ref())?;
-    match golem.golem {
-        Golem::Iron => advance(ctx, world, feet),
-        Golem::Copper => {
-            let sound = Sound::new("entity.copper_golem.spawn").category(SoundCategory::Neutral);
-            hear(ctx, world, feet, &sound)
-        }
-        Golem::Snow => Ok(()),
+    advance(ctx, world, feet, golem.golem, kind)?;
+    if golem.golem == Golem::Copper {
+        let sound = Sound::new("entity.copper_golem.spawn").category(SoundCategory::Neutral);
+        hear(ctx, world, feet, &sound)?;
     }
+    Ok(())
 }
 
-/// Gives vanilla's advancement to the players within 5 blocks of the new iron golem.
-fn advance(ctx: &mut Ctx, world: WorldHandle, feet: Vec3) -> Result<(), Error> {
-    let (side, height) = (0.7 + 5.0, 2.7);
+/// Raises `summoned_entity` for the players within 5 blocks of the new golem's box.
+fn advance(
+    ctx: &mut Ctx,
+    world: WorldHandle,
+    feet: Vec3,
+    golem: Golem,
+    kind: &str,
+) -> Result<(), Error> {
+    // The width and height of the golem.
+    let (width, height) = match golem {
+        Golem::Snow => (0.7, 1.9),
+        Golem::Iron => (1.4, 2.7),
+        Golem::Copper => (0.49, 0.98),
+    };
+    // Half of the golem, 5 blocks and half of a player.
+    let side = width / 2.0 + 5.0 + 0.3;
     let near = ctx.players()?.into_iter().filter(|p| {
         let [dx, dy, dz] = [
             p.position.x - feet.x,
@@ -156,15 +163,13 @@ fn advance(ctx: &mut Ctx, world: WorldHandle, feet: Vec3) -> Result<(), Error> {
             p.position.z - feet.z,
         ];
         p.world == world
-            && dx.abs() < side + 0.3
-            && dz.abs() < side + 0.3
+            && dx.abs() < side
+            && dz.abs() < side
             && dy < height + 5.0
             && dy > -5.0 - 1.8
     });
     for player in near {
-        // Advancements are off with their part, which is no fault of the golem.
-        let id = "minecraft:adventure/summon_iron_golem";
-        let _ = ctx.grant_criterion(player.handle, id, "summoned_golem");
+        ctx.raise_summoned_entity(player.handle, kind)?;
     }
     Ok(())
 }
