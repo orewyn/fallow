@@ -49,6 +49,7 @@ orewyn::export!(
     plugin::Rabbit,
     plugin::Salmon,
     plugin::Sheep,
+    plugin::Silverfish,
     plugin::Slime,
     plugin::Sniffer,
     plugin::SnowGolem,
@@ -102,7 +103,7 @@ pub use golems::{IRON_GOLEM, SNOW_GOLEM};
 pub use handwork::Handwork;
 pub use kin::Kin;
 pub use kinds::{KINDS, Kind, is_off, mob_types};
-pub use monsters::{CREEPER, HUSK, ZOMBIE};
+pub use monsters::{CREEPER, HUSK, SILVERFISH, ZOMBIE};
 #[cfg(any(not(feature = "library"), feature = "spawners"))]
 pub use phantoms::{PHANTOM_EVERY, Phantoms, RESTLESS};
 pub use porters::{Order, Porters};

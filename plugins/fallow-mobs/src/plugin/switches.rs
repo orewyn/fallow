@@ -35,6 +35,7 @@ switches!(
     Rabbit = "fallow:mobs/rabbit",
     Salmon = "fallow:mobs/salmon",
     Sheep = "fallow:mobs/sheep",
+    Silverfish = "fallow:mobs/silverfish",
     Slime = "fallow:mobs/slime",
     SnowGolem = "fallow:mobs/snow_golem",
     Squid = "fallow:mobs/squid",

@@ -17,6 +17,7 @@ mod phantoms;
 mod projectiles;
 mod rules;
 mod shearing;
+mod silverfish;
 mod spawners;
 mod strays;
 mod trading;

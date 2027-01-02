@@ -73,6 +73,10 @@ mod sights;
 #[path = "plugin/villager.rs"]
 mod villager;
 pub(crate) use villager::Villager;
+/// What silverfish do with infested blocks.
+#[path = "plugin/silverfish.rs"]
+mod silverfish;
+use silverfish::Infested;
 #[path = "plugin/spawners.rs"]
 mod spawners;
 pub(crate) use spawners::MonsterSpawners;
@@ -113,6 +117,7 @@ pub(crate) struct Mobs {
     axolotls: Axolotls,
     village: Village,
     golems: Golems,
+    silverfish: Infested,
 }
 
 /// The switch of the villager's mind and trade.

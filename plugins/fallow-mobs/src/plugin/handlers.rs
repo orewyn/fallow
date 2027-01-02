@@ -22,7 +22,16 @@ impl Mobs {
             self.golems.offended(by, event.entity.position);
         }
         self.sides.hit_a_mob(ctx, event);
+        self.silverfish.hurt(hit.world, event);
         axolotls::hurt(ctx, &mut self.axolotls, event);
+    }
+
+    #[orewyn::on("orewyn:player/break-block")]
+    fn breaking(&mut self, ctx: &mut Ctx, event: &PlayerBreakBlock) -> Decisions<PlayerBreakBlock> {
+        if let Err(e) = self.silverfish.breaking(ctx, event) {
+            ctx.warn(format!("could not look for a silverfish: {e}"));
+        }
+        Decisions::new()
     }
 
     #[orewyn::react("orewyn:world/entity-death")]
@@ -81,6 +90,7 @@ impl Mobs {
         ctx.every("foxes", 1)?;
         ctx.every("pufferfish", 1)?;
         ctx.every("shearing", 1)?;
+        ctx.every("silverfish", 1)?;
         ctx.every("strays", EVERY)?;
         ctx.every("traps", TRAP_EVERY)?;
         self.phantoms.start(ctx)?;
@@ -96,6 +106,7 @@ impl Mobs {
             "hives" => self.hives.tick(ctx),
             "foxes" => self.foxes.tick(ctx),
             "shearing" => self.gear.tick(ctx),
+            "silverfish" => self.silverfish.tick(ctx),
             _ => self.puffs.play(ctx),
         };
         if let Err(e) = done {
