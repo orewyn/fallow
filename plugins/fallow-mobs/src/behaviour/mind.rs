@@ -19,6 +19,7 @@ use super::hunt::Hunt;
 use super::lay::Lay;
 use super::leash;
 use super::swell::Charge;
+use super::volley::Barrage;
 use super::way::Path;
 use super::wild::Wild;
 use super::{Body, SEEN};
@@ -55,6 +56,8 @@ pub struct Mind {
     hunt: Option<Hunt>,
     /// The fuse of one that explodes.
     pub(super) charge: Option<Charge>,
+    /// The volleys of one that shoots them.
+    pub(super) barrage: Option<Barrage>,
     breach: Breach,
     /// How far its paths reach: the `follow_range` attribute.
     pub(super) follow_range: f32,
@@ -177,6 +180,7 @@ impl MobMind for Mind {
         let door = self.breach.tick(&senses, world, yaw, walks);
         let target = self.target(&senses);
         let mut looks = self.rear();
+        let volley = self.volley(&senses, &mut looks);
         let dyed = self.collar.as_mut().and_then(|c| c.dye(&senses));
         if let Some(color) = dyed {
             looks = looks.name("collar_color", color);
@@ -184,7 +188,8 @@ impl MobMind for Mind {
         let looks = self.doze(looks);
         MobAction {
             target,
-            attack: self.attack(bites),
+            attack: volley.0.or_else(|| self.attack(bites)),
+            jet: volley.1,
             head,
             drive,
             mate,

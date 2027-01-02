@@ -17,6 +17,7 @@ switches!(
     Armadillo = "fallow:mobs/armadillo",
     Bat = "fallow:mobs/bat",
     Bee = "fallow:mobs/bee",
+    Blaze = "fallow:mobs/blaze",
     Cat = "fallow:mobs/cat",
     Chicken = "fallow:mobs/chicken",
     Cod = "fallow:mobs/cod",

@@ -14,6 +14,7 @@ use super::super::hop::Hop;
 use super::super::hunt::Hunt;
 use super::super::lay::Lay;
 use super::super::swell::Charge;
+use super::super::volley::Barrage;
 use super::super::way::FOLLOW_RANGE;
 use super::super::{Animal, Body};
 use super::Mind;
@@ -52,6 +53,7 @@ impl Mind {
             grudge: (animal.fights.filter(|_| hostile.is_none())).map(|_| Grudge::default()),
             hunt: hostile.map(|_| Hunt::default()),
             charge: hostile.and_then(|h| h.swells).map(|_| Charge::default()),
+            barrage: hostile.and_then(|h| h.volley).map(Barrage::new),
             breach: Breach::default(),
             follow_range,
             baby_speed: hostile.map_or(1.0, |h| h.baby_speed),

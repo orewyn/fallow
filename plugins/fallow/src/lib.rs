@@ -126,6 +126,7 @@ orewyn::export!(
     mobs::Axolotl,
     mobs::Bat,
     mobs::Bee,
+    mobs::Blaze,
     mobs::Cat,
     mobs::Chicken,
     mobs::Cod,
