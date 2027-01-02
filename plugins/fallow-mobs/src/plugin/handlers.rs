@@ -6,18 +6,12 @@ use orewyn::nbt_data::Tag;
 use orewyn::prelude::*;
 
 use super::bell;
+use super::construct;
 use super::dispense::dispensed;
-use super::{EVERY, Foods, MOST_WOKEN, Mobs, axolotls, harvest};
+use super::{EVERY, Foods, Mobs, TRAP_EVERY, axolotls, harvest};
 
 #[orewyn::handlers(id = "fallow:mobs")]
 impl Mobs {
-    #[orewyn::react("orewyn:player/wake")]
-    fn got_up(&mut self, _: &mut Ctx, woke: &Reaction<PlayerWake>) {
-        if woke.event.reason == WakeReason::Day && self.woken.len() < MOST_WOKEN {
-            self.woken.push(woke.event.bed);
-        }
-    }
-
     #[orewyn::react("orewyn:world/entity-damage")]
     fn damaged(&mut self, ctx: &mut Ctx, hit: &Reaction<EntityDamage>) {
         let event = hit.event;
@@ -54,6 +48,23 @@ impl Mobs {
         }
     }
 
+    /// A strike of a storm is the plugin's, so that the trap of the instance does not run.
+    #[orewyn::on("orewyn:world/lightning-strike")]
+    fn storm(&mut self, ctx: &mut Ctx, bolt: &LightningStrike) -> Decisions<LightningStrike> {
+        if bolt.cause != LightningCause::Weather {
+            return Decisions::new();
+        }
+        let world = ctx.event_world().to_string();
+        match self.traps.strike(ctx, &world, bolt.position) {
+            Ok(true) => Decisions::new().cancel(),
+            Ok(false) => Decisions::new(),
+            Err(e) => {
+                ctx.warn(format!("could not run a strike of the storm: {e}"));
+                Decisions::new()
+            }
+        }
+    }
+
     #[orewyn::react("orewyn:player/attack")]
     fn swung(&mut self, ctx: &mut Ctx, swing: &Reaction<PlayerAttack>) {
         self.sides.attacked(ctx, swing.event);
@@ -82,6 +93,7 @@ impl Mobs {
         ctx.every("pufferfish", 1)?;
         ctx.every("shearing", 1)?;
         ctx.every("strays", EVERY)?;
+        ctx.every("traps", TRAP_EVERY)?;
         Ok(())
     }
 
@@ -89,6 +101,7 @@ impl Mobs {
     fn tick(&mut self, ctx: &mut Ctx, name: &str) {
         let done = match name {
             "strays" => self.strays.try_one(ctx),
+            "traps" => self.traps.tick(ctx),
             "hives" => self.hives.tick(ctx),
             "foxes" => self.foxes.tick(ctx),
             "shearing" => self.gear.tick(ctx),
@@ -141,6 +154,23 @@ impl Mobs {
     #[orewyn::placed]
     fn placed(&mut self, _ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, _old: BlockState) {
         self.hives.found(level.world(), at);
+    }
+
+    /// The head of a golem's pattern, set by a player or a dispenser.
+    #[orewyn::built]
+    #[allow(clippy::unused_self, reason = "a handler is a method of the plugin")]
+    fn built_golem(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        head: BlockState,
+        _: Option<PlayerHandle>,
+    ) -> bool {
+        construct::built(ctx, level, at, head).unwrap_or_else(|e| {
+            ctx.warn(format!("could not build a golem: {e}"));
+            false
+        })
     }
 
     /// Finds a hive again after a reload.

@@ -2,5 +2,6 @@
 
 mod composter;
 mod instance;
+mod mud;
 mod recorded;
 mod tools;

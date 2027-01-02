@@ -1,0 +1,21 @@
+{
+  "blocks": [
+    {"at": [0, -1, 0], "state": "minecraft:farmland"},
+    {"at": [1, -1, 0], "state": "minecraft:farmland"},
+    {"at": [2, -1, 0], "state": "minecraft:soul_sand"},
+    {"at": [-1, 2, 0], "state": "minecraft:stone"},
+    {"at": [-2, -1, 0], "state": "minecraft:netherrack"}
+  ],
+  "steps": [
+    {"do": "set", "at": [0, 0, 0], "state": "minecraft:wheat", "then": 5},
+    {"do": "set", "at": [1, 0, 0], "state": "minecraft:melon_stem", "then": 5},
+    {"do": "set", "at": [2, 0, 0], "state": "minecraft:nether_wart", "then": 5},
+    {"do": "set", "at": [-1, 1, 0], "state": "minecraft:weeping_vines[age=25]", "then": 5},
+    {"do": "set", "at": [-2, 0, 0], "state": "minecraft:twisting_vines[age=25]", "then": 5},
+    {"do": "break", "at": [0, -1, 0], "then": 5},
+    {"do": "set", "at": [1, 0, 0], "state": "minecraft:stone", "then": 5},
+    {"do": "set", "at": [1, -1, 0], "state": "minecraft:farmland", "then": 5},
+    {"do": "break", "at": [-1, 2, 0], "then": 5},
+    {"do": "break", "at": [-2, -1, 0], "then": 5}
+  ]
+}

@@ -3,6 +3,7 @@
 mod axolotls;
 mod bat;
 mod cats;
+mod construct;
 mod fish;
 mod foxes;
 mod golems;
@@ -18,5 +19,6 @@ mod shearing;
 mod spawners;
 mod strays;
 mod trading;
+mod traps;
 mod villagers;
 mod wolves;

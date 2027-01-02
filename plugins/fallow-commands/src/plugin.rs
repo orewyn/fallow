@@ -22,6 +22,8 @@ mod enchant;
 mod experience;
 #[path = "plugin/forceload.rs"]
 mod forceload;
+#[path = "plugin/game_test.rs"]
+mod game_test;
 #[path = "plugin/harm.rs"]
 mod harm;
 #[path = "plugin/holders.rs"]
@@ -46,6 +48,8 @@ mod ride;
 mod rotate;
 #[path = "plugin/scoreboard.rs"]
 mod scoreboard;
+#[path = "plugin/screens.rs"]
+mod screens;
 #[path = "plugin/spawn.rs"]
 mod spawn;
 #[path = "plugin/spectate.rs"]
@@ -195,6 +199,7 @@ pub(crate) use data::DataCommand;
 pub(crate) use enchant::EnchantCommand;
 pub(crate) use experience::ExperienceCommand;
 pub(crate) use forceload::ForceLoadCommand;
+pub(crate) use game_test::TestCommand;
 pub(crate) use harm::{DamageCommand, KillCommand};
 pub(crate) use item::ItemCommand;
 pub(crate) use locate::LocateCommand;
@@ -208,6 +213,7 @@ pub(crate) use random::RandomCommand;
 pub(crate) use ride::RideCommand;
 pub(crate) use rotate::RotateCommand;
 pub(crate) use scoreboard::ScoreboardCommand;
+pub(crate) use screens::{DialogCommand, RecipeCommand, TitleCommand};
 pub(crate) use spawn::{SetWorldSpawnCommand, SpawnPointCommand};
 pub(crate) use spectate::SpectateCommand;
 pub(crate) use spread::SpreadPlayersCommand;

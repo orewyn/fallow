@@ -3,10 +3,12 @@
 use alloc::sync::Arc;
 
 use orewyn::blocks::Level;
+use orewyn::chunks::behaviour::Effect;
 use orewyn::chunks::ticks::TickRandom;
 use orewyn::prelude::*;
 
-use crate::rules::{self, Cx, Dice, Nest, Trees, Young, hatching_hour};
+use crate::around::{biome_names, may_trample, mob_griefing, sound, spill, summon, trail};
+use crate::rules::{self, Cx, Dice, Lander, Nest, Trees, hatching_hour};
 use fallow_blocks::{View, apply};
 use fallow_world_gen::running::Data;
 use fallow_world_gen::running::World;
@@ -19,7 +21,7 @@ pub struct Growth {
 
 /// What a hook was asked for.
 #[derive(Clone, Copy)]
-enum Hook {
+enum Hook<'a> {
     Random,
     Scheduled,
     Shape,
@@ -29,6 +31,8 @@ enum Hook {
     Placed,
     /// One chance in this many to break.
     Trampled(u32),
+    /// What a player or a mob that fell on the block does to it.
+    Landed(&'a Lander<'a>),
 }
 
 impl Growth {
@@ -73,12 +77,18 @@ impl Growth {
         level: &mut Level<'_>,
         at: BlockPos,
         who: &HitTarget,
+        fallen: f64,
     ) {
-        // Zombies go for eggs on purpose, and their landing breaks none.
-        let zombie = matches!(who, HitTarget::Entity(mob) if ZOMBIES.contains(&mob.kind.as_str()));
-        if !zombie && may_trample(ctx, level, who) {
-            self.run(ctx, level, at, Hook::Trampled(3));
-        }
+        let mob = match who {
+            HitTarget::Player(_) => None,
+            HitTarget::Entity(mob) => Some(mob.kind.as_str()),
+        };
+        let lander = Lander {
+            mob,
+            griefing: mob.is_some() && mob_griefing(ctx, level),
+            fallen,
+        };
+        self.run(ctx, level, at, Hook::Landed(&lander));
     }
 
     /// One dose of bone meal; whether the block takes it.
@@ -91,7 +101,7 @@ impl Growth {
         self.run(ctx, level, at, Hook::Tree)
     }
 
-    fn run(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, hook: Hook) -> bool {
+    fn run(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, hook: Hook<'_>) -> bool {
         if self.data.is_none() {
             match Data::load(|registry, tag| ctx.registry_tag(registry, tag).ok()) {
                 Ok(mut data) => {
@@ -135,6 +145,9 @@ impl Growth {
             Hook::Scheduled => rules::rules(&cx.w, cx.state).map(|r| r.scheduled(cx, &mut dice)),
             Hook::Shape => rules::rules(&cx.w, cx.state).map(|r| r.shaped(cx)),
             Hook::Placed => rules::rules(&cx.w, cx.state).map(|r| r.placed(cx, &mut dice)),
+            Hook::Landed(lander) => {
+                rules::rules(&cx.w, cx.state).map(|r| r.landed(cx, &mut dice, lander))
+            }
             Hook::Trampled(chance) => {
                 rules::rules(&cx.w, cx.state).map(|r| r.trampled(cx, &mut dice, chance))
             }
@@ -147,68 +160,23 @@ impl Growth {
         for (pos, item) in core::mem::take(&mut reaction.spills) {
             spill(ctx, level, BlockPos::new(pos[0], pos[1], pos[2]), &item);
         }
+        for (pos, effect) in &reaction.effects {
+            if let Effect::Trail {
+                target,
+                color,
+                ticks,
+            } = *effect
+            {
+                trail(ctx, level.world(), *pos, target, (color, ticks));
+            }
+        }
         apply(ctx, level, reaction);
+        for (pos, name) in nest.heard.take() {
+            sound(ctx, level.world(), pos, name);
+        }
         for young in nest.young.take() {
             summon(ctx, level.world(), &young);
         }
         done
-    }
-}
-
-/// Drops one `item` from the block at `at`, as vanilla's `popResource`.
-fn spill(ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, item: &str) {
-    let world = level.world();
-    let mut random = level.random(at);
-    // A value from `-reach` to `reach`.
-    let mut around = |reach: f64| {
-        let step = u32::try_from(random.next_u64() % 1_000).unwrap_or(0);
-        (f64::from(step) / 500.0 - 1.0) * reach
-    };
-    let middle = |of: i32, by: f64| f64::from(of) + 0.5 + by;
-    let position = [
-        middle(at.x, around(0.25)),
-        // Half the height of an item lower.
-        middle(at.y, around(0.25) - 0.125),
-        middle(at.z, around(0.25)),
-    ];
-    let velocity = [around(0.1), 0.2, around(0.1)];
-    if let Err(e) = ctx.spawn_item(world, position, velocity, &Item::new(item), 10) {
-        ctx.warn(format!("could not drop the item: {e}"));
-    }
-}
-
-/// The name of each biome by the host's IDs.
-fn biome_names(ctx: &mut Ctx) -> Vec<String> {
-    (0..)
-        .map_while(|id| ctx.biome_name(BiomeId(id)).ok())
-        .collect()
-}
-
-/// The mobs that are zombies to vanilla's eggs.
-const ZOMBIES: [&str; 5] = [
-    "drowned",
-    "husk",
-    "zombie",
-    "zombie_villager",
-    "zombified_piglin",
-];
-
-/// Whether what is on an egg breaks it: players do, turtles and bats never, and other mobs
-/// only with the game rule `mob_griefing`.
-fn may_trample(ctx: &mut Ctx, level: &Level<'_>, who: &HitTarget) -> bool {
-    match who {
-        HitTarget::Player(_) => true,
-        HitTarget::Entity(mob) => {
-            !matches!(mob.kind.as_str(), "bat" | "turtle")
-                && ctx
-                    .game_rule(level.world(), "mob_griefing")
-                    .is_ok_and(|rule| rule == "true")
-        }
-    }
-}
-
-fn summon(ctx: &mut Ctx, world: WorldHandle, young: &Young) {
-    if let Err(e) = ctx.summon(world, young.kind, young.at, young.yaw, Some(&young.data)) {
-        ctx.warn(format!("a {} did not hatch: {e}", young.kind));
     }
 }

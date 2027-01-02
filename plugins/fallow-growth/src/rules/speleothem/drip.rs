@@ -3,8 +3,10 @@
 use orewyn::chunks::behaviour::{Effect, Pos, Side};
 use orewyn::chunks::ticks::{Reaction, TickPriority};
 
-use super::{Cx, Dice, direction, drips_through, is_tip, starts};
-use fallow_world_gen::features::flag;
+use super::{Cx, Dice, Growth, direction, drips_through, is_tip, starts};
+use crate::rules::set;
+use fallow_world_gen::features::{State, flag};
+use fallow_world_gen::running::World;
 
 /// The chances in a million that a random tick moves water or lava.
 const WATER_CHANCE: u32 = 175_781;
@@ -13,6 +15,9 @@ const LAVA_CHANCE: u32 = 58_594;
 const SEARCH: u32 = 11;
 /// The level event of a drop that does something.
 const DRIPPED: i32 = 1504;
+/// The level events of a cauldron that a drop of water or lava reached.
+const FILLED_WATER: i32 = 1047;
+const FILLED_LAVA: i32 = 1046;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Fill {
@@ -81,6 +86,75 @@ fn cauldron(cx: Cx<'_>, tip: Pos, fill: Fill) -> Option<Pos> {
         }
     }
     None
+}
+
+/// What is dripping onto the cauldron here, from a stalactite above it.
+fn dripping(cx: Cx<'_>) -> Option<Fill> {
+    let mut at = cx.pos;
+    for _ in 0..SEARCH {
+        at = Side::Up.from(at);
+        let state = cx.at(at);
+        if direction(cx, state) == Some(Side::Down)
+            && cx.w.prop(state, "thickness") == "tip"
+            && cx.w.prop(state, "waterlogged") == "false"
+        {
+            let stalactite = Cx {
+                pos: at,
+                state,
+                ..cx
+            };
+            return source(stalactite).and_then(|from| feeds(cx, from));
+        }
+        if !drips_through(cx, state) {
+            return None;
+        }
+    }
+    None
+}
+
+/// A cauldron, which a drop reaches by the scheduled tick that the stalactite asked for.
+pub(crate) struct Cauldron;
+
+impl Growth for Cauldron {
+    fn ticks(&self, _: &World<'_>, _: State) -> bool {
+        false
+    }
+
+    fn wants_tick(&self, _: Cx<'_>) -> Option<u32> {
+        None
+    }
+
+    fn scheduled(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {
+        let (block, level) = match (cx.w.name(cx.state), dripping(cx)) {
+            ("minecraft:cauldron", Some(Fill::Water | Fill::Mud)) => {
+                ("minecraft:water_cauldron", Some(1))
+            }
+            ("minecraft:cauldron", Some(Fill::Lava)) => ("minecraft:lava_cauldron", None),
+            ("minecraft:water_cauldron", Some(Fill::Water | Fill::Mud)) => {
+                let level = cx.number(cx.state, "level");
+                if level >= 3 {
+                    return Reaction::default();
+                }
+                ("minecraft:water_cauldron", Some(level + 1))
+            }
+            _ => return Reaction::default(),
+        };
+        let mut next = cx.default_of(block);
+        if let Some(level) = level {
+            next = cx.set_number(next, "level", level);
+        }
+        let event = Effect::Level {
+            event: if block == "minecraft:lava_cauldron" {
+                FILLED_LAVA
+            } else {
+                FILLED_WATER
+            },
+            data: 0,
+        };
+        let mut out = set(vec![(cx.pos, next)]);
+        out.effects.push((cx.pos, event));
+        out
+    }
 }
 
 /// May move fluid down, on a random tick of the start of a stalactite.

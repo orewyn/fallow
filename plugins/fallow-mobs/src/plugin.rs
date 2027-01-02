@@ -12,8 +12,8 @@ use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
     AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Porters, Schools, Sights, Strays,
-    Village, bites_with_effects, is_off, mob_types, morning_gifts, scent, settle_mounts,
-    spawn_lists, take_sides,
+    TRAP_EVERY, Traps, Village, bites_with_effects, is_off, mob_types, morning_gifts, scent,
+    settle_mounts, spawn_lists, take_sides,
 };
 use fallow_mobs::{Gear, Handwork};
 use orewyn::chunks::db::{decode, encode};
@@ -50,6 +50,9 @@ pub(crate) use switches::*;
 #[path = "plugin/golems.rs"]
 mod golems;
 use golems::Golems;
+/// Building a golem of blocks.
+#[path = "plugin/construct.rs"]
+mod construct;
 /// What a dispenser does with a hive.
 #[path = "plugin/dispense.rs"]
 mod dispense;
@@ -59,6 +62,9 @@ mod handlers;
 /// The minds of the mobs, as the contract asks for them.
 #[path = "plugin/minds.rs"]
 mod minds;
+#[path = "plugin/mornings.rs"]
+mod mornings;
+use mornings::Mornings;
 #[path = "plugin/sights.rs"]
 mod sights;
 #[path = "plugin/villager.rs"]
@@ -84,6 +90,7 @@ pub(crate) struct Mobs {
     foods: Foods,
     /// The beds that players got up from in the morning, until a batch has them.
     woken: Vec<BlockPos>,
+    mornings: Mornings,
     /// The hits of and on players since the last batch.
     sides: Sides,
     /// Counts the mornings' gifts apart.
@@ -100,6 +107,7 @@ pub(crate) struct Mobs {
     schools: Schools,
     puffs: pufferfish::Puffs,
     strays: Strays,
+    traps: Traps,
     sights: Sights,
     axolotls: Axolotls,
     village: Village,

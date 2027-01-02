@@ -13,8 +13,10 @@ hard-deadline-ms = 1000
 request = [
     "host:blocks/behaviour",
     "host:blocks/read",
+    "host:display/write",
     "host:entities/write",
     "host:log/write",
+    "host:players/read",
     "host:registry/read",
     "host:vanilla-data/read",
     "host:worlds/read",

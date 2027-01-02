@@ -73,7 +73,8 @@ fn a_water_bucket_takes_a_cod() {
 
 #[test]
 fn a_scooped_cod_counts_for_tactical_fishing() {
-    let scooped = holding("water_bucket", "cod", "");
+    // Orewyn has no advancements of its own.
+    let scooped = holding("water_bucket", "cod", "").sibling("fallow-advancements");
     told(scooped, "advancements.husbandry.tactical_fishing.title");
 }
 
