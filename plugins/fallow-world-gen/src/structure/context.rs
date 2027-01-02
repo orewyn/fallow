@@ -11,6 +11,7 @@ use super::heights::Heights;
 use super::library::Library;
 use crate::biome::BiomeFilter;
 use crate::data::DataError;
+use crate::features::Tags;
 use crate::random::{LegacyRandom, RandomSource};
 use crate::terrain::TerrainGenerator;
 
@@ -28,6 +29,8 @@ pub(crate) struct Context<'a> {
     pub(crate) terrain: &'a TerrainGenerator,
     pub(crate) heights: &'a Heights,
     pub(crate) library: &'a Library,
+    /// The biome tags that a structure type reads by name.
+    pub(crate) biome_tags: &'a Tags,
     pub(crate) biomes: &'a BTreeSet<String>,
     /// `biomes` as a filter of the terrain's biome source.
     pub(crate) filter: &'a BiomeFilter,

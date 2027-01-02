@@ -10,6 +10,7 @@ use orewyn::chunks::BlockPos;
 use orewyn::chunks::provider::{Found, WorldCtx};
 
 use super::VanillaGenerator;
+use crate::features::library_of;
 use crate::spawn::spiral;
 use crate::structure::{biome_tag, registry_tag};
 use crate::terrain::TerrainGenerator;
@@ -61,11 +62,14 @@ impl VanillaGenerator {
         name: &str,
         from: [i32; 3],
     ) -> Result<Option<Found>, String> {
-        let root = self.dir.join("data/minecraft");
         let wanted: BTreeSet<String> = if name.starts_with('#') {
-            biome_tag(&root, name).map_err(|_| format!("there is no biome tag `{name}`"))?
-        } else if root
-            .join("worldgen/biome")
+            let library = library_of(&self.dir).map_err(|e| e.to_string())?;
+            biome_tag(&library.shared.biomes, name)
+                .map_err(|_| format!("there is no biome tag `{name}`"))?
+                .clone()
+        } else if self
+            .dir
+            .join("data/minecraft/worldgen/biome")
             .join(format!("{}.json", name.trim_start_matches("minecraft:")))
             .is_file()
         {

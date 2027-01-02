@@ -31,7 +31,7 @@ A blaze in the air comes no nearer: it walks to a player that it does not see on
 
 In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredth of the local difficulty, and with none on a lightning rod or while the game rule `spawn_mobs` is off. A player who comes within 10 blocks springs it: a harmless bolt, and four skeletons on four horses. A trap that nobody meets is gone after 18,000 ticks. This happens in the worlds that name `fallow:mobs`.
 
-To do it, the plugin takes each strike of a storm and strikes the same block itself. Other plugins hear that strike with the cause of a command, so one that cancels only the strikes of storms no longer stops it ([ADR-0690](../../docs/adr/ADR-0690-the-mobs-plugin-takes-the-strikes-of-storms.md)).
+The bolt of such a strike is harmless. The plugin leaves every strike as it is, so other plugins hear it with the cause of the weather, and one that cancels it stops the trap too ([ADR-0866](../../docs/adr/ADR-0866-the-traps-make-their-bolts-harmless.md)).
 
 The skeletons' gear is never enchanted, and the horses are not tamed.
 

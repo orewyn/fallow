@@ -37,10 +37,13 @@ mod pufferfish;
 /// The foes of the owners of pets.
 #[path = "plugin/sides.rs"]
 mod sides;
+/// What the strikes of storms leave.
+#[path = "plugin/storm.rs"]
+mod storm;
+use sides::Sides;
 /// The mobs that water hurts.
 #[path = "plugin/water.rs"]
 mod water;
-use sides::Sides;
 
 /// Hearing the bell that a player rings.
 #[path = "plugin/bell.rs"]
