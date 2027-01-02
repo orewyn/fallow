@@ -2,6 +2,7 @@
 
 use crate::features::predicate::Dir;
 use crate::features::region::Region;
+use crate::features::registry::Property;
 use crate::features::registry::State;
 
 /// `state` with the thickness that its neighbours give it, as vanilla's
@@ -9,26 +10,29 @@ use crate::features::registry::State;
 pub(crate) fn thickness(region: &Region, pos: [i32; 3], state: State) -> State {
     let registry = &region.shared.registry;
     let Some(tip) = registry
-        .get(state, "vertical_direction")
+        .get(state, Property::VerticalDirection)
         .and_then(Dir::parse)
     else {
         return state;
     };
     let at = |pos: [i32; 3]| region.get(pos[0], pos[1], pos[2]);
     let points = |state: State, dir: Dir| {
-        registry.has_property(state, "thickness")
-            && registry.get(state, "vertical_direction") == Some(dir.name())
+        registry.has_property(state, Property::Thickness)
+            && registry.get(state, Property::VerticalDirection) == Some(dir.name())
     };
     let front = at(tip.from(pos));
     let thickness = if points(front, tip.opposite())
         && registry.block_index(front) == registry.block_index(state)
     {
-        let merge = registry.get(state, "thickness") == Some("tip_merge")
-            || registry.get(front, "thickness") == Some("tip_merge");
+        let merge = registry.get(state, Property::Thickness) == Some("tip_merge")
+            || registry.get(front, Property::Thickness) == Some("tip_merge");
         if merge { "tip_merge" } else { "tip" }
     } else if !points(front, tip) {
         "tip"
-    } else if !matches!(registry.get(front, "thickness"), Some("tip" | "tip_merge")) {
+    } else if !matches!(
+        registry.get(front, Property::Thickness),
+        Some("tip" | "tip_merge")
+    ) {
         if points(at(tip.opposite().from(pos)), tip) {
             "middle"
         } else {
@@ -37,7 +41,7 @@ pub(crate) fn thickness(region: &Region, pos: [i32; 3], state: State) -> State {
     } else {
         "frustum"
     };
-    registry.with(state, "thickness", thickness)
+    registry.with(state, Property::Thickness, thickness)
 }
 
 /// What a pointed block becomes when its neighbour `towards` changes; `None` for other
@@ -46,15 +50,15 @@ pub(crate) fn thickness(region: &Region, pos: [i32; 3], state: State) -> State {
 /// leaves that one to fall or break in a later tick.
 pub(super) fn update(region: &Region, state: State, pos: [i32; 3], towards: Dir) -> Option<State> {
     let registry = &region.shared.registry;
-    if !registry.has_property(state, "thickness") {
+    if !registry.has_property(state, Property::Thickness) {
         return None;
     }
-    let tip = Dir::parse(registry.get(state, "vertical_direction")?)?;
+    let tip = Dir::parse(registry.get(state, Property::VerticalDirection)?)?;
     let at = towards.from(pos);
     let behind = region.get(at[0], at[1], at[2]);
     let held = || {
         let same = registry.block_index(behind) == registry.block_index(state)
-            && registry.get(behind, "vertical_direction") == Some(tip.name());
+            && registry.get(behind, Property::VerticalDirection) == Some(tip.name());
         same || region.is_sturdy(at, tip)
     };
     let reshapes = towards == tip || (towards == tip.opposite() && held());
@@ -69,6 +73,7 @@ pub(super) fn update(region: &Region, state: State, pos: [i32; 3], towards: Dir)
 mod tests {
     use crate::features::promote::promote;
     use crate::features::region::tests::{air_region, shared};
+    use crate::features::registry::Property;
 
     /// Decoration can plan two tips that meet and grow only one. Where vanilla marked the
     /// position, its pass after generation makes that one a plain tip again.
@@ -85,7 +90,10 @@ mod tests {
             region.mark(5, 1, 5);
             promote(&mut region, (0, 0));
             let got = region.get(5, 1, 5);
-            assert_eq!(region.shared.registry.get(got, "thickness"), Some("tip"));
+            assert_eq!(
+                region.shared.registry.get(got, Property::Thickness),
+                Some("tip")
+            );
         }
     }
 }

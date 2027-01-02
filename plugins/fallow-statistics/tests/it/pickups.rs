@@ -1,4 +1,4 @@
-//! Picking a stack up, sleeping a night and resting, counted.
+//! Picking a stack up, sleeping a night, resting and leaving, counted.
 
 use orewyn::test::prelude::*;
 
@@ -46,4 +46,24 @@ fn a_pickup_and_a_night_are_counted() {
 fn lying_down_resets_the_time_since_rest() {
     // Asked while alice still lies: vanilla counts no time since rest in bed.
     counts(pick_up_and_sleep, 60, &[("custom", "time_since_rest", 0)]);
+}
+
+fn walk_and_leave_at_once() -> Scenario {
+    Scenario::new()
+        .arena()
+        .keep_players()
+        .player("alice")
+        // The move is kept for the tick, and the player is gone by then.
+        .at(13, "alice", Action::MoveTo(0.5, 64.0, 3.5))
+        .at(13, "alice", Action::Leave)
+        .at(16, "alice", Action::Join)
+}
+
+#[test]
+fn a_move_in_the_tick_of_a_leave_is_counted() {
+    counts(
+        walk_and_leave_at_once,
+        30,
+        &[("custom", "walk_one_cm", 300)],
+    );
 }

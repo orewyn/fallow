@@ -54,6 +54,26 @@ impl Parkour {
         }
     }
 
+    /// The moves of all runners, counted with one call of each kind.
+    #[orewyn::tick]
+    fn count(&mut self, ctx: &mut Ctx) {
+        // Only a player who left in this tick can fail it.
+        let _ = self.counter.write_moves(ctx);
+    }
+
+    #[orewyn::react("orewyn:player/quit")]
+    fn quit(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerQuit>) {
+        let _ = self.counter.leaving(ctx, r.event.player);
+    }
+
+    #[orewyn::on_world("orewyn:world/player-left")]
+    fn left(&mut self, _: &mut Ctx, event: &WorldEvent) {
+        if event.other_world.is_empty() {
+            self.running.remove(&event.player);
+            self.counter.left(event.player);
+        }
+    }
+
     #[orewyn::command("stat <kind:word> <name:word>")]
     fn stat(&mut self, ctx: &mut Ctx, cmd: &Command, kind: &str, name: &str) -> Result<(), Error> {
         let Some(player) = cmd.sender else {

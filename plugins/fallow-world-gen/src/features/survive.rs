@@ -11,6 +11,7 @@ use super::predicate::Dir;
 use super::region::Region;
 use super::registry::{State, StateRegistry, flag};
 use super::tags::Tags;
+use crate::features::registry::{Class, Property};
 
 /// What the survival rules read: a world during generation, or a running world.
 pub trait Level {
@@ -78,48 +79,48 @@ fn fluid_in_tag(region: &dyn Level, tag: &str, state: State) -> bool {
 fn may_place_on(region: &dyn Level, block: State, support: State, support_pos: [i32; 3]) -> bool {
     let reg = region.states();
     let tag = |t: &str| is_tag(region, t, support);
-    if reg.is_class(block, "SeagrassBlock") || reg.is_class(block, "TallSeagrassBlock") {
+    if reg.is_class(block, Class::Seagrass) || reg.is_class(block, Class::TallSeagrass) {
         return sturdy(region, support, Dir::Up) && !tag("cannot_support_seagrass");
     }
     for (class, supports) in [
-        ("AzaleaBlock", "supports_azalea"),
-        ("NetherWartBlock", "supports_nether_wart"),
-        ("WitherRoseBlock", "supports_wither_rose"),
-        ("CropBlock", "supports_crops"),
-        ("MangrovePropaguleBlock", "supports_mangrove_propagule"),
+        (Class::Azalea, "supports_azalea"),
+        (Class::NetherWart, "supports_nether_wart"),
+        (Class::WitherRose, "supports_wither_rose"),
+        (Class::Crop, "supports_crops"),
+        (Class::MangrovePropagule, "supports_mangrove_propagule"),
     ] {
         if reg.is_class(block, class) {
             return tag(supports);
         }
     }
-    if reg.is_class(block, "DryVegetationBlock") {
+    if reg.is_class(block, Class::DryVegetation) {
         return tag("supports_dry_vegetation");
     }
-    if reg.is_class(block, "LilyPadBlock") {
+    if reg.is_class(block, Class::LilyPad) {
         let here = region.at(support_pos);
         let above = region.at([support_pos[0], support_pos[1] + 1, support_pos[2]]);
         let fluid_ok =
             reg.has(here, flag::FLUID_SOURCE) && fluid_in_tag(region, "supports_lily_pad", here);
         return (fluid_ok || tag("supports_lily_pad")) && !reg.has(above, flag::FLUID);
     }
-    if reg.is_class(block, "SmallDripleafBlock") {
+    if reg.is_class(block, Class::SmallDripleaf) {
         let above = region.at([support_pos[0], support_pos[1] + 1, support_pos[2]]);
         return tag("supports_small_dripleaf")
             || (water_source(region, above) && tag("supports_vegetation"));
     }
     if [
-        "NetherRootsBlock",
-        "NetherFungusBlock",
-        "NetherSproutsBlock",
+        Class::NetherRoots,
+        Class::NetherFungus,
+        Class::NetherSprouts,
     ]
     .iter()
-    .any(|class| reg.is_class(block, class))
+    .any(|&class| reg.is_class(block, class))
     {
         // Each has its own tag, named after the block.
         let name = reg.name(block).trim_start_matches("minecraft:");
         return tag(&format!("supports_{name}"));
     }
-    if reg.is_class(block, "VegetationBlock") {
+    if reg.is_class(block, Class::Vegetation) {
         return tag("supports_vegetation");
     }
     true
@@ -133,57 +134,59 @@ pub fn can_survive(region: &dyn Level, state: State, pos: [i32; 3]) -> bool {
     let get = |p: [i32; 3]| region.at(p);
     let b = below(pos);
     let support = get(b);
-    if reg.is_class(state, "DoublePlantBlock") && reg.get(state, "half") == Some("upper") {
+    if reg.is_class(state, Class::DoublePlant) && reg.get(state, Property::Half) == Some("upper") {
         return reg.block_index(support) == reg.block_index(state)
-            && reg.get(support, "half") == Some("lower");
+            && reg.get(support, Property::Half) == Some("lower");
     }
-    if reg.is_class(state, "TallSeagrassBlock") {
+    if reg.is_class(state, Class::TallSeagrass) {
         let here = get(pos);
         let water_full = reg.has(here, flag::FLUID)
             && !reg.has(here, flag::LAVA)
             && (reg.flags(here) >> flag::AMOUNT_SHIFT) & 15 == 8;
         return may_place_on(region, state, support, b) && water_full;
     }
-    if reg.is_class(state, "SmallDripleafBlock") || reg.is_class(state, "BigDripleafBlock") {
+    if reg.is_class(state, Class::SmallDripleaf) || reg.is_class(state, Class::BigDripleaf) {
         return may_place_on(region, state, support, b);
     }
-    if reg.is_class(state, "SugarCaneBlock") {
+    if reg.is_class(state, Class::SugarCane) {
         return sugar_cane(region, state, support, b);
     }
-    if reg.is_class(state, "CactusBlock") {
+    if reg.is_class(state, Class::Cactus) {
         return cactus(region, state, pos, support);
     }
-    if reg.is_class(state, "FireBlock") {
+    if reg.is_class(state, Class::Fire) {
         // ponytail: vanilla also lets fire stand beside a flammable block, and no feature places
         // fire there. Upgrade path: the burn odds of fire in the data of `extract-data`.
         return sturdy(region, support, Dir::Up);
     }
-    if reg.is_class(state, "SoulFireBlock") {
+    if reg.is_class(state, Class::SoulFire) {
         return is_tag(region, "soul_fire_base_blocks", support);
     }
-    if reg.is_class(state, "MushroomBlock") {
+    if reg.is_class(state, Class::Mushroom) {
         return center_sturdy(region, support, Dir::Up);
     }
-    if reg.is_class(state, "LeafLitterBlock") {
+    if reg.is_class(state, Class::LeafLitter) {
         return sturdy(region, support, Dir::Up);
     }
-    if reg.is_class(state, "CactusFlowerBlock") {
+    if reg.is_class(state, Class::CactusFlower) {
         return is_tag(region, "support_override_cactus_flower", support)
             || center_sturdy(region, support, Dir::Up);
     }
-    if reg.is_class(state, "SnowLayerBlock") {
+    if reg.is_class(state, Class::SnowLayer) {
         return snow_layer(region, state, support);
     }
-    if reg.is_class(state, "MangrovePropaguleBlock") && reg.get(state, "hanging") == Some("true") {
+    if reg.is_class(state, Class::MangrovePropagule)
+        && reg.get(state, Property::Hanging) == Some("true")
+    {
         let above = get([pos[0], pos[1] + 1, pos[2]]);
         return is_tag(region, "supports_hanging_mangrove_propagule", above);
     }
-    if reg.is_class(state, "SeaPickleBlock") {
+    if reg.is_class(state, Class::SeaPickle) {
         // ponytail: a partial collision shape that reaches the top of its block counts only
         // when its face is sturdy. Upgrade path: a top face flag in the data of `extract-data`.
         return sturdy(region, support, Dir::Up) || reg.has(support, flag::FULL_COLLISION);
     }
-    if reg.is_class(state, "VegetationBlock") {
+    if reg.is_class(state, Class::Vegetation) {
         return may_place_on(region, state, support, b);
     }
     carpet_or_hanging_holds(region, state, support, pos)
@@ -231,5 +234,5 @@ fn snow_layer(region: &dyn Level, state: State, support: State) -> bool {
     // A full collision block is the shapes' closest match.
     reg.has(support, flag::FULL_COLLISION)
         || (reg.block_index(support) == reg.block_index(state)
-            && reg.get(support, "layers") == Some("8"))
+            && reg.get(support, Property::Layers) == Some("8"))
 }

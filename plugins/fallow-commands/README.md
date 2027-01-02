@@ -48,7 +48,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/seed` | `/seed` |
 | `fallow:commands/trigger` | `/trigger <objective> [add\|set <value>]` |
 | `fallow:commands/tick` | `/tick query\|rate\|freeze\|unfreeze`, `/tick step [time\|stop]`, `/tick sprint <time\|stop>` |
-| `fallow:commands/time` | `/time set\|add\|query` |
+| `fallow:commands/time` | `/time [of <clock>] set <time\|marker>\|add <time>\|pause\|resume\|rate <rate>\|query time\|query <timeline> [repetition]`, `/time query gametime` |
 | `fallow:commands/place` | `/place feature <feature> [pos]`, `/place jigsaw <pool> <target> <max_depth> [pos]`, `/place structure <structure> [pos]`, `/place template <template> [<pos> [<rotation> [<mirror> [<integrity> [<seed> [strict]]]]]]` |
 | `fallow:commands/random` | `/random value\|roll <range> [sequence]`, `/random reset <sequence\|*> [seed] [includeWorldSeed] [includeSequenceId]` |
 | `fallow:commands/playsound` | `/playsound <sound> [source] [players] [position] [volume] [pitch]` |
@@ -219,6 +219,8 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/team list` and `/team empty` see a `join` or `leave` only from the next tick.
 
 - `/swing` swings also an entity that is in the first half of a swing, which vanilla leaves as it is. Without an animation, it swings as a hit does for 6 ticks.
+
+- `/time` knows the clocks `minecraft:overworld` and `minecraft:the_end`, not those of a data pack ([Orewyn#4129](https://github.com/orewyn/orewyn/issues/4129)). `of <clock>` finds its clock through the sender's world, the default world or the world named as its dimension. The client does not complete clocks, markers and timelines. A change of a clock is read from the next tick, so two `add` in one function count once.
 
 - `/tick query` has no percentiles of the tick time.
 

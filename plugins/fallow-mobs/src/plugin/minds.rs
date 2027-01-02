@@ -4,7 +4,7 @@ use super::{
     __OrewynExports, AXOLOTL, AmphibianMind, Box, Ctx, Egg, Error, Foods, Golems, Handle, Kind,
     MobAnswer, MobBatch, Mobs, Porters, String, ToString, VILLAGER, Vec, axolotls,
     bites_with_effects, block_of, burrow, decode, encode, format, is_off, mob_types, morning_gifts,
-    read, scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types,
+    read, scent, settle_mounts, sights, spawn_lists, spawns, take_sides, types, water,
 };
 use orewyn::chunks::Vec3;
 use orewyn::prelude::WorldHandle;
@@ -48,6 +48,7 @@ impl Mobs {
         self.calls = self.calls.wrapping_add(1);
         let found = burrow::world(ctx, world);
         if let Ok(at) = found {
+            water::hurt_mobs(ctx, at, &batch);
             scent(&mut batch, self.calls, |places| {
                 burrow::diggable(ctx, at, places)
             });

@@ -6,6 +6,7 @@ use super::{Ctx, mossy};
 use crate::data::DataError;
 use crate::features::library::Library;
 use crate::features::region::Region;
+use crate::features::registry::{Class, Property};
 use crate::features::registry::{State, flag};
 use crate::features::state_provider::StateProvider;
 use crate::features::survive::can_survive;
@@ -27,14 +28,18 @@ fn copy_waterlogged(region: &Region, pos: [i32; 3], state: State) -> State {
     let reg = &region.shared.registry;
     let here = region.get(pos[0], pos[1], pos[2]);
     let water = reg.has(here, flag::FLUID) && !reg.has(here, flag::LAVA);
-    reg.with(state, "waterlogged", if water { "true" } else { "false" })
+    reg.with(
+        state,
+        Property::Waterlogged,
+        if water { "true" } else { "false" },
+    )
 }
 
 /// Places both halves of a double plant.
 pub fn place_double_plant(region: &mut Region, state: State, pos: [i32; 3]) {
     let upper = [pos[0], pos[1] + 1, pos[2]];
-    let lower_state = region.shared.registry.with(state, "half", "lower");
-    let upper_state = region.shared.registry.with(state, "half", "upper");
+    let lower_state = region.shared.registry.with(state, Property::Half, "lower");
+    let upper_state = region.shared.registry.with(state, Property::Half, "upper");
     let lower_state = copy_waterlogged(region, pos, lower_state);
     region.set(pos[0], pos[1], pos[2], lower_state);
     let upper_state = copy_waterlogged(region, upper, upper_state);
@@ -56,7 +61,7 @@ impl SimpleBlock {
             return false;
         }
         let reg = &ctx.region.shared.registry;
-        if reg.is_class(state, "DoublePlantBlock") {
+        if reg.is_class(state, Class::DoublePlant) {
             let above = ctx.region.get(origin[0], origin[1] + 1, origin[2]);
             if !reg.has(above, flag::AIR) {
                 let same_fluid = reg.flags(state) & FLUID_BITS == reg.flags(above) & FLUID_BITS;
@@ -65,7 +70,7 @@ impl SimpleBlock {
                 }
             }
             place_double_plant(ctx.region, state, origin);
-        } else if reg.is_class(state, "MossyCarpetBlock") {
+        } else if reg.is_class(state, Class::MossyCarpet) {
             mossy::place_at(ctx.region, origin);
         } else {
             ctx.region.set(origin[0], origin[1], origin[2], state);
