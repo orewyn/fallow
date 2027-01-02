@@ -77,6 +77,11 @@ react = true
 # A villager that dies leaves its bed free.
 # The golems of a village take offence at a player who hits a villager.
 # The monster spawners, in place of those of the instance while it runs.
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
+
 [[plugin]]
 id = "fallow:mobs/spawners"
 version = "0.1.0"

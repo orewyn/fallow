@@ -31,3 +31,7 @@ read = ["host:player/profile", "host:player/position"]
 # A mob gets its gear once it has a UUID.
 [plugin.events."orewyn:world/entity-spawned"]
 react = true
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"

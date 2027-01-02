@@ -109,3 +109,7 @@ sets = ["cost"]
 "minecraft:potted_warped_roots" = ["use"]
 "minecraft:potted_white_tulip" = ["use"]
 "minecraft:potted_wither_rose" = ["use"]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"

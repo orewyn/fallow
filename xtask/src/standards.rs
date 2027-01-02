@@ -13,6 +13,7 @@ mod permissions;
 mod sources;
 mod speed;
 mod test_layout;
+mod ticks;
 mod unused;
 
 pub(crate) use parts::write_manifest;
@@ -31,7 +32,7 @@ pub(crate) fn check(root: &Path, members: &[Member]) -> Result<()> {
     eprintln!(
         "check: coding standards (lint inheritance, workspace dependencies, file length, function \
          complexity, copied code, unused code, test layout, ADR numbers, parts, \
-         permissions, speed of the build and of the test builds)"
+         permissions, sleeping ticks, speed of the build and of the test builds)"
     );
     let mut problems = Vec::new();
     let sources = sources::read(root)?;
@@ -61,6 +62,8 @@ pub(crate) fn check(root: &Path, members: &[Member]) -> Result<()> {
     adr::check(root, &mut problems)?;
     parts::check(root, members, &mut problems)?;
     permissions::check(root, &sources, &mut problems)?;
+    let all = fs::read_to_string(root.join("plugins/fallow/orewyn.toml"))?;
+    ticks::check(&sources, &all, &mut problems);
     let dirs: Vec<&str> = members.iter().map(|m| m.dir.as_str()).collect();
     speed::check(root, &dirs, &mut problems)?;
     if !problems.is_empty() {

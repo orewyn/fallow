@@ -11,9 +11,9 @@
 use fallow_mobs::axolotls::Axolotls;
 use fallow_mobs::hives::{Hives, harvest};
 use fallow_mobs::{
-    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, Phantoms, Porters, Schools, Sights,
-    Strays, TRAP_EVERY, Traps, Village, bites_with_effects, is_off, mob_types, morning_gifts,
-    scent, settle_mounts, spawn_lists, take_sides,
+    AXOLOTL, AmphibianMind, EVERY, Egg, Eggs, Foods, Kind, PHANTOM_EVERY, Phantoms, Porters,
+    Schools, Sights, Strays, TRAP_EVERY, Traps, Village, bites_with_effects, is_off, mob_types,
+    morning_gifts, scent, settle_mounts, spawn_lists, take_sides,
 };
 use fallow_mobs::{Gear, Handwork};
 use orewyn::chunks::db::{decode, encode};
@@ -72,6 +72,8 @@ mod villager;
 pub(crate) use villager::Villager;
 #[path = "plugin/spawners.rs"]
 mod spawners;
+#[path = "plugin/systems.rs"]
+mod systems;
 pub(crate) use spawners::MonsterSpawners;
 #[path = "plugin/foxes.rs"]
 mod foxes;
@@ -95,6 +97,8 @@ pub(crate) struct Mobs {
     sides: Sides,
     /// Counts the mornings' gifts apart.
     calls: u64,
+    /// The last tick that the systems ran in.
+    ran: u64,
     hives: Hives,
     eggs: Eggs,
     porters: Porters,

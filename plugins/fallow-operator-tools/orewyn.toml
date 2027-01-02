@@ -43,3 +43,7 @@ sets = ["cancel"]
 # A right click with the stick, once the block's own use took nothing.
 [plugin.events."orewyn:player/use-item-on-block"]
 sets = ["cost"]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"

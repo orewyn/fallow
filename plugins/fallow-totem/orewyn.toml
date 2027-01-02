@@ -26,3 +26,7 @@ decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
 
 [plugin.events."orewyn:world/entity-death"]
 decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"

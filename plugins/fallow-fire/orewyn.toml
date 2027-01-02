@@ -68,3 +68,7 @@ read = ["host:player/position"]
 "minecraft:green_candle_cake" = ["projectile-hit"]
 "minecraft:red_candle_cake" = ["projectile-hit"]
 "minecraft:black_candle_cake" = ["projectile-hit"]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"

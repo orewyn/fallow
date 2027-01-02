@@ -1548,6 +1548,10 @@ request = [
     "host:worlds/read",
 ]
 
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
+
 [[plugin]]
 id = "fallow:commands/trigger"
 version = "0.1.0"

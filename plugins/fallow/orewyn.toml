@@ -160,6 +160,10 @@ react = true
 # The golems of a village take offence at a player who hits a villager.
 # The monster spawners, in place of those of the instance while it runs.
 
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
+
 [[plugin]]
 id = "fallow:mobs/spawners"
 version = "0.1.0"
@@ -2459,6 +2463,10 @@ read = ["host:player/position"]
 "minecraft:red_candle_cake" = ["projectile-hit"]
 "minecraft:black_candle_cake" = ["projectile-hit"]
 
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
+
 [[plugin]]
 id = "fallow:copper"
 version = "0.1.0"
@@ -2644,6 +2652,10 @@ sets = ["cost"]
 "minecraft:waxed_exposed_copper_chain" = ["lightning-strike"]
 "minecraft:waxed_weathered_copper_chain" = ["lightning-strike"]
 "minecraft:waxed_oxidized_copper_chain" = ["lightning-strike"]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
 
 [[plugin]]
 id = "fallow:redstone"
@@ -3067,6 +3079,10 @@ react = true
 [plugin.events."orewyn:player/quit"]
 react = true
 
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
+
 [[plugin]]
 id = "fallow:hunger"
 version = "0.1.0"
@@ -3148,6 +3164,10 @@ react = true
 "minecraft:rotten_flesh" = { ticks = 32, needs-hunger = true }
 "minecraft:spider_eye" = { ticks = 32, needs-hunger = true }
 
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
+
 [[plugin]]
 id = "fallow:totem"
 version = "0.1.0"
@@ -3213,6 +3233,10 @@ decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
 
 [plugin.events."orewyn:world/entity-death"]
 decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
 
 [[plugin]]
 id = "fallow:daylight"
@@ -3298,6 +3322,10 @@ request = [
 "minecraft:black_bed" = ["use"]
 "minecraft:straw_bed" = ["use"]
 "minecraft:respawn_anchor" = ["use", "dispense"]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
 
 [[plugin]]
 id = "fallow:block-uses"
@@ -3440,6 +3468,10 @@ sets = ["cost"]
 "minecraft:potted_white_tulip" = ["use"]
 "minecraft:potted_wither_rose" = ["use"]
 
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
+
 [[plugin]]
 id = "fallow:operator-tools"
 version = "0.1.0"
@@ -3517,6 +3549,10 @@ sets = ["cancel"]
 # A right click with the stick, once the block's own use took nothing.
 [plugin.events."orewyn:player/use-item-on-block"]
 sets = ["cost"]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
 
 [[plugin]]
 id = "fallow:portals"
@@ -3948,6 +3984,10 @@ read = ["host:player/profile", "host:player/position"]
 # A mob gets its gear once it has a UUID.
 [plugin.events."orewyn:world/entity-spawned"]
 react = true
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
 
 [[plugin]]
 id = "fallow:commands/difficulty"
@@ -5833,6 +5873,10 @@ request = [
     "host:worlds/manage",
     "host:worlds/read",
 ]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
 
 [[plugin]]
 id = "fallow:commands/trigger"

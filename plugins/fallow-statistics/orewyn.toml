@@ -71,3 +71,7 @@ react = true
 
 [plugin.events."orewyn:player/quit"]
 react = true
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"

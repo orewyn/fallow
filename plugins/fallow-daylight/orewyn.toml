@@ -53,3 +53,7 @@ request = [
 "minecraft:black_bed" = ["use"]
 "minecraft:straw_bed" = ["use"]
 "minecraft:respawn_anchor" = ["use", "dispense"]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"

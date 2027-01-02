@@ -59,6 +59,12 @@ impl Phantoms {
         self.run.entry((slot, generation)).or_default();
     }
 
+    /// Reads the setting `phantoms_after`, which takes the place of [`RESTLESS`], for a
+    /// plugin that calls [`Phantoms::tick`] from a system of its own.
+    pub fn configure(&mut self, ctx: &Ctx) {
+        self.after = ctx.setting_as("phantoms_after").unwrap_or(RESTLESS);
+    }
+
     /// Reads the setting `phantoms_after`, which takes the place of [`RESTLESS`], and starts
     /// the timer `phantoms`, on which [`Phantoms::tick`] is due.
     ///
@@ -66,7 +72,7 @@ impl Phantoms {
     ///
     /// When the host refuses the timer.
     pub fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
-        self.after = ctx.setting_as("phantoms_after").unwrap_or(RESTLESS);
+        self.configure(ctx);
         ctx.every("phantoms", PHANTOM_EVERY)
     }
 

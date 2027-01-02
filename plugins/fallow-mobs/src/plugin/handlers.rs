@@ -1,4 +1,4 @@
-//! What the instance tells `fallow:mobs`: events, timers, answers and uses of blocks.
+//! What the instance tells `fallow:mobs`: events, ticks, answers and uses of blocks.
 
 use orewyn::blocks::{BlockUse, Dispense, ItemCost, Level, Strike, StrikeOutcome};
 use orewyn::cmd::Ran;
@@ -8,7 +8,7 @@ use orewyn::prelude::*;
 use super::bell;
 use super::construct;
 use super::dispense::dispensed;
-use super::{EVERY, Foods, Mobs, TRAP_EVERY, axolotls, harvest};
+use super::{Foods, Mobs, axolotls, harvest};
 
 #[orewyn::handlers(id = "fallow:mobs")]
 impl Mobs {
@@ -83,30 +83,14 @@ impl Mobs {
     fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
         // Here too: after a reload the minds can choose before anyone asks for the types.
         self.foods = Foods::read(|tag| ctx.item_tag(tag))?;
-        ctx.every("hives", 1)?;
-        ctx.every("foxes", 1)?;
-        ctx.every("pufferfish", 1)?;
-        ctx.every("shearing", 1)?;
-        ctx.every("strays", EVERY)?;
-        ctx.every("traps", TRAP_EVERY)?;
-        self.phantoms.start(ctx)?;
+        self.phantoms.configure(ctx);
+        self.ran = ctx.tick();
         Ok(())
     }
 
-    #[orewyn::timer]
-    fn tick(&mut self, ctx: &mut Ctx, name: &str) {
-        let done = match name {
-            "strays" => self.strays.try_one(ctx),
-            "traps" => self.traps.tick(ctx),
-            "phantoms" => self.phantoms.tick(ctx),
-            "hives" => self.hives.tick(ctx),
-            "foxes" => self.foxes.tick(ctx),
-            "shearing" => self.gear.tick(ctx),
-            _ => self.puffs.play(ctx),
-        };
-        if let Err(e) = done {
-            ctx.warn(format!("could not run the {name}: {e}"));
-        }
+    #[orewyn::tick]
+    fn tick(&mut self, ctx: &mut Ctx) {
+        self.systems(ctx);
     }
 
     #[orewyn::visited]

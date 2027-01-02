@@ -27,16 +27,25 @@ impl Daylight {
         self.worlds.remove(world);
     }
 
+    /// [`tick`](Self::tick) for `ticks` ticks of the world at once, for a plugin that slept.
+    pub fn catch_up(&mut self, ctx: &mut Ctx, ticks: u64) {
+        self.run(ctx, ticks);
+    }
+
     /// One tick of the day and the weather, while the game rules `advance_time` and
     /// `advance_weather` hold. The day runs at the rate of the world's clock, and stands
     /// while the clock is paused.
     pub fn tick(&mut self, ctx: &mut Ctx) {
+        self.run(ctx, 1);
+    }
+
+    fn run(&mut self, ctx: &mut Ctx, ticks: u64) {
         for (index, (name, partial)) in (0_u64..).zip(&mut self.worlds) {
             let Ok(handle) = ctx.world(name) else {
                 continue;
             };
             let mut random = TickRandom::new(&[SALT, index, ctx.tick()]);
-            let done = run(ctx, handle, partial, &mut random);
+            let done = run(ctx, handle, partial, &mut random, ticks);
             if let Err(e) = done {
                 ctx.warn(format!("could not run the day of {name}: {e}"));
             }
@@ -49,20 +58,22 @@ fn run(
     handle: WorldHandle,
     partial: &mut f32,
     random: &mut TickRandom,
+    ticks: u64,
 ) -> Result<(), Error> {
     let dimension = ctx.dimension(handle)?;
     if dimension == "minecraft:the_nether" || dimension == "minecraft:the_end" {
         return Ok(());
     }
-    day(ctx, handle, partial)?;
-    weather(ctx, handle, random)
+    day(ctx, handle, partial, ticks)?;
+    weather(ctx, handle, random, ticks)
 }
 
-fn day(ctx: &mut Ctx, world: WorldHandle, partial: &mut f32) -> Result<(), Error> {
+fn day(ctx: &mut Ctx, world: WorldHandle, partial: &mut f32, ticks: u64) -> Result<(), Error> {
     if ctx.game_rule(world, "advance_time")? != "true" {
         return Ok(());
     }
-    let full = advance(partial, ctx.world_clock(world)?);
+    let clock = ctx.world_clock(world)?;
+    let full: u64 = (0..ticks).map(|_| advance(partial, clock)).sum();
     if full > 0 {
         let now = ctx.world_time(world)?;
         ctx.set_world_time(world, now.saturating_add(full))?;
@@ -93,13 +104,20 @@ fn advance(partial: &mut f32, clock: WorldClock) -> u64 {
 
 /// One tick of the weather timers, which are saved with the world, so a restart and
 /// `/weather` keep their lengths.
-fn weather(ctx: &mut Ctx, handle: WorldHandle, random: &mut TickRandom) -> Result<(), Error> {
+fn weather(
+    ctx: &mut Ctx,
+    handle: WorldHandle,
+    random: &mut TickRandom,
+    ticks: u64,
+) -> Result<(), Error> {
     if ctx.game_rule(handle, "advance_weather")? != "true" {
         return Ok(());
     }
     let before = ctx.weather_timers(handle)?;
     let mut timers = before;
-    timers.advance(random);
+    for _ in 0..ticks {
+        timers.advance(random);
+    }
     if timers != before {
         ctx.set_world_weather_timers(handle, timers)?;
     }

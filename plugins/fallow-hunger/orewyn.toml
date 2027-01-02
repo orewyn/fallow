@@ -40,3 +40,7 @@ react = true
 "minecraft:pufferfish" = { ticks = 32, needs-hunger = true }
 "minecraft:rotten_flesh" = { ticks = 32, needs-hunger = true }
 "minecraft:spider_eye" = { ticks = 32, needs-hunger = true }
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"

@@ -14,14 +14,19 @@ fn on(ctx: &Ctx, key: &str) -> bool {
 pub(crate) struct Daylight {
     rules: fallow_daylight::Daylight,
     sleep: fallow_daylight::Sleep,
+    /// The tick that the day and the weather have run to.
+    ran: Option<u64>,
 }
+
+/// How often the clock wakes the plugin while nobody is online, in ticks.
+const CLOCK_EVERY: u32 = 100;
 
 #[orewyn::handlers(id = "fallow:daylight")]
 impl Daylight {
     #[orewyn::start]
-    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
     fn start(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
-        ctx.every("day", 1)
+        self.ran = Some(ctx.tick());
+        ctx.every("clock", CLOCK_EVERY)
     }
 
     #[orewyn::on_world("orewyn:world/loaded")]
@@ -78,11 +83,21 @@ impl Daylight {
         fallow_daylight::Sleep::dispensed(ctx, level, at, item)
     }
 
+    /// Wakes the plugin while nobody is online: the tick that comes with it catches up.
     #[orewyn::timer]
-    fn day(&mut self, ctx: &mut Ctx, _name: &str) {
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn clock(&mut self, _ctx: &mut Ctx, _name: &str) {}
+
+    #[orewyn::tick]
+    fn day(&mut self, ctx: &mut Ctx) {
+        let now = ctx.tick();
+        // A plugin that fell behind further than one sleep drops the rest, as timers do.
+        let slept = self.ran.map_or(1, |ran| now.saturating_sub(ran));
+        let ticks = slept.min(u64::from(CLOCK_EVERY));
+        self.ran = Some(now);
         // A config can switch it off, so that another plugin runs a day of its own.
         if on(ctx, "run") {
-            self.rules.tick(ctx);
+            self.rules.catch_up(ctx, ticks);
         }
         // After the day, so that the morning of a skipped night holds.
         if on(ctx, "sleep") {

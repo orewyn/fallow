@@ -149,3 +149,7 @@ sets = ["cost"]
 "minecraft:waxed_exposed_copper_chain" = ["lightning-strike"]
 "minecraft:waxed_weathered_copper_chain" = ["lightning-strike"]
 "minecraft:waxed_oxidized_copper_chain" = ["lightning-strike"]
+
+# Nothing to do in a tick without players.
+[plugin.events."orewyn:instance/tick"]
+when = "players-online"
