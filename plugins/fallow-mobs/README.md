@@ -21,6 +21,14 @@ A zombie or a creeper goes for the nearest player that it sees, from 35 and from
 
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, and lights a creeper on flint and steel. `fallow:mobs/spawners` runs the [monster spawners](#monster-spawners).
 
+## Skeleton traps
+
+In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredth of the local difficulty, and with none on a lightning rod or while the game rule `spawn_mobs` is off. A player who comes within 10 blocks springs it: a harmless bolt, and four skeletons on four horses. A trap that nobody meets is gone after 18,000 ticks. This happens in the worlds that name `fallow:mobs`.
+
+To do it, the plugin takes each strike of a storm and strikes the same block itself. Other plugins hear that strike with the cause of a command, so one that cancels only the strikes of storms no longer stops it ([ADR-0690](../../docs/adr/ADR-0690-the-mobs-plugin-takes-the-strikes-of-storms.md)).
+
+The skeletons' gear is never enchanted, and the horses are not tamed.
+
 ## Monster spawners
 
 `fallow:mobs/spawners` runs every monster spawner in place of Orewyn, as soon as the plugin is installed. It needs no setting. To give the spawners back to Orewyn:
