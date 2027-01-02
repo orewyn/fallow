@@ -12,6 +12,7 @@ use orewyn::prelude::*;
 
 use crate::ground::Ground;
 use crate::redstone::{RedstoneLive, Shape};
+use crate::waiting::Waiting;
 
 /// The vanilla data and the engine over it.
 pub(crate) struct Engine {
@@ -24,8 +25,8 @@ pub(crate) struct Engine {
 // entities for the comparators, and `orewyn:world/unloaded`.
 #[derive(Default)]
 pub(crate) struct Memory {
-    /// The positions with a scheduled tick.
-    pub(crate) scheduled: BTreeSet<Pos>,
+    /// The scheduled ticks.
+    pub(crate) scheduled: Waiting,
     /// The output of each comparator.
     pub(crate) comparators: BTreeMap<Pos, u8>,
     pub(crate) toggles: TorchToggles,
@@ -110,7 +111,7 @@ impl Rules {
     /// A scheduled tick.
     pub fn scheduled_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         if let Some(memory) = self.memory.get_mut(&level.world()) {
-            memory.scheduled.remove(&Pos::from(at));
+            memory.scheduled.ran(at.into());
         }
         self.run(ctx, level, |e, g| e.live.tick(g, at.into()));
     }

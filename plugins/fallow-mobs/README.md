@@ -80,7 +80,7 @@ A player or a dispenser builds a golem by setting the last block of its pattern,
 | Iron | A T of four iron blocks, with air beside its foot and above its arms |
 | Copper | One block of copper, of any weathering, waxed or not |
 
-The blocks go with their break effects and the golem appears. A player builds nothing out of blocks that they may not change. An iron golem that is built this way never turns on players, and players within 5 blocks get the advancement `adventure/summon_iron_golem`. A copper golem has the weathering of its block. It leaves a copper chest in its place, which joins a single copper chest beside it that faces the same way. The two then take the less weathered block, without wax when only one had it. Commands and pistons that set a head build nothing, and `fallow:mobs/<golem>` does not turn building off. The Wither is not built by this plugin ([#309](https://github.com/orewyn/fallow/issues/309)).
+The blocks go with their break effects and the golem appears. A player builds nothing out of blocks that they may not change. An iron golem that is built this way never turns on players. Each golem that is built counts for `summoned_entity` advancements of the players within 5 blocks, whether vanilla or a data pack gives them, such as `adventure/summon_iron_golem`. A copper golem has the weathering of its block. It leaves a copper chest in its place, which joins a single copper chest beside it that faces the same way. The two then take the less weathered block, without wax when only one had it. Commands and pistons that set a head build nothing, and `fallow:mobs/<golem>` does not turn building off. The Wither is not built by this plugin ([#309](https://github.com/orewyn/fallow/issues/309)).
 
 An iron golem goes for the monsters it sees within 16 blocks, but creepers, and flings what it hits. It goes for whoever hurts it, and a hit on a villager angers the golems within 10 blocks. One that a player built (`PlayerCreated`) never turns on players. An iron ingot repairs 25 points of a hurt one, and clients show its cracks from its health. A villager has 20 points of health, so it can be hurt.
 
@@ -284,7 +284,6 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A golem swings no arm and an iron golem offers no poppy. Both need orewyn.
 - A village is any villager: one hit angers its golems, where vanilla asks for a bad reputation. No golem keeps to a village.
 - No village spawns an iron golem.
-- A golem that is built gives no advancement of a data pack with a `summoned_entity` trigger.
 - A repair heals 24 points, not 25.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).
