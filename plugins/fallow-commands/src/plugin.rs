@@ -72,6 +72,8 @@ mod tag;
 mod talk;
 #[path = "plugin/team.rs"]
 mod team;
+#[path = "plugin/teammsg.rs"]
+mod teammsg;
 #[path = "plugin/teleport.rs"]
 mod teleport;
 #[path = "plugin/tick.rs"]
@@ -230,7 +232,8 @@ pub(crate) use summon::SummonCommand;
 pub(crate) use swing::SwingCommand;
 pub(crate) use tag::TagCommand;
 pub(crate) use talk::{MeCommand, MsgCommand, SayCommand};
-pub(crate) use team::{TeamCommand, TeamMsgCommand};
+pub(crate) use team::TeamCommand;
+pub(crate) use teammsg::TeamMsgCommand;
 pub(crate) use teleport::TeleportCommand;
 pub(crate) use tick::TickCommand;
 pub(crate) use time::{SeedCommand, TimeCommand};

@@ -1,7 +1,6 @@
-//! `/team` and `/teammsg`.
+//! `/team`.
 
-use fallow_commands::{TeamAnswer, TeamSetting, TeamStore, leave_team};
-use orewyn::cmd::Entity;
+use fallow_commands::{Picked, TeamAnswer, TeamSetting, TeamStore, leave_team};
 use orewyn::prelude::*;
 
 use super::players::executor;
@@ -51,27 +50,27 @@ impl TeamCommand {
         Ok(())
     }
 
-    #[orewyn::command("team join <team:word> [members:entities]", level = 2)]
+    #[orewyn::command("team join <team:word> [members:score_holders]", level = 2)]
     fn join(
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
         team: &str,
-        members: Option<Vec<Entity>>,
+        members: Option<Vec<String>>,
     ) -> Result<(), Error> {
         let members = match members {
-            Some(members) => members,
-            None => Vec::from([executor(cmd)?]),
+            Some(holders) => named(&holders),
+            None => Vec::from([Picked::of(ctx, &executor(cmd)?)?]),
         };
         let answer = self.teams.join(ctx, team, &members)?;
         answered(ctx, cmd, answer);
         Ok(())
     }
 
-    #[orewyn::command("team leave <members:entities>", level = 2)]
+    #[orewyn::command("team leave <members:score_holders>", level = 2)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
-    fn leave(&mut self, ctx: &mut Ctx, cmd: &Command, members: Vec<Entity>) -> Result<(), Error> {
-        let answer = leave_team(ctx, &members)?;
+    fn leave(&mut self, ctx: &mut Ctx, cmd: &Command, members: Vec<String>) -> Result<(), Error> {
+        let answer = leave_team(ctx, &named(&members))?;
         answered(ctx, cmd, answer);
         Ok(())
     }
@@ -93,37 +92,146 @@ impl TeamCommand {
         Ok(())
     }
 
-    #[orewyn::command("team modify <team:word> <option:word> <value:text>", level = 2)]
+    #[orewyn::command("team modify <team:word> displayName <value:component>", level = 2)]
+    fn display_name(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        value: &str,
+    ) -> Result<(), Error> {
+        self.modify(ctx, cmd, team, TeamSetting::Title(value))
+    }
+
+    #[orewyn::command("team modify <team:word> prefix <value:component>", level = 2)]
+    fn prefix(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        value: &str,
+    ) -> Result<(), Error> {
+        self.modify(ctx, cmd, team, TeamSetting::Prefix(value))
+    }
+
+    #[orewyn::command("team modify <team:word> suffix <value:component>", level = 2)]
+    fn suffix(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        value: &str,
+    ) -> Result<(), Error> {
+        self.modify(ctx, cmd, team, TeamSetting::Suffix(value))
+    }
+
+    #[orewyn::command(
+        "team modify <team:word> color <value:reset|black|dark_blue|dark_green|dark_aqua|dark_red|dark_purple|gold|gray|dark_gray|blue|green|aqua|red|light_purple|yellow|white>",
+        level = 2
+    )]
+    fn color(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        value: &str,
+    ) -> Result<(), Error> {
+        self.modify(ctx, cmd, team, TeamSetting::parse("color", value)?)
+    }
+
+    #[orewyn::command("team modify <team:word> friendlyFire <allowed:bool>", level = 2)]
+    fn friendly_fire(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        allowed: bool,
+    ) -> Result<(), Error> {
+        self.modify(ctx, cmd, team, TeamSetting::FriendlyFire(allowed))
+    }
+
+    #[orewyn::command(
+        "team modify <team:word> seeFriendlyInvisibles <allowed:bool>",
+        level = 2
+    )]
+    fn see_invisible(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        allowed: bool,
+    ) -> Result<(), Error> {
+        self.modify(ctx, cmd, team, TeamSetting::SeeInvisible(allowed))
+    }
+
+    #[orewyn::command(
+        "team modify <team:word> nametagVisibility <value:always|never|hideForOtherTeams|hideForOwnTeam>",
+        level = 2
+    )]
+    fn name_tags(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        value: &str,
+    ) -> Result<(), Error> {
+        self.modify(
+            ctx,
+            cmd,
+            team,
+            TeamSetting::parse("nametagVisibility", value)?,
+        )
+    }
+
+    #[orewyn::command(
+        "team modify <team:word> deathMessageVisibility <value:always|never|hideForOtherTeams|hideForOwnTeam>",
+        level = 2
+    )]
+    fn death_messages(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        value: &str,
+    ) -> Result<(), Error> {
+        self.modify(
+            ctx,
+            cmd,
+            team,
+            TeamSetting::parse("deathMessageVisibility", value)?,
+        )
+    }
+
+    #[orewyn::command(
+        "team modify <team:word> collisionRule <value:always|never|pushOtherTeams|pushOwnTeam>",
+        level = 2
+    )]
+    fn collision(
+        &mut self,
+        ctx: &mut Ctx,
+        cmd: &Command,
+        team: &str,
+        value: &str,
+    ) -> Result<(), Error> {
+        self.modify(ctx, cmd, team, TeamSetting::parse("collisionRule", value)?)
+    }
+}
+
+impl TeamCommand {
     fn modify(
         &mut self,
         ctx: &mut Ctx,
         cmd: &Command,
         team: &str,
-        option: &str,
-        value: &str,
+        setting: TeamSetting<'_>,
     ) -> Result<(), Error> {
-        let setting = TeamSetting::parse(option, value)?;
         let answer = self.teams.modify(ctx, team, setting)?;
         answered(ctx, cmd, answer);
         Ok(())
     }
 }
 
-/// `/teammsg`, also `/tm`.
-#[orewyn::plugin(id = "fallow:commands/teammsg")]
-#[derive(Default)]
-pub(crate) struct TeamMsgCommand {
-    teams: TeamStore,
-}
-
-#[orewyn::handlers(id = "fallow:commands/teammsg")]
-impl TeamMsgCommand {
-    /// Says something to your team
-    #[orewyn::command("teammsg <message:message>", alias = "tm")]
-    fn teammsg(&mut self, ctx: &mut Ctx, cmd: &Command, message: &str) -> Result<(), Error> {
-        let sender = executor(cmd)?;
-        let heard = self.teams.message(ctx, &sender, message)?;
-        cmd.set_result(ctx, i32::try_from(heard).unwrap_or(i32::MAX));
-        Ok(())
-    }
+/// The holders that the instance read from a command, which a message calls by name.
+fn named(holders: &[String]) -> Vec<Picked> {
+    holders.iter().map(|holder| Picked::named(holder)).collect()
 }

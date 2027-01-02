@@ -53,7 +53,7 @@ The part `fallow-commands`: vanilla commands as plugins. Each command is a plugi
 | `fallow:commands/random` | `/random value\|roll <range> [sequence]`, `/random reset <sequence\|*> [seed] [includeWorldSeed] [includeSequenceId]` |
 | `fallow:commands/playsound` | `/playsound <sound> [source] [players] [position] [volume] [pitch]` |
 | `fallow:commands/stopsound` | `/stopsound <players> [source] [sound]` |
-| `fallow:commands/team` | `/team add\|remove\|empty\|join\|leave\|list\|modify` |
+| `fallow:commands/team` | `/team add\|remove\|empty\|join\|leave\|list\|modify`; `join` and `leave` take any score holder: a name, online or not, a selector or `*` |
 | `fallow:commands/teammsg` | `/teammsg`, `/tm <message>` |
 | `fallow:commands/spectate` | `/spectate [target] [player]` |
 | `fallow:commands/summon` | `/summon <mob>\|lightning_bolt [pos] [data]` |
@@ -208,8 +208,7 @@ The teams are those of the instance, so `@a[team=red]` selects their members and
 - `/place` sets blocks without telling their neighbours, and a large placement takes several ticks.
 
 - The instance does not save teams, so they are gone after it stops ([Orewyn#2389](https://github.com/orewyn/orewyn/issues/2389)).
-- `/team join` and `/team leave` take players who are online and entities, not other names.
-- `/team modify` has no `deathMessageVisibility`, and the client does not complete its options and values ([Orewyn#2397](https://github.com/orewyn/orewyn/issues/2397)).
+- `/team join` and `/team leave` name an entity that is no player by its UUID in their answers, not by its name, unless it joins itself.
 - `/team list` and `/team empty` see a `join` or `leave` only from the next tick.
 
 - `/swing` swings also an entity that is in the first half of a swing, which vanilla leaves as it is. Without an animation, it swings as a hit does for 6 ticks.
