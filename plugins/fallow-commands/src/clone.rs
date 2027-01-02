@@ -2,6 +2,7 @@
 
 mod options;
 mod predicate;
+pub(crate) use predicate::BlockPredicate;
 mod ticks;
 mod write;
 
@@ -16,7 +17,6 @@ use crate::blocks::{Area, check_size};
 use crate::loaded::{check_loaded, not_loaded};
 
 pub use options::{CloneFilter, CloneMode, CloneOptions};
-use predicate::BlockPredicate;
 
 /// The most positions that the instance reads in one call.
 const READ: usize = 65_536;
@@ -37,17 +37,23 @@ pub struct CloneRequest<'a> {
 }
 
 /// What there is to know of a block state.
-struct Kind {
+pub(crate) struct Kind {
     name: String,
     properties: BlockProperties,
 }
 
 /// The block states that were asked about.
 #[derive(Default)]
-struct Kinds(BTreeMap<u32, Kind>);
+pub(crate) struct Kinds(BTreeMap<u32, Kind>);
+
+impl Kind {
+    pub(crate) fn is_air(&self) -> bool {
+        self.properties.air
+    }
+}
 
 impl Kinds {
-    fn of(&mut self, ctx: &mut Ctx, state: BlockState) -> Result<&Kind, Error> {
+    pub(crate) fn of(&mut self, ctx: &mut Ctx, state: BlockState) -> Result<&Kind, Error> {
         Ok(match self.0.entry(state.0) {
             Entry::Occupied(known) => known.into_mut(),
             Entry::Vacant(free) => {
