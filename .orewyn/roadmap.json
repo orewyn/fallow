@@ -129,6 +129,7 @@
         { "title": "Looms and cartography tables", "status": "built" },
         { "title": "Beacons and conduits", "status": "built" },
         { "title": "The recipe book", "status": "built" },
+        { "title": "Knowledge books", "status": "built" },
         { "title": "Recipe unlocks from a plugin's furnace", "status": "open" }
       ]
     },

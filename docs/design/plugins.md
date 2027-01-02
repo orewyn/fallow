@@ -25,7 +25,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-loot` | `fallow:loot` | The loot of structure chests | |
 | `fallow-fishing` | `fallow:fishing` | Bites and catches | |
 | `fallow-maps` | `fallow:maps` | Maps that draw the land, treasure and explorer maps | |
-| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes | |
+| `fallow-recipe-book` | `fallow:recipe-book` | Unlocking recipes, knowledge books | |
 | `fallow-trials` | `fallow:trials` | Trial spawners, vaults, ominous events | |
 | `fallow-commands` | `fallow:commands`, and `fallow:commands/<name>` for each command | The vanilla commands that change a game, functions, command blocks | `fallow-world-gen` |
 
@@ -67,7 +67,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-trials`](../../plugins/fallow-trials) runs trial spawners, which Orewyn does not run, so no `[plugins]` key is needed. It finds them in the chunks around players and keeps their state in vanilla's keys of the block entity; its README lists what differs from vanilla. Vaults are not in it yet.
 
-[`fallow-recipe-book`](../../plugins/fallow-recipe-book) unlocks a recipe that a player used and what a vanilla advancement rewards, which Orewyn does none of; Orewyn keeps the book, its screen and `limited_crafting`. [`examples/starter-recipes`](../../examples/starter-recipes) gives a new player recipes with its library.
+[`fallow-recipe-book`](../../plugins/fallow-recipe-book) unlocks a recipe that a player used and what a vanilla advancement rewards, and runs the knowledge book, which Orewyn does none of; Orewyn keeps the book, its screen and `limited_crafting`. [`examples/starter-recipes`](../../examples/starter-recipes) gives a new player recipes with its library.
 
 [`fallow-fishing`](../../plugins/fallow-fishing) holds its rules. Its plugin brings the fish that bite and runs on a timer while a line is out ([ADR-0021](../adr/ADR-0021-fishing-takes-the-place-of-orewyns.md)).
 
