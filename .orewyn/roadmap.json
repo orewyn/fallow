@@ -236,7 +236,8 @@
         { "title": "/function and /return", "status": "built" },
         { "title": "/title, /recipe, /dialog and /test", "status": "built" },
         { "title": "Command blocks", "status": "open" },
-        { "title": "A permission for each command, listed by name", "status": "built" }
+        { "title": "A permission for each command, listed by name", "status": "built" },
+        { "title": "Messages of /say, /me, /msg and /teammsg keep the sender's signature", "status": "built" }
       ]
     },
     {

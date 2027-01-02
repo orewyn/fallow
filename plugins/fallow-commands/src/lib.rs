@@ -176,7 +176,7 @@ pub use sprint::{sprint_game, sprint_report, sprint_said, stop_sprint};
 pub use summon::summon;
 pub use swing::{SWING_ANIMATION, SWING_TICKS, swing};
 pub use tag::{TagChange, change_tag, list_tags};
-pub use talk::{sender_name, tell_everyone, whisper};
+pub use talk::{broadcast, sender_name, show_message, tell_everyone, whisper};
 pub use team::{TeamAnswer, TeamSetting, TeamStore, leave_team};
 pub use teleport::{Destination, teleport};
 pub use tick::{ask_tick, freeze_ticks, set_tick_rate, step_game, stop_step};

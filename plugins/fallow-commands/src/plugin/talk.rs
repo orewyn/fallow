@@ -1,6 +1,7 @@
 //! The commands of chat: `/say`, `/me` and `/msg`.
 
-use fallow_commands::{sender_name, tell_everyone, whisper};
+use fallow_commands::{broadcast, whisper};
+use orewyn::message::MessageType;
 use orewyn::prelude::*;
 
 /// `/say`.
@@ -13,8 +14,7 @@ impl SayCommand {
     #[orewyn::command("say <message:message>", level = 2)]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
     fn say(&mut self, ctx: &mut Ctx, cmd: &Command, message: &str) -> Result<(), Error> {
-        let name = sender_name(ctx, cmd.player().ok())?;
-        tell_everyone(ctx, &format!("[{name}] {message}"))
+        broadcast(ctx, cmd, MessageType::Say, message)
     }
 }
 
@@ -28,8 +28,7 @@ impl MeCommand {
     #[orewyn::command("me <action:message>")]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
     fn me(&mut self, ctx: &mut Ctx, cmd: &Command, action: &str) -> Result<(), Error> {
-        let name = sender_name(ctx, cmd.player().ok())?;
-        tell_everyone(ctx, &format!("* {name} {action}"))
+        broadcast(ctx, cmd, MessageType::Emote, action)
     }
 }
 
@@ -49,10 +48,8 @@ impl MsgCommand {
         to: &[PlayerHandle],
         message: &str,
     ) -> Result<(), Error> {
-        let from = sender_name(ctx, cmd.player().ok())?;
         for &player in to {
-            let said = whisper(ctx, &from, player, message)?;
-            cmd.reply(ctx, said);
+            whisper(ctx, cmd, player, message)?;
         }
         Ok(())
     }

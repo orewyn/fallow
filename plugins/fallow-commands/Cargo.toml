@@ -30,6 +30,9 @@ serde_json.workspace = true
 
 [dev-dependencies]
 orewyn = { workspace = true, features = ["plugin", "world-plugin", "block-plugin", "report", "test"] }
+orewyn-server = { workspace = true, features = ["harness"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+uuid.workspace = true
 
 [lints]
 workspace = true

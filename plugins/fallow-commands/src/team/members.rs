@@ -2,11 +2,14 @@
 
 use alloc::format;
 
+use orewyn::Uuid;
 use orewyn::cmd::Entity;
+use orewyn::message::{MessageLine, MessageType};
 use orewyn::prelude::*;
 
 use super::{TeamAnswer, TeamStore, shown};
 use crate::score::Picked;
+use crate::talk::show_message;
 
 impl TeamStore {
     /// `join <team> [members]`.
@@ -107,6 +110,7 @@ impl TeamStore {
         &mut self,
         ctx: &mut Ctx,
         sender: &Entity,
+        typed: Option<Uuid>,
         message: &str,
     ) -> Result<usize, Error> {
         let Picked {
@@ -117,18 +121,25 @@ impl TeamStore {
         let name = ctx.team_of(&held)?.ok_or_else(no_team)?;
         let team = shown(&name, &self.team(ctx, &name)?);
         let members = ctx.team_members(&name)?;
-        let line = team.then(text!(" <{called}> {message}"));
+        let called = Text::plain(called);
         let mut heard = 0;
         for player in ctx.online_players()? {
             let listener = ctx.player_name(player)?;
             if members.binary_search(&listener).is_err() {
                 continue;
             }
-            if sender.player == Some(player) {
-                ctx.tell(player, text!("-> ").then(line.clone()))?;
+            let kind = if sender.player == Some(player) {
+                MessageType::TeamOutgoing
             } else {
-                ctx.tell(player, &line)?;
-            }
+                MessageType::TeamIncoming
+            };
+            let line = MessageLine {
+                kind,
+                name: &called,
+                target: Some(&team),
+                text: message,
+            };
+            show_message(ctx, player, typed, &line)?;
             heard += 1;
         }
         Ok(heard)
