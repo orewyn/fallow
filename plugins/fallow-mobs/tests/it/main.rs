@@ -23,3 +23,4 @@ mod trading;
 mod traps;
 mod villagers;
 mod wolves;
+mod wool;

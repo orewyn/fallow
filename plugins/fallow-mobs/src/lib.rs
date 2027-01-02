@@ -85,6 +85,7 @@ mod tool;
 mod trade;
 mod traps;
 mod village;
+mod wool;
 
 pub use animals::{
     ARMADILLO, AXOLOTL, BEE, CAT, CHICKEN, COW, DONKEY, FOX, GOAT, HORSE, MOOSHROOM, MULE, OCELOT,
@@ -113,3 +114,4 @@ pub use strays::{EVERY, Strays};
 pub use trade::{Merchant, Offer, Taken, draw};
 pub use traps::{TRAP_EVERY, Traps};
 pub use village::Village;
+pub use wool::colour_wool;
