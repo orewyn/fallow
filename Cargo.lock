@@ -914,6 +914,7 @@ dependencies = [
  "fallow-copper",
  "fallow-crafting",
  "fallow-daylight",
+ "fallow-equipment",
  "fallow-fire",
  "fallow-fishing",
  "fallow-growth",
@@ -929,6 +930,13 @@ dependencies = [
  "fallow-totem",
  "fallow-trials",
  "fallow-world-gen",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-admin"
+version = "0.0.1"
+dependencies = [
  "orewyn-sdk",
 ]
 
@@ -1009,6 +1017,14 @@ dependencies = [
 [[package]]
 name = "fallow-end"
 version = "0.0.1"
+
+[[package]]
+name = "fallow-equipment"
+version = "0.0.1"
+dependencies = [
+ "libm",
+ "orewyn-sdk",
+]
 
 [[package]]
 name = "fallow-example-apiary"
@@ -1141,6 +1157,13 @@ name = "fallow-example-statistics"
 version = "0.0.1"
 dependencies = [
  "fallow-statistics",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-storm-log"
+version = "0.0.1"
+dependencies = [
  "orewyn-sdk",
 ]
 
