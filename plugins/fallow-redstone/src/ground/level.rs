@@ -60,13 +60,13 @@ impl BlockLevel for Ground<'_, '_> {
         }
     }
 
-    fn schedule_tick(&mut self, pos: Pos, _block: u32, delay: u32, priority: TickPriority) {
+    fn schedule_tick(&mut self, pos: Pos, block: u32, delay: u32, priority: TickPriority) {
         let done = self
             .level
             .get_mut()
             .schedule(pos.into(), delay, priority as i32 - 3);
         self.report(done);
-        self.memory.scheduled.insert(pos);
+        self.memory.scheduled.add(pos, block, self.time, delay);
     }
 
     fn block_event(&mut self, pos: Pos, _block: u32, id: u8, param: u8) {
@@ -85,8 +85,8 @@ impl BlockLevel for Ground<'_, '_> {
         }
     }
 
-    fn has_tick(&self, pos: Pos, _block: u32) -> bool {
-        self.memory.scheduled.contains(&pos)
+    fn has_tick(&self, pos: Pos, block: u32) -> bool {
+        self.memory.scheduled.has(pos, block, self.time)
     }
 
     fn game_time(&self) -> u64 {
