@@ -1,12 +1,15 @@
-//! Picking a stack up and sleeping a night, counted as Orewyn counts them.
+//! Picking a stack up and sleeping a night, counted.
 
 use orewyn::test::prelude::*;
 
-use super::counts_as_orewyn;
+use super::counts;
 
 fn pick_up_and_sleep() -> Scenario {
     Scenario::new()
         .arena()
+        // Orewyn puts no player to bed: `fallow:daylight` does.
+        .sibling("fallow-daylight")
+        .setting("fallow:daylight", "sleep", "true")
         .player("alice")
         .console(11, "give alice minecraft:iron_pickaxe")
         .console(11, "setblock 2 64 0 minecraft:stone")
@@ -29,8 +32,8 @@ fn pick_up_and_sleep() -> Scenario {
 }
 
 #[test]
-fn a_pickup_and_a_night_count_as_orewyn_counts_them() {
-    counts_as_orewyn(
+fn a_pickup_and_a_night_are_counted() {
+    counts(
         pick_up_and_sleep,
         36,
         &[

@@ -11,12 +11,7 @@ The part `fallow-portals`: fire that lights an obsidian frame, Nether portals th
 
 ## Run the plugin
 
-The plugin claims the placing of fire, the shape of Nether portals and the use of end portal frames, so Orewyn's rules do not run for them. Turn Orewyn's travel off, so that a traveller is not sent twice:
-
-```toml
-[plugins]
-"vanilla:portals" = false
-``` A thrown eye needs a world whose generator has structures, such as `fallow:world-gen`: with no stronghold to be found, the eye stays in the hand.
+The plugin claims the placing of fire, the shape of Nether portals and the use of end portal frames, so Orewyn's rules do not run for them. Orewyn neither lights nor links portals, so it needs no setting. A thrown eye needs a world whose generator has structures, such as `fallow:world-gen`: with no stronghold to be found, the eye stays in the hand.
 
 A thrown eye tells `minecraft:used_ender_eye`, so an advancement can ask for it, as [`examples/explorer`](../../examples/explorer) does. A plugin that links `Portals` passes on `orewyn:player/use-item`, its structure answers and its timers to `use_item`, `located` and `fly`, and reads `host:player/position` as the query `players`.
 

@@ -63,3 +63,11 @@ pub(crate) fn set_or_refuse<T: PartialEq>(field: &mut T, to: T, why: &str) -> Re
     *field = to;
     Ok(())
 }
+
+/// How a message names `who`: one by name, more by their number.
+pub(crate) fn named(ctx: &mut Ctx, who: &[PlayerHandle]) -> Result<String, Error> {
+    match who {
+        [one] => ctx.player_name(*one),
+        many => Ok(format!("{} players", many.len())),
+    }
+}

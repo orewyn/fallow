@@ -11,12 +11,7 @@ The part `fallow-statistics`: counting what vanilla counts. With the feature `li
 
 ## Run the plugin
 
-The plugin `fallow:statistics` replaces Orewyn's own counting. Turn that off, or each act counts twice.
-
-```toml
-[plugins]
-"vanilla:statistics" = false
-```
+The plugin `fallow:statistics` counts what vanilla counts. Orewyn counts nothing of its own, so it needs no setting.
 
 Saved statistics are kept: the plugin only adds to them, and sets to zero what vanilla starts again.
 

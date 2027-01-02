@@ -14,7 +14,7 @@
 //!         self.portals.fire_placed(ctx, level, at);
 //!     }
 //!
-//!     // With `"vanilla:portals"` off, this plugin says where a portal leads and sends the
+//!     // Orewyn sends no player through a portal: this plugin says where a portal leads and sends the
 //!     // player there. It runs `seek_travels` on a timer and passes `points_found` on.
 //!     #[orewyn::react("orewyn:player/portal")]
 //!     fn entered(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerPortal>) {
@@ -40,6 +40,7 @@ mod plugin;
 
 mod eye;
 mod flight;
+mod frame;
 mod gateway;
 mod look;
 mod rules;

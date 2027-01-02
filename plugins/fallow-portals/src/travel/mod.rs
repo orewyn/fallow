@@ -87,7 +87,7 @@ impl Portals {
     /// [`Portals::seek_travels`] runs.
     ///
     /// The plugin declares the query `players` with `host:player/position` and
-    /// `host:player/profile`, and `"vanilla:portals"` is off.
+    /// `host:player/profile`.
     ///
     /// # Errors
     ///

@@ -27,29 +27,33 @@ impl Held {
         if ctx.game_mode(used.player)? == GameMode::Creative {
             return Ok(ItemCost::UseOne);
         }
-        if stack(ctx, used)?.is_some_and(|held| held.amount() > 1) {
+        if held(ctx, used.player, used.hand)?.is_some_and(|held| held.amount() > 1) {
             ctx.give_items(used.player, &[made])?;
             return Ok(ItemCost::UseOne);
         }
         // ponytail: the cost type makes no item with components, so this use raises no
         // advancement trigger of an item used on a block. Upgrade path: `ItemCost` takes a stack.
-        ctx.set_slot(used.player, slot_of(ctx, used)?, Some(&made))?;
+        ctx.set_slot(
+            used.player,
+            slot_of(ctx, used.player, used.hand)?,
+            Some(&made),
+        )?;
         ctx.add_statistic(used.player, StatKind::Used, item, 1)?;
         Ok(ItemCost::Keep)
     }
 }
 
-fn slot_of(ctx: &Ctx, used: &BlockUse) -> Result<u8, Error> {
-    Ok(match used.hand {
+fn slot_of(ctx: &Ctx, player: PlayerHandle, hand: Hand) -> Result<u8, Error> {
+    Ok(match hand {
         Hand::Off => slot::OFF_HAND,
-        Hand::Main => slot::hotbar(ctx.held_slot(used.player)?),
+        Hand::Main => slot::hotbar(ctx.held_slot(player)?),
     })
 }
 
-/// What the hand that clicked holds.
-pub(super) fn stack(ctx: &Ctx, used: &BlockUse) -> Result<Option<Item>, Error> {
-    let at = slot_of(ctx, used)?;
-    let inventory = ctx.inventory(used.player)?;
+/// What `player` holds in `hand`.
+pub(crate) fn held(ctx: &Ctx, player: PlayerHandle, hand: Hand) -> Result<Option<Item>, Error> {
+    let at = slot_of(ctx, player, hand)?;
+    let inventory = ctx.inventory(player)?;
     Ok(inventory
         .into_iter()
         .find(|(slot, _)| *slot == at)

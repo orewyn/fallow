@@ -7,7 +7,6 @@ fn only_the_story_is_there() {
     Scenario::new()
         .arena()
         .plugin_under_test()
-        .without("vanilla:advancements")
         .player("alice")
         .console(10, "give alice minecraft:crafting_table")
         .console(11, "give alice minecraft:wheat")

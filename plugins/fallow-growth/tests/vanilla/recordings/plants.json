@@ -1,0 +1,17 @@
+{
+"version": "26.4.1",
+"command": "cargo xtask record fallow-growth --accept-eula",
+"area": [[-4,-1,-2],[4,4,2]],
+"steps": [
+ [[0,0,0,"minecraft:wheat[age=0]"]],
+ [[1,0,0,"minecraft:melon_stem[age=0]"]],
+ [[2,0,0,"minecraft:nether_wart[age=0]"]],
+ [[-1,1,0,"minecraft:weeping_vines[age=25]"]],
+ [[-2,0,0,"minecraft:twisting_vines[age=25]"]],
+ [[0,-1,0,"minecraft:air"],[0,0,0,"minecraft:air"]],
+ [[1,-1,0,"minecraft:dirt"],[1,0,0,"minecraft:stone"]],
+ [],
+ [[-1,1,0,"minecraft:air"],[-1,2,0,"minecraft:air"]],
+ [[-2,-1,0,"minecraft:air"],[-2,0,0,"minecraft:air"]]
+]
+}

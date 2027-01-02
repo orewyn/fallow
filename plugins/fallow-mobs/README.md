@@ -21,6 +21,14 @@ A zombie or a creeper goes for the nearest player that it sees, from 35 and from
 
 The instance keeps the caps and despawning of vanilla, sizes and splits the cubes, and lights a creeper on flint and steel. `fallow:mobs/spawners` runs the [monster spawners](#monster-spawners).
 
+## Skeleton traps
+
+In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredth of the local difficulty, and with none on a lightning rod or while the game rule `spawn_mobs` is off. A player who comes within 10 blocks springs it: a harmless bolt, and four skeletons on four horses. A trap that nobody meets is gone after 18,000 ticks. This happens in the worlds that name `fallow:mobs`.
+
+To do it, the plugin takes each strike of a storm and strikes the same block itself. Other plugins hear that strike with the cause of a command, so one that cancels only the strikes of storms no longer stops it ([ADR-0690](../../docs/adr/ADR-0690-the-mobs-plugin-takes-the-strikes-of-storms.md)).
+
+The skeletons' gear is never enchanted, and the horses are not tamed.
+
 ## Monster spawners
 
 `fallow:mobs/spawners` runs every monster spawner in place of Orewyn, as soon as the plugin is installed. It needs no setting. To give the spawners back to Orewyn:
@@ -43,6 +51,16 @@ Two things differ from Orewyn's spawners. A spawner at its limit draws its next 
 - Golden apples and golden carrots put a tamed one in love. Two horses have a foal, two donkeys have a foal, and a horse and a donkey have a mule. A mule has none. A foal is wild, and its speed, jump and health are about the mean of its parents'.
 
 ## Golems
+
+A player or a dispenser builds a golem by setting the last block of its pattern, turned any way that vanilla finds it:
+
+| Golem | Pattern under the carved pumpkin or jack o'lantern |
+|---|---|
+| Snow | Two snow blocks |
+| Iron | A T of four iron blocks, with air beside its foot and above its arms |
+| Copper | One block of copper, of any weathering, waxed or not |
+
+The blocks go with their break effects and the golem appears. A player builds nothing out of blocks that they may not change. An iron golem that is built this way never turns on players, and players within 5 blocks get the advancement `adventure/summon_iron_golem`. A copper golem has the weathering of its block. It leaves a copper chest in its place, which joins a single copper chest beside it that faces the same way. The two then take the less weathered block, without wax when only one had it. Commands and pistons that set a head build nothing, and `fallow:mobs/<golem>` does not turn building off. The Wither is not built by this plugin ([#309](https://github.com/orewyn/fallow/issues/309)).
 
 An iron golem goes for the monsters it sees within 16 blocks, but creepers, and flings what it hits. It goes for whoever hurts it, and a hit on a villager angers the golems within 10 blocks. One that a player built (`PlayerCreated`) never turns on players. An iron ingot repairs 24 points of a hurt one, and clients show its cracks from its health. A villager has 20 points of health, so it can be hurt.
 
@@ -257,7 +275,8 @@ fn tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> Result
 - A scooped fish, axolotl or tadpole counts for vanilla's advancements only, not for one of a data pack with `filled_bucket`.
 - A golem swings no arm and an iron golem offers no poppy. Both need orewyn.
 - A village is any villager: one hit angers its golems, where vanilla asks for a bad reputation. No golem keeps to a village.
-- An iron golem is not built by a player in this part, and no village spawns one.
+- No village spawns an iron golem.
+- A golem that is built gives no advancement of a data pack with a `summoned_entity` trigger.
 - A repair heals 24 points, not 25.
 - Cats and ocelots do not hunt, sneak or leap, and a cat does not lie on beds or sit on chests. A walking player does not startle one that comes to fish.
 - A stray cat counts a bed that no villager claimed, so more than 4 beds that players put down bring cats too ([#249](https://github.com/orewyn/fallow/issues/249)).

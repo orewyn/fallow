@@ -3,8 +3,7 @@
 use orewyn::chunks::behaviour::{Pos, Side};
 use orewyn::chunks::ticks::Reaction;
 
-use super::column::{breaks, unsupported};
-use super::{Cx, Dice, Growth};
+use super::{Cx, Dice, Growth, destroyed, later, set};
 use fallow_world_gen::features::State;
 use fallow_world_gen::running::World;
 
@@ -38,6 +37,73 @@ pub(super) const PLANTS: [(&str, &str, Side); 4] = [
     ),
 ];
 
+/// Whether the part still holds on to the part that it grew from, or to a sturdy face.
+fn held(cx: Cx<'_>) -> bool {
+    let name = cx.w.name(cx.state);
+    let Some(&(_, _, side)) = PLANTS.iter().find(|p| name == p.0 || name == p.1) else {
+        return true;
+    };
+    // Kelp needs its water too.
+    let kelp = name.starts_with("minecraft:kelp");
+    if kelp && !cx.w.water_source(cx.pos) && !cx.w.is(cx.state, "KelpPlantBlock") {
+        return false;
+    }
+    // A holder in a chunk that is not loaded is not gone.
+    let holder = cx.w.view.state(side.opposite().from(cx.pos));
+    holder.is_none_or(|h| cx.w.is(h, "GrowingPlantBlock") || cx.w.sturdy(h, side))
+}
+
+/// A tick later when the part no longer holds on.
+fn unheld(cx: Cx<'_>) -> Option<u32> {
+    (!held(cx)).then_some(1)
+}
+
+/// What the tick of [`unheld`] does: the part breaks, unless it holds on again.
+fn breaks_unheld(cx: Cx<'_>) -> Reaction {
+    if held(cx) {
+        Reaction::default()
+    } else {
+        destroyed(cx)
+    }
+}
+
+/// A head with its plant beyond it becomes body; a body that lost what was beyond it becomes
+/// the head, with an age from its place in place of vanilla's random one.
+fn turned(cx: Cx<'_>) -> Option<State> {
+    let name = cx.w.name(cx.state);
+    let &(head, body, side) = PLANTS.iter().find(|p| name == p.0 || name == p.1)?;
+    // A neighbour in a chunk that is not loaded is not gone.
+    let beyond = cx.w.view.state(side.from(cx.pos))?;
+    let other = cx.w.name(beyond);
+    let more = other == head || other == body;
+    let block = match (name == head, more) {
+        (true, true) => body,
+        (false, false) => head,
+        _ => return None,
+    };
+    let mut next = cx.default_of(block);
+    let berries = cx.w.prop(cx.state, "berries");
+    if !berries.is_empty() {
+        next = cx.w.with(next, "berries", berries);
+    }
+    if !more {
+        let [x, y, z] = cx.pos;
+        let age = x.wrapping_add(y).wrapping_add(z).unsigned_abs() % 25;
+        next = cx.set_number(next, "age", age);
+    }
+    Some(next)
+}
+
+/// A change beside a part of a plant: it becomes head or body, and breaks a tick later
+/// without its support.
+fn reshaped(cx: Cx<'_>, wants_tick: Option<u32>) -> Reaction {
+    let mut out = later(cx, wants_tick);
+    if let Some(next) = turned(cx) {
+        out.blocks = set(vec![(cx.pos, next)]).blocks;
+    }
+    out
+}
+
 pub(crate) struct Head;
 
 /// The rest of the plant only breaks when what held it is gone.
@@ -48,12 +114,16 @@ impl Growth for Body {
         false
     }
 
+    fn shaped(&self, cx: Cx<'_>) -> Reaction {
+        reshaped(cx, self.wants_tick(cx))
+    }
+
     fn wants_tick(&self, cx: Cx<'_>) -> Option<u32> {
-        unsupported(cx)
+        unheld(cx)
     }
 
     fn scheduled(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {
-        breaks(cx)
+        breaks_unheld(cx)
     }
 }
 
@@ -83,11 +153,15 @@ impl Growth for Head {
         cx.grow(vec![(place, head)])
     }
 
+    fn shaped(&self, cx: Cx<'_>) -> Reaction {
+        reshaped(cx, self.wants_tick(cx))
+    }
+
     fn wants_tick(&self, cx: Cx<'_>) -> Option<u32> {
-        unsupported(cx)
+        unheld(cx)
     }
 
     fn scheduled(&self, cx: Cx<'_>, _: &mut Dice<'_>) -> Reaction {
-        breaks(cx)
+        breaks_unheld(cx)
     }
 }

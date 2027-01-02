@@ -41,9 +41,13 @@ Positions are relative to an origin. Under `y = 0` is stone.
 | Step | Does |
 |---|---|
 | `{"do": "use", "item", "against", "face"}` | Uses an item on a face of a block. The recorder has no player: bone meal comes from a dispenser west of the block, which must be free, and any other item must be a block, which is set at the face |
-| `{"do": "break", "at"}` | Breaks the block |
+| `{"do": "break", "at"}` | Breaks the block. The test's player digs from `0.5 64 -3.5`, so keep it within reach |
+| `{"do": "set", "at", "state"}` | Sets a block with its updates, as `/setblock` does |
+| `{"do": "time", "at_time"}` | Sets the time of day |
 | `{"do": "step", "ticks"}` | Lets so many ticks pass |
-| `{"do": "random", "at", "times"}` | Random ticks, tried up to 200 times from the same blocks |
+| `{"do": "random", "at", "times", "wait"}` | Random ticks, tried up to 1000 times from the same blocks. The test ticks for `wait` steps of 3 ticks, 20 without it |
+
+The vanilla game stands still between steps and the test's instance runs. Give a `break` or `set` that schedules a tick `"then": <ticks>`, which the recorder lets pass before it looks.
 
 What a `random` step does is not the same from run to run. The recording holds each different outcome, and the test asks that every block is as before or as in one of them, and that something changed when vanilla changed something. The test ticks for longer than the recorder does, so give such a case blocks that end in a state that more ticks leave alone, such as leaves that decay.
 
@@ -55,7 +59,7 @@ A case of a station names the containers to look into, and can put items in them
 
 ```json
 {
-  "without": ["vanilla:hunger"],
+  "without": ["vanilla:redstone"],
   "blocks": [
     {"at": [0, 0, 0], "state": "minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"}
   ],

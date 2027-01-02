@@ -15,8 +15,7 @@ impl Advancements {
         match fallow_advancements::add_vanilla(ctx, |_| true) {
             Ok(added) => ctx.info(alloc::format!("added {added} vanilla advancements")),
             Err(why) => ctx.warn(alloc::format!(
-                "vanilla's advancements are not added. Set \"vanilla:advancements\" = false \
-                 in [plugins]: {why}"
+                "vanilla's advancements are not added: {why}"
             )),
         }
     }

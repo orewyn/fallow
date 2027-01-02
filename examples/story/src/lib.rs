@@ -1,5 +1,4 @@
 //! A plugin that takes the story tree of `fallow-advancements` and no other tab.
-//! Turn `vanilla:advancements` off, else Orewyn refuses vanilla's names.
 #![no_std]
 #![forbid(unsafe_code)]
 

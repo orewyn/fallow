@@ -6,7 +6,6 @@ use orewyn::test::{Action, Scenario};
 fn a_golden_apple_gives_its_effects_and_milk_takes_them() {
     Scenario::new()
         .plugin_under_test()
-        .without("vanilla:hunger")
         .arena()
         .player("Ann")
         .operator("Ann", 2)

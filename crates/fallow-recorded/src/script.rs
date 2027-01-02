@@ -93,7 +93,8 @@ impl Script {
             "step" => self.wait(number("ticks").div_ceil(TICKS_PER_STEP)),
             "random" => {
                 self.console("gamerule random_tick_speed 4096");
-                self.wait(RANDOM);
+                let wait = action["wait"].as_u64().unwrap_or(RANDOM);
+                self.wait(wait);
                 self.console("gamerule random_tick_speed 0");
             }
             "break" => {
@@ -105,6 +106,12 @@ impl Script {
                 self.console(&format!("give {PLAYER} {item}"));
             }
             "clear" => self.console(&format!("clear {PLAYER}")),
+            "set" => {
+                let [x, y, z] = world(pos(&action["at"]));
+                let state = action["state"].as_str().unwrap();
+                self.console(&format!("setblock {x} {y} {z} {state}"));
+            }
+            "time" => self.console(&format!("time set {}", number("at_time"))),
             "tp" => {
                 let [x, y, z] = world(pos(&action["to"]));
                 let [x, z] = [x, z].map(|v| f64::from(v) + 0.5);

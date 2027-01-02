@@ -5,10 +5,3 @@ A plugin of another author that keeps the first tab of vanilla's advancements an
 ```rust
 fallow_advancements::add_vanilla(ctx, |name| name.starts_with("story/"))
 ```
-
-Turn Orewyn's advancements off:
-
-```toml
-[plugins]
-"vanilla:advancements" = false
-```

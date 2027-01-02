@@ -14,6 +14,8 @@ fallow:command.clone.from
 fallow:command.damage
 fallow:command.defaultgamemode
 fallow:command.deop
+fallow:command.dialog.clear
+fallow:command.dialog.show
 fallow:command.difficulty
 fallow:command.effect.clear
 fallow:command.effect.give
@@ -51,6 +53,8 @@ fallow:command.playsound
 fallow:command.random.reset
 fallow:command.random.roll
 fallow:command.random.value
+fallow:command.recipe.give
+fallow:command.recipe.take
 fallow:command.ride
 fallow:command.rotate
 fallow:command.say
@@ -87,6 +91,11 @@ fallow:command.team.remove
 fallow:command.teammsg
 fallow:command.teleport
 fallow:command.tellraw
+fallow:command.test.clearall
+fallow:command.test.resetclosest
+fallow:command.test.run
+fallow:command.test.runclosest
+fallow:command.test.stop
 fallow:command.tick.freeze
 fallow:command.tick.query
 fallow:command.tick.rate
@@ -98,6 +107,7 @@ fallow:command.tick.unfreeze
 fallow:command.time.add
 fallow:command.time.query
 fallow:command.time.set
+fallow:command.title
 fallow:command.trigger
 fallow:command.waypoint.list
 fallow:command.waypoint.modify

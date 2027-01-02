@@ -14,8 +14,7 @@ const FOLDER: &str = "data/minecraft/advancement/";
 /// `keep` gets the name without `minecraft:`, such as `story/mine_stone`. An advancement
 /// whose parent is not added does not show, so keep the parents of what you keep.
 ///
-/// Call it in a reaction to `orewyn:advancement/load`, with `"vanilla:advancements" = false`
-/// in `[plugins]`. It needs the permissions `host:advancements/write`,
+/// Call it in a reaction to `orewyn:advancement/load`. It needs the permissions `host:advancements/write`,
 /// `host:vanilla-data/read`, `host:data-packs/read` and `host:log/write`.
 ///
 /// One that a data pack gives is left to the pack. One with a condition that Orewyn cannot

@@ -50,3 +50,20 @@ fn an_operator_is_refused_a_command_that_is_denied() {
         assert!(said.contains(CLEAR), "{said}");
     });
 }
+
+#[test]
+fn a_function_that_a_player_calls_keeps_what_is_denied_to_the_player() {
+    let pack = permitted("-fallow:command.fill", "orewyn:nothing").data_pack(
+        "data/t/function/build.mcfunction",
+        "fill 1 64 1 1 64 1 minecraft:stone\nsetblock 3 64 3 minecraft:dirt",
+    );
+    types(pack, 10, "alice", "function t:build")
+        .observe_block(30, "alice", 1, 64, 1)
+        .observe_block(30, "alice", 3, 64, 3)
+        .steps(32)
+        .assert(|view| {
+            let seen = view.blocks("alice");
+            assert!(seen[0].contains("air"), "the denied fill ran: {seen:?}");
+            assert!(seen[1].contains("dirt"), "the function ran: {seen:?}");
+        });
+}

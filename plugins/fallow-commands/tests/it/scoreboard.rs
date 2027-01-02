@@ -159,18 +159,22 @@ fn deaths_health_and_statistics_change_their_objectives() {
         "scoreboard players get bob died",
         "msg @a[scores={played=1..}] counted",
     ];
-    typed(&lines).steps(55).assert(|view| {
-        assert_said(
-            &heard(view, "alice"),
-            &[
-                "Scoreboard objective 'hp' is read-only",
-                "bob has 15 [hp]",
-                "bob has 1 [deaths]",
-                "bob has 1 [died]",
-            ],
-        );
-        assert_said(&heard(view, "bob"), &["whispers to you: counted"]);
-    });
+    // Orewyn counts no statistics of its own.
+    typed(&lines)
+        .sibling("fallow-statistics")
+        .steps(55)
+        .assert(|view| {
+            assert_said(
+                &heard(view, "alice"),
+                &[
+                    "Scoreboard objective 'hp' is read-only",
+                    "bob has 15 [hp]",
+                    "bob has 1 [deaths]",
+                    "bob has 1 [died]",
+                ],
+            );
+            assert_said(&heard(view, "bob"), &["whispers to you: counted"]);
+        });
 }
 
 #[test]
