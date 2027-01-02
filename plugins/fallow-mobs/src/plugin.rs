@@ -37,6 +37,9 @@ mod pufferfish;
 /// The foes of the owners of pets.
 #[path = "plugin/sides.rs"]
 mod sides;
+/// What the strikes of storms leave.
+#[path = "plugin/storm.rs"]
+mod storm;
 use sides::Sides;
 
 /// What the endermen need of the instance.

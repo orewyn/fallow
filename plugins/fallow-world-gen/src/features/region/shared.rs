@@ -1,6 +1,7 @@
 //! The registries and tags that every region of a world shares.
 
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use crate::fs::Path;
@@ -18,6 +19,8 @@ pub struct Shared {
     pub blocks: Tags,
     /// The fluid tags.
     pub fluids: Tags,
+    /// The biome tags, which the structures hold too.
+    pub biomes: Arc<Tags>,
     /// The heightmap predicates.
     pub heights: HeightPredicates,
 }
@@ -31,11 +34,13 @@ impl Shared {
         let registry = StateRegistry::load(vanilla_dir)?;
         let blocks = Tags::load(vanilla_dir, "block");
         let fluids = Tags::load(vanilla_dir, "fluid");
+        let biomes = Arc::new(Tags::load(vanilla_dir, "worldgen/biome"));
         let heights = HeightPredicates::new(&registry, &blocks);
         Ok(Self {
             registry,
             blocks,
             fluids,
+            biomes,
             heights,
         })
     }
@@ -49,5 +54,10 @@ impl Shared {
     /// Takes the fluid tags of the world's data packs, as [`Tags::follow`] does.
     pub fn follow_fluids(&mut self, merged: impl FnMut(&str) -> Option<Vec<String>>) {
         self.fluids.follow(merged);
+    }
+
+    /// Takes the biome tags of the world's data packs, as [`Tags::follow`] does.
+    pub fn follow_biomes(&mut self, merged: impl FnMut(&str) -> Option<Vec<String>>) {
+        Arc::make_mut(&mut self.biomes).follow(merged);
     }
 }

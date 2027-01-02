@@ -18,5 +18,6 @@ mod claims;
 mod ground;
 pub mod redstone;
 mod rules;
+mod waiting;
 
 pub use rules::{Rules, vanilla};

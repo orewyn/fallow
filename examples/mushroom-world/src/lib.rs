@@ -34,8 +34,10 @@ impl MushroomWorld {}
 impl MushroomWorld {
     /// Has the generators go by the block tags of the data packs.
     fn follow(&mut self, ctx: &mut Ctx) -> Result<(), String> {
-        self.generators
-            .follow_tags(|tag| ctx.block_tag(tag).map_err(|e| e.message().into()))
+        self.generators.follow_tags(|registry, tag| {
+            ctx.registry_tag(registry, tag)
+                .map_err(|e| e.message().into())
+        })
     }
 }
 
