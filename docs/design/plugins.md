@@ -19,7 +19,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
 | `fallow-totem` | `fallow:totem` | The totem of undying of players and mobs | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
-| `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: cauldrons, flower pots, cakes, pumpkins, composters, the dragon egg and tools on blocks | |
+| `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: cauldrons, flower pots, cakes, pumpkins, composters, the dragon egg, mud and tools on blocks | |
 | `fallow-operator-tools` | `fallow:operator-tools` | The debug stick, and the click that raises a light block | |
 | `fallow-portals` | `fallow:portals` | Lighting and building portals, finding the partner, end gateways, eyes of ender | |
 | `fallow-loot` | `fallow:loot` | The loot of structure chests | |
@@ -53,7 +53,7 @@ What a projectile does to the block that it hits belongs to the part that holds 
 
 [`fallow-redstone`](../../plugins/fallow-redstone) runs circuits by claiming the hooks of the blocks that react to a signal; its README lists what Orewyn still does.
 
-[`fallow-block-uses`](../../plugins/fallow-block-uses) fills and washes in cauldrons, fills flower pots, eats cakes, carves pumpkins, fills composters by hand and hopper, and moves the dragon egg by claiming their clicks and cancelling the punch at the egg, and strips, tills, flattens and douses by taking the use of an axe, hoe or shovel, with no `[plugins]` key; Orewyn keeps decorated pots the fall of the egg and the hopper that takes bone meal out of a composter. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
+[`fallow-block-uses`](../../plugins/fallow-block-uses) fills and washes in cauldrons, fills flower pots, eats cakes, carves pumpkins, fills composters by hand and hopper, makes mud with water bottles and moves the dragon egg by claiming their clicks and cancelling the punch at the egg, and strips, tills, flattens and douses by taking the use of an axe, hoe or shovel, with no `[plugins]` key; Orewyn keeps decorated pots, the fall of the egg and the hopper that takes bone meal out of a composter. [`examples/restless-gold`](../../examples/restless-gold) is made from its library.
 
 [`fallow-operator-tools`](../../plugins/fallow-operator-tools) runs the debug stick and the click on a light block by taking those clicks, which replaces Orewyn's own with no `[plugins]` key.
 

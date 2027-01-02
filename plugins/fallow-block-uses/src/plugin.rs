@@ -1,6 +1,6 @@
 //! The plugin `fallow:block-uses`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{BlockUse, ItemCost, Level};
+use orewyn::blocks::{BlockUse, Dispense, ItemCost, Level};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -58,6 +58,22 @@ impl BlockUses {
         if let Err(e) = fallow_block_uses::ripen_composter(ctx, level, at) {
             ctx.warn(format!("could not ripen a composter: {e}"));
         }
+    }
+
+    #[orewyn::dispensed]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn dispense(
+        &mut self,
+        ctx: &mut Ctx,
+        level: &mut Level<'_>,
+        at: BlockPos,
+        _facing: u8,
+        item: &str,
+    ) -> Option<Dispense> {
+        fallow_block_uses::dispense_mud(ctx, level, at, item).unwrap_or_else(|e| {
+            ctx.warn(format!("could not make mud for a dispenser: {e}"));
+            None
+        })
     }
 
     #[orewyn::on("orewyn:player/dig")]

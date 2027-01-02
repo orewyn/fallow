@@ -6,6 +6,7 @@ use fallow_nearby::reaches;
 use orewyn::blocks::{BlockUse, ItemCost, Level};
 use orewyn::prelude::*;
 
+use crate::mud;
 use crate::tools::{lit_campfire, put_out};
 use crate::{
     ToolChange, carve, douse, jump, tool_change, use_cake, use_cauldron, use_composter, use_pot,
@@ -27,6 +28,7 @@ pub struct BlockUses {
 enum Work {
     Change(ToolChange),
     Douse,
+    Mud,
 }
 
 impl BlockUses {
@@ -48,6 +50,10 @@ impl BlockUses {
         item: &str,
     ) -> Result<Option<ItemCost>, Error> {
         let world = level.world();
+        if mud::muddies(ctx, used.player, used.hand, at, used.face == 0, item)? {
+            mud::pour(ctx, world, at)?;
+            return Ok(Some(mud::cost()));
+        }
         if let Some(cost) = douse(ctx, world, at, used, item)? {
             return Ok(Some(cost));
         }
@@ -102,7 +108,8 @@ impl BlockUses {
     ) -> Result<Option<ItemCost>, Error> {
         let item = event.item.as_str();
         let tool = ["_axe", "_hoe", "_shovel"];
-        if !tool.iter().any(|t| item.ends_with(t)) || shielded(ctx, event.player)? {
+        let tool = tool.iter().any(|t| item.ends_with(t));
+        if !(tool || item == "minecraft:potion") || shielded(ctx, event.player)? {
             return Ok(None);
         }
         let world = ctx.world_of(event.player)?;
@@ -111,6 +118,11 @@ impl BlockUses {
         // The block changes already, and a second change would drop its roots twice.
         if self.tooled.contains_key(&key) {
             return Ok(Some(ItemCost::Keep));
+        }
+        let down = event.face == BlockFace::Down;
+        if mud::muddies(ctx, event.player, Hand::Main, at, down, item)? {
+            self.tooled.insert(key, (event.player, Work::Mud));
+            return Ok(Some(mud::cost()));
         }
         let work = match tool_change(ctx, world, at, event.face, item)? {
             Some(change) => Work::Change(change),
@@ -151,6 +163,7 @@ impl BlockUses {
             let done = match work {
                 Work::Change(change) => change.apply(ctx, world, Some(player)),
                 Work::Douse => put_out(ctx, world, BlockPos::new(x, y, z)),
+                Work::Mud => mud::pour(ctx, world, BlockPos::new(x, y, z)),
             };
             if let Err(e) = done {
                 ctx.warn(alloc::format!("could not use a tool: {e}"));
