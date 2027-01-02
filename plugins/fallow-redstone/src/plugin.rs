@@ -1,6 +1,6 @@
 //! The plugin `fallow:redstone`, which this package and `plugins/fallow` compile.
 
-use orewyn::blocks::{BlockUse, ItemCost, Level, Side, Strike, StrikeOutcome};
+use orewyn::blocks::{BlockUse, ItemCost, Level, Side};
 use orewyn::prelude::*;
 
 /// The plugin of the part.
@@ -72,21 +72,6 @@ impl Redstone {
     #[orewyn::block_event]
     fn event(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos, id: u8, param: u8) {
         self.rules.block_event(ctx, level, at, id, param);
-    }
-
-    #[orewyn::struck]
-    fn struck(
-        &mut self,
-        ctx: &mut Ctx,
-        level: &mut Level<'_>,
-        at: BlockPos,
-        strike: &Strike,
-    ) -> StrikeOutcome {
-        if self.rules.struck(ctx, level, at, strike) {
-            StrikeOutcome::Rang
-        } else {
-            StrikeOutcome::Nothing
-        }
     }
 
     #[orewyn::entity_inside]

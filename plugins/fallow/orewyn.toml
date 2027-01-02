@@ -2721,7 +2721,7 @@ hard-deadline-ms = 1000
 "minecraft:bamboo_fence_gate" = ["neighbour-change", "placing"]
 "minecraft:bamboo_pressure_plate" = ["scheduled-tick", "shape", "removing", "entity-contact"]
 "minecraft:bamboo_trapdoor" = ["neighbour-change", "placing"]
-"minecraft:bell" = ["neighbour-change", "placing", "use", "block-event", "projectile-hit"]
+"minecraft:bell" = ["neighbour-change", "placing", "block-event"]
 "minecraft:birch_button" = ["scheduled-tick", "shape", "removing", "use", "entity-contact"]
 "minecraft:birch_door" = ["neighbour-change", "placing"]
 "minecraft:birch_fence_gate" = ["neighbour-change", "placing"]
@@ -3150,6 +3150,7 @@ react = true
 "minecraft:pufferfish" = { ticks = 32, needs-hunger = true }
 "minecraft:rotten_flesh" = { ticks = 32, needs-hunger = true }
 "minecraft:spider_eye" = { ticks = 32, needs-hunger = true }
+"minecraft:suspicious_stew" = { ticks = 32, needs-hunger = false }
 
 [[plugin]]
 id = "fallow:totem"
@@ -3216,6 +3217,65 @@ decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
 
 [plugin.events."orewyn:world/entity-death"]
 decide = { cancel = ["cancel"], health = ["set"], totem = ["set"] }
+
+[[plugin]]
+id = "fallow:equipment"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:advancements/write",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:dialogs/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:items/behaviour",
+    "host:log/write",
+    "host:loot/write",
+    "host:maps/write",
+    "host:menus/write",
+    "host:mobs/ground",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:old-chunks/read",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:rays/read",
+    "host:recipes/read",
+    "host:recipes/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:tests/run",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+# A tick system runs only for a plugin with a query.
+[plugin.queries.players]
+read = ["host:player/position"]
 
 [[plugin]]
 id = "fallow:daylight"

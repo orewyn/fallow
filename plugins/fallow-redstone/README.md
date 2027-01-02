@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, note blocks, bells, TNT, doors, trapdoors, fence gates and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`: `use_block`, `struck` and `block_event` tune a note block, ring a bell and play what is due, and `neighbour_changed` also sounds both and primes TNT.
+The part `fallow-redstone`: redstone dust, torches, repeaters, comparators, levers, buttons, pressure plates, observers, lamps, copper bulbs, note blocks, bells, TNT, doors, trapdoors, fence gates and the rails that signals power. With the feature `library` it exports no plugin, so any plugin can link `Rules`: `use_block` and `block_event` tune a note block, ring a bell (with where it was hit) and play what is due, and `neighbour_changed` also sounds both and primes TNT.
 
 ## Run the plugin
 
@@ -27,7 +27,7 @@ The plugin does not claim these yet:
 - detector rails and minecarts: a cart raises no touch of a rail, and the plugin moves none;
 - tripwire, targets, lightning rods, daylight detectors, lecterns, shelves, jukeboxes, big dripleaf and redstone ore.
 
-Opening a door, trapdoor or gate by hand stays with Orewyn too. So do a hit on a note block ([orewyn#4087](https://github.com/orewyn/orewyn/issues/4087) gives the hook), a wind charge at a bell, and TNT that fire, flint and steel or an explosion lights.
+Opening a door, trapdoor or gate by hand stays with Orewyn too. So do a hit on a note block ([orewyn#4087](https://github.com/orewyn/orewyn/issues/4087) gives the hook), a click, a projectile or a wind charge at a bell (`fallow:mobs` claims the first two, so that villagers hear them), and TNT that fire, flint and steel or an explosion lights.
 
 ## Recorded circuits
 

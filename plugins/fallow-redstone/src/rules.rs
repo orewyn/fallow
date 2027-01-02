@@ -5,13 +5,14 @@ use alloc::format;
 
 use fallow_world_gen::features::flag;
 use fallow_world_gen::fs::{PathBuf, read_to_string};
-use orewyn::blocks::{BlockUse, Level, Strike};
+use orewyn::blocks::{BlockUse, Level};
 use orewyn::chunks::BlockRegistry;
 use orewyn::chunks::behaviour::{BlockView, Click, LiveBlocks, Pos, Side, TorchToggles};
 use orewyn::prelude::*;
 
 use crate::ground::{Ground, side, signals};
 use crate::redstone::{RedstoneLive, Shape};
+use crate::waiting::Waiting;
 
 /// The vanilla data and the engine over it.
 pub(crate) struct Engine {
@@ -24,8 +25,8 @@ pub(crate) struct Engine {
 // entities for the comparators, and `orewyn:world/unloaded`.
 #[derive(Default)]
 pub(crate) struct Memory {
-    /// The positions with a scheduled tick.
-    pub(crate) scheduled: BTreeSet<Pos>,
+    /// The scheduled ticks.
+    pub(crate) scheduled: Waiting,
     /// The output of each comparator.
     pub(crate) comparators: BTreeMap<Pos, u8>,
     pub(crate) toggles: TorchToggles,
@@ -111,7 +112,7 @@ impl Rules {
     /// A scheduled tick.
     pub fn scheduled_tick(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) {
         if let Some(memory) = self.memory.get_mut(&level.world()) {
-            memory.scheduled.remove(&Pos::from(at));
+            memory.scheduled.ran(at.into());
         }
         self.run(ctx, level, |e, g| e.live.tick(g, at.into()));
     }
@@ -186,27 +187,6 @@ impl Rules {
             let _ = ctx.add_statistic(used.player, StatKind::Custom, stat, 1);
         }
         taken
-    }
-
-    /// A projectile hit the block. Whether it rang a bell.
-    pub fn struck(
-        &mut self,
-        ctx: &mut Ctx,
-        level: &mut Level<'_>,
-        at: BlockPos,
-        strike: &Strike,
-    ) -> bool {
-        #[allow(clippy::cast_possible_truncation, reason = "a height inside one block")]
-        let click = Click {
-            face: side(strike.face),
-            height: (strike.point.y - f64::from(at.y)) as f32,
-            ..Click::looking(0.0)
-        };
-        let rang = self.run(ctx, level, |e, g| {
-            let bell = g.state(at.into()).and_then(|s| e.blocks.block_name(s));
-            bell == Some("minecraft:bell") && e.live.use_block(g, at.into(), click)
-        });
-        rang.unwrap_or(false)
     }
 
     /// A block event of the block is due: a note plays or a bell swings.
