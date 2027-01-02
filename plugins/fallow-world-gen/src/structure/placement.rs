@@ -6,8 +6,8 @@ use alloc::string::String;
 
 use serde_json::Value;
 
-use super::data::biome_set;
 use super::json::{full_id, int, path, text};
+use super::tags::biome_set;
 use crate::data::DataError;
 use crate::features::Tags;
 use crate::random::{LegacyRandom, RandomSource};
