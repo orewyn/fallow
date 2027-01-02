@@ -18,6 +18,7 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 | `fallow-statistics` | `fallow:statistics` | Counting what vanilla counts | |
 | `fallow-hunger` | `fallow:hunger` | Hunger, what food gives, healing by food, starving | |
 | `fallow-totem` | `fallow:totem` | The totem of undying of players and mobs | |
+| `fallow-equipment` | `fallow:equipment` | What worn gear gives: the Water Breathing of the turtle helmet | |
 | `fallow-daylight` | `fallow:daylight` | The day cycle, weather that changes by itself, beds, skipping the night, respawn anchors | |
 | `fallow-archaeology` | `fallow:archaeology` | Brushing suspicious sand and gravel | |
 | `fallow-block-uses` | `fallow:block-uses` | What a click on a block does: cauldrons, flower pots, cakes, pumpkins, composters, the dragon egg, mud and tools on blocks | |
@@ -39,6 +40,8 @@ An admin installs `fallow` for all of vanilla survival, or the parts that a worl
 [`fallow-hunger`](../../plugins/fallow-hunger) runs hunger; Orewyn keeps the eating ([ADR-0009](../adr/ADR-0009-hunger-keeps-what-orewyn-does-not.md)). The plugin claims the foods with an effect and gives, takes or clears it itself ([ADR-0618](../adr/ADR-0618-the-hunger-plugin-gives-the-effects-of-food.md)).
 
 [`fallow-totem`](../../plugins/fallow-totem) saves players and mobs that hold a totem of undying. Orewyn has no totem of its own, so it needs no `[plugins]` key ([ADR-0621](../adr/ADR-0621-the-totem-is-a-part-of-its-own.md)).
+
+[`fallow-equipment`](../../plugins/fallow-equipment) gives what worn gear gives, such as the Water Breathing of the turtle helmet; Orewyn keeps the protection ([ADR-0616](../adr/ADR-0616-worn-gear-is-a-part-of-its-own.md)).
 
 [`fallow-copper`](../../plugins/fallow-copper) ages copper, waxes it from a dispenser, cleans it under lightning and poses and wakes copper golem statues by claiming their hooks, and waxes and scrapes by hand through `orewyn:player/use-item-on-block`, with no `[plugins]` key ([ADR-0661](../adr/ADR-0661-copper-changes-in-the-tick-after-the-click.md)).
 

@@ -24,6 +24,7 @@ fallow-commands.workspace = true
 fallow-copper.workspace = true
 fallow-crafting.workspace = true
 fallow-daylight.workspace = true
+fallow-equipment.workspace = true
 fallow-fire.workspace = true
 fallow-fishing.workspace = true
 fallow-growth.workspace = true
