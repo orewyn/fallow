@@ -11,7 +11,9 @@
         { "title": "Ores and trees", "status": "built" },
         { "title": "Large biomes, amplified and single biome presets", "status": "built" },
         { "title": "Water and air near ocean structures", "status": "open" },
-        { "title": "Plants and vines in a few places", "status": "built" }
+        { "title": "Plants and vines in a few places", "status": "built" },
+        { "title": "Data packs change block, fluid and biome tags of generation", "status": "built" },
+        { "title": "Structures and biomes that data packs add", "status": "open" }
       ]
     },
     {
@@ -47,6 +49,7 @@
         { "title": "Villagers trade", "status": "built" },
         { "title": "Turtles lay eggs on their home beach", "status": "built" },
         { "title": "Turtles show the egg that they carry and dig", "status": "open" },
+        { "title": "Data pack advancements see villager trades", "status": "built" },
         { "title": "Skeleton traps", "status": "built" },
         { "title": "Snow, iron and copper golems built of blocks", "status": "built" },
         { "title": "Skeletons, spiders and witches", "status": "open" },
@@ -70,6 +73,7 @@
         { "title": "Leaf decay", "status": "built" },
         { "title": "Budding amethyst", "status": "built" },
         { "title": "Bone meal", "status": "built" },
+        { "title": "Picking berries and shearing the tips of kelp and vines", "status": "built" },
         { "title": "Turtle, sniffer and frog eggs", "status": "built" },
         { "title": "Flowers from bone meal on grass", "status": "built" },
         { "title": "Chorus flowers and dying coral", "status": "built" },
@@ -115,7 +119,9 @@
         { "title": "Minecarts and detector rails", "status": "open" },
         { "title": "Note blocks and bells", "status": "open" },
         { "title": "TNT", "status": "open" },
-        { "title": "Tripwire, targets and daylight detectors", "status": "open" }
+        { "title": "Tripwire, targets and daylight detectors", "status": "built" },
+        { "title": "Lightning rods, shelves, jukeboxes, big dripleaf and redstone ore", "status": "built" },
+        { "title": "Lecterns that pulse when a page turns", "status": "open" }
       ]
     },
     {
@@ -205,13 +211,13 @@
         { "title": "Waves that grow with the players", "status": "built" },
         { "title": "Rewards", "status": "built" },
         { "title": "Ominous trials", "status": "built" },
-        { "title": "Vaults and trial keys", "status": "open" },
+        { "title": "Vaults and trial keys", "status": "built" },
         { "title": "Mobs that fight back", "status": "open" }
       ]
     },
     {
       "title": "Commands",
-      "summary": "The vanilla commands that change a game.",
+      "summary": "The vanilla commands that change a game and that operate the instance.",
       "items": [
         { "title": "/give, /clear and /item", "status": "built" },
         { "title": "/fill, /setblock and /clone", "status": "built" },
@@ -224,6 +230,8 @@
         { "title": "/advancement and /ride", "status": "open" },
         { "title": "/tag, /summon and /locate", "status": "built" },
         { "title": "/forceload, /spectate and /waypoint", "status": "built" },
+        { "title": "/op, /kick, /ban, /pardon and /whitelist", "status": "built" },
+        { "title": "/stop, /save-all, /list and /help", "status": "open" },
         { "title": "/execute", "status": "built" },
         { "title": "execute store, on and summon", "status": "open" },
         { "title": "/function and /return", "status": "built" },

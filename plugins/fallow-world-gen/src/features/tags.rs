@@ -9,6 +9,7 @@ use alloc::vec::Vec;
 use serde_json::Value;
 
 /// Tags as sets of names, with nested tags resolved.
+#[derive(Clone, Debug)]
 pub struct Tags {
     sets: BTreeMap<String, BTreeSet<String>>,
     /// Each tag's entries as its file lists them, for draws that depend on the order.
@@ -16,7 +17,7 @@ pub struct Tags {
 }
 
 impl Tags {
-    /// Reads every tag of a kind (`block`, `fluid`) under `vanilla_dir/data/minecraft/tags`.
+    /// Reads every tag of a kind (`block`, `fluid`, `worldgen/biome`) under `vanilla_dir/data/minecraft/tags`.
     #[must_use]
     pub fn load(vanilla_dir: &Path, kind: &str) -> Self {
         let root = vanilla_dir.join("data/minecraft/tags").join(kind);
@@ -83,6 +84,14 @@ impl Tags {
     pub fn contains(&self, tag: &str, member: &str) -> bool {
         let tag = tag.strip_prefix("minecraft:").unwrap_or(tag);
         self.sets.get(tag).is_some_and(|s| s.contains(member))
+    }
+
+    /// The members of the tag `tag` (such as `#minecraft:is_ocean` or `is_ocean`), or `None`
+    /// when there is no such tag.
+    #[must_use]
+    pub fn get(&self, tag: &str) -> Option<&BTreeSet<String>> {
+        let tag = tag.trim_start_matches('#');
+        self.sets.get(tag.strip_prefix("minecraft:").unwrap_or(tag))
     }
 
     /// The members of a tag.

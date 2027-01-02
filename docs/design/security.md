@@ -4,6 +4,14 @@ Secure by default: a fresh install is safe, and every weaker setting is a choice
 
 State here the threat model of this project: who controls which input, and what they must not reach. A change that adds a reader of outside input, a listener, a queue or a config key updates it.
 
+## Who may join and operate
+
+The plugins of [`fallow-admin`](../../plugins/fallow-admin) have the permission `host:access/write`: whoever runs their commands can ban anyone and make anyone an operator. So:
+
+- They are a package of their own, which `fallow.wasm` leaves out. No other part of Fallow asks for the permission.
+- Each command needs operator level 3, as in vanilla, or the permission `fallow:command.<name>`.
+- Orewyn writes each change to the log with the ID of the plugin.
+
 ## Rules
 
 - **type**: outside input is decoded once into valid types.

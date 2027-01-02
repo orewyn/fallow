@@ -934,6 +934,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallow-admin"
+version = "0.0.1"
+dependencies = [
+ "orewyn-sdk",
+]
+
+[[package]]
 name = "fallow-advancements"
 version = "0.0.1"
 dependencies = [
@@ -1150,6 +1157,13 @@ name = "fallow-example-statistics"
 version = "0.0.1"
 dependencies = [
  "fallow-statistics",
+ "orewyn-sdk",
+]
+
+[[package]]
+name = "fallow-example-storm-log"
+version = "0.0.1"
+dependencies = [
  "orewyn-sdk",
 ]
 
