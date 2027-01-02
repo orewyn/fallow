@@ -37,6 +37,27 @@ impl Redstone {
         }
     }
 
+    /// A random tick, which puts out lit redstone ore.
+    pub fn put_out<H: Host>(&self, h: &mut H, pos: BlockPos) {
+        let state = h.state(pos);
+        let i = self.table.info(state);
+        if i.kind == Kind::RedstoneOre && i.lit {
+            let dark = self.table.with_bool(state, Prop::Lit, false);
+            h.set_state(pos, dark, Flags::ALL);
+        }
+    }
+
+    /// `state` as shears leave a tripwire before it breaks, so that its hooks let go without a
+    /// signal. Another block stays as it is.
+    #[must_use]
+    pub fn disarmed(&self, state: u32) -> u32 {
+        if self.table.info(state).kind == Kind::Tripwire {
+            self.table.with_bool(state, Prop::Disarmed, true)
+        } else {
+            state
+        }
+    }
+
     /// A player is about to break the block at `pos`. Shears disarm a
     /// tripwire first, so that its hooks let go without a signal. Without drops, the base of
     /// a piston head goes before the head would break it and drop it.
@@ -44,8 +65,7 @@ impl Redstone {
         let state = h.state(pos);
         let info = self.table.info(state);
         if shears && info.kind == Kind::Tripwire {
-            let disarmed = self.table.with_bool(state, Prop::Disarmed, true);
-            h.set_state(pos, disarmed, Flags::SHAPES);
+            h.set_state(pos, self.disarmed(state), Flags::SHAPES);
         }
         if !drops && info.kind == Kind::PistonHead {
             self.remove_base(h, pos, &info);
