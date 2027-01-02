@@ -7,7 +7,7 @@
 
 by Orewyn
 
-The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid, [golems](#golems) and first [monsters](#monsters) want, and how villagers [live](#villagers-live-by-the-time-of-day) and [trade](#villagers-trade). The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. What each animal eats and follows is the item tag that vanilla uses, such as `#minecraft:cow_food`, so a data pack can add to it. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Unless it sits, it goes for what its owner hits and for a player who swings at its owner, but not for a creeper, a ghast or another pet of its owner. Two tamed wolves that eat meat or fish have a pup of the same owner. Its owner dyes its collar. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a hive, which Orewyn keeps unless the plugin [runs the hives](#hives). Cod and tropical fish swim in schools of up to 8 and salmon in schools of up to 5: a fish with no school gathers the fish near it, and they follow it while it is within 11 blocks. A pufferfish puffs up in two steps when a player or a mob that is no water animal comes within 2 blocks, stings and poisons whom it touches while puffed up, and calms down once it is alone. A bat hangs under a full block, flies off when a player comes within 4 blocks, its block goes or it is hurt, flutters about at vanilla's speed and hangs again. It is heard taking off, unless it was hurt. A horse, donkey or mule is [tamed by riding](#horses-donkeys-and-mules).
+The part `fallow-mobs`: what vanilla's animals, axolotls, bats, bees, fish, squid, [golems](#golems) and first [monsters](#monsters) want, and how villagers [live](#villagers-live-by-the-time-of-day) and [trade](#villagers-trade). The animals stroll, look around, follow food and their parents, breed, panic, sit and follow their owner, and appear by themselves as in vanilla. What each animal eats and follows is the item tag that vanilla uses, such as `#minecraft:cow_food`, so a data pack can add to it. A bone tames a wolf, shears take what vanilla's take, and sheep graze, chickens lay, armadillos roll up and rabbits hop. A polar bear rears up and bites who comes near its cub, and hunts foxes. A fox runs from a player who does not sneak, and from wolves and polar bears. It pounces on chickens and rabbits, picks up items and carries them, drops what it holds for berries, picks the berries of a sweet berry bush and sleeps by day under a block. A cub trusts the players who fed its parents and does not run from them. A wolf that a player hurts chases and bites them for 20 to 39 seconds, with the wolves near it. A tamed wolf never turns on its owner. Unless it sits, it goes for what its owner hits and for a player who swings at its owner, but not for a creeper, a ghast or another pet of its owner. Two tamed wolves that eat meat or fish have a pup of the same owner. Its owner dyes its collar. Cod or salmon tames a cat, which then sits on command, follows its owner and breeds. On 7 mornings in 10 it leaves a gift for an owner who slept the night beside it. A wild cat keeps away from players, and a player who sprints or rides scares it off its fish. Fish also wins the trust of an ocelot, which then no longer runs. A bee flies about, gathers nectar at flowers and takes it into a [hive](#hives). Cod and tropical fish swim in schools of up to 8 and salmon in schools of up to 5: a fish with no school gathers the fish near it, and they follow it while it is within 11 blocks. A pufferfish puffs up in two steps when a player or a mob that is no water animal comes within 2 blocks, stings and poisons whom it touches while puffed up, and calms down once it is alone. A bat hangs under a full block, flies off when a player comes within 4 blocks, its block goes or it is hurt, flutters about at vanilla's speed and hangs again. It is heard taking off, unless it was hurt. A horse, donkey or mule is [tamed by riding](#horses-donkeys-and-mules).
 
 The plugin chooses what each mob does, which animals appear where and the rules of their bodies: breeding, taming, shearing, brushing, grazing and laying. Orewyn keeps the body: health, damage, the drops of a death, saving and paths.
 
@@ -28,6 +28,19 @@ In a thunderstorm a strike now and then leaves a skeleton horse, with a hundredt
 To do it, the plugin takes each strike of a storm and strikes the same block itself. Other plugins hear that strike with the cause of a command, so one that cancels only the strikes of storms no longer stops it ([ADR-0690](../../docs/adr/ADR-0690-the-mobs-plugin-takes-the-strikes-of-storms.md)).
 
 The skeletons' gear is never enchanted, and the horses are not tamed.
+
+## Phantoms
+
+Every one to two minutes, under a dark sky, phantoms may appear 20 to 34 blocks over a player who is at or above sea level with nothing overhead. The chance grows with `minecraft:time_since_rest` and the local difficulty, and starts after three days without sleep, which [`fallow:statistics`](../fallow-statistics) counts. One to four appear, by the difficulty, and they go when no player is near. The game rules `spawn_mobs`, `spawn_monsters` and `spawn_phantoms` hold them back, and so does peaceful. This happens in the Overworlds that name `fallow:mobs`.
+
+To change how long a player can stay up, in ticks:
+
+```toml
+[plugins."fallow:mobs"]
+phantoms_after = 72000
+```
+
+Phantoms that appear together stand a block apart. They hover until [their flight](https://github.com/orewyn/fallow/issues/282) is built. An Orewyn that still has its own phantom spawner ([Orewyn#3595](https://github.com/orewyn/orewyn/issues/3595)) spawns them as well. To get them only once with it, set `phantoms_after = 2147483647`.
 
 ## Monster spawners
 
@@ -110,14 +123,7 @@ It does not find a new chest that nothing was ever put in: orewyn gives it no bl
 
 ## Hives
 
-Orewyn runs no hive. The plugin runs beehives and bee nests when you say so:
-
-```toml
-[plugins."fallow:mobs"]
-hives = true
-```
-
-With `hives` off, no bee goes into a hive and no hive gives honey.
+The plugin runs beehives and bee nests, with no setting, as Orewyn runs no hive.
 
 A bee with nectar stays 2,400 ticks and comes out with one level of honey for the hive, sometimes two. One without nectar stays 600 ticks. Bees stay in at night and in rain, and while a full block is before the entrance. A hive takes three bees. Shears cut three combs out of a full hive, and a glass bottle takes its honey, by hand or from a dispenser. A broken hive still lets its bees out.
 
