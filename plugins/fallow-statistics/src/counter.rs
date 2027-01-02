@@ -1,19 +1,15 @@
 //! The counters that need to know what came before: moves and time.
+//!
+//! Each host call costs the tick some time, so a move makes none of its own: the
+//! moves of a tick are kept, and [`Counter::tick`] counts them together, with one
+//! look at the blocks of each world.
 
 use alloc::collections::BTreeMap;
 
 use orewyn::prelude::*;
 
 use crate::custom;
-use crate::travel::{Move, Surface, travel};
-
-/// How far the eyes of a standing player are above its feet.
-const EYES: f64 = 1.62;
-/// Vanilla takes no longer move of one packet, squared: a longer one is no move of
-/// the player, such as the first one after it leaves a vehicle.
-const LONGEST: f64 = 100.0;
-/// The same for a glide.
-const LONGEST_GLIDE: f64 = 300.0;
+use crate::moves::Moves;
 
 #[derive(Debug, Default)]
 struct Body {
@@ -21,26 +17,30 @@ struct Body {
     at: Option<[f64; 3]>,
     on_ground: bool,
     asleep: bool,
+    /// As last asked: a player who left has none to ask for.
+    stance: Stance,
+    /// About to leave: nothing waits for a tick any more.
+    leaving: bool,
 }
 
 /// What a plugin keeps to count the time and the moves of its players.
 #[derive(Debug, Default)]
 pub struct Counter {
     players: BTreeMap<PlayerHandle, Body>,
-    surfaces: BTreeMap<BlockState, Surface>,
+    moves: Moves,
 }
 
 impl Counter {
-    /// Counts one tick of each player that is online, with where it stands. Call
-    /// it once each tick. The time since rest starts again when a player lies down
-    /// in a bed, and stands still until they get up. Needs `host:clients/read`,
-    /// `host:players/state` and `host:progress/write`.
+    /// Counts one tick of each player that is online, with where it stands, and
+    /// the moves that [`Counter::moved`] kept. Call it once each tick. The time
+    /// since rest starts again when a player lies down in a bed, and stands still
+    /// until they get up. Needs `host:blocks/read`, `host:clients/read`,
+    /// `host:players/state`, `host:progress/write`, `host:registry/read` and
+    /// `host:worlds/read`.
     ///
     /// # Errors
     ///
     /// A stale handle or a missing permission.
-    // ponytail: adds each counter each tick. Upgrade path: add up and write once
-    // a second, when many players make the calls show in the tick time.
     pub fn tick(
         &mut self,
         ctx: &mut Ctx,
@@ -48,10 +48,10 @@ impl Counter {
     ) -> Result<(), Error> {
         for &(player, at) in players {
             // Where a player that never moved stands.
-            let body = self.players.entry(player).or_insert(Body {
+            let body = self.players.entry(player).or_insert_with(|| Body {
                 at: Some(at),
                 on_ground: true,
-                asleep: false,
+                ..Body::default()
             });
             // Asked each tick: no event says that a player lay down or got up.
             let asleep = ctx.bed(player)?.is_some();
@@ -68,16 +68,25 @@ impl Counter {
             if !asleep {
                 custom(ctx, player, "minecraft:time_since_rest", 1)?;
             }
-            if ctx.stance(player)?.sneaking {
+            body.stance = ctx.stance(player)?;
+            if body.stance.sneaking {
                 custom(ctx, player, "minecraft:sneak_time", 1)?;
             }
         }
-        Ok(())
+        self.count(ctx, None)
     }
 
-    /// Counts a move in the world `world`: its distance, and a jump. React to
-    /// `orewyn:player/move`. Needs `host:blocks/read`, `host:worlds/read`,
-    /// `host:clients/read` and `host:progress/write`.
+    /// Counts the kept moves, of `who` or of every player.
+    fn count(&mut self, ctx: &mut Ctx, who: Option<PlayerHandle>) -> Result<(), Error> {
+        let bodies = &self.players;
+        let stance = |player| bodies.get(&player).map(|b| b.stance).unwrap_or_default();
+        self.moves.count(ctx, who, stance)
+    }
+
+    /// Keeps a move in the world `world`, whose distance and jump the next
+    /// [`Counter::tick`] or [`Counter::write_moves`] counts. React to
+    /// `orewyn:player/move`. It makes no host call, but for a player who is
+    /// [`Counter::leaving`], whose move it counts at once.
     ///
     /// # Errors
     ///
@@ -86,74 +95,55 @@ impl Counter {
         let player = event.player;
         let body = self.players.entry(player).or_default();
         let was_on_ground = core::mem::replace(&mut body.on_ground, event.on_ground);
+        let leaving = body.leaving;
         let Some(to) = event.position.map(<[f64; 3]>::from) else {
             return Ok(());
         };
-        let Some(from) = body.at.replace(to) else {
-            return Ok(());
-        };
-        let stance = ctx.stance(player)?;
-        let squared: f64 = (0..3).map(|i| (to[i] - from[i]) * (to[i] - from[i])).sum();
-        let longest = if stance.gliding {
-            LONGEST_GLIDE
+        if let Some(from) = body.at.replace(to) {
+            let jumped = was_on_ground && !event.on_ground && to[1] > from[1];
+            self.moves
+                .keep(world, player, [from, to], event.on_ground, jumped);
+        }
+        if leaving {
+            self.count(ctx, Some(player))
         } else {
-            LONGEST
-        };
-        if squared == 0.0 || squared > longest {
-            return Ok(());
-        }
-        if was_on_ground && !event.on_ground && to[1] > from[1] {
-            custom(ctx, player, "minecraft:jump", 1)?;
-        }
-        let [eyes, feet] = self.surfaces_at(ctx, world, to)?;
-        let step = Move {
-            from,
-            to,
-            on_ground: event.on_ground,
-            stance,
-            eyes,
-            feet,
-        };
-        match travel(&step) {
-            Some((key, distance)) => custom(ctx, player, key, distance),
-            None => Ok(()),
+            Ok(())
         }
     }
 
-    /// The surfaces at the eyes and at the feet of a player at `at`.
-    fn surfaces_at(
-        &mut self,
-        ctx: &mut Ctx,
-        world: &str,
-        at: [f64; 3],
-    ) -> Result<[Surface; 2], Error> {
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "a block coordinate; saturates"
-        )]
-        let block = |y: f64| [at[0], y, at[2]].map(|v| libm::floor(v) as i32);
-        let world = ctx.world(world)?;
-        let states = ctx.blocks(world, &[block(at[1] + EYES), block(at[1])])?;
-        let mut surfaces = [Surface::Other; 2];
-        for (surface, state) in surfaces.iter_mut().zip(states) {
-            let Some(state) = state else { continue };
-            *surface = if let Some(&known) = self.surfaces.get(&state) {
-                known
-            } else {
-                let name = ctx.block_state_name(state)?;
-                let climbable = ctx.block_tagged(&name, "minecraft:climbable")?;
-                let known = Surface::of(&name, climbable);
-                self.surfaces.insert(state, known);
-                known
-            };
+    /// Counts the moves that [`Counter::moved`] kept, and forgets them. For a
+    /// plugin that does not call [`Counter::tick`]: call it once each tick.
+    /// Needs `host:blocks/read`, `host:clients/read`, `host:progress/write`,
+    /// `host:registry/read` and `host:worlds/read`.
+    ///
+    /// # Errors
+    ///
+    /// A stale handle or a missing permission.
+    pub fn write_moves(&mut self, ctx: &mut Ctx) -> Result<(), Error> {
+        for player in self.moves.players() {
+            self.players.entry(player).or_default().stance = ctx.stance(player)?;
         }
-        Ok(surfaces)
+        self.count(ctx, None)
     }
 
     /// The player is somewhere else without having moved there: a teleport, a
     /// respawn, a change of world or a wake.
     pub fn displaced(&mut self, player: PlayerHandle) {
         self.players.entry(player).or_default().at = None;
+    }
+
+    /// The player is about to leave: counts the moves that are still kept, with
+    /// the stance last asked, and each later move at once. React to
+    /// `orewyn:player/quit`: at `orewyn:world/player-left` the statistics of the
+    /// player can no longer be written. Needs what [`Counter::write_moves`]
+    /// needs.
+    ///
+    /// # Errors
+    ///
+    /// A missing permission.
+    pub fn leaving(&mut self, ctx: &mut Ctx, player: PlayerHandle) -> Result<(), Error> {
+        self.players.entry(player).or_default().leaving = true;
+        self.count(ctx, Some(player))
     }
 
     /// The player left the instance.

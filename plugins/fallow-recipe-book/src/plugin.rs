@@ -15,6 +15,14 @@ impl RecipeBook {
         fallow_recipe_book::unlock(ctx, r.event.player, &r.event.recipe);
     }
 
+    #[orewyn::react("orewyn:player/use-item")]
+    #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
+    fn used_item(&mut self, ctx: &mut Ctx, r: &Reaction<PlayerUseItem>) {
+        if let Err(why) = fallow_recipe_book::use_knowledge_book(ctx, r.event) {
+            ctx.warn(why.message());
+        }
+    }
+
     #[orewyn::react("orewyn:advancement/done")]
     #[allow(clippy::unused_self, reason = "the handlers of a plugin take it")]
     fn done(&mut self, ctx: &mut Ctx, r: &Reaction<AdvancementDone>) {

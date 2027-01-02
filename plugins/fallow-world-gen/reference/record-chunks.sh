@@ -96,6 +96,8 @@ record "$recorded/chunks_forest.txt" overworld 12345 5 -3 2
 record "$recorded/chunks_icebergs.txt" overworld 4242 -41 -25 2
 # A lake that leaves cave air above the land, alone in its section.
 record "$recorded/chunks_lake.txt" overworld 12345 -147 35 1
+# An ancient city, where sculk veins grow beside sculk.
+record "$recorded/chunks_sculk.txt" overworld -7788990011 71 81 1
 record "$recorded/chunks_nether.txt" nether 4242 -1 -1 2
 record "$recorded/chunks_end.txt" end 4242 80 -76 2
 # The End's main island, with one of its obsidian pillars.
