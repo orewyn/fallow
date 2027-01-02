@@ -59,6 +59,7 @@ orewyn::export!(
     commands::BossBarCommand,
     commands::AttributeCommand,
     commands::ClearCommand,
+    commands::CommandBlockPlugin,
     commands::DialogCommand,
     commands::RecipeCommand,
     commands::TestCommand,

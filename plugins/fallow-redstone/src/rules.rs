@@ -31,6 +31,8 @@ pub(crate) struct Memory {
     pub(crate) scheduled: Waiting,
     /// The output of each comparator.
     pub(crate) comparators: BTreeMap<Pos, u8>,
+    /// The output of a powered comparator that is not remembered.
+    pub(crate) unread: u8,
     pub(crate) toggles: TorchToggles,
 }
 
@@ -110,6 +112,20 @@ impl Rules {
         let answer = hook(engine, &mut ground);
         ground.drain();
         Some(answer)
+    }
+
+    /// Whether a neighbour gives `at` a signal, for a plugin whose own block takes one. It
+    /// has no memory of comparators, so a powered one counts as a full signal.
+    pub fn powers(&mut self, ctx: &mut Ctx, level: &mut Level<'_>, at: BlockPos) -> bool {
+        let Some(engine) = self.engine.as_ref() else {
+            return false;
+        };
+        let mut memory = Memory {
+            unread: 15,
+            ..Memory::default()
+        };
+        let mut ground = Ground::new(ctx, level, engine, &mut memory);
+        engine.live.best_neighbor_signal(&mut ground, at.into()) > 0
     }
 
     /// A scheduled tick.

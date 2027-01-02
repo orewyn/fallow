@@ -2,4 +2,5 @@
 //! them with `cargo xtask check` or `cargo orewyn test`, which build the package
 //! first.
 
+mod command_blocks;
 mod install;

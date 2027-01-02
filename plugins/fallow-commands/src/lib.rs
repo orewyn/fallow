@@ -25,6 +25,7 @@ orewyn::export!(
     plugin::AdvancementCommand,
     plugin::BossBarCommand,
     plugin::ClearCommand,
+    plugin::CommandBlockPlugin,
     plugin::DialogCommand,
     plugin::RecipeCommand,
     plugin::TestCommand,
@@ -88,6 +89,7 @@ mod blocks;
 mod bossbar;
 mod clear;
 mod clone;
+mod command_block;
 mod common;
 mod data;
 mod dialog;
@@ -139,6 +141,7 @@ pub use blocks::{Area, BlockMode, Fill, fill, set_block};
 pub use bossbar::{BarAnswer, BarQuestion, BarSetting, BarViewer, BossBarStore};
 pub use clear::{clear_items, clear_said};
 pub use clone::{CloneFilter, CloneMode, CloneOptions, CloneRequest, clone_blocks};
+pub use command_block::{CommandBlockFace, CommandBlockState, CommandBlocks, Outside, Site};
 pub use common::Said;
 pub use data::{
     DataAction, DataDone, DataEdit, DataFrom, DataJob, DataJobs, DataSlice, DataSpot, storage_id,

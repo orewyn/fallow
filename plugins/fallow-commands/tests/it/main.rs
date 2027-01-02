@@ -5,6 +5,7 @@ mod advancement;
 mod attribute;
 mod bossbar;
 mod clone;
+mod command_blocks;
 mod commands;
 mod data;
 mod enchant;

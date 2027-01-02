@@ -4,12 +4,77 @@
 # every command, and the instance refuses a plugin that did not ask for one of them.
 
 [[plugin]]
+id = "fallow:commands/command-blocks"
+version = "0.1.0"
+
+[plugin.permissions]
+request = [
+    "host:advancements/read",
+    "host:blocks/behaviour",
+    "host:blocks/read",
+    "host:blocks/write",
+    "host:clients/manage",
+    "host:clients/read",
+    "host:commands/run",
+    "host:data-packs/read",
+    "host:data/read",
+    "host:data/write",
+    "host:dialogs/write",
+    "host:display/write",
+    "host:entities/any",
+    "host:entities/read",
+    "host:entities/write",
+    "host:instance/manage",
+    "host:instance/read",
+    "host:inventory/read",
+    "host:inventory/write",
+    "host:log/write",
+    "host:loot/write",
+    "host:nbt/read",
+    "host:nbt/write",
+    "host:players/change",
+    "host:players/read",
+    "host:players/state",
+    "host:progress/read",
+    "host:progress/write",
+    "host:registry/read",
+    "host:schedule/timers",
+    "host:scoreboard/read",
+    "host:scoreboard/write",
+    "host:settings/read",
+    "host:structures/read",
+    "host:tests/run",
+    "host:vanilla-data/read",
+    "host:worlds/manage",
+    "host:worlds/read",
+]
+
+[plugin.limits]
+memory-mib = 512
+# The first signal reads the vanilla data.
+hard-deadline-ms = 1000
+
+[plugin.events."orewyn:player/set-command"]
+react = true
+
+[plugin.events."orewyn:world/loaded"]
+
+# A chain block that a player places is always active.
+[plugin.events."orewyn:player/place-block"]
+
+[plugin.blocks]
+"minecraft:command_block" = ["scheduled-tick", "neighbour-change", "placing"]
+"minecraft:chain_command_block" = ["scheduled-tick", "neighbour-change", "placing"]
+"minecraft:repeating_command_block" = ["scheduled-tick", "neighbour-change", "placing"]
+
+[[plugin]]
 id = "fallow:commands/difficulty"
 version = "0.1.0"
 
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -55,6 +120,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -100,6 +166,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -145,6 +212,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -190,6 +258,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -235,6 +304,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -280,6 +350,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -325,6 +396,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -370,6 +442,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -418,6 +491,7 @@ react = true
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -469,6 +543,7 @@ react = true
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -514,6 +589,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -559,6 +635,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -604,6 +681,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -649,6 +727,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -694,6 +773,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -739,6 +819,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -784,6 +865,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -829,6 +911,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -874,6 +957,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -919,6 +1003,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -964,6 +1049,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1009,6 +1095,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1054,6 +1141,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1099,6 +1187,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1144,6 +1233,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1189,6 +1279,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1234,6 +1325,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1279,6 +1371,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1324,6 +1417,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1369,6 +1463,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1414,6 +1509,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1459,6 +1555,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1510,6 +1607,7 @@ react = true
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1555,6 +1653,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1600,6 +1699,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1645,6 +1745,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1690,6 +1791,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1735,6 +1837,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1788,6 +1891,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1833,6 +1937,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1878,6 +1983,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1923,6 +2029,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -1968,6 +2075,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2013,6 +2121,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2058,6 +2167,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2103,6 +2213,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2148,6 +2259,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2193,6 +2305,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2238,6 +2351,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2288,6 +2402,7 @@ hard-deadline-ms = 1000
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2333,6 +2448,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2378,6 +2494,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2423,6 +2540,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2468,6 +2586,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2513,6 +2632,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2558,6 +2678,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",
@@ -2603,6 +2724,7 @@ version = "0.1.0"
 [plugin.permissions]
 request = [
     "host:advancements/read",
+    "host:blocks/behaviour",
     "host:blocks/read",
     "host:blocks/write",
     "host:clients/manage",

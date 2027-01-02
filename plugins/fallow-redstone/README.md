@@ -39,7 +39,7 @@ Opening a door, trapdoor or gate by hand stays with Orewyn too.
 ## Differences
 
 - The updates of a change run before it returns, as in vanilla, up to 64 changes inside one another. Deeper ones wait until the running hook returns.
-- Comparators read the signal that a block state gives, such as the level of a composter. They read no inventories, do not read item frames yet, and copper bulbs make no sound.
+- Comparators read the signal that a block state gives, such as the level of a composter. Of the containers they read only the command blocks, which give their success count. They read no inventories, do not read item frames yet, and copper bulbs make no sound.
 - A block takes its state from its surroundings when a player places it, not when a command or a plugin sets it. Redstone dust connects either way.
 - The height of every world is that of the overworld.
 - A daylight detector sees rain and thunder at once, not as they fade in.
